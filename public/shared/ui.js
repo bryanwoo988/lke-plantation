@@ -1,0 +1,298 @@
+// UI kit shared by both apps: icons, toasts, sheets, menus, app shell (side menu / bottom bar), login screen.
+(function () {
+  const {$, $$, esc, t} = DP;
+  const P = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
+    dash: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+    map: '<path d="m9 4-6 2.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>',
+    tree: '<path d="M12 22v-6"/><path d="M8 22h8"/><path d="M12 16c-4.4 0-7-2.6-7-6a5 5 0 0 1 3.1-4.6A4.5 4.5 0 0 1 12 2a4.5 4.5 0 0 1 3.9 3.4A5 5 0 0 1 19 10c0 3.4-2.6 6-7 6z"/>',
+    pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
+    download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+    file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+    tasks: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 12 2 2 4-4M9 17h6"/>',
+    review: '<path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="m8 12 3 3 5-6"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c1.9.7 3.2 2.6 3.5 5.4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5"/>',
+    box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    gauge: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/><path d="M4 18h16"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.8-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.8H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.8-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.1z"/>',
+    info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/>',
+    globe: '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5z"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    filter: '<path d="M3 5h18l-7 8.5V20l-4-2v-4.5z"/>',
+    chevR: '<path d="m9 6 6 6-6 6"/>', chevL: '<path d="m15 6-6 6 6 6"/>', chevD: '<path d="m6 9 6 6 6-6"/>', chevU: '<path d="m6 15 6-6 6 6"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/>',
+    play: '<path d="M7 4.5v15l12-7.5z"/>', flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    clock: '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+    drop: '<path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/>',
+    leaf: '<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z"/><path d="M5 19 13 11"/>',
+    sprout: '<path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 10c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z"/>',
+    scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/>',
+    spray: '<path d="M8 10h7v11H8z"/><path d="M10 10V7h3v3M13 7h3M18 4v.01M20 6v.01M18 8v.01M21 3v.01"/>',
+    bug: '<rect x="8" y="7" width="8" height="13" rx="4"/><path d="M12 7V4M9 4l1.5 2M15 4l-1.5 2M3 11h5M16 11h5M3 17h5M16 17h5"/>',
+    history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L3 9M4 13a8 8 0 0 0 14.6 4.5L21 15"/><path d="M3 4v5h5M21 20v-5h-5"/>',
+    cloud: '<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 18 18z"/>',
+    cloudOff: '<path d="M3 3l18 18M8.5 8.2A5 5 0 0 0 7 18h11M20.8 16.5A4 4 0 0 0 19.5 10a6 6 0 0 0-8.7-4.3"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+    shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+    grip: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M3 3l18 18M10.6 5.1A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.9 3.7M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',
+    trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    fruit: '<path d="M12 21c-4.4 0-7-3-7-7.5S8 5 12 5s7 4 7 8.5S16.4 21 12 21z"/><path d="M12 5V2.5M9 9l-1-1M15 9l1-1M7 13H5.5M18.5 13H17M9 17l-1 1M15 17l1 1M12 19.5V21"/>',
+    tie: '<path d="M7 4c3 2 7 2 10 0M8 4l4 17 4-17"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+    polygon: '<path d="m12 3 8 6-3 11H7L4 9z"/><circle cx="12" cy="3" r="1.3"/><circle cx="20" cy="9" r="1.3"/><circle cx="17" cy="20" r="1.3"/><circle cx="7" cy="20" r="1.3"/><circle cx="4" cy="9" r="1.3"/>',
+    crosshair: '<circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/>',
+    star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+    more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+    megaphone: '<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.01"/>',
+  };
+  const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.info}</svg>`;
+  const LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V30" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M24 31c-8.5 0-13-4.6-13-10.6 0-4 2.4-7.2 6-8.6C18 7.6 20.7 5 24 5s6 2.6 7 6.8c3.6 1.4 6 4.6 6 8.6C37 26.4 32.5 31 24 31z" fill="#fff"/><g fill="#c99a1e"><path d="M27.5 17.5c3.2 0 5.5 2.6 5.5 6s-2.3 6-5.5 6-5.5-2.6-5.5-6 2.3-6 5.5-6z"/></g><g stroke="#8a6a10" stroke-width="1.1" stroke-linecap="round"><path d="M27.5 18v-1.6M25 19l-1-1.1M30 19l1-1.1M23 23.5h-1.5M33.5 23.5H32M25 28l-1 1.1M30 28l1 1.1"/></g><path d="M27.5 17.5v-2.5" stroke="#2b7a5f" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+  // ---------- small helpers ----------
+  const INTL = {'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', en: 'en-MY', ms: 'ms-MY', my: 'my-MM', id: 'id-ID', vi: 'vi-VN', th: 'th-TH', km: 'km-KH', bn: 'bn-BD', ne: 'ne-NP'};
+  const loc = () => INTL[DP.lang] || 'en';
+  const asDate = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T12:00:00') : new Date(DP.toMs(v));
+  const fmt = {
+    date: v => v ? new Intl.DateTimeFormat(loc(), {year: 'numeric', month: 'short', day: 'numeric'}).format(asDate(v)) : '',
+    day: v => v ? new Intl.DateTimeFormat(loc(), {month: 'short', day: 'numeric', weekday: 'short'}).format(asDate(v)) : '',
+    time: v => v ? new Intl.DateTimeFormat(loc(), {hour: '2-digit', minute: '2-digit'}).format(asDate(v)) : '',
+    dt: v => v ? new Intl.DateTimeFormat(loc(), {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}).format(asDate(v)) : '',
+    n: (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString(loc(), {maximumFractionDigits: d}),
+    ago(v) {
+      const ms = DP.toMs(v); if (!ms) return '';
+      const s = (Date.now() - ms) / 1000, rtf = new Intl.RelativeTimeFormat(loc(), {numeric: 'auto'});
+      if (s < 60) return rtf.format(0, 'second'); if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
+      if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour'); if (s < 86400 * 30) return rtf.format(-Math.round(s / 86400), 'day');
+      return fmt.date(ms);
+    },
+  };
+  const hash = s => [...String(s || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const initials = n => { n = String(n || '?').trim(); const w = n.split(/\s+/); return /[㐀-鿿]/.test(n) ? n.slice(-2) : (w.length > 1 ? w[0][0] + w[w.length - 1][0] : n.slice(0, 2)).toUpperCase(); };
+  const av = (u, cls = '') => u && u.photo ? `<span class="av ${cls}" style="background-image:url('${esc(u.photo)}')"></span>` : `<span class="av c${hash(u && (u.uid || u.id || u.name)) % 6 + 1} ${cls}">${esc(initials(u && u.name))}</span>`;
+  const roleName = r => t('role_' + r);
+  const pill = (txt, c = '') => `<span class="pill ${c}">${esc(txt)}</span>`;
+  const empty = (ic, title, text = '', act = '') => `<div class="empty"><div class="e-ic">${icon(ic)}</div><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${act}</div>`;
+
+  function toast(msg, bad) {
+    $$('.toast').forEach(x => x.remove());
+    const d = document.createElement('div'); d.className = 'toast' + (bad ? ' bad' : '');
+    d.innerHTML = icon(bad ? 'alert' : 'check') + `<span>${esc(msg)}</span>`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2800);
+  }
+
+  // Bottom sheet on phones, centred dialog on larger screens. Returns {el, close, q}.
+  function sheet({title, sub = '', body = '', foot = '', wide = false, onClose}) {
+    const d = document.createElement('dialog'); d.className = 'sheet' + (wide ? ' wide' : '');
+    d.innerHTML = `<div class="sh-h"><h2>${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}</h2><button class="btn ghost ico sm" data-x aria-label="${esc(t('close'))}">${icon('x')}</button></div>
+      <div class="sh-b">${body}</div>${foot ? `<div class="sh-f">${foot}</div>` : ''}`;
+    document.body.appendChild(d);
+    const close = () => { if (d.open) d.close(); };
+    d.addEventListener('close', () => { onClose && onClose(); d.remove(); });
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) close(); });
+    d.showModal();
+    return {el: d, close, q: s => $(s, d)};
+  }
+  // Our own yes/no box (window.confirm is blocked in some places)
+  function ask(msg, {ok = t('ok'), cancel = t('cancel'), danger = false, title = ''} = {}) {
+    return new Promise(res => {
+      let ans = false;
+      const s = sheet({title: title || msg, body: title ? `<p class="sub">${esc(msg)}</p>` : '',
+        foot: `<button class="btn ghost" data-no>${esc(cancel)}</button><button class="btn ${danger ? 'danger' : 'primary'}" data-ok>${esc(ok)}</button>`,
+        onClose: () => res(ans)});
+      s.q('[data-no]').onclick = () => s.close();
+      s.q('[data-ok]').onclick = () => { ans = true; s.close(); };
+    });
+  }
+  // Popover menu next to a button. items: [{id, icon, label, on, danger}] or {sep:true} or {html}
+  function menu(anchor, items, onPick) {
+    $$('.menu').forEach(m => m.remove());
+    const m = document.createElement('div'); m.className = 'menu';
+    m.innerHTML = items.map(x => x.sep ? '<hr>' : x.html ? x.html : `<button data-id="${esc(x.id)}" class="${x.on ? 'on' : ''} ${x.danger ? 'danger' : ''}">${x.icon ? icon(x.icon) : ''}<span style="flex:1">${esc(x.label)}</span>${x.on ? icon('check') : ''}</button>`).join('');
+    document.body.appendChild(m);
+    const r = anchor.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    let left = Math.min(Math.max(8, r.right - w), innerWidth - w - 8), top = r.bottom + 8;
+    if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
+    m.style.left = left + 'px'; m.style.top = top + 'px';
+    const off = e => { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } };
+    setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
+    m.onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; m.remove(); document.removeEventListener('pointerdown', off, true); onPick(b.dataset.id); };
+    return m;
+  }
+  function langMenu(anchor, langs) {
+    menu(anchor, DP.LANGS.filter(l => langs.includes(l.id)).map(l => ({id: l.id, label: l.name, on: l.id === DP.lang})), id => DP.setLang(id));
+  }
+  const langSeg = langs => `<div class="langsw" role="group" aria-label="${esc(t('language'))}">${DP.LANGS.filter(l => langs.includes(l.id)).map(l => `<button data-lang="${l.id}" class="${l.id === DP.lang ? 'on' : ''}" title="${esc(l.name)}">${esc(l.short)}</button>`).join('')}</div>`;
+
+  // ---------- login screen ----------
+  function loginScreen(root, o) {
+    const langs = o.langs;
+    let phone = null, cc = DP.ls.get('dp.cc') || '+60', timer = null;
+    const shell = () => {
+      root.innerHTML = `<div class="login">
+        <section class="hero">
+          <div class="brand"><span class="logo">${LOGO}</span><div><b>${esc(t('brand'))}</b><small>${esc(o.sub)}</small></div></div>
+          <div><h1>${esc(o.heroTitle)}</h1><p>${esc(o.heroText)}</p>
+            <div class="feats">${o.feats.map(([ic, s]) => `<span>${icon(ic)}${esc(s)}</span>`).join('')}</div></div>
+          <div class="copy">© ${new Date().getFullYear()} LKE · v${esc(window.APP_VERSION)}</div>
+          <svg class="art" viewBox="0 0 48 48">${LOGO.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>
+        </section>
+        <section class="pane">
+          <div class="ptop">${langs.length <= 4 ? langSeg(langs).replace('langsw', 'langsw login-lang') : `<button class="btn line sm" data-langmenu>${icon('globe')}<span>${esc(DP.LANGS.find(l => l.id === DP.lang).name)}</span>${icon('chevD')}</button>`}</div>
+          <div class="mbrand"><span class="logo">${LOGO}</span><div><b>${esc(t('brand'))}</b><small>${esc(o.sub)}</small></div></div>
+          <div class="lform"></div>
+          <p class="lfoot">${esc(t('loginHelp'))}</p>
+        </section></div>`;
+      const sw = $('.login-lang', root); if (sw) sw.style.display = 'inline-flex';
+      root.onclick = e => {
+        const b = e.target.closest('[data-lang]'); if (b) DP.setLang(b.dataset.lang);
+        const m = e.target.closest('[data-langmenu]'); if (m) langMenu(m, langs);
+      };
+    };
+    const errText = c => ({'not-registered': t('notRegistered'), 'bad-phone': t('badPhone'), 'bad-code': t('badCode'), 'too-many': t('tooMany'), net: t('netErr')}[c] || t('netErr'));
+    const msg = (s, bad) => { const m = $('.lmsg', root); if (m) { m.textContent = s || ''; m.classList.toggle('bad', !!bad); } };
+    const demoNote = () => DP.demo ? `<div class="note">${icon('info')}<span>${esc(t('demoLoginNote', {code: DP.DEMO_CODE}))}</span></div>` : '';
+    function stepPhone() {
+      clearInterval(timer);
+      $('.lform', root).innerHTML = `<div><h2>${esc(t('welcome'))}</h2></div><p class="lead">${esc(t('loginLead'))}</p>
+        <form class="stack" novalidate>
+          <label class="field"><span>${esc(t('phone'))}</span>
+            <div class="phone"><select name="cc" aria-label="${esc(t('countryCode'))}">${DP.COUNTRIES.map(([c, n]) => `<option value="${c}"${c === cc ? ' selected' : ''}>${n} ${c}</option>`).join('')}</select>
+            <input name="p" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="12-345 6789" value="${esc(phone ? phone.replace(cc, '') : '')}" required></div></label>
+          <button class="btn primary lg block">${esc(t('sendCode'))}${icon('chevR')}</button>
+          <p class="lmsg"></p>${demoNote()}</form>`;
+      const f = $('form', root); setTimeout(() => f.elements.p.focus(), 50);
+      f.onsubmit = async e => {
+        e.preventDefault();
+        cc = f.elements.cc.value; DP.ls.set('dp.cc', cc);
+        phone = DP.normPhone(f.elements.p.value, cc);
+        if (!phone) return msg(t('badPhone'), true);
+        const b = $('button.primary', f); b.disabled = true; msg(t('sending'));
+        try { await DP.login.send(phone); stepCode(); }
+        catch (err) { msg(errText(err.code), true); b.disabled = false; }
+      };
+    }
+    function stepCode() {
+      $('.lform', root).innerHTML = `<div><h2>${esc(t('enterCode'))}</h2></div><p class="lead">${esc(t('codeSent', {p: DP.showPhone(phone)}))}</p>
+        <form class="stack" novalidate>
+          <div class="otp">${[0, 1, 2, 3, 4, 5].map(i => `<input inputmode="numeric" autocomplete="${i ? 'off' : 'one-time-code'}" maxlength="${i ? 1 : 6}" aria-label="${i + 1}">`).join('')}</div>
+          <button class="btn primary lg block">${esc(t('login'))}</button>
+          <p class="lmsg"></p>
+          <div class="row between"><button type="button" class="linkbtn" data-back>${icon('chevL')} ${esc(t('changeNumber'))}</button><button type="button" class="linkbtn" data-resend></button></div>
+          ${demoNote()}</form>`;
+      const f = $('form', root), ins = $$('.otp input', f);
+      const code = () => ins.map(i => i.value).join('');
+      const fill = s => { s = s.replace(/\D/g, '').slice(0, 6); ins.forEach((x, i) => { x.value = s[i] || ''; }); (ins[Math.min(s.length, 5)]).focus(); if (s.length === 6) f.requestSubmit(); };
+      ins.forEach((x, i) => {
+        x.oninput = () => { if (x.value.length > 1) return fill(x.value); x.value = x.value.replace(/\D/g, ''); if (x.value && i < 5) ins[i + 1].focus(); if (code().length === 6) f.requestSubmit(); };
+        x.onkeydown = e => { if (e.key === 'Backspace' && !x.value && i) { ins[i - 1].focus(); ins[i - 1].value = ''; } };
+        x.onpaste = e => { e.preventDefault(); fill((e.clipboardData || window.clipboardData).getData('text')); };
+      });
+      ins[0].focus();
+      $('[data-back]', f).onclick = stepPhone;
+      const rs = $('[data-resend]', f); let left = 60;
+      const tick = () => { rs.disabled = left > 0; rs.textContent = left > 0 ? t('resendIn', {s: left}) : t('resend'); left--; };
+      clearInterval(timer); tick(); timer = setInterval(tick, 1000);
+      rs.onclick = async () => { if (left > 0) return; msg(t('sending')); try { await DP.login.send(phone); left = 60; msg(t('codeSentAgain')); } catch (err) { msg(errText(err.code), true); } };
+      let busy = false;
+      f.onsubmit = async e => {
+        e.preventDefault(); if (busy) return;
+        if (code().length < 6) return msg(t('enterSix'), true);
+        busy = true; const b = $('button.primary', f); b.disabled = true; msg(t('checking'));
+        try { await DP.login.verify(phone, code()); clearInterval(timer); }
+        catch (err) { msg(errText(err.code), true); b.disabled = false; busy = false; ins.forEach(x => { x.value = ''; }); ins[0].focus(); }
+      };
+    }
+    shell(); stepPhone();
+    return {redraw: () => { const p = phone; shell(); phone = p; stepPhone(); }};
+  }
+
+  // ---------- app shell ----------
+  // o = {sub, nav:[{id, icon, label, group}], dock:[ids], fab:{id, icon}, langs, user, onNav, onMenu}
+  function shell(root, o) {
+    const groups = [...new Set(o.nav.map(n => n.group || ''))];
+    const navBtn = n => `<button class="nav-i" data-nav="${n.id}">${icon(n.icon)}<span>${esc(n.label)}</span><b class="badge" data-badge="${n.id}"></b></button>`;
+    const u = o.user;
+    root.innerHTML = `<div class="app">
+      <aside class="side">
+        <div class="brand"><span class="logo">${LOGO}</span><div><b>${esc(t('brand'))}</b><small>${esc(o.sub)}</small></div></div>
+        <nav>${groups.map(g => (g ? `<div class="grp">${esc(g)}</div>` : '') + o.nav.filter(n => (n.group || '') === g && !n.hideSide).map(navBtn).join('')).join('')}</nav>
+        <div class="foot"><span class="sync" data-sync></span><span style="flex:1"></span><span>v${esc(window.APP_VERSION)}</span></div>
+      </aside>
+      <div class="main">
+        <header class="top">
+          <div class="brand"><span class="logo">${LOGO}</span><div><b>${esc(t('brand'))}</b><small>${esc(o.sub)}</small></div></div>
+          <div class="t-title"><h1 data-title></h1><small data-subtitle></small></div>
+          <div class="top-act">
+            <span class="sync m" data-sync></span>
+            ${o.langs.length <= 4 ? langSeg(o.langs) : ''}
+            <button class="iconbtn langbtn" data-langmenu title="${esc(t('language'))}" style="${o.langs.length > 4 ? 'display:grid!important' : ''}">${icon('globe')}</button>
+            <button class="iconbtn" data-bell title="${esc(t('notifications'))}">${icon('bell')}<b class="badge" data-badge="bell"></b></button>
+            <button class="me" data-me>${av(u)}<span class="nm">${esc(u.name)}<small>${esc(roleName(u.role))}</small></span></button>
+          </div>
+        </header>
+        ${DP.demo ? `<div class="demo-strip">${icon('info')}<span>${esc(t('demoStrip'))}</span></div>` : ''}
+        <div class="content" id="content"></div>
+      </div>
+      <nav class="dock">${o.dock.map(id => { if (o.fab && id === o.fab.id) return `<button class="fab" data-nav="${id}" aria-label="${esc(o.fab.label)}"><span class="plus">${icon(o.fab.icon)}</span></button>`;
+        const n = o.nav.find(x => x.id === id); if (!n) return ''; return `<button data-nav="${id}">${icon(n.icon)}<span>${esc(n.short || n.label)}</span><b class="badge" data-badge="${id}"></b></button>`; }).join('')}</nav>
+    </div>`;
+    const content = $('#content', root);
+    root.onclick = e => {
+      const nb = e.target.closest('[data-nav]'); if (nb) return o.onNav(nb.dataset.nav);
+      const lb = e.target.closest('[data-lang]'); if (lb) return DP.setLang(lb.dataset.lang);
+      const lm = e.target.closest('[data-langmenu]'); if (lm) return langMenu(lm, o.langs);
+      const me = e.target.closest('[data-me]'); if (me) return o.onMe(me);
+      const bell = e.target.closest('[data-bell]'); if (bell) return o.onBell && o.onBell(bell);
+    };
+    const top = $('.top', root);
+    addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 4), {passive: true});
+    const api = {
+      content,
+      active(id, title, sub = '') {
+        $$('[data-nav]', root).forEach(b => b.classList.toggle('on', b.dataset.nav === id || (o.alias && o.alias[id] === b.dataset.nav)));
+        $('[data-title]', root).textContent = title; $('[data-subtitle]', root).textContent = sub;
+        document.title = title + ' · LKE';
+      },
+      badge(id, n) { $$(`[data-badge="${id}"]`, root).forEach(b => { b.textContent = n ? (n > 99 ? '99+' : n) : ''; }); },
+      sync(n, online = navigator.onLine) {
+        $$('[data-sync]', root).forEach(s => {
+          s.className = 'sync' + (s.classList.contains('m') ? ' m' : '') + (n || !online ? ' pend' : '');
+          s.innerHTML = !online ? icon('cloudOff') + `<span>${esc(t('offline'))}</span>` : n ? icon('upload') + `<span>${esc(t('pendingN', {n}))}</span>` : icon('cloud') + `<span>${esc(t('synced'))}</span>`;
+        });
+      },
+      full(on) { content.classList.toggle('full', !!on); },
+    };
+    return api;
+  }
+  // Mobile page title (desktop shows it in the top bar)
+  const mtitle = (title, sub = '') => `<div class="mtitle"><h1>${esc(title)}</h1>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+
+  window.DPUI = {icon, LOGO, fmt, av, roleName, pill, empty, toast, sheet, ask, menu, langMenu, loginScreen, shell, mtitle, hash};
+})();

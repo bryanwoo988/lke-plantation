@@ -1,0 +1,117 @@
+{
+ "bn": {
+  "brand": "LKE ডুরিয়ান বাগান",
+  "nf_announce": "{who}-এর নতুন ঘোষণা",
+  "nf_postNew": "{who} {s}-এ ছবি পোস্ট করেছেন",
+  "nf_problemNew": "{who} {tree}-এ {kind} জানিয়েছেন",
+  "nf_taskApproved": "{type} অনুমোদিত হয়েছে",
+  "nf_taskNew": "নতুন কাজ: {date} তারিখে {type}",
+  "nf_taskReturned": "{type} ফেরত এসেছে: {reason}"
+ },
+ "en": {
+  "brand": "LKE Durian Farm",
+  "nf_announce": "New announcement from {who}",
+  "nf_lowStock": "Store is running low",
+  "nf_measureOut": "{s} {b}: {i} out of normal range",
+  "nf_postNew": "{who} posted a photo at {s}",
+  "nf_problemNew": "{who} reported {kind} at {tree}",
+  "nf_review": "{tree}: a change needs your review",
+  "nf_taskApproved": "{type} was approved",
+  "nf_taskNew": "New task: {type} on {date}",
+  "nf_taskReturned": "{type} was sent back: {reason}",
+  "nf_taskSubmitted": "{who} submitted {type}"
+ },
+ "id": {
+  "brand": "Kebun Durian LKE",
+  "nf_announce": "Pengumuman baru dari {who}",
+  "nf_postNew": "{who} mengirim foto di {s}",
+  "nf_problemNew": "{who} melaporkan {kind} di {tree}",
+  "nf_taskApproved": "{type} disetujui",
+  "nf_taskNew": "Tugas baru: {type} tanggal {date}",
+  "nf_taskReturned": "{type} dikembalikan: {reason}"
+ },
+ "km": {
+  "brand": "ចម្ការធូរេន LKE",
+  "nf_announce": "សេចក្តីប្រកាសថ្មីពី {who}",
+  "nf_postNew": "{who} បានផ្សាយរូបថតនៅ {s}",
+  "nf_problemNew": "{who} រាយការណ៍ {kind} នៅ {tree}",
+  "nf_taskApproved": "{type} បានអនុម័ត",
+  "nf_taskNew": "ការងារថ្មី៖ {type} ថ្ងៃ {date}",
+  "nf_taskReturned": "{type} ត្រូវបានបញ្ជូនត្រឡប់៖ {reason}"
+ },
+ "ms": {
+  "brand": "Ladang Durian LKE",
+  "nf_announce": "Pengumuman baharu dari {who}",
+  "nf_lowStock": "Stok stor hampir habis",
+  "nf_measureOut": "{s} {b}: {i} di luar julat normal",
+  "nf_postNew": "{who} hantar gambar di {s}",
+  "nf_problemNew": "{who} lapor {kind} di {tree}",
+  "nf_review": "{tree}: perubahan perlu disemak",
+  "nf_taskApproved": "{type} diluluskan",
+  "nf_taskNew": "Tugas baharu: {type} pada {date}",
+  "nf_taskReturned": "{type} dipulangkan: {reason}",
+  "nf_taskSubmitted": "{who} hantar {type}"
+ },
+ "my": {
+  "brand": "LKE ဒူးရင်းခြံ",
+  "nf_announce": "{who} မှ ကြေညာချက်အသစ်",
+  "nf_postNew": "{who} သည် {s} တွင် ဓာတ်ပုံတင်သည်",
+  "nf_problemNew": "{who} သည် {tree} တွင် {kind} တင်ပြသည်",
+  "nf_taskApproved": "{type} အတည်ပြုပြီး",
+  "nf_taskNew": "အလုပ်အသစ်- {date} {type}",
+  "nf_taskReturned": "{type} ပြန်ပို့ခံရ- {reason}"
+ },
+ "ne": {
+  "brand": "LKE डुरियन बगैंचा",
+  "nf_announce": "{who} को नयाँ सूचना",
+  "nf_postNew": "{who} ले {s} मा फोटो पोस्ट गर्नुभयो",
+  "nf_problemNew": "{who} ले {tree} मा {kind} जनाउनुभयो",
+  "nf_taskApproved": "{type} स्वीकृत भयो",
+  "nf_taskNew": "नयाँ काम: {date} मा {type}",
+  "nf_taskReturned": "{type} फिर्ता भयो: {reason}"
+ },
+ "th": {
+  "brand": "สวนทุเรียน LKE",
+  "nf_announce": "ประกาศใหม่จาก {who}",
+  "nf_postNew": "{who} โพสต์รูปที่ {s}",
+  "nf_problemNew": "{who} แจ้ง {kind} ที่ {tree}",
+  "nf_taskApproved": "{type} อนุมัติแล้ว",
+  "nf_taskNew": "งานใหม่: {type} วันที่ {date}",
+  "nf_taskReturned": "{type} ถูกส่งกลับ: {reason}"
+ },
+ "vi": {
+  "brand": "Vườn sầu riêng LKE",
+  "nf_announce": "Thông báo mới từ {who}",
+  "nf_postNew": "{who} đăng ảnh ở {s}",
+  "nf_problemNew": "{who} báo {kind} ở {tree}",
+  "nf_taskApproved": "{type} đã được duyệt",
+  "nf_taskNew": "Việc mới: {type} ngày {date}",
+  "nf_taskReturned": "{type} bị trả lại: {reason}"
+ },
+ "zh-Hans": {
+  "brand": "LKE 榴莲园",
+  "nf_announce": "{who} 发了新公告",
+  "nf_lowStock": "仓库库存不足",
+  "nf_measureOut": "{s} {b}：{i} 超出正常范围",
+  "nf_postNew": "{who} 在 {s} 发了照片",
+  "nf_problemNew": "{who} 报告 {tree}：{kind}",
+  "nf_review": "{tree}：有改动需要审核",
+  "nf_taskApproved": "{type}已通过",
+  "nf_taskNew": "新工作：{date} {type}",
+  "nf_taskReturned": "{type}被退回：{reason}",
+  "nf_taskSubmitted": "{who} 提交了{type}"
+ },
+ "zh-Hant": {
+  "brand": "LKE 榴蓮園",
+  "nf_announce": "{who} 發了新公告",
+  "nf_lowStock": "倉庫庫存不足",
+  "nf_measureOut": "{s} {b}：{i} 超出正常範圍",
+  "nf_postNew": "{who} 在 {s} 發了照片",
+  "nf_problemNew": "{who} 報告 {tree}：{kind}",
+  "nf_review": "{tree}：有改動需要審覈",
+  "nf_taskApproved": "{type}已通過",
+  "nf_taskNew": "新工作：{date} {type}",
+  "nf_taskReturned": "{type}被退回：{reason}",
+  "nf_taskSubmitted": "{who} 提交了{type}"
+ }
+}

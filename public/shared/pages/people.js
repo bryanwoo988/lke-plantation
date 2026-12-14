@@ -1,0 +1,184 @@
+// People: accounts (phone number = login), roles and what each role may do, login records, change log.
+(function () {
+  const {$, $$, esc, t} = DP;
+  const {icon, fmt, sheet, toast, pill, empty, ask, av} = DPUI;
+  const L = DPLogic;
+  const ROLE_C = {superadmin: 'gold', management: 'blue', manager: 'green', worker: ''};
+  // roles I may give: superadmin → all below, management → manager/worker, manager → worker if allowed
+  const mayGive = () => ({superadmin: ['management', 'manager', 'worker'], management: ['manager', 'worker'], manager: App.settings.managersCanAddWorkers ? ['worker'] : []}[App.user.role] || []);
+  App.canAddPeople = () => mayGive().length > 0;
+
+  async function saveUser(d) {
+    if (DP.demo) {
+      const all = await DPStore.list('users');
+      if (all.some(u => u.phone === d.phone && u.id !== d.uid)) throw Object.assign(new Error('x'), {code: 'phone-used'});
+      const id = d.uid || DP.newId();
+      const {uid, ...rest} = d;
+      await DPStore.set('users', id, {...rest, ...(uid ? {} : {createdAt: Date.now()})});
+      return {uid: id};
+    }
+    return DP.callFn('saveUser', d);
+  }
+  const errText = c => ({'phone-used': t('phoneUsed'), 'bad-phone': t('badPhone'), 'bad-name': t('badName'), 'permission-denied': t('noPermission'), 'bad-role': t('noPermission'), net: t('netErr')}[c] || t('saveFail'));
+
+  App.page('people', {title: 'nav_people', icon: 'users', perm: 'people', render(el, p) {
+    const st = {tab: p.tab || 'all', q: ''};
+    el.innerHTML = DPUI.mtitle(t('nav_people')) + `<div class="pagehead"><p>${esc(t('peopleLead'))}</p>${App.canAddPeople() ? `<button class="btn primary" data-add>${icon('plus')}${esc(t('addPerson'))}</button>` : ''}</div>
+      <div class="toolbar"><div class="seg" data-tabs>${['all', 'management', 'manager', 'worker', 'inactive'].map(k => `<button data-t="${k}">${esc(t(k === 'all' ? 'all' : k === 'inactive' ? 'inactive' : 'role_' + k))}<b class="badge sm" data-n="${k}"></b></button>`).join('')}</div>${PC.searchBox(t('searchPerson'))}</div><div data-list></div>`;
+    const add = $('[data-add]', el); if (add) add.onclick = () => editPerson(null);
+    $('[data-tabs]', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { st.tab = b.dataset.t; draw(); } };
+    $('[data-q]', el).oninput = e => { st.q = e.target.value.trim().toLowerCase(); draw(); };
+    let last = {};
+    App.watch('logins', {order: ['at', 'desc'], limit: 300}, l => { last = {}; l.forEach(x => { if (!last[x.uid]) last[x.uid] = x.at; }); draw(); });
+    App.onData(draw);
+    function draw() {
+      const vis = App.users.filter(u => !u.deleted).filter(u => App.isMgmt() || (u.role === 'worker' && (!(App.user.sites || []).length || (u.sites || []).some(s => App.mySites().includes(s)))) || u.id === App.user.uid);
+      const test = {all: u => u.active !== false, inactive: u => u.active === false, management: u => u.active !== false && (u.role === 'management' || u.role === 'superadmin'), manager: u => u.active !== false && u.role === 'manager', worker: u => u.active !== false && u.role === 'worker'};
+      $$('[data-t]', el).forEach(b => { b.classList.toggle('on', b.dataset.t === st.tab); b.querySelector('b').textContent = vis.filter(test[b.dataset.t]).length || ''; });
+      const list = vis.filter(test[st.tab]).filter(u => !st.q || (u.name || '').toLowerCase().includes(st.q) || (u.phone || '').includes(st.q.replace(/\D/g, '') || '§'))
+        .sort((a, b) => DP.levelOf(a) - DP.levelOf(b) || (a.name || '').localeCompare(b.name || ''));
+      $('[data-list]', el).innerHTML = list.length ? `<div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('person'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('role'))}</th><th>${esc(t('sites'))}</th><th>${esc(t('language'))}</th><th>${esc(t('lastLogin'))}</th></tr></thead><tbody>
+        ${list.map(u => `<tr class="tap" data-u="${esc(u.id)}"><td><span class="who">${av(u, 'sm')}<span><b>${esc(u.name)}</b>${u.id === App.user.uid ? `<small>${esc(t('you'))}</small>` : ''}</span></span></td><td class="num">${esc(DP.showPhone(u.phone))}</td>
+          <td>${pill(L.roleLabel(u, App.settings), ROLE_C[u.role])}${u.active === false ? ' ' + pill(t('inactive'), 'grey') : ''}</td><td>${(u.sites || []).length ? esc(u.sites.map(App.siteName).join('、')) : `<span class="muted">${esc(t('allSites'))}</span>`}</td>
+          <td>${esc((DP.LANGS.find(l => l.id === u.lang) || {}).name || '—')}</td><td class="muted">${last[u.id] ? esc(fmt.ago(last[u.id])) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : `<div class="card">${empty('users', t('nobodyHere'))}</div>`;
+    }
+    $('[data-list]', el).onclick = e => { const r = e.target.closest('[data-u]'); if (r) editPerson(App.users.find(u => u.id === r.dataset.u)); };
+  }});
+
+  function editPerson(u) {
+    const me = App.user, give = mayGive();
+    const editable = !u ? give.length : (u.id !== me.uid && give.includes(u.role) && L.canManage(me, u));
+    const nameOk = !u || DP.isMgmt(me);
+    let cc = '+60'; const ph = u ? u.phone : '';
+    for (const [c] of DP.COUNTRIES) if (ph.startsWith(c)) { cc = c; break; }
+    const sel = new Set(u ? u.sites || [] : []);
+    const role0 = u ? u.role : give[give.length - 1];
+    const custom = r => (App.settings.roles || []).filter(x => x.base === r);
+    const s = sheet({title: u ? u.name : t('addPerson'), sub: u ? L.roleLabel(u, App.settings) : t('addPersonHint'), wide: true, body: `
+      ${u && !editable ? `<div class="warnrow">${icon('lock')}<span>${esc(u.id === me.uid ? t('cantEditSelf') : t('cantEditHigher'))}</span></div>` : ''}
+      <div class="grid2">
+        <label class="field"><span>${esc(t('name'))}<em>*</em></span><input name="name" value="${esc(u ? u.name : '')}" ${editable && nameOk ? '' : 'disabled'} autocomplete="off"></label>
+        <label class="field"><span>${esc(t('phone'))}<em>*</em></span><div class="phone"><select name="cc" ${editable ? '' : 'disabled'}>${DP.COUNTRIES.map(([c, n]) => `<option value="${c}"${c === cc ? ' selected' : ''}>${n} ${c}</option>`).join('')}</select><input name="p" type="tel" inputmode="tel" value="${esc(ph.replace(cc, ''))}" ${editable ? '' : 'disabled'} placeholder="12-345 6789"></div></label>
+        <label class="field"><span>${esc(t('role'))}</span><select name="role" ${editable ? '' : 'disabled'}>${(u && !give.includes(u.role) ? [u.role] : give).map(r => `<option value="${r}"${r === role0 ? ' selected' : ''}>${esc(t('role_' + r))}</option>`).join('')}</select></label>
+        <label class="field" data-cr><span>${esc(t('customRole'))}</span><select name="roleId" ${editable ? '' : 'disabled'}></select></label>
+        <label class="field"><span>${esc(t('language'))}</span><select name="lang" ${editable ? '' : 'disabled'}>${DP.LANGS.map(l => `<option value="${l.id}"${(u ? u.lang : 'zh-Hans') === l.id ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
+      </div>
+      <div class="field"><span>${esc(t('sites'))}</span><small>${esc(t('sitesHint'))}</small><div class="chips" data-sites>${App.sites.map(x => `<button type="button" class="chip ${sel.has(x.id) ? 'on' : ''}" data-s="${esc(x.id)}" ${editable ? '' : 'disabled'}>${esc(x.name)}</button>`).join('')}</div></div>
+      ${u ? `<label class="switch"><input type="checkbox" name="active" ${u.active !== false ? 'checked' : ''} ${editable ? '' : 'disabled'}><span></span>${esc(t('activeAccount'))}</label><p class="muted sm">${esc(t('inactiveHint'))}</p>` : ''}
+      ${u ? `<div data-hist></div>` : ''}`,
+      foot: editable ? `${u ? `<button class="btn ghost danger" data-del>${icon('trash')}</button>` : ''}<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>` : `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
+    const fillCustom = () => { const r = s.q('[name=role]').value, l = custom(r); s.q('[data-cr]').hidden = !l.length; s.q('[name=roleId]').innerHTML = `<option value="">${esc(t('role_' + r))} (${esc(t('standard'))})</option>${l.map(x => `<option value="${esc(x.id)}"${u && u.roleId === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}`; };
+    fillCustom(); s.q('[name=role]').onchange = fillCustom;
+    s.q('[data-sites]').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || b.disabled) return; sel.has(b.dataset.s) ? sel.delete(b.dataset.s) : sel.add(b.dataset.s); b.classList.toggle('on'); };
+    if (u) DPStore.list('logins', {where: [['uid', '==', u.id]], order: ['at', 'desc'], limit: 5}).then(l => { const h = s.q('[data-hist]'); if (h && l.length) h.innerHTML = `<div class="sec-h"><h4>${esc(t('recentLogins'))}</h4></div><div class="list">${l.map(x => `<div class="li"><span class="l-ic">${icon(x.app === 'workers' ? 'phone' : 'dash')}</span><span class="l-main"><b>${esc(fmt.dt(x.at))}</b><small>${esc(t('app_' + (x.app || 'workers')))}</small></span>${x.lat ? PC.gpsLink(x) : ''}</div>`).join('')}</div>`; }).catch(() => {});
+    const ok = s.q('[data-ok]');
+    if (ok) ok.onclick = async () => {
+      const name = s.q('[name=name]').value.trim(), phone = DP.normPhone(s.q('[name=p]').value, s.q('[name=cc]').value);
+      if (!name) return toast(t('badName'), true);
+      if (!phone) return toast(t('badPhone'), true);
+      const d = {uid: u ? u.id : null, name, phone, role: s.q('[name=role]').value, roleId: s.q('[name=roleId]').value || null, lang: s.q('[name=lang]').value, sites: [...sel], active: u ? s.q('[name=active]').checked : true};
+      ok.disabled = true;
+      try {
+        const r = await saveUser(d);
+        App.audit(u ? 'userEdit' : 'userAdd', r.uid, {name, role: d.role, active: d.active});
+        s.close(); toast(u ? t('saved') : t('personAdded', {n: name}));
+      } catch (e) { ok.disabled = false; toast(errText(e.code), true); }
+    };
+    const del = s.q('[data-del]');
+    if (del) del.onclick = async () => {
+      if (!await ask(t('deletePersonAsk', {n: u.name}), {danger: true, ok: t('delete')})) return;
+      try {
+        if (DP.demo) await DPStore.set('users', u.id, {active: false, deleted: true}); else await DP.callFn('deleteUser', {uid: u.id});
+        App.audit('userDelete', u.id, {name: u.name}); s.close(); toast(t('deleted'));
+      } catch (e) { toast(errText(e.code), true); }
+    };
+  }
+  App.editPerson = editPerson;
+
+  // ---------- roles & permissions ----------
+  App.page('roles', {title: 'nav_roles', icon: 'shield', perm: 'roles', render(el) {
+    el.innerHTML = DPUI.mtitle(t('nav_roles')) + `<div class="pagehead"><p>${esc(t('rolesLead'))}</p><button class="btn primary" data-add>${icon('plus')}${esc(t('newCustomRole'))}</button></div><div data-body></div>`;
+    $('[data-add]', el).onclick = () => roleSheet(null);
+    App.onData(draw);
+    function draw() {
+      const perms = App.settings.perms || {};
+      const bases = ['management', 'manager', 'worker'];
+      const has = (p, r) => (perms[p] || L.PERMS[p] || []).includes(r);
+      const customs = App.settings.roles || [];
+      $('[data-body]', el).innerHTML = `<div class="card pad0"><div class="card-h pad"><h3>${icon('shield')}${esc(t('standardRoles'))}</h3><span class="muted sm">${esc(t('superAlways'))}</span></div><div class="tblwrap"><table class="tbl perm"><thead><tr><th>${esc(t('permission'))}</th>${bases.map(r => `<th class="c">${esc(t('role_' + r))}</th>`).join('')}</tr></thead>
+        <tbody>${Object.keys(L.PERMS).map(p => `<tr><td><b>${esc(t('perm_' + p))}</b><small class="muted block">${esc(t('permd_' + p))}</small></td>${bases.map(r => `<td class="c"><label class="switch sm"><input type="checkbox" data-p="${p}" data-r="${r}" ${has(p, r) ? 'checked' : ''} ${(p === 'roles' || p === 'settings') && r !== 'management' ? 'disabled' : ''} ${App.user.role !== 'superadmin' && r === 'management' ? 'disabled' : ''}><span></span></label></td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+        <div class="card"><div class="card-h"><h3>${icon('users')}${esc(t('customRoles'))}</h3></div>${customs.length ? `<div class="list">${customs.map(c => `<button class="li tap" data-c="${esc(c.id)}"><span class="l-ic brand">${icon('shield')}</span><span class="l-main"><b>${esc(c.name)}</b><small>${esc(t('basedOn', {r: t('role_' + c.base)}))} · ${esc(t('nPeople', {n: App.users.filter(u => u.roleId === c.id).length}))}</small></span>${icon('chevR')}</button>`).join('')}</div>` : empty('shield', t('noCustomRoles'), t('customRolesHint'))}</div>`;
+      $$('[data-p]', el).forEach(c => c.onchange = async () => {
+        const p = c.dataset.p, r = c.dataset.r; const cur = new Set(perms[p] || L.PERMS[p]);
+        c.checked ? cur.add(r) : cur.delete(r);
+        await DPStore.set('settings', 'app', {perms: {...perms, [p]: [...cur]}}); App.audit('permEdit', p, {role: r, on: c.checked}); toast(t('saved'));
+      });
+      $$('[data-c]', el).forEach(b => b.onclick = () => roleSheet(customs.find(x => x.id === b.dataset.c)));
+    }
+    function roleSheet(c) {
+      const base = c ? c.base : 'manager';
+      const s = sheet({title: c ? c.name : t('newCustomRole'), wide: true, body: `<div class="grid2"><label class="field"><span>${esc(t('roleName'))}<em>*</em></span><input name="n" value="${esc(c ? c.name : '')}" placeholder="${esc(t('roleNamePh'))}"></label>
+        <label class="field"><span>${esc(t('basedOnLevel'))}</span><select name="b">${['management', 'manager', 'worker'].map(r => `<option value="${r}"${r === base ? ' selected' : ''}>${esc(t('role_' + r))}</option>`).join('')}</select></label></div>
+        <p class="muted sm">${esc(t('customRoleHint'))}</p><div class="list" data-perms></div>`,
+        foot: `${c ? `<button class="btn ghost danger" data-del>${icon('trash')}</button>` : ''}<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
+      const fill = () => { const b = s.q('[name=b]').value; const pp = c && c.base === b ? c.perms || {} : {};
+        s.q('[data-perms]').innerHTML = Object.keys(L.PERMS).filter(p => p !== 'roles' && p !== 'settings').map(p => { const def = ((App.settings.perms || {})[p] || L.PERMS[p]).includes(b); return `<label class="li"><span class="l-main"><b>${esc(t('perm_' + p))}</b><small>${esc(t('permd_' + p))}</small></span><span class="switch"><input type="checkbox" data-pp="${p}" ${(p in pp ? pp[p] : def) ? 'checked' : ''}><span></span></span></label>`; }).join(''); };
+      fill(); s.q('[name=b]').onchange = fill;
+      s.q('[data-ok]').onclick = async () => {
+        const name = s.q('[name=n]').value.trim(); if (!name) return toast(t('enterName'), true);
+        const r = {id: c ? c.id : 'r' + DP.newId().slice(0, 8), name, base: s.q('[name=b]').value, perms: Object.fromEntries($$('[data-pp]', s.el).map(x => [x.dataset.pp, x.checked]))};
+        const roles = (App.settings.roles || []).filter(x => x.id !== r.id).concat(r);
+        await DPStore.set('settings', 'app', {roles}); App.audit('roleSave', r.id, {name}); s.close(); toast(t('saved'));
+      };
+      const d = s.q('[data-del]'); if (d) d.onclick = async () => {
+        const n = App.users.filter(u => u.roleId === c.id).length;
+        if (!await ask(n ? t('deleteRoleUsedAsk', {n}) : t('deleteRoleAsk', {r: c.name}), {danger: true, ok: t('delete')})) return;
+        await DPStore.set('settings', 'app', {roles: (App.settings.roles || []).filter(x => x.id !== c.id)}); App.audit('roleDelete', c.id, {name: c.name}); s.close();
+      };
+    }
+  }});
+
+  // ---------- login records ----------
+  App.page('logins', {title: 'nav_logins', icon: 'history', perm: 'audit', render(el) {
+    const st = {month: PC.monthOf(), who: ''};
+    el.innerHTML = DPUI.mtitle(t('nav_logins')) + `<div class="pagehead"><p>${esc(t('loginsLead'))}</p></div>
+      <div class="toolbar">${PC.monthSel(st.month)}<select data-who><option value="">${esc(t('everyone'))}</option>${App.users.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('')}</select></div>
+      <div class="cols2 wide-l"><div class="card pad0" data-list></div><div class="card pad0"><div class="mapbox" style="height:420px" data-lm></div></div></div>`;
+    let list = [], un = null, m = null;
+    const lm = $('[data-lm]', el);
+    m = window.L.map(lm).setView([3.9, 102.4], 7); App.keep(() => m.remove());
+    window.L.tileLayer(DPMap.LAYERS.std.url, {maxZoom: 19, attribution: DPMap.LAYERS.std.attr}).addTo(m);
+    const g = window.L.featureGroup().addTo(m);
+    $('[data-month]', el).onchange = e => { st.month = e.target.value; load(); };
+    $('[data-who]', el).onchange = e => { st.who = e.target.value; draw(); };
+    function load() { if (un) un(); const [a, b] = PC.monthRange(st.month); un = App.watch('logins', {where: [['at', '>=', Date.parse(a + 'T00:00:00')], ['at', '<=', Date.parse(b + 'T23:59:59')]], order: ['at', 'desc']}, l => { list = l; draw(); }); }
+    function draw() {
+      const l = list.filter(x => !st.who || x.uid === st.who);
+      $('[data-list]', el).innerHTML = l.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('time'))}</th><th>${esc(t('person'))}</th><th>${esc(t('app'))}</th><th>${esc(t('location'))}</th></tr></thead><tbody>${l.slice(0, 400).map(x => `<tr ${x.lat ? `data-ll="${x.lat},${x.lng}"` : ''} class="${x.lat ? 'tap' : ''}"><td class="num">${esc(fmt.dt(x.at))}</td><td>${esc(x.name || App.userName(x.uid))}</td><td>${esc(t('app_' + (x.app || 'workers')))}</td><td>${x.lat ? `${icon('pin')} <small>±${x.acc || '?'}m</small>` : `<span class="muted">—</span>`}</td></tr>`).join('')}</tbody></table></div>` : empty('history', t('noLogins'));
+      g.clearLayers();
+      l.filter(x => x.lat).forEach(x => window.L.circleMarker([x.lat, x.lng], {radius: 7, color: '#fff', weight: 2, fillColor: '#2b7a5f', fillOpacity: .9}).bindTooltip(`${esc(x.name || '')} · ${esc(fmt.dt(x.at))}`).addTo(g));
+      if (g.getBounds().isValid()) m.fitBounds(g.getBounds().pad(0.2), {maxZoom: 16});
+      $$('[data-ll]', el).forEach(r => r.onclick = () => { const [a, b] = r.dataset.ll.split(',').map(Number); m.setView([a, b], 17); });
+    }
+    setTimeout(() => m.invalidateSize(), 100);
+    load();
+  }});
+
+  // ---------- change log ----------
+  App.page('audit', {title: 'nav_audit', icon: 'list', perm: 'audit', render(el) {
+    const st = {month: PC.monthOf(), who: '', q: ''};
+    el.innerHTML = DPUI.mtitle(t('nav_audit')) + `<div class="pagehead"><p>${esc(t('auditLead'))}</p></div>
+      <div class="toolbar">${PC.monthSel(st.month)}<select data-who><option value="">${esc(t('everyone'))}</option>${App.users.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('')}</select>${PC.searchBox(t('search'))}</div><div class="card pad0" data-list></div>`;
+    let list = [], un = null;
+    $('[data-month]', el).onchange = e => { st.month = e.target.value; load(); };
+    $('[data-who]', el).onchange = e => { st.who = e.target.value; draw(); };
+    $('[data-q]', el).oninput = e => { st.q = e.target.value.trim().toLowerCase(); draw(); };
+    function load() { if (un) un(); const [a, b] = PC.monthRange(st.month); un = App.watch('audit', {where: [['at', '>=', Date.parse(a + 'T00:00:00')], ['at', '<=', Date.parse(b + 'T23:59:59')]], order: ['at', 'desc']}, l => { list = l; draw(); }); }
+    const text = x => t('a_' + x.action, {t: x.target ? L.treeCode(x.target) : ''}) + (x.detail && x.detail.name ? ' · ' + x.detail.name : '') + (x.detail && x.detail.n ? ' · ' + x.detail.n : '');
+    function draw() {
+      const l = list.filter(x => (!st.who || x.by === st.who) && (!st.q || text(x).toLowerCase().includes(st.q) || String(x.target).toLowerCase().includes(st.q)));
+      $('[data-list]', el).innerHTML = l.length ? `<div class="list">${l.slice(0, 500).map(x => `<div class="li"><span class="l-ic">${icon(/tree|block|import|auto|past/i.test(x.action) ? 'tree' : /user|role|perm/i.test(x.action) ? 'users' : /task/i.test(x.action) ? 'tasks' : /stock/i.test(x.action) ? 'box' : 'edit')}</span><span class="l-main"><b>${esc(text(x))}</b><small>${esc(x.byName || App.userName(x.by))} · ${esc(fmt.dt(x.at))}</small></span></div>`).join('')}</div>` : empty('list', t('noAudit'));
+    }
+    load();
+  }});
+})();

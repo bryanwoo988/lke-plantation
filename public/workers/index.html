@@ -3,55 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2f7d4f">
-<title>榴莲园 · 工作</title>
+<meta name="theme-color" content="#f3f6f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>LKE · Workers</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../shared/icon.svg">
+<link rel="apple-touch-icon" href="../shared/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="../shared/vendor/leaflet.css">
 <link rel="stylesheet" href="../shared/app.css">
 </head>
 <body>
-<header><h1>榴莲园 · 工作</h1><span class="who"></span><button class="out link" hidden></button></header>
-<main id="main"></main>
+<div id="root"><div class="boot"><div class="spin"></div></div></div>
+<script src="app.js"></script>
 <script src="../shared/config.js"></script>
 <script src="../shared/vendor/leaflet.js"></script>
 <script src="../shared/vendor/firebase-app-compat.js"></script>
 <script src="../shared/vendor/firebase-auth-compat.js"></script>
 <script src="../shared/vendor/firebase-firestore-compat.js"></script>
+<script src="../shared/vendor/firebase-storage-compat.js"></script>
+<script src="../shared/vendor/firebase-messaging-compat.js"></script>
 <script src="../shared/core.js"></script>
-<script src="../shared/trees.js"></script>
+<script src="../shared/ui.js"></script>
 <script src="../shared/store.js"></script>
+<script src="../shared/photos.js"></script>
+<script src="../shared/logic.js"></script>
+<script src="../shared/trees.js"></script>
 <script src="../shared/map.js"></script>
-<script>
-// Worker app: workers and managers (managers see extra things later).
-const {$, esc, t, demo, onUser, loginScreen} = DP;
-const ALLOWED = ['worker', 'manager'];
-const main = $('#main');
-let treesUnsub = null;
-
-function showMap(user) {
-  main.innerHTML = (demo ? `<div class="demo">${esc(t('demo'))}</div>` : '') + '<div id="map"></div>' +
-    `<footer class="ver">${esc(t('version'))} ${esc(window.APP_VERSION)}</footer>`;
-  const tm = DPMap.treeMap($('#map'));
-  let first = true;
-  treesUnsub = DPStore.watch('trees', list => {
-    tm.setTrees(list);
-    if (first && list.length) { first = false; tm.fit(); }
-  });
-}
-
-onUser(user => {
-  if (treesUnsub) { treesUnsub(); treesUnsub = null; }
-  const out = $('.out');
-  if (!user) {
-    out.hidden = true; $('.who').textContent = '';
-    main.innerHTML = '<div class="center" id="lg"></div>';
-    return loginScreen($('#lg'));
-  }
-  $('.who').textContent = user.name || '';
-  out.hidden = !!user.demo; out.textContent = t('logout'); out.onclick = () => DP.auth.signOut();
-  if (!ALLOWED.includes(user.role)) { main.innerHTML = `<div class="center"><p>${esc(t('wrongApp'))}</p></div>`; return; }
-  showMap(user);
-});
-</script>
+<script src="../shared/excel.js"></script>
+<script src="../shared/app-base.js"></script>
+<script src="../shared/pages/common.js"></script>
+<script src="../shared/pages/taskops.js"></script>
+<script src="../shared/pages/problems.js"></script>
+<script src="../shared/pages/trees.js"></script>
+<script src="../shared/pages/tasks.js"></script>
+<script src="../shared/pages/work.js"></script>
+<script src="../shared/pages/reports.js"></script>
+<script src="../shared/pages/dash.js"></script>
+<script src="../shared/pages/people.js"></script>
+<script src="../shared/pages/ops.js"></script>
+<script src="../shared/pages/news.js"></script>
+<script src="../shared/pages/admin.js"></script>
+<script src="../shared/pages/home.js"></script>
+<script src="../shared/changelog.js"></script>
+<script src="../shared/demo.js"></script>
+<script src="../shared/push.js"></script>
 </body>
 </html>

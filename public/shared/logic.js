@@ -1,0 +1,242 @@
+// Business rules shared by both apps: tree numbers, task types and their fields, durian seasons,
+// checks that send things for review, blocks (which block a GPS point is in), permissions, ranking.
+(function () {
+  const {t} = DP;
+
+  // ---------- tree numbers: "LG25", "lg 025", "LG-25" are the same tree ----------
+  function treeKey(raw, site) {
+    let s = String(raw || '').trim().toUpperCase().replace(/[\s_.\-]+/g, ' ');
+    if (!s) return '';
+    if (/^\d+$/.test(s) && site) s = site + ' ' + s;
+    const m = s.match(/^([A-Z]+)\s*0*(\d+)([A-Z]?)$/);
+    if (m) return `${m[1]}-${Number(m[2])}${m[3]}`;
+    return s.replace(/\s+/g, '-');
+  }
+  const treeCode = id => String(id || '').replace('-', ' ');
+
+  // ---------- task types ----------
+  // Each field: 'off' | 'optional' | 'required'. Per-tree fields are filled for every tree row.
+  const ENTRY_FIELDS = ['count', 'variety', 'girth', 'gps', 'eremark'];
+  const TASK_FIELDS = {tree: ['photo', 'remark'], block: ['percent', 'amount', 'product', 'dose', 'ratio', 'weather', 'photo', 'remark']};
+  const fieldsOfKind = k => k === 'tree' ? [...ENTRY_FIELDS, ...TASK_FIELDS.tree] : TASK_FIELDS.block;
+  const DEFAULT_TYPES = [
+    {id: 'tie', builtin: 'tie', kind: 'tree', icon: 'tie', order: 1, fields: {count: 'required', variety: 'off', girth: 'off', gps: 'off', eremark: 'optional', photo: 'off', remark: 'optional'}},
+    {id: 'harvest', builtin: 'harvest', kind: 'tree', icon: 'fruit', order: 2, fields: {count: 'required', variety: 'optional', girth: 'off', gps: 'off', eremark: 'optional', photo: 'off', remark: 'optional'}},
+    {id: 'prune', builtin: 'prune', kind: 'tree', icon: 'scissors', order: 3, kpi: true, fields: {count: 'off', variety: 'off', girth: 'off', gps: 'off', eremark: 'off', photo: 'optional', remark: 'optional'}},
+    {id: 'measure', builtin: 'measure', kind: 'tree', icon: 'gauge', order: 4, fields: {count: 'off', variety: 'off', girth: 'required', gps: 'optional', eremark: 'optional', photo: 'off', remark: 'optional'}},
+    {id: 'water', builtin: 'water', kind: 'block', icon: 'drop', order: 5, fields: {percent: 'optional', amount: 'optional', product: 'off', dose: 'off', ratio: 'off', weather: 'off', photo: 'optional', remark: 'optional'}},
+    {id: 'weed', builtin: 'weed', kind: 'block', icon: 'sprout', order: 6, fields: {percent: 'optional', amount: 'off', product: 'off', dose: 'off', ratio: 'off', weather: 'off', photo: 'optional', remark: 'optional'}},
+    {id: 'fertilize', builtin: 'fertilize', kind: 'block', icon: 'leaf', order: 7, fields: {percent: 'optional', amount: 'optional', product: 'optional', dose: 'off', ratio: 'off', weather: 'off', photo: 'optional', remark: 'optional'}},
+    {id: 'spray', builtin: 'spray', kind: 'block', icon: 'spray', order: 8, fields: {percent: 'optional', amount: 'optional', product: 'optional', dose: 'optional', ratio: 'optional', weather: 'optional', photo: 'optional', remark: 'optional'}},
+  ];
+  // stored types override the defaults (same id), custom ones are added
+  function mergeTypes(stored) {
+    const by = Object.fromEntries((stored || []).map(x => [x.id, x]));
+    const out = DEFAULT_TYPES.map(d => by[d.id] ? {...d, ...by[d.id], fields: {...d.fields, ...(by[d.id].fields || {})}} : d);
+    for (const x of stored || []) if (!DEFAULT_TYPES.some(d => d.id === x.id)) out.push({icon: 'tasks', order: 50, ...x});
+    return out.filter(x => !x.deleted).sort((a, b) => (a.order || 99) - (b.order || 99));
+  }
+  const typeName = ty => !ty ? '' : ty.builtin && !ty.name ? t('tt_' + ty.builtin) : (ty.name || t('tt_' + ty.builtin));
+  const mode = (ty, f) => (ty && ty.fields && ty.fields[f]) || 'off';
+
+  // ---------- durian seasons ----------
+  // From the days that had tying or harvesting: a gap longer than gapDays starts a new season.
+  function seasonsFrom(days, gapDays = 60) {
+    const ds = [...new Set(days)].filter(Boolean).sort();
+    const out = [];
+    for (const d of ds) {
+      const last = out[out.length - 1];
+      if (last && (Date.parse(d) - Date.parse(last.end)) / 864e5 <= gapDays) last.end = d;
+      else out.push({start: d, end: d});
+    }
+    const perYear = {};
+    for (const s of out) { const y = s.start.slice(0, 4); perYear[y] = (perYear[y] || 0) + 1; s.year = +y; s.n = perYear[y]; s.key = s.start; }
+    return out;
+  }
+  const seasonLabel = s => s ? t('seasonLabel', {y: s.year, n: s.n}) : '';
+  const seasonOf = (seasons, date) => seasons.find(s => date >= s.start && date <= s.end) || null;
+  // manual past seasons use keys like "2019-1"; give them the same shape
+  const manualSeason = key => { const [y, n] = String(key).split('-'); return {key, year: +y, n: +n || 1, start: `${y}-01-01`, end: `${y}-01-01`, manual: true}; };
+
+  // ---------- tied vs harvested per tree, per season ----------
+  // tasks: tie/harvest tasks (any status except cancelled). Returns {treeId: {seasonKey: {tied, harvested}}}
+  function yieldByTree(tasks, seasonsBySite, manual = []) {
+    const out = {};
+    const add = (tree, key, f, n) => { const a = out[tree] || (out[tree] = {}); const b = a[key] || (a[key] = {tied: 0, harvested: 0}); b[f] += n; };
+    for (const tk of tasks) {
+      if (tk.status === 'cancelled' || !['tie', 'harvest'].includes(tk.type)) continue;
+      const f = tk.type === 'tie' ? 'tied' : 'harvested';
+      for (const e of Object.values(tk.entries || {})) {
+        if (!e.tree || !(e.count > 0)) continue;
+        const s = seasonOf(seasonsBySite[tk.site] || [], e.date || tk.date);
+        add(e.tree, s ? s.key : (e.date || tk.date).slice(0, 4) + '-x', f, Number(e.count));
+      }
+    }
+    for (const m of manual) { if (m.tied) add(m.tree, m.season, 'tied', +m.tied); if (m.harvested) add(m.tree, m.season, 'harvested', +m.harvested); }
+    return out;
+  }
+
+  // ---------- why a tree shows red ----------
+  function redReasons(tree, ctx = {}) {
+    const r = [];
+    if (ctx.problems && ctx.problems[tree.id]) r.push('reasonProblem');
+    const y = ctx.season && ctx.season[tree.id];
+    if (y && y.harvested > y.tied) r.push('reasonHarvest');
+    if (tree.status === 'dead' || tree.status === 'replant') r.push('reasonDead');
+    if (ctx.reviews && ctx.reviews[tree.id]) r.push('reasonReview');
+    return r;
+  }
+
+  // ---------- geometry ----------
+  const metres = (a, b) => {
+    const R = 6371000, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  };
+  function inPoly(p, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [yi, xi] = poly[i], [yj, xj] = poly[j];
+      if ((yi > p.lat) !== (yj > p.lat) && p.lng < (xj - xi) * (p.lat - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  // distance from a point to the edge of a polygon (rough, metres)
+  function distToPoly(p, poly) {
+    let best = Infinity;
+    const k = Math.cos(p.lat * Math.PI / 180) * 111320, m = 110540;
+    const P = [p.lng * k, p.lat * m];
+    for (let i = 0; i < poly.length; i++) {
+      const a = [poly[i][1] * k, poly[i][0] * m], b = [poly[(i + 1) % poly.length][1] * k, poly[(i + 1) % poly.length][0] * m];
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1;
+      const u = Math.max(0, Math.min(1, ((P[0] - a[0]) * dx + (P[1] - a[1]) * dy) / L));
+      best = Math.min(best, Math.hypot(P[0] - a[0] - u * dx, P[1] - a[1] - u * dy));
+    }
+    return best;
+  }
+  // Which block a GPS point is in; outside every block → nearest block, with its distance.
+  function blockAt(p, blocks) {
+    if (!p || !blocks.length) return null;
+    const withPoly = blocks.filter(b => b.poly && b.poly.length > 2);
+    for (const b of withPoly) if (inPoly(p, b.poly)) return {block: b.id, inside: true, dist: 0};
+    let best = null;
+    for (const b of withPoly) { const d = distToPoly(p, b.poly); if (!best || d < best.dist) best = {block: b.id, inside: false, dist: Math.round(d)}; }
+    return best;
+  }
+  const centroid = poly => { const n = poly.length; return {lat: poly.reduce((a, p) => a + p[0], 0) / n, lng: poly.reduce((a, p) => a + p[1], 0) / n}; };
+  const polyArea = poly => { // square metres (shoelace on a local flat projection)
+    if (!poly || poly.length < 3) return 0;
+    const c = centroid(poly), k = Math.cos(c.lat * Math.PI / 180) * 111320, m = 110540;
+    let a = 0; for (let i = 0; i < poly.length; i++) { const [y1, x1] = poly[i], [y2, x2] = poly[(i + 1) % poly.length]; a += x1 * k * y2 * m - x2 * k * y1 * m; }
+    return Math.abs(a / 2);
+  };
+
+  // ---------- permissions (Super Admin can change who has what) ----------
+  const PERMS = {
+    people:   ['superadmin', 'management'],
+    roles:    ['superadmin'],
+    trees:    ['superadmin', 'management'],
+    assign:   ['superadmin', 'management', 'manager'],
+    review:   ['superadmin', 'management', 'manager'],
+    problems: ['superadmin', 'management', 'manager'],
+    stock:    ['superadmin', 'management', 'manager'],
+    measure:  ['superadmin', 'management', 'manager'],
+    reports:  ['superadmin', 'management', 'manager'],
+    audit:    ['superadmin', 'management'],
+    settings: ['superadmin', 'management'],
+  };
+  function can(user, perm, settings) {
+    if (!user) return false;
+    if (user.role === 'superadmin') return true;
+    const custom = user.roleId && settings && (settings.roles || []).find(r => r.id === user.roleId);
+    if (custom && custom.perms && perm in custom.perms) return !!custom.perms[perm];
+    const p = (settings && settings.perms && settings.perms[perm]) || PERMS[perm] || [];
+    return p.includes(user.role);
+  }
+  // you can only manage people below your own level
+  const canManage = (me, other) => me && other && (me.role === 'superadmin' || DP.levelOf(me) < DP.levelOf(other));
+  const roleLabel = (u, settings) => { const c = u && u.roleId && settings && (settings.roles || []).find(r => r.id === u.roleId); return c ? c.name : t('role_' + (u && u.role)); };
+
+  // ---------- review checks on a per-tree row ----------
+  // returns list of {kind, ...} that management should look at
+  function entryChecks(e, tree, cfg = {}) {
+    const out = [];
+    if (!tree) return out;
+    if (e.variety && tree.variety && e.variety.trim().toLowerCase() !== tree.variety.trim().toLowerCase())
+      out.push({kind: 'variety', from: tree.variety, to: e.variety});
+    if (e.gps && typeof tree.lat === 'number') {
+      const d = metres(e.gps, tree);
+      if (d > (cfg.farMetres || 30)) out.push({kind: 'location', dist: Math.round(d), to: {lat: e.gps.lat, lng: e.gps.lng, acc: e.gps.acc}});
+    }
+    return out;
+  }
+
+  // ---------- tasks ----------
+  const STATUS = ['todo', 'doing', 'submitted', 'approved', 'returned', 'cancelled'];
+  const statusPill = s => ({todo: '', doing: 'blue', submitted: 'amber', approved: 'green', returned: 'red', cancelled: ''}[s] || '');
+  const entryList = tk => Object.entries(tk.entries || {}).map(([id, e]) => ({id, ...e})).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const treeCount = tk => new Set(entryList(tk).map(e => e.tree)).size;
+  const sessionList = tk => Object.entries(tk.sessions || {}).map(([id, s]) => ({id, ...s})).sort((a, b) => (a.startAt || 0) - (b.startAt || 0));
+  // a block task gets a red flag when a start or finish GPS is outside its block (reference only)
+  const sessionFlags = (tk, s) => {
+    const f = [];
+    if (s.startBlock && s.startBlock.block !== tk.block) f.push('startOutside');
+    if (s.endBlock && s.endBlock.block !== tk.block) f.push('endOutside');
+    if (s.startBlock && !s.startBlock.inside && s.startBlock.block === tk.block && s.startBlock.dist > 50) f.push('startNear');
+    return f;
+  };
+  const taskFlags = tk => {
+    const f = new Set();
+    for (const s of sessionList(tk)) sessionFlags(tk, s).filter(x => x !== 'startNear').forEach(x => f.add('outside'));
+    for (const e of entryList(tk)) (e.checks || []).forEach(c => f.add(c.kind));
+    return [...f];
+  };
+
+  // ---------- ranking (approved work only) ----------
+  // points per task type can be set in settings; KPI for pruning = trees per day
+  function ranking(tasks, users, {points = {}} = {}) {
+    const by = {};
+    const row = uid => by[uid] || (by[uid] = {uid, done: 0, returned: 0, points: 0, trees: 0, pruneTrees: 0, pruneDays: new Set(), days: new Set(), late: 0});
+    for (const tk of tasks) {
+      if (tk.status === 'cancelled') continue;
+      const who = tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees || [];
+      for (const uid of who) {
+        const r = row(uid);
+        if (tk.status === 'approved') { r.done++; r.points += Number(points[tk.type] ?? 1); r.days.add(tk.date); }
+        if (tk.returnedCount) r.returned += tk.returnedCount;
+      }
+      for (const e of entryList(tk)) {
+        if (!e.by) continue;
+        const r = row(e.by); r.trees++;
+        if (tk.type === 'prune') { r.pruneTrees++; r.pruneDays.add(e.date || tk.date); }
+      }
+    }
+    return Object.values(by).map(r => ({...r, user: users.find(u => (u.uid || u.id) === r.uid), prunePerDay: r.pruneDays.size ? r.pruneTrees / r.pruneDays.size : 0, days: r.days.size}))
+      .filter(r => r.user);
+  }
+
+  // ---------- stock ----------
+  function stockBalance(moves, items, site) {
+    const bal = Object.fromEntries(items.map(i => [i.id, 0]));
+    for (const m of moves) if (!site || m.site === site) bal[m.item] = (bal[m.item] || 0) + (m.dir === 'in' ? 1 : -1) * Number(m.qty || 0);
+    return bal;
+  }
+
+  // ---------- default settings ----------
+  const DEFAULT_SETTINGS = {
+    seasonGapDays: 60, farMetres: 30,
+    varieties: ['Musang King (D197)', 'Black Thorn (D200)', 'D24', 'XO', 'Red Prawn (D175)', 'D101', 'IOI', 'Tekka (D160)'],
+    problemKinds: ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other'],
+    measureItems: [
+      {id: 'ph', name: 'pH', unit: '', what: 'soil', min: 5.5, max: 6.5, onDash: true},
+      {id: 'ec', name: 'EC', unit: 'mS/cm', what: 'soil', min: null, max: null, onDash: true},
+    ],
+    units: ['bag', 'kg', 'L', 'bottle', 'pack'],
+    points: {}, managersCanAddWorkers: false, roles: [], perms: null,
+  };
+
+  window.DPLogic = {treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode,
+    seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, centroid, polyArea,
+    PERMS, can, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
+    ranking, stockBalance, DEFAULT_SETTINGS};
+})();

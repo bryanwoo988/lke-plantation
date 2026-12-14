@@ -1,10 +1,56 @@
-// Offline shell for the management app. Bump CACHE with every release (same number as APP_VERSION in shared/config.js).
-const CACHE = 'dp-management-0.2.0';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', '../shared/config.js', '../shared/core.js', '../shared/trees.js', '../shared/store.js', '../shared/map.js', '../shared/excel.js', 'app.js', '../shared/app.css',
-  '../shared/icon.svg', '../shared/vendor/leaflet.js', '../shared/vendor/exceljs.min.js', '../shared/vendor/leaflet.css',
-  '../shared/vendor/firebase-app-compat.js', '../shared/vendor/firebase-auth-compat.js', '../shared/vendor/firebase-firestore-compat.js'];
+// Offline shell. Written by tools/build-html.py from shared/sw-template.js; edit the template, not this file.
+const CACHE = 'dp-management-1.0.0';
+const SHELL = [
+  './',
+  'index.html',
+  'app.js',
+  'manifest.webmanifest',
+  '../shared/app.css',
+  '../shared/icon.svg',
+  '../shared/icon-192.png',
+  '../shared/icon-512.png',
+  '../shared/vendor/leaflet.css',
+  '../shared/config.js',
+  '../shared/vendor/leaflet.js',
+  '../shared/vendor/firebase-app-compat.js',
+  '../shared/vendor/firebase-auth-compat.js',
+  '../shared/vendor/firebase-firestore-compat.js',
+  '../shared/vendor/firebase-storage-compat.js',
+  '../shared/vendor/firebase-messaging-compat.js',
+  '../shared/core.js',
+  '../shared/ui.js',
+  '../shared/store.js',
+  '../shared/photos.js',
+  '../shared/logic.js',
+  '../shared/trees.js',
+  '../shared/map.js',
+  '../shared/excel.js',
+  '../shared/app-base.js',
+  '../shared/pages/common.js',
+  '../shared/pages/taskops.js',
+  '../shared/pages/problems.js',
+  '../shared/pages/trees.js',
+  '../shared/pages/tasks.js',
+  '../shared/pages/work.js',
+  '../shared/pages/reports.js',
+  '../shared/pages/dash.js',
+  '../shared/pages/people.js',
+  '../shared/pages/ops.js',
+  '../shared/pages/news.js',
+  '../shared/pages/admin.js',
+  '../shared/pages/home.js',
+  '../shared/changelog.js',
+  '../shared/demo.js',
+  '../shared/push.js',
+  '../shared/i18n/zh-Hans.js',
+  '../shared/i18n/zh-Hant.js',
+  '../shared/i18n/en.js',
+  '../shared/i18n/ms.js',
+  '../shared/vendor/exceljs.min.js'
+];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))));
+  // keep going if one file fails, so one missing file never stops the app from installing
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, {cache: 'reload'})).catch(() => {})))));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
@@ -14,7 +60,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
-  if (u.origin !== location.origin || u.pathname.startsWith('/__/')) return;   // map tiles and Firebase go straight to the network
+  if (u.origin !== location.origin || u.pathname.startsWith('/__/')) return;   // map tiles, fonts and Firebase go straight to the network
   if (e.request.mode === 'navigate') {
     // newest page if the server answers within 1.5 s, else the saved copy (no white screen without signal)
     const net = fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('./', c)); } return r; });
@@ -27,4 +73,15 @@ self.addEventListener('fetch', e => {
   const fresh = fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); } return r; });
   e.waitUntil(fresh.catch(() => {}));
   e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(h => h || fresh));
+});
+// phone notifications (sent by the server when someone gets a notice)
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  const n = d.notification || d.data || {};
+  e.waitUntil(self.registration.showNotification(n.title || 'LKE', {body: n.body || '', icon: '../shared/icon-192.png', badge: '../shared/icon-192.png', data: {url: (d.data && d.data.url) || './'}}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(clients.matchAll({type: 'window'}).then(ws => { const w = ws.find(x => x.url.includes(self.registration.scope)); return w ? (w.focus(), w.navigate(url)) : clients.openWindow(url); }));
 });

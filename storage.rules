@@ -1,7 +1,14 @@
 rules_version = '2';
-// Photos are added as the task and problem-report features are built. Locked until then.
+// Photos of tasks, problem reports and posts: photos/<year>/<collection>/<record>/<photo>.jpg
+// The app shrinks every photo before upload; anything that isn't a picture or is over 5 MB is refused.
 service firebase.storage {
   match /b/{bucket}/o {
+    match /photos/{year}/{col}/{rec}/{file} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && col in ['tasks', 'problems', 'posts', 'measurements', 'announcements', 'trees']
+        && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+      allow delete: if false;
+    }
     match /{all=**} { allow read, write: if false; }
   }
 }

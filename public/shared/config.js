@@ -9,4 +9,8 @@ window.FIREBASE_CONFIG = null;
 window.FUNCTIONS_REGION = 'asia-southeast1';
 
 // App version shown on the version page; bump together with CACHE in each sw.js and CHANGELOG.md.
-window.APP_VERSION = '0.2.0';
+window.APP_VERSION = '1.0.0';
+
+// Phone notifications (Firebase console → Project settings → Cloud Messaging → Web Push certificates → Key pair).
+// Not secret. While null, the apps only show notices inside the app.
+window.FCM_VAPID_KEY = null;

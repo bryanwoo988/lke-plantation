@@ -1,0 +1,204 @@
+# key	en	zh-Hans	ms
+g_overview	Overview	总览	Ringkasan
+g_work	Work	工作	Kerja
+g_garden	Farm	园地	Ladang
+g_reports	Reports	报表	Laporan
+g_team	Team	团队	Pasukan
+g_system	System	系统	Sistem
+role_superadmin	Super admin	超级管理员	Pentadbir super
+role_management	Management	管理层	Pengurusan
+role_manager	Manager	经理	Pengurus
+role_worker	Worker	工人	Pekerja
+tt_tie	Fruit tying	绑果	Ikat buah
+tt_harvest	Harvest	收成	Tuai
+tt_prune	Pruning	修枝	Cantas
+tt_measure	Measure trees	量树	Ukur pokok
+tt_water	Watering	浇水	Siram
+tt_weed	Weeding	除草	Merumput
+tt_fertilize	Fertilizing	施肥	Membaja
+tt_spray	Spraying	喷药	Meracun
+kind_tree	Per tree	按每棵树	Ikut pokok
+kind_block	Per block	按区块	Ikut blok
+st_todo	To do	待做	Belum buat
+st_doing	In progress	进行中	Sedang buat
+st_submitted	Waiting for check	待审核	Menunggu semakan
+st_approved	Approved	已通过	Diluluskan
+st_returned	Sent back	已退回	Dipulangkan
+st_cancelled	Cancelled	已取消	Dibatalkan
+f_count	Count	数量	Bilangan
+f_countTie	Fruits tied	绑果数量	Buah diikat
+f_countHarvest	Fruits harvested	收成数量	Buah dituai
+f_variety	Variety	品种	Baka
+f_girth	Trunk girth	树围	Lilitan batang
+f_gps	Tree location	树的位置	Lokasi pokok
+f_eremark	Remark	备注	Catatan
+f_photo	Photo	照片	Gambar
+f_remark	Remark for the task	工作备注	Catatan tugas
+f_percent	Percent done	完成百分比	Peratus siap
+f_amount	Amount used	用量	Jumlah digunakan
+f_product	Product	用的物品	Produk
+f_dose	Dose	剂量	Dos
+f_ratio	Mixing ratio	调配比例	Nisbah campuran
+f_weather	Weather	天气	Cuaca
+fm_off	Off	不用	Tutup
+fm_optional	Optional	可选填	Pilihan
+fm_required	Required	必填	Wajib
+flag_outside	Worked outside the assigned block	在指定区块外工作	Bekerja di luar blok yang ditetapkan
+flag_startOutside	Started outside the block	在区块外开始	Mula di luar blok
+flag_endOutside	Finished outside the block	在区块外完成	Siap di luar blok
+flag_startNear	Started near the block, not inside	在区块附近开始，不在里面	Mula dekat blok, bukan di dalam
+flag_variety	Variety differs from the tree profile	品种和树资料不同	Baka berbeza dengan profil pokok
+flag_location	Location differs from the saved one	位置和原本的不同	Lokasi berbeza dengan yang disimpan
+flag_harvest	Harvested more than tied	收成比绑果多	Dituai lebih dari diikat
+chk_variety	Variety change	品种改动	Perubahan baka
+chk_location	Location change	位置改动	Perubahan lokasi
+k_fertilizer	Fertilizer	肥料	Baja
+k_pesticide	Pesticide	农药	Racun
+k_other	Other	其他	Lain-lain
+pk_pest	Pests	虫害	Serangga perosak
+pk_disease	Disease	病害	Penyakit
+pk_trunkCrack	Trunk crack	树干裂开	Batang retak
+pk_waterlog	Waterlogged	积水	Bertakung air
+pk_fruitDrop	Fruit dropping	落果	Buah gugur
+pk_other	Other	其他	Lain-lain
+pk_unknown	Unknown	不明	Tidak diketahui
+ps_open	Open	未处理	Terbuka
+ps_seen	Seen	已看	Dilihat
+ps_resolved	Solved	已解决	Selesai
+r_today	Today	今天	Hari ini
+r_tomorrow	Tomorrow	明天	Esok
+r_week	This week	本周	Minggu ini
+r_month	This month	本月	Bulan ini
+r_quarter	Last 3 months	近 3 个月	3 bulan lepas
+tf_all	All	全部	Semua
+tf_red	Red	红色	Merah
+tf_noloc	No location	没位置	Tiada lokasi
+tf_novar	No variety	没品种	Tiada baka
+tf_noplant	No planting date	没种植日期	Tiada tarikh tanam
+tf_dead	Dead	死树	Mati
+theme_auto	Follow phone	跟随手机	Ikut telefon
+theme_light	Light	浅色	Cerah
+theme_dark	Dark	深色	Gelap
+ts_normal	Normal	正常	Normal
+ts_replant	Replant	要补种	Tanam semula
+ts_dead	Dead	死树	Mati
+u_bag	bag	包	beg
+u_kg	kg	公斤	kg
+u_L	L	升	L
+u_bottle	bottle	瓶	botol
+u_pack	pack	盒	pek
+u_g	g	克	g
+u_ml	ml	毫升	ml
+w_kpis	Key numbers	重点数字	Angka utama
+w_today	Today's work	今天的工作	Kerja hari ini
+w_review	Waiting for review	待审核	Menunggu semakan
+w_map	Map	地图	Peta
+w_season	This season	本季产量	Musim ini
+w_problems	Open problems	未解决问题	Masalah terbuka
+w_rank	Top workers this month	本月排名	Pekerja terbaik bulan ini
+w_measure	Measurements	测量	Ukuran
+w_stock	Low stock	库存不足	Stok rendah
+w_news	Announcements	公告	Pengumuman
+w_sunny	Sunny	晴天	Cerah
+w_cloudy	Cloudy	阴天	Mendung
+w_drizzle	Light rain	小雨	Hujan renyai
+w_rain	Rain	下雨	Hujan
+h_created	Created by {who}	{who} 建立	Dicipta oleh {who}
+h_edit	Edited by {who}	{who} 修改	Disunting oleh {who}
+h_start	{who} started	{who} 开始	{who} mula
+h_finish	{who} finished	{who} 完成	{who} siap
+h_submitted	{who} submitted	{who} 提交	{who} hantar
+h_approved	Approved by {who}	{who} 通过	Diluluskan oleh {who}
+h_returned	Sent back by {who}	{who} 退回	Dipulangkan oleh {who}
+np_rainNoSpray	Rain today: no spraying	今天下雨，不喷药	Hujan hari ini: tiada meracun
+np_noWorkTomorrow	No work tomorrow	明天休息	Tiada kerja esok
+np_safetyGear	Wear gloves and a mask when spraying	喷药要戴手套和口罩	Pakai sarung tangan dan topeng semasa meracun
+np_meetingTomorrow	Meeting tomorrow morning	明天早上开会	Mesyuarat esok pagi
+np_harvestStart	Harvest starts	开始收成	Musim tuai bermula
+np_heatRest	Very hot: rest and drink water	天气很热，多休息多喝水	Sangat panas: rehat dan minum air
+nf_taskNew	New task: {type} on {date}	新工作：{date} {type}	Tugas baharu: {type} pada {date}
+nf_taskSubmitted	{who} submitted {type}	{who} 提交了{type}	{who} hantar {type}
+nf_taskApproved	{type} was approved	{type}已通过	{type} diluluskan
+nf_taskReturned	{type} was sent back: {reason}	{type}被退回：{reason}	{type} dipulangkan: {reason}
+nf_problemNew	{who} reported {kind} at {tree}	{who} 报告 {tree}：{kind}	{who} lapor {kind} di {tree}
+nf_postNew	{who} posted a photo at {s}	{who} 在 {s} 发了照片	{who} hantar gambar di {s}
+nf_review	{tree}: a change needs your review	{tree}：有改动需要审核	{tree}: perubahan perlu disemak
+nf_announce	New announcement from {who}	{who} 发了新公告	Pengumuman baharu dari {who}
+nf_measureOut	{s} {b}: {i} out of normal range	{s} {b}：{i} 超出正常范围	{s} {b}: {i} di luar julat normal
+nf_lowStock	Store is running low	仓库库存不足	Stok stor hampir habis
+perm_people	People	人员	Orang
+perm_roles	Roles	角色权限	Peranan
+perm_trees	Trees and blocks	树和区块	Pokok dan blok
+perm_assign	Give out tasks	派工作	Beri tugas
+perm_review	Check tasks	审核工作	Semak tugas
+perm_problems	Solve problems	处理问题	Selesaikan masalah
+perm_stock	Store	仓库	Stor
+perm_measure	Measurements	测量	Ukuran
+perm_reports	Reports	报表	Laporan
+perm_audit	Change log and logins	改动和登录记录	Log perubahan dan log masuk
+perm_settings	Settings	设定	Tetapan
+permd_people	Add, edit and remove people	新增、编辑、删除人员	Tambah, sunting dan buang orang
+permd_roles	Change what each level can do	更改每个级别能做的事	Ubah apa yang setiap tahap boleh buat
+permd_trees	Edit trees, blocks and sites, import Excel	编辑树、区块、园地，导入 Excel	Sunting pokok, blok dan tapak, import Excel
+permd_assign	Create and change tasks	建立和修改工作	Cipta dan ubah tugas
+permd_review	Approve or send back work	通过或退回工作	Lulus atau pulangkan kerja
+permd_problems	Mark problems as seen or solved	把问题标为已看或已解决	Tanda masalah dilihat atau selesai
+permd_stock	Record stock in and out	记录入库出库	Rekod stok masuk dan keluar
+permd_measure	Add measurement readings	新增测量记录	Tambah bacaan ukuran
+permd_reports	See yield and ranking	看产量和排名	Lihat hasil dan kedudukan
+permd_audit	See who changed what and who logged in	看谁改了什么、谁登录	Lihat siapa ubah apa dan siapa log masuk
+permd_settings	Change app settings	更改系统设定	Ubah tetapan aplikasi
+set_general	General	一般	Umum
+set_sites	Sites and blocks	园地和区块	Tapak dan blok
+set_types	Task types	工作类型	Jenis tugas
+set_varieties	Varieties	品种	Baka
+set_problems	Problem types	问题类型	Jenis masalah
+set_measure	Measurement items	测量项目	Item ukuran
+set_units	Store units	仓库单位	Unit stor
+setd_general	Seasons, location checks and store rules.	季节、位置检查和仓库规则。	Musim, semakan lokasi dan peraturan stor.
+setd_sites	Your farms and their blocks.	你的园地和区块。	Ladang anda dan bloknya.
+setd_types	What workers record for each kind of work.	每种工作工人要填什么。	Apa yang pekerja rekod untuk setiap jenis kerja.
+setd_varieties	Durian varieties to choose from.	可选的榴莲品种。	Baka durian untuk dipilih.
+setd_problems	Problem types workers can report.	工人可以报告的问题类型。	Jenis masalah yang pekerja boleh lapor.
+setd_measure	Readings taken by hand in each block.	每个区块手动测量的项目。	Bacaan manual di setiap blok.
+setd_units	Units for store items.	仓库物品的单位。	Unit untuk barang stor.
+a_announce	Posted an announcement	发了公告	Hantar pengumuman
+a_autoAssign	Put trees into blocks	把树分进区块	Letak pokok dalam blok
+a_blockAdd	Added a block	新增区块	Tambah blok
+a_blockDelete	Deleted a block	删除区块	Padam blok
+a_blockEdit	Edited a block	修改区块	Sunting blok
+a_import	Imported trees	导入树资料	Import pokok
+a_measure	Saved a measurement	保存测量	Simpan ukuran
+a_pastSeason	Filled a past season {t}	补填旧季节 {t}	Isi musim lepas {t}
+a_permEdit	Changed permissions	修改权限	Ubah kebenaran
+a_roleDelete	Deleted a role	删除角色	Padam peranan
+a_roleSave	Saved a role	保存角色	Simpan peranan
+a_settings	Changed settings	修改设定	Ubah tetapan
+a_siteAdd	Added a site	新增园地	Tambah tapak
+a_siteDelete	Deleted a site	删除园地	Padam tapak
+a_siteEdit	Edited a site	修改园地	Sunting tapak
+a_stock	Recorded stock	记录库存	Rekod stok
+a_stockItemDelete	Deleted a store item	删除仓库物品	Padam barang stor
+a_stockItemSave	Saved a store item	保存仓库物品	Simpan barang stor
+a_stockMoveDelete	Deleted a stock record	删除库存记录	Padam rekod stok
+a_taskApprove	Approved a task	通过工作	Lulus tugas
+a_taskCancel	Cancelled a task	取消工作	Batal tugas
+a_taskEdit	Edited a task	修改工作	Sunting tugas
+a_taskReturn	Sent a task back	退回工作	Pulangkan tugas
+a_treeAdd	Added tree {t}	新增树 {t}	Tambah pokok {t}
+a_treeBatch	Changed several trees	批量修改树	Ubah beberapa pokok
+a_treeEdit	Edited tree {t}	修改树 {t}	Sunting pokok {t}
+a_treeLocation	Saved location of {t}	记录 {t} 的位置	Simpan lokasi {t}
+a_userAdd	Added a person	新增人员	Tambah orang
+a_userEdit	Edited a person	修改人员	Sunting orang
+a_userDelete	Deleted a person	删除人员	Padam orang
+a_reviewApply	Accepted a tree change	接受树资料改动	Terima perubahan pokok
+a_reviewKeep	Kept the old tree detail	保留旧的树资料	Kekal butiran pokok lama
+all	All	全部	Semua
+pushOn	You'll get a notice on this phone for new work and updates.	新工作和更新会通知这部手机。	Anda akan dapat notis di telefon ini untuk kerja baharu dan kemas kini.
+pushBlocked	Notifications are blocked. Allow them in your phone's browser settings.	通知被封锁了，请在手机浏览器设定里允许。	Pemberitahuan disekat. Benarkan dalam tetapan pelayar telefon.
+pushOffHint	Get a notice on this phone when you have new work.	有新工作时通知这部手机。	Dapat notis di telefon ini bila ada kerja baharu.
+layerSat	Satellite	卫星图	Satelit
+layerStd	Map	地图	Peta
+layerStreet	Streets	街道图	Jalan
+layerTopo	Terrain	地形图	Rupa bumi

@@ -1,0 +1,223 @@
+// The frame both apps run in: start-up, login, shared data (sites, blocks, people, task types, settings),
+// page router, menus, notifications, version pop-up. Each app lists its pages in window.APP_CFG.
+(function () {
+  const {$, $$, esc, t} = DP;
+  const {icon, toast, sheet, menu, fmt, av} = DPUI;
+  const L = DPLogic;
+
+  const App = window.App = {
+    cfg: window.APP_CFG, pages: {}, user: null, settings: {...L.DEFAULT_SETTINGS}, sites: [], blocks: [], users: [], types: L.DEFAULT_TYPES,
+    stockItems: [], cur: {id: null, params: {}},
+  };
+  App.page = (id, def) => { App.pages[id] = {id, ...def}; };
+
+  // ---------- data helpers ----------
+  App.siteName = code => { const s = App.sites.find(x => x.id === code); return s ? s.name : code || ''; };
+  App.siteLabel = code => { const s = App.sites.find(x => x.id === code); return s ? `${s.name} · ${s.id}` : code || ''; };
+  App.blockName = id => { const b = App.blocks.find(x => x.id === id); return b ? b.name : ''; };
+  App.blocksOf = site => App.blocks.filter(b => b.site === site).sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, {numeric: true}));
+  App.userOf = uid => App.users.find(u => u.id === uid) || (App.user && App.user.uid === uid ? App.user : null);
+  App.userName = uid => { const u = App.userOf(uid); return u ? u.name : '—'; };
+  App.typeOf = id => App.types.find(x => x.id === id) || {id, name: id, kind: 'block', fields: {}};
+  App.typeName = id => L.typeName(App.typeOf(id));
+  App.can = perm => L.can(App.user, perm, App.settings);
+  App.isMgmt = () => DP.isMgmt(App.user);
+  App.isManager = () => DP.isManager(App.user);
+  // gardens this person works with (management: all)
+  App.mySites = () => {
+    const all = App.sites.map(s => s.id);
+    if (App.isMgmt()) return all;
+    const mine = (App.user.sites || []).filter(x => all.includes(x));
+    return mine.length ? mine : (App.isManager() ? all : []);
+  };
+  App.workersOf = site => App.users.filter(u => u.active !== false && (!site || !(u.sites || []).length || (u.sites || []).includes(site)));
+  // site picked at the top of many pages (kept between visits)
+  App.site = () => { const s = DP.ls.get('dp.site'); const mine = App.mySites(); return mine.includes(s) ? s : mine[0] || ''; };
+  App.setSite = s => DP.ls.set('dp.site', s);
+  App.siteSel = (cur, {all = false} = {}) => `<select data-site class="sitesel">${all ? `<option value="">${esc(t('allSites'))}</option>` : ''}${App.mySites().map(id => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(App.siteLabel(id))}</option>`).join('')}</select>`;
+  App.siteChips = (cur, {all = false, counts = {}} = {}) => `<div class="chips" data-sitechips>${all ? `<button class="chip ${!cur ? 'on' : ''}" data-s="">${esc(t('allSites'))}</button>` : ''}${App.mySites().map(id => `<button class="chip ${id === cur ? 'on' : ''}" data-s="${esc(id)}">${esc(App.siteName(id))}${counts[id] != null ? `<small>${fmt.n(counts[id])}</small>` : ''}</button>`).join('')}</div>`;
+
+  App.audit = (action, target, detail = {}) => DPStore.add('audit', {action, target: target || '', detail, by: App.user.uid, byName: App.user.name, at: Date.now()}).catch(() => {});
+  // in-app notice (the server also sends it to the phone when push is on)
+  App.notify = (to, kind, data = {}) => {
+    for (const uid of new Set(to.filter(Boolean))) if (uid !== App.user.uid)
+      DPStore.add('notifs', {to: uid, kind, data, from: App.user.uid, fromName: App.user.name, at: Date.now(), read: false}).catch(() => {});
+  };
+  App.mgmtIds = () => App.users.filter(u => DP.isMgmt(u) && u.active !== false).map(u => u.id);
+  App.managersOf = site => App.users.filter(u => u.role === 'manager' && u.active !== false && (!(u.sites || []).length || (u.sites || []).includes(site))).map(u => u.id);
+
+  // ---------- page life: watches end when the page changes ----------
+  let pageSubs = [], dataSubs = [];
+  App.watch = (c, q, cb) => { const un = DPStore.watch(c, cb, q); pageSubs.push(un); return un; };
+  // runs cb now (once the page is on screen) and again whenever people / sites / settings / store change
+  App.onData = cb => { dataSubs.push(cb); setTimeout(() => { if (dataSubs.includes(cb)) try { cb(); } catch (e) { console.error(e); } }, 0); };
+  const endPage = () => { pageSubs.forEach(f => { try { f(); } catch (e) {} }); pageSubs = []; dataSubs = []; $$('.batchbar').forEach(x => x.remove()); };
+  App.keep = fn => pageSubs.push(fn);
+
+  // ---------- routing (#/page?x=1) ----------
+  const parse = () => {
+    const h = location.hash.replace(/^#\/?/, ''), [id, qs] = h.split('?');
+    return {id: id || App.cfg.home(App.user), params: Object.fromEntries(new URLSearchParams(qs || ''))};
+  };
+  App.go = (id, params = {}, replace = false) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== '')).toString();
+    const h = '#/' + id + (qs ? '?' + qs : '');
+    if (location.hash === h) return render();
+    replace ? history.replaceState(null, '', h) : (location.hash = h);
+    if (replace) render();
+  };
+  App.back = fallback => { if (history.length > 1) history.back(); else App.go(fallback || App.cfg.home(App.user)); };
+  let shell = null;
+  function allowed(p) { return p && (!p.perm || App.can(p.perm)) && (!p.show || p.show(App.user)); }
+  function render() {
+    if (!shell) return;
+    endPage();
+    let {id, params} = parse();
+    let p = App.pages[id];
+    if (!allowed(p)) { id = App.cfg.home(App.user); p = App.pages[id]; params = {}; }
+    App.cur = {id, params};
+    window.scrollTo(0, 0);
+    const title = typeof p.title === 'function' ? p.title(params) : t(p.title);
+    shell.active(p.nav || id, title, p.sub ? p.sub(params) : '');
+    shell.full(!!p.full);
+    const el = shell.content; el.innerHTML = '';
+    try { p.render(el, params); } catch (e) { console.error(e); el.innerHTML = DPUI.empty('alert', t('errPage'), String(e.message || e)); }
+  }
+  App.refresh = render;
+  addEventListener('hashchange', render);
+
+  // ---------- the "more" page for phones ----------
+  App.page('more', {title: 'nav_more', icon: 'grid', render(el) {
+    const items = App.cfg.nav.filter(n => !App.cfg.dock.includes(n.id)).map(n => App.pages[n.id]).filter(allowed);
+    el.innerHTML = DPUI.mtitle(t('nav_more')) + `<div class="tiles">${items.map(p => `<button class="tile" data-nav="${p.id}"><span class="t-ic">${icon(p.icon)}</span><span>${esc(t(p.title))}</span><b class="badge" data-badge="${p.id}"></b></button>`).join('')}</div>`;
+    Object.entries(badges).forEach(([k, n]) => shell.badge(k, n));
+  }});
+
+  // ---------- badges (things waiting) ----------
+  const badges = {};
+  App.badge = (id, n) => { badges[id] = n; if (shell) shell.badge(id, n); if (id !== 'more' && shell) shell.badge('more', Object.entries(badges).filter(([k]) => k !== 'more' && k !== 'bell' && !App.cfg.dock.includes(k)).reduce((a, [, v]) => a + (v || 0), 0)); };
+
+  // ---------- profile menu ----------
+  function meMenu(anchor) {
+    const u = App.user, th = DP.themeOf();
+    const m = menu(anchor, [
+      {html: `<div class="m-h">${av(u)}<div><b>${esc(u.name)}</b><small>${esc(L.roleLabel(u, App.settings))} · ${esc(DP.showPhone(u.phone))}</small></div></div>`}, {sep: true},
+      {id: 'profile', icon: 'user', label: t('myProfile')},
+      {id: 'theme', icon: th === 'dark' ? 'moon' : 'sun', label: t('theme') + ' · ' + t('theme_' + th)},
+      ...(App.cfg.langs.length > 4 || innerWidth < 1000 ? [{id: 'lang', icon: 'globe', label: t('language') + ' · ' + DP.LANGS.find(l => l.id === DP.lang).name}] : []),
+      {id: 'version', icon: 'info', label: t('nav_version') + ' · v' + window.APP_VERSION}, {sep: true},
+      {id: 'out', icon: 'logout', label: t('logout'), danger: true},
+    ], async id => {
+      if (id === 'profile') App.go('profile');
+      if (id === 'version') App.go('version');
+      if (id === 'lang') DPUI.langMenu(anchor, App.cfg.langs);
+      if (id === 'theme') { const order = ['auto', 'light', 'dark']; DP.setTheme(order[(order.indexOf(th) + 1) % 3]); toast(t('theme') + ': ' + t('theme_' + DP.themeOf())); }
+      if (id === 'out' && await DPUI.ask(t('logoutAsk'), {ok: t('logout'), danger: true})) DP.login.out();
+    });
+    return m;
+  }
+
+  // ---------- notifications ----------
+  let notifs = [];
+  const notifText = n => t('nf_' + n.kind, {who: n.fromName || '', ...n.data});
+  const NF_ICON = {taskNew: 'tasks', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', problemNew: 'bug', postNew: 'image', review: 'review', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge'};
+  function bellMenu(anchor) {
+    const list = notifs.slice(0, 30);
+    menu(anchor, list.length ? [{html: `<div class="m-h"><b style="flex:1">${esc(t('notifications'))}</b></div>`}, ...list.map(n => ({id: n.id, icon: NF_ICON[n.kind] || 'bell', label: (n.read ? '' : '● ') + notifText(n) + ' · ' + fmt.ago(n.at)})), {sep: true}, {id: '_all', icon: 'check', label: t('markAllRead')}]
+      : [{html: `<div class="empty sm"><div class="e-ic">${icon('bell')}</div><p>${esc(t('noNotifs'))}</p></div>`}], id => {
+      if (id === '_all') return notifs.filter(n => !n.read).forEach(n => DPStore.set('notifs', n.id, {read: true}));
+      const n = notifs.find(x => x.id === id); if (!n) return;
+      if (!n.read) DPStore.set('notifs', n.id, {read: true});
+      if (n.data && n.data.page) App.go(n.data.page, n.data.params || {});
+    });
+  }
+  App.notifText = notifText;
+
+  const vcmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b || '0').split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+  // ---------- version pop-up (management app shows what's new) ----------
+  function whatsNew() {
+    const seen = DP.ls.get('dp.seenVersion.' + App.cfg.name);
+    DP.ls.set('dp.seenVersion.' + App.cfg.name, window.APP_VERSION);
+    if (!App.cfg.changelogPopup || !seen || seen === window.APP_VERSION) return;
+    const news = (window.CHANGELOG || []).filter(c => vcmp(c.v, seen) > 0 || c.v === window.APP_VERSION).slice(0, 3);
+    if (!news.length) return;
+    sheet({title: t('whatsNew'), sub: 'v' + window.APP_VERSION, body: App.changelogHtml(news), foot: `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
+  }
+  App.changelogHtml = list => list.map(c => `<div class="card flat"><div class="card-h"><h3>v${esc(c.v)}</h3><span class="muted">${esc(fmt.date(c.date))}</span></div><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${(c.items[DP.lang] || c.items['zh-Hans'] || c.items.en || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+
+  // ---------- start-up ----------
+  const root = document.getElementById('root');
+  let started = false, loginUi = null, unsubs = [];
+  function stopData() { unsubs.forEach(f => f()); unsubs = []; }
+  function startData(done) {
+    stopData();
+    let need = 3; const ok = () => { if (--need === 0) done(); };
+    let once = {};
+    const first = k => { if (!once[k]) { once[k] = 1; ok(); } };
+    const emit = () => { dataSubs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
+    unsubs.push(DPStore.watch('settings', l => {
+      const s = l.find(x => x.id === 'app') || {};
+      App.settings = {...L.DEFAULT_SETTINGS, ...s};
+      App.types = L.mergeTypes(s.taskTypes || []);
+      first('s'); emit();
+    }));
+    unsubs.push(DPStore.watch('sites', l => { App.sites = l.filter(x => !x.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.id.localeCompare(b.id)); first('sites'); emit(); }));
+    unsubs.push(DPStore.watch('blocks', l => { App.blocks = l.filter(x => !x.deleted); first('b'); emit(); }));
+    if (DP.isManager(App.user)) { need++; unsubs.push(DPStore.watch('users', l => { App.users = l; first('u'); emit(); })); }
+    else App.users = [{id: App.user.uid, ...App.user}];
+    unsubs.push(DPStore.watch('stockItems', l => { App.stockItems = l.filter(x => !x.deleted).sort((a, b) => String(a.name).localeCompare(b.name)); emit(); }));
+    unsubs.push(DPStore.watch('notifs', l => {
+      notifs = l.sort((a, b) => (b.at || 0) - (a.at || 0));
+      App.badge('bell', notifs.filter(n => !n.read).length);
+    }, {where: [['to', '==', App.user.uid]], order: ['at', 'desc'], limit: 40}));
+  }
+  function buildShell() {
+    const nav = App.cfg.nav.map(n => ({...n, ...App.pages[n.id]})).filter(allowed).map(p => ({id: p.id, icon: p.icon, label: t(p.title), short: p.short ? t(p.short) : null, group: p.group ? t(p.group) : ''}));
+    const dock = App.cfg.dockFor ? App.cfg.dockFor(App.user) : App.cfg.dock;
+    App.cfg.dock = dock;
+    shell = DPUI.shell(root, {sub: t(App.cfg.sub), nav: [...nav, {id: 'more', icon: 'grid', label: t('nav_more'), hideSide: true}],
+      dock, fab: App.cfg.fab ? {...App.cfg.fab(App.user), label: t('add')} : null, langs: App.cfg.langs, user: App.user, alias: App.cfg.alias || {},
+      onNav: id => App.go(id), onMe: meMenu, onBell: bellMenu});
+    Object.entries(badges).forEach(([k, n]) => shell.badge(k, n));
+    const sync = () => shell.sync(DPStore.pending() + (DPPhotos.pending || 0));
+    DPStore.onPending = sync; DPPhotos.onPending = sync;
+    addEventListener('online', sync); addEventListener('offline', sync); sync();
+  }
+  App.rebuild = () => { buildShell(); render(); };
+
+  DP.onLang(() => { if (started) App.rebuild(); else if (loginUi) loginUi.redraw(); });
+
+  // start once the words are loaded and every page file has run
+  const domReady = new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
+  Promise.all([DP.ready, domReady]).then(() => {
+    root.innerHTML = '<div class="boot"><div class="spin"></div></div>';
+    DP.onUser(u => {
+      const was = App.user && App.user.uid;
+      App.user = u;
+      if (!u) { started = false; shell = null; stopData(); endPage(); loginUi = DPUI.loginScreen(root, App.cfg.login()); return; }
+      loginUi = null;
+      if (App.cfg.allow && !App.cfg.allow(u)) {
+        started = false; shell = null;
+        root.innerHTML = `<div class="center"><div class="card" style="max-width:420px">${DPUI.empty('lock', t('wrongAppTitle'), t('wrongApp'), `<div class="row center"><a class="btn primary" href="../workers/">${esc(t('openWorkerApp'))}</a><button class="btn ghost" id="lo">${esc(t('logout'))}</button></div>`)}</div></div>`;
+        $('#lo').onclick = () => DP.login.out();
+        return;
+      }
+      if (started && was === u.uid) { // profile changed (name, photo, role) — keep page
+        if (shell) { const me = $('[data-me]'); if (me) me.innerHTML = av(u) + `<span class="nm">${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>`; }
+        return;
+      }
+      started = true;
+      root.innerHTML = '<div class="boot"><div class="spin"></div></div>';
+      const go = async () => {
+        if (DP.demo && window.DPDemo) await DPDemo.seedIfEmpty(u);
+        startData(() => {
+          buildShell(); render(); whatsNew();
+          DP.logLogin(u, App.cfg.name);
+          App.cfg.onStart && App.cfg.onStart();
+          window.DPPush && DPPush.init();
+        });
+      };
+      go();
+    });
+  });
+})();

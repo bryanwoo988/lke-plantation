@@ -1,0 +1,241 @@
+# key	en	zh-Hans	ms
+brand	LKE Durian Farm	LKE 榴莲园	Ladang Durian LKE
+app_mgmt	Management	管理系统	Pengurusan
+app_management	Management app	管理 app	Aplikasi pengurusan
+app_workers	Workers	工作 app	Pekerja
+acre	acres	英亩	ekar
+activeAccount	Account active	账号启用中	Akaun aktif
+add	Add	新增	Tambah
+addAPhoto	Please add a photo	请加一张照片	Sila tambah gambar
+addItem	Add item	新增物品	Tambah barang
+addMeasureItem	Add measurement item	新增测量项目	Tambah item ukuran
+addNew	Add new…	新增…	Tambah baharu…
+addPastSeason	Add past season	补填旧季节	Tambah musim lepas
+addPerson	Add person	新增人员	Tambah orang
+addPersonHint	They log in with this phone number	对方用这个电话号码登录	Mereka log masuk dengan nombor telefon ini
+addPhoto	Add photo	加照片	Tambah gambar
+addReading	Add reading	新增记录	Tambah bacaan
+addSite	Add site	新增园地	Tambah tapak
+addTaskType	Add task type	新增工作类型	Tambah jenis tugas
+addTree	Add tree	新增树	Tambah pokok
+addTreeLocHint	Stand next to the tree and tap the GPS button, or leave the location empty and fill it later.	站在树旁边按 GPS，或者先不填位置，以后再补。	Berdiri di sebelah pokok dan tekan GPS, atau biarkan lokasi kosong dan isi kemudian.
+addTreeRow	Add a tree	加一棵树	Tambah pokok
+ageMonths	{n} months	{n} 个月	{n} bulan
+ageYears	{n} years	{n} 年	{n} tahun
+allBlocks	All blocks	全部区块	Semua blok
+allDoneToday	All done for today	今天的工作都做完了	Semua kerja hari ini siap
+allDoneTodayHint	Good work. Your manager will check it.	做得好，经理会检查。	Kerja bagus. Pengurus akan semak.
+allLocated	Every tree has a location	每棵树都有位置了	Semua pokok ada lokasi
+allLocatedHint	All {n} trees have a GPS point.	{n} 棵树都有 GPS 位置。	Kesemua {n} pokok ada titik GPS.
+allSites	All sites	全部园地	Semua tapak
+allTypes	All types	全部类型	Semua jenis
+alreadyThere	Already in the list	已经在列表里	Sudah ada dalam senarai
+alt	Altitude	海拔	Ketinggian
+altM	{n} m above sea level	海拔 {n} 米	{n} m dari aras laut
+amountPh	e.g. 2 hours, 300 L	例如：2 小时、300 升	cth. 2 jam, 300 L
+announcements	Announcements	公告	Pengumuman
+app	App	App	Aplikasi
+applyN	Apply to {n}	套用到 {n} 棵	Guna pada {n}
+approve	Approve	通过	Lulus
+approvedBy	Approved by {who} · {at}	{who} 已通过 · {at}	Diluluskan oleh {who} · {at}
+approvedToast	Approved	已通过	Diluluskan
+area	Area	面积	Keluasan
+assignedN	Assigned {n} trees to blocks	已把 {n} 棵树分到区块	{n} pokok telah diletakkan dalam blok
+assignees	Workers	工人	Pekerja
+auditLead	Every change made by management and managers, newest first.	管理层和经理的每一个改动，最新的在上面。	Setiap perubahan oleh pengurusan dan pengurus, yang terbaru di atas.
+autoAssign	Put trees into blocks	把树分进区块	Letak pokok dalam blok
+autoAssignAsk	Put every tree that sits inside a block into that block?	把位置在区块里面的树，自动分进那个区块？	Letak setiap pokok yang berada dalam blok ke dalam blok itu?
+autoDeduct	Deduct store stock automatically	自动扣仓库库存	Tolak stok stor secara automatik
+autoDeductHint	When a fertilizing or spraying task is approved, the amount used comes off the store.	施肥或喷药工作通过后，用掉的数量自动从仓库扣除。	Apabila tugas membaja atau meracun diluluskan, jumlah yang digunakan ditolak dari stor.
+autoDeductOff	Stock is only changed by hand.	库存只能手动更改。	Stok hanya ditukar secara manual.
+autoDeductOn	Approved fertilizing and spraying tasks deduct stock automatically.	通过的施肥和喷药工作会自动扣库存。	Tugas membaja dan meracun yang diluluskan menolak stok secara automatik.
+avgPerTree	Average per tree	平均每棵	Purata setiap pokok
+back	Back	返回	Kembali
+badCode	Wrong code. Please try again.	验证码错误，请再试一次。	Kod salah. Sila cuba lagi.
+badLatLng	Please type it like 3.8123, 101.8567	请照这个格式输入：3.8123, 101.8567	Sila taip seperti 3.8123, 101.8567
+badName	Please enter a name	请输入名字	Sila masukkan nama
+badPhone	Please check the phone number	请检查电话号码	Sila semak nombor telefon
+balance	Balance	库存	Baki
+basedOn	Based on {r}	以{r}为基础	Berdasarkan {r}
+basedOnLevel	Based on level	基础级别	Berdasarkan tahap
+batchSet	Set {f}	批量设定{f}	Tetapkan {f}
+block	Block	区块	Blok
+blockN	Block {n}	区块 {n}	Blok {n}
+blockName	Block name	区块名称	Nama blok
+blocks	Blocks	区块	Blok
+blocksOutOfRange	Out of normal range: {b}	超出正常范围：{b}	Di luar julat normal: {b}
+by	By	记录人	Oleh
+cancel	Cancel	取消	Batal
+cancelTask	Cancel task	取消工作	Batal tugas
+cancelTaskAsk	Cancel this task? The workers will no longer see it.	取消这个工作？工人将看不到它。	Batal tugas ini? Pekerja tidak akan nampak lagi.
+cantEditHigher	You can't change someone at your level or above.	你不能修改同级或更高级的人。	Anda tidak boleh ubah orang pada tahap anda atau lebih tinggi.
+cantEditSelf	You can't change your own role here.	你不能在这里改自己的角色。	Anda tidak boleh ubah peranan sendiri di sini.
+caption	Caption	说明	Kapsyen
+captionPh	What is in the photo?	照片里是什么？	Apa dalam gambar ini?
+changeNumber	Change number	换号码	Tukar nombor
+changelog	What's changed	更新记录	Perubahan
+check	Check	检查	Semak
+checkLead	Check the work, then approve it or send it back.	检查工作，然后通过或退回。	Semak kerja, kemudian luluskan atau pulangkan.
+checkLeadEarly	Not submitted yet. You can look at the progress so far.	还没提交，可以先看目前进度。	Belum dihantar. Anda boleh lihat kemajuan setakat ini.
+checkUpdate	Check for update	检查更新	Semak kemas kini
+checking	Checking…	检查中…	Menyemak…
+clear	Clear	清除	Kosongkan
+close	Close	关闭	Tutup
+code	Code	编号	Kod
+codeSent	We sent a 6-digit code to {p}	验证码已发到 {p}	Kod 6 digit telah dihantar ke {p}
+codeSentAgain	New code sent	已重新发送验证码	Kod baharu dihantar
+continueWork	Continue	继续	Teruskan
+countN	{n} fruits	{n} 粒	{n} biji
+countryCode	Country code	国家代码	Kod negara
+createdBy	Created by	建立人	Dicipta oleh
+customRole	Custom role	自定义角色	Peranan khas
+customRoleHint	Optional. A custom role changes what this person can see and do.	可选。自定义角色会改变这个人能看到和能做的事。	Pilihan. Peranan khas mengubah apa yang orang ini boleh lihat dan buat.
+customRoles	Custom roles	自定义角色	Peranan khas
+customRolesHint	Make a role like "Store keeper" based on a standard level, then change its permissions.	以标准级别为基础，建立像"仓库管理员"这样的角色，再调整权限。	Buat peranan seperti "Penjaga stor" berdasarkan tahap standard, kemudian ubah kebenarannya.
+customize	Customize	自定义	Ubah suai
+date	Date	日期	Tarikh
+days	days	天	hari
+daysWorked	Days worked	工作天数	Hari bekerja
+delete	Delete	删除	Padam
+deleteBlockAsk	Delete block {b}? Its trees stay but leave the block.	删除区块 {b}？树会保留，但不再属于这个区块。	Padam blok {b}? Pokok kekal tetapi keluar dari blok.
+deleteItemAsk	Delete {n}? Its past records stay.	删除 {n}？旧记录会保留。	Padam {n}? Rekod lama kekal.
+deleteMeasureAsk	Delete this measurement item?	删除这个测量项目？	Padam item ukuran ini?
+deleteMoveAsk	Delete this stock record?	删除这笔库存记录？	Padam rekod stok ini?
+deleteNewsAsk	Delete this announcement?	删除这个公告？	Padam pengumuman ini?
+deletePersonAsk	Delete {n}? They will no longer be able to log in.	删除 {n}？对方将无法再登录。	Padam {n}? Mereka tidak boleh log masuk lagi.
+deletePhotoAsk	Delete this photo?	删除这张照片？	Padam gambar ini?
+deletePostAsk	Delete this post?	删除这个帖子？	Padam hantaran ini?
+deleteReadingAsk	Delete this reading?	删除这笔记录？	Padam bacaan ini?
+deleteRoleAsk	Delete the role {r}?	删除角色 {r}？	Padam peranan {r}?
+deleteRoleUsedAsk	{n} people use this role. They go back to their standard level. Delete it?	{n} 个人在用这个角色，删除后会回到标准级别。确定删除？	{n} orang guna peranan ini. Mereka akan kembali ke tahap standard. Padam?
+deleteRowAsk	Delete this tree record?	删除这棵树的记录？	Padam rekod pokok ini?
+deleteSiteAsk	Delete the site {s}?	删除园地 {s}？	Padam tapak {s}?
+deleteTypeAsk	Delete this task type? Past tasks stay.	删除这个工作类型？旧工作会保留。	Padam jenis tugas ini? Tugas lama kekal.
+deleted	Deleted	已删除	Dipadam
+demoLoginNote	Demo: any registered number works, and the code is {code}.	示范版：登记过的号码都可以，验证码是 {code}。	Demo: mana-mana nombor berdaftar boleh, kodnya {code}.
+demoMode	Demo	示范版	Demo
+demoStrip	Demo data only. Nothing here is real.	这是示范数据，不是真实资料。	Data demo sahaja. Bukan data sebenar.
+details	Details	详细	Butiran
+diff	Change	变化	Perubahan
+done	Done	完成	Siap
+doneOfN	{d} of {n} done	完成 {d}/{n}	{d} daripada {n} siap
+doTask	Task	工作	Tugas
+drawHint	Tap the map to add corners ({n} so far)	在地图上点出区块的角（已点 {n} 个）	Tekan peta untuk tambah bucu ({n} setakat ini)
+dropExcel	Drop the Excel file here, or tap to choose	把 Excel 文件拖到这里，或点击选择	Letak fail Excel di sini, atau tekan untuk pilih
+dropExcelHint	One sheet per site. Tree code, latitude, longitude.	每个园地一个工作表：树编号、纬度、经度。	Satu helaian setiap tapak: kod pokok, latitud, longitud.
+dupTreeAsk	Tree {id} already has a record in this task. Save another one?	{id} 在这个工作里已经有记录，还要再存一笔吗？	Pokok {id} sudah ada rekod dalam tugas ini. Simpan satu lagi?
+edit	Edit	编辑	Sunting
+editReading	Edit reading	编辑记录	Sunting bacaan
+editTask	Edit task	编辑工作	Sunting tugas
+editTree	Edit tree {id}	编辑 {id}	Sunting pokok {id}
+enterAField	Please fill in at least one value	请至少填一项	Sila isi sekurang-kurangnya satu nilai
+enterCode	Enter the code	输入验证码	Masukkan kod
+enterName	Please enter a name	请输入名称	Sila masukkan nama
+enterQty	Please enter a quantity	请输入数量	Sila masukkan kuantiti
+enterSix	Please enter all 6 digits	请输入 6 位数字	Sila masukkan kesemua 6 digit
+enterTitle	Please enter a title	请输入标题	Sila masukkan tajuk
+errPage	Something went wrong on this page	这一页出了问题	Ada masalah pada halaman ini
+everyone	Everyone	所有人	Semua orang
+excelFail	Couldn't read this file	读不到这个文件	Tidak dapat baca fail ini
+exportExcel	Export Excel	导出 Excel	Eksport Excel
+farMetres	Location check distance	位置检查距离	Jarak semakan lokasi
+farMetresHint	A new tree location this far from the old one goes to review.	新位置离旧位置超过这个距离，就要经理审核。	Lokasi pokok baharu sejauh ini dari lokasi lama akan disemak.
+featGps	Start and finish with time and GPS	开始和完成自动记录时间、GPS	Mula dan siap dengan masa dan GPS
+featLangs	11 languages	11 种语言	11 bahasa
+featMap	Every tree on the map	每棵树都在地图上	Setiap pokok di peta
+featOffline	Works without signal	没讯号也能用	Boleh guna tanpa liputan
+featTasks	Today's work at a glance	一眼看到今天的工作	Kerja hari ini sekali pandang
+featTeam	Team, tasks and checks	团队、工作和审核	Pasukan, tugas dan semakan
+featYield	Yield by season, block and tree	按季节、区块、每棵树看产量	Hasil ikut musim, blok dan pokok
+fillLocGps	Save location here (GPS)	在这里记录位置（GPS）	Simpan lokasi di sini (GPS)
+finish	Finish	完成	Siap
+finished	Finished	已完成	Selesai
+finishedNoGps	Finished, but no GPS	已完成，但没有 GPS	Selesai, tetapi tiada GPS
+fitAll	Show all	显示全部	Tunjuk semua
+fix	Fix	修改	Betulkan
+fixKind	Change the problem type	更改问题类型	Tukar jenis masalah
+fixLogNote	Changes are kept in the task history.	修改会记录在工作历史里。	Perubahan disimpan dalam sejarah tugas.
+fixRow	Fix this record	修改这笔记录	Betulkan rekod ini
+fixValues	Fix values	修改数据	Betulkan nilai
+fixWork	Fix and resend	修改后重新提交	Betulkan dan hantar semula
+flagged	Flagged	有标记	Ditanda
+fromTask	from a task	来自工作	dari tugas
+girthCm	Girth (cm)	树围（cm）	Lilitan (cm)
+girthN	girth {n} cm	树围 {n} cm	lilitan {n} cm
+girthTrend	Girth over time	树围变化	Lilitan dari masa ke masa
+gpsFail	Couldn't get your location. Turn on GPS and try again.	拿不到位置，请开 GPS 再试。	Tidak dapat lokasi. Hidupkan GPS dan cuba lagi.
+gpsGot	Location saved (±{m} m)	已记录位置（±{m} 米）	Lokasi disimpan (±{m} m)
+gpsNote	Saves the time and your location	会记录时间和你的位置	Simpan masa dan lokasi anda
+gpsSaved	location saved	已记录位置	lokasi disimpan
+handFilled	Filled by hand	手动补填	Diisi manual
+harvestVsTied	Harvested vs tied	收成 / 绑果	Dituai / diikat
+harvested	Harvested	收成	Dituai
+harvestedThisMonth	Harvested this month	本月收成	Dituai bulan ini
+hasRecipe	has a recipe	有配方	ada resipi
+helloName	Hello, {n}	你好，{n}	Hai, {n}
+hereGps	I'm at the tree	我在树旁边	Saya di pokok
+hiddenCard	Hidden. Tap the eye to show it again.	已隐藏，点眼睛图标可再显示。	Disembunyi. Tekan ikon mata untuk tunjuk semula.
+hide	Hide	隐藏	Sembunyi
+history	History	历史	Sejarah
+howMuchDone	How much is done?	完成多少？	Berapa banyak siap?
+icon	Icon	图标	Ikon
+import	Import	导入	Import
+importAsk	Import {n} trees into {s} sites?	导入 {n} 棵树到 {s} 个园地？	Import {n} pokok ke {s} tapak?
+importDone	Imported {n} trees	已导入 {n} 棵树	{n} pokok diimport
+importExcel	Import Excel	导入 Excel	Import Excel
+importLead	Load tree numbers and GPS points from your Excel file. Trees already in the system are updated.	从 Excel 导入树的编号和 GPS 位置。已有的树会更新。	Muat nombor pokok dan titik GPS dari fail Excel. Pokok yang sedia ada akan dikemas kini.
+importN	Import {n} trees	导入 {n} 棵树	Import {n} pokok
+inactive	Inactive	已停用	Tidak aktif
+inactiveHint	An inactive account can't log in. Its records stay.	停用的账号不能登录，记录会保留。	Akaun tidak aktif tidak boleh log masuk. Rekodnya kekal.
+instructions	Instructions	说明	Arahan
+issues	Problems found	发现的问题	Masalah ditemui
+item	Item	物品	Barang
+itemName	Item name	物品名称	Nama barang
+itemNamePh	e.g. NPK 15-15-15	例如：NPK 15-15-15	cth. NPK 15-15-15
+keepFilledFields	Keep what's already in the system	保留系统里已有的资料	Kekalkan data yang sudah ada
+keepFilledHint	Trees that already have a location, variety or planting date keep it. Only empty details are filled from Excel.	已有位置、品种、种植日期的树会保留原资料，只补空白的。	Pokok yang sudah ada lokasi, baka atau tarikh tanam kekal. Hanya butiran kosong diisi dari Excel.
+keepOld	Keep old	保留旧的	Kekal yang lama
+kind	Type	类型	Jenis
+kpiPerDay	Target trees per day	每天目标棵数	Sasaran pokok sehari
+language	Language	语言	Bahasa
+lastLogin	Last login	最后登录	Log masuk terakhir
+lat	Latitude	纬度	Latitud
+layoutReset	Layout reset	已恢复默认排版	Susun atur ditetapkan semula
+lng	Longitude	经度	Longitud
+locMissing	No location yet	还没有位置	Belum ada lokasi
+locSaved	Location saved (±{a} m)	位置已记录（±{a} 米）	Lokasi disimpan (±{a} m)
+locShared	Same point as {w}	和 {w} 同一个位置	Titik sama dengan {w}
+location	Location	位置	Lokasi
+locationDiff	New location {m} m from the old one	新位置离旧位置 {m} 米	Lokasi baharu {m} m dari yang lama
+locationsLead	Trees with no GPS point or sharing a point with another tree. Walk to each tree and save its location.	没有 GPS 位置或和别的树同位置的树。走到树旁边记录位置。	Pokok tanpa titik GPS atau berkongsi titik dengan pokok lain. Pergi ke setiap pokok dan simpan lokasinya.
+login	Log in	登录	Log masuk
+loginHelp	Can't log in? Ask your manager to add your phone number.	登录不了？请经理把你的电话号码加进系统。	Tidak boleh log masuk? Minta pengurus tambah nombor telefon anda.
+loginHeroMgmt	Run every farm from one screen	一个画面管理所有园地	Urus semua ladang dari satu skrin
+loginHeroWork	Your work for today, in your language	今天的工作，用你的语言	Kerja anda hari ini, dalam bahasa anda
+loginLead	Log in with your phone number. We'll send you a code by SMS.	用电话号码登录，我们会发短信验证码给你。	Log masuk dengan nombor telefon. Kami akan hantar kod melalui SMS.
+loginTextMgmt	Trees, tasks, yield and your team, all in one place.	树、工作、产量和团队，全都在一起。	Pokok, tugas, hasil dan pasukan anda, semua di satu tempat.
+loginTextWork	See your tasks, record your work and report problems, even without signal.	看工作、记录工作、报告问题，没讯号也能用。	Lihat tugas, rekod kerja dan lapor masalah, walaupun tiada liputan.
+loginsLead	Who logged in, when, from which app and where.	谁在什么时候、用哪个 app、在哪里登录。	Siapa log masuk, bila, dari aplikasi mana dan di mana.
+logout	Log out	登出	Log keluar
+logoutAsk	Log out of this phone?	在这部手机登出？	Log keluar dari telefon ini?
+lowAccAsk	GPS is not very accurate right now (±{a} m). Save anyway?	GPS 现在不太准（±{a} 米），还是要保存吗？	GPS kurang tepat sekarang (±{a} m). Simpan juga?
+lowAlert	Alert when below	低于这个数量就提醒	Amaran bila kurang daripada
+lowAt	Alert at {n} {u}	剩 {n} {u} 时提醒	Amaran pada {n} {u}
+lowStock	Low	不足	Rendah
+makeTask	Make a task	建立工作	Buat tugas
+managersAdd	Managers can add workers	经理可以新增工人	Pengurus boleh tambah pekerja
+managersAddHint	Off: only management and the super admin add people.	关闭时：只有管理层和超级管理员能加人。	Tutup: hanya pengurusan dan pentadbir super boleh tambah orang.
+mapStat	{n} trees · {r} red	{n} 棵树 · {r} 棵红色	{n} pokok · {r} merah
+markAllRead	Mark all as read	全部标为已读	Tanda semua sudah baca
+markSeen	Mark as seen	标为已看	Tanda sudah dilihat
+maxNormal	Normal max	正常最高	Maks normal
+measureLead	Readings you take by hand in each block, like pH and EC.	每个区块手动测量的数据，例如 pH、EC。	Bacaan manual di setiap blok, seperti pH dan EC.
+minNormal	Normal min	正常最低	Min normal
+moveDown	Move down	下移	Alih ke bawah
+moveTreeAsk	This is {d} m from the saved location (GPS ±{a} m). Save the new location?	这里离原本的位置 {d} 米（GPS ±{a} 米），要保存新位置吗？	Ini {d} m dari lokasi tersimpan (GPS ±{a} m). Simpan lokasi baharu?
+moveUp	Move up	上移	Alih ke atas
+movements	Records	进出记录	Rekod
+multiBlockNote	Each block becomes its own task.	每个区块会变成一个工作。	Setiap blok menjadi tugas sendiri.
+myLocation	My location	我的位置	Lokasi saya
+myProfile	My profile	我的资料	Profil saya
+myWorkToday	My work today	我今天的工作	Kerja saya hari ini

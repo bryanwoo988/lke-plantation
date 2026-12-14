@@ -1,0 +1,316 @@
+# नेपाली
+brand	LKE डुरियन बगैंचा
+app_workers	कामदार
+welcome	स्वागत छ
+loginLead	फोन नम्बरबाट लगइन गर्नुहोस्। हामी SMS मा कोड पठाउँछौं।
+countryCode	देश कोड
+phone	फोन नम्बर
+sendCode	कोड पठाउनुहोस्
+enterCode	कोड हाल्नुहोस्
+codeSent	{p} मा ६ अंकको कोड पठाइयो
+changeNumber	नम्बर बदल्नुहोस्
+resend	फेरि पठाउनुहोस्
+resendIn	{s} सेकेन्डपछि फेरि पठाउन सकिन्छ
+enterSix	सबै ६ अंक हाल्नुहोस्
+login	लगइन
+checking	जाँच हुँदैछ…
+sending	पठाउँदैछ…
+codeSentAgain	नयाँ कोड पठाइयो
+loginHelp	लगइन हुँदैन? म्यानेजरलाई तपाईंको फोन नम्बर थप्न भन्नुहोस्।
+notRegistered	यो नम्बर दर्ता छैन। म्यानेजरलाई थप्न भन्नुहोस्।
+badPhone	फोन नम्बर जाँच गर्नुहोस्
+badCode	कोड गलत भयो। फेरि प्रयास गर्नुहोस्।
+tooMany	धेरै पटक प्रयास भयो। केही मिनेट पर्खनुहोस्।
+netErr	इन्टरनेट छैन। फेरि प्रयास गर्नुहोस्।
+loginHeroWork	आजको काम, तपाईंको भाषामा
+loginTextWork	काम हेर्नुहोस्, काम लेख्नुहोस्, समस्या जनाउनुहोस्, नेटवर्क नभए पनि।
+featTasks	आजको काम एकै नजरमा
+featGps	सुरु र सकिएको समय र GPS सहित
+featLangs	११ भाषा
+featOffline	नेटवर्क बिना पनि चल्छ
+demoLoginNote	डेमो: दर्ता भएको जुनसुकै नम्बर चल्छ, कोड {code} हो।
+wrongApp	यो नम्बरले कामदार एप प्रयोग गर्छ।
+wrongAppTitle	गलत एप
+nav_home	गृहपृष्ठ
+nav_mine	मेरो रेकर्ड
+nav_news	समाचार
+nav_map	नक्सा
+nav_more	थप
+nav_rank	श्रेणी
+nav_problems	समस्या
+nav_tasks	काम
+nav_measure	नाप
+nav_stock	गोदाम
+nav_yield	उत्पादन
+g_overview	सारांश
+g_work	काम
+g_garden	बगैंचा
+g_reports	रिपोर्ट
+myProfile	मेरो विवरण
+language	भाषा
+theme	रूप
+theme_auto	फोन अनुसार
+theme_light	उज्यालो
+theme_dark	अँध्यारो
+logout	लगआउट
+logoutAsk	यो फोनबाट लगआउट गर्ने?
+notifications	सूचना
+markAllRead	सबै पढियो भनी चिन्ह लगाउनुहोस्
+noNotifs	कुनै सूचना छैन
+offline	अफलाइन
+pendingN	{n} वटा अपलोड हुन बाँकी
+synced	सबै सुरक्षित भयो
+nav_version	संस्करण
+versionN	संस्करण {v}
+checkUpdate	अपडेट जाँच्नुहोस्
+upToDate	नयाँ संस्करण नै छ
+updating	अपडेट हुँदैछ…
+whatsNew	के नयाँ छ
+changelog	परिवर्तनहरू
+close	बन्द
+ok	ठीक छ
+cancel	रद्द
+save	सुरक्षित गर्नुहोस्
+saved	सुरक्षित भयो
+back	पछाडि
+delete	मेटाउनुहोस्
+edit	सम्पादन
+done	सकियो
+add	थप्नुहोस्
+search	खोज्नुहोस्
+today	आज
+tomorrow	भोलि
+yesterday	हिजो
+errPage	यो पृष्ठमा समस्या भयो
+noPermission	तपाईंलाई यो गर्ने अनुमति छैन
+saveFail	सुरक्षित भएन। फेरि प्रयास गर्नुहोस्।
+demoStrip	डेमो डाटा मात्र। वास्तविक होइन।
+demoMode	डेमो
+you	तपाईं
+all	सबै
+helloName	नमस्ते, {n}
+myWorkToday	मेरो आजको काम
+allDoneToday	आजको सबै काम सकियो
+allDoneTodayHint	राम्रो काम। म्यानेजरले जाँच गर्नुहुन्छ।
+noWorkToday	आज कुनै काम छैन
+noWorkTodayHint	म्यानेजरको नयाँ काम यहाँ देखिन्छ।
+nDone	{n} वटा सकियो
+startWork	सुरु गर्नुहोस्
+continueWork	जारी राख्नुहोस्
+fixWork	सच्याएर फेरि पठाउनुहोस्
+viewWork	हेर्नुहोस्
+returnedBecause	{who} ले फिर्ता पठाउनुभयो: {r}
+waitingCheck	म्यानेजरको जाँचको पर्खाइमा
+reportProblem	समस्या जनाउनुहोस्
+announcements	सूचनाहरू
+seeAllN	सबै {n} हेर्नुहोस्
+start	सुरु
+startAgain	फेरि सुरु
+finish	सकियो
+gpsNote	समय र तपाईंको स्थान राख्छ
+started	सुरु भयो
+startedNoGps	सुरु भयो, तर GPS छैन
+startedOutside	सुरु भयो, तर तपाईं ब्लक बाहिर हुनुहुन्छ
+finished	सकियो
+finishedNoGps	सकियो, तर GPS छैन
+workingSince	{t} देखि काम गर्दै
+stillWorking	काम गर्दै
+notStarted	अझै सुरु भएको छैन
+startFinish	सुरु र सकियो
+howMuchDone	कति सकियो?
+sendForCheck	जाँचका लागि पठाउनुहोस्
+submit	पठाउनुहोस्
+submitAsk	यो काम जाँचका लागि पठाउने?
+submitNote	पठाएपछि म्यानेजरले जाँच गर्नुहुन्छ।
+submitted	पठाइयो
+notYet	अझै पठाउन मिल्दैन
+needField	भर्नुहोस्: {f}
+needFinish	पहिले सकियो थिच्नुहोस्
+needOneTree	कम्तीमा एउटा रूख लेख्नुहोस्
+needPhoto	फोटो थप्नुहोस्
+needStart	पहिले सुरु थिच्नुहोस्
+treeNo	रूख नम्बर
+treeNoPh	जस्तै {s} 25
+treeNotFound	{id} भेटिएन
+saveTreeRow	यो रूख सुरक्षित गर्नुहोस्
+rowSaved	{id} सुरक्षित भयो
+rowSavedReview	सुरक्षित भयो। म्यानेजरले परिवर्तन जाँच गर्नुहुन्छ।
+rowsDone	लेखिएका रूख
+noRowsYet	अझै कुनै रूख लेखिएको छैन
+dupTreeAsk	रूख {id} यो काममा पहिले नै छ। फेरि सुरक्षित गर्ने?
+saveAnyway	जे भए पनि सुरक्षित गर्नुहोस्
+treeFirst	पहिले रूख नम्बर हाल्नुहोस्
+recordTreeGps	रूखको स्थान राख्नुहोस्
+gpsGot	स्थान राखियो (±{m} मि.)
+gpsFail	स्थान पाइएन। GPS खोलेर फेरि प्रयास गर्नुहोस्।
+readingGps	स्थान खोज्दै…
+lowAccAsk	GPS अहिले त्यति सही छैन (±{a} मि.)। सुरक्षित गर्ने?
+profileVariety	रूखको विवरणमा {v} छ
+deleteRowAsk	यो रूखको रेकर्ड मेटाउने?
+fix	सच्याउनुहोस्
+fixRow	यो रेकर्ड सच्याउनुहोस्
+photos	फोटो
+addPhoto	फोटो थप्नुहोस्
+addAPhoto	फोटो थप्नुहोस्
+deletePhotoAsk	यो फोटो मेटाउने?
+notUploaded	अझै अपलोड भएको छैन
+photoFail	फोटो अपलोड भएन
+instructions	निर्देशन
+planAmount	योजनाको मात्रा
+planTrees	रूख
+recipe	मिश्रण विधि
+noRecipe	विधि लेखिएको छैन
+outsideNote	ब्लक बाहिर सुरु भयो
+notInBlock	ब्लक बाहिर
+nearBlock	{b} नजिक ({m} मि. टाढा)
+noGps	GPS छैन
+gpsSaved	स्थान राखियो
+sentForReview	जाँचका लागि पठाइयो
+countN	{n} वटा फल
+girthN	घेरा {n} से.मि.
+nFruits	{n} वटा फल
+totalFruits	{n} वटा फल
+perTreeRow	(हरेक रूख)
+block	ब्लक
+site	बगैंचा
+date	मिति
+note	टिप्पणी
+history	इतिहास
+details	विवरण
+task	काम
+taskDetail	काम
+doTask	काम
+taskGone	यो काम मेटाइएको छ
+noPhotos	फोटो छैन
+assignees	कामदार
+createdBy	बनाउने
+approvedBy	{who} ले स्वीकृत गर्नुभयो · {at}
+nTrees	{n} वटा रूख
+optional	ऐच्छिक
+f_count	संख्या
+f_countTie	बाँधिएका फल
+f_countHarvest	टिपिएका फल
+f_variety	जात
+f_girth	काण्डको घेरा
+f_gps	रूखको स्थान
+f_eremark	टिप्पणी
+f_photo	फोटो
+f_remark	कामको टिप्पणी
+f_percent	कति प्रतिशत सकियो
+f_amount	प्रयोग भएको मात्रा
+f_product	सामान
+f_dose	मात्रा
+f_ratio	मिसाउने अनुपात
+f_weather	मौसम
+w_sunny	घमाइलो
+w_cloudy	बादल
+w_drizzle	सिमसिम पानी
+w_rain	पानी पर्दै
+st_todo	गर्न बाँकी
+st_doing	गर्दै
+st_submitted	जाँचको पर्खाइमा
+st_approved	स्वीकृत
+st_returned	फिर्ता
+st_cancelled	रद्द
+tt_tie	फल बाँध्ने
+tt_harvest	फल टिप्ने
+tt_prune	हाँगा काट्ने
+tt_measure	रूख नाप्ने
+tt_water	पानी हाल्ने
+tt_weed	झार उखेल्ने
+tt_fertilize	मल हाल्ने
+tt_spray	औषधि छर्ने
+h_created	{who} ले बनाउनुभयो
+h_edit	{who} ले सम्पादन गर्नुभयो
+h_start	{who} ले सुरु गर्नुभयो
+h_finish	{who} ले सक्नुभयो
+h_submitted	{who} ले पठाउनुभयो
+h_approved	{who} ले स्वीकृत गर्नुभयो
+h_returned	{who} ले फिर्ता पठाउनुभयो
+reportLead	समस्या म्यानेजरलाई भन्नुहोस्। फोटो भए राम्रो।
+whatProblem	के समस्या हो?
+pk_pest	कीरा
+pk_disease	रोग
+pk_trunkCrack	काण्ड चर्किएको
+pk_waterlog	पानी जमेको
+pk_fruitDrop	फल झरेको
+pk_other	अन्य
+pk_unknown	थाहा छैन
+treeOptional	ऐच्छिक। एउटा रूखको कुरा होइन भने खाली छोड्नुहोस्।
+problemNotePh	थप भन्नुहोस् (ऐच्छिक)
+sendReport	रिपोर्ट पठाउनुहोस्
+reportSent	रिपोर्ट पठाइयो
+pickKindFirst	के समस्या हो छान्नुहोस्
+tasksApproved	स्वीकृत काम
+treesRecorded	लेखिएका रूख
+daysWorked	काम गरेको दिन
+pts	अंक
+points	अंक
+noRecords	कुनै रेकर्ड छैन
+rankLead	यो महिना कसले धेरै काम गर्‍यो।
+rankNote	अंक स्वीकृत कामबाट मात्र आउँछ।
+noRankYet	यो महिना अझै श्रेणी छैन
+newsLead	अफिसको सूचना र बगैंचाका फोटो।
+sitePhotos	बगैंचाका फोटो
+noNews	कुनै सूचना छैन
+noPosts	अझै फोटो छैन
+noPostsHint	बगैंचामा देखेको कुरा सेयर गर्नुहोस्।
+newPost	फोटो पोस्ट गर्नुहोस्
+caption	विवरण
+captionPh	फोटोमा के छ?
+post	पोस्ट
+posted	पोस्ट भयो
+deletePostAsk	यो पोस्ट मेटाउने?
+np_rainNoSpray	आज पानी: औषधि नछर्ने
+np_noWorkTomorrow	भोलि बिदा
+np_safetyGear	औषधि छर्दा पन्जा र मास्क लगाउनुहोस्
+np_meetingTomorrow	भोलि बिहान बैठक
+np_harvestStart	फल टिप्न सुरु
+np_heatRest	धेरै गर्मी: आराम गर्नुहोस् र पानी पिउनुहोस्
+onlyRed	रातो मात्र
+showAll	सबै देखाउनुहोस्
+myLocation	मेरो स्थान
+fitAll	सबै हेर्नुहोस्
+mapStat	{n} रूख · {r} रातो
+layerSat	स्याटेलाइट
+layerStd	नक्सा
+layerStreet	सडक
+layerTopo	भू-बनोट
+trees	रूख
+treeProfile	रूखको विवरण
+report	जनाउनुहोस्
+reasonProblem	समस्या
+reasonHarvest	टिपिएको {h}, बाँधिएको {t} मात्र
+reasonDead	मरेको
+reasonReview	परिवर्तन जाँचको पर्खाइमा
+needsLook	हेर्नुपर्ने
+ts_normal	सामान्य
+ts_replant	फेरि रोप्नुपर्ने
+ts_dead	मरेको
+variety	जात
+planted	रोपेको मिति
+ageYears	{n} वर्ष
+ageMonths	{n} महिना
+location	स्थान
+noLocation	स्थान छैन
+openMap	नक्सा खोल्नुहोस्
+name	नाम
+nameByMgmt	नाम र फोन नम्बर व्यवस्थापनले राख्छ।
+phoneNotifs	फोन सूचना
+pushOn	नयाँ काम आउँदा यो फोनमा सूचना आउँछ।
+pushBlocked	सूचना बन्द गरिएको छ। फोनको ब्राउजर सेटिङमा अनुमति दिनुहोस्।
+pushOffHint	नयाँ काम आउँदा यो फोनमा सूचना पाउनुहोस्।
+turnOn	खोल्नुहोस्
+on	खुला
+role	पद
+role_worker	कामदार
+role_manager	म्यानेजर
+role_management	व्यवस्थापन
+role_superadmin	मुख्य एडमिन
+sites	बगैंचा
+nf_taskNew	नयाँ काम: {date} मा {type}
+nf_taskApproved	{type} स्वीकृत भयो
+nf_taskReturned	{type} फिर्ता भयो: {reason}
+nf_announce	{who} को नयाँ सूचना
+nf_postNew	{who} ले {s} मा फोटो पोस्ट गर्नुभयो
+nf_problemNew	{who} ले {tree} मा {kind} जनाउनुभयो

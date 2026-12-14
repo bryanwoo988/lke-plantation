@@ -1,0 +1,162 @@
+// Doing a task (worker app): start / finish with GPS for block tasks, tree rows for tree tasks, photos, send for checking.
+(function () {
+  const {$, $$, esc, t} = DP;
+  const {icon, fmt, toast, empty, sheet} = DPUI;
+  const L = DPLogic;
+
+  App.page('work', {title: 'doTask', icon: 'tasks', nav: 'home', render(el, p) {
+    let tk, tickT = null, busy = false;
+    const keepForm = {};
+    App.keep(() => clearInterval(tickT));
+    App.keep(DPStore.watchDoc('tasks', p.id, d => { tk = d; if (!busy) draw(); }));
+    PC.trees(App.site()); // warm the tree list for this garden
+
+    function draw() {
+      clearInterval(tickT);
+      if (tk === undefined) { el.innerHTML = '<div class="loading"><div class="spin"></div></div>'; return; }
+      if (!tk) { el.innerHTML = `<div class="card">${empty('tasks', t('taskGone'))}</div>`; return; }
+      if (tk.site) PC.trees(tk.site);
+      const ty = App.typeOf(tk.type), mineOpen = TaskOps.openSession(tk), entries = L.entryList(tk);
+      const editable = ['todo', 'doing', 'returned'].includes(tk.status);
+      const v = tk.values || {};
+      const stockItem = App.stockItems.find(i => i.id === (tk.plan || {}).product);
+      const showRecipe = stockItem && (App.isManager() || tk.showRecipe);
+      saveForm();
+      el.innerHTML = `
+        <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>${PC.statusPill(tk.status)}</div>
+        <div class="hero-card big">
+          <span class="h-ic">${icon(ty.icon || 'tasks')}</span>
+          <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : ''} · ${esc(PC.dayLabel(tk.date))}</p></div>
+        </div>
+        ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: tk.review.byName || '', r: tk.review.reason || ''}))}</span></div>` : ''}
+        ${tk.status === 'submitted' ? `<div class="note info">${icon('send')}<span>${esc(t('waitingCheck'))}</span></div>` : ''}
+        ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: (tk.review || {}).byName || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
+        ${tk.note || (tk.plan || {}).amount || (tk.planTrees || []).length ? `<div class="card instr"><div class="card-h"><h3>${icon('info')} ${esc(t('instructions'))}</h3></div>
+          ${tk.note ? `<p class="big-text">${esc(tk.note)}</p>` : ''}${(tk.plan || {}).amount ? `<p><b>${esc(t('planAmount'))}:</b> ${esc(tk.plan.amount)}</p>` : ''}
+          ${(tk.planTrees || []).length ? `<p><b>${esc(t('planTrees'))}:</b> ${esc(tk.planTrees.map(L.treeCode).join(', '))}</p>` : ''}</div>` : ''}
+        ${showRecipe ? `<div class="card"><div class="card-h"><h3>${icon('box')} ${esc(stockItem.name)}</h3></div><p class="pre">${esc(stockItem.recipe || t('noRecipe'))}</p></div>` : ''}
+        ${ty.kind === 'block' ? blockPart(tk, ty, mineOpen, editable) : treePart(tk, ty, entries, editable)}
+        ${L.mode(ty, 'photo') !== 'off' ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('photos'))}${L.mode(ty, 'photo') === 'required' ? ' <em class="req">*</em>' : ''}</h3></div>${PC.photos(tk, {add: editable, del: editable, col: 'tasks', id: tk.id})}</div>` : ''}
+        ${editable ? finishPart(tk, ty, v) : ''}`;
+      wire(ty, editable);
+      restoreForm();
+      if (mineOpen) { const tick = () => { const x = $('[data-elapsed]', el); if (x) x.textContent = dur(Date.now() - mineOpen.startAt); }; tick(); tickT = setInterval(tick, 1000); }
+    }
+    const dur = ms => { const m = Math.floor(ms / 60000); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+
+    function blockPart(tk, ty, open, editable) {
+      const ss = L.sessionList(tk);
+      return `<div class="card">
+        ${editable ? (open ? `<div class="bigact running"><div><small>${esc(t('workingSince', {t: fmt.time(open.startAt)}))}</small><b data-elapsed>0:00</b></div>
+            ${L.mode(ty, 'percent') !== 'off' ? `<div class="field"><span>${esc(t('howMuchDone'))}</span><div class="seg full" data-pct2>${[25, 50, 75, 100].map(n => `<button type="button" data-v="${n}">${n}%</button>`).join('')}</div></div>` : ''}
+            <button class="btn danger lg block" data-finish>${icon('flag')}${esc(t('finish'))}</button></div>`
+          : `<button class="btn primary lg block bigbtn" data-start>${icon('play')}<span>${esc(t(ss.length ? 'startAgain' : 'start'))}<small>${esc(t('gpsNote'))}</small></span></button>`) : ''}
+        ${ss.length ? `<div class="timeline" style="margin-top:14px">${ss.map(s => `<div class="tl"><span class="tl-ic">${icon(s.endAt ? 'check' : 'clock')}</span><div class="tl-b"><b>${esc(fmt.time(s.startAt))} – ${s.endAt ? esc(fmt.time(s.endAt)) : '…'}</b>
+          <small>${esc(App.userName(s.by))}${s.percent != null ? ' · ' + s.percent + '%' : ''}${s.startBlock && s.startBlock.block !== tk.block ? ' · ' + esc(t('notInBlock')) : ''}${!s.startGps ? ' · ' + esc(t('noGps')) : ''}</small></div></div>`).join('')}</div>` : ''}
+      </div>`;
+    }
+    function treePart(tk, ty, entries, editable) {
+      const f = k => L.mode(ty, k);
+      const mine = entries.filter(e => e.by === App.user.uid || App.isManager());
+      const total = mine.reduce((a, e) => a + (Number(e.count) || 0), 0);
+      return `${editable ? `<form class="card stack entryform" novalidate>
+          <div class="card-h"><h3>${icon('tree')} ${esc(t('addTreeRow'))}</h3></div>
+          <label class="field"><span>${esc(t('treeNo'))}<em>*</em></span>${PC.treeInput('tree', tk.site)}</label>
+          ${f('count') !== 'off' ? `<label class="field"><span>${esc(t(tk.type === 'tie' ? 'f_countTie' : tk.type === 'harvest' ? 'f_countHarvest' : 'f_count'))}${f('count') === 'required' ? '<em>*</em>' : ''}</span><div class="stepper"><button type="button" data-st="-1">${icon('minus')}</button><input name="count" type="number" inputmode="numeric" min="0" step="1"><button type="button" data-st="1">${icon('plus')}</button></div></label>` : ''}
+          ${f('girth') !== 'off' ? `<label class="field"><span>${esc(t('f_girth'))} (cm)${f('girth') === 'required' ? '<em>*</em>' : ''}</span><input name="girth" type="number" inputmode="decimal" step="0.1" min="0"></label>` : ''}
+          ${f('variety') !== 'off' ? `<label class="field"><span>${esc(t('f_variety'))}${f('variety') === 'required' ? '<em>*</em>' : ''}</span><select name="variety"><option value=""></option>${App.settings.varieties.map(v => `<option>${esc(v)}</option>`).join('')}</select><small data-varnote></small></label>` : ''}
+          ${f('gps') !== 'off' ? `<div class="field"><span>${esc(t('f_gps'))}${f('gps') === 'required' ? '<em>*</em>' : ''}</span><button type="button" class="btn line block" data-gps>${icon('crosshair')}${esc(t('recordTreeGps'))}</button><small data-gpsout></small></div>` : ''}
+          ${f('eremark') !== 'off' ? `<label class="field"><span>${esc(t('f_eremark'))}${f('eremark') === 'required' ? '<em>*</em>' : ''}</span><input name="eremark"></label>` : ''}
+          <button class="btn primary lg block">${icon('send')}${esc(t('saveTreeRow'))}</button>
+        </form>` : ''}
+        <div class="card pad0"><div class="card-h"><h3>${esc(t('rowsDone'))}</h3><span class="pill">${mine.length}</span>${f('count') !== 'off' ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(total)}))}</span>` : ''}</div>
+          ${mine.length ? `<div class="list">${mine.slice().reverse().map(e => `<div class="li"><span class="l-ic ${(e.checks || []).length ? 'amber' : 'green'}">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(e.tree))}${e.count != null ? ` · ${esc(t('nFruits', {n: e.count}))}` : ''}${e.girth != null ? ` · ${e.girth} cm` : ''}</b>
+            <small>${esc(fmt.time(e.at))}${e.variety ? ' · ' + esc(e.variety) : ''}${e.gps ? ' · ' + esc(t('gpsSaved')) : ''}${(e.checks || []).length ? ' · ' + esc(t('sentForReview')) : ''}${App.isManager() && e.by !== App.user.uid ? ' · ' + esc(App.userName(e.by)) : ''}</small></span>
+            ${editable && e.by === App.user.uid ? `<button class="btn ghost sm ico" data-rm="${e.id}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>` : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}
+        </div>`;
+    }
+    function finishPart(tk, ty, v) {
+      const fs = (L.TASK_FIELDS[ty.kind] || []).filter(f => !['photo', 'percent'].includes(f) && L.mode(ty, f) !== 'off');
+      return `<form class="card stack submitform" novalidate><div class="card-h"><h3>${icon('send')} ${esc(t('sendForCheck'))}</h3></div>
+        ${fs.map(f => TaskFieldInput(f, v[f] ?? (f === 'product' ? (tk.plan || {}).product : ''), L.mode(ty, f) === 'required')).join('')}
+        <p class="muted">${esc(t('submitNote'))}</p>
+        <button class="btn primary lg block" data-submit>${icon('send')}${esc(t('submit'))}</button></form>`;
+    }
+    // keep what was typed when the screen redraws
+    function saveForm() { $$('.submitform [name], .entryform [name]', el).forEach(x => { keepForm[x.name] = x.value; }); }
+    function restoreForm() { $$('.submitform [name], .entryform [name]', el).forEach(x => { if (keepForm[x.name] != null && x.type !== 'hidden') x.value = keepForm[x.name]; }); }
+
+    function wire(ty, editable) {
+      const on = (s, f) => { const b = $(s, el); if (b) b.onclick = f; };
+      on('[data-back]', () => App.back('home'));
+      PC.wirePhotos(el, tk, {col: 'tasks', id: tk.id});
+      on('[data-start]', async e => {
+        busy = true; e.currentTarget.disabled = true; e.currentTarget.querySelector('span').firstChild.textContent = t('readingGps');
+        const r = await TaskOps.start(tk); busy = false; draw();
+        toast(!r.gps ? t('startedNoGps') : r.where && r.where.block !== tk.block ? t('startedOutside') : t('started'), !r.gps || (r.where && r.where.block !== tk.block));
+      });
+      let pct = null;
+      $$('[data-pct2] [data-v]', el).forEach(b => b.onclick = () => { pct = b.dataset.v; $$('[data-pct2] button', el).forEach(x => x.classList.toggle('on', x === b)); });
+      on('[data-finish]', async e => {
+        const s = TaskOps.openSession(tk); if (!s) return;
+        busy = true; e.currentTarget.disabled = true; e.currentTarget.lastChild.textContent = t('readingGps');
+        const r = await TaskOps.finish(tk, s.id, {percent: pct}); busy = false; draw();
+        toast(!r.gps ? t('finishedNoGps') : t('finished'), !r.gps);
+      });
+      $$('[data-rm]', el).forEach(b => b.onclick = async () => { if (await DPUI.ask(t('deleteRowAsk'), {danger: true, ok: t('delete')})) TaskOps.removeEntry(tk, b.dataset.rm); });
+      const ef = $('.entryform', el);
+      if (ef) {
+        let tree = null, gps = null;
+        const ti = PC.wireTreeInput(ef, 'tree', () => tk.site, tr => {
+          tree = tr;
+          const vn = $('[data-varnote]', ef); if (vn) vn.textContent = tr && tr.variety ? t('profileVariety', {v: tr.variety}) : '';
+          if (tr && ef.elements.variety && !ef.elements.variety.value && tr.variety) ef.elements.variety.value = App.settings.varieties.includes(tr.variety) ? tr.variety : '';
+        });
+        $$('[data-st]', ef).forEach(b => b.onclick = () => { const i = ef.elements.count; i.value = Math.max(0, (Number(i.value) || 0) + Number(b.dataset.st)); });
+        on('[data-gps]', async e => {
+          const b = e.currentTarget, out = $('[data-gpsout]', ef); b.disabled = true; out.textContent = t('readingGps');
+          try { gps = await DP.readGps(15000); out.innerHTML = `<span class="good">${icon('check')} ${esc(t('gpsGot', {m: Math.round(gps.acc)}))}</span>`; }
+          catch (er) { gps = null; out.innerHTML = `<span class="bad">${esc(t('gpsFail'))}</span>`; }
+          b.disabled = false;
+        });
+        ef.onsubmit = async e => {
+          e.preventDefault();
+          await ti.check(); tree = ti.get();
+          if (!tree) return toast(t('treeFirst'), true);
+          const f = k => L.mode(ty, k), row = {tree: tree.id};
+          for (const k of ['count', 'girth', 'variety', 'eremark']) if (ef.elements[k]) row[k] = ef.elements[k].value;
+          for (const k of ['count', 'girth', 'variety', 'eremark']) if (f(k) === 'required' && (row[k] == null || row[k] === '')) return toast(t('needField', {f: t('f_' + k)}), true);
+          if (f('gps') === 'required' && !gps) return toast(t('needField', {f: t('f_gps')}), true);
+          if (gps) row.gps = gps;
+          const dup = L.entryList(tk).find(x => x.tree === tree.id && x.date === DP.today() && x.by === App.user.uid);
+          if (dup && !(await DPUI.ask(t('dupTreeAsk', {id: L.treeCode(tree.id)}), {ok: t('saveAnyway')}))) return;
+          const btn = $('button.primary', ef); btn.disabled = true;
+          busy = true;
+          const checks = L.entryChecks(row.gps ? {...row, gps: TaskOps.slim(row.gps)} : row, tree, App.settings);
+          await TaskOps.addEntry(tk, row, tree);
+          busy = false;
+          for (const k of ['count', 'girth', 'eremark']) delete keepForm[k];
+          delete keepForm.tree; gps = null;
+          toast(checks.length ? t('rowSavedReview') : t('rowSaved', {id: L.treeCode(tree.id)}), !!checks.length);
+          draw(); const ni = $('.entryform [name=tree]', el); if (ni) ni.focus();
+        };
+      }
+      const sf = $('.submitform', el);
+      if (sf) {
+        wirePct(sf);
+        sf.onsubmit = async e => {
+          e.preventDefault();
+          const vals = {}; $$('[name]', sf).forEach(x => { vals[x.name] = x.value; });
+          const pctLast = L.sessionList(tk).filter(s => s.percent != null).pop();
+          if (pctLast) vals.percent = pctLast.percent;
+          const miss = TaskOps.missing(tk, vals);
+          if (miss.length) return sheet({title: t('notYet'), body: `<ul class="misslist">${miss.map(m => `<li>${icon('alert')}${esc(m)}</li>`).join('')}</ul>`, foot: `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
+          if (!(await DPUI.ask(t('submitAsk'), {ok: t('submit')}))) return;
+          busy = true; $('[data-submit]', sf).disabled = true;
+          await TaskOps.submit(tk, vals); busy = false;
+          toast(t('submitted')); App.go(App.cfg.home(App.user));
+        };
+      }
+    }
+  }});
+})();

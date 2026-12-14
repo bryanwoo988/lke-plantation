@@ -1,0 +1,350 @@
+# key	en	zh-Hans	ms
+nDoing	{n} in progress	{n} 个进行中	{n} sedang dibuat
+nDone	{n} done	完成 {n} 个	{n} siap
+nFruits	{n} fruits	{n} 粒	{n} biji
+nNeedLoc	{n} trees need a location	{n} 棵树需要位置	{n} pokok perlu lokasi
+nPeople	{n} people	{n} 人	{n} orang
+nSelected	{n} selected	已选 {n} 个	{n} dipilih
+nTasksNTrees	{a} tasks · {b} trees	{a} 个工作 · {b} 棵树	{a} tugas · {b} pokok
+nTreeReviews	{n} tree changes to check	{n} 个树资料改动待审核	{n} perubahan pokok perlu disemak
+nTrees	{n} trees	{n} 棵树	{n} pokok
+name	Name	名字	Nama
+nameByMgmt	Your name and phone number are set by management.	名字和电话号码由管理层设定。	Nama dan nombor telefon ditetapkan oleh pengurusan.
+nav_audit	Change log	改动记录	Log perubahan
+nav_dash	Dashboard	总览	Papan pemuka
+nav_home	Home	首页	Utama
+nav_import	Import trees	导入树资料	Import pokok
+nav_locations	Missing locations	缺位置的树	Lokasi tiada
+nav_logins	Logins	登录记录	Log masuk
+nav_map	Map	地图	Peta
+nav_measure	Measurements	测量	Ukuran
+nav_mine	My records	我的记录	Rekod saya
+nav_more	More	更多	Lagi
+nav_news	News	公告	Berita
+nav_people	People	人员	Orang
+nav_problems	Problems	问题	Masalah
+nav_rank	Ranking	排名	Kedudukan
+nav_reviews	Reviews	审核	Semakan
+nav_roles	Roles	角色权限	Peranan
+nav_settings	Settings	设定	Tetapan
+nav_stock	Store	仓库	Stor
+nav_tasks	Tasks	工作	Tugas
+nav_trees	Trees	树	Pokok
+nav_version	Version	版本	Versi
+nav_yield	Yield	产量	Hasil
+nearBlock	Near {b} ({m} m away)	靠近 {b}（{m} 米外）	Dekat {b} ({m} m)
+needBlocksFirst	Draw blocks on the map first.	请先在地图上画区块。	Lukis blok di peta dahulu.
+needField	Please fill in: {f}	请填写：{f}	Sila isi: {f}
+needFinish	Please press Finish first	请先按完成	Sila tekan Siap dahulu
+needOneTree	Please record at least one tree	请至少记录一棵树	Sila rekod sekurang-kurangnya satu pokok
+needPhoto	Please add a photo	请加照片	Sila tambah gambar
+needStart	Please press Start first	请先按开始	Sila tekan Mula dahulu
+needsLook	Needs a look	要注意	Perlu dilihat
+netErr	No connection. Please try again.	没有网络，请再试。	Tiada sambungan. Sila cuba lagi.
+newAnnouncement	New announcement	新公告	Pengumuman baharu
+newBlock	New block	新区块	Blok baharu
+newCustomRole	New custom role	新自定义角色	Peranan khas baharu
+newItem	New item	新项目	Item baharu
+newLoc	New	新位置	Baharu
+newOnes	New	新的	Baharu
+newPost	Post photo	发照片	Hantar gambar
+newTask	New task	新工作	Tugas baharu
+newsLead	Messages from the office and photos from the farms.	办公室的公告和园地的照片。	Mesej dari pejabat dan gambar dari ladang.
+noAudit	No changes yet	还没有改动记录	Belum ada perubahan
+noBlock	No block	无区块	Tiada blok
+noBlocks	No blocks yet	还没有区块	Belum ada blok
+noBlocksYet	This site has no blocks yet. Draw them on the map.	这个园地还没有区块，请在地图上画。	Tapak ini belum ada blok. Lukis di peta.
+noCustomRoles	No custom roles	没有自定义角色	Tiada peranan khas
+noDashMeasure	No measurements on the dashboard	总览上没有测量项目	Tiada ukuran di papan pemuka
+noDashMeasureHint	In Settings, turn on "Show on dashboard" for an item.	在设定里，把项目的"显示在总览"打开。	Di Tetapan, hidupkan "Tunjuk di papan pemuka" untuk item.
+noData	No data	没有数据	Tiada data
+noGps	No GPS	没有 GPS	Tiada GPS
+noHistory	No history yet	还没有记录	Belum ada sejarah
+noLocation	No location	没有位置	Tiada lokasi
+noLogins	No logins in this period	这段时间没有登录	Tiada log masuk dalam tempoh ini
+noMeasureItems	No measurement items yet	还没有测量项目	Belum ada item ukuran
+noMeasureItemsHint	Add items like pH or EC in Settings.	在设定里新增 pH、EC 等项目。	Tambah item seperti pH atau EC di Tetapan.
+noMoves	No records yet	还没有进出记录	Belum ada rekod
+noNews	No announcements	没有公告	Tiada pengumuman
+noNotifs	No notifications	没有通知	Tiada pemberitahuan
+noPermission	You don't have permission for this	你没有这个权限	Anda tiada kebenaran untuk ini
+noPhotos	No photos	没有照片	Tiada gambar
+noPosts	No photos yet	还没有照片	Belum ada gambar
+noPostsHint	Share what you see on the farm.	分享你在园里看到的。	Kongsi apa yang anda lihat di ladang.
+noProblems	No open problems	没有未解决的问题	Tiada masalah terbuka
+noRankYet	No ranking yet this month	这个月还没有排名	Belum ada kedudukan bulan ini
+noReadings	No readings for {s} yet	{s} 还没有测量记录	Belum ada bacaan untuk {s}
+noRecipe	No recipe written	没有写配方	Tiada resipi
+noRecords	No records	没有记录	Tiada rekod
+noReviews	Nothing to check	没有要审核的	Tiada untuk disemak
+noRowsYet	No trees recorded yet	还没记录任何树	Belum ada pokok direkod
+noSeasonHint	Seasons appear once tying or harvest is recorded.	记录绑果或收成后，季节会出现。	Musim muncul selepas ikat buah atau tuai direkod.
+noSeasonNow	No season running	目前没有季节	Tiada musim sekarang
+noSeasonNowHint	The season starts with the first fruit tying.	第一次绑果时季节就开始。	Musim bermula dengan ikat buah pertama.
+noSeasonYet	No seasons yet	还没有季节记录	Belum ada musim
+noSites	No sites yet	还没有园地	Belum ada tapak
+noStockItems	No store items yet	仓库还没有物品	Belum ada barang stor
+noStockItemsHint	Add fertilizer, pesticide and other items first.	请先新增肥料、农药等物品。	Tambah baja, racun dan barang lain dahulu.
+noTasks	No tasks	没有工作	Tiada tugas
+noTasksHint	Try another date or filter.	换个日期或筛选看看。	Cuba tarikh atau tapisan lain.
+noTasksToday	No tasks today	今天没有工作	Tiada tugas hari ini
+noTreesHint	Import your tree Excel file to get started.	先导入树的 Excel 文件。	Import fail Excel pokok untuk mula.
+noTreesYet	No trees yet	还没有树	Belum ada pokok
+noWorkToday	No work today	今天没有工作	Tiada kerja hari ini
+noWorkTodayHint	New tasks from your manager will show here.	经理派的新工作会出现在这里。	Tugas baharu dari pengurus akan muncul di sini.
+noWorkersHere	No workers at this site yet.	这个园地还没有工人。	Belum ada pekerja di tapak ini.
+noYieldHint	Yield shows once harvest tasks are approved.	收成工作通过后，产量就会出现。	Hasil muncul selepas tugas tuai diluluskan.
+noYieldYet	No yield for {y} yet	{y} 年还没有产量	Belum ada hasil untuk {y}
+nobodyHere	Nobody found	找不到人	Tiada orang ditemui
+normalRange	Normal	正常范围	Normal
+notDrawn	not drawn	未画	belum dilukis
+notInBlock	outside the block	不在区块内	di luar blok
+notRegistered	This number is not registered. Ask your manager to add it.	这个号码还没登记，请经理加进系统。	Nombor ini belum didaftar. Minta pengurus tambah.
+notStarted	Not started yet	还没开始	Belum mula
+notUploaded	Not uploaded yet	还没上传	Belum dimuat naik
+notYet	Not ready to submit	还不能提交	Belum boleh hantar
+note	Note	备注	Nota
+noteForWorkers	Note for workers	给工人的说明	Nota untuk pekerja
+noteForWorkersPh	e.g. Start from the river side	例如：从河边开始	cth. Mula dari tepi sungai
+nothingFound	Nothing found	找不到	Tiada ditemui
+nothingToReview	Nothing waiting for review	没有待审核的	Tiada yang menunggu semakan
+nothingYet	Nothing yet	还没有	Belum ada
+notifications	Notifications	通知	Pemberitahuan
+offline	Offline	离线	Luar talian
+ok	OK	好	OK
+oldLoc	Old	旧位置	Lama
+on	On	已开启	Hidup
+onMap	On map	在地图看	Di peta
+onlyRed	Only red	只看红色	Merah sahaja
+openMap	Open map	打开地图	Buka peta
+openProblems	Open problems	未解决问题	Masalah terbuka
+openTask	Open task	打开工作	Buka tugas
+openWorkerApp	Open the worker app	打开工作 app	Buka aplikasi pekerja
+optional	Optional	可不填	Pilihan
+outsideNote	Started outside the block	在区块外开始	Mula di luar blok
+overNTrees	over {n} trees	共 {n} 棵树	daripada {n} pokok
+pastSeasonHint	For seasons before this system. Marked as filled by hand.	用来补填系统以前的季节，会标记为手动补填。	Untuk musim sebelum sistem ini. Ditanda sebagai diisi manual.
+pendingN	{n} waiting to upload	{n} 笔待上传	{n} menunggu muat naik
+peopleLead	Everyone who can log in. They log in with their phone number.	所有可以登录的人，用电话号码登录。	Semua yang boleh log masuk, dengan nombor telefon.
+perBlock	Per block	按区块	Ikut blok
+perTree	Per tree	按每棵树	Ikut pokok
+perTreeRow	(each tree)	（每棵树）	(setiap pokok)
+permission	Permission	权限	Kebenaran
+person	Person	人员	Orang
+personAdded	{n} added	已新增 {n}	{n} ditambah
+phone	Phone number	电话号码	Nombor telefon
+phoneNotifs	Phone notifications	手机通知	Pemberitahuan telefon
+phoneUsed	This phone number is already used	这个电话号码已经有人用	Nombor telefon ini sudah digunakan
+photoFail	Photo upload failed	照片上传失败	Gambar gagal dimuat naik
+photos	Photos	照片	Gambar
+pickBlockFirst	Please choose a block	请选区块	Sila pilih blok
+pickBlocks	Blocks	区块	Blok
+pickBlocksOpt	Blocks (optional)	区块（可不选）	Blok (pilihan)
+pickDate	Please choose a date	请选日期	Sila pilih tarikh
+pickKindFirst	Please choose what the problem is	请选是什么问题	Sila pilih jenis masalah
+pickPeopleFirst	Please choose the workers	请选工人	Sila pilih pekerja
+pickType	Choose the work	选工作类型	Pilih kerja
+pin	Pin	置顶	Pin
+pinTop	Pin to the top	置顶	Pin di atas
+planAmount	Planned amount	预计用量	Jumlah dirancang
+planAmountPh	e.g. 2 bags	例如：2 包	cth. 2 beg
+planTrees	Trees	树	Pokok
+planTreesNote	Leave empty for the whole site.	不填就是整个园地。	Biarkan kosong untuk seluruh tapak.
+planTreesPh	e.g. 1-50, 72, 80	例如：1-50, 72, 80	cth. 1-50, 72, 80
+planted	Planted	种植日期	Ditanam
+points	Points	分数	Mata
+post	Post	发布	Hantar
+posted	Posted	已发布	Dihantar
+problem	Problem	问题	Masalah
+problemNotePh	Tell us more (optional)	多说一点（可不填）	Ceritakan lagi (pilihan)
+problemsLead	Problems reported from the farms. A tree stays red until a manager marks it solved.	园地报告的问题。经理按已解决之前，树会一直是红色。	Masalah dilaporkan dari ladang. Pokok kekal merah sehingga pengurus tanda selesai.
+profileVariety	Tree profile says {v}	树资料上是 {v}	Profil pokok: {v}
+prunePerDay	Trees per day	每天棵数	Pokok sehari
+pts	pts	分	mata
+quantity	Quantity	数量	Kuantiti
+quickPick	Quick pick	快速选择	Pilihan pantas
+quickPickHint	Tap one, or write your own below.	点一个，或在下面自己写。	Tekan satu, atau tulis sendiri di bawah.
+rankLead	Who did the most this month.	这个月谁做得最多。	Siapa paling banyak kerja bulan ini.
+rankNote	Points come from approved tasks only.	分数只算已通过的工作。	Mata hanya dari tugas yang diluluskan.
+reading	Reading…	读取中…	Membaca…
+readingGps	Getting your location…	正在拿位置…	Mendapatkan lokasi…
+readings	Readings	记录	Bacaan
+reasonDead	Dead	死树	Mati
+reasonHarvest	Harvested {h}, tied only {t}	收成 {h}，绑果只有 {t}	Dituai {h}, diikat hanya {t}
+reasonProblem	Problem	问题	Masalah
+reasonReview	Change waiting for review	改动待审核	Perubahan menunggu semakan
+recentLogins	Recent logins	最近登录	Log masuk terkini
+recipe	Recipe	配方	Resipi
+recipeHint	Shown to workers on the task if turned on in Settings.	如果设定里打开，工人在工作里会看到。	Ditunjuk kepada pekerja dalam tugas jika dihidupkan di Tetapan.
+recipePh	e.g. 1 bag per 10 trees, mix with 200 L water	例如：每 10 棵 1 包，兑 200 升水	cth. 1 beg untuk 10 pokok, campur 200 L air
+recordTreeGps	Record the tree's location	记录这棵树的位置	Rekod lokasi pokok
+recordedPer	Recorded per	记录方式	Direkod ikut
+recordedPerHint	Per tree: workers type tree numbers. Per block: Start and Finish only.	按每棵树：工人输入树编号。按区块：只按开始和完成。	Ikut pokok: pekerja taip nombor pokok. Ikut blok: Mula dan Siap sahaja.
+redraw	Redraw	重画	Lukis semula
+removeAsk	Remove "{v}"?	删除"{v}"？	Buang "{v}"?
+removePhoto	Remove photo	删除照片	Buang gambar
+reopen	Reopen	重新打开	Buka semula
+report	Report	报告	Lapor
+reportLead	Tell your manager about a problem. A photo helps.	把问题告诉经理，有照片更好。	Beritahu pengurus tentang masalah. Gambar membantu.
+reportProblem	Report a problem	报告问题	Lapor masalah
+reportSent	Report sent	已报告	Laporan dihantar
+reportedBy	Reported by	报告人	Dilapor oleh
+resend	Send again	重新发送	Hantar semula
+resendIn	Send again in {s}s	{s} 秒后可重发	Hantar semula dalam {s}s
+resetLayout	Reset layout	恢复默认	Tetapkan semula
+resolve	Mark solved	已解决	Tanda selesai
+resolveNote	What was done?	做了什么处理？	Apa yang dibuat?
+resolveNotePh	e.g. Sprayed and cleaned the trunk	例如：已喷药、清理树干	cth. Sudah racun dan bersihkan batang
+resolvedToast	Marked solved	已标为解决	Ditanda selesai
+returnReason	Why are you sending it back?	为什么退回？	Kenapa dipulangkan?
+returnReasonPh	e.g. Please write how many bags you used	例如：请写用了几包	cth. Sila tulis berapa beg digunakan
+returnTask	Send back	退回	Pulangkan
+returned	Sent back	退回	Dipulangkan
+returnedBecause	{who} sent this back: {r}	{who} 退回：{r}	{who} pulangkan: {r}
+returnedToast	Sent back to the workers	已退回给工人	Dipulangkan kepada pekerja
+reviewsLead	Changes to tree details from the field that need a decision.	工人改的树资料，需要你决定。	Perubahan butiran pokok dari ladang yang perlu keputusan.
+role	Role	角色	Peranan
+roleName	Role name	角色名称	Nama peranan
+roleNamePh	e.g. Store keeper	例如：仓库管理员	cth. Penjaga stor
+rolesLead	What each level can see and do. Super admin can always do everything.	每个级别能看到和能做的事。超级管理员什么都能做。	Apa yang setiap tahap boleh lihat dan buat. Pentadbir super boleh buat semua.
+rowSaved	{id} saved	{id} 已保存	{id} disimpan
+rowSavedReview	Saved. A manager will check the change.	已保存，经理会审核改动。	Disimpan. Pengurus akan semak perubahan.
+rowsDone	Trees recorded	已记录的树	Pokok direkod
+save	Save	保存	Simpan
+saveAnyway	Save anyway	照样保存	Simpan juga
+saveFail	Couldn't save. Please try again.	保存失败，请再试。	Tidak dapat simpan. Sila cuba lagi.
+saveTreeRow	Save this tree	保存这棵树	Simpan pokok ini
+saved	Saved	已保存	Disimpan
+savedOutOfRange	Saved. Some values are out of the normal range.	已保存，有数值超出正常范围。	Disimpan. Ada nilai di luar julat normal.
+search	Search	搜索	Cari
+searchPerson	Search name or phone	搜索名字或电话	Cari nama atau telefon
+searchTree	Search tree number	搜索树编号	Cari nombor pokok
+season	Season	季节	Musim
+seasonGap	New season after	相隔多少天算新季节	Musim baharu selepas
+seasonGapHint	A gap this long with no tying or harvest starts a new season.	隔这么多天没有绑果或收成，就算新的季节。	Jarak sebegini tanpa ikat buah atau tuai memulakan musim baharu.
+seasonLabel	{y} season {n}	{y} 第 {n} 季	{y} musim {n}
+seasonN	Season {n}	第 {n} 季	Musim {n}
+seasonRecord	Season record	季节记录	Rekod musim
+seeAllN	See all {n}	查看全部 {n} 个	Lihat semua {n}
+send	Send	发送	Hantar
+sendCode	Send code	发送验证码	Hantar kod
+sendForCheck	Submit for checking	提交审核	Hantar untuk semakan
+sendReport	Send report	发送报告	Hantar laporan
+sendTask	Send task	派工作	Hantar tugas
+sendTo	Send to	发给	Hantar kepada
+sending	Sending…	发送中…	Menghantar…
+sent	Sent	已发送	Dihantar
+sentForReview	sent for review	已送审核	dihantar untuk semakan
+show	Show	显示	Tunjuk
+showAll	Show all	显示全部	Tunjuk semua
+showMore	Show more	显示更多	Tunjuk lagi
+showOnDash	Show on dashboard	显示在总览	Tunjuk di papan pemuka
+showRecipe	Show recipes to workers	让工人看到配方	Tunjuk resipi kepada pekerja
+showRecipeNote	Workers see the item's recipe on fertilizing and spraying tasks.	工人在施肥和喷药工作里会看到配方。	Pekerja nampak resipi dalam tugas membaja dan meracun.
+showingNofM	Showing {n} of {m}	显示 {n} / {m}	Menunjukkan {n} daripada {m}
+site	Site	园地	Tapak
+siteCode	Site code	园地代号	Kod tapak
+siteCodeBad	Use 1 to 4 capital letters	用 1 到 4 个大写字母	Guna 1 hingga 4 huruf besar
+siteCodeHint	The letters in front of tree numbers, like AX	树编号前面的字母，例如 AX	Huruf di depan nombor pokok, seperti AX
+siteCodeUsed	This code is already used	这个代号已经有了	Kod ini sudah digunakan
+siteHasTrees	This site still has {n} trees	这个园地还有 {n} 棵树	Tapak ini masih ada {n} pokok
+siteName	Site name	园地名称	Nama tapak
+sitePhotos	Farm photos	园地照片	Gambar ladang
+sites	Sites	园地	Tapak
+sitesHint	Which sites this person works at	这个人负责哪些园地	Tapak mana orang ini bekerja
+standard	standard	标准	standard
+standardRoles	Standard levels	标准级别	Tahap standard
+start	Start	开始	Mula
+startAgain	Start again	再次开始	Mula semula
+startFinish	Start and finish	开始和完成	Mula dan siap
+startWork	Start	开始做	Mula
+started	Started	已开始	Dimulakan
+startedNoGps	Started, but no GPS	已开始，但没有 GPS	Dimulakan, tetapi tiada GPS
+startedOutside	Started, but you are outside the block	已开始，但你不在区块里	Dimulakan, tetapi anda di luar blok
+status	Status	状态	Status
+stillWorking	Still working	还在做	Masih bekerja
+stockIn	Stock in	入库	Stok masuk
+stockInNotePh	e.g. Bought from supplier	例如：向供应商购买	cth. Beli dari pembekal
+stockItems	Items	物品	Barang
+stockLead	What is in the store and what was used.	仓库有什么、用了什么。	Apa ada dalam stor dan apa yang digunakan.
+stockOk	Stock is fine	库存充足	Stok mencukupi
+stockOut	Stock out	出库	Stok keluar
+stockOutNotePh	e.g. Used at Block 3	例如：区块 3 使用	cth. Digunakan di Blok 3
+submit	Submit	提交	Hantar
+submitAsk	Submit this work for checking?	提交这个工作给经理审核？	Hantar kerja ini untuk semakan?
+submitNote	After you submit, your manager checks it.	提交后，经理会检查。	Selepas dihantar, pengurus akan semak.
+submitted	Submitted	已提交	Dihantar
+submittedAt	Submitted	提交时间	Dihantar
+superAlways	Super admin always has every permission	超级管理员永远有所有权限	Pentadbir super sentiasa ada semua kebenaran
+synced	All saved	已同步	Semua disimpan
+task	Task	工作	Tugas
+taskDetail	Task	工作详情	Butiran tugas
+taskGone	This task was deleted	这个工作已被删除	Tugas ini telah dipadam
+taskSent	{n} task(s) sent	已派出 {n} 个工作	{n} tugas dihantar
+tasksApproved	Tasks approved	通过的工作	Tugas diluluskan
+tasksLead	All work by date, site and status.	按日期、园地、状态看所有工作。	Semua kerja ikut tarikh, tapak dan status.
+theme	Theme	外观	Tema
+thisSeason	This season	本季	Musim ini
+tied	Tied	绑果	Diikat
+time	Time	时间	Masa
+title	Title	标题	Tajuk
+today	Today	今天	Hari ini
+todayProgress	Today's progress	今天进度	Kemajuan hari ini
+todayTasks	Today's tasks	今天的工作	Tugas hari ini
+tomorrow	Tomorrow	明天	Esok
+tooMany	Too many tries. Please wait a few minutes.	试太多次了，请等几分钟。	Terlalu banyak cubaan. Sila tunggu beberapa minit.
+total	Total	总数	Jumlah
+totalFruits	{n} fruits	共 {n} 粒	{n} biji
+tree	Tree	树	Pokok
+treeExists	{id} already exists	{id} 已经存在	{id} sudah wujud
+treeFirst	Please enter the tree number first	请先输入树编号	Sila masukkan nombor pokok dahulu
+treeNo	Tree number	树编号	Nombor pokok
+treeNoPh	e.g. {s} 25	例如：{s} 25	cth. {s} 25
+treeNotFound	{id} not found	找不到 {id}	{id} tidak dijumpai
+treeNumber	Tree number	树编号	Nombor pokok
+treeNumberBad	Use a number, like 25 or 25A	请用数字，例如 25 或 25A	Guna nombor, seperti 25 atau 25A
+treeOptional	Optional. Leave empty if it's not about one tree.	可不填，不是某一棵树的问题就留空。	Pilihan. Biarkan kosong jika bukan tentang satu pokok.
+treeProfile	Tree profile	树资料	Profil pokok
+treeRows	Trees	树	Pokok
+trees	Trees	树	Pokok
+treesLead	Every tree with its block, variety, planting date and status.	每棵树的区块、品种、种植日期和状态。	Setiap pokok dengan blok, baka, tarikh tanam dan status.
+treesRecorded	Trees recorded	记录棵数	Pokok direkod
+turnOn	Turn on	开启	Hidupkan
+typeLatLng	Type coordinates	输入坐标	Taip koordinat
+typeName	Name	名称	Nama
+typeNamePh	e.g. Bagging	例如：套袋	cth. Membungkus
+unassigned	Not assigned	未分配	Belum ditugaskan
+undo	Undo	撤销	Buat asal
+unit	Unit	单位	Unit
+unpin	Unpin	取消置顶	Nyahpin
+upToDate	You have the latest version	已是最新版本	Anda guna versi terkini
+updateLocGps	Update location here (GPS)	在这里更新位置（GPS）	Kemas kini lokasi di sini (GPS)
+updatedN	Updated {n}	已更新 {n} 个	{n} dikemas kini
+updating	Updating…	更新中…	Mengemas kini…
+useNew	Use new	用新的	Guna baharu
+variety	Variety	品种	Baka
+varietyDiff	{a} → {b}	{a} → {b}	{a} → {b}
+versionN	Version {v}	版本 {v}	Versi {v}
+viewWork	View	查看	Lihat
+waitingCheck	Waiting for your manager to check	等待经理审核	Menunggu semakan pengurus
+waitingReview	Waiting for review	待审核	Menunggu semakan
+welcome	Welcome	欢迎	Selamat datang
+whatProblem	What is the problem?	是什么问题？	Apa masalahnya?
+whatsNew	What's new	新功能	Apa yang baharu
+whenWho	When and who	日期和工人	Bila dan siapa
+where	Where	在哪里	Di mana
+who	Who	谁	Siapa
+wholeYear	Whole year	全年	Sepanjang tahun
+withLocation	With location	有位置	Ada lokasi
+workerFills	Worker fills in	工人要填	Pekerja isi
+workingSince	Working since {t}	{t} 开始	Bekerja sejak {t}
+wrongApp	This phone number uses the worker app.	这个号码请用工作 app。	Nombor ini guna aplikasi pekerja.
+wrongAppTitle	Wrong app	用错 app 了	Aplikasi salah
+year	Year	年	Tahun
+yesterday	Yesterday	昨天	Semalam
+yieldLead	Fruits harvested by year, season, site, block and tree.	按年、季节、园地、区块和每棵树看收成。	Buah dituai ikut tahun, musim, tapak, blok dan pokok.
+you	You	你	Anda
+xBadCode	{sheet} row {row}: "{code}" doesn't start with {prefix}	{sheet} 第 {row} 行："{code}" 不是 {prefix} 开头	{sheet} baris {row}: "{code}" tidak bermula dengan {prefix}
+xBadLatLng	{code}: location looks wrong, imported without location	{code}：位置不对，导入时不带位置	{code}: lokasi nampak salah, diimport tanpa lokasi
+xDup	{code} appears more than once	{code} 重复出现	{code} muncul lebih dari sekali
+xNoHeader	Sheet {sheet}: no header row found	工作表 {sheet}：找不到标题行	Helaian {sheet}: baris tajuk tiada

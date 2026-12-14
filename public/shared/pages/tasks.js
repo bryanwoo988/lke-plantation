@@ -1,0 +1,255 @@
+// Task pages for managers and up: list with filters, one task (check, approve, return, fix), new task.
+(function () {
+  const {$, $$, esc, t} = DP;
+  const {icon, fmt, sheet, toast, pill, empty, av} = DPUI;
+  const L = DPLogic;
+
+  const RANGES = {today: () => [DP.today(), DP.today()], tomorrow: () => [DP.addDays(DP.today(), 1), DP.addDays(DP.today(), 1)],
+    week: () => [DP.addDays(DP.today(), -6), DP.addDays(DP.today(), 1)], month: () => [DP.addDays(DP.today(), -30), DP.addDays(DP.today(), 1)],
+    quarter: () => [DP.addDays(DP.today(), -92), DP.addDays(DP.today(), 7)]};
+  const TABS = ['all', 'todo', 'doing', 'submitted', 'returned', 'approved', 'flagged'];
+
+  // ---------------- list ----------------
+  App.page('tasks', {title: 'nav_tasks', icon: 'tasks', perm: 'assign', render(el, p) {
+    const st = {range: p.range || DP.ls.get('dp.tr') || 'week', tab: p.tab || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: ''};
+    let tasks = [];
+    el.innerHTML = DPUI.mtitle(t('nav_tasks')) + `<div class="pagehead"><p>${esc(t('tasksLead'))}</p><button class="btn primary" data-new>${icon('plus')}${esc(t('newTask'))}</button></div>
+      <div class="toolbar">
+        <div class="seg" data-range>${Object.keys(RANGES).map(k => `<button data-r="${k}">${esc(t('r_' + k))}</button>`).join('')}</div>
+        ${App.siteSel(st.site, {all: true}).replace('data-site', 'data-tsite')}
+        <select data-type><option value="">${esc(t('allTypes'))}</option>${App.types.map(ty => `<option value="${ty.id}">${esc(L.typeName(ty))}</option>`).join('')}</select>
+        <select data-who><option value="">${esc(t('everyone'))}</option>${App.users.filter(u => u.active !== false).map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
+      </div>
+      <div class="chips" data-tabs></div><div data-list></div>`;
+    const q = s => $(s, el);
+    q('[data-type]').value = st.type; q('[data-who]').value = st.who;
+    q('[data-new]').onclick = () => App.go('newtask', {site: st.site});
+    q('[data-range]').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { st.range = b.dataset.r; DP.ls.set('dp.tr', st.range); load(); } };
+    q('[data-tsite]').onchange = e => { st.site = e.target.value; DP.ls.set('dp.tsite', st.site); draw(); };
+    q('[data-type]').onchange = e => { st.type = e.target.value; draw(); };
+    q('[data-who]').onchange = e => { st.who = e.target.value; draw(); };
+    q('[data-tabs]').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { st.tab = b.dataset.tab; draw(); } };
+    q('[data-list]').onclick = e => { const b = e.target.closest('[data-task]'); if (b) App.go('task', {id: b.dataset.task}); };
+    let un = null;
+    function load() {
+      $$('[data-r]', el).forEach(b => b.classList.toggle('on', b.dataset.r === st.range));
+      if (un) un();
+      const [a, b] = RANGES[st.range]();
+      q('[data-list]').innerHTML = '<div class="center"><div class="spin"></div></div>';
+      un = App.watch('tasks', TaskOps.query(a, b), l => { tasks = l.filter(x => x.status !== 'cancelled'); draw(); });
+    }
+    function draw() {
+      const base = tasks.filter(x => (!st.site || x.site === st.site) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who)));
+      const count = k => k === 'all' ? base.length : k === 'flagged' ? base.filter(x => L.taskFlags(x).length).length : base.filter(x => x.status === k).length;
+      q('[data-tabs]').innerHTML = TABS.map(k => `<button class="chip ${st.tab === k ? 'on' : ''}" data-tab="${k}">${esc(t(k === 'all' ? 'all' : k === 'flagged' ? 'flagged' : 'st_' + k))}<small>${count(k)}</small></button>`).join('');
+      const list = base.filter(x => st.tab === 'all' || (st.tab === 'flagged' ? L.taskFlags(x).length : x.status === st.tab)).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+      if (!list.length) { q('[data-list]').innerHTML = `<div class="card">${empty('tasks', t('noTasks'), t('noTasksHint'), `<button class="btn primary" data-new2>${icon('plus')}${esc(t('newTask'))}</button>`)}</div>`; const n = q('[data-new2]'); if (n) n.onclick = () => App.go('newtask'); return; }
+      const days = [...new Set(list.map(x => x.date))];
+      q('[data-list]').innerHTML = days.map(d => `<div class="sec-h"><h2>${esc(PC.dayLabel(d))}</h2><span class="muted">${esc(fmt.date(d))} · ${list.filter(x => x.date === d).length}</span></div>
+        <div class="card pad0 list">${list.filter(x => x.date === d).map(PC.taskRow).join('')}</div>`).join('');
+    }
+    load();
+    App.onData(draw);
+  }});
+
+  // ---------------- one task ----------------
+  App.page('task', {title: 'taskDetail', icon: 'tasks', nav: 'tasks', perm: 'assign', render(el, p) {
+    let tk;
+    const draw = () => {
+      if (tk === undefined) { el.innerHTML = '<div class="loading"><div class="spin"></div></div>'; return; }
+      if (!tk) { el.innerHTML = `<div class="card">${empty('tasks', t('taskGone'))}</div>`; return; }
+      const ty = App.typeOf(tk.type), entries = L.entryList(tk), sessions = L.sessionList(tk), flags = L.taskFlags(tk);
+      const canReview = App.can('review') && (App.isMgmt() || tk.by === App.user.uid || App.mySites().includes(tk.site));
+      const edits = Object.values(tk.edits || {}).sort((a, b) => b.at - a.at);
+      const v = tk.values || {};
+      const valueRows = (L.TASK_FIELDS[ty.kind] || []).filter(f => f !== 'photo' && L.mode(ty, f) !== 'off' && (v[f] != null && v[f] !== '')).map(f => [t('f_' + f), esc(fmtVal(f, v[f]))]);
+      el.innerHTML = `
+        <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>
+          ${['todo', 'doing', 'returned'].includes(tk.status) ? `<button class="btn line sm" data-edit>${icon('edit')}${esc(t('editTask'))}</button>` : ''}
+          ${tk.status !== 'approved' ? `<button class="btn danger sm" data-cancel>${icon('trash')}${esc(t('cancelTask'))}</button>` : ''}</div>
+        <div class="hero-card">
+          <span class="h-ic">${icon(ty.icon || 'tasks')}</span>
+          <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(PC.taskWhere(tk))} · ${esc(PC.dayLabel(tk.date))}</p></div>
+          ${PC.statusPill(tk.status)}
+        </div>
+        ${flags.length ? `<div class="note red">${icon('flag')}<span>${flags.map(f => esc(t('flag_' + f))).join('<br>')}</span></div>` : ''}
+        ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: tk.review.byName || '', r: tk.review.reason || ''}))}</span></div>` : ''}
+        <div class="cols" style="margin-top:16px">
+          <div class="stack">
+            <div class="card"><div class="card-h"><h3>${esc(t('details'))}</h3></div>
+              ${PC.kv([[t('site'), esc(App.siteLabel(tk.site))], [t('block'), esc(App.blockName(tk.block) || '—')], [t('date'), esc(fmt.date(tk.date))],
+                [t('assignees'), (tk.assignees || []).map(u => esc(App.userName(u))).join('、') || '—'], [t('createdBy'), esc(tk.byName || App.userName(tk.by))],
+                (tk.planTrees || []).length ? [t('planTrees'), esc(tk.planTrees.map(L.treeCode).join(', '))] : null,
+                tk.plan && tk.plan.amount ? [t('planAmount'), esc(tk.plan.amount)] : null, tk.plan && tk.plan.product ? [t('f_product'), esc(stockName(tk.plan.product))] : null,
+                tk.note ? [t('instructions'), esc(tk.note)] : null, ...valueRows,
+                tk.submittedAt ? [t('submittedAt'), esc(fmt.dt(tk.submittedAt)) + '<br>' + PC.gpsLink(tk.submitGps)] : null])}
+            </div>
+            ${ty.kind === 'block' ? `<div class="card"><div class="card-h"><h3>${esc(t('startFinish'))}</h3>${sessions.some(s => s.startGps || s.endGps) ? `<button class="btn sm soft" data-smap>${icon('map')}${esc(t('onMap'))}</button>` : ''}</div>
+              ${sessions.length ? `<div class="timeline">${sessions.map(s => sessionHtml(tk, s)).join('')}</div>` : `<p class="muted">${esc(t('notStarted'))}</p>`}</div>` : ''}
+            ${ty.kind === 'tree' ? `<div class="card pad0"><div class="card-h"><h3>${esc(t('treeRows'))}</h3><span class="pill">${entries.length}</span>${sumLine(tk, entries)}</div>
+              ${entries.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('tree'))}</th>${entryCols(ty).map(f => `<th class="${['count', 'girth'].includes(f) ? 'r' : ''}">${esc(t('f_' + f))}</th>`).join('')}<th>${esc(t('who'))}</th><th>${esc(t('time'))}</th>${canReview ? '<th></th>' : ''}</tr></thead>
+                <tbody>${entries.map(e => `<tr class="${(e.checks || []).length ? 'warnrow' : ''}"><td><a href="#/tree?id=${esc(e.tree)}"><b>${esc(L.treeCode(e.tree))}</b></a>${(e.checks || []).map(c => ` <span class="pill red sm" title="${esc(t('chk_' + c.kind))}">${esc(t('chk_' + c.kind))}</span>`).join('')}</td>
+                  ${entryCols(ty).map(f => `<td class="${['count', 'girth'].includes(f) ? 'r num' : ''}">${f === 'gps' ? (e.gps ? `<button class="linkbtn" data-epin="${e.id}">${icon('pin')}</button>` : '') : esc(e[f] ?? '')}</td>`).join('')}
+                  <td>${esc(App.userName(e.by))}</td><td class="muted">${esc(fmt.time(e.at))}</td>${canReview ? `<td><button class="btn ghost sm ico" data-eedit="${e.id}" title="${esc(t('fix'))}">${icon('edit')}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
+                : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}</div>` : ''}
+          </div>
+          <div class="stack">
+            <div class="card"><div class="card-h"><h3>${esc(t('photos'))}</h3><span class="pill">${Object.keys(tk.photos || {}).length}</span></div>${Object.keys(tk.photos || {}).length ? PC.photos(tk) : `<p class="muted">${esc(t('noPhotos'))}</p>`}</div>
+            ${canReview && tk.status !== 'cancelled' ? `<div class="card review"><div class="card-h"><h3>${esc(t('check'))}</h3></div>
+              ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: (tk.review || {}).byName || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
+              <p class="sub">${esc(t(tk.status === 'submitted' ? 'checkLead' : 'checkLeadEarly'))}</p>
+              <div class="row">${tk.status !== 'approved' ? `<button class="btn primary grow" data-ok>${icon('check')}${esc(t('approve'))}</button>` : ''}
+                <button class="btn danger grow" data-ret>${icon('undo')}${esc(t('returnTask'))}</button></div>
+              ${ty.kind === 'block' || valueRows.length ? `<button class="btn line block" data-vedit style="margin-top:10px">${icon('edit')}${esc(t('fixValues'))}</button>` : ''}
+            </div>` : ''}
+            <div class="card"><div class="card-h"><h3>${esc(t('history'))}</h3></div><div class="timeline">${historyHtml(tk, edits)}</div></div>
+          </div>
+        </div>`;
+      PC.wirePhotos(el, tk, {col: 'tasks', id: tk.id});
+      const on = (s, f) => { const b = $(s, el); if (b) b.onclick = f; };
+      on('[data-back]', () => App.back('tasks'));
+      on('[data-ok]', async () => { await TaskOps.approve(tk); toast(t('approvedToast')); });
+      on('[data-ret]', () => returnSheet(tk));
+      on('[data-cancel]', async () => { if (await DPUI.ask(t('cancelTaskAsk'), {danger: true, ok: t('cancelTask')})) { await TaskOps.cancel(tk); App.back('tasks'); } });
+      on('[data-edit]', () => editTaskSheet(tk));
+      on('[data-vedit]', () => valuesSheet(tk));
+      on('[data-smap]', () => PC.pointsMap(L.typeName(ty), sessions.flatMap(s => [s.startGps && {...s.startGps, label: t('start') + ' ' + fmt.time(s.startAt), color: '#2fae6f'}, s.endGps && {...s.endGps, label: t('finish') + ' ' + fmt.time(s.endAt), color: '#e0393e'}]).filter(Boolean), App.blocksOf(tk.site)));
+      $$('[data-eedit]', el).forEach(b => b.onclick = () => entrySheet(tk, b.dataset.eedit));
+      $$('[data-epin]', el).forEach(b => b.onclick = () => { const e = tk.entries[b.dataset.epin]; PC.pointsMap(L.treeCode(e.tree), [{...e.gps, label: L.treeCode(e.tree)}]); });
+    };
+    // one doc: watch by id (works in both stores)
+    App.keep(DPStore.watchDoc('tasks', p.id, d => { tk = d; draw(); }));
+    App.onData(() => tk && draw());
+  }});
+  const stockName = id => { const s = App.stockItems.find(x => x.id === id); return s ? s.name : id; };
+  const fmtVal = (f, v) => f === 'percent' ? v + '%' : f === 'product' ? stockName(v) : f === 'weather' ? t('w_' + v) : v;
+  const entryCols = ty => L.ENTRY_FIELDS.filter(f => L.mode(ty, f) !== 'off');
+  const sumLine = (tk, entries) => {
+    const n = entries.reduce((a, e) => a + (Number(e.count) || 0), 0);
+    return ['tie', 'harvest'].includes(tk.type) ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(n)}))}</span>` : '';
+  };
+  function sessionHtml(tk, s) {
+    const f = L.sessionFlags(tk, s);
+    const where = w => w ? (w.inside ? esc(App.blockName(w.block)) : esc(t('nearBlock', {b: App.blockName(w.block), m: w.dist}))) : esc(t('noGps'));
+    return `<div class="tl"><span class="tl-ic">${icon('play')}</span><div class="tl-b"><b>${esc(App.userName(s.by))}</b>
+      <small>${esc(t('start'))} ${esc(fmt.dt(s.startAt))} · <span class="${f.includes('startOutside') ? 'bad' : ''}">${where(s.startBlock)}</span></small>
+      ${s.endAt ? `<small>${esc(t('finish'))} ${esc(fmt.dt(s.endAt))} · <span class="${f.includes('endOutside') ? 'bad' : ''}">${where(s.endBlock)}</span>${s.percent != null ? ` · ${s.percent}%` : ''}</small>` : `<small class="warn">${esc(t('stillWorking'))}</small>`}
+      ${f.filter(x => x !== 'startNear').length ? `<small class="bad">${icon('flag')} ${esc(t('outsideNote'))}</small>` : ''}</div></div>`;
+  }
+  function historyHtml(tk, edits) {
+    const ev = [{at: tk.createdAt, ic: 'plus', txt: t('h_created', {who: tk.byName || App.userName(tk.by)})}];
+    for (const s of L.sessionList(tk)) { ev.push({at: s.startAt, ic: 'play', txt: t('h_start', {who: App.userName(s.by)})}); if (s.endAt) ev.push({at: s.endAt, ic: 'flag', txt: t('h_finish', {who: App.userName(s.by)})}); }
+    if (tk.submittedAt) ev.push({at: tk.submittedAt, ic: 'send', txt: t('h_submitted', {who: App.userName(tk.submittedBy)})});
+    if (tk.review) ev.push({at: tk.review.at, ic: tk.review.result === 'approved' ? 'check' : 'undo', txt: t('h_' + tk.review.result, {who: tk.review.byName || ''}) + (tk.review.reason ? ' · ' + tk.review.reason : '')});
+    for (const e of edits) ev.push({at: e.at, ic: 'edit', txt: t('h_edit', {who: e.byName || ''}) + ' · ' + Object.keys(e.to).map(k => `${t('f_' + k)}: ${e.from[k] ?? '—'} → ${e.to[k]}`).join(', ')});
+    return ev.filter(x => x.at).sort((a, b) => b.at - a.at).map(x => `<div class="tl"><span class="tl-ic">${icon(x.ic)}</span><div class="tl-b">${esc(x.txt)}<small>${esc(fmt.dt(x.at))}</small></div></div>`).join('');
+  }
+  function returnSheet(tk) {
+    const s = sheet({title: t('returnTask'), sub: App.typeName(tk.type), body: `<label class="field"><span>${esc(t('returnReason'))}<em>*</em></span><textarea name="r" placeholder="${esc(t('returnReasonPh'))}"></textarea></label>`,
+      foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn danger" data-go>${icon('undo')}${esc(t('returnTask'))}</button>`});
+    s.q('[data-go]').onclick = async () => { const r = s.q('[name=r]').value.trim(); if (!r) return s.q('[name=r]').focus(); await TaskOps.ret(tk, r); s.close(); toast(t('returnedToast')); };
+  }
+  function entrySheet(tk, eid) {
+    const ty = App.typeOf(tk.type), e = tk.entries[eid];
+    const fields = entryCols(ty).filter(f => ['count', 'variety', 'girth', 'eremark'].includes(f));
+    const s = sheet({title: t('fixRow'), sub: L.treeCode(e.tree), body: `<label class="field"><span>${esc(t('tree'))}</span><input name="tree" value="${esc(L.treeCode(e.tree))}"></label>
+      ${fields.map(f => f === 'variety' ? `<label class="field"><span>${esc(t('f_variety'))}</span><select name="variety"><option value=""></option>${App.settings.varieties.map(v => `<option${v === e.variety ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`
+        : `<label class="field"><span>${esc(t('f_' + f))}</span><input name="${f}" ${f === 'eremark' ? '' : 'type="number" inputmode="decimal" step="any"'} value="${esc(e[f] ?? '')}"></label>`).join('')}
+      <p class="muted">${esc(t('fixLogNote'))}</p>`,
+      foot: `<button class="btn danger" data-del>${icon('trash')}</button><span class="grow"></span><button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
+    s.q('[data-save]').onclick = async () => {
+      const patch = {}; const tree = L.treeKey(s.q('[name=tree]').value, tk.site);
+      if (tree && tree !== e.tree) { const tr = await PC.findTree(tree); if (!tr) return toast(t('treeNotFound', {id: L.treeCode(tree)}), true); patch.tree = tree; }
+      for (const f of fields) { const v = s.q(`[name=${f}]`).value; patch[f] = ['count', 'girth'].includes(f) ? (v === '' ? null : Number(v)) : v; }
+      await TaskOps.editEntry(tk, eid, patch); s.close(); toast(t('saved'));
+    };
+    s.q('[data-del]').onclick = async () => { if (await DPUI.ask(t('deleteRowAsk'), {danger: true, ok: t('delete')})) { await TaskOps.editEntry(tk, eid, {removed: true}); await TaskOps.removeEntry(tk, eid); s.close(); } };
+  }
+  function valuesSheet(tk) {
+    const ty = App.typeOf(tk.type), v = tk.values || {};
+    const fs = (L.TASK_FIELDS[ty.kind] || []).filter(f => f !== 'photo' && L.mode(ty, f) !== 'off');
+    const s = sheet({title: t('fixValues'), body: fs.map(f => fieldInput(f, v[f])).join('') + `<p class="muted">${esc(t('fixLogNote'))}</p>`,
+      foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
+    s.q('[data-save]').onclick = async () => { const patch = {}; fs.forEach(f => { const x = s.q(`[name=${f}]`); if (x) patch[f] = x.value; }); await TaskOps.editValues(tk, patch); s.close(); toast(t('saved')); };
+  }
+  // an input for one task-level field (also used by the worker app)
+  const fieldInput = window.TaskFieldInput = (f, val = '', req = false) => {
+    const lab = `<span>${esc(t('f_' + f))}${req ? '<em>*</em>' : ''}</span>`;
+    if (f === 'percent') return `<label class="field">${lab}<div class="seg full" data-pct>${[25, 50, 75, 100].map(n => `<button type="button" data-v="${n}" class="${String(val) === String(n) ? 'on' : ''}">${n}%</button>`).join('')}</div><input name="percent" type="hidden" value="${esc(val ?? '')}"></label>`;
+    if (f === 'product') return `<label class="field">${lab}<select name="product"><option value=""></option>${App.stockItems.map(i => `<option value="${i.id}"${i.id === val ? ' selected' : ''}>${esc(i.name)}</option>`).join('')}</select></label>`;
+    if (f === 'weather') return `<label class="field">${lab}<select name="weather"><option value=""></option>${['sunny', 'cloudy', 'drizzle', 'rain'].map(w => `<option value="${w}"${w === val ? ' selected' : ''}>${esc(t('w_' + w))}</option>`).join('')}</select></label>`;
+    if (f === 'remark') return `<label class="field">${lab}<textarea name="remark">${esc(val ?? '')}</textarea></label>`;
+    return `<label class="field">${lab}<input name="${f}" value="${esc(val ?? '')}" ${f === 'amount' ? `placeholder="${esc(t('amountPh'))}"` : ''}></label>`;
+  };
+  window.wirePct = root => $$('[data-pct]', root).forEach(seg => seg.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; $$('button', seg).forEach(x => x.classList.toggle('on', x === b)); seg.parentElement.querySelector('[name=percent]').value = b.dataset.v; });
+
+  function editTaskSheet(tk) {
+    const ws = App.workersOf(tk.site).filter(u => DP.levelOf(u) >= DP.levelOf(App.user) || App.isMgmt());
+    const sel = new Set(tk.assignees || []);
+    const s = sheet({title: t('editTask'), body: `<label class="field"><span>${esc(t('date'))}</span><input type="date" name="date" value="${esc(tk.date)}"></label>
+      <div class="field"><span>${esc(t('assignees'))}</span><div class="chips wrap" data-who>${ws.map(u => `<button type="button" class="chip ${sel.has(u.id) ? 'on' : ''}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}</div></div>
+      <label class="field"><span>${esc(t('instructions'))}</span><textarea name="note">${esc(tk.note || '')}</textarea></label>`,
+      foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
+    s.q('[data-who]').onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; sel.has(b.dataset.u) ? sel.delete(b.dataset.u) : sel.add(b.dataset.u); b.classList.toggle('on'); };
+    s.q('[data-save]').onclick = async () => { await TaskOps.editTask(tk, {date: s.q('[name=date]').value, assignees: [...sel], note: s.q('[name=note]').value}); s.close(); toast(t('saved')); };
+  }
+
+  // ---------------- new task ----------------
+  App.page('newtask', {title: 'newTask', icon: 'plus', nav: 'tasks', perm: 'assign', render(el, p) {
+    const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), who: new Set(), trees: p.trees || '', note: p.note || ''};
+    const draw = () => {
+      const ty = st.type ? App.typeOf(st.type) : null, blocks = App.blocksOf(st.site);
+      const ws = App.workersOf(st.site).filter(u => u.active !== false && (App.isMgmt() || DP.levelOf(u) > DP.levelOf(App.user) || u.id === App.user.uid));
+      el.innerHTML = DPUI.mtitle(t('newTask')) + `<form class="stack formpage" novalidate>
+        <div class="card"><div class="card-h"><span class="stepn">1</span><h3>${esc(t('pickType'))}</h3></div>
+          <div class="typegrid">${App.types.filter(x => x.active !== false).map(x => `<button type="button" class="typebtn ${x.id === st.type ? 'on' : ''}" data-ty="${x.id}"><span class="t-ic">${icon(x.icon || 'tasks')}</span><b>${esc(L.typeName(x))}</b><small>${esc(t('kind_' + x.kind))}</small></button>`).join('')}</div></div>
+        <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">2</span><h3>${esc(t('where'))}</h3></div>
+          <div class="stack"><label class="field"><span>${esc(t('site'))}</span>${App.siteSel(st.site)}</label>
+          ${ty ? `<div class="field"><span>${esc(t(ty.kind === 'block' ? 'pickBlocks' : 'pickBlocksOpt'))}${ty.kind === 'block' ? '<em>*</em>' : ''}</span>
+            ${blocks.length ? `<div class="chips wrap" data-blocks>${blocks.map(b => `<button type="button" class="chip ${st.blocks.has(b.id) ? 'on' : ''}" data-b="${b.id}">${esc(b.name)}</button>`).join('')}</div>${ty.kind === 'block' ? `<small>${esc(t('multiBlockNote'))}</small>` : ''}`
+              : `<div class="note">${icon('info')}<span>${esc(t('noBlocksYet'))}</span></div>`}</div>
+          ${ty.kind === 'tree' ? `<label class="field"><span>${esc(t('planTrees'))}</span><input name="trees" value="${esc(st.trees)}" placeholder="${esc(t('planTreesPh'))}"><small>${esc(t('planTreesNote'))}</small></label>` : ''}` : ''}</div></div>
+        <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">3</span><h3>${esc(t('whenWho'))}</h3></div>
+          <div class="stack"><div class="field"><span>${esc(t('date'))}</span><div class="row"><div class="seg" data-day><button type="button" data-d="${DP.today()}">${esc(t('today'))}</button><button type="button" data-d="${DP.addDays(DP.today(), 1)}">${esc(t('tomorrow'))}</button></div><input type="date" name="date" value="${esc(st.date)}" style="max-width:190px"></div></div>
+          <div class="field"><span>${esc(t('assignees'))}<em>*</em></span>${ws.length ? `<div class="people-pick" data-who>${ws.map(u => `<button type="button" class="pp ${st.who.has(u.id) ? 'on' : ''}" data-u="${u.id}">${av(u, 'sm')}<span>${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>${icon('check')}</button>`).join('')}</div>` : `<div class="note">${icon('info')}<span>${esc(t('noWorkersHere'))}</span></div>`}</div></div></div>
+        <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">4</span><h3>${esc(t('instructions'))}</h3></div>
+          <div class="stack">${ty && ty.kind === 'block' && L.mode(ty, 'amount') !== 'off' ? `<label class="field"><span>${esc(t('planAmount'))}</span><input name="amount" placeholder="${esc(t('planAmountPh'))}"></label>` : ''}
+          ${ty && L.mode(ty, 'product') !== 'off' ? `<label class="field"><span>${esc(t('f_product'))}</span><select name="product"><option value=""></option>${App.stockItems.map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></label>
+            <label class="fieldrow"><span><b>${esc(t('showRecipe'))}</b><br><small class="muted">${esc(t('showRecipeNote'))}</small></span><span class="switch"><input type="checkbox" name="recipe"><i></i></span></label>` : ''}
+          <label class="field"><span>${esc(t('noteForWorkers'))}</span><textarea name="note" placeholder="${esc(t('noteForWorkersPh'))}">${esc(st.note)}</textarea></label>
+          ${ty ? `<div class="note info">${icon('info')}<span>${esc(fieldSummary(ty))}</span></div>` : ''}</div></div>
+        <div class="row end"><button type="button" class="btn ghost" data-cancel>${esc(t('cancel'))}</button><button class="btn primary lg" ${ty ? '' : 'disabled'}>${icon('send')}${esc(t('sendTask'))}</button></div>
+      </form>`;
+      const f = $('form', el);
+      $$('[data-d]', el).forEach(b => b.classList.toggle('on', b.dataset.d === st.date));
+      f.onclick = e => {
+        const ty2 = e.target.closest('[data-ty]'); if (ty2) { save(); st.type = ty2.dataset.ty; draw(); return; }
+        const b = e.target.closest('[data-b]'); if (b) { st.blocks.has(b.dataset.b) ? st.blocks.delete(b.dataset.b) : st.blocks.add(b.dataset.b); b.classList.toggle('on'); return; }
+        const u = e.target.closest('[data-u]'); if (u) { st.who.has(u.dataset.u) ? st.who.delete(u.dataset.u) : st.who.add(u.dataset.u); u.classList.toggle('on'); return; }
+        const d = e.target.closest('[data-d]'); if (d) { st.date = d.dataset.d; f.elements.date.value = st.date; $$('[data-d]', el).forEach(x => x.classList.toggle('on', x === d)); }
+        if (e.target.closest('[data-cancel]')) App.back('tasks');
+      };
+      const ss = $('select[data-site]', el); ss.onchange = () => { save(); st.site = ss.value; App.setSite(st.site); st.blocks.clear(); st.who.clear(); draw(); };
+      f.elements.date.onchange = () => { st.date = f.elements.date.value; $$('[data-d]', el).forEach(x => x.classList.toggle('on', x.dataset.d === st.date)); };
+      function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; }
+      f.onsubmit = async e => {
+        e.preventDefault(); save();
+        if (!ty) return;
+        if (ty.kind === 'block' && !st.blocks.size) return toast(t('pickBlockFirst'), true);
+        if (!st.who.size) return toast(t('pickPeopleFirst'), true);
+        const planTrees = (st.trees || '').split(/[,，;\s]+/).filter(Boolean).map(x => L.treeKey(x, st.site));
+        const plan = {}; if (f.elements.amount && f.elements.amount.value) plan.amount = f.elements.amount.value; if (f.elements.product && f.elements.product.value) plan.product = f.elements.product.value;
+        const blocks = st.blocks.size ? [...st.blocks] : [null];
+        const btn = $('button.primary', f); btn.disabled = true;
+        let last = null;
+        for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
+          last = await TaskOps.create({type: ty.id, site: st.site, block: b, date: st.date, assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked)});
+        toast(t('taskSent', {n: ty.kind === 'block' ? blocks.length : 1}));
+        App.go('tasks', {range: st.date > DP.today() ? 'tomorrow' : 'today'});
+      };
+    };
+    const fieldSummary = ty => t('workerFills') + ': ' + L.fieldsOfKind(ty.kind).filter(f => L.mode(ty, f) !== 'off').map(f => t('f_' + f) + (L.mode(ty, f) === 'required' ? '*' : '')).join('、');
+    if (!st.type && App.types[0]) st.type = '';
+    draw();
+  }});
+})();

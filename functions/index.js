@@ -5,6 +5,9 @@
 //   firebase functions:secrets:set TWILIO_VERIFY_SID
 //   firebase functions:secrets:set SUPERADMIN_PHONE     (the owner's own number, e.g. +60123456789)
 const {onCall, HttpsError} = require('firebase-functions/v2/https');
+const {onDocumentCreated} = require('firebase-functions/v2/firestore');
+const {getMessaging} = require('firebase-admin/messaging');
+const TEXT = require('./notif-text.json');
 const {setGlobalOptions} = require('firebase-functions/v2');
 const {defineSecret} = require('firebase-functions/params');
 const {initializeApp} = require('firebase-admin/app');
@@ -88,43 +91,92 @@ exports.verifyCode = onCall({secrets: twilioSecrets}, async req => {
     b.set(db.doc(`phones/${phone}`), {uid});
     await b.commit();
   }
-  await db.collection('logins').add({uid, phone, at: FieldValue.serverTimestamp()});
+  // the app itself records each login (with time and GPS when the phone allows), so nothing is written here
   const token = await getAuth().createCustomToken(uid);
   return {token};
 });
 
-// Save a person. Super Admin: any role. Management: manager and worker.
-// Manager: worker only, and only when Super Admin turned on settings/app.managersCanAddWorkers.
-exports.saveUser = onCall(async req => {
+const LANGS = ['zh-Hans', 'zh-Hant', 'en', 'ms', 'my', 'id', 'vi', 'th', 'km', 'bn', 'ne'];
+// who may give which role. Super Admin: any. Management: manager and worker.
+// Manager: worker only, and only when settings/app.managersCanAddWorkers is on.
+async function giver(req) {
   if (!req.auth) throw new HttpsError('unauthenticated', 'login');
   const me = (await db.doc(`users/${req.auth.uid}`).get()).data();
   if (!me || !me.active) throw new HttpsError('permission-denied', 'role');
-  const {uid, name, phone, role, active = true, sites = []} = req.data || {};
-  if (!name || !String(name).trim()) fail('bad-name');
-  if (!isE164(phone)) fail('bad-phone');
-  if (!ROLES.includes(role)) fail('bad-role');
   const settings = (await db.doc('settings/app').get()).data() || {};
   const may = {
     superadmin: ROLES,
     management: ['manager', 'worker'],
     manager: settings.managersCanAddWorkers ? ['worker'] : [],
   }[me.role] || [];
-  if (!may.includes(role)) throw new HttpsError('permission-denied', 'role');
+  return {me, may, settings};
+}
+
+// Save a person (new or changed). Phone numbers are kept unique through phones/{phone}.
+exports.saveUser = onCall(async req => {
+  const {me, may, settings} = await giver(req);
+  const {uid, name, phone, role, roleId = null, lang = 'zh-Hans', active = true, sites = []} = req.data || {};
+  if (!name || !String(name).trim() || String(name).length > 80) fail('bad-name');
+  if (!isE164(phone)) fail('bad-phone');
+  if (!ROLES.includes(role) || !may.includes(role)) throw new HttpsError('permission-denied', 'role');
+  if (roleId && !(settings.roles || []).some(r => r.id === roleId && r.base === role)) fail('bad-role');
+  if (!LANGS.includes(lang)) fail('bad-lang');
+  if (!Array.isArray(sites) || sites.length > 50 || sites.some(x => typeof x !== 'string' || x.length > 10)) fail('bad-sites');
+  // a manager may only put workers on their own sites
+  if (me.role === 'manager' && sites.some(x => !(me.sites || []).includes(x))) throw new HttpsError('permission-denied', 'role');
+  if (uid === req.auth.uid) throw new HttpsError('permission-denied', 'self');
 
   const id = uid || db.collection('users').doc().id;
   await db.runTransaction(async tx => {
     const old = uid ? await tx.get(db.doc(`users/${uid}`)) : null;
     if (uid && !old.exists) fail('no-user');
     if (old && !may.includes(old.data().role)) throw new HttpsError('permission-denied', 'role');
-    // names are changed only by management and up (Bryan's rule)
-    const keepName = old && me.role === 'manager' ? old.data().name : String(name).trim();
     const taken = await tx.get(db.doc(`phones/${phone}`));
     if (taken.exists && taken.data().uid !== id) fail('phone-used');
+    // names are changed only by management and up (Bryan's rule)
+    const keepName = old && me.role === 'manager' ? old.data().name : String(name).trim();
     if (old && old.data().phone !== phone) tx.delete(db.doc(`phones/${old.data().phone}`));
     tx.set(db.doc(`phones/${phone}`), {uid: id});
-    tx.set(db.doc(`users/${id}`), {name: keepName, phone, role, active: !!active, sites,
-      updatedAt: FieldValue.serverTimestamp(), updatedBy: req.auth.uid}, {merge: true});
+    tx.set(db.doc(`users/${id}`), {name: keepName, phone, role, roleId: roleId || null, lang, active: !!active, sites,
+      ...(old ? {} : {createdAt: Date.now(), createdBy: req.auth.uid}),
+      updatedAt: Date.now(), updatedBy: req.auth.uid, deleted: FieldValue.delete()}, {merge: true});
   });
   if (!active) await getAuth().revokeRefreshTokens(id).catch(() => {});
   return {uid: id};
+});
+
+// Remove a person: frees the phone number and signs them out everywhere. Their past work stays, under their name.
+exports.deleteUser = onCall(async req => {
+  const {may} = await giver(req);
+  const uid = req.data && req.data.uid;
+  if (!uid || uid === req.auth.uid) throw new HttpsError('permission-denied', 'self');
+  const ref = db.doc(`users/${uid}`), u = await ref.get();
+  if (!u.exists) fail('no-user');
+  if (!may.includes(u.data().role)) throw new HttpsError('permission-denied', 'role');
+  const b = db.batch();
+  if (u.data().phone) b.delete(db.doc(`phones/${u.data().phone}`));
+  b.set(ref, {active: false, deleted: true, pushTokens: [], updatedAt: Date.now(), updatedBy: req.auth.uid}, {merge: true});
+  await b.commit();
+  await getAuth().revokeRefreshTokens(uid).catch(() => {});
+  return {ok: true};
+});
+
+// Phone notification for every new in-app notice, in the person's own language.
+const fill = (s, v) => String(s || '').replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? String(v[k]) : '');
+exports.pushNotice = onDocumentCreated('notifs/{id}', async ev => {
+  const n = ev.data && ev.data.data();
+  if (!n || !n.to) return;
+  const uref = db.doc(`users/${n.to}`), u = (await uref.get()).data();
+  const tokens = (u && u.active !== false && Array.isArray(u.pushTokens)) ? u.pushTokens.slice(-10) : [];
+  if (!tokens.length) return;
+  const words = TEXT[u.lang] || {}, en = TEXT.en || {}, key = 'nf_' + n.kind;
+  const body = fill(words[key] || en[key] || '', {who: n.fromName || '', ...(n.data || {})}).slice(0, 180);
+  if (!body) return;
+  const app = ['superadmin', 'management'].includes(u.role) ? 'management' : 'workers';
+  const page = n.data && n.data.page ? '#/' + n.data.page + (n.data.params ? '?' + new URLSearchParams(n.data.params).toString() : '') : '';
+  const r = await getMessaging().sendEachForMulticast({tokens,
+    data: {title: words.brand || en.brand || 'LKE', body, url: `/${app}/${page}`}, webpush: {headers: {Urgency: 'high', TTL: '86400'}}});
+  // forget phones that no longer accept notifications
+  const dead = tokens.filter((tk, i) => !r.responses[i].success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test((r.responses[i].error || {}).code || ''));
+  if (dead.length) await uref.update({pushTokens: FieldValue.arrayRemove(...dead)}).catch(() => {});
 });

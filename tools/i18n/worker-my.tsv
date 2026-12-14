@@ -1,0 +1,316 @@
+# မြန်မာ
+brand	LKE ဒူးရင်းခြံ
+app_workers	အလုပ်သမား
+welcome	ကြိုဆိုပါတယ်
+loginLead	ဖုန်းနံပါတ်ဖြင့် ဝင်ပါ။ SMS ဖြင့် ကုဒ်ပို့ပေးပါမယ်။
+countryCode	နိုင်ငံကုဒ်
+phone	ဖုန်းနံပါတ်
+sendCode	ကုဒ်ပို့ရန်
+enterCode	ကုဒ်ထည့်ပါ
+codeSent	{p} သို့ ဂဏန်း ၆ လုံးကုဒ် ပို့ပြီးပါပြီ
+changeNumber	နံပါတ်ပြောင်းရန်
+resend	ထပ်ပို့ရန်
+resendIn	{s} စက္ကန့်အကြာ ထပ်ပို့နိုင်မည်
+enterSix	ဂဏန်း ၆ လုံး အပြည့်ထည့်ပါ
+login	ဝင်ရန်
+checking	စစ်ဆေးနေသည်…
+sending	ပို့နေသည်…
+codeSentAgain	ကုဒ်အသစ် ပို့ပြီးပါပြီ
+loginHelp	ဝင်မရဘူးလား။ မန်နေဂျာကို သင့်ဖုန်းနံပါတ် ထည့်ခိုင်းပါ။
+notRegistered	ဒီနံပါတ် မှတ်ပုံမတင်ရသေးပါ။ မန်နေဂျာကို ထည့်ခိုင်းပါ။
+badPhone	ဖုန်းနံပါတ်ကို ပြန်စစ်ပါ
+badCode	ကုဒ်မှားနေသည်။ ထပ်ကြိုးစားပါ။
+tooMany	အကြိမ်များလွန်းသည်။ မိနစ်အနည်းငယ် စောင့်ပါ။
+netErr	အင်တာနက်မရှိပါ။ ထပ်ကြိုးစားပါ။
+loginHeroWork	ဒီနေ့အလုပ်၊ သင့်ဘာသာစကားဖြင့်
+loginTextWork	အလုပ်ကြည့်ရန်၊ မှတ်တမ်းတင်ရန်၊ ပြဿနာတင်ပြရန်။ လိုင်းမရှိလည်း ရသည်။
+featTasks	ဒီနေ့အလုပ်ကို တစ်ချက်တည်းကြည့်
+featGps	စတင်ချိန်၊ ပြီးချိန်နှင့် GPS မှတ်သည်
+featLangs	ဘာသာစကား ၁၁ မျိုး
+featOffline	လိုင်းမရှိလည်း သုံးနိုင်သည်
+demoLoginNote	စမ်းသပ်ဗားရှင်း- မှတ်ပုံတင်ထားသော နံပါတ်မည်သည့်နံပါတ်မဆို ရသည်။ ကုဒ်မှာ {code}။
+wrongApp	ဒီနံပါတ်သည် အလုပ်သမား app ကို သုံးရမည်။
+wrongAppTitle	App မှားနေသည်
+nav_home	ပင်မ
+nav_mine	ကျွန်ုပ်၏မှတ်တမ်း
+nav_news	သတင်း
+nav_map	မြေပုံ
+nav_more	နောက်ထပ်
+nav_rank	အဆင့်
+nav_problems	ပြဿနာများ
+nav_tasks	အလုပ်များ
+nav_measure	တိုင်းတာချက်
+nav_stock	ဂိုဒေါင်
+nav_yield	အထွက်နှုန်း
+g_overview	အကျဉ်းချုပ်
+g_work	အလုပ်
+g_garden	ခြံ
+g_reports	အစီရင်ခံစာ
+myProfile	ကျွန်ုပ်၏အချက်အလက်
+language	ဘာသာစကား
+theme	အသွင်
+theme_auto	ဖုန်းအတိုင်း
+theme_light	အလင်း
+theme_dark	အမှောင်
+logout	ထွက်ရန်
+logoutAsk	ဒီဖုန်းမှ ထွက်မလား။
+notifications	အသိပေးချက်များ
+markAllRead	အားလုံးဖတ်ပြီးဟု မှတ်ရန်
+noNotifs	အသိပေးချက်မရှိပါ
+offline	လိုင်းမရှိ
+pendingN	တင်ရန် {n} ခု စောင့်နေသည်
+synced	အားလုံးသိမ်းပြီး
+nav_version	ဗားရှင်း
+versionN	ဗားရှင်း {v}
+checkUpdate	အပ်ဒိတ်စစ်ရန်
+upToDate	နောက်ဆုံးဗားရှင်း ဖြစ်ပြီးသား
+updating	အပ်ဒိတ်လုပ်နေသည်…
+whatsNew	အသစ်များ
+changelog	ပြောင်းလဲမှုများ
+close	ပိတ်ရန်
+ok	OK
+cancel	မလုပ်တော့ပါ
+save	သိမ်းရန်
+saved	သိမ်းပြီး
+back	နောက်သို့
+delete	ဖျက်ရန်
+edit	ပြင်ရန်
+done	ပြီးပြီ
+add	ထည့်ရန်
+search	ရှာရန်
+today	ဒီနေ့
+tomorrow	မနက်ဖြန်
+yesterday	မနေ့က
+errPage	ဒီစာမျက်နှာတွင် ပြဿနာရှိသည်
+noPermission	ဒီအလုပ်လုပ်ခွင့် မရှိပါ
+saveFail	သိမ်း၍မရပါ။ ထပ်ကြိုးစားပါ။
+demoStrip	စမ်းသပ်ဒေတာသာ ဖြစ်သည်။ အစစ်မဟုတ်ပါ။
+demoMode	စမ်းသပ်
+you	သင်
+all	အားလုံး
+helloName	မင်္ဂလာပါ {n}
+myWorkToday	ကျွန်ုပ်၏ ဒီနေ့အလုပ်
+allDoneToday	ဒီနေ့အလုပ် အားလုံးပြီးပါပြီ
+allDoneTodayHint	ကောင်းပါတယ်။ မန်နေဂျာ စစ်ဆေးပါမည်။
+noWorkToday	ဒီနေ့ အလုပ်မရှိပါ
+noWorkTodayHint	မန်နေဂျာ၏ အလုပ်အသစ်များ ဒီမှာပေါ်မည်။
+nDone	{n} ခု ပြီး
+startWork	စတင်ရန်
+continueWork	ဆက်လုပ်ရန်
+fixWork	ပြင်ပြီး ပြန်ပို့ရန်
+viewWork	ကြည့်ရန်
+returnedBecause	{who} ပြန်ပို့သည်- {r}
+waitingCheck	မန်နေဂျာ စစ်ဆေးရန် စောင့်နေသည်
+reportProblem	ပြဿနာ တင်ပြရန်
+announcements	ကြေညာချက်များ
+seeAllN	အားလုံး {n} ခု ကြည့်ရန်
+start	စတင်
+startAgain	ပြန်စတင်
+finish	ပြီးဆုံး
+gpsNote	အချိန်နှင့် သင့်တည်နေရာကို မှတ်သည်
+started	စတင်ပြီး
+startedNoGps	စတင်ပြီး၊ သို့သော် GPS မရှိ
+startedOutside	စတင်ပြီး၊ သို့သော် ကွက်ပြင်ပတွင် ရှိနေသည်
+finished	ပြီးဆုံးပြီ
+finishedNoGps	ပြီးဆုံးပြီ၊ သို့သော် GPS မရှိ
+workingSince	{t} မှစ၍ အလုပ်လုပ်နေသည်
+stillWorking	လုပ်နေဆဲ
+notStarted	မစရသေးပါ
+startFinish	စတင်နှင့် ပြီးဆုံး
+howMuchDone	ဘယ်လောက် ပြီးပြီလဲ။
+sendForCheck	စစ်ဆေးရန် ပို့ရန်
+submit	ပို့ရန်
+submitAsk	ဒီအလုပ်ကို စစ်ဆေးရန် ပို့မလား။
+submitNote	ပို့ပြီးနောက် မန်နေဂျာ စစ်ဆေးပါမည်။
+submitted	ပို့ပြီး
+notYet	မပို့နိုင်သေးပါ
+needField	ဖြည့်ပါ- {f}
+needFinish	ပြီးဆုံး ကို အရင်နှိပ်ပါ
+needOneTree	အနည်းဆုံး အပင်တစ်ပင် မှတ်ပါ
+needPhoto	ဓာတ်ပုံ ထည့်ပါ
+needStart	စတင် ကို အရင်နှိပ်ပါ
+treeNo	အပင်နံပါတ်
+treeNoPh	ဥပမာ {s} 25
+treeNotFound	{id} ကို မတွေ့ပါ
+saveTreeRow	ဒီအပင်ကို သိမ်းရန်
+rowSaved	{id} သိမ်းပြီး
+rowSavedReview	သိမ်းပြီး။ မန်နေဂျာ ပြောင်းလဲမှုကို စစ်ဆေးပါမည်။
+rowsDone	မှတ်ပြီးသော အပင်များ
+noRowsYet	မည်သည့်အပင်မှ မမှတ်ရသေးပါ
+dupTreeAsk	အပင် {id} ကို ဒီအလုပ်တွင် မှတ်ပြီးသား။ ထပ်သိမ်းမလား။
+saveAnyway	သိမ်းမည်
+treeFirst	အပင်နံပါတ် အရင်ထည့်ပါ
+recordTreeGps	အပင်တည်နေရာ မှတ်ရန်
+gpsGot	တည်နေရာ သိမ်းပြီး (±{m} မီတာ)
+gpsFail	တည်နေရာ မရပါ။ GPS ဖွင့်ပြီး ထပ်ကြိုးစားပါ။
+readingGps	တည်နေရာ ရှာနေသည်…
+lowAccAsk	GPS သိပ်မတိကျသေးပါ (±{a} မီတာ)။ သိမ်းမလား။
+profileVariety	အပင်အချက်အလက်တွင် {v}
+deleteRowAsk	ဒီအပင်မှတ်တမ်းကို ဖျက်မလား။
+fix	ပြင်ရန်
+fixRow	ဒီမှတ်တမ်းကို ပြင်ရန်
+photos	ဓာတ်ပုံများ
+addPhoto	ဓာတ်ပုံထည့်ရန်
+addAPhoto	ဓာတ်ပုံ ထည့်ပါ
+deletePhotoAsk	ဒီဓာတ်ပုံကို ဖျက်မလား။
+notUploaded	မတင်ရသေးပါ
+photoFail	ဓာတ်ပုံ တင်၍မရပါ
+instructions	ညွှန်ကြားချက်
+planAmount	သုံးရန် ပမာဏ
+planTrees	အပင်များ
+recipe	ဖော်မြူလာ
+noRecipe	ဖော်မြူလာ မရေးထားပါ
+outsideNote	ကွက်ပြင်ပတွင် စတင်သည်
+notInBlock	ကွက်ပြင်ပ
+nearBlock	{b} အနီး ({m} မီတာ)
+noGps	GPS မရှိ
+gpsSaved	တည်နေရာ သိမ်းပြီး
+sentForReview	စစ်ဆေးရန် ပို့ပြီး
+countN	အသီး {n} လုံး
+girthN	လုံးပတ် {n} စင်တီမီတာ
+nFruits	အသီး {n} လုံး
+totalFruits	အသီး {n} လုံး
+perTreeRow	(အပင်တိုင်း)
+block	ကွက်
+site	ခြံ
+date	ရက်စွဲ
+note	မှတ်ချက်
+history	မှတ်တမ်း
+details	အသေးစိတ်
+task	အလုပ်
+taskDetail	အလုပ်
+doTask	အလုပ်
+taskGone	ဒီအလုပ်ကို ဖျက်ပြီးပါပြီ
+noPhotos	ဓာတ်ပုံမရှိ
+assignees	အလုပ်သမားများ
+createdBy	ဖန်တီးသူ
+approvedBy	{who} အတည်ပြုသည် · {at}
+nTrees	အပင် {n} ပင်
+optional	မဖြည့်လည်းရ
+f_count	အရေအတွက်
+f_countTie	ချည်ထားသော အသီး
+f_countHarvest	ခူးသော အသီး
+f_variety	မျိုး
+f_girth	ပင်စည်လုံးပတ်
+f_gps	အပင်တည်နေရာ
+f_eremark	မှတ်ချက်
+f_photo	ဓာတ်ပုံ
+f_remark	အလုပ်မှတ်ချက်
+f_percent	ပြီးသော ရာခိုင်နှုန်း
+f_amount	သုံးသော ပမာဏ
+f_product	ပစ္စည်း
+f_dose	ပမာဏ
+f_ratio	ရောစပ်နှုန်း
+f_weather	ရာသီဥတု
+w_sunny	နေသာ
+w_cloudy	တိမ်ထူ
+w_drizzle	မိုးဖွဲဖွဲ
+w_rain	မိုးရွာ
+st_todo	မလုပ်ရသေး
+st_doing	လုပ်နေဆဲ
+st_submitted	စစ်ဆေးရန် စောင့်နေ
+st_approved	အတည်ပြုပြီး
+st_returned	ပြန်ပို့ခံရ
+st_cancelled	ပယ်ဖျက်ပြီး
+tt_tie	အသီးချည်
+tt_harvest	ရိတ်သိမ်း
+tt_prune	ကိုင်းခုတ်
+tt_measure	အပင်တိုင်း
+tt_water	ရေလောင်း
+tt_weed	ပေါင်းသင်
+tt_fertilize	မြေဩဇာကျွေး
+tt_spray	ဆေးဖြန်း
+h_created	{who} ဖန်တီးသည်
+h_edit	{who} ပြင်သည်
+h_start	{who} စတင်သည်
+h_finish	{who} ပြီးဆုံးသည်
+h_submitted	{who} ပို့သည်
+h_approved	{who} အတည်ပြုသည်
+h_returned	{who} ပြန်ပို့သည်
+reportLead	ပြဿနာကို မန်နေဂျာကို ပြောပါ။ ဓာတ်ပုံပါရင် ပိုကောင်းသည်။
+whatProblem	ဘာပြဿနာလဲ။
+pk_pest	ပိုးမွှား
+pk_disease	ရောဂါ
+pk_trunkCrack	ပင်စည်ကွဲ
+pk_waterlog	ရေဝပ်
+pk_fruitDrop	အသီးကြွေ
+pk_other	အခြား
+pk_unknown	မသိ
+treeOptional	မဖြည့်လည်းရ။ အပင်တစ်ပင်အကြောင်း မဟုတ်ရင် ချန်ထားပါ။
+problemNotePh	ထပ်ပြောပြပါ (မဖြည့်လည်းရ)
+sendReport	တင်ပြချက် ပို့ရန်
+reportSent	တင်ပြချက် ပို့ပြီး
+pickKindFirst	ဘာပြဿနာလဲ ရွေးပါ
+tasksApproved	အတည်ပြုပြီး အလုပ်
+treesRecorded	မှတ်ပြီး အပင်
+daysWorked	အလုပ်လုပ်ရက်
+pts	မှတ်
+points	အမှတ်
+noRecords	မှတ်တမ်းမရှိ
+rankLead	ဒီလ ဘယ်သူ အများဆုံးလုပ်သလဲ။
+rankNote	အတည်ပြုပြီး အလုပ်များမှသာ အမှတ်ရသည်။
+noRankYet	ဒီလ အဆင့်မရှိသေးပါ
+newsLead	ရုံးမှ သတင်းနှင့် ခြံမှ ဓာတ်ပုံများ။
+sitePhotos	ခြံဓာတ်ပုံ
+noNews	ကြေညာချက် မရှိပါ
+noPosts	ဓာတ်ပုံ မရှိသေးပါ
+noPostsHint	ခြံတွင် သင်တွေ့သည်ကို မျှဝေပါ။
+newPost	ဓာတ်ပုံတင်ရန်
+caption	ရှင်းလင်းချက်
+captionPh	ဓာတ်ပုံထဲမှာ ဘာလဲ။
+post	တင်ရန်
+posted	တင်ပြီး
+deletePostAsk	ဒီပို့စ်ကို ဖျက်မလား။
+np_rainNoSpray	ဒီနေ့ မိုးရွာသည်- ဆေးမဖြန်းရ
+np_noWorkTomorrow	မနက်ဖြန် အလုပ်ပိတ်
+np_safetyGear	ဆေးဖြန်းလျှင် လက်အိတ်နှင့် နှာခေါင်းစည်း ဝတ်ပါ
+np_meetingTomorrow	မနက်ဖြန်မနက် အစည်းအဝေး
+np_harvestStart	ရိတ်သိမ်းချိန် စပြီ
+np_heatRest	အလွန်ပူသည်- နားပြီး ရေသောက်ပါ
+onlyRed	အနီရောင်သာ
+showAll	အားလုံးပြရန်
+myLocation	ကျွန်ုပ်တည်နေရာ
+fitAll	အားလုံးကြည့်ရန်
+mapStat	အပင် {n} ပင် · အနီ {r}
+layerSat	ဂြိုဟ်တုဓာတ်ပုံ
+layerStd	မြေပုံ
+layerStreet	လမ်း
+layerTopo	မြေမျက်နှာသွင်ပြင်
+trees	အပင်များ
+treeProfile	အပင်အချက်အလက်
+report	တင်ပြ
+reasonProblem	ပြဿနာ
+reasonHarvest	ခူး {h}၊ ချည်ထားတာ {t} သာ
+reasonDead	သေ
+reasonReview	ပြောင်းလဲမှု စစ်ဆေးရန် စောင့်နေ
+needsLook	ကြည့်ရန်လို
+ts_normal	ပုံမှန်
+ts_replant	ပြန်စိုက်ရန်
+ts_dead	သေ
+variety	မျိုး
+planted	စိုက်သည့်ရက်
+ageYears	{n} နှစ်
+ageMonths	{n} လ
+location	တည်နေရာ
+noLocation	တည်နေရာမရှိ
+openMap	မြေပုံဖွင့်ရန်
+name	အမည်
+nameByMgmt	အမည်နှင့် ဖုန်းနံပါတ်ကို စီမံခန့်ခွဲမှုက သတ်မှတ်သည်။
+phoneNotifs	ဖုန်းအသိပေးချက်
+pushOn	အလုပ်အသစ်ရှိလျှင် ဒီဖုန်းသို့ အသိပေးပါမည်။
+pushBlocked	အသိပေးချက်ကို ပိတ်ထားသည်။ ဖုန်း browser setting တွင် ခွင့်ပြုပါ။
+pushOffHint	အလုပ်အသစ်ရှိလျှင် ဒီဖုန်းသို့ အသိပေးချက်ရယူပါ။
+turnOn	ဖွင့်ရန်
+on	ဖွင့်ထား
+role	ရာထူး
+role_worker	အလုပ်သမား
+role_manager	မန်နေဂျာ
+role_management	စီမံခန့်ခွဲမှု
+role_superadmin	အဓိက အက်ဒမင်
+sites	ခြံများ
+nf_taskNew	အလုပ်အသစ်- {date} {type}
+nf_taskApproved	{type} အတည်ပြုပြီး
+nf_taskReturned	{type} ပြန်ပို့ခံရ- {reason}
+nf_announce	{who} မှ ကြေညာချက်အသစ်
+nf_postNew	{who} သည် {s} တွင် ဓာတ်ပုံတင်သည်
+nf_problemNew	{who} သည် {tree} တွင် {kind} တင်ပြသည်

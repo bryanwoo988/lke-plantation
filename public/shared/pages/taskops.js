@@ -1,0 +1,135 @@
+// Everything that changes a task: create, start/finish (block tasks), add tree rows (tree tasks), submit,
+// approve, return, edit with a log. Used by both apps so the rules are the same everywhere.
+(function () {
+  const {t, newId} = DP;
+  const L = DPLogic;
+  const S = () => DPStore;
+  const me = () => App.user.uid;
+
+  // tasks this person may see, for a date range [from, to]
+  function query(from, to, extra = []) {
+    const w = [['date', '>=', from], ['date', '<=', to], ...extra];
+    if (!App.isManager()) w.push(['assignees', 'array-contains', me()]);
+    else if (!App.isMgmt()) { const s = App.mySites(); if (s.length && s.length <= 30) w.push(['site', 'in', s]); }
+    return {where: w};
+  }
+
+  async function create(d) {
+    const ty = App.typeOf(d.type);
+    const doc = {type: d.type, kind: ty.kind, site: d.site, block: d.block || null, date: d.date, assignees: d.assignees || [],
+      planTrees: d.planTrees || [], note: d.note || '', plan: d.plan || {}, showRecipe: !!d.showRecipe, by: me(), byName: App.user.name,
+      status: 'todo', entries: {}, sessions: {}, values: {}, treeIds: [], doneBy: [], returnedCount: 0, createdAt: Date.now()};
+    const id = await S().add('tasks', doc);
+    App.notify(doc.assignees, 'taskNew', {type: App.typeName(d.type), date: d.date, page: 'work', params: {id}});
+    return id;
+  }
+
+  // GPS for start / finish / submit. Returns null when the phone gives none (the task gets a flag).
+  async function gps() { try { return await DP.readGps(12000); } catch (e) { return null; } }
+  const slim = g => g ? {lat: +g.lat.toFixed(7), lng: +g.lng.toFixed(7), acc: Math.round(g.acc || 0), at: g.at || Date.now()} : null;
+
+  async function start(tk) {
+    const g = slim(await gps());
+    const sid = newId();
+    const where = g ? L.blockAt(g, App.blocksOf(tk.site)) : null;
+    await S().set('tasks', tk.id, {status: tk.status === 'todo' || tk.status === 'returned' ? 'doing' : tk.status,
+      sessions: {[sid]: {by: me(), startAt: Date.now(), startGps: g, startBlock: where}}, doneBy: S().union(me())});
+    return {sid, gps: g, where};
+  }
+  async function finish(tk, sid, {percent} = {}) {
+    const g = slim(await gps());
+    const where = g ? L.blockAt(g, App.blocksOf(tk.site)) : null;
+    const patch = {endAt: Date.now(), endGps: g, endBlock: where};
+    if (percent != null && percent !== '') patch.percent = Number(percent);
+    await S().set('tasks', tk.id, {sessions: {[sid]: patch}});
+    return {gps: g, where};
+  }
+  const openSession = tk => L.sessionList(tk).find(s => s.by === me() && !s.endAt);
+
+  // one tree row: {tree, count, variety, girth, gps, eremark}
+  async function addEntry(tk, row, tree) {
+    const eid = newId(), today = DP.today();
+    const e = {tree: row.tree, by: me(), at: Date.now(), date: today};
+    for (const k of ['count', 'girth']) if (row[k] !== '' && row[k] != null) e[k] = Number(row[k]);
+    if (row.variety) e.variety = row.variety;
+    if (row.eremark) e.eremark = row.eremark;
+    if (row.gps) e.gps = slim(row.gps);
+    e.checks = L.entryChecks(e, tree, App.settings);
+    await S().set('tasks', tk.id, {entries: {[eid]: e}, treeIds: S().union(row.tree), doneBy: S().union(me()),
+      status: tk.status === 'todo' || tk.status === 'returned' ? 'doing' : tk.status});
+    // fill what the tree profile is missing; anything that differs goes to management for review
+    if (tree) {
+      const fill = {};
+      if (e.variety && !tree.variety) fill.variety = e.variety;
+      if (e.gps && typeof tree.lat !== 'number') Object.assign(fill, {lat: e.gps.lat, lng: e.gps.lng, locBy: me(), locAt: Date.now(), locAcc: e.gps.acc});
+      if (e.girth != null) Object.assign(fill, {girth: e.girth, girthAt: today});
+      if (Object.keys(fill).length) S().set('trees', tree.id, fill).catch(() => {});
+      for (const c of e.checks) S().add('reviews', {kind: c.kind, tree: tree.id, site: tree.site, task: tk.id, entry: eid, from: c.from || (typeof tree.lat === 'number' ? {lat: tree.lat, lng: tree.lng} : null), to: c.to, dist: c.dist || null, by: me(), byName: App.user.name, at: Date.now(), status: 'open'});
+      if (e.checks.length) App.notify(App.mgmtIds(), 'review', {tree: L.treeCode(tree.id), page: 'reviews'});
+    }
+    if (['tie', 'harvest'].includes(tk.type)) { const days = {}; days[today] = S().inc(1); S().set('siteDays', tk.site, {days}); }
+    return eid;
+  }
+  async function removeEntry(tk, eid) { await S().set('tasks', tk.id, {entries: {[eid]: S().del()}}); }
+
+  // what's missing before the task can be sent for checking
+  function missing(tk, values = {}) {
+    const ty = App.typeOf(tk.type), out = [];
+    if (ty.kind === 'tree' && !L.entryList(tk).length) out.push(t('needOneTree'));
+    if (ty.kind === 'block') {
+      const ss = L.sessionList(tk);
+      if (!ss.length) out.push(t('needStart'));
+      if (ss.some(s => !s.endAt)) out.push(t('needFinish'));
+    }
+    if (L.mode(ty, 'photo') === 'required' && !Object.keys(tk.photos || {}).length) out.push(t('needPhoto'));
+    for (const f of L.TASK_FIELDS[ty.kind] || []) if (f !== 'photo' && L.mode(ty, f) === 'required' && (values[f] == null || values[f] === '') && (tk.values || {})[f] == null) out.push(t('needField', {f: t('f_' + f)}));
+    return out;
+  }
+  async function submit(tk, values = {}) {
+    const g = slim(await gps());
+    const clean = {}; for (const k in values) if (values[k] !== '' && values[k] != null) clean[k] = values[k];
+    await S().set('tasks', tk.id, {status: 'submitted', values: clean, submittedAt: Date.now(), submittedBy: me(), submitGps: g, doneBy: S().union(me())});
+    App.notify([tk.by, ...App.managersOf(tk.site)], 'taskSubmitted', {type: App.typeName(tk.type), page: 'task', params: {id: tk.id}});
+  }
+  async function approve(tk) {
+    await S().set('tasks', tk.id, {status: 'approved', review: {by: me(), byName: App.user.name, at: Date.now(), result: 'approved'}});
+    App.notify(tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees, 'taskApproved', {type: App.typeName(tk.type), page: 'work', params: {id: tk.id}});
+    // take fertilizer / spray out of the store when this is switched on in settings
+    const v = tk.values || {}, item = v.product || (tk.plan || {}).product;
+    if (App.settings.autoDeduct && item && Number(v.amount) > 0 && !tk.stockMove) {
+      const mid = await S().add('stockMoves', {item, dir: 'out', qty: Number(v.amount), site: tk.site, date: tk.date, task: tk.id, note: App.typeName(tk.type), by: me(), at: Date.now()});
+      S().set('tasks', tk.id, {stockMove: mid});
+    }
+    App.audit('taskApprove', tk.id, {type: tk.type});
+  }
+  async function ret(tk, reason) {
+    await S().set('tasks', tk.id, {status: 'returned', returnedCount: S().inc(1), review: {by: me(), byName: App.user.name, at: Date.now(), result: 'returned', reason}});
+    App.notify(tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees, 'taskReturned', {type: App.typeName(tk.type), reason, page: 'work', params: {id: tk.id}});
+    App.audit('taskReturn', tk.id, {type: tk.type});
+  }
+  async function cancel(tk) { await S().set('tasks', tk.id, {status: 'cancelled', cancelledBy: me(), cancelledAt: Date.now()}); App.audit('taskCancel', tk.id, {type: tk.type}); }
+  // checker fixes a row; the old value is kept in the task's log
+  async function editEntry(tk, eid, patch) {
+    const old = (tk.entries || {})[eid] || {}, from = {}, to = {};
+    for (const k in patch) if (String(old[k] ?? '') !== String(patch[k] ?? '')) { from[k] = old[k] ?? null; to[k] = patch[k]; }
+    if (!Object.keys(to).length) return;
+    const e = {...patch}; if (patch.tree) {
+      const tr = await PC.findTree(patch.tree); e.checks = L.entryChecks({...old, ...patch}, tr, App.settings);
+    }
+    await S().set('tasks', tk.id, {entries: {[eid]: e}, ...(patch.tree ? {treeIds: S().union(patch.tree)} : {}), edits: {[DP.newId()]: {by: me(), byName: App.user.name, at: Date.now(), entry: eid, from, to}}});
+    App.audit('taskEdit', tk.id, {entry: eid, from, to});
+  }
+  async function editValues(tk, patch) {
+    const old = tk.values || {}, from = {}, to = {};
+    for (const k in patch) if (String(old[k] ?? '') !== String(patch[k] ?? '')) { from[k] = old[k] ?? null; to[k] = patch[k]; }
+    if (!Object.keys(to).length) return;
+    await S().set('tasks', tk.id, {values: to, edits: {[DP.newId()]: {by: me(), byName: App.user.name, at: Date.now(), from, to}}});
+  }
+  async function editTask(tk, patch) {
+    await S().set('tasks', tk.id, patch);
+    const added = (patch.assignees || []).filter(u => !(tk.assignees || []).includes(u));
+    if (added.length) App.notify(added, 'taskNew', {type: App.typeName(tk.type), date: patch.date || tk.date, page: 'work', params: {id: tk.id}});
+  }
+
+  window.TaskOps = {query, create, start, finish, openSession, addEntry, removeEntry, missing, submit, approve, ret, cancel, editEntry, editValues, editTask, gps, slim};
+})();

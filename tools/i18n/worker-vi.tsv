@@ -1,0 +1,316 @@
+# Tiếng Việt
+brand	Vườn sầu riêng LKE
+app_workers	Công nhân
+welcome	Xin chào
+loginLead	Đăng nhập bằng số điện thoại. Chúng tôi sẽ gửi mã qua SMS.
+countryCode	Mã quốc gia
+phone	Số điện thoại
+sendCode	Gửi mã
+enterCode	Nhập mã
+codeSent	Đã gửi mã 6 số đến {p}
+changeNumber	Đổi số
+resend	Gửi lại
+resendIn	Gửi lại sau {s} giây
+enterSix	Hãy nhập đủ 6 số
+login	Đăng nhập
+checking	Đang kiểm tra…
+sending	Đang gửi…
+codeSentAgain	Đã gửi mã mới
+loginHelp	Không đăng nhập được? Nhờ quản lý thêm số điện thoại của bạn.
+notRegistered	Số này chưa được đăng ký. Nhờ quản lý thêm vào.
+badPhone	Hãy kiểm tra số điện thoại
+badCode	Mã sai. Hãy thử lại.
+tooMany	Thử quá nhiều lần. Hãy đợi vài phút.
+netErr	Không có mạng. Hãy thử lại.
+loginHeroWork	Công việc hôm nay, bằng ngôn ngữ của bạn
+loginTextWork	Xem việc, ghi lại công việc và báo sự cố, kể cả khi không có sóng.
+featTasks	Xem nhanh việc hôm nay
+featGps	Bắt đầu và kết thúc có giờ và GPS
+featLangs	11 ngôn ngữ
+featOffline	Dùng được khi không có sóng
+demoLoginNote	Bản thử: số nào đã đăng ký cũng được, mã là {code}.
+wrongApp	Số này dùng ứng dụng công nhân.
+wrongAppTitle	Sai ứng dụng
+nav_home	Trang chính
+nav_mine	Việc của tôi
+nav_news	Tin tức
+nav_map	Bản đồ
+nav_more	Thêm
+nav_rank	Xếp hạng
+nav_problems	Sự cố
+nav_tasks	Công việc
+nav_measure	Đo đạc
+nav_stock	Kho
+nav_yield	Sản lượng
+g_overview	Tổng quan
+g_work	Công việc
+g_garden	Vườn
+g_reports	Báo cáo
+myProfile	Hồ sơ của tôi
+language	Ngôn ngữ
+theme	Giao diện
+theme_auto	Theo điện thoại
+theme_light	Sáng
+theme_dark	Tối
+logout	Đăng xuất
+logoutAsk	Đăng xuất khỏi điện thoại này?
+notifications	Thông báo
+markAllRead	Đánh dấu đã đọc hết
+noNotifs	Không có thông báo
+offline	Mất mạng
+pendingN	{n} đang chờ tải lên
+synced	Đã lưu hết
+nav_version	Phiên bản
+versionN	Phiên bản {v}
+checkUpdate	Kiểm tra cập nhật
+upToDate	Đang dùng bản mới nhất
+updating	Đang cập nhật…
+whatsNew	Có gì mới
+changelog	Thay đổi
+close	Đóng
+ok	OK
+cancel	Hủy
+save	Lưu
+saved	Đã lưu
+back	Quay lại
+delete	Xóa
+edit	Sửa
+done	Xong
+add	Thêm
+search	Tìm
+today	Hôm nay
+tomorrow	Ngày mai
+yesterday	Hôm qua
+errPage	Trang này bị lỗi
+noPermission	Bạn không có quyền làm việc này
+saveFail	Không lưu được. Hãy thử lại.
+demoStrip	Chỉ là dữ liệu thử, không phải thật.
+demoMode	Bản thử
+you	Bạn
+all	Tất cả
+helloName	Chào {n}
+myWorkToday	Việc của tôi hôm nay
+allDoneToday	Đã xong hết việc hôm nay
+allDoneTodayHint	Làm tốt lắm. Quản lý sẽ kiểm tra.
+noWorkToday	Hôm nay không có việc
+noWorkTodayHint	Việc mới từ quản lý sẽ hiện ở đây.
+nDone	Xong {n}
+startWork	Bắt đầu
+continueWork	Làm tiếp
+fixWork	Sửa và gửi lại
+viewWork	Xem
+returnedBecause	{who} trả lại việc này: {r}
+waitingCheck	Đang chờ quản lý kiểm tra
+reportProblem	Báo sự cố
+announcements	Thông báo chung
+seeAllN	Xem tất cả {n}
+start	Bắt đầu
+startAgain	Bắt đầu lại
+finish	Kết thúc
+gpsNote	Lưu giờ và vị trí của bạn
+started	Đã bắt đầu
+startedNoGps	Đã bắt đầu, nhưng không có GPS
+startedOutside	Đã bắt đầu, nhưng bạn đang ở ngoài lô
+finished	Đã kết thúc
+finishedNoGps	Đã kết thúc, nhưng không có GPS
+workingSince	Làm từ {t}
+stillWorking	Đang làm
+notStarted	Chưa bắt đầu
+startFinish	Bắt đầu và kết thúc
+howMuchDone	Đã làm được bao nhiêu?
+sendForCheck	Gửi để kiểm tra
+submit	Gửi
+submitAsk	Gửi việc này để kiểm tra?
+submitNote	Sau khi gửi, quản lý sẽ kiểm tra.
+submitted	Đã gửi
+notYet	Chưa gửi được
+needField	Hãy điền: {f}
+needFinish	Hãy bấm Kết thúc trước
+needOneTree	Hãy ghi ít nhất một cây
+needPhoto	Hãy thêm ảnh
+needStart	Hãy bấm Bắt đầu trước
+treeNo	Số cây
+treeNoPh	vd. {s} 25
+treeNotFound	Không tìm thấy {id}
+saveTreeRow	Lưu cây này
+rowSaved	Đã lưu {id}
+rowSavedReview	Đã lưu. Quản lý sẽ kiểm tra thay đổi.
+rowsDone	Cây đã ghi
+noRowsYet	Chưa ghi cây nào
+dupTreeAsk	Cây {id} đã có trong việc này. Lưu thêm lần nữa?
+saveAnyway	Vẫn lưu
+treeFirst	Hãy nhập số cây trước
+recordTreeGps	Ghi vị trí cây
+gpsGot	Đã lưu vị trí (±{m} m)
+gpsFail	Không lấy được vị trí. Hãy bật GPS rồi thử lại.
+readingGps	Đang lấy vị trí…
+lowAccAsk	GPS lúc này chưa chính xác (±{a} m). Vẫn lưu?
+profileVariety	Hồ sơ cây ghi: {v}
+deleteRowAsk	Xóa bản ghi cây này?
+fix	Sửa
+fixRow	Sửa bản ghi này
+photos	Ảnh
+addPhoto	Thêm ảnh
+addAPhoto	Hãy thêm ảnh
+deletePhotoAsk	Xóa ảnh này?
+notUploaded	Chưa tải lên
+photoFail	Tải ảnh thất bại
+instructions	Hướng dẫn
+planAmount	Lượng dự kiến
+planTrees	Cây
+recipe	Công thức
+noRecipe	Chưa có công thức
+outsideNote	Bắt đầu ở ngoài lô
+notInBlock	ngoài lô
+nearBlock	Gần {b} (cách {m} m)
+noGps	Không có GPS
+gpsSaved	đã lưu vị trí
+sentForReview	đã gửi kiểm tra
+countN	{n} trái
+girthN	vòng thân {n} cm
+nFruits	{n} trái
+totalFruits	{n} trái
+perTreeRow	(từng cây)
+block	Lô
+site	Vườn
+date	Ngày
+note	Ghi chú
+history	Lịch sử
+details	Chi tiết
+task	Việc
+taskDetail	Việc
+doTask	Việc
+taskGone	Việc này đã bị xóa
+noPhotos	Không có ảnh
+assignees	Công nhân
+createdBy	Người tạo
+approvedBy	{who} đã duyệt · {at}
+nTrees	{n} cây
+optional	Không bắt buộc
+f_count	Số lượng
+f_countTie	Số trái đã buộc
+f_countHarvest	Số trái thu hoạch
+f_variety	Giống
+f_girth	Vòng thân
+f_gps	Vị trí cây
+f_eremark	Ghi chú
+f_photo	Ảnh
+f_remark	Ghi chú cho việc
+f_percent	Phần trăm đã xong
+f_amount	Lượng đã dùng
+f_product	Sản phẩm
+f_dose	Liều lượng
+f_ratio	Tỉ lệ pha
+f_weather	Thời tiết
+w_sunny	Nắng
+w_cloudy	Nhiều mây
+w_drizzle	Mưa nhỏ
+w_rain	Mưa
+st_todo	Chưa làm
+st_doing	Đang làm
+st_submitted	Chờ kiểm tra
+st_approved	Đã duyệt
+st_returned	Bị trả lại
+st_cancelled	Đã hủy
+tt_tie	Buộc trái
+tt_harvest	Thu hoạch
+tt_prune	Tỉa cành
+tt_measure	Đo cây
+tt_water	Tưới nước
+tt_weed	Làm cỏ
+tt_fertilize	Bón phân
+tt_spray	Phun thuốc
+h_created	{who} tạo
+h_edit	{who} sửa
+h_start	{who} bắt đầu
+h_finish	{who} kết thúc
+h_submitted	{who} gửi
+h_approved	{who} duyệt
+h_returned	{who} trả lại
+reportLead	Báo cho quản lý biết sự cố. Có ảnh càng tốt.
+whatProblem	Sự cố gì?
+pk_pest	Sâu bệnh
+pk_disease	Bệnh cây
+pk_trunkCrack	Nứt thân
+pk_waterlog	Ngập nước
+pk_fruitDrop	Rụng trái
+pk_other	Khác
+pk_unknown	Không rõ
+treeOptional	Không bắt buộc. Để trống nếu không phải một cây cụ thể.
+problemNotePh	Nói thêm (không bắt buộc)
+sendReport	Gửi báo cáo
+reportSent	Đã gửi báo cáo
+pickKindFirst	Hãy chọn loại sự cố
+tasksApproved	Việc được duyệt
+treesRecorded	Cây đã ghi
+daysWorked	Ngày làm
+pts	điểm
+points	Điểm
+noRecords	Không có bản ghi
+rankLead	Ai làm nhiều nhất tháng này.
+rankNote	Điểm chỉ tính từ việc đã duyệt.
+noRankYet	Tháng này chưa có xếp hạng
+newsLead	Tin từ văn phòng và ảnh từ các vườn.
+sitePhotos	Ảnh vườn
+noNews	Không có thông báo
+noPosts	Chưa có ảnh
+noPostsHint	Chia sẻ những gì bạn thấy ở vườn.
+newPost	Đăng ảnh
+caption	Chú thích
+captionPh	Ảnh này là gì?
+post	Đăng
+posted	Đã đăng
+deletePostAsk	Xóa bài này?
+np_rainNoSpray	Hôm nay mưa: không phun thuốc
+np_noWorkTomorrow	Ngày mai nghỉ
+np_safetyGear	Đeo găng tay và khẩu trang khi phun thuốc
+np_meetingTomorrow	Sáng mai họp
+np_harvestStart	Bắt đầu thu hoạch
+np_heatRest	Trời rất nóng: nghỉ ngơi và uống nước
+onlyRed	Chỉ cây đỏ
+showAll	Hiện tất cả
+myLocation	Vị trí của tôi
+fitAll	Xem toàn bộ
+mapStat	{n} cây · {r} đỏ
+layerSat	Vệ tinh
+layerStd	Bản đồ
+layerStreet	Đường phố
+layerTopo	Địa hình
+trees	Cây
+treeProfile	Hồ sơ cây
+report	Báo
+reasonProblem	Sự cố
+reasonHarvest	Thu {h}, chỉ buộc {t}
+reasonDead	Chết
+reasonReview	Thay đổi chờ kiểm tra
+needsLook	Cần xem
+ts_normal	Bình thường
+ts_replant	Trồng lại
+ts_dead	Chết
+variety	Giống
+planted	Ngày trồng
+ageYears	{n} năm
+ageMonths	{n} tháng
+location	Vị trí
+noLocation	Chưa có vị trí
+openMap	Mở bản đồ
+name	Tên
+nameByMgmt	Tên và số điện thoại do ban quản lý đặt.
+phoneNotifs	Thông báo điện thoại
+pushOn	Điện thoại này sẽ nhận thông báo khi có việc mới.
+pushBlocked	Thông báo đang bị chặn. Hãy cho phép trong cài đặt trình duyệt.
+pushOffHint	Nhận thông báo trên điện thoại khi có việc mới.
+turnOn	Bật
+on	Đang bật
+role	Chức vụ
+role_worker	Công nhân
+role_manager	Quản lý
+role_management	Ban quản lý
+role_superadmin	Quản trị chính
+sites	Vườn
+nf_taskNew	Việc mới: {type} ngày {date}
+nf_taskApproved	{type} đã được duyệt
+nf_taskReturned	{type} bị trả lại: {reason}
+nf_announce	Thông báo mới từ {who}
+nf_postNew	{who} đăng ảnh ở {s}
+nf_problemNew	{who} báo {kind} ở {tree}

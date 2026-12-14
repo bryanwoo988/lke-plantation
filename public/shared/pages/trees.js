@@ -1,0 +1,418 @@
+// Trees: map with blocks, tree list with batch edit, tree profile (seasons, history, photos),
+// trees that still need a location, and the Excel import.
+(function () {
+  const {$, $$, esc, t} = DP;
+  const {icon, fmt, sheet, toast, pill, empty, ask} = DPUI;
+  const L = DPLogic;
+  const hasLoc = DPTrees.hasLoc;
+  const STATUS_C = {normal: 'green', dead: 'grey', replant: 'amber'};
+
+  // ---------- live "why red" context for one garden ----------
+  // problems still open, reviews still open, this season's tied/harvested, blocks with a reading out of range
+  PC.siteCtx = (site, cb) => {
+    const ctx = {problems: {}, reviews: {}, season: {}, badBlocks: {}, seasonInfo: null, probList: [], revList: []};
+    let dead = false; const subs = [];
+    ctx.stop = () => { dead = true; subs.forEach(f => f()); };
+    const emit = () => { if (!dead) cb(ctx); };
+    const W = (c, q, f) => subs.push(App.watch(c, q, f));
+    W('problems', {where: [['site', '==', site]]}, l => {
+      ctx.probList = l.filter(x => x.status !== 'resolved');
+      ctx.problems = {}; ctx.probList.forEach(x => { if (x.tree) (ctx.problems[x.tree] = ctx.problems[x.tree] || []).push(x); }); emit();
+    });
+    W('reviews', {where: [['site', '==', site], ['status', '==', 'open']]}, l => {
+      ctx.revList = l; ctx.reviews = {}; l.forEach(x => { (ctx.reviews[x.tree] = ctx.reviews[x.tree] || []).push(x); }); emit();
+    });
+    W('measurements', {where: [['site', '==', site]], order: ['date', 'desc'], limit: 300}, l => { ctx.badBlocks = PC.badBlocks(l.filter(x => !x.deleted)); emit(); });
+    PC.seasons(site).then(ss => {
+      const s = PC.currentSeason(ss);
+      ctx.seasonInfo = s;
+      if (dead) return; if (!s) return emit();
+      W('tasks', {where: [['site', '==', site], ['date', '>=', s.start]]}, l => {
+        const y = L.yieldByTree(l.filter(x => x.type === 'tie' || x.type === 'harvest'), {[site]: [{...s, end: '9999-12-31'}]});
+        ctx.season = Object.fromEntries(Object.entries(y).map(([k, v]) => [k, v[s.key] || {tied: 0, harvested: 0}])); emit();
+      });
+    });
+    return ctx;
+  };
+  // the season going on now, or the last one if it ended less than a gap ago
+  PC.currentSeason = ss => { const s = ss[ss.length - 1]; if (!s) return null; const gap = App.settings.seasonGapDays || 60; return (Date.parse(DP.today()) - Date.parse(s.end)) / 864e5 <= gap ? s : null; };
+  // newest reading per block and item; out of range → block shows red
+  PC.badBlocks = readings => {
+    const items = Object.fromEntries((App.settings.measureItems || []).map(i => [i.id, i])), seen = {}, bad = {};
+    for (const r of readings.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.at || 0) - (a.at || 0))) {
+      for (const [k, v] of Object.entries(r.values || {})) {
+        const key = r.block + '|' + k; if (seen[key] || v === null || v === '' || v === undefined) continue; seen[key] = 1;
+        const it = items[k]; if (!it) continue;
+        if ((it.min != null && it.min !== '' && +v < +it.min) || (it.max != null && it.max !== '' && +v > +it.max)) (bad[r.block] = bad[r.block] || []).push({item: it, v: +v, date: r.date});
+      }
+    }
+    return bad;
+  };
+  PC.reasonText = (tr, ctx) => L.redReasons(tr, ctx).map(k => k === 'reasonProblem' ? t(k) + ': ' + ctx.problems[tr.id].map(p => problemKindName(p.kind)).join('、') : k === 'reasonHarvest' ? t(k, {h: ctx.season[tr.id].harvested, t: ctx.season[tr.id].tied}) : k === 'reasonDead' ? t('ts_' + tr.status) : t(k));
+  PC.treePopup = (tr, ctx) => {
+    const rs = PC.reasonText(tr, ctx || {}), y = ctx && ctx.season && ctx.season[tr.id];
+    return `<div class="tpop"><div class="row"><b class="grow">${esc(L.treeCode(tr.id))}</b>${rs.length ? pill(t('needsLook'), 'red') : pill(t('ts_normal'), 'green')}</div>
+      <small>${esc(PC.treeSub(tr) || App.siteName(tr.site))}${tr.planted ? ' · ' + esc(PC.age(tr.planted)) : ''}</small>
+      ${y ? `<div class="tp-y"><span>${icon('tie')}${fmt.n(y.tied)}</span><span>${icon('fruit')}${fmt.n(y.harvested)}</span></div>` : ''}
+      ${rs.length ? `<ul class="tp-r">${rs.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+      <div class="row"><a class="btn sm primary" href="#/tree?id=${esc(tr.id)}">${icon('file')}${esc(t('treeProfile'))}</a><a class="btn sm line" href="#/report?site=${esc(tr.site)}&tree=${esc(tr.id)}">${icon('bug')}${esc(t('report'))}</a></div></div>`;
+  };
+
+  // ---------- map ----------
+  App.page('map', {title: 'nav_map', icon: 'map', full: true, render(el, p) {
+    let site = p.site || App.site(); let ctx = {}, trees = [], m = null, panelOpen = innerWidth >= 1100;
+    const canEdit = App.can('trees');
+    el.innerHTML = `<div class="mapwrap"><div class="mapbox" data-map></div>
+      <div class="mapfloat">${App.siteChips(site)}</div>
+      <aside class="mapside ${panelOpen ? 'open' : ''}" data-side></aside>
+      <button class="mapsidebtn iconbtn" data-toggle title="${esc(t('blocks'))}">${icon('layers')}</button></div>`;
+    m = DPMap.treeMap($('[data-map]', el), {popup: tr => PC.treePopup(tr, ctx), onBlock: b => blockSheet(b)});
+    App.keep(() => m.destroy());
+    const side = $('[data-side]', el);
+    $('[data-toggle]', el).onclick = () => { panelOpen = !panelOpen; side.classList.toggle('open', panelOpen); m.invalidate(); };
+    PC.wireSite(el, s => { site = s; $$('[data-s]', el).forEach(b => b.classList.toggle('on', b.dataset.s === s)); load(true); });
+    let first = true, stopT = null;
+    function load(fit) {
+      first = fit; trees = [];
+      if (stopT) stopT(); if (ctx.stop) ctx.stop();
+      stopT = PC.liveTrees(site, l => { trees = l; draw(); });
+      ctx = PC.siteCtx(site, c => { ctx = c; draw(); });
+    }
+    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
+    function draw0() {
+      m.setData({trees, blocks: App.blocksOf(site), ctx});
+      if (first && trees.length) { first = false; m.fit(); if (p.tree) m.show(p.tree); }
+      drawSide();
+    }
+    App.onData(draw);
+    function drawSide() {
+      const blocks = App.blocksOf(site), count = {};
+      trees.forEach(tr => { count[tr.block || ''] = (count[tr.block || ''] || 0) + 1; });
+      const red = m.redIds.size, noLoc = trees.filter(x => !hasLoc(x)).length;
+      side.innerHTML = `<div class="ms-h"><b>${esc(App.siteName(site))}</b><button class="iconbtn sm" data-close>${icon('x')}</button></div>
+        <div class="ms-k"><div><b class="num">${fmt.n(trees.length)}</b><small>${esc(t('trees'))}</small></div><div class="${red ? 'bad' : ''}"><b class="num">${fmt.n(red)}</b><small>${esc(t('needsLook'))}</small></div><button data-noloc class="${noLoc ? 'warn' : ''}"><b class="num">${fmt.n(noLoc)}</b><small>${esc(t('noLocation'))}</small></button></div>
+        <div class="ms-s"><span>${esc(t('blocks'))}</span>${canEdit ? `<button class="btn sm soft" data-draw>${icon('polygon')}${esc(t('newBlock'))}</button>` : ''}</div>
+        <div class="list">${blocks.map(b => `<button class="li tap" data-b="${esc(b.id)}"><span class="l-ic ${ctx.badBlocks && ctx.badBlocks[b.id] ? 'red' : 'brand'}">${icon('layers')}</span><span class="l-main"><b>${esc(b.name)}</b><small>${esc(t('nTrees', {n: count[b.id] || 0}))}${b.poly && b.poly.length > 2 ? ' · ' + (L.polyArea(b.poly) / 4046.86).toFixed(1) + ' ' + esc(t('acre')) : ' · ' + esc(t('notDrawn'))}</small></span>${icon('chevR')}</button>`).join('') || `<div class="empty sm"><p>${esc(t('noBlocks'))}</p></div>`}
+        ${count[''] && blocks.length ? `<div class="li"><span class="l-ic grey">${icon('tree')}</span><span class="l-main"><b>${esc(t('noBlock'))}</b><small>${esc(t('nTrees', {n: count['']}))}</small></span></div>` : ''}</div>
+        ${canEdit && blocks.some(b => b.poly && b.poly.length > 2) ? `<button class="btn line block" data-auto>${icon('refresh')}${esc(t('autoAssign'))}</button>` : ''}`;
+      side.onclick = e => {
+        if (e.target.closest('[data-close]')) { panelOpen = false; side.classList.remove('open'); return; }
+        if (e.target.closest('[data-noloc]')) return App.go('locations', {site});
+        if (e.target.closest('[data-draw]')) return drawBlock();
+        if (e.target.closest('[data-auto]')) return autoAssign();
+        const b = e.target.closest('[data-b]'); if (b) { const bl = App.blocks.find(x => x.id === b.dataset.b); m.showBlock(bl); if (innerWidth < 1100) { panelOpen = false; side.classList.remove('open'); } blockSheet(bl); }
+      };
+    }
+    function drawBlock(bl) {
+      if (innerWidth < 1100) { panelOpen = false; side.classList.remove('open'); }
+      m.startDraw(bl ? bl.poly || [] : [], async poly => {
+        if (bl) { await DPStore.set('blocks', bl.id, {poly}); App.audit('blockEdit', bl.id); toast(t('saved')); return askAssign(); }
+        const s = sheet({title: t('newBlock'), body: `<label class="field"><span>${esc(t('blockName'))}</span><input name="n" value="${esc(t('blockN', {n: App.blocksOf(site).length + 1}))}"></label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
+        s.q('[data-ok]').onclick = async () => { const n = s.q('[name=n]').value.trim(); if (!n) return; const id = await DPStore.add('blocks', {site, name: n, poly}); App.audit('blockAdd', id, {name: n}); s.close(); toast(t('saved')); askAssign(); };
+      });
+    }
+    async function askAssign() { if (await ask(t('autoAssignAsk'), {ok: t('autoAssign')})) autoAssign(); }
+    async function autoAssign() {
+      const blocks = App.blocksOf(site).filter(b => b.poly && b.poly.length > 2), changes = {};
+      for (const tr of trees) {
+        if (!hasLoc(tr)) continue;
+        const b = blocks.find(x => L.inPoly(tr, x.poly)); const id = b ? b.id : null;
+        if ((tr.block || null) !== id) (changes[id || ''] = changes[id || ''] || []).push(tr.id);
+      }
+      let n = 0; for (const [b, ids] of Object.entries(changes)) { await DPStore.updateMany('trees', ids, {block: b || null}); n += ids.length; }
+      App.audit('autoAssign', site, {n}); toast(t('assignedN', {n}));
+    }
+    function blockSheet(b) {
+      const n = trees.filter(x => x.block === b.id).length, bad = ctx.badBlocks && ctx.badBlocks[b.id];
+      const s = sheet({title: b.name, sub: `${App.siteName(site)} · ${t('nTrees', {n})}`, body: `
+        ${bad ? `<div class="warnrow">${icon('alert')}<span>${bad.map(x => esc(`${x.item.name} ${x.v}${x.item.unit || ''} (${fmt.date(x.date)})`)).join('、')}</span></div>` : ''}
+        ${PC.kv([[t('area'), b.poly && b.poly.length > 2 ? `${(L.polyArea(b.poly) / 4046.86).toFixed(2)} ${esc(t('acre'))} · ${fmt.n(Math.round(L.polyArea(b.poly)))} m²` : esc(t('notDrawn'))]])}
+        ${canEdit ? `<label class="field"><span>${esc(t('blockName'))}</span><input name="n" value="${esc(b.name)}"></label>` : ''}`,
+        foot: canEdit ? `<button class="btn ghost danger" data-del>${icon('trash')}</button><button class="btn line" data-redraw>${icon('polygon')}${esc(t('redraw'))}</button><button class="btn line" data-list>${icon('list')}${esc(t('trees'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`
+          : `<button class="btn line" data-list>${icon('list')}${esc(t('trees'))}</button><button class="btn primary" data-x>${esc(t('ok'))}</button>`});
+      const on = (q, f) => { const x = s.q(q); if (x) x.onclick = f; };
+      on('[data-list]', () => { s.close(); App.go('trees', {site, block: b.id}); });
+      on('[data-redraw]', () => { s.close(); drawBlock(b); });
+      on('[data-ok]', async () => { const nm = s.q('[name=n]').value.trim(); if (nm && nm !== b.name) { await DPStore.set('blocks', b.id, {name: nm}); App.audit('blockEdit', b.id, {name: nm}); } s.close(); });
+      on('[data-del]', async () => {
+        if (!await ask(t('deleteBlockAsk', {b: b.name}), {danger: true, ok: t('delete')})) return;
+        await DPStore.set('blocks', b.id, {deleted: true}); const ids = trees.filter(x => x.block === b.id).map(x => x.id);
+        if (ids.length) await DPStore.updateMany('trees', ids, {block: null});
+        App.audit('blockDelete', b.id, {name: b.name}); s.close();
+      });
+    }
+    load(true);
+  }});
+
+  // ---------- tree list ----------
+  App.page('trees', {title: 'nav_trees', icon: 'tree', perm: 'trees', render(el, p) {
+    const st = {site: p.site || App.site(), q: '', f: p.f || 'all', block: p.block || '', shown: 150, sel: new Set()};
+    let trees = [], ctx = {};
+    el.innerHTML = DPUI.mtitle(t('nav_trees')) + `<div class="pagehead"><p>${esc(t('treesLead'))}</p><div class="row">
+        <button class="btn line" data-export>${icon('download')}${esc(t('exportExcel'))}</button>
+        ${App.isMgmt() ? `<button class="btn line" data-import>${icon('upload')}${esc(t('importExcel'))}</button>` : ''}
+        <button class="btn primary" data-add>${icon('plus')}${esc(t('addTree'))}</button></div></div>
+      <div class="toolbar">${App.siteSel(st.site)}<select data-block></select>${PC.searchBox(t('searchTree'))}</div>
+      <div class="chips" data-f>${['all', 'red', 'noloc', 'novar', 'noplant', 'dead'].map(k => `<button class="chip" data-k="${k}">${esc(t('tf_' + k))}<small data-c="${k}"></small></button>`).join('')}</div>
+      <div class="card pad0" data-tbl></div>`;
+    PC.wireSite(el, s => { st.site = s; st.block = ''; st.sel.clear(); load(); });
+    $('[data-block]', el).onchange = e => { st.block = e.target.value; draw(); };
+    $('[data-q]', el).oninput = e => { st.q = e.target.value.trim().toUpperCase(); st.shown = 150; draw(); };
+    $('[data-f]', el).onclick = e => { const b = e.target.closest('[data-k]'); if (b) { st.f = b.dataset.k; st.shown = 150; draw(); } };
+    $('[data-add]', el).onclick = () => addTree(st.site);
+    const imp = $('[data-import]', el); if (imp) imp.onclick = () => App.go('import');
+    $('[data-export]', el).onclick = () => exportTrees(rows(), st.site, ctx);
+    let stopT = null;
+    function load() { if (stopT) stopT(); if (ctx.stop) ctx.stop(); trees = []; stopT = PC.liveTrees(st.site, l => { trees = l; draw(); }); ctx = PC.siteCtx(st.site, c => { ctx = c; draw(); }); }
+    const test = {all: () => true, red: x => L.redReasons(x, ctx).length > 0, noloc: x => !hasLoc(x), novar: x => !x.variety, noplant: x => !x.planted, dead: x => x.status === 'dead' || x.status === 'replant'};
+    const rows = () => trees.filter(x => (!st.block || (st.block === '-' ? !x.block : x.block === st.block)) && (!st.q || L.treeCode(x.id).replace(' ', '').includes(st.q.replace(/\s/g, '')) || String(x.n) === st.q || (x.variety || '').toUpperCase().includes(st.q)) && test[st.f](x));
+    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
+    function draw0() {
+      const bs = App.blocksOf(st.site);
+      $('[data-block]', el).innerHTML = `<option value="">${esc(t('allBlocks'))}</option>${bs.map(b => `<option value="${esc(b.id)}"${b.id === st.block ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}<option value="-"${st.block === '-' ? ' selected' : ''}>${esc(t('noBlock'))}</option>`;
+      $$('[data-k]', el).forEach(b => { b.classList.toggle('on', b.dataset.k === st.f); const n = trees.filter(test[b.dataset.k]).length; b.querySelector('small').textContent = n ? fmt.n(n) : ''; });
+      const list = rows(), part = list.slice(0, st.shown);
+      $('[data-tbl]', el).innerHTML = !trees.length ? empty('tree', t('noTreesYet'), t('noTreesHint'), App.isMgmt() ? `<button class="btn primary" onclick="location.hash='#/import'">${icon('upload')}${esc(t('importExcel'))}</button>` : '')
+        : !list.length ? empty('search', t('nothingFound')) : `<div class="tblwrap"><table class="tbl sel"><thead><tr><th class="ck"><input type="checkbox" data-all ${list.length && list.every(x => st.sel.has(x.id)) ? 'checked' : ''}></th><th>${esc(t('treeNo'))}</th><th>${esc(t('block'))}</th><th>${esc(t('variety'))}</th><th>${esc(t('planted'))}</th><th class="r">${esc(t('girthCm'))}</th><th>${esc(t('thisSeason'))}</th><th>${esc(t('status'))}</th></tr></thead>
+          <tbody>${part.map(x => { const rs = L.redReasons(x, ctx), y = ctx.season[x.id]; return `<tr data-id="${esc(x.id)}" class="${st.sel.has(x.id) ? 'on' : ''}"><td class="ck"><input type="checkbox" data-ck ${st.sel.has(x.id) ? 'checked' : ''}></td>
+            <td><b>${esc(L.treeCode(x.id))}</b>${!hasLoc(x) ? ` <span class="pill amber sm" title="${esc(t('noLocation'))}">${icon('pin')}</span>` : ''}</td><td>${esc(App.blockName(x.block) || '—')}</td><td>${esc(x.variety || '—')}</td>
+            <td>${x.planted ? esc(fmt.date(x.planted)) + `<small class="muted"> · ${esc(PC.age(x.planted))}</small>` : '—'}</td><td class="r num">${x.girth ? esc(x.girth) : '—'}</td>
+            <td class="num">${y ? `${icon('tie')}${y.tied} · ${icon('fruit')}${y.harvested}` : '—'}</td>
+            <td>${rs.length ? `<span class="pill red" title="${esc(PC.reasonText(x, ctx).join('\n'))}"><i class="dot"></i>${esc(t('needsLook'))}</span>` : pill(t('ts_' + (x.status || 'normal')), STATUS_C[x.status || 'normal'])}</td></tr>`; }).join('')}</tbody></table></div>
+          <div class="tblfoot"><span class="muted">${esc(t('showingNofM', {n: fmt.n(part.length), m: fmt.n(list.length)}))}</span>${list.length > st.shown ? `<button class="btn sm line" data-more>${esc(t('showMore'))}</button>` : ''}</div>`;
+      batchbar();
+    }
+    $('[data-tbl]', el).onclick = e => {
+      if (e.target.closest('[data-more]')) { st.shown += 300; return draw(); }
+      if (e.target.closest('[data-all]')) { const l = rows(); const all = l.every(x => st.sel.has(x.id)); l.forEach(x => all ? st.sel.delete(x.id) : st.sel.add(x.id)); return draw(); }
+      const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+      if (e.target.closest('[data-ck]') || e.target.closest('td.ck')) { st.sel.has(tr.dataset.id) ? st.sel.delete(tr.dataset.id) : st.sel.add(tr.dataset.id); return draw(); }
+      App.go('tree', {id: tr.dataset.id});
+    };
+    function batchbar() {
+      let bar = $('.batchbar');
+      if (!st.sel.size) { if (bar) bar.remove(); return; }
+      if (!bar) { bar = document.createElement('div'); bar.className = 'batchbar'; document.body.appendChild(bar); }
+      bar.innerHTML = `<b>${esc(t('nSelected', {n: st.sel.size}))}</b><button class="btn sm ghost" data-clr>${esc(t('clear'))}</button><span class="grow"></span>
+        <button class="btn sm soft" data-bk="variety">${icon('leaf')}${esc(t('variety'))}</button><button class="btn sm soft" data-bk="planted">${icon('cal')}${esc(t('planted'))}</button>
+        <button class="btn sm soft" data-bk="block">${icon('layers')}${esc(t('block'))}</button><button class="btn sm soft" data-bk="status">${icon('flag')}${esc(t('status'))}</button>`;
+      bar.onclick = e => { if (e.target.closest('[data-clr]')) { st.sel.clear(); return draw(); } const b = e.target.closest('[data-bk]'); if (b) batchEdit(b.dataset.bk, [...st.sel], () => { st.sel.clear(); draw(); }); };
+    }
+    load();
+  }});
+  const varietyOpts = (cur, blank = true) => `${blank ? `<option value="">—</option>` : ''}${[...new Set([...(App.settings.varieties || []), ...(cur ? [cur] : [])])].map(v => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('')}`;
+  const blockOpts = (site, cur) => `<option value="">${esc(t('noBlock'))}</option>${App.blocksOf(site).map(b => `<option value="${esc(b.id)}"${b.id === cur ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}`;
+  const statusOpts = cur => ['normal', 'replant', 'dead'].map(k => `<option value="${k}"${k === (cur || 'normal') ? ' selected' : ''}>${esc(t('ts_' + k))}</option>`).join('');
+  function batchEdit(what, ids, done) {
+    const site = ids[0].split('-')[0];
+    const input = {variety: `<select name="v">${varietyOpts('', false)}</select>`, planted: `<input type="date" name="v" max="${DP.today()}">`, block: `<select name="v">${blockOpts(site, '')}</select>`, status: `<select name="v">${statusOpts()}</select>`}[what];
+    const s = sheet({title: t('batchSet', {f: t(what === 'status' ? 'status' : what)}), sub: t('nSelected', {n: ids.length}), body: `<label class="field"><span>${esc(t(what))}</span>${input}</label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('applyN', {n: ids.length}))}</button>`});
+    s.q('[data-ok]').onclick = async () => {
+      const v = s.q('[name=v]').value; if (what === 'planted' && !v) return toast(t('pickDate'), true);
+      await DPStore.updateMany('trees', ids, {[what]: v || null});
+      App.audit('treeBatch', site, {field: what, value: v, n: ids.length}); s.close(); toast(t('updatedN', {n: ids.length})); done();
+    };
+  }
+  function addTree(site) {
+    const s = sheet({title: t('addTree'), sub: App.siteLabel(site), body: `<div class="grid2">
+      <label class="field"><span>${esc(t('treeNumber'))}<em>*</em></span><div class="inwrap"><b class="pre">${esc(site)}</b><input name="n" inputmode="numeric" placeholder="123"></div></label>
+      <label class="field"><span>${esc(t('variety'))}</span><select name="v">${varietyOpts('')}</select></label>
+      <label class="field"><span>${esc(t('planted'))}</span><input type="date" name="p" max="${DP.today()}"></label>
+      <label class="field"><span>${esc(t('block'))}</span><select name="b">${blockOpts(site, '')}</select></label></div>
+      <p class="muted sm">${esc(t('addTreeLocHint'))}</p>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
+    s.q('[data-ok]').onclick = async () => {
+      const n = s.q('[name=n]').value.trim(); const id = L.treeKey(n, site);
+      if (!/^\d+[A-Z]?$/i.test(n)) return toast(t('treeNumberBad'), true);
+      if (await DPStore.get('trees', id)) return toast(t('treeExists', {id: L.treeCode(id)}), true);
+      await DPStore.set('trees', id, {site, n: parseInt(n, 10), variety: s.q('[name=v]').value || null, planted: s.q('[name=p]').value || null, block: s.q('[name=b]').value || null, status: 'normal', lat: null, lng: null}, false);
+      App.audit('treeAdd', id); s.close(); toast(t('saved')); App.go('tree', {id});
+    };
+  }
+  function exportTrees(list, site, ctx) {
+    const rows = [[t('treeNo'), t('site'), t('block'), t('variety'), t('planted'), t('girthCm'), t('lat'), t('lng'), t('alt'), t('status'), t('tied'), t('harvested'), t('needsLook')]];
+    for (const x of list) { const y = ctx.season[x.id] || {}; rows.push([L.treeCode(x.id), App.siteName(x.site), App.blockName(x.block), x.variety || '', x.planted || '', x.girth || '', x.lat ?? '', x.lng ?? '', x.alt ?? '', t('ts_' + (x.status || 'normal')), y.tied || '', y.harvested || '', PC.reasonText(x, ctx).join('; ')]); }
+    DPExcel.download(PC.downloadName(t('trees') + '-' + site), [{name: App.siteName(site).slice(0, 30) || site, rows, widths: [10, 16, 12, 18, 12, 10, 12, 12, 8, 10, 8, 8, 30]}]);
+  }
+
+  // ---------- tree profile ----------
+  App.page('tree', {title: 'treeProfile', icon: 'tree', nav: 'trees', render(el, p) {
+    const id = p.id, site = (id || '').split('-')[0];
+    let tree, tasks = [], probs = [], manual = [], seasons = [], ctx = {};
+    const canEdit = App.can('trees');
+    el.innerHTML = `<div class="loading"><div class="spin"></div></div>`;
+    App.keep(DPStore.watchDoc('trees', id, x => { tree = x; draw(); }));
+    App.watch('tasks', {where: [['treeIds', 'array-contains', id]]}, l => { tasks = l.filter(x => x.status !== 'cancelled'); draw(); });
+    App.watch('problems', {where: [['tree', '==', id]]}, l => { probs = l; draw(); });
+    App.watch('manualSeasons', {where: [['tree', '==', id]]}, l => { manual = l; draw(); });
+    PC.seasons(site).then(s => { seasons = s; draw(); });
+    ctx = PC.siteCtx(site, c => { ctx = c; draw(); });
+    let mini = null;
+    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
+    function draw0() {
+      if (tree === undefined) return;
+      if (!tree) { el.innerHTML = empty('tree', t('treeNotFound', {id: L.treeCode(id)}), '', `<button class="btn line" onclick="history.back()">${esc(t('back'))}</button>`); return; }
+      const rs = PC.reasonText(tree, ctx);
+      const y = L.yieldByTree(tasks, {[site]: seasons}, manual)[id] || {};
+      const keys = Object.keys(y).sort().reverse();
+      const sLabel = k => { const s = seasons.find(x => x.key === k); if (s) return L.seasonLabel(s) + ` <small class="muted">${esc(fmt.date(s.start))} – ${esc(fmt.date(s.end))}</small>`; if (/-x$/.test(k)) return esc(k.slice(0, 4)); const m = L.manualSeason(k); return esc(L.seasonLabel(m)) + ` <span class="pill sm">${esc(t('handFilled'))}</span>`; };
+      const events = [
+        ...tasks.flatMap(tk => Object.values(tk.entries || {}).filter(e => e.tree === id).map(e => ({at: e.at || 0, date: e.date || tk.date, ic: PC.typeIcon(tk.type), title: App.typeName(tk.type), text: [e.count ? t('countN', {n: e.count}) : '', e.girth ? t('girthN', {n: e.girth}) : '', e.variety || '', e.eremark || ''].filter(Boolean).join(' · '), by: e.by, task: tk.id, st: tk.status}))),
+        ...probs.map(x => ({at: x.at, date: DP.ymd(new Date(x.at)), ic: 'bug', title: t('problem') + ': ' + problemKindName(x.kind), text: x.note || '', by: x.by, prob: x.id, st: 'p_' + x.status, red: x.status !== 'resolved'})),
+      ].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.at - a.at);
+      const girths = tasks.flatMap(tk => Object.values(tk.entries || {}).filter(e => e.tree === id && e.girth).map(e => ({x: Date.parse(e.date || tk.date), y: +e.girth})));
+      el.innerHTML = `<div class="hero-card ${rs.length ? 'bad' : ''}">
+        <div class="h-ic">${icon('tree')}</div><div class="grow"><h1>${esc(L.treeCode(id))}</h1><p>${esc(App.siteLabel(site))}${tree.block ? ' · ' + esc(App.blockName(tree.block)) : ''}</p>
+          <div class="chips">${rs.length ? rs.map(r => `<span class="pill red">${icon('alert')}${esc(r)}</span>`).join('') : pill(t('ts_' + (tree.status || 'normal')), STATUS_C[tree.status || 'normal'])}</div></div>
+        <div class="row">${canEdit ? `<button class="btn line" data-edit>${icon('edit')}${esc(t('edit'))}</button>` : ''}<button class="btn soft" data-rep>${icon('bug')}${esc(t('report'))}</button></div></div>
+      <div class="cols2">
+        <div class="stack">
+          <div class="card">${PC.kv([[t('variety'), esc(tree.variety || '—')], [t('planted'), tree.planted ? esc(fmt.date(tree.planted)) + ' · ' + esc(PC.age(tree.planted)) : '—'], [t('girthCm'), tree.girth ? esc(tree.girth) + (tree.girthAt ? ` <small class="muted">${esc(fmt.date(tree.girthAt))}</small>` : '') : '—'],
+            [t('location'), hasLoc(tree) ? PC.gpsLink(tree) + (tree.alt != null ? ` <small class="muted">${esc(t('altM', {n: Math.round(tree.alt)}))}</small>` : '') : `<span class="pill amber">${icon('pin')}${esc(t('noLocation'))}</span>`], tree.note ? [t('note'), esc(tree.note)] : null])}
+            ${!hasLoc(tree) || canEdit ? `<div class="row" style="margin-top:10px"><button class="btn sm line" data-gps>${icon('crosshair')}${esc(hasLoc(tree) ? t('updateLocGps') : t('fillLocGps'))}</button></div>` : ''}</div>
+          ${hasLoc(tree) ? `<div class="card pad0"><div class="mapbox mini" data-mini></div></div>` : ''}
+          <div class="card"><div class="card-h"><h3>${icon('image')}${esc(t('photos'))}</h3></div>${PC.photos(tree, {add: true, del: canEdit, col: 'trees', id})}</div>
+        </div>
+        <div class="stack">
+          <div class="card"><div class="card-h"><h3>${icon('fruit')}${esc(t('seasonRecord'))}</h3>${canEdit ? `<button class="btn sm soft" data-man>${icon('plus')}${esc(t('addPastSeason'))}</button>` : ''}</div>
+            ${keys.length ? `<table class="tbl"><thead><tr><th>${esc(t('season'))}</th><th class="r">${esc(t('tied'))}</th><th class="r">${esc(t('harvested'))}</th><th class="r">${esc(t('diff'))}</th></tr></thead><tbody>${keys.map(k => { const v = y[k]; const d = v.harvested - v.tied; return `<tr><td>${sLabel(k)}</td><td class="r num">${fmt.n(v.tied)}</td><td class="r num">${fmt.n(v.harvested)}</td><td class="r num ${d > 0 ? 'bad' : ''}">${d > 0 ? '+' : ''}${fmt.n(d)}</td></tr>`; }).join('')}</tbody></table>` : empty('fruit', t('noSeasonYet'), t('noSeasonHint'))}</div>
+          ${girths.length > 1 ? `<div class="card"><div class="card-h"><h3>${icon('trend')}${esc(t('girthTrend'))}</h3></div>${PC.lineChart([{name: t('girthCm'), pts: girths}], {h: 160, unit: 'cm'})}</div>` : ''}
+          <div class="card"><div class="card-h"><h3>${icon('history')}${esc(t('history'))}</h3><span class="muted">${fmt.n(events.length)}</span></div>
+            ${events.length ? `<div class="timeline">${events.slice(0, 80).map(ev => `<div class="tl ${ev.red ? 'red' : ''}" ${ev.task ? `data-task="${esc(ev.task)}"` : ev.prob ? `data-prob="${esc(ev.prob)}"` : ''}><span class="tl-ic">${icon(ev.ic)}</span><div><b>${esc(ev.title)}</b>${ev.text ? `<p>${esc(ev.text)}</p>` : ''}<small>${esc(PC.dayLabel(ev.date))} · ${esc(App.userName(ev.by))}</small></div></div>`).join('')}</div>` : empty('history', t('noHistory'))}</div>
+        </div></div>`;
+      PC.wirePhotos(el, tree, {col: 'trees', id});
+      const on = (q, f) => { const b = $(q, el); if (b) b.onclick = f; };
+      on('[data-edit]', () => editTree(tree));
+      on('[data-rep]', () => App.go('report', {site, tree: id}));
+      on('[data-gps]', () => fillGps(tree));
+      on('[data-man]', () => manualSheet(tree, seasons));
+      $$('[data-task]', el).forEach(x => x.onclick = () => App.go(App.pages.task ? 'task' : 'work', {id: x.dataset.task}));
+      $$('[data-prob]', el).forEach(x => x.onclick = () => window.problemDetail && problemDetail(probs.find(p => p.id === x.dataset.prob)));
+      const mb = $('[data-mini]', el);
+      if (mb) { if (mini) mini.destroy(); mini = DPMap.treeMap(mb, {showLocate: true, center: [tree.lat, tree.lng], zoom: 19}); mini.setData({trees: [tree], blocks: App.blocksOf(site), ctx}); App.keep(() => mini && mini.destroy()); }
+    }
+  }});
+  function editTree(tr) {
+    const s = sheet({title: t('editTree', {id: L.treeCode(tr.id)}), body: `<div class="grid2">
+      <label class="field"><span>${esc(t('variety'))}</span><select name="variety">${varietyOpts(tr.variety)}</select></label>
+      <label class="field"><span>${esc(t('planted'))}</span><input type="date" name="planted" value="${esc(tr.planted || '')}" max="${DP.today()}"></label>
+      <label class="field"><span>${esc(t('block'))}</span><select name="block">${blockOpts(tr.site, tr.block)}</select></label>
+      <label class="field"><span>${esc(t('status'))}</span><select name="status">${statusOpts(tr.status)}</select></label>
+      <label class="field"><span>${esc(t('girthCm'))}</span><input name="girth" type="number" inputmode="decimal" step="0.1" value="${esc(tr.girth || '')}"></label>
+      <label class="field"><span>${esc(t('lat'))} / ${esc(t('lng'))}</span><input name="ll" placeholder="3.123456, 102.123456" value="${hasLoc(tr) ? tr.lat + ', ' + tr.lng : ''}"></label></div>
+      <label class="field"><span>${esc(t('note'))}</span><textarea name="note">${esc(tr.note || '')}</textarea></label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
+    s.q('[data-ok]').onclick = async () => {
+      const f = n => s.q(`[name=${n}]`).value.trim();
+      const patch = {variety: f('variety') || null, planted: f('planted') || null, block: f('block') || null, status: f('status'), note: f('note') || null};
+      const g = f('girth'); patch.girth = g ? +g : null; if (patch.girth !== (tr.girth || null)) patch.girthAt = DP.today();
+      const ll = f('ll');
+      if (ll) { const m = ll.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/); if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180) return toast(t('badLatLng'), true); if (+m[1] !== tr.lat || +m[2] !== tr.lng) Object.assign(patch, {lat: +m[1], lng: +m[2], locBy: App.user.uid, locAt: Date.now()}); }
+      else if (hasLoc(tr)) Object.assign(patch, {lat: null, lng: null});
+      const before = Object.fromEntries(Object.keys(patch).map(k => [k, tr[k] ?? null]));
+      await DPStore.set('trees', tr.id, patch); App.audit('treeEdit', tr.id, {from: before, to: patch}); s.close(); toast(t('saved'));
+    };
+  }
+  // read the phone's GPS standing at the tree and save it (asks first if it moves an existing point far)
+  async function fillGps(tr, after) {
+    toast(t('readingGps'));
+    let g; try { g = await DP.readGps(12000); } catch (e) { return toast(t('gpsFail'), true); }
+    const acc = Math.round(g.acc || 0);
+    if (hasLoc(tr)) { const d = Math.round(L.metres(tr, g)); if (!await ask(t('moveTreeAsk', {d, a: acc}), {ok: t('save')})) return; }
+    else if (acc > 20 && !await ask(t('lowAccAsk', {a: acc}), {ok: t('save')})) return;
+    const patch = {lat: +g.lat.toFixed(7), lng: +g.lng.toFixed(7), alt: g.alt != null ? Math.round(g.alt * 10) / 10 : null, locAcc: acc, locBy: App.user.uid, locAt: Date.now()};
+    const b = L.blockAt(g, App.blocksOf(tr.site)); if (b && b.inside && !tr.block) patch.block = b.block;
+    await DPStore.set('trees', tr.id, patch); App.audit('treeLocation', tr.id, {acc}); toast(t('locSaved', {a: acc})); after && after();
+  }
+  PC.fillGps = fillGps;
+  function manualSheet(tr, seasons) {
+    const y = new Date().getFullYear();
+    const s = sheet({title: t('addPastSeason'), sub: L.treeCode(tr.id), body: `<p class="muted">${esc(t('pastSeasonHint'))}</p><div class="grid2">
+      <label class="field"><span>${esc(t('year'))}</span><select name="y">${Array.from({length: 15}, (_, i) => y - i).map(v => `<option>${v}</option>`).join('')}</select></label>
+      <label class="field"><span>${esc(t('season'))}</span><select name="n"><option value="1">${esc(t('seasonN', {n: 1}))}</option><option value="2">${esc(t('seasonN', {n: 2}))}</option><option value="3">${esc(t('seasonN', {n: 3}))}</option></select></label>
+      <label class="field"><span>${esc(t('tied'))}</span><input name="t" type="number" min="0" inputmode="numeric"></label>
+      <label class="field"><span>${esc(t('harvested'))}</span><input name="h" type="number" min="0" inputmode="numeric"></label></div>`,
+      foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
+    s.q('[data-ok]').onclick = async () => {
+      const season = s.q('[name=y]').value + '-' + s.q('[name=n]').value, tied = +s.q('[name=t]').value || 0, harvested = +s.q('[name=h]').value || 0;
+      if (!tied && !harvested) return toast(t('enterAField'), true);
+      await DPStore.set('manualSeasons', tr.id + '_' + season, {tree: tr.id, site: tr.site, season, tied, harvested, by: App.user.uid, at: Date.now()}, false);
+      App.audit('pastSeason', tr.id, {season, tied, harvested}); s.close(); toast(t('saved'));
+    };
+  }
+
+  // ---------- trees without a good location ----------
+  App.page('locations', {title: 'nav_locations', icon: 'pin', perm: 'trees', render(el, p) {
+    let site = p.site || App.site(), trees = [], q = '';
+    el.innerHTML = DPUI.mtitle(t('nav_locations')) + `<div class="pagehead"><p>${esc(t('locationsLead'))}</p></div>
+      <div class="toolbar">${App.siteSel(site)}${PC.searchBox(t('searchTree'))}</div><div data-list></div>`;
+    PC.wireSite(el, s => { site = s; load(); });
+    $('[data-q]', el).oninput = e => { q = e.target.value.trim().toUpperCase().replace(/\s/g, ''); draw(); };
+    let stopT = null;
+    function load() { if (stopT) stopT(); trees = []; stopT = PC.liveTrees(site, l => { trees = l; draw(); }); }
+    function draw() {
+      const iss = DPTrees.locationIssues(trees);
+      const list = trees.filter(x => iss.has(x.id) && (!q || L.treeCode(x.id).replace(' ', '').includes(q)));
+      $('[data-list]', el).innerHTML = !iss.size ? `<div class="card">${empty('check', t('allLocated'), t('allLocatedHint', {n: fmt.n(trees.length)}))}</div>`
+        : `<div class="card pad0"><div class="card-h pad"><h3>${esc(t('nNeedLoc', {n: iss.size}))}</h3></div><div class="list">${list.slice(0, 300).map(x => { const i = iss.get(x.id); return `<div class="li"><span class="l-ic ${i.kind === 'missing' ? 'amber' : 'blue'}">${icon('pin')}</span>
+          <span class="l-main"><b>${esc(L.treeCode(x.id))}</b><small>${i.kind === 'missing' ? esc(t('locMissing')) : esc(t('locShared', {w: i.with.join('、')}))}${x.block ? ' · ' + esc(App.blockName(x.block)) : ''}</small></span>
+          <span class="l-end"><button class="btn sm line ico" data-type="${esc(x.id)}" title="${esc(t('typeLatLng'))}">${icon('edit')}</button><button class="btn sm primary" data-gps="${esc(x.id)}">${icon('crosshair')}${esc(t('hereGps'))}</button></span></div>`; }).join('')}</div></div>`;
+    }
+    $('[data-list]', el).onclick = e => {
+      const g = e.target.closest('[data-gps]'); if (g) return fillGps(trees.find(x => x.id === g.dataset.gps));
+      const ty = e.target.closest('[data-type]'); if (ty) return editTree(trees.find(x => x.id === ty.dataset.type));
+    };
+    load();
+  }});
+
+  // ---------- import trees from Excel ----------
+  App.page('import', {title: 'nav_import', icon: 'upload', perm: 'trees', show: u => DP.isMgmt(u), nav: 'trees', render(el) {
+    let res = null, m = null;
+    el.innerHTML = DPUI.mtitle(t('nav_import')) + `<div class="pagehead"><p>${esc(t('importLead'))}</p></div>
+      <label class="drop" data-drop>${icon('upload')}<b>${esc(t('dropExcel'))}</b><small>${esc(t('dropExcelHint'))}</small><input type="file" accept=".xlsx" hidden></label><div data-res></div>`;
+    const drop = $('[data-drop]', el), inp = $('input', drop);
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); };
+    inp.onchange = () => { if (inp.files[0]) read(inp.files[0]); inp.value = ''; };
+    async function read(file) {
+      $('[data-res]', el).innerHTML = `<div class="card"><div class="loading"><div class="spin"></div><span>${esc(t('reading'))}</span></div></div>`;
+      try { res = await DPExcel.readTreeWorkbook(await file.arrayBuffer()); } catch (e) { $('[data-res]', el).innerHTML = `<div class="card">${empty('alert', t('excelFail'), String(e.message || e))}</div>`; return; }
+      const existing = {}; for (const s of res.sites) { const l = await PC.trees(s.prefix); existing[s.prefix] = Object.fromEntries(l.map(x => [x.id, x])); }
+      res.sites.forEach(s => { s.on = true; s.newN = s.trees.filter(x => !existing[s.prefix][x.id]).length; s.ex = existing[s.prefix]; s.siteNow = App.sites.find(x => x.id === s.prefix); });
+      draw();
+    }
+    function draw() {
+      const all = res.sites.flatMap(s => s.on ? s.trees : []), located = all.filter(x => x.lat != null);
+      $('[data-res]', el).innerHTML = `<div class="kpis"><div class="kpi"><small>${esc(t('sites'))}</small><b class="num">${res.sites.length}</b></div><div class="kpi"><small>${esc(t('trees'))}</small><b class="num">${fmt.n(all.length)}</b></div><div class="kpi"><small>${esc(t('withLocation'))}</small><b class="num">${fmt.n(located.length)}</b></div><div class="kpi ${res.problems.length ? 'warn' : ''}"><small>${esc(t('issues'))}</small><b class="num">${res.problems.length}</b></div></div>
+        <div class="cols2"><div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th class="ck"></th><th>${esc(t('code'))}</th><th>${esc(t('siteName'))}</th><th class="r">${esc(t('trees'))}</th><th class="r">${esc(t('newOnes'))}</th><th class="r">${esc(t('noLocation'))}</th></tr></thead><tbody>
+          ${res.sites.map((s, i) => `<tr><td class="ck"><input type="checkbox" data-on="${i}" ${s.on ? 'checked' : ''}></td><td><b>${esc(s.prefix)}</b></td><td><input class="cellin" data-name="${i}" value="${esc(s.siteNow ? s.siteNow.name : s.name)}"></td><td class="r num">${fmt.n(s.trees.length)}</td><td class="r num">${fmt.n(s.newN)}</td><td class="r num ${s.trees.some(x => x.lat == null) ? 'warn' : ''}">${fmt.n(s.trees.filter(x => x.lat == null).length)}</td></tr>`).join('')}</tbody></table></div></div>
+          <div class="card pad0"><div class="mapbox" style="height:360px" data-pm></div></div></div>
+        ${res.problems.length ? `<div class="card"><div class="card-h"><h3>${icon('alert')}${esc(t('issues'))}</h3></div><ul class="issues">${res.problems.slice(0, 60).map(x => `<li>${esc(t(x.k, x.v))}</li>`).join('')}</ul></div>` : ''}
+        <div class="card"><label class="switch"><input type="checkbox" data-keep checked><span></span>${esc(t('keepFilledFields'))}</label><p class="muted sm">${esc(t('keepFilledHint'))}</p>
+          <div class="row end"><button class="btn primary lg" data-go>${icon('check')}${esc(t('importN', {n: fmt.n(all.length)}))}</button></div><div data-prog></div></div>`;
+      $$('[data-on]', el).forEach(c => c.onchange = () => { res.sites[+c.dataset.on].on = c.checked; draw(); });
+      if (m) m.destroy(); m = DPMap.treeMap($('[data-pm]', el), {showLocate: false}); App.keep(() => m && m.destroy());
+      m.setData({trees: located.map(x => ({...x, site: x.id.split('-')[0]}))}); m.fit();
+      $('[data-go]', el).onclick = go;
+    }
+    async function go() {
+      const keep = $('[data-keep]', el).checked, sites = res.sites.filter(s => s.on);
+      if (!await ask(t('importAsk', {n: fmt.n(sites.reduce((a, s) => a + s.trees.length, 0)), s: sites.length}), {ok: t('import')})) return;
+      $('[data-go]', el).disabled = true;
+      const prog = $('[data-prog]', el); let done = 0; const total = sites.reduce((a, s) => a + s.trees.length, 0);
+      for (const s of sites) {
+        const name = $(`[data-name="${res.sites.indexOf(s)}"]`, el).value.trim() || s.name;
+        await DPStore.set('sites', s.prefix, {name, order: s.siteNow ? s.siteNow.order : App.sites.length + res.sites.indexOf(s)});
+        const items = s.trees.map(x => {
+          const old = s.ex[x.id], d = {site: s.prefix, n: x.num};
+          const put = (k, v) => { if (v == null || v === '') return; if (keep && old && old[k] != null && old[k] !== '') return; d[k] = v; };
+          if (x.lat != null && !(keep && old && hasLoc(old))) { d.lat = x.lat; d.lng = x.lng; d.alt = x.alt; d.locBy = 'import'; }
+          put('variety', x.variety); put('planted', x.planted);
+          if (!old) { d.status = 'normal'; if (x.lat == null) { d.lat = null; d.lng = null; } }
+          return {id: x.id, data: d};
+        });
+        for (let i = 0; i < items.length; i += 400) { await DPStore.setMany('trees', items.slice(i, i + 400)); done += Math.min(400, items.length - i); prog.innerHTML = `<div class="progress"><i style="width:${done / total * 100}%"></i></div><small class="muted">${fmt.n(done)} / ${fmt.n(total)}</small>`; }
+      }
+      App.audit('import', sites.map(s => s.prefix).join(','), {n: total});
+      toast(t('importDone', {n: fmt.n(total)})); App.go('map', {site: sites[0] && sites[0].prefix});
+    }
+  }});
+})();

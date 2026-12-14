@@ -20,7 +20,16 @@
   };
   const num = v => { if (v === null || v === undefined || String(v).trim() === '') return null; const n = Number(String(v).trim()); return isFinite(n) ? n : NaN; };
 
-  // Returns {sites: [{prefix, name, trees: [{code, num, lat, lng, alt}]}], problems: [text]}
+  const HEAD = {lat: /纬度|緯度|lat/i, lng: /经度|經度|lon|lng/i, alt: /海拔|alt|elev/i, variety: /品种|品種|variet/i, planted: /种植|種植|plant/i};
+  const dateOf = v => {
+    if (v instanceof Date && !isNaN(v)) return DP.ymd(v);
+    const s = String(v ?? '').trim(); if (!s) return null;
+    if (/^\d{4}$/.test(s)) return s + '-01-01';
+    const m = s.match(/^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${(m[3] || '1').padStart(2, '0')}`;
+    const m2 = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if (m2) return `${m2[3]}-${m2[2].padStart(2, '0')}-${m2[1].padStart(2, '0')}`;
+    return null;
+  };
+  // Returns {sites: [{prefix, name, trees: [{code, id, num, lat, lng, alt, variety, planted}]}], problems: [{k, v}]}
   async function readTreeWorkbook(arrayBuffer) {
     const ExcelJS = await lib();
     const wb = new ExcelJS.Workbook();
@@ -35,29 +44,54 @@
       }));
       for (const tt of titles) {
         let hr = null;
-        for (let r = tt.r + 1; r <= tt.r + 5; r++) if (String(val(ws.getCell(r, tt.c)) ?? '').trim() === '编号') { hr = r; break; }
-        if (!hr) { problems.push(`${ws.name}: ${tt.name} 下面找不到「编号」那一行`); continue; }
+        for (let r = tt.r + 1; r <= tt.r + 5; r++) if (/^(编号|編號|树号|樹號|no\.?|tree)$/i.test(String(val(ws.getCell(r, tt.c)) ?? '').trim())) { hr = r; break; }
+        if (!hr) { problems.push({k: 'xNoHeader', v: {sheet: ws.name, name: tt.name}}); continue; }
+        // which column holds what (stops at the first empty header cell); fallback: 编号, 纬度, 经度, 海拔
+        const col = {lat: tt.c + 1, lng: tt.c + 2, alt: tt.c + 3, variety: null, planted: null};
+        for (let c = tt.c + 1; c <= tt.c + 8; c++) {
+          const h = String(val(ws.getCell(hr, c)) ?? '').trim(); if (!h) break;
+          for (const k in HEAD) if (HEAD[k].test(h)) col[k] = c;
+        }
         const trees = [];
         for (let r = hr + 1; r <= ws.rowCount; r++) {
           const code = val(ws.getCell(r, tt.c));
           if (code === null || code === undefined || String(code).trim() === '') break;
           const s = String(code).trim().toUpperCase();
           const m = s.match(/^([A-Z]+)\s*(\d+)$/);
-          if (!m || m[1] !== tt.prefix) { problems.push(`${ws.name} 第 ${r} 行：树号「${s}」跟代号 ${tt.prefix} 对不上，跳过`); continue; }
-          let lat = num(val(ws.getCell(r, tt.c + 1))), lng = num(val(ws.getCell(r, tt.c + 2))), alt = num(val(ws.getCell(r, tt.c + 3)));
+          if (!m || m[1] !== tt.prefix) { problems.push({k: 'xBadCode', v: {sheet: ws.name, row: r, code: s, prefix: tt.prefix}}); continue; }
+          let lat = num(val(ws.getCell(r, col.lat))), lng = num(val(ws.getCell(r, col.lng))), alt = num(val(ws.getCell(r, col.alt)));
           if (Number.isNaN(lat) || Number.isNaN(lng) || (lat != null && Math.abs(lat) > 90) || (lng != null && Math.abs(lng) > 180)) {
-            problems.push(`${tt.prefix} ${+m[2]}：经纬度看不懂，当作没有位置`); lat = lng = null;
+            problems.push({k: 'xBadLatLng', v: {code: `${tt.prefix} ${+m[2]}`}}); lat = lng = null;
           }
+          if (lat == null || lng == null) lat = lng = null;
           if (Number.isNaN(alt)) alt = null;
-          trees.push({code: `${tt.prefix} ${+m[2]}`, num: +m[2], lat, lng, alt});
+          const variety = col.variety ? String(val(ws.getCell(r, col.variety)) ?? '').trim() || null : null;
+          const planted = col.planted ? dateOf(val(ws.getCell(r, col.planted))) : null;
+          trees.push({code: `${tt.prefix} ${+m[2]}`, id: DPLogic.treeKey(`${tt.prefix} ${m[2]}`), num: +m[2], lat, lng, alt, variety, planted});
         }
         const seen = new Set();
-        for (const t of trees) { if (seen.has(t.code)) problems.push(`${t.code} 重复了`); seen.add(t.code); }
+        for (const t of trees) { if (seen.has(t.id)) problems.push({k: 'xDup', v: {code: t.code}}); seen.add(t.id); }
         sites.push({prefix: tt.prefix, name: tt.name, sheet: ws.name, trees});
       }
     });
     return {sites, problems};
   }
 
-  window.DPExcel = {readTreeWorkbook, lib};
+  // Writes an Excel file from sheets [{name, rows: [[...]], widths}] and downloads it.
+  async function download(filename, sheets) {
+    const ExcelJS = await lib();
+    const wb = new ExcelJS.Workbook();
+    for (const sh of sheets) {
+      const ws = wb.addWorksheet(String(sh.name).slice(0, 31));
+      sh.rows.forEach((r, i) => { const row = ws.addRow(r); if (i === 0) { row.font = {bold: true}; row.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFE1F1EA'}}; } });
+      ws.columns.forEach((c, i) => { c.width = (sh.widths && sh.widths[i]) || 14; });
+      ws.views = [{state: 'frozen', ySplit: 1}];
+    }
+    const buf = await wb.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  window.DPExcel = {readTreeWorkbook, download, lib};
 })();

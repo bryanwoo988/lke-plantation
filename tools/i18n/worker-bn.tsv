@@ -1,0 +1,316 @@
+# বাংলা
+brand	LKE ডুরিয়ান বাগান
+app_workers	শ্রমিক
+welcome	স্বাগতম
+loginLead	ফোন নম্বর দিয়ে লগইন করুন। আমরা SMS-এ একটি কোড পাঠাব।
+countryCode	দেশের কোড
+phone	ফোন নম্বর
+sendCode	কোড পাঠান
+enterCode	কোড দিন
+codeSent	{p} নম্বরে ৬ সংখ্যার কোড পাঠানো হয়েছে
+changeNumber	নম্বর বদলান
+resend	আবার পাঠান
+resendIn	{s} সেকেন্ড পরে আবার পাঠান
+enterSix	৬টি সংখ্যাই দিন
+login	লগইন
+checking	যাচাই হচ্ছে…
+sending	পাঠানো হচ্ছে…
+codeSentAgain	নতুন কোড পাঠানো হয়েছে
+loginHelp	লগইন হচ্ছে না? ম্যানেজারকে আপনার ফোন নম্বর যোগ করতে বলুন।
+notRegistered	এই নম্বর নিবন্ধিত নয়। ম্যানেজারকে যোগ করতে বলুন।
+badPhone	ফোন নম্বরটি দেখে নিন
+badCode	কোড ভুল। আবার চেষ্টা করুন।
+tooMany	অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট অপেক্ষা করুন।
+netErr	ইন্টারনেট নেই। আবার চেষ্টা করুন।
+loginHeroWork	আজকের কাজ, আপনার ভাষায়
+loginTextWork	কাজ দেখুন, কাজ লিখে রাখুন, সমস্যা জানান, নেটওয়ার্ক না থাকলেও।
+featTasks	এক নজরে আজকের কাজ
+featGps	শুরু ও শেষ, সময় ও GPS সহ
+featLangs	১১টি ভাষা
+featOffline	নেটওয়ার্ক ছাড়াও চলে
+demoLoginNote	ডেমো: যেকোনো নিবন্ধিত নম্বর চলবে, কোড {code}।
+wrongApp	এই নম্বর শ্রমিক অ্যাপ ব্যবহার করে।
+wrongAppTitle	ভুল অ্যাপ
+nav_home	হোম
+nav_mine	আমার রেকর্ড
+nav_news	খবর
+nav_map	মানচিত্র
+nav_more	আরও
+nav_rank	র‍্যাঙ্কিং
+nav_problems	সমস্যা
+nav_tasks	কাজ
+nav_measure	মাপ
+nav_stock	গুদাম
+nav_yield	ফলন
+g_overview	সারসংক্ষেপ
+g_work	কাজ
+g_garden	বাগান
+g_reports	রিপোর্ট
+myProfile	আমার প্রোফাইল
+language	ভাষা
+theme	থিম
+theme_auto	ফোনের মতো
+theme_light	হালকা
+theme_dark	গাঢ়
+logout	লগআউট
+logoutAsk	এই ফোন থেকে লগআউট করবেন?
+notifications	নোটিফিকেশন
+markAllRead	সব পড়া হয়েছে
+noNotifs	কোনো নোটিফিকেশন নেই
+offline	অফলাইন
+pendingN	{n}টি আপলোডের অপেক্ষায়
+synced	সব সেভ হয়েছে
+nav_version	ভার্সন
+versionN	ভার্সন {v}
+checkUpdate	আপডেট দেখুন
+upToDate	সর্বশেষ ভার্সন আছে
+updating	আপডেট হচ্ছে…
+whatsNew	নতুন কী
+changelog	পরিবর্তন
+close	বন্ধ
+ok	ঠিক আছে
+cancel	বাতিল
+save	সেভ
+saved	সেভ হয়েছে
+back	পেছনে
+delete	মুছুন
+edit	সম্পাদনা
+done	শেষ
+add	যোগ করুন
+search	খুঁজুন
+today	আজ
+tomorrow	আগামীকাল
+yesterday	গতকাল
+errPage	এই পাতায় সমস্যা হয়েছে
+noPermission	এটি করার অনুমতি আপনার নেই
+saveFail	সেভ হয়নি। আবার চেষ্টা করুন।
+demoStrip	শুধু ডেমো তথ্য। আসল নয়।
+demoMode	ডেমো
+you	আপনি
+all	সব
+helloName	হ্যালো, {n}
+myWorkToday	আমার আজকের কাজ
+allDoneToday	আজকের সব কাজ শেষ
+allDoneTodayHint	ভালো কাজ। ম্যানেজার দেখে নেবেন।
+noWorkToday	আজ কোনো কাজ নেই
+noWorkTodayHint	ম্যানেজারের নতুন কাজ এখানে দেখাবে।
+nDone	{n}টি শেষ
+startWork	শুরু
+continueWork	চালিয়ে যান
+fixWork	ঠিক করে আবার পাঠান
+viewWork	দেখুন
+returnedBecause	{who} ফেরত পাঠিয়েছেন: {r}
+waitingCheck	ম্যানেজারের যাচাইয়ের অপেক্ষায়
+reportProblem	সমস্যা জানান
+announcements	ঘোষণা
+seeAllN	সব {n}টি দেখুন
+start	শুরু
+startAgain	আবার শুরু
+finish	শেষ
+gpsNote	সময় ও আপনার অবস্থান রাখা হয়
+started	শুরু হয়েছে
+startedNoGps	শুরু হয়েছে, কিন্তু GPS নেই
+startedOutside	শুরু হয়েছে, কিন্তু আপনি ব্লকের বাইরে
+finished	শেষ হয়েছে
+finishedNoGps	শেষ হয়েছে, কিন্তু GPS নেই
+workingSince	{t} থেকে কাজ চলছে
+stillWorking	কাজ চলছে
+notStarted	এখনো শুরু হয়নি
+startFinish	শুরু ও শেষ
+howMuchDone	কতটা শেষ হয়েছে?
+sendForCheck	যাচাইয়ের জন্য পাঠান
+submit	পাঠান
+submitAsk	এই কাজ যাচাইয়ের জন্য পাঠাবেন?
+submitNote	পাঠানোর পর ম্যানেজার যাচাই করবেন।
+submitted	পাঠানো হয়েছে
+notYet	এখনো পাঠানো যাবে না
+needField	পূরণ করুন: {f}
+needFinish	আগে শেষ চাপুন
+needOneTree	অন্তত একটি গাছ লিখুন
+needPhoto	একটি ছবি দিন
+needStart	আগে শুরু চাপুন
+treeNo	গাছের নম্বর
+treeNoPh	যেমন {s} 25
+treeNotFound	{id} পাওয়া যায়নি
+saveTreeRow	এই গাছ সেভ করুন
+rowSaved	{id} সেভ হয়েছে
+rowSavedReview	সেভ হয়েছে। ম্যানেজার পরিবর্তনটি দেখবেন।
+rowsDone	লেখা গাছ
+noRowsYet	এখনো কোনো গাছ লেখা হয়নি
+dupTreeAsk	গাছ {id} এই কাজে আগেই লেখা আছে। আবার সেভ করবেন?
+saveAnyway	তবুও সেভ করুন
+treeFirst	আগে গাছের নম্বর দিন
+recordTreeGps	গাছের অবস্থান রাখুন
+gpsGot	অবস্থান রাখা হয়েছে (±{m} মি.)
+gpsFail	অবস্থান পাওয়া যায়নি। GPS চালু করে আবার চেষ্টা করুন।
+readingGps	অবস্থান খোঁজা হচ্ছে…
+lowAccAsk	GPS এখন ঠিক নিখুঁত নয় (±{a} মি.)। তবুও সেভ করবেন?
+profileVariety	গাছের তথ্যে আছে {v}
+deleteRowAsk	এই গাছের রেকর্ড মুছবেন?
+fix	ঠিক করুন
+fixRow	এই রেকর্ড ঠিক করুন
+photos	ছবি
+addPhoto	ছবি যোগ করুন
+addAPhoto	একটি ছবি দিন
+deletePhotoAsk	এই ছবি মুছবেন?
+notUploaded	এখনো আপলোড হয়নি
+photoFail	ছবি আপলোড হয়নি
+instructions	নির্দেশনা
+planAmount	পরিকল্পিত পরিমাণ
+planTrees	গাছ
+recipe	মিশ্রণের নিয়ম
+noRecipe	নিয়ম লেখা নেই
+outsideNote	ব্লকের বাইরে শুরু
+notInBlock	ব্লকের বাইরে
+nearBlock	{b}-এর কাছে ({m} মি. দূরে)
+noGps	GPS নেই
+gpsSaved	অবস্থান রাখা হয়েছে
+sentForReview	যাচাইয়ে পাঠানো হয়েছে
+countN	{n}টি ফল
+girthN	বেড় {n} সেমি
+nFruits	{n}টি ফল
+totalFruits	{n}টি ফল
+perTreeRow	(প্রতি গাছ)
+block	ব্লক
+site	বাগান
+date	তারিখ
+note	নোট
+history	ইতিহাস
+details	বিস্তারিত
+task	কাজ
+taskDetail	কাজ
+doTask	কাজ
+taskGone	এই কাজটি মুছে ফেলা হয়েছে
+noPhotos	কোনো ছবি নেই
+assignees	শ্রমিক
+createdBy	তৈরি করেছেন
+approvedBy	{who} অনুমোদন করেছেন · {at}
+nTrees	{n}টি গাছ
+optional	ঐচ্ছিক
+f_count	সংখ্যা
+f_countTie	বাঁধা ফল
+f_countHarvest	তোলা ফল
+f_variety	জাত
+f_girth	কাণ্ডের বেড়
+f_gps	গাছের অবস্থান
+f_eremark	মন্তব্য
+f_photo	ছবি
+f_remark	কাজের মন্তব্য
+f_percent	কত শতাংশ শেষ
+f_amount	ব্যবহৃত পরিমাণ
+f_product	পণ্য
+f_dose	মাত্রা
+f_ratio	মেশানোর অনুপাত
+f_weather	আবহাওয়া
+w_sunny	রোদ
+w_cloudy	মেঘলা
+w_drizzle	গুঁড়ি বৃষ্টি
+w_rain	বৃষ্টি
+st_todo	করা বাকি
+st_doing	চলছে
+st_submitted	যাচাইয়ের অপেক্ষায়
+st_approved	অনুমোদিত
+st_returned	ফেরত
+st_cancelled	বাতিল
+tt_tie	ফল বাঁধা
+tt_harvest	ফল তোলা
+tt_prune	ডাল ছাঁটা
+tt_measure	গাছ মাপা
+tt_water	পানি দেওয়া
+tt_weed	আগাছা পরিষ্কার
+tt_fertilize	সার দেওয়া
+tt_spray	ওষুধ স্প্রে
+h_created	{who} তৈরি করেছেন
+h_edit	{who} সম্পাদনা করেছেন
+h_start	{who} শুরু করেছেন
+h_finish	{who} শেষ করেছেন
+h_submitted	{who} পাঠিয়েছেন
+h_approved	{who} অনুমোদন করেছেন
+h_returned	{who} ফেরত পাঠিয়েছেন
+reportLead	সমস্যার কথা ম্যানেজারকে জানান। ছবি দিলে ভালো।
+whatProblem	কী সমস্যা?
+pk_pest	পোকা
+pk_disease	রোগ
+pk_trunkCrack	কাণ্ড ফাটা
+pk_waterlog	জলাবদ্ধতা
+pk_fruitDrop	ফল ঝরে পড়া
+pk_other	অন্যান্য
+pk_unknown	জানি না
+treeOptional	ঐচ্ছিক। নির্দিষ্ট একটি গাছের বিষয় না হলে খালি রাখুন।
+problemNotePh	আরও বলুন (ঐচ্ছিক)
+sendReport	রিপোর্ট পাঠান
+reportSent	রিপোর্ট পাঠানো হয়েছে
+pickKindFirst	কী সমস্যা তা বেছে নিন
+tasksApproved	অনুমোদিত কাজ
+treesRecorded	লেখা গাছ
+daysWorked	কাজের দিন
+pts	পয়েন্ট
+points	পয়েন্ট
+noRecords	কোনো রেকর্ড নেই
+rankLead	এই মাসে কে সবচেয়ে বেশি কাজ করেছেন।
+rankNote	শুধু অনুমোদিত কাজ থেকে পয়েন্ট আসে।
+noRankYet	এই মাসে এখনো র‍্যাঙ্কিং নেই
+newsLead	অফিসের খবর ও বাগানের ছবি।
+sitePhotos	বাগানের ছবি
+noNews	কোনো ঘোষণা নেই
+noPosts	এখনো কোনো ছবি নেই
+noPostsHint	বাগানে যা দেখছেন শেয়ার করুন।
+newPost	ছবি পোস্ট করুন
+caption	বিবরণ
+captionPh	ছবিতে কী আছে?
+post	পোস্ট
+posted	পোস্ট হয়েছে
+deletePostAsk	এই পোস্ট মুছবেন?
+np_rainNoSpray	আজ বৃষ্টি: স্প্রে বন্ধ
+np_noWorkTomorrow	আগামীকাল ছুটি
+np_safetyGear	স্প্রে করার সময় গ্লাভস ও মাস্ক পরুন
+np_meetingTomorrow	আগামীকাল সকালে মিটিং
+np_harvestStart	ফল তোলা শুরু
+np_heatRest	খুব গরম: বিশ্রাম নিন ও পানি পান করুন
+onlyRed	শুধু লাল
+showAll	সব দেখান
+myLocation	আমার অবস্থান
+fitAll	সব দেখুন
+mapStat	{n}টি গাছ · {r}টি লাল
+layerSat	স্যাটেলাইট
+layerStd	মানচিত্র
+layerStreet	রাস্তা
+layerTopo	ভূপ্রকৃতি
+trees	গাছ
+treeProfile	গাছের তথ্য
+report	জানান
+reasonProblem	সমস্যা
+reasonHarvest	তোলা {h}, বাঁধা মাত্র {t}
+reasonDead	মৃত
+reasonReview	পরিবর্তন যাচাইয়ের অপেক্ষায়
+needsLook	দেখা দরকার
+ts_normal	স্বাভাবিক
+ts_replant	আবার লাগাতে হবে
+ts_dead	মৃত
+variety	জাত
+planted	লাগানোর তারিখ
+ageYears	{n} বছর
+ageMonths	{n} মাস
+location	অবস্থান
+noLocation	অবস্থান নেই
+openMap	মানচিত্র খুলুন
+name	নাম
+nameByMgmt	নাম ও ফোন নম্বর ব্যবস্থাপনা ঠিক করে।
+phoneNotifs	ফোন নোটিফিকেশন
+pushOn	নতুন কাজ এলে এই ফোনে নোটিফিকেশন আসবে।
+pushBlocked	নোটিফিকেশন বন্ধ করা আছে। ফোনের ব্রাউজার সেটিংসে অনুমতি দিন।
+pushOffHint	নতুন কাজ এলে এই ফোনে নোটিফিকেশন পান।
+turnOn	চালু করুন
+on	চালু
+role	পদ
+role_worker	শ্রমিক
+role_manager	ম্যানেজার
+role_management	ব্যবস্থাপনা
+role_superadmin	প্রধান অ্যাডমিন
+sites	বাগান
+nf_taskNew	নতুন কাজ: {date} তারিখে {type}
+nf_taskApproved	{type} অনুমোদিত হয়েছে
+nf_taskReturned	{type} ফেরত এসেছে: {reason}
+nf_announce	{who}-এর নতুন ঘোষণা
+nf_postNew	{who} {s}-এ ছবি পোস্ট করেছেন
+nf_problemNew	{who} {tree}-এ {kind} জানিয়েছেন

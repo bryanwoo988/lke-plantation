@@ -1,38 +1,109 @@
 rules_version = '2';
-// Roles: superadmin > management > manager > worker. The role lives in users/{uid}.role.
-// Only Cloud Functions (admin) write phones/* and logins/*. Nobody signs in without a registered phone.
+// Who may read and write what. The apps also hide pages by permission (Settings > Roles);
+// these rules are the floor that holds even if someone opens the database directly.
+//   mgmt  = Super Admin and Management
+//   staff = mgmt and Managers
+//   signed in = staff and Workers (only active, registered people can sign in)
+// phones/* and rate/* are written only by Cloud Functions.
 service cloud.firestore {
-  match /databases/{db}/documents {
-    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
-    function signedIn() { return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().active == true; }
-    function role() { return me().role; }
-    function isSuper() { return signedIn() && role() == 'superadmin'; }
-    function isMgmt() { return signedIn() && role() in ['superadmin', 'management']; }
-    function isManager() { return signedIn() && role() in ['superadmin', 'management', 'manager']; }
+  match /databases/{database}/documents {
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function signedIn() { return request.auth != null && me().get('active', false) == true; }
+    function isMgmt() { return signedIn() && me().role in ['superadmin', 'management']; }
+    function isStaff() { return signedIn() && me().role in ['superadmin', 'management', 'manager']; }
+    function uid() { return request.auth.uid; }
+    function changes() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // the app stamps every write with updatedAt / updatedBy
+    function onlyChanges(keys) { return changes().hasOnly(keys.concat(['updatedAt', 'updatedBy'])); }
+    function byMe() { return request.resource.data.by == uid(); }
 
-    // people: everyone signed in can read names/roles; only management and up change them.
-    // A person may change only their own language and photo.
-    match /users/{uid} {
+    // people: added and changed through the saveUser / deleteUser functions;
+    // a person may change their own language, photo and phone-notification tokens
+    match /users/{id} {
       allow read: if signedIn();
-      allow create, delete: if isMgmt();
-      allow update: if isMgmt()
-        || (signedIn() && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lang', 'photoURL']));
+      allow update: if signedIn() && (
+        (id == uid() && onlyChanges(['lang', 'photo', 'pushTokens'])) ||
+        (isMgmt() && onlyChanges(['photo'])));
     }
-    match /phones/{phone} { allow read, write: if false; }   // lookup table, Cloud Functions only
-    match /logins/{id} { allow read: if isMgmt(); allow write: if false; }
+    match /prefs/{id} { allow read, write: if signedIn() && id == uid(); }
 
-    // sites, blocks, trees, settings: read by everyone signed in, changed by management and up
-    match /sites/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
-    match /blocks/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
-    match /trees/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
-    match /settings/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
-    match /taskTypes/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
-    match /measureItems/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
+    // set-up: everyone reads, management changes
+    match /settings/{d} { allow read: if signedIn(); allow write: if isMgmt(); }
+    match /sites/{d} { allow read: if signedIn(); allow write: if isMgmt(); }
+    match /taskTypes/{d} { allow read: if signedIn(); allow write: if isMgmt(); }
+    match /measureItems/{d} { allow read: if signedIn(); allow write: if isMgmt(); }
+    match /blocks/{d} { allow read: if signedIn(); allow write: if isStaff(); }
 
-    // per-person dashboard layout
-    match /prefs/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
+    // trees: staff edit; a worker's task may only fill in what the tree is missing
+    match /trees/{d} {
+      allow read: if signedIn();
+      allow create, delete: if isStaff();
+      allow update: if isStaff() || (signedIn() &&
+        onlyChanges(['variety', 'lat', 'lng', 'locBy', 'locAt', 'locAcc', 'girth', 'girthAt']) &&
+        (!changes().hasAny(['variety']) || resource.data.get('variety', null) == null) &&
+        (!changes().hasAny(['lat', 'lng']) || resource.data.get('lat', null) == null));
+    }
+    match /manualSeasons/{d} { allow read: if signedIn(); allow write: if isStaff(); }
 
-    // Everything below is filled in as the features are built (tasks, problems, measurements, store).
-    match /{other=**} { allow read, write: if false; }
+    // tasks: staff create and review; the people on a task record their own work on it
+    match /tasks/{d} {
+      allow read: if signedIn();
+      allow create, delete: if isStaff();
+      allow update: if isStaff() || (signedIn() && uid() in resource.data.assignees &&
+        onlyChanges(['status', 'entries', 'sessions', 'treeIds', 'doneBy', 'values', 'submittedAt', 'submittedBy',
+                     'submitGps', 'stockMove', 'edits', 'photos']) &&
+        request.resource.data.status in ['doing', 'submitted', resource.data.status]);
+    }
+    match /siteDays/{d} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+      allow update: if signedIn() && onlyChanges(['days']);
+    }
+
+    // reports from the field
+    match /problems/{d} {
+      allow read: if signedIn();
+      allow create: if signedIn() && byMe();
+      allow update: if isStaff() || (signedIn() && resource.data.by == uid() && onlyChanges(['photos']));
+    }
+    match /reviews/{d} {
+      allow read: if signedIn();
+      allow create: if signedIn() && byMe();
+      allow update: if isStaff();
+    }
+    match /posts/{d} {
+      allow read: if signedIn();
+      allow create: if signedIn() && byMe();
+      allow update: if isStaff() || (signedIn() && resource.data.by == uid());
+    }
+    match /announcements/{d} { allow read: if signedIn(); allow write: if isStaff(); }
+    match /measurements/{d} { allow read: if signedIn(); allow write: if isStaff(); }
+
+    // store
+    match /stockItems/{d} { allow read: if signedIn(); allow write: if isStaff(); }
+    match /stockMoves/{d} {
+      allow read: if signedIn();
+      allow create: if signedIn() && byMe();
+      allow update: if isStaff();
+    }
+
+    // notices: anyone may send one; only the person it is for reads it and marks it read
+    match /notifs/{d} {
+      allow create: if signedIn() && request.resource.data.from == uid();
+      allow read: if signedIn() && resource.data.to == uid();
+      allow update: if signedIn() && resource.data.to == uid() && onlyChanges(['read']);
+    }
+
+    // records that are never changed afterwards
+    match /logins/{d} {
+      allow create: if signedIn() && request.resource.data.uid == uid();
+      allow read: if isMgmt();
+    }
+    match /audit/{d} {
+      allow create: if signedIn() && byMe();
+      allow read: if isMgmt();
+    }
+
+    match /{path=**} { allow read, write: if false; }
   }
 }

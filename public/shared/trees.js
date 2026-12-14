@@ -1,6 +1,6 @@
 // Small helpers about trees, shared by both apps.
 (function () {
-  const treeId = code => String(code).trim().toUpperCase().replace(/\s+/g, '-');           // "LP 222" -> "LP-222"
+  const treeId = code => DPLogic.treeKey(code);           // "LP 222" -> "LP-222"
   const siteOf = code => String(code).trim().toUpperCase().match(/^[A-Z]+/)?.[0] || '';
   const hasLoc = t => typeof t.lat === 'number' && typeof t.lng === 'number';
 
@@ -21,7 +21,7 @@
       (at.get(k) || at.set(k, []).get(k)).push(t);
     }
     for (const list of at.values()) if (list.length > 1)
-      for (const t of list) out.set(t.id, {kind: 'shared', with: list.filter(x => x !== t).map(x => x.code)});
+      for (const t of list) out.set(t.id, {kind: 'shared', with: list.filter(x => x !== t).map(x => DPLogic.treeCode(x.id))});
     return out;
   }
 
