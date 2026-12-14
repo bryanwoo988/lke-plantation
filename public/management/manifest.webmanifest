@@ -1,0 +1,10 @@
+{
+  "name": "榴莲园 · 管理",
+  "short_name": "园管理",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f5",
+  "theme_color": "#2f7d4f",
+  "icons": [{"src": "../shared/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}

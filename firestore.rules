@@ -1,0 +1,38 @@
+rules_version = '2';
+// Roles: superadmin > management > manager > worker. The role lives in users/{uid}.role.
+// Only Cloud Functions (admin) write phones/* and logins/*. Nobody signs in without a registered phone.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function signedIn() { return request.auth != null && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().active == true; }
+    function role() { return me().role; }
+    function isSuper() { return signedIn() && role() == 'superadmin'; }
+    function isMgmt() { return signedIn() && role() in ['superadmin', 'management']; }
+    function isManager() { return signedIn() && role() in ['superadmin', 'management', 'manager']; }
+
+    // people: everyone signed in can read names/roles; only management and up change them.
+    // A person may change only their own language and photo.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, delete: if isMgmt();
+      allow update: if isMgmt()
+        || (signedIn() && request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lang', 'photoURL']));
+    }
+    match /phones/{phone} { allow read, write: if false; }   // lookup table, Cloud Functions only
+    match /logins/{id} { allow read: if isMgmt(); allow write: if false; }
+
+    // sites, blocks, trees, settings: read by everyone signed in, changed by management and up
+    match /sites/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
+    match /blocks/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
+    match /trees/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
+    match /settings/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
+    match /taskTypes/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
+    match /measureItems/{id} { allow read: if signedIn(); allow write: if isMgmt(); }
+
+    // per-person dashboard layout
+    match /prefs/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
+
+    // Everything below is filled in as the features are built (tasks, problems, measurements, store).
+    match /{other=**} { allow read, write: if false; }
+  }
+}
