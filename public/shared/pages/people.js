@@ -156,7 +156,7 @@
       const l = list.filter(x => !st.who || x.uid === st.who);
       $('[data-list]', el).innerHTML = l.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('time'))}</th><th>${esc(t('person'))}</th><th>${esc(t('app'))}</th><th>${esc(t('location'))}</th></tr></thead><tbody>${l.slice(0, 400).map(x => `<tr ${x.lat ? `data-ll="${x.lat},${x.lng}"` : ''} class="${x.lat ? 'tap' : ''}"><td class="num">${esc(fmt.dt(x.at))}</td><td>${esc(x.name || App.userName(x.uid))}</td><td>${esc(t('app_' + (x.app || 'workers')))}</td><td>${x.lat ? `${icon('pin')} <small>±${x.acc || '?'}m</small>` : `<span class="muted">—</span>`}</td></tr>`).join('')}</tbody></table></div>` : empty('history', t('noLogins'));
       g.clearLayers();
-      l.filter(x => x.lat).forEach(x => window.L.circleMarker([x.lat, x.lng], {radius: 7, color: '#fff', weight: 2, fillColor: '#2b7a5f', fillOpacity: .9}).bindTooltip(`${esc(x.name || '')} · ${esc(fmt.dt(x.at))}`).addTo(g));
+      l.filter(x => x.lat).forEach(x => window.L.circleMarker([x.lat, x.lng], {radius: 7, color: '#fff', weight: 2, fillColor: '#0a5440', fillOpacity: .9}).bindTooltip(`${esc(x.name || '')} · ${esc(fmt.dt(x.at))}`).addTo(g));
       if (g.getBounds().isValid()) m.fitBounds(g.getBounds().pad(0.2), {maxZoom: 16});
       $$('[data-ll]', el).forEach(r => r.onclick = () => { const [a, b] = r.dataset.ll.split(',').map(Number); m.setView([a, b], 17); });
     }

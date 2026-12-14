@@ -194,12 +194,13 @@
     DP.onUser(u => {
       const was = App.user && App.user.uid;
       App.user = u;
-      if (!u) { started = false; shell = null; stopData(); endPage(); loginUi = DPUI.loginScreen(root, App.cfg.login()); return; }
+      if (!u) { started = false; shell = null; stopData(); endPage(); loginUi = DPUI.loginScreen(root, App.cfg.login()); DP.splashDone(); return; }
+      if (loginUi) DP.applyTheme();
       loginUi = null;
       if (App.cfg.allow && !App.cfg.allow(u)) {
         started = false; shell = null;
         root.innerHTML = `<div class="center"><div class="card" style="max-width:420px">${DPUI.empty('lock', t('wrongAppTitle'), t('wrongApp'), `<div class="row center"><a class="btn primary" href="../workers/">${esc(t('openWorkerApp'))}</a><button class="btn ghost" id="lo">${esc(t('logout'))}</button></div>`)}</div></div>`;
-        $('#lo').onclick = () => DP.login.out();
+        $('#lo').onclick = () => DP.login.out(); DP.splashDone();
         return;
       }
       if (started && was === u.uid) { // profile changed (name, photo, role) — keep page
@@ -211,7 +212,7 @@
       const go = async () => {
         if (DP.demo && window.DPDemo) await DPDemo.seedIfEmpty(u);
         startData(() => {
-          buildShell(); render(); whatsNew();
+          buildShell(); render(); whatsNew(); DP.splashDone();
           DP.logLogin(u, App.cfg.name);
           App.cfg.onStart && App.cfg.onStart();
           window.DPPush && DPPush.init();

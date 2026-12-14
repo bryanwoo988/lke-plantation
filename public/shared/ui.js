@@ -73,7 +73,9 @@
     wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.01"/>',
   };
   const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.info}</svg>`;
-  const LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V30" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M24 31c-8.5 0-13-4.6-13-10.6 0-4 2.4-7.2 6-8.6C18 7.6 20.7 5 24 5s6 2.6 7 6.8c3.6 1.4 6 4.6 6 8.6C37 26.4 32.5 31 24 31z" fill="#fff"/><g fill="#c99a1e"><path d="M27.5 17.5c3.2 0 5.5 2.6 5.5 6s-2.3 6-5.5 6-5.5-2.6-5.5-6 2.3-6 5.5-6z"/></g><g stroke="#8a6a10" stroke-width="1.1" stroke-linecap="round"><path d="M27.5 18v-1.6M25 19l-1-1.1M30 19l1-1.1M23 23.5h-1.5M33.5 23.5H32M25 28l-1 1.1M30 28l1 1.1"/></g><path d="M27.5 17.5v-2.5" stroke="#2b7a5f" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  // The LKE GROUP logo (a picture next to this file, so the path works wherever the app is served from)
+  const LOGO_SRC = new URL('brand/logo-tile.png', (document.currentScript && document.currentScript.src) || location.href).href;
+  const LOGO = `<img src="${LOGO_SRC}" alt="LKE GROUP">`;
 
   // ---------- small helpers ----------
   const INTL = {'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', en: 'en-MY', ms: 'ms-MY', my: 'my-MM', id: 'id-ID', vi: 'vi-VN', th: 'th-TH', km: 'km-KH', bn: 'bn-BD', ne: 'ne-NP'};
@@ -155,21 +157,17 @@
     const langs = o.langs;
     let phone = null, cc = DP.ls.get('dp.cc') || '+60', timer = null;
     const shell = () => {
+      const lname = (DP.LANGS.find(l => l.id === DP.lang) || {}).name || '';
       root.innerHTML = `<div class="login">
-        <section class="hero">
-          <div class="brand"><span class="logo">${LOGO}</span><div><b>${esc(t('brand'))}</b><small>${esc(o.sub)}</small></div></div>
-          <div><h1>${esc(o.heroTitle)}</h1><p>${esc(o.heroText)}</p>
-            <div class="feats">${o.feats.map(([ic, s]) => `<span>${icon(ic)}${esc(s)}</span>`).join('')}</div></div>
-          <div class="copy">© ${new Date().getFullYear()} LKE · v${esc(window.APP_VERSION)}</div>
-          <svg class="art" viewBox="0 0 48 48">${LOGO.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>
+        <button class="wlang" data-langmenu aria-label="${esc(t('language'))}">${icon('globe')}<span>${esc(lname)}</span>${icon('chevD')}</button>
+        <section class="lhero"><div class="rings"><i></i><i></i><i></i><i></i></div>
+          <span class="llogo">${LOGO}</span>
+          <div class="tt">${esc(t('brand'))}</div><div class="ss">${esc(o.sub)}</div>
+          <div class="feats">${o.feats.map(([ic, s]) => `<span>${icon(ic)}${esc(s)}</span>`).join('')}</div>
         </section>
-        <section class="pane">
-          <div class="ptop">${langs.length <= 4 ? langSeg(langs).replace('langsw', 'langsw login-lang') : `<button class="btn line sm" data-langmenu>${icon('globe')}<span>${esc(DP.LANGS.find(l => l.id === DP.lang).name)}</span>${icon('chevD')}</button>`}</div>
-          <div class="mbrand"><span class="logo">${LOGO}</span><div><b>${esc(t('brand'))}</b><small>${esc(o.sub)}</small></div></div>
-          <div class="lform"></div>
-          <p class="lfoot">${esc(t('loginHelp'))}</p>
-        </section></div>`;
-      const sw = $('.login-lang', root); if (sw) sw.style.display = 'inline-flex';
+        <section class="wcard"><div class="lform"></div><p class="lfoot">${esc(t('loginHelp'))}</p></section>
+        <p class="copy">© ${new Date().getFullYear()} LKE GROUP · v${esc(window.APP_VERSION)}</p></div>`;
+      const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = '#013f30';
       root.onclick = e => {
         const b = e.target.closest('[data-lang]'); if (b) DP.setLang(b.dataset.lang);
         const m = e.target.closest('[data-langmenu]'); if (m) langMenu(m, langs);
@@ -185,7 +183,7 @@
           <label class="field"><span>${esc(t('phone'))}</span>
             <div class="phone"><select name="cc" aria-label="${esc(t('countryCode'))}">${DP.COUNTRIES.map(([c, n]) => `<option value="${c}"${c === cc ? ' selected' : ''}>${n} ${c}</option>`).join('')}</select>
             <input name="p" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="12-345 6789" value="${esc(phone ? phone.replace(cc, '') : '')}" required></div></label>
-          <button class="btn primary lg block">${esc(t('sendCode'))}${icon('chevR')}</button>
+          <button class="btn primary brand lg block">${esc(t('sendCode'))}${icon('chevR')}</button>
           <p class="lmsg"></p>${demoNote()}</form>`;
       const f = $('form', root); setTimeout(() => f.elements.p.focus(), 50);
       f.onsubmit = async e => {
@@ -202,7 +200,7 @@
       $('.lform', root).innerHTML = `<div><h2>${esc(t('enterCode'))}</h2></div><p class="lead">${esc(t('codeSent', {p: DP.showPhone(phone)}))}</p>
         <form class="stack" novalidate>
           <div class="otp">${[0, 1, 2, 3, 4, 5].map(i => `<input inputmode="numeric" autocomplete="${i ? 'off' : 'one-time-code'}" maxlength="${i ? 1 : 6}" aria-label="${i + 1}">`).join('')}</div>
-          <button class="btn primary lg block">${esc(t('login'))}</button>
+          <button class="btn primary brand lg block">${esc(t('login'))}</button>
           <p class="lmsg"></p>
           <div class="row between"><button type="button" class="linkbtn" data-back>${icon('chevL')} ${esc(t('changeNumber'))}</button><button type="button" class="linkbtn" data-resend></button></div>
           ${demoNote()}</form>`;

@@ -158,7 +158,7 @@
   };
 
   // ---------- charts (plain SVG) ----------
-  const PAL = ['#2b7a5f', '#c99a1e', '#2a7cff', '#e0393e', '#8b5cf6', '#0e9aa7', '#c27c00', '#7a5230'];
+  const PAL = ['#0a5440', '#e0b400', '#2a7cff', '#e0393e', '#8b5cf6', '#0e9aa7', '#c27c00', '#7a5230'];
   C.PAL = PAL;
   // series: [{name, color, pts: [{x: ms, y}]}], band: {min, max}
   C.lineChart = (series, {band, h = 200, unit = ''} = {}) => {

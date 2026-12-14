@@ -3,28 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3f6f4">
+<meta name="theme-color" content="#013f30">
 <title>LKE 榴莲园</title>
-<link rel="icon" href="shared/icon.svg">
+<link rel="icon" type="image/png" href="shared/favicon-64.png">
+<link rel="apple-touch-icon" href="shared/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
 <style>
-:root{--accent:#2b7a5f;--soft:#e1f1ea;--bg:#f3f6f4;--card:#fff;--ink:#16221e;--ink2:#53635d;--line:rgba(20,50,40,.09)}
-@media (prefers-color-scheme:dark){:root{--accent:#4cc398;--soft:#163a2f;--bg:#0d1311;--card:#161e1b;--ink:#eef4f1;--ink2:#a9b8b1;--line:rgba(255,255,255,.08)}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;padding:24px}
-.wrap{width:100%;max-width:560px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
-.logo{width:48px;height:48px;border-radius:12px;box-shadow:0 8px 20px rgba(43,122,95,.25)}
-h1{font-size:22px;margin:0;font-weight:800}.brand small{color:var(--ink2);display:block}
+:root{--card:#fff;--ink:#16221e;--ink2:#5d6b66;--soft:#e2efe9;--accent:#0a5440}
+@media (prefers-color-scheme:dark){:root{--card:#141e1a;--ink:#eef4f1;--ink2:#a9b8b1;--soft:#2e2a0c;--accent:#ffd600}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 80% at 50% 30%,#0c5a44 0%,#013f30 55%,#00281e 100%);color:#fff;font:16px/1.5 "Plus Jakarta Sans",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;padding:32px 20px;overflow-x:hidden}
+.wrap{position:relative;width:100%;max-width:560px}
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:32px}
+.rings{position:absolute;left:50%;top:48px;z-index:-1}.rings i{position:absolute;border:1.5px solid rgba(255,255,255,.1);border-radius:50%;transform:translate(-50%,-50%)}
+.logo{width:96px;height:96px;border-radius:26px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+h1{font-size:28px;margin:20px 0 0;font-weight:800;letter-spacing:.02em}
+.ss{margin-top:6px;font-size:12.5px;font-weight:700;letter-spacing:.32em;color:#ffd600}
 .grid{display:grid;gap:14px}@media (min-width:520px){.grid{grid-template-columns:1fr 1fr}}
-a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;transition:transform .15s,box-shadow .15s}
-a.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(20,50,40,.1)}
-.ic{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center;margin-bottom:14px}
+a.card{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25);transition:transform .15s}
+a.card:hover{transform:translateY(-3px)}
+.ic{width:46px;height:46px;border-radius:14px;background:#013f30;color:#ffd600;display:grid;place-items:center;margin-bottom:14px}
 .ic svg{width:24px;height:24px}b{display:block;font-size:17px}span.d{color:var(--ink2);font-size:14px}
-.foot{margin-top:26px;color:var(--ink2);font-size:13px;text-align:center}
+.foot{margin-top:26px;color:rgba(255,255,255,.6);font-size:13px;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><img class="logo" src="shared/icon.svg" alt=""><div><h1>LKE 榴莲园</h1><small>Durian plantation · Ladang durian</small></div></div>
+  <div class="hero"><div class="rings"><i style="width:220px;height:220px"></i><i style="width:340px;height:340px"></i><i style="width:470px;height:470px"></i></div><img class="logo" src="shared/icon-512.png" alt="LKE GROUP"><h1>LKE 榴莲园</h1><div class="ss">DURIAN PLANTATION</div></div>
   <div class="grid">
     <a class="card" href="workers/"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><b>工作 App</b><span class="d">工人和经理 · Workers &amp; managers</span></a>
     <a class="card" href="management/"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg></span><b>管理 App</b><span class="d">管理层 · Management</span></a>

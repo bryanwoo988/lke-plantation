@@ -11,9 +11,14 @@ CORE = ['config.js', 'core.js', 'ui.js', 'store.js', 'photos.js', 'logic.js', 't
 PAGES = ['common', 'taskops', 'problems', 'trees', 'tasks', 'work', 'reports', 'dash', 'people', 'ops', 'news', 'admin', 'home']
 AFTER = ['changelog.js', 'demo.js', 'push.js']
 APPS = {
-  'management': dict(title='LKE · Management', color='#2b7a5f'),
-  'workers': dict(title='LKE · Workers', color='#2b7a5f'),
+  'management': dict(title='LKE · Management', color='#013f30'),
+  'workers': dict(title='LKE · Workers', color='#013f30'),
 }
+SPL = [(1320, 2868, 440, 956, 3), (1290, 2796, 430, 932, 3), (1284, 2778, 428, 926, 3), (1260, 2736, 420, 912, 3), (1242, 2688, 414, 896, 3),
+       (828, 1792, 414, 896, 2), (1242, 2208, 414, 736, 3), (1206, 2622, 402, 874, 3), (1179, 2556, 393, 852, 3), (1170, 2532, 390, 844, 3),
+       (1125, 2436, 375, 812, 3), (750, 1334, 375, 667, 2), (640, 1136, 320, 568, 2),
+       (2048, 2732, 1024, 1366, 2), (1668, 2388, 834, 1194, 2), (1640, 2360, 820, 1180, 2), (1536, 2048, 768, 1024, 2)]
+SPLASH_LINKS = '\n'.join('<link rel="apple-touch-startup-image" media="(device-width: %dpx) and (device-height: %dpx) and (-webkit-device-pixel-ratio: %d) and (orientation: portrait)" href="../shared/splash/splash-%dx%d.png">' % (dw, dh, r, w, h) for w, h, dw, dh, r in SPL)
 for app, o in APPS.items():
     shared = CORE[:1] + VENDOR + CORE[1:] + ['pages/%s.js' % p for p in PAGES]
     # config.js first (Firebase settings), then vendor, then our code; app.js before app-base (it reads APP_CFG)
@@ -23,13 +28,15 @@ for app, o in APPS.items():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3f6f4">
+<meta name="theme-color" content="#013f30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>{o['title']}</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="../shared/icon.svg">
-<link rel="apple-touch-icon" href="../shared/icon-192.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../shared/favicon-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../shared/favicon-32.png">
+<link rel="apple-touch-icon" href="../shared/apple-touch-icon.png">
+{SPLASH_LINKS}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -38,14 +45,20 @@ for app, o in APPS.items():
 </head>
 <body>
 <div id="root"><div class="boot"><div class="spin"></div></div></div>
+<!-- Launch screen: same picture as shared/splash/*.png (iPhone start-up image); fades out when the app is ready -->
+<div id="splash" aria-hidden="true"><div class="rings"><i></i><i></i><i></i><i></i></div>
+  <div class="c"><img src="../shared/icon-512.png" alt=""><div class="ss">DURIAN&nbsp;&nbsp;PLANTATION</div><div class="dots"><i></i><i></i><i></i></div></div></div>
+<script>setTimeout(function(){{var s=document.getElementById('splash');if(s)s.classList.add('out')}},8000)</script>
 <script src="app.js"></script>
 {tags}
 {chr(10).join('<script src="../shared/%s"></script>' % f for f in AFTER)}
 </body>
 </html>
 """
+    html = html.replace('{SPLASH_LINKS}', SPLASH_LINKS)
     open(os.path.join(ROOT, app, 'index.html'), 'w').write(html)
-    files = ['./', 'index.html', 'app.js', 'manifest.webmanifest', '../shared/app.css', '../shared/icon.svg', '../shared/icon-192.png', '../shared/icon-512.png',
+    files = ['./', 'index.html', 'app.js', 'manifest.webmanifest', '../shared/app.css', '../shared/icon-192.png', '../shared/icon-512.png',
+             '../shared/favicon-32.png', '../shared/favicon-64.png', '../shared/apple-touch-icon.png', '../shared/brand/logo-tile.png',
              '../shared/vendor/leaflet.css'] + ['../shared/' + f for f in shared + AFTER]
     langs = ['zh-Hans', 'zh-Hant', 'en', 'ms'] + ([] if app == 'management' else ['my', 'id', 'vi', 'th', 'km', 'bn', 'ne'])
     files += ['../shared/i18n/%s.js' % l for l in langs]

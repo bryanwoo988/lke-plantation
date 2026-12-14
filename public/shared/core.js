@@ -54,6 +54,12 @@
     const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = dark ? '#0d1311' : '#f3f6f4';
   };
   const setTheme = m => { ls.set('dp.theme', m); applyTheme(); };
+  // Launch screen (#splash in index.html): shown at least ~0.8 s from page start, then fades out.
+  const splashDone = () => {
+    const sp = document.getElementById('splash'); if (!sp || sp.dataset.done) return; sp.dataset.done = 1;
+    const t0 = window.performance ? performance.now() : 800;
+    setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); }, Math.max(0, 800 - t0));
+  };
   applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
   // ---------- phone numbers ----------
@@ -181,7 +187,7 @@
   }
 
   window.DP = {$, $$, esc, ls, t, words, LANGS, setLang, loadLang, onLang: f => langListeners.push(f), get lang() { return lang; },
-    setTheme, themeOf, normPhone, showPhone, COUNTRIES, ROLES, LEVEL, levelOf, isMgmt, isManager,
+    setTheme, themeOf, applyTheme, splashDone, normPhone, showPhone, COUNTRIES, ROLES, LEVEL, levelOf, isMgmt, isManager,
     demo, DEMO_CODE, get auth() { return auth; }, get db() { return db; }, get storage() { return storage; }, callFn, login, onUser, cur,
     readGps, logLogin, newId, ymd, today, addDays, toMs, BASE,
     ready: Promise.all([loadLang('en'), loadLang(lang)]).then(() => { document.documentElement.lang = lang; })};
