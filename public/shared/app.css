@@ -28,3 +28,52 @@ form.login label{display:flex;flex-direction:column;gap:6px;color:var(--ink-2);f
 form.login input{font:inherit;font-size:18px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .lmsg{min-height:1.4em;margin:0;color:var(--ink-2);font-size:14px}.lmsg.bad{color:var(--red)}
 footer.ver{padding:6px 14px;color:var(--ink-2);font-size:12px;text-align:center}
+/* ---- app pages ---- */
+nav.tabs{display:flex;gap:4px;padding:6px 8px;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+nav.tabs button{border:0;border-radius:999px;padding:6px 12px;white-space:nowrap;background:none;color:var(--ink-2)}
+nav.tabs button.on{background:var(--accent);color:#fff}
+.badge{display:inline-block;min-width:1.4em;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;line-height:1.4em;text-align:center}
+.badge:empty{display:none}
+.page{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.page.p-map{overflow:hidden}
+.page>.intro,.page>.list,.page>.out,.page>p,.page>section,.page>label,.page>.selbar{margin:10px 12px 0}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;flex:none}
+.tool .cnt{color:var(--ink-2);font-size:14px}
+select,input:not([type=checkbox]):not([type=file]){font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.tool .q{flex:1;min-width:120px}
+table.tt{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border-radius:12px;overflow:hidden}
+.tt th,.tt td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.tt th{color:var(--ink-2);font-weight:500;position:sticky;top:0;background:var(--surface)}
+.tt tbody tr[data-id]{cursor:pointer}.tt tbody tr[data-id]:hover{background:var(--bg)}
+.tt tr.sum td{font-weight:600}
+.st-dead{color:var(--red)}.st-replant{color:#b26b00}
+.bad{color:var(--red)}.good{color:var(--green)}.muted,.hint{color:var(--ink-2);font-size:14px}
+.empty{color:var(--ink-2);text-align:center;padding:30px 10px}
+.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.selbar button{padding:5px 10px}
+.list{padding-bottom:120px}
+.batch{position:sticky;bottom:0;background:var(--surface);border-top:2px solid var(--accent);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 12px rgba(0,0,0,.12)}
+.bform{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.bform label,.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.ghost{background:none}
+button.danger{border-color:var(--red);color:var(--red)}
+ul.cards{list-style:none;padding:0;margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+ul.cards li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+ul.cards li button{margin-left:auto;padding:4px 10px}
+dialog.sheet{border:0;border-radius:16px;padding:0;width:min(440px,94vw);background:var(--surface);color:var(--ink)}
+dialog.sheet::backdrop{background:rgba(0,0,0,.4)}
+.form{display:flex;flex-direction:column;gap:10px;padding:16px}
+.form h2{margin:0;font-size:20px}.form h2 small{color:var(--ink-2);font-weight:400;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns{display:flex;gap:8px;justify-content:flex-end}
+.filebtn{display:inline-block;background:var(--accent);color:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;align-self:flex-start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:14px}
+.chip button{border:0;background:none;padding:0 6px;color:var(--ink-2)}
+.addv{display:flex;gap:8px}
+.pbtn{margin-top:6px}.pbtn button{padding:4px 8px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c211d;color:#fff;padding:10px 16px;border-radius:999px;z-index:2000;font-size:15px}
+.out h3{margin:14px 0 4px;font-size:15px}.out ul{margin:0;padding-left:20px;font-size:14px}.out .go{margin:10px 0}

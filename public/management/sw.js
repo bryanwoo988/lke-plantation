@@ -1,7 +1,7 @@
 // Offline shell for the management app. Bump CACHE with every release (same number as APP_VERSION in shared/config.js).
-const CACHE = 'dp-management-0.1.0';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', '../shared/config.js', '../shared/core.js', '../shared/map.js', '../shared/app.css',
-  '../shared/icon.svg', '../shared/vendor/leaflet.js', '../shared/vendor/leaflet.css',
+const CACHE = 'dp-management-0.2.0';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', '../shared/config.js', '../shared/core.js', '../shared/trees.js', '../shared/store.js', '../shared/map.js', '../shared/excel.js', 'app.js', '../shared/app.css',
+  '../shared/icon.svg', '../shared/vendor/leaflet.js', '../shared/vendor/exceljs.min.js', '../shared/vendor/leaflet.css',
   '../shared/vendor/firebase-app-compat.js', '../shared/vendor/firebase-auth-compat.js', '../shared/vendor/firebase-firestore-compat.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))));

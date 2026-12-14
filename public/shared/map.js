@@ -28,17 +28,12 @@
   const icons = {green: L.divIcon({className: 'treemk', html: treeSvg(false), iconSize: [28, 32], iconAnchor: [14, 30], popupAnchor: [0, -26]}),
                  red: L.divIcon({className: 'treemk red', html: treeSvg(true), iconSize: [28, 32], iconAnchor: [14, 30], popupAnchor: [0, -26]})};
 
-  function ageYears(planted) {
-    if (!planted) return null;
-    const d = new Date(planted); if (isNaN(d)) return null;
-    return Math.max(0, Math.floor((Date.now() - d) / (365.25 * 864e5)));
-  }
-
-  function treePopup(tree) {
-    const rs = redReasons(tree), age = ageYears(tree.plantedDate);
-    return `<div class="tpop"><b>${esc(tree.code)}</b>${tree.blockName ? ' · ' + esc(tree.blockName) : ''}
+  function treePopup(tree, opts) {
+    const rs = redReasons(tree), a = DPTrees.ageYears(tree.planted), age = a == null ? null : Math.floor(a);
+    return `<div class="tpop"><b>${esc(tree.code)}</b>${tree.blockName ? ' · ' + esc(tree.blockName) : ''}${tree.siteName ? ' · ' + esc(tree.siteName) : ''}
       ${tree.variety ? `<div>${esc(t('variety'))}: ${esc(tree.variety)}</div>` : ''}
       ${age != null ? `<div>${esc(t('age'))}: ${age} ${esc(t('years'))}</div>` : ''}
+      ${opts.popupExtra ? opts.popupExtra(tree) : ''}
       ${rs.length ? `<div class="why">${esc(t('why'))}:<ul>${rs.map(k => `<li>${esc(t(k))}</li>`).join('')}</ul></div>`
                   : `<div class="okline">${esc(t('ok'))}</div>`}</div>`;
   }
@@ -67,16 +62,16 @@
     bar.querySelectorAll('[data-l]').forEach(b => b.onclick = () => setLayer(b.dataset.l));
 
     const group = L.featureGroup().addTo(map);
-    let trees = [], onlyRed = false;
+    let trees = [], onlyRed = false, markers = {};
     const redBtn = bar.querySelector('.redf');
     const draw = () => {
-      group.clearLayers();
+      group.clearLayers(); markers = {};
       let reds = 0;
       for (const tr of trees) {
         if (tr.lat == null || tr.lng == null) continue;
         const red = redReasons(tr).length > 0; if (red) reds++;
         if (onlyRed && !red) continue;
-        L.marker([tr.lat, tr.lng], {icon: red ? icons.red : icons.green, title: tr.code}).bindPopup(() => treePopup(tr)).addTo(group);
+        markers[tr.id] = L.marker([tr.lat, tr.lng], {icon: red ? icons.red : icons.green, title: tr.code}).bindPopup(() => treePopup(tr, opts)).addTo(group);
       }
       redBtn.textContent = onlyRed ? t('allTrees') : `${t('onlyRed')} (${t('redCount', {n: reds})})`;
       redBtn.classList.toggle('on', onlyRed);
@@ -87,21 +82,9 @@
       map,
       setTrees(list) { trees = list || []; draw(); },
       fit() { const b = group.getBounds(); if (b.isValid()) map.fitBounds(b.pad(0.15), {maxZoom: 19}); },
+      show(id) { const m = markers[id]; if (m) { map.setView(m.getLatLng(), 19); m.openPopup(); } },
     };
   }
 
-  // Sample trees for demo mode (made-up positions; not a real site).
-  function demoTrees() {
-    const out = [], c = [3.2, 101.9];
-    for (let i = 1; i <= 120; i++) {
-      const row = Math.floor((i - 1) / 12), col = (i - 1) % 12;
-      out.push({code: 'LG' + String(i).padStart(3, '0'), blockName: row < 5 ? 'Block A' : 'Block B',
-        lat: c[0] + row * 0.00008, lng: c[1] + col * 0.00009, variety: i % 3 ? 'Musang King' : 'Black Thorn',
-        plantedDate: `${2010 + (i % 9)}-06-01`, status: i === 17 ? 'dead' : 'ok', openProblems: i % 29 === 0 ? 1 : 0,
-        season: {tied: 40, harvested: i % 41 === 0 ? 46 : 38}});
-    }
-    return out;
-  }
-
-  window.DPMap = {treeMap, redReasons, demoTrees, LAYERS};
+  window.DPMap = {treeMap, redReasons, LAYERS};
 })();

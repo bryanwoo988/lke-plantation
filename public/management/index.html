@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#2f7d4f">
 <title>榴莲园 · 管理</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../shared/icon.svg">
 <link rel="stylesheet" href="../shared/vendor/leaflet.css">
 <link rel="stylesheet" href="../shared/app.css">
 </head>
@@ -18,28 +19,18 @@
 <script src="../shared/vendor/firebase-auth-compat.js"></script>
 <script src="../shared/vendor/firebase-firestore-compat.js"></script>
 <script src="../shared/core.js"></script>
+<script src="../shared/trees.js"></script>
+<script src="../shared/store.js"></script>
 <script src="../shared/map.js"></script>
+<script src="../shared/excel.js"></script>
+<script src="app.js"></script>
 <script>
 // Management app: Super Admin and management team only.
-const {$, esc, t, demo, onUser, loginScreen} = DP;
+const {$, esc, t, onUser, loginScreen} = DP;
 const ALLOWED = ['superadmin', 'management'];
 const main = $('#main');
-let treesUnsub = null;
-
-function showMap(user) {
-  main.innerHTML = (demo ? `<div class="demo">${esc(t('demo'))}</div>` : '') + '<div id="map"></div>' +
-    `<footer class="ver">${esc(t('version'))} ${esc(window.APP_VERSION)}</footer>`;
-  const tm = DPMap.treeMap($('#map'));
-  if (demo) { tm.setTrees(DPMap.demoTrees()); tm.fit(); return; }
-  let first = true;
-  treesUnsub = DP.db.collection('trees').onSnapshot(s => {
-    tm.setTrees(s.docs.map(d => ({id: d.id, ...d.data()})));
-    if (first) { first = false; tm.fit(); }
-  });
-}
-
 onUser(user => {
-  if (treesUnsub) { treesUnsub(); treesUnsub = null; }
+  MgmtApp.close();
   const out = $('.out');
   if (!user) {
     out.hidden = true; $('.who').textContent = '';
@@ -49,7 +40,7 @@ onUser(user => {
   $('.who').textContent = user.name || '';
   out.hidden = !!user.demo; out.textContent = t('logout'); out.onclick = () => DP.auth.signOut();
   if (!ALLOWED.includes(user.role)) { main.innerHTML = `<div class="center"><p>${esc(t('wrongApp'))}</p></div>`; return; }
-  showMap(user);
+  MgmtApp.open(main);
 });
 </script>
 </body>

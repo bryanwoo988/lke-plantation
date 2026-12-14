@@ -18,6 +18,8 @@
 <script src="../shared/vendor/firebase-auth-compat.js"></script>
 <script src="../shared/vendor/firebase-firestore-compat.js"></script>
 <script src="../shared/core.js"></script>
+<script src="../shared/trees.js"></script>
+<script src="../shared/store.js"></script>
 <script src="../shared/map.js"></script>
 <script>
 // Worker app: workers and managers (managers see extra things later).
@@ -30,11 +32,10 @@ function showMap(user) {
   main.innerHTML = (demo ? `<div class="demo">${esc(t('demo'))}</div>` : '') + '<div id="map"></div>' +
     `<footer class="ver">${esc(t('version'))} ${esc(window.APP_VERSION)}</footer>`;
   const tm = DPMap.treeMap($('#map'));
-  if (demo) { tm.setTrees(DPMap.demoTrees()); tm.fit(); return; }
   let first = true;
-  treesUnsub = DP.db.collection('trees').onSnapshot(s => {
-    tm.setTrees(s.docs.map(d => ({id: d.id, ...d.data()})));
-    if (first) { first = false; tm.fit(); }
+  treesUnsub = DPStore.watch('trees', list => {
+    tm.setTrees(list);
+    if (first && list.length) { first = false; tm.fit(); }
   });
 }
 

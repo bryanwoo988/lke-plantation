@@ -38,6 +38,7 @@
   };
   let lang = (() => { try { return localStorage.getItem('dp.lang') || 'zh-Hans'; } catch (e) { return 'zh-Hans'; } })();
   const t = (k, vars) => { let s = (T[lang] && T[lang][k]) || T.en[k] || k; for (const v in vars || {}) s = s.replace('{' + v + '}', vars[v]); return s; };
+  const addWords = (l, words) => { T[l] = Object.assign(T[l] || {}, words); };
   const setLang = l => { lang = l; try { localStorage.setItem('dp.lang', l); } catch (e) {} };
 
   // ---- phone numbers: Malaysian numbers can be typed as 012-3456789; others need +country code ----
@@ -126,5 +127,5 @@
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
   }
 
-  window.DP = {$, esc, t, setLang, get lang() { return lang; }, normPhone, demo, get auth() { return auth; }, get db() { return db; }, callFn, loginScreen, onUser};
+  window.DP = {$, esc, t, setLang, addWords, get lang() { return lang; }, normPhone, demo, get auth() { return auth; }, get db() { return db; }, callFn, loginScreen, onUser};
 })();
