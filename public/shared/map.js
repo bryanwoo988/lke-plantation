@@ -109,13 +109,21 @@
       if (tiles) tiles.remove();
       const L0 = LAYERS[k];
       tiles = L.tileLayer(L0.url, {maxZoom: 21, maxNativeZoom: L0.max, attribution: L0.attr}).addTo(map);
-      let ok = 0, bad = 0;
+      let ok = 0, bad = 0, rt = 0;
+      const tl = tiles;
       tiles.on('tileload', () => { ok++; note.hidden = true; });
-      tiles.on('tileerror', () => { bad++; if (!ok && bad >= 2) note.hidden = false; });
+      tiles.on('tileerror', e => {
+        // no closer photo for this spot (Esri answers 404): use one level less, shown bigger (like Map Notes)
+        const z = e.coords && e.coords.z;
+        if (navigator.onLine && z > 15 && tl.options.maxNativeZoom >= z) { tl.options.maxNativeZoom = z - 1; bad = 0; clearTimeout(rt); rt = setTimeout(() => tl === tiles && tl.redraw(), 150); return; }
+        bad++; if (!ok && bad >= 2) note.hidden = false;
+      });
       if (!navigator.onLine) note.hidden = false;
       lay.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', b.dataset.l === k));
       lay.querySelector('[data-layname]').textContent = t(L0.name);
     };
+    // back out far: allow the closest photos again (another place may have them)
+    map.on('zoomend', () => { if (tiles && map.getZoom() < 15 && tiles.options.maxNativeZoom !== LAYERS[key].max) tiles.options.maxNativeZoom = LAYERS[key].max; });
     const onNet = () => { if (navigator.onLine && tiles) { note.hidden = true; tiles.redraw(); } else if (!navigator.onLine) note.hidden = false; };
     addEventListener('online', onNet); addEventListener('offline', onNet);
     const list = lay.querySelector('.lay');
@@ -146,8 +154,16 @@
     }
 
     const blockLayer = L.featureGroup().addTo(map);
-    const treeLayer = L.featureGroup().addTo(map);
-    let data = {trees: [], blocks: [], ctx: {}}, onlyRed = false, markers = {}, sel = new Set(), reds = new Set();
+    window.DPMap && (DPMap.last = map);
+    const siteLayer = L.layerGroup().addTo(map), dotLayer = L.layerGroup().addTo(map), iconLayer = L.layerGroup().addTo(map);
+    const canvas = L.canvas({padding: 0.4, tolerance: 6});
+    let data = {trees: [], blocks: [], ctx: {}}, onlyRed = false, sel = new Set(), reds = new Set(), items = [];
+    // red (problem) trees: a tick inside a garden; remembered on this phone
+    let showRed = DP.ls.get('dp.mapRed') !== '0';
+    const Z_SITES = 14, Z_ICONS = 18.6;
+    const mode = () => { const z = map.getZoom(); return opts.sites && z < Z_SITES ? 'sites' : z < Z_ICONS ? 'dots' : 'icons'; };
+    const isRed = it => showRed && it.red;
+    const visible = () => items.filter(it => !(onlyRed && showRed) || it.red);
 
     function drawBlocks() {
       blockLayer.clearLayers();
@@ -159,27 +175,72 @@
           .on('click', () => opts.onBlock && opts.onBlock(b)).addTo(blockLayer);
       }
     }
-    function drawTrees() {
-      treeLayer.clearLayers(); markers = {}; reds = new Set();
-      let shown = 0;
-      for (const tr of data.trees) {
-        if (typeof tr.lat !== 'number' || typeof tr.lng !== 'number') continue;
-        const red = DPLogic.redReasons(tr, data.ctx).length > 0; if (red) reds.add(tr.id);
-        if (onlyRed && !red) continue;
-        const s = sel.has(tr.id);
-        const ic = s ? (red ? ICONS.selR : ICONS.selG) : red ? ICONS.red : ICONS.green;
-        const m = L.marker([tr.lat, tr.lng], {icon: ic, title: DPLogic.treeCode(tr.id), riseOnHover: true});
-        if (opts.popup) m.bindPopup(() => opts.popup(tr), {maxWidth: 280, minWidth: 220});
-        m.on('click', () => opts.onTree && opts.onTree(tr));
-        m.addTo(treeLayer); markers[tr.id] = m; shown++;
+    const pop = (tr, ll) => {
+      if (opts.onTree) opts.onTree(tr);
+      if (opts.popup) L.popup({maxWidth: 280, minWidth: 220, offset: mode() === 'icons' ? [0, -26] : [0, -4]}).setLatLng(ll).setContent(opts.popup(tr)).openOn(map);
+    };
+    const dotR = () => { const z = map.getZoom(); return z < 15.5 ? 2.5 : z < 16.5 ? 3.5 : z < 17.5 ? 4.5 : 6; };
+    let dotsBuilt = false;
+    function buildDots() {
+      dotLayer.clearLayers(); const r = dotR();
+      for (const it of visible()) {
+        const s = sel.has(it.tr.id), red = isRed(it);
+        L.circleMarker([it.tr.lat, it.tr.lng], {renderer: canvas, radius: r, weight: s ? 3 : 1.2, color: s ? '#2a7cff' : '#ffffff', fillColor: red ? '#e5484d' : '#2fae6f', fillOpacity: 1})
+          .on('click', e => pop(it.tr, e.latlng)).addTo(dotLayer);
       }
-      const located = data.trees.filter(x => typeof x.lat === 'number').length;
-      stat.innerHTML = `<span class="chip">${icon('tree')}<b class="num">${DPUI.fmt.n(located)}</b><small>${esc(t('trees'))}</small></span>
-        <button class="chip ${onlyRed ? 'redon' : ''}" data-red>${icon(onlyRed ? 'eye' : 'filter')}<span>${esc(onlyRed ? t('showAll') : t('onlyRed'))}</span><small class="num">${reds.size}</small></button>
-        ${opts.statExtra ? opts.statExtra() : ''}`;
-      stat.querySelector('[data-red]').onclick = () => { onlyRed = !onlyRed; drawTrees(); };
-      if (opts.onStat) opts.onStat({located, red: reds.size, shown});
+      dotsBuilt = true;
     }
+    function buildIcons() {
+      iconLayer.clearLayers();
+      const b = map.getBounds().pad(0.25);
+      for (const it of visible()) {
+        const ll = L.latLng(it.tr.lat, it.tr.lng); if (!b.contains(ll)) continue;
+        const s = sel.has(it.tr.id), red = isRed(it);
+        L.marker(ll, {icon: s ? (red ? ICONS.selR : ICONS.selG) : red ? ICONS.red : ICONS.green, title: DPLogic.treeCode(it.tr.id), riseOnHover: true})
+          .on('click', () => pop(it.tr, ll)).addTo(iconLayer);
+      }
+    }
+    function buildSites() {
+      siteLayer.clearLayers(); if (!opts.sites) return;
+      const m = mode(), cur = opts.curSite ? opts.curSite() : null;
+      for (const s of opts.sites()) {
+        if (typeof s.lat !== 'number' || typeof s.lng !== 'number') continue;
+        if (m !== 'sites' && (s.id === cur || map.getZoom() >= 16)) continue;
+        L.marker([s.lat, s.lng], {icon: L.divIcon({className: 'sitebub-w', html: `<div class="sitebub"><b>${DPUI.fmt.n(s.n || 0)}</b><small>${esc(t('trees'))}</small></div><span class="sitebub-n">${esc(s.name)}</span>`, iconSize: [110, 96], iconAnchor: [55, 34]})})
+          .on('click', () => opts.onSite && opts.onSite(s.id)).addTo(siteLayer);
+      }
+    }
+    let lastMode = null;
+    function render(rebuild) {
+      const m = mode();
+      el.classList.toggle('map-far', map.getZoom() < 16.5);
+      buildSites();
+      if (m === 'sites') { dotLayer.clearLayers(); iconLayer.clearLayers(); dotsBuilt = false; }
+      else if (m === 'dots') { iconLayer.clearLayers(); if (rebuild || !dotsBuilt) buildDots(); else { const r = dotR(); dotLayer.eachLayer(x => x.setRadius(r)); } }
+      else { dotLayer.clearLayers(); dotsBuilt = false; buildIcons(); }
+      if (m !== lastMode || rebuild) { lastMode = m; drawStat(); }
+    }
+    if (opts.noStat) stat.hidden = true;
+    function drawStat() {
+      const located = items.length, inSite = mode() !== 'sites';
+      stat.innerHTML = `<span class="chip">${icon('tree')}<b class="num">${DPUI.fmt.n(located)}</b><small>${esc(t('trees'))}</small></span>
+        ${inSite ? `<button class="chip redtick ${showRed ? 'on' : ''}" data-showred aria-pressed="${showRed}"><i class="cbox">${showRed ? icon('check') : ''}</i><span>${esc(t('showRedTrees'))}</span><small class="num">${reds.size}</small></button>
+        ${showRed && reds.size ? `<button class="chip ${onlyRed ? 'redon' : ''}" data-red>${icon(onlyRed ? 'eye' : 'filter')}<span>${esc(onlyRed ? t('showAll') : t('onlyRed'))}</span></button>` : ''}` : ''}
+        ${opts.statExtra ? opts.statExtra() : ''}`;
+      const sr = stat.querySelector('[data-showred]'); if (sr) sr.onclick = () => { showRed = !showRed; DP.ls.set('dp.mapRed', showRed ? '1' : '0'); if (!showRed) onlyRed = false; render(true); };
+      const or = stat.querySelector('[data-red]'); if (or) or.onclick = () => { onlyRed = !onlyRed; render(true); };
+      if (opts.onStat) opts.onStat({located, red: reds.size, shown: visible().length});
+    }
+    function drawTrees() {
+      reds = new Set();
+      const far = DPTrees.farOff(data.trees);
+      items = data.trees.filter(tr => typeof tr.lat === 'number' && typeof tr.lng === 'number' && !far.has(tr.id)).map(tr => {
+        const red = DPLogic.redReasons(tr, data.ctx).length > 0; if (red) reds.add(tr.id); return {tr, red};
+      });
+      render(true);
+    }
+    map.on('zoomend', () => render(false));
+    map.on('moveend', () => { if (mode() === 'icons') buildIcons(); });
 
     // ---- block drawing: tap points, then Done ----
     let drawing = null;
@@ -217,13 +278,18 @@
       setSelected(ids) { sel = new Set(ids); drawTrees(); },
       redraw() { drawBlocks(); drawTrees(); },
       fit() {
-        const b = treeLayer.getBounds(); const bb = blockLayer.getBounds();
+        const b = items.length ? L.latLngBounds(items.map(it => [it.tr.lat, it.tr.lng])) : L.latLngBounds([]); const bb = blockLayer.getBounds();
         const all = b.isValid() ? (bb.isValid() ? b.extend(bb) : b) : bb;
         if (all.isValid()) { map.fitBounds(all.pad(0.08), {maxZoom: 19}); return true; }
         return false;
       },
       hadView: !!start,
-      show(id) { const m = markers[id]; if (!m) return false; map.setView(m.getLatLng(), Math.max(map.getZoom(), 19)); if (m.getPopup()) m.openPopup(); return true; },
+      show(id) {
+        const it = items.find(x => x.tr.id === id); if (!it) return false;
+        const ll = L.latLng(it.tr.lat, it.tr.lng); map.setView(ll, Math.max(map.getZoom(), 19));
+        setTimeout(() => pop(it.tr, ll), 350); return true;
+      },
+      sitesChanged() { buildSites(); },
       showBlock(b) { if (b.poly && b.poly.length > 2) map.fitBounds(L.polygon(b.poly).getBounds().pad(0.1)); },
       startDraw, stopDraw,
       get redIds() { return reds; },
@@ -233,5 +299,5 @@
     return api;
   }
 
-  window.DPMap = {treeMap, LAYERS, gestures, setLock, get locked() { return lockOn; }};
+  window.DPMap = {treeMap, LAYERS, gestures, setLock, last: null, get locked() { return lockOn; }};
 })();

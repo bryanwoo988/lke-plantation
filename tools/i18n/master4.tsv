@@ -180,3 +180,5 @@ lic_down	Could not reach Twilio	连不上 Twilio	Tidak dapat hubungi Twilio
 lif_down	Twilio or the network had a problem. Check status.twilio.com; it usually comes right by itself.	Twilio 或网络暂时有问题。可以看 status.twilio.com，通常过一阵子会自己好。	Twilio atau rangkaian ada masalah. Semak status.twilio.com; biasanya pulih sendiri.
 lic_other	Other Twilio error	其他 Twilio 错误	Ralat Twilio lain
 lif_other	Search "Twilio error" and the number after T in the code (e.g. T60200 → Twilio error 60200) to read what it means.	用错误代码 T 后面的数字搜索「Twilio error」（例如 T60200 → Twilio error 60200），会看到解释。	Cari "Twilio error" dan nombor selepas T (cth. T60200 → Twilio error 60200) untuk maksudnya.
+showRedTrees	Red trees	红色树	Pokok merah
+locFar	{km} km from the garden, kept off the map until fixed	离园地 {km} 公里，位置可能不对，地图上先不显示	{km} km dari kebun, tidak dipaparkan di peta sehingga dibetulkan

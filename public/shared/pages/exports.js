@@ -293,7 +293,7 @@
       const rows = [[t('treeNo'), t('site'), t('block'), t('variety'), t('planted'), t('x_issue')]];
       for (const site of c.sites.get()) {
         const trees = (await PC.trees(site)).filter(x => !x.deleted), iss = DPTrees.locationIssues(trees);
-        for (const x of trees) { const i = iss.get(x.id); if (!i) continue; rows.push([L.treeCode(x.id), App.siteName(site), App.blockName(x.block), x.variety || '', x.planted || '', i.kind === 'missing' ? t('locMissing') : t('locShared', {w: i.with.join('、')})]); }
+        for (const x of trees) { const i = iss.get(x.id); if (!i) continue; rows.push([L.treeCode(x.id), App.siteName(site), App.blockName(x.block), x.variety || '', x.planted || '', i.kind === 'missing' ? t('locMissing') : i.kind === 'far' ? t('locFar', {km: i.km}) : t('locShared', {w: i.with.join('、')})]); }
       }
       if (rows.length < 2) return 0;
       await X.save(format, t('x_noLoc'), [{name: t('x_noLoc'), rows, widths: [10, 14, 12, 16, 12, 30]}], rows);

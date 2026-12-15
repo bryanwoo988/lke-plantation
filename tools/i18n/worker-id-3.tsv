@@ -33,3 +33,5 @@ errCode	(kode galat {c})
 perm_loginIssues	Masalah masuk
 permd_loginIssues	Lihat kenapa kode SMS tidak terkirim
 nav_loginIssues	Masalah masuk
+showRedTrees	Pohon merah
+locFar	{km} km dari kebun, tidak ditampilkan di peta sampai diperbaiki

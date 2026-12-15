@@ -22,6 +22,18 @@
     }
     for (const list of at.values()) if (list.length > 1)
       for (const t of list) out.set(t.id, {kind: 'shared', with: list.filter(x => x !== t).map(x => DPLogic.treeCode(x.id))});
+    for (const [id, km] of farOff(trees)) out.set(id, {kind: 'far', km});
+    return out;
+  }
+
+  // Trees whose point is far from the rest of their garden (a wrong or stand-in point).
+  // Returns Map(id -> km). Measured from the garden's middle (median), so a few bad points can't move it.
+  function farOff(trees, km = 2) {
+    const p = trees.filter(t => hasLoc(t) && t.status !== 'dead'), out = new Map();
+    if (p.length < 8) return out;
+    const med = a => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
+    const mid = {lat: med(p.map(t => t.lat)), lng: med(p.map(t => t.lng))};
+    for (const t of p) { const d = metres(mid, t); if (d > km * 1000) out.set(t.id, Math.round(d / 100) / 10); }
     return out;
   }
 
@@ -48,5 +60,5 @@
     });
   }
 
-  window.DPTrees = {treeId, siteOf, hasLoc, ageYears, locationIssues, metres, readGps};
+  window.DPTrees = {treeId, siteOf, hasLoc, ageYears, locationIssues, farOff, metres, readGps};
 })();

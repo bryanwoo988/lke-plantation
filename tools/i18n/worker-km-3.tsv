@@ -33,3 +33,5 @@ errCode	(លេខកូដកំហុស {c})
 perm_loginIssues	បញ្ហាចូលប្រើ
 permd_loginIssues	មើលមូលហេតុដែលមិនអាចផ្ញើលេខកូដ SMS
 nav_loginIssues	បញ្ហាចូលប្រើ
+showRedTrees	ដើមឈើក្រហម
+locFar	ឆ្ងាយពីចម្ការ {km} គ.ម. មិនបង្ហាញលើផែនទីរហូតដល់កែ

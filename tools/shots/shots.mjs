@@ -21,8 +21,14 @@ for (const [app, w] of [['management', 390], ['workers', 390], ['management', 36
   await p.type('.otp input', '123456');
   await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}); await new Promise(r => setTimeout(r, 1500));
   const ids = await p.evaluate(() => Object.keys(App.pages).filter(id => !App.pages[id].hidden));
-  for (const id of ids) {
-    await p.evaluate(id => { try { App.go(id); } catch (e) {} }, id); await new Promise(r => setTimeout(r, 900));
+  // pages that need a tree, and the map at three zoom levels
+  const tid = await p.evaluate(async () => { const l = await DPStore.list('trees'); const x = l.find(t => typeof t.lat === 'number'); return x && x.id; });
+  const steps = ids.map(id => [id, id, {}]);
+  if (tid) steps.push(['tree', 'tree', {id: tid}]);
+  steps.push(['map', 'map-far', {}, 12], ['map', 'map-close', {}, 19.3]);
+  for (const [id, name, params, zoom] of steps) {
+    await p.evaluate((id, params) => { try { App.go(id, params); } catch (e) {} }, id, params); await new Promise(r => setTimeout(r, 900));
+    if (zoom) { await p.evaluate(z => { const c = window.DPMap && DPMap.last; if (c) c.setZoom(z, {animate: false}); }, zoom); await new Promise(r => setTimeout(r, 2500)); }
     const bad = await p.evaluate(() => {
       const out = [];
       document.querySelectorAll('#root h1,#root h2,#root h3,#root p,#root button,#root label>span,#root th,#root td,#root .pill,#root .chip,#root small,#root b').forEach(e => {
@@ -39,8 +45,8 @@ for (const [app, w] of [['management', 390], ['workers', 390], ['management', 36
       if (document.documentElement.scrollWidth > innerWidth + 2) out.push('page scrolls sideways ' + (document.documentElement.scrollWidth - innerWidth) + 'px');
       return [...new Set(out)].slice(0, 12);
     });
-    if (bad.length) report.push(`${app}${w} #${id}: ` + bad.join(' | '));
-    if (w === 390) await p.screenshot({path: `${OUT}/${app}-${w}-${id}.png`});
+    if (bad.length) report.push(`${app}${w} #${name}: ` + bad.join(' | '));
+    if (w === 390 || name.startsWith('tree')) await p.screenshot({path: `${OUT}/${app}-${w}-${name}.png`});
   }
   await p.close();
 }

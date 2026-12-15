@@ -33,3 +33,5 @@ errCode	(mã lỗi {c})
 perm_loginIssues	Sự cố đăng nhập
 permd_loginIssues	Xem vì sao mã SMS không gửi được
 nav_loginIssues	Sự cố đăng nhập
+showRedTrees	Cây đỏ
+locFar	Cách vườn {km} km, chưa hiện trên bản đồ cho đến khi sửa

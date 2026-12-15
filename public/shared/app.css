@@ -974,3 +974,32 @@ html.wdragging .leaflet-container *{pointer-events:none}
   .tbl.ptbl td:nth-child(5),.tbl.ptbl td:nth-child(6){display:none}
 }
 .txt-bad{color:var(--bad)}
+
+/* map: garden circles when far out, red-tree tick, labels hidden when far, site chips to the right edge */
+.sitebub-w{background:none;border:0}
+.sitebub{width:62px;height:62px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4cc98a,#1f8a55);color:#fff;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;cursor:pointer;transition:transform .15s}
+.sitebub:active{transform:scale(.94)}
+.sitebub b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.sitebub small{font-size:10px;opacity:.9}
+.sitebub-n{display:block;margin-top:6px;text-align:center;font-weight:700;font-size:13px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.6);white-space:nowrap}
+.map-far .blocklbl{display:none}
+.mapstat .chip.redtick{gap:6px}
+.mapstat .chip.redtick .cbox{width:18px;height:18px;border-radius:5px;border:2px solid var(--ink-3);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.mapstat .chip.redtick.on .cbox{background:var(--bad);border-color:var(--bad);color:#fff}
+.mapstat .chip.redtick .cbox svg{width:12px;height:12px}
+.mapstat .chip.redtick.on small{color:var(--bad)}
+.mapwrap .mapfloat{right:0}
+.mapwrap .mapfloat .chips{padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+@media (max-width:999px){.mapwrap .mapfloat{left:0}.mapwrap .mapfloat .chips{padding-left:12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 22px),transparent)}}
+
+/* tree page on phones: name and garden on one line each, buttons on their own row */
+.kv dd .kv-sub{display:block;white-space:nowrap;margin-top:2px;font-weight:600}
+@media (max-width:600px){
+  .hero-card{flex-wrap:wrap;row-gap:14px}
+  .hero-card>.grow{flex:1 1 0;min-width:0}
+  .hero-card>.grow h1,.hero-card>.grow h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero-card>.grow p{overflow-wrap:anywhere}
+  .hero-card>.row{flex:1 1 100%;display:flex;gap:10px}
+  .hero-card>.row .btn{flex:1;justify-content:center}
+  .hero-card .pill{white-space:nowrap;max-width:100%}
+}

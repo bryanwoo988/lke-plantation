@@ -33,3 +33,5 @@ errCode	(त्रुटि कोड {c})
 perm_loginIssues	लगइन समस्या
 permd_loginIssues	SMS कोड किन पठाउन सकिएन हेर्ने
 nav_loginIssues	लगइन समस्या
+showRedTrees	रातो रूख
+locFar	बगैंचाबाट {km} किमी टाढा, नसच्याएसम्म नक्सामा देखाइँदैन

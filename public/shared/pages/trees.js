@@ -5,6 +5,7 @@
   const {icon, fmt, sheet, toast, pill, empty, ask} = DPUI;
   const L = DPLogic;
   const hasLoc = DPTrees.hasLoc;
+  const locWhy = i => i.kind === 'missing' ? t('locMissing') : i.kind === 'far' ? t('locFar', {km: i.km}) : t('locShared', {w: i.with.join('、')});
   const STATUS_C = {normal: 'green', dead: 'grey', replant: 'amber'};
 
   // ---------- live "why red" context for one garden ----------
@@ -60,19 +61,42 @@
 
   // ---------- map ----------
   App.page('map', {title: 'nav_map', icon: 'map', full: true, render(el, p) {
-    let site = p.site || App.site(); let ctx = {}, trees = [], m = null, panelOpen = innerWidth >= 1100;
+    let site = p.site || App.site(); let ctx = {}, trees = [], m = null, loaded = false, panelOpen = innerWidth >= 1100;
     const canEdit = App.can('trees');
     el.innerHTML = `<div class="mapwrap"><div class="mapbox" data-map></div>
       <div class="mapfloat">${App.siteChips(site)}</div>
       <aside class="mapside ${panelOpen ? 'open' : ''}" data-side></aside>
       <button class="mapsidebtn iconbtn" data-toggle title="${esc(t('blocks'))}">${icon('layers')}</button></div>`;
-    m = DPMap.treeMap($('[data-map]', el), {popup: tr => PC.treePopup(tr, ctx), onBlock: b => blockSheet(b), remember: 'dp.mapView'});
+    // far out: one circle per garden with its tree count (centre + count are kept on the garden itself)
+    const centre = l => { const far = DPTrees.farOff(l), p = l.filter(x => hasLoc(x) && !far.has(x.id)); return p.length ? {lat: p.reduce((a, x) => a + x.lat, 0) / p.length, lng: p.reduce((a, x) => a + x.lng, 0) / p.length, n: l.length} : null; };
+    const bubbles = () => App.mySites().map(id => {
+      const s = App.sites.find(x => x.id === id) || {}, c = id === site && loaded ? centre(trees) : null;
+      return c ? {id, name: App.siteName(id), ...c} : {id, name: App.siteName(id), lat: s.cLat, lng: s.cLng, n: s.nTrees};
+    });
+    const goSite = id => {
+      App.setSite(id); site = id;
+      $$('[data-s]', el).forEach(b => { b.classList.toggle('on', b.dataset.s === id); if (b.dataset.s === id && b.scrollIntoView) b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); });
+      load(true);
+    };
+    m = DPMap.treeMap($('[data-map]', el), {popup: tr => PC.treePopup(tr, ctx), onBlock: b => blockSheet(b), remember: 'dp.mapView', sites: bubbles, curSite: () => site, onSite: goSite});
+    // management keeps each garden's centre and count up to date (quietly, once per page)
+    const canSum = App.isMgmt() && !DP.demo, summed = new Set();
+    const same = (s, c) => s && c && s.nTrees === c.n && Math.abs((s.cLat || 0) - c.lat) < 1e-4 && Math.abs((s.cLng || 0) - c.lng) < 1e-4;
+    const saveSum = (id, c) => { const s = App.sites.find(x => x.id === id); if (c && !same(s, c)) DPStore.set('sites', id, {cLat: +c.lat.toFixed(6), cLng: +c.lng.toFixed(6), nTrees: c.n}).catch(() => {}); };
+    async function fillSums() {
+      for (const s of App.sites.slice()) {
+        if (summed.has(s.id) || typeof s.cLat === 'number' || s.id === site) continue;
+        summed.add(s.id);
+        const l = await PC.trees(s.id); saveSum(s.id, centre(l));
+        if (s.id !== site) PC.dropTrees(s.id);
+      }
+    }
+    if (canSum) setTimeout(() => fillSums().catch(() => {}), 2500);
     // no tree has a location yet (e.g. before the Excel import): say so in the middle of the map
     const emptyBox = document.createElement('div'); emptyBox.className = 'mapempty'; emptyBox.hidden = true;
     emptyBox.innerHTML = `<span class="me-ic">${icon('tree')}</span><p>${esc(t('mapEmpty'))}</p>${App.isMgmt() && App.can('importTrees') && App.pages.import ? `<button class="btn primary" data-imp>${icon('upload')}${esc(t('nav_import'))}</button>` : ''}`;
     $("[data-map]", el).appendChild(emptyBox);
     emptyBox.onclick = e => { if (e.target.closest('[data-imp]')) App.go('import'); };
-    let loaded = false;
     App.keep(() => m.destroy());
     const side = $('[data-side]', el);
     const tog = $('[data-toggle]', el);
@@ -81,7 +105,7 @@
     tog.onclick = e => { e.stopPropagation(); setPanel(!panelOpen); m.invalidate(); };
     // on phones the panel covers the map, so a tap on the map closes it
     m.map.on('click', () => { if (panelOpen && innerWidth < 1100) setPanel(false); });
-    PC.wireSite(el, s => { site = s; $$('[data-s]', el).forEach(b => b.classList.toggle('on', b.dataset.s === s)); load(true); });
+    PC.wireSite(el, s => goSite(s));
     let first = true, stopT = null;
     function load(fit) {
       first = fit; trees = [];
@@ -97,6 +121,7 @@
       if (first && located) { first = false; m.fit(); if (p.tree) m.show(p.tree); }
       else if (first && loaded && !m.hadView && App.blocksOf(site).some(b => b.poly && b.poly.length > 2)) { first = false; m.fit(); }
       emptyBox.hidden = !loaded || located;
+      if (canSum && loaded && located && !summed.has(site)) { summed.add(site); saveSum(site, centre(trees)); }
       drawSide();
     }
     App.onData(draw);
@@ -283,7 +308,7 @@
       <div class="cols2">
         <div class="stack">
           <div class="card">${PC.kv([[t('variety'), esc(tree.variety || '—')], [t('planted'), tree.planted ? esc(fmt.date(tree.planted)) + ' · ' + esc(PC.age(tree.planted)) : '—'], [t('girthCm'), tree.girth ? esc(tree.girth) + (tree.girthAt ? ` <small class="muted">${esc(fmt.date(tree.girthAt))}</small>` : '') : '—'],
-            [t('location'), hasLoc(tree) ? PC.gpsLink(tree) + (tree.alt != null ? ` <small class="muted">${esc(t('altM', {n: Math.round(tree.alt)}))}</small>` : '') : `<span class="pill amber">${icon('pin')}${esc(t('noLocation'))}</span>`], tree.note ? [t('note'), esc(tree.note)] : null])}
+            [t('location'), hasLoc(tree) ? PC.gpsLink(tree) + (tree.alt != null ? `<small class="muted kv-sub">${esc(t('altM', {n: Math.round(tree.alt)}))}</small>` : '') : `<span class="pill amber">${icon('pin')}${esc(t('noLocation'))}</span>`], tree.note ? [t('note'), esc(tree.note)] : null])}
             ${!hasLoc(tree) || canEdit ? `<div class="row" style="margin-top:10px"><button class="btn sm line" data-gps>${icon('crosshair')}${esc(hasLoc(tree) ? t('updateLocGps') : t('fillLocGps'))}</button></div>` : ''}</div>
           ${hasLoc(tree) ? `<div class="card pad0"><div class="mapbox mini" data-mini></div></div>` : ''}
           <div class="card"><div class="card-h"><h3>${icon('image')}${esc(t('photos'))}</h3></div>${PC.photos(tree, {add: true, del: canEdit, col: 'trees', id})}</div>
@@ -304,7 +329,7 @@
       $$('[data-task]', el).forEach(x => x.onclick = () => App.go(App.pages.task ? 'task' : 'work', {id: x.dataset.task}));
       $$('[data-prob]', el).forEach(x => x.onclick = () => window.problemDetail && problemDetail(probs.find(p => p.id === x.dataset.prob)));
       const mb = $('[data-mini]', el);
-      if (mb) { if (mini) mini.destroy(); mini = DPMap.treeMap(mb, {showLocate: true, center: [tree.lat, tree.lng], zoom: 19}); mini.setData({trees: [tree], blocks: App.blocksOf(site), ctx}); App.keep(() => mini && mini.destroy()); }
+      if (mb) { if (mini) mini.destroy(); mini = DPMap.treeMap(mb, {showLocate: true, center: [tree.lat, tree.lng], zoom: 19, noStat: true}); mini.setData({trees: [tree], blocks: App.blocksOf(site), ctx}); App.keep(() => mini && mini.destroy()); }
     }
   }});
   function editTree(tr) {
@@ -369,8 +394,8 @@
       const iss = DPTrees.locationIssues(trees);
       const list = trees.filter(x => iss.has(x.id) && (!q || L.treeCode(x.id).replace(' ', '').includes(q)));
       $('[data-list]', el).innerHTML = !iss.size ? `<div class="card">${empty('check', t('allLocated'), t('allLocatedHint', {n: fmt.n(trees.length)}))}</div>`
-        : `<div class="card pad0"><div class="card-h pad"><h3>${esc(t('nNeedLoc', {n: iss.size}))}</h3></div><div class="list">${list.slice(0, 300).map(x => { const i = iss.get(x.id); return `<div class="li"><span class="l-ic ${i.kind === 'missing' ? 'amber' : 'blue'}">${icon('pin')}</span>
-          <span class="l-main"><b>${esc(L.treeCode(x.id))}</b><small>${i.kind === 'missing' ? esc(t('locMissing')) : esc(t('locShared', {w: i.with.join('、')}))}${x.block ? ' · ' + esc(App.blockName(x.block)) : ''}</small></span>
+        : `<div class="card pad0"><div class="card-h pad"><h3>${esc(t('nNeedLoc', {n: iss.size}))}</h3></div><div class="list">${list.slice(0, 300).map(x => { const i = iss.get(x.id); return `<div class="li"><span class="l-ic ${i.kind === 'missing' ? 'amber' : i.kind === 'far' ? 'red' : 'blue'}">${icon('pin')}</span>
+          <span class="l-main"><b>${esc(L.treeCode(x.id))}</b><small>${esc(locWhy(i))}${x.block ? ' · ' + esc(App.blockName(x.block)) : ''}</small></span>
           <span class="l-end"><button class="btn sm line ico" data-type="${esc(x.id)}" title="${esc(t('typeLatLng'))}">${icon('edit')}</button><button class="btn sm primary" data-gps="${esc(x.id)}">${icon('crosshair')}${esc(t('hereGps'))}</button></span></div>`; }).join('')}</div></div>`;
     }
     $('[data-list]', el).onclick = e => {

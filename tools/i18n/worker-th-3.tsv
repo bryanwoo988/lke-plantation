@@ -33,3 +33,5 @@ errCode	(รหัสข้อผิดพลาด {c})
 perm_loginIssues	ปัญหาการเข้าสู่ระบบ
 permd_loginIssues	ดูสาเหตุที่ส่งรหัส SMS ไม่ได้
 nav_loginIssues	ปัญหาการเข้าสู่ระบบ
+showRedTrees	ต้นสีแดง
+locFar	ห่างจากสวน {km} กม. ยังไม่แสดงบนแผนที่จนกว่าจะแก้
