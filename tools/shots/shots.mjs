@@ -25,10 +25,11 @@ for (const [app, w] of [['management', 390], ['workers', 390], ['management', 36
   const tid = await p.evaluate(async () => { const l = await DPStore.list('trees'); const x = l.find(t => typeof t.lat === 'number'); return x && x.id; });
   const steps = ids.map(id => [id, id, {}]);
   if (tid) steps.push(['tree', 'tree', {id: tid}]);
-  steps.push(['map', 'map-far', {}, 12], ['map', 'map-close', {}, 19.3], ['dash', 'dash-edit', {}, 0, '[data-edit]']);
+  steps.push(['map', 'map-far', {}, 12], ['map', 'map-close', {}, 19.3], ['dash', 'dash-edit', {}, 0, '[data-edit]'], ['people', 'people-add', {}, 0, '[data-add]']);
   for (const [id, name, params, zoom, click] of steps) {
     await p.evaluate((id, params) => { try { App.go(id, params); } catch (e) {} }, id, params); await new Promise(r => setTimeout(r, 900));
     if (click) { await p.evaluate(c => { const b = document.querySelector(c); if (b) b.click(); }, click); await new Promise(r => setTimeout(r, 900)); }
+    if (name === 'people-add') await p.evaluate(() => { const r = document.querySelector('dialog[open] [name=role]'); if (r) { r.value = 'management'; r.dispatchEvent(new Event('change', {bubbles: true})); } const f = document.querySelector('dialog[open] [data-sites]'); if (f) f.scrollIntoView({block: 'center'}); });
     if (zoom) { await p.evaluate(z => { const c = window.DPMap && DPMap.last; if (c) c.setZoom(z, {animate: false}); }, zoom); await new Promise(r => setTimeout(r, 2500)); }
     const bad = await p.evaluate(() => {
       const out = [];
@@ -47,7 +48,7 @@ for (const [app, w] of [['management', 390], ['workers', 390], ['management', 36
       return [...new Set(out)].slice(0, 12);
     });
     if (bad.length) report.push(`${app}${w} #${name}: ` + bad.join(' | '));
-    if (w === 390 || name.startsWith('tree') || name === 'dash-edit') await p.screenshot({path: `${OUT}/${app}-${w}-${name}.png`});
+    if (w === 390 || name.startsWith('tree') || name === 'dash-edit' || name === 'people-add') await p.screenshot({path: `${OUT}/${app}-${w}-${name}.png`});
   }
   await p.close();
 }
