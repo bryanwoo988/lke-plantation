@@ -1,0 +1,35 @@
+phone: drag-down: ghost while dragging 0, page scrolled by itself -273px, after drop ghosts 0, still dragging false, placeholder 0, order changed false
+phone: drag-up: ghost while dragging 1, after drop ghosts 0, still dragging false, order changed true
+phone: hold-drag: ghost while dragging 1, after drop ghosts 0, still dragging false, order changed false
+phone: down button moves a card true
+phone: done during drag: ghosts 0, still dragging false, edit mode off true
+phone: map hand: scroll 882 -> 0 -> 0 (should stay)
+phone-s: drag-down: ghost while dragging 0, page scrolled by itself -273px, after drop ghosts 0, still dragging false, placeholder 0, order changed false
+phone-s: drag-up: ghost while dragging 1, after drop ghosts 0, still dragging false, order changed true
+phone-s: hold-drag: ghost while dragging 1, after drop ghosts 0, still dragging false, order changed false
+phone-s: down button moves a card true
+phone-s: done during drag: ghosts 0, still dragging false, edit mode off true
+phone-s: map hand: scroll 914 -> 0 -> 0 (should stay)
+fold: drag-down: ghost while dragging 0, page scrolled by itself -273px, after drop ghosts 0, still dragging false, placeholder 0, order changed false
+fold: drag-up: ghost while dragging 1, after drop ghosts 1, still dragging true, order changed true
+fold: hold-drag: ghost while dragging 1, after drop ghosts 1, still dragging true, order changed false
+fold: down button moves a card true
+fold: done during drag: ghosts 1, still dragging true, edit mode off true
+fold: map hand: scroll 623 -> 0 -> 0 (should stay)
+ipad: drag-down: ghost while dragging 0, page scrolled by itself -213px, after drop ghosts 0, still dragging false, placeholder 0, order changed false
+ipad: drag-up: ghost while dragging 1, after drop ghosts 1, still dragging true, order changed true
+ipad: hold-drag: ghost while dragging 1, after drop ghosts 1, still dragging true, order changed false
+ipad: down button moves a card true
+ipad: done during drag: ghosts 1, still dragging true, edit mode off true
+ipad: map hand: scroll 302 -> 0 -> 0 (should stay)
+ipad-land: drag-down: ghost while dragging 0, page scrolled by itself -217px, after drop ghosts 0, still dragging false, placeholder 0, order changed false
+ipad-land: drag-up: ghost while dragging 1, after drop ghosts 1, still dragging true, order changed true
+ipad-land: hold-drag: ghost while dragging 1, after drop ghosts 1, still dragging true, order changed false
+ipad-land: down button moves a card true
+ipad-land: done during drag: ghosts 1, still dragging true, edit mode off true
+ipad-land: map hand: scroll 542 -> 0 -> 0 (should stay)
+desktop: drag-down: ghost while dragging 0, page scrolled by itself 0px, after drop ghosts 0, still dragging false, placeholder 0, order changed false
+desktop: drag-up: ghost while dragging 1, after drop ghosts 1, still dragging true, order changed true
+desktop: down button moves a card true
+desktop: done during drag: ghosts 1, still dragging true, edit mode off true
+desktop: map hand: scroll 446 -> 0 -> 0 (should stay)
