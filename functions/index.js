@@ -5,7 +5,7 @@
 //   firebase functions:secrets:set TWILIO_VERIFY_SID
 //   firebase functions:secrets:set SUPERADMIN_PHONE     (the owner's own number, e.g. +60123456789)
 const {onCall, HttpsError} = require('firebase-functions/v2/https');
-const {onDocumentCreated} = require('firebase-functions/v2/firestore');
+const {onDocumentCreated, onDocumentWritten} = require('firebase-functions/v2/firestore');
 const {getMessaging} = require('firebase-admin/messaging');
 const TEXT = require('./notif-text.json');
 const {setGlobalOptions} = require('firebase-functions/v2');
@@ -145,6 +145,31 @@ async function giver(req) {
   return {me, may, settings};
 }
 
+// A manager with only some sites may change a worker only when every site of that worker is one of theirs
+// (a worker on all sites, an empty list, is not theirs to change). Management and up are not limited.
+const inMySites = (me, u) => {
+  const mine = me.sites || [];
+  if (me.role !== 'manager' || !mine.length) return true;
+  const theirs = u.sites || [];
+  return theirs.length > 0 && theirs.every(x => mine.includes(x));
+};
+// a merge write keeps old keys of a map; a key that is no longer set is removed on purpose
+const permMap = (next, prev) => {
+  const out = {...next};
+  for (const k of Object.keys(prev || {})) if (!(k in out)) out[k] = FieldValue.delete();
+  return out;
+};
+
+// A custom role's own permissions are copied onto each person who has it (users/{uid}.rolePerms),
+// so the database rules can check them; only true/false values of known permissions are kept.
+const PERM_KEYS_ALL = ['people', 'trees', 'importTrees', 'loginIssues', 'assign', 'review', 'problems', 'stock', 'measure', 'reports', 'audit', 'settings', 'contact'];
+const rolePermsOf = (settings, roleId, prev) => {
+  const r = roleId && (settings.roles || []).find(x => x && x.id === roleId);
+  const next = {};
+  if (r && r.perms) for (const k of PERM_KEYS_ALL) if (typeof r.perms[k] === 'boolean') next[k] = r.perms[k];
+  return permMap(next, prev);
+};
+
 // Save a person (new or changed). Phone numbers are kept unique through phones/{phone}.
 exports.saveUser = onCall(async req => {
   const {me, may, settings} = await giver(req);
@@ -153,6 +178,8 @@ exports.saveUser = onCall(async req => {
   if (permOver !== undefined) {
     if (!['superadmin', 'management'].includes(me.role)) throw new HttpsError('permission-denied', 'perms');
     if (!permOver || typeof permOver !== 'object' || Array.isArray(permOver) || Object.entries(permOver).some(([k, v]) => !PERM_KEYS.includes(k) || typeof v !== 'boolean')) fail('bad-perms');
+    // login trouble records are Super Admin's own page; only Super Admin may hand it to someone
+    if (me.role !== 'superadmin' && 'loginIssues' in permOver) throw new HttpsError('permission-denied', 'perms');
   }
   if (!name || !String(name).trim() || String(name).length > 80) fail('bad-name');
   if (!isE164(phone)) fail('bad-phone');
@@ -172,6 +199,8 @@ exports.saveUser = onCall(async req => {
     const oldC = uid ? await tx.get(db.doc(`contacts/${uid}`)) : null;
     if (uid && !old.exists) fail('no-user');
     if (old && !may.includes(old.data().role)) throw new HttpsError('permission-denied', 'role');
+    // a manager with some sites may only change workers who are on their sites alone
+    if (old && !inMySites(me, old.data())) throw new HttpsError('permission-denied', 'role');
     const taken = await tx.get(db.doc(`phones/${phone}`));
     if (taken.exists && taken.data().uid !== id) fail('phone-used');
     // names are changed only by management and up (Bryan's rule)
@@ -182,7 +211,8 @@ exports.saveUser = onCall(async req => {
     // the number is kept in contacts/{id}, which only some people may read (see firestore.rules)
     tx.set(db.doc(`contacts/${id}`), {phone});
     tx.set(db.doc(`users/${id}`), {name: keepName, phone: FieldValue.delete(), role, roleId: roleId || null, lang, active: !!active, sites,
-      ...(permOver !== undefined ? {permOver: ['superadmin', 'worker'].includes(role) ? {} : permOver} : {}),
+      rolePerms: rolePermsOf(settings, roleId, old && old.data().rolePerms),
+      ...(permOver !== undefined ? {permOver: permMap(['superadmin', 'worker'].includes(role) ? {} : permOver, old && old.data().permOver)} : {}),
       ...(old ? {} : {createdAt: Date.now(), createdBy: req.auth.uid}),
       updatedAt: Date.now(), updatedBy: req.auth.uid, deleted: FieldValue.delete()}, {merge: true});
   });
@@ -192,12 +222,13 @@ exports.saveUser = onCall(async req => {
 
 // Remove a person: frees the phone number and signs them out everywhere. Their past work stays, under their name.
 exports.deleteUser = onCall(async req => {
-  const {may} = await giver(req);
+  const {me, may} = await giver(req);
   const uid = req.data && req.data.uid;
   if (!uid || uid === req.auth.uid) throw new HttpsError('permission-denied', 'self');
   const ref = db.doc(`users/${uid}`), u = await ref.get();
   if (!u.exists) fail('no-user');
   if (!may.includes(u.data().role)) throw new HttpsError('permission-denied', 'role');
+  if (!inMySites(me, u.data())) throw new HttpsError('permission-denied', 'role');
   const c = await db.doc(`contacts/${uid}`).get();
   const ph = (c.exists && c.data().phone) || u.data().phone;
   const b = db.batch();
@@ -218,7 +249,9 @@ exports.pushNotice = onDocumentCreated('notifs/{id}', async ev => {
   const tokens = (u && u.active !== false && Array.isArray(u.pushTokens)) ? u.pushTokens.slice(-10) : [];
   if (!tokens.length) return;
   const words = TEXT[u.lang] || {}, en = TEXT.en || {}, key = 'nf_' + n.kind;
-  const body = fill(words[key] || en[key] || '', {who: n.fromName || '', ...(n.data || {})}).slice(0, 180);
+  // the sender's name comes from their own record, not from what the notice says
+  const from = n.from ? (await db.doc(`users/${n.from}`).get()).data() : null;
+  const body = fill(words[key] || en[key] || '', {...(n.data || {}), who: (from && from.name) || ''}).slice(0, 180);
   if (!body) return;
   const app = ['superadmin', 'management'].includes(u.role) ? 'management' : 'workers';
   const page = n.data && n.data.page ? '#/' + n.data.page + (n.data.params ? '?' + new URLSearchParams(n.data.params).toString() : '') : '';
@@ -242,4 +275,17 @@ exports.smsHealth = onCall({secrets: twilioSecrets}, async req => {
     if (!r.ok) return {ok: false, status: r.status, code: j.code || null, cat: twilioCat(r.status, Number(j.code) || null)};
     return {ok: true, balance: Number(j.balance), currency: j.currency || 'USD'};
   } catch (e) { return {ok: false, status: 0, cat: 'down'}; }
+});
+
+// When Super Admin changes or removes a custom role, everyone who has it gets the new permissions.
+exports.syncRolePerms = onDocumentWritten('settings/app', async ev => {
+  const before = (ev.data.before && ev.data.before.data()) || {}, after = (ev.data.after && ev.data.after.data()) || {};
+  if (JSON.stringify(before.roles || []) === JSON.stringify(after.roles || [])) return;
+  const users = await db.collection('users').where('roleId', '!=', null).get();
+  const b = db.bulkWriter();
+  for (const u of users.docs) {
+    const d = u.data(), has = (after.roles || []).some(x => x && x.id === d.roleId);
+    b.set(u.ref, {rolePerms: rolePermsOf(after, d.roleId, d.rolePerms), ...(has ? {} : {roleId: null})}, {merge: true});
+  }
+  await b.close();
 });

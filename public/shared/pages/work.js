@@ -71,7 +71,7 @@
           <button class="btn primary lg block">${icon('send')}${esc(t('saveTreeRow'))}</button>
         </form>` : ''}
         <div class="card pad0"><div class="card-h"><h3>${esc(t('rowsDone'))}</h3><span class="pill">${mine.length}</span>${f('count') !== 'off' ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(total)}))}</span>` : ''}</div>
-          ${mine.length ? `<div class="list">${mine.slice().reverse().slice(0, showAll ? undefined : 50).map(e => `<div class="li"><span class="l-ic ${(e.checks || []).length ? 'amber' : 'green'}">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(e.tree))}${e.count != null ? ` · ${esc(t('nFruits', {n: e.count}))}` : ''}${e.girth != null ? ` · ${e.girth} cm` : ''}</b>
+          ${mine.length ? `<div class="list">${mine.slice().reverse().slice(0, showAll ? undefined : 50).map(e => `<div class="li"><span class="l-ic ${(e.checks || []).length ? 'amber' : 'green'}">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(e.tree))}${e.count != null ? ` · ${esc(t('nFruits', {n: e.count}))}` : ''}${e.girth != null ? ` · ${esc(String(e.girth))} cm` : ''}</b>
             <small>${esc(fmt.time(e.at))}${e.variety ? ' · ' + esc(L.varName(e.variety)) : ''}${e.gps ? ' · ' + esc(t('gpsSaved')) : ''}${(e.checks || []).length ? ' · ' + esc(t('sentForReview')) : ''}${App.isManager() && e.by !== App.user.uid ? ' · ' + esc(App.userName(e.by)) : ''}</small></span>
             ${editable && e.by === App.user.uid ? `<button class="btn ghost sm ico" data-rm="${e.id}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>${!showAll && mine.length > 50 ? `<div class="row hist-more" style="padding:0 14px 12px"><span class="muted sm">${esc(t('histShown', {n: 50, m: fmt.n(mine.length)}))}</span><button class="btn sm line" data-showall>${esc(t('showAll'))}</button></div>` : ''}` : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}
         </div>`;
@@ -135,10 +135,12 @@
           const btn = $('button.primary', ef); btn.disabled = true;
           busy = true;
           const checks = L.entryChecks(row.gps ? {...row, gps: TaskOps.slim(row.gps)} : row, tree, App.settings);
-          await TaskOps.addEntry(tk, row, tree);
+          try { await TaskOps.addEntry(tk, row, tree); }
+          catch (er) { busy = false; btn.disabled = false; return toast(t('saveFail'), true); }
           busy = false;
-          for (const k of ['count', 'girth', 'eremark']) delete keepForm[k];
-          delete keepForm.tree; gps = null;
+          // empty the row form for the next tree (draw() keeps what is on screen, so clear the boxes first)
+          for (const k of ['tree', 'count', 'girth', 'eremark', 'variety']) { delete keepForm[k]; if (ef.elements[k]) ef.elements[k].value = ''; }
+          gps = null;
           toast(checks.length ? t('rowSavedReview') : t('rowSaved', {id: L.treeCode(tree.id)}), !!checks.length);
           draw(); const ni = $('.entryform [name=tree]', el); if (ni) ni.focus();
         };

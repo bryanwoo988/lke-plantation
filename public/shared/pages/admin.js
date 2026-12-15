@@ -12,7 +12,7 @@
   let JUMP = null;   // a template just added: scroll to its card once it shows
 
   App.page('settings', {title: 'nav_settings', icon: 'settings', perm: 'settings', render(el, p) {
-    let tab = p.tab || 'general';
+    let tab = TABS.some(x => x[0] === p.tab) ? p.tab : 'general';   // an old or mistyped link opens the first tab
     App.keepState(() => ({tab}));
     const ws = WS;   // kept across re-renders, so saving a word keeps the search, the list length and the place
     el.innerHTML = DPUI.mtitle(t('nav_settings')) + `<div class="settings"><nav class="snav">${TABS.map(([k, ic]) => `<button data-t="${k}">${icon(ic)}<span>${esc(t('set_' + k))}</span></button>`).join('')}</nav><div class="sbody" data-body></div></div>`;
@@ -151,7 +151,7 @@
       let ic = 'tasks';
       const s = sheet({title: t('addTaskType'), body: `<label class="field"><span>${esc(t('typeName'))}<em>*</em></span><input name="n" placeholder="${esc(t('typeNamePh'))}"></label>
         <div class="field"><span>${esc(t('recordedPer'))}</span><div class="seg" data-k><button data-v="tree" class="on">${esc(t('perTree'))}</button><button data-v="block">${esc(t('perBlock'))}</button></div><small>${esc(t('recordedPerHint'))}</small></div>
-        <div class="field"><span>${esc(t('icon'))}</span><div class="chips" data-ic>${icons.map(i => `<button type="button" class="chip ico ${i === ic ? 'on' : ''}" data-i="${i}">${icon(i)}</button>`).join('')}</div></div>`,
+        <div class="field"><span>${esc(t('icon'))}</span><div class="chips wrap" data-ic>${icons.map(i => `<button type="button" class="chip ico ${i === ic ? 'on' : ''}" data-i="${i}">${icon(i)}</button>`).join('')}</div></div>`,
         foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('add'))}</button>`});
       let kind = 'tree';
       s.q('[data-k]').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; kind = b.dataset.v; $$('[data-v]', s.el).forEach(x => x.classList.toggle('on', x === b)); };
@@ -358,7 +358,7 @@
       try {
         if (b.dataset.ex === 'csv') X.csv(X.name(t('set_words'), 'csv'), rows);
         else await DPExcel.download(X.name(t('set_words'), 'xlsx'), [{name: t('set_words'), rows, widths: [26, 18, ...langIds().map(() => 30)]}]);
-        App.audit('export', 'words');
+        App.audit('export', t('nav_words'));
       } catch (e) { toast(t('excelFail') + ' ' + (e.message || e), true); }
     });
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');

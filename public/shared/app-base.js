@@ -27,6 +27,8 @@
   App.isMgmt = () => DP.isMgmt(App.user);
   App.isManager = () => DP.isManager(App.user);
   // gardens this person works with (management: all)
+  // for a 'site in [...]' query: Firestore refuses an empty list, and takes at most 30
+  App.siteIn = () => { const l = App.mySites().slice(0, 30); return l.length ? l : ['~none']; };
   App.mySites = () => {
     const all = App.sites.map(s => s.id);
     if (App.isMgmt()) return all;
@@ -93,6 +95,15 @@
     try { p.render(el, params); } catch (e) { console.error(e); el.innerHTML = DPUI.empty('alert', t('errPage'), String(e.message || e)); }
   }
   App.refresh = () => render();
+  // a phone app left open overnight comes back without reloading: on a new day the page is drawn again,
+  // so "today", "later" and the counts use the new date (not while something is being typed or a sheet is open)
+  let shownDay = DP.today();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || DP.today() === shownDay) return;
+    shownDay = DP.today();
+    const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (!typing && !document.querySelector('.sh-b')) render({});   // {} keeps the place on the page
+  });
   addEventListener('hashchange', () => render());   // never pass the event on: render(keep) takes an object of choices to keep
 
   // ---------- the "more" page for phones ----------
@@ -133,7 +144,7 @@
 
   // ---------- notifications ----------
   let notifs = [];
-  const notifText = n => t('nf_' + n.kind, {who: DP.uname(n.fromName) || '', ...n.data});
+  const notifText = n => t('nf_' + n.kind, {...n.data, who: App.userOf(n.from) ? App.userName(n.from) : DP.uname(n.fromName) || ''});
   const NF_ICON = {taskNew: 'tasks', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', problemNew: 'bug', postNew: 'image', review: 'review', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge'};
   function bellMenu(anchor) {
     const list = notifs.slice(0, 30);

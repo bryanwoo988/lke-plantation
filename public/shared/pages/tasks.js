@@ -44,7 +44,7 @@
       const [a, b] = RANGES[st.range]();
       q('[data-list]').innerHTML = '<div class="center"><div class="spin"></div></div>';
       // look back far enough to catch tasks that started earlier and still run (or are overdue) in this range
-      un = App.watch('tasks', TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b), l => { tasks = l.filter(x => x.status !== 'cancelled' && L.inRange(x, a, b)); draw(); });
+      un = App.watch('tasks', TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b), l => { tasks = l.filter(x => x.status !== 'cancelled' && (st.range === 'upcoming' ? x.date >= a : L.inRange(x, a, b))); draw(); });   // 接下来: only work that has not started yet
       if (unUp) { unUp(); unUp = null; } later = []; rangeEnd = b;
       const upEnd = RANGES.upcoming()[1];
       if (st.range !== 'upcoming' && b < upEnd) unUp = App.watch('tasks', TaskOps.query(DP.addDays(b, 1), upEnd), l => { later = l.filter(x => x.status !== 'cancelled' && x.date > rangeEnd); draw(); });
@@ -151,7 +151,7 @@
     const where = w => w ? (w.inside ? esc(App.blockName(w.block)) : esc(t('nearBlock', {b: App.blockName(w.block), m: w.dist}))) : esc(t('noGps'));
     return `<div class="tl"><span class="tl-ic">${icon('play')}</span><div class="tl-b"><b>${esc(App.userName(s.by))}</b>
       <small>${esc(t('start'))} ${esc(fmt.dt(s.startAt))} · <span class="${f.includes('startOutside') ? 'bad' : ''}">${where(s.startBlock)}</span></small>
-      ${s.endAt ? `<small>${esc(t('finish'))} ${esc(fmt.dt(s.endAt))} · <span class="${f.includes('endOutside') ? 'bad' : ''}">${where(s.endBlock)}</span>${s.percent != null ? ` · ${s.percent}%` : ''}</small>` : `<small class="warn">${esc(t('stillWorking'))}</small>`}
+      ${s.endAt ? `<small>${esc(t('finish'))} ${esc(fmt.dt(s.endAt))} · <span class="${f.includes('endOutside') ? 'bad' : ''}">${where(s.endBlock)}</span>${s.percent != null ? ` · ${esc(String(s.percent))}%` : ''}</small>` : `<small class="warn">${esc(t('stillWorking'))}</small>`}
       ${f.filter(x => x !== 'startNear').length ? `<small class="bad">${icon('flag')} ${esc(t('outsideNote'))}</small>` : ''}</div></div>`;
   }
   function historyHtml(tk, edits) {

@@ -547,7 +547,7 @@
   // rows: [{label, a, b}] two bars (e.g. tied / harvested)
   C.bars = (rows, {a = '', b = '', fmtN = n => fmt.n(n), click} = {}) => {
     const max = Math.max(1, ...rows.map(r => Math.max(r.a || 0, r.b || 0)));
-    return `${a ? `<div class="legend" style="margin-bottom:8px"><span><i style="background:var(--accent)"></i>${esc(a)}</span>${b ? `<span><i style="background:var(--gold)"></i>${esc(b)}</span>` : ''}</div>` : ''}
+    return `${a ? `<div class="legend" style="margin-bottom:8px"><span><i style="background:var(--gold)"></i>${esc(a)}</span>${b ? `<span><i style="background:var(--accent)"></i>${esc(b)}</span>` : ''}</div>` : ''}
       ${rows.map(r => `<div class="hbar2 ${click ? 'tap' : ''}" ${r.key != null ? `data-k="${esc(r.key)}"` : ''}><span title="${esc(r.label)}">${esc(r.label)}</span><div class="t2"><i style="width:${(r.a || 0) / max * 100}%"></i>${b ? `<i class="b2" style="width:${(r.b || 0) / max * 100}%"></i>` : ''}</div><b class="num">${fmtN(r.a || 0)}${b ? `<small> / ${fmtN(r.b || 0)}</small>` : ''}</b></div>`).join('')}`;
   };
 

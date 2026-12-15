@@ -14,7 +14,7 @@
     if (v == null) return '';
     if (typeof v === 'number') return isFinite(v) ? String(v) : '';
     let s = String(v);
-    if (/^[=+@\t\r]/.test(s) || (/^-/.test(s) && !/^-\d/.test(s))) s = "'" + s;   // keep Excel from reading text as a formula
+    if (/^[=+@\t\r]/.test(s) || (/^-/.test(s) && !/^-\d+(\.\d+)?$/.test(s))) s = "'" + s;   // keep Excel from reading text as a formula
     return /[",\r\n]/.test(s) || /^\s|\s$/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
   X.csvText = rows => '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
@@ -202,12 +202,14 @@
       const head = [t('date'), t('x_season'), t('site'), t('block'), t('treeNo'), t('variety'), t('kind'), t('x_count'), t('by'), t('status'), t('note'), t('x_flags')];
       const rows = [head], per = {};
       for (const site of c.sites.get()) {
-        const [tasks, ss] = await Promise.all([DPStore.list('tasks', {where: [['site', '==', site], ...dateWhere(from, to)]}), PC.seasons(site)]);
+        // rows go by the day they were recorded, and a task may have started up to MAX_DAYS before that
+        const [tasks, ss] = await Promise.all([DPStore.list('tasks', {where: [['site', '==', site], ...dateWhere(from && DP.addDays(from, -L.MAX_DAYS), to)]}), PC.seasons(site)]);
         await PC.trees(site);
         for (const tk of tasks) {
           if (tk.status === 'cancelled' || !types.includes(tk.type)) continue;
           for (const e of L.entryList(tk)) {
             if (!e.tree || !(e.count > 0)) continue;
+            const ed = e.date || tk.date; if ((from && ed < from) || (to && ed > to)) continue;
             const code = L.treeCode(e.tree); if (q && !code.replace(/\s+/g, '').includes(q)) continue;
             const d = e.date || tk.date, s = L.seasonOf(ss, d), tr = PC.treeNow(site, e.tree) || {};
             const flags = (e.checks || []).map(k => t('chk_' + k.kind)).join('、');
@@ -353,12 +355,17 @@
   const UNITS = ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'];
   const unitOf = v => { const s = String(v ?? '').trim(); if (!s) return null; const k = UNITS.find(u => norm(u) === norm(s) || norm(t('u_' + u)) === norm(s)); return k || s; };
   const ymdUtc = d => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;   // Excel dates are read as UTC midnight
+  // a date that does not exist (month 25, 31 April) is an error, not a day
+  const realDay = (y, mo, d) => { const r = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; const t0 = new Date(r + 'T00:00:00Z'); return !isNaN(t0) && t0.toISOString().slice(0, 10) === r ? r : null; };
+  // 1,250 is a thousand separator; 2,5 (one or two digits after the comma) is a decimal comma
+  const numCell = v => { if (typeof v === 'number') return v; let x = String(v ?? '').trim(); x = /^-?\d+,\d{1,2}$/.test(x) ? x.replace(',', '.') : x.replace(/,/g, ''); return Number(x); };
   const dateOfCell = v => {
     if (v instanceof Date && !isNaN(v)) return ymdUtc(v);
     if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 864e5)); return DP.ymd(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); }
     const s = String(v ?? '').trim(); if (!s) return '';
-    let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-    m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/); if (m) return realDay(m[1], m[2], m[3]);
+    // day/month/year as in Malaysia; when the middle number can't be a month (3/25/2024) it was written month/day/year
+    m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if (m) return +m[2] > 12 && +m[1] <= 12 ? realDay(m[3], m[1], m[2]) : realDay(m[3], m[2], m[1]);
     return null;
   };
   const siteOf = v => { const s = norm(v); if (!s) return ''; const f = App.sites.find(x => norm(x.id) === s || norm(x.name) === s || norm(`${x.name} (${x.id})`) === s); return f ? f.id : null; };
@@ -375,9 +382,9 @@
       if (!name) { if (r.some(c => String(c ?? '').trim())) { x.errs.push(t('x_errName')); out.push(x); } return; }
       const kind = kindOf(get(r, 1)), unit = unitOf(get(r, 2)), lowRaw = get(r, 3), qtyRaw = get(r, 5), siteRaw = get(r, 6), dateRaw = get(r, 7);
       if (kind === undefined) x.errs.push(t('x_errKind', {v: String(get(r, 1))}));
-      const low = String(lowRaw ?? '').trim() === '' ? null : Number(String(lowRaw).replace(/,/g, ''));
+      const low = String(lowRaw ?? '').trim() === '' ? null : numCell(lowRaw);
       if (low != null && !(low >= 0)) x.errs.push(t('x_errLow'));
-      const qty = String(qtyRaw ?? '').trim() === '' ? 0 : Number(String(qtyRaw).replace(/,/g, ''));
+      const qty = String(qtyRaw ?? '').trim() === '' ? 0 : numCell(qtyRaw);
       if (!(qty >= 0)) x.errs.push(t('x_errQty'));
       let site = siteOf(siteRaw);
       if (site === null) x.errs.push(t('x_errSite', {s: String(siteRaw)}));
@@ -594,7 +601,7 @@
         const items = Object.entries(docs).map(([id, d]) => { const {trees, ...rest} = d; return {id, data: {...rest, treeIds: DPStore.unionOf([...new Set(trees)])}}; });
         for (let i = 0; i < items.length; i += 200) await DPStore.setMany('tasks', items.slice(i, i + 200));
         // the days with tying or harvest make the seasons, like work done in the app
-        const bySite = {}; for (const x of ok) (bySite[x.site] = bySite[x.site] || new Set()).add(x.date);
+        const bySite = {}; for (const x of ok.filter(x => x.count > 0)) (bySite[x.site] = bySite[x.site] || new Set()).add(x.date);
         for (const [site, ds] of Object.entries(bySite)) { const days = {}; for (const d of ds) days[d] = DPStore.inc(0); await DPStore.set('siteDays', site, {days}); }
       } catch (e) {
         console.error('yield import', e); window.DP_BUSY = false; go.disabled = false;

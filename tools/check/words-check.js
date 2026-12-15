@@ -20,6 +20,9 @@ for (const f of files) {
   // also t(cond ? 'a' : 'b')
   const re2 = /(?<![\w.$])t\([^()'"]*?\?\s*(['"])([A-Za-z][A-Za-z0-9_]*)\1\s*:\s*(['"])([A-Za-z][A-Za-z0-9_]*)\3\s*[,)]/g;
   let m2; while ((m2 = re2.exec(src))) for (const k of [m2[2], m2[4]]) { if (keys.has(k)) continue; const line = src.slice(0, m2.index).split('\n').length; if (!miss.has(k)) miss.set(k, []); miss.get(k).push(path.relative(root, f) + ':' + line); }
+  // the change log shows each App.audit('action') as the word a_action
+  const re3 = /App\.audit\(\s*(['"])([A-Za-z][A-Za-z0-9_]*)\1/g;
+  let m3; while ((m3 = re3.exec(src))) { const k = 'a_' + m3[2]; if (keys.has(k)) continue; const line = src.slice(0, m3.index).split('\n').length; if (!miss.has(k)) miss.set(k, []); miss.get(k).push(path.relative(root, f) + ':' + line); }
   let m; while ((m = re.exec(src))) {
     if (keys.has(m[2])) continue;
     const line = src.slice(0, m.index).split('\n').length;

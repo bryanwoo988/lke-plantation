@@ -21,7 +21,7 @@
     on('[data-new]', () => newsSheet()); on('[data-post]', () => postSheet());
     on('[data-tabs]', e => { const b = e.target.closest('[data-t]'); if (b) { st.tab = b.dataset.t; draw(); } });
     App.watch('announcements', {order: ['at', 'desc'], limit: 60}, l => { news = mineNews(l).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.at - a.at); draw(); });
-    if (canPost) App.watch('posts', App.isMgmt() ? {order: ['at', 'desc'], limit: 60} : {where: [['site', 'in', App.mySites().slice(0, 30)]]}, l => { posts = l.filter(x => !x.deleted).sort((a, b) => b.at - a.at); draw(); });
+    if (canPost) App.watch('posts', App.isMgmt() ? {order: ['at', 'desc'], limit: 60} : {where: [['site', 'in', App.siteIn()]]}, l => { posts = l.filter(x => !x.deleted).sort((a, b) => b.at - a.at); draw(); });
     function draw() {
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === st.tab));
       const body = $('[data-body]', el);
@@ -40,10 +40,10 @@
     let preset = '';
     const sel = new Set();
     const s = sheet({title: t('newAnnouncement'), wide: true, body: `
-      <div class="field"><span>${esc(t('quickPick'))}</span><small>${esc(t('quickPickHint'))}</small><div class="chips" data-pre>${PRESETS.map(k => `<button type="button" class="chip" data-k="${k}">${esc(t('np_' + k))}</button>`).join('')}</div></div>
+      <div class="field"><span>${esc(t('quickPick'))}</span><small>${esc(t('quickPickHint'))}</small><div class="chips wrap" data-pre>${PRESETS.map(k => `<button type="button" class="chip" data-k="${k}">${esc(t('np_' + k))}</button>`).join('')}</div></div>
       <label class="field"><span>${esc(t('title'))}</span><input name="title" maxlength="80"></label>
       <label class="field"><span>${esc(t('details'))}</span><textarea name="text" maxlength="600" placeholder="${esc(t('optional'))}"></textarea></label>
-      <div class="field"><span>${esc(t('sendTo'))}</span><div class="chips" data-sites><button type="button" class="chip on" data-s="">${esc(t('allSites'))}</button>${App.mySites().map(id => `<button type="button" class="chip" data-s="${esc(id)}">${esc(App.siteName(id))}</button>`).join('')}</div></div>
+      <div class="field"><span>${esc(t('sendTo'))}</span><div class="chips wrap" data-sites><button type="button" class="chip on" data-s="">${esc(t('allSites'))}</button>${App.mySites().map(id => `<button type="button" class="chip" data-s="${esc(id)}">${esc(App.siteName(id))}</button>`).join('')}</div></div>
       <label class="switch"><input type="checkbox" name="pin"><span></span>${esc(t('pinTop'))}</label>`,
       foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${icon('send')}${esc(t('send'))}</button>`});
     const title = s.q('[name=title]');

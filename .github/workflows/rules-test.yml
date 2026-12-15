@@ -13,5 +13,6 @@ jobs:
           mkdir -p /tmp/rt && cd /tmp/rt && npm init -y >/dev/null && npm i --silent @firebase/rules-unit-testing firebase
           cp "$GITHUB_WORKSPACE/tools/check/rules-import.test.mjs" /tmp/rt/t.mjs
           cp "$GITHUB_WORKSPACE/tools/check/rules-contacts.test.mjs" /tmp/rt/c.mjs
+          cp "$GITHUB_WORKSPACE/tools/check/rules-review.test.mjs" /tmp/rt/r.mjs
           cd "$GITHUB_WORKSPACE"
-          npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-lke "node /tmp/rt/t.mjs && node /tmp/rt/c.mjs"
+          npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-lke "node /tmp/rt/t.mjs && node /tmp/rt/c.mjs && node /tmp/rt/r.mjs"

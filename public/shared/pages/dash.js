@@ -43,7 +43,7 @@
     const sizes = () => lay().size || {};
 
     // ---- data ----
-    App.watch('tasks', TaskOps.query(DP.addDays(DP.today(), -120), DP.addDays(DP.today(), 7)), l => { tasks = l.filter(x => x.status !== 'cancelled'); draw(); });
+    App.watch('tasks', TaskOps.query(DP.addDays(DP.today(), -210), DP.addDays(DP.today(), 7)), l => { tasks = l.filter(x => x.status !== 'cancelled'); draw(); });
     App.watch('problems', {where: [['status', 'in', ['open', 'seen']]]}, l => { const my = App.isMgmt() ? null : App.mySites(); probs = l.filter(x => !my || my.includes(x.site)).sort((a, b) => b.at - a.at); draw(); });
     if (App.can('trees')) App.watch('reviews', {where: [['status', '==', 'open']]}, l => { reviews = App.isMgmt() ? l : l.filter(x => App.mySites().includes(x.site)); draw(); });
     App.watch('announcements', {order: ['at', 'desc'], limit: 5}, l => { news = l; draw(); });
@@ -63,7 +63,7 @@
       kpis() {
         const td = tasks.filter(x => L.inRange(x, today, today)), over = tasks.filter(x => L.timeState(x, today) === 'overdue').length, done = td.filter(x => ['submitted', 'approved'].includes(x.status)).length;
         const wait = tasks.filter(x => x.status === 'submitted').length;
-        const m = PC.monthOf(), harv = tasks.filter(x => x.type === 'harvest' && x.date.startsWith(m)).reduce((a, x) => a + L.entryList(x).reduce((b, e) => b + (+e.count || 0), 0), 0);
+        const m = PC.monthOf(), harv = tasks.filter(x => x.type === 'harvest').reduce((a, x) => a + L.entryList(x).reduce((b, e) => b + ((e.date || x.date).startsWith(m) ? +e.count || 0 : 0), 0), 0);   // by the day each row was recorded
         return `<div class="kpis">
           <button class="kpi" data-go="tasks"><small>${icon('tasks')}${esc(t('todayTasks'))}</small><b class="num">${done}<small>/${td.length}</small></b><div class="progress"><i style="width:${td.length ? done / td.length * 100 : 0}%"></i></div></button>
           <button class="kpi ${wait ? 'warn' : ''}" data-go="tasks" data-p="flagged"><small>${icon('review')}${esc(t('waitingReview'))}</small><b class="num">${wait}</b></button>
@@ -87,8 +87,9 @@
       season() {
         const rows = App.mySites().map(s => {
           const cs = PC.currentSeason(seasons[s] || []); if (!cs) return null;
-          const l = tasks.filter(x => x.site === s && x.date >= cs.start && (x.type === 'tie' || x.type === 'harvest'));
-          const sum = ty => l.filter(x => x.type === ty).reduce((a, x) => a + L.entryList(x).reduce((b, e) => b + (+e.count || 0), 0), 0);
+          const l = tasks.filter(x => x.site === s && (x.type === 'tie' || x.type === 'harvest'));
+          // a row counts in the season by the day it was recorded (a task can start before the season does)
+          const sum = ty => l.filter(x => x.type === ty).reduce((a, x) => a + L.entryList(x).reduce((b, e) => b + ((e.date || x.date) >= cs.start ? +e.count || 0 : 0), 0), 0);
           return {key: s, label: App.siteName(s), a: sum('tie'), b: sum('harvest')};
         }).filter(Boolean);
         return rows.length ? PC.bars(rows, {a: t('tied'), b: t('harvested'), click: true}) : empty('fruit', t('noSeasonNow'), t('noSeasonNowHint'));

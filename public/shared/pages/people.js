@@ -64,8 +64,8 @@
       ${u && PC.canContact(u) ? `<div class="crow">${PC.contact(u, {label: true})}</div>` : ''}
       ${u && !editable ? `<div class="warnrow">${icon('lock')}<span>${esc(u.id === me.uid ? t('cantEditSelf') : t('cantEditHigher'))}</span></div>` : ''}
       <div class="grid2">
-        <label class="field"><span>${esc(t('name'))}<em>*</em></span><input name="name" value="${esc(u ? u.name : '')}" ${editable && nameOk ? '' : 'disabled'} autocomplete="off"></label>
-        <label class="field"><span>${esc(t('phone'))}<em>*</em></span><div class="phone"><select name="cc" ${editable ? '' : 'disabled'}>${DP.COUNTRIES.map(([c, n]) => `<option value="${c}"${c === cc ? ' selected' : ''}>${n} ${c}</option>`).join('')}</select><input name="p" type="tel" inputmode="tel" value="${esc(ph.replace(cc, ''))}" ${editable ? '' : 'disabled'} placeholder="12-345 6789"></div></label>
+        <label class="field phf"><span>${esc(t('name'))}<em>*</em></span><input name="name" value="${esc(u ? u.name : '')}" ${editable && nameOk ? '' : 'disabled'} autocomplete="off"></label>
+        <label class="field phf"><span>${esc(t('phone'))}<em>*</em></span><div class="phone"><select name="cc" ${editable ? '' : 'disabled'}>${DP.COUNTRIES.map(([c, n]) => `<option value="${c}"${c === cc ? ' selected' : ''}>${n} ${c}</option>`).join('')}</select><input name="p" type="tel" inputmode="tel" value="${esc(ph.replace(cc, ''))}" ${editable ? '' : 'disabled'} placeholder="12-345 6789"></div></label>
         <label class="field"><span>${esc(t('role'))}</span><select name="role" ${editable ? '' : 'disabled'}>${(u && !give.includes(u.role) ? [u.role] : give).map(r => `<option value="${r}"${r === role0 ? ' selected' : ''}>${esc(t('role_' + r))}</option>`).join('')}</select></label>
         <label class="field" data-cr><span>${esc(t('customRole'))}</span><select name="roleId" ${editable ? '' : 'disabled'}></select></label>
         <label class="field"><span>${esc(t('language'))}</span><select name="lang" ${editable ? '' : 'disabled'}>${DP.LANGS.map(l => `<option value="${l.id}"${(u ? u.lang : 'zh-Hans') === l.id ? ' selected' : ''}>${esc(DP.langBoth(l.id))}</option>`).join('')}</select></label>
@@ -184,7 +184,7 @@
     function load() { if (un) un(); const [a, b] = PC.monthRange(st.month); un = App.watch('logins', {where: [['at', '>=', Date.parse(a + 'T00:00:00')], ['at', '<=', Date.parse(b + 'T23:59:59')]], order: ['at', 'desc']}, l => { list = l; draw(); }); }
     function draw() {
       const l = list.filter(x => !st.who || x.uid === st.who);
-      $('[data-list]', el).innerHTML = l.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('time'))}</th><th>${esc(t('person'))}</th><th>${esc(t('app'))}</th><th>${esc(t('location'))}</th></tr></thead><tbody>${l.slice(0, 400).map(x => `<tr ${x.lat ? `data-ll="${x.lat},${x.lng}"` : ''} class="${x.lat ? 'tap' : ''}"><td class="num">${esc(fmt.dt(x.at))}</td><td>${esc(x.name || App.userName(x.uid))}</td><td>${esc(t('app_' + (x.app || 'workers')))}</td><td>${x.lat ? `${icon('pin')} <small>±${x.acc || '?'}m</small>` : `<span class="muted">—</span>`}</td></tr>`).join('')}</tbody></table></div>` : empty('history', t('noLogins'));
+      $('[data-list]', el).innerHTML = l.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('time'))}</th><th>${esc(t('person'))}</th><th>${esc(t('app'))}</th><th>${esc(t('location'))}</th></tr></thead><tbody>${l.slice(0, 400).map(x => `<tr ${x.lat ? `data-ll="${+x.lat},${+x.lng}"` : ''} class="${x.lat ? 'tap' : ''}"><td class="num">${esc(fmt.dt(x.at))}</td><td>${esc(x.name || App.userName(x.uid))}</td><td>${esc(t('app_' + (x.app || 'workers')))}</td><td>${x.lat ? `${icon('pin')} <small>±${esc(x.acc ? String(Math.round(+x.acc) || '?') : '?')}m</small>` : `<span class="muted">—</span>`}</td></tr>`).join('')}</tbody></table></div>` : empty('history', t('noLogins'));
       g.clearLayers();
       l.filter(x => x.lat).forEach(x => window.L.circleMarker([x.lat, x.lng], {radius: 7, color: '#fff', weight: 2, fillColor: '#0a5440', fillOpacity: .9}).bindTooltip(`${esc(x.name || '')} · ${esc(fmt.dt(x.at))}`).addTo(g));
       if (g.getBounds().isValid()) m.fitBounds(g.getBounds().pad(0.2), {maxZoom: 16});
@@ -207,7 +207,7 @@
     const text = x => t('a_' + x.action, {t: x.target ? L.treeCode(x.target) : ''}) + (x.detail && x.detail.name ? ' · ' + x.detail.name : '') + (x.detail && x.detail.n ? ' · ' + x.detail.n : '');
     function draw() {
       const l = list.filter(x => (!st.who || x.by === st.who) && (!st.q || text(x).toLowerCase().includes(st.q) || String(x.target).toLowerCase().includes(st.q)));
-      $('[data-list]', el).innerHTML = l.length ? `<div class="list">${l.slice(0, 500).map(x => `<div class="li"><span class="l-ic">${icon(/tree|block|import|auto|past/i.test(x.action) ? 'tree' : /user|role|perm/i.test(x.action) ? 'users' : /task/i.test(x.action) ? 'tasks' : /stock/i.test(x.action) ? 'box' : 'edit')}</span><span class="l-main"><b>${esc(text(x))}</b><small>${esc(DP.uname(x.byName) || App.userName(x.by))} · ${esc(fmt.dt(x.at))}</small></span></div>`).join('')}</div>` : empty('list', t('noAudit'));
+      $('[data-list]', el).innerHTML = l.length ? `<div class="list">${l.slice(0, 500).map(x => `<div class="li"><span class="l-ic">${icon(/tree|block|import|auto|past/i.test(x.action) ? 'tree' : /user|role|perm/i.test(x.action) ? 'users' : /task/i.test(x.action) ? 'tasks' : /stock/i.test(x.action) ? 'box' : 'edit')}</span><span class="l-main"><b>${esc(text(x))}</b><small>${esc(App.userOf(x.by) ? App.userName(x.by) : DP.uname(x.byName) || '—')} · ${esc(fmt.dt(x.at))}</small></span></div>`).join('')}</div>` : empty('list', t('noAudit'));
     }
     load();
   }});

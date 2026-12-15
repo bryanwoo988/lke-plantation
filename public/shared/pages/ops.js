@@ -182,7 +182,7 @@
       for (const f of SF) { if (f === 'supplier' && dir !== 'in') continue; if (!show(f)) continue; const x = val(f); if (req(f) && !x) return toast(t('fillRequired', {f: t(f === 'person' ? (dir === 'in' ? 'receivedBy' : 'takenBy') : f)}), true); d[f] = x; }
       if (!show('site') && !m) d.site = site || App.site();
       const extra = {...(v.extra || {})};
-      for (const c of custom) { const x = s.q(`[data-cx="${c.id}"]`).value.trim(); if (c.mode === 'required' && !x) return toast(t('fillRequired', {f: c.name}), true); if (x) extra[c.id] = x; else delete extra[c.id]; }
+      for (const c of custom) { const x = s.q(`[data-cx="${c.id}"]`).value.trim(); if (c.mode === 'required' && !x) return toast(t('fillRequired', {f: c.name}), true); if (x) extra[c.id] = x; else if (m && (m.extra || {})[c.id] != null) extra[c.id] = DPStore.del(); else delete extra[c.id]; }
       if (Object.keys(extra).length || v.extra) d.extra = extra;
       if (newItem) { d.item = await DPStore.add('stockItems', newItem); App.audit('stockItemSave', d.item, {name: newItem.name}); }
       if (m) {
@@ -205,7 +205,7 @@
   function itemSheet(i) {
     const units = App.settings.units || [];
     const s = sheet({title: i ? L.itemName(i) : t('addItem'), body: `<div class="grid2">
-      <div class="field"><span>${esc(t('itemName'))}<em>*</em></span><div class="row nowrap"><input name="name" value="${esc(i ? i.name : '')}" placeholder="${esc(t('itemNamePh'))}">${i && App.namesOf ? `<button type="button" class="iconbtn" data-names title="${esc(t('namesPerLang'))}" aria-label="${esc(t('namesPerLang'))}">${icon('globe')}</button>` : ''}</div></div>
+      <div class="field phf"><span>${esc(t('itemName'))}<em>*</em></span><div class="row nowrap"><input name="name" value="${esc(i ? i.name : '')}" placeholder="${esc(t('itemNamePh'))}">${i && App.namesOf ? `<button type="button" class="iconbtn" data-names title="${esc(t('namesPerLang'))}" aria-label="${esc(t('namesPerLang'))}">${icon('globe')}</button>` : ''}</div></div>
       <label class="field"><span>${esc(t('kind'))}</span><select name="kind">${[...new Set([...(App.settings.stockKinds || STOCK_BUILTIN), ...(i && i.kind ? [i.kind] : [])])].map(k => `<option value="${esc(k)}"${(i ? i.kind : (App.settings.stockKinds || STOCK_BUILTIN)[0]) === k ? ' selected' : ''}>${esc(stockKindName(k))}</option>`).join('')}</select></label>
       <label class="field"><span>${esc(t('unit'))}</span><select name="unit">${[...new Set([...units, ...(i && i.unit ? [i.unit] : [])])].map(u => `<option value="${esc(u)}"${i && i.unit === u ? ' selected' : ''}>${esc(unitName(u))}</option>`).join('')}</select></label>
       ${App.usageMode() ? '' : `<label class="field"><span>${esc(t('lowAlert'))}</span><input name="low" type="number" min="0" step="any" value="${esc(i && i.low != null ? i.low : '')}" placeholder="${esc(t('optional'))}"></label>`}</div>
@@ -264,7 +264,8 @@
       items.forEach(i => { const v = s.q(`[name="v_${i.id}"]`).value; if (v !== '') { values[i.id] = +v; any = true; } });
       if (!any) return toast(t('enterAField'), true);
       const d = {site, block: s.q('[name=block]').value, date: s.q('[name=date]').value || DP.today(), values, note: s.q('[name=note]').value.trim()};
-      if (r) await DPStore.set('measurements', r.id, {...d, values}); else await DPStore.add('measurements', {...d, by: App.user.uid, at: Date.now()});
+      // a reading that was cleared is removed (a merge would keep the old number)
+      if (r) { for (const k of Object.keys(r.values || {})) if (!(k in values)) values[k] = DPStore.del(); await DPStore.set('measurements', r.id, {...d, values}); } else await DPStore.add('measurements', {...d, by: App.user.uid, at: Date.now()});
       const bad = items.filter(i => values[i.id] != null && ((i.min != null && i.min !== '' && values[i.id] < +i.min) || (i.max != null && i.max !== '' && values[i.id] > +i.max)));
       if (bad.length) App.notify(App.mgmtIds(), 'measureOut', {b: App.blockName(d.block), s: App.siteName(site), i: bad.map(i => i.name).join('、'), page: 'measure', params: {site, block: d.block}});
       App.audit('measure', d.block, {date: d.date}); s.close(); toast(bad.length ? t('savedOutOfRange') : t('saved'), !!bad.length);

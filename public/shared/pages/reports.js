@@ -11,13 +11,15 @@
     let data = null;
     el.innerHTML = DPUI.mtitle(t('nav_yield')) + `<div class="pagehead"><p>${esc(t('yieldLead'))}</p><div class="row">${App.can('importTrees') ? `<button class="btn line" data-yimp>${icon('upload')}${esc(t('x_yieldImport'))}</button>` : ''}${PC.xbtn(t('x_harvest'))}<button class="btn line" data-export>${icon('download')}${esc(t('exportExcel'))}</button></div></div>
       <div class="toolbar"><select data-year>${Array.from({length: 10}, (_, i) => thisYear - i).map(y => `<option${y === st.year ? ' selected' : ''}>${y}</option>`).join('')}</select><div class="seg" data-metric><button data-m="harvested">${esc(t('harvested'))}</button><button data-m="tied">${esc(t('tied'))}</button></div></div>
-      <div data-body><div class="loading"><div class="spin"></div></div></div>`;
+      <div data-body class="repbody"><div class="loading"><div class="spin"></div></div></div>`;
     $('[data-year]', el).onchange = e => { st.year = +e.target.value; st.n = null; st.site = ''; st.block = ''; load(); };
     $('[data-metric]', el).onclick = e => { const b = e.target.closest('[data-m]'); if (b) { st.metric = b.dataset.m; draw(); } };
     $('[data-export]', el).onclick = () => exportNow();
     PC.wireX(el, () => PX.harvest({site: st.site}));
     { const yb = $('[data-yimp]', el); if (yb) yb.onclick = () => PX.yieldImport({onDone: () => load()}); }
+    let loadSeq = 0;   // the year changed again while loading: only the newest answer is drawn
     async function load() {
+      const my = ++loadSeq;
       $('[data-body]', el).innerHTML = '<div class="loading"><div class="spin"></div></div>';
       const y = st.year, sites = App.mySites();
       const [tasks, manual, seasonsArr] = await Promise.all([
@@ -28,6 +30,7 @@
       ]);
       const seasons = Object.fromEntries(sites.map((s, i) => [s, seasonsArr[i]]));
       const trees = Object.fromEntries(await Promise.all(sites.map(async s => [s, await PC.trees(s)])));
+      if (my !== loadSeq) return;
       const y2 = L.yieldByTree(tasks.filter(x => sites.includes(x.site)), seasons, manual.filter(m => sites.includes(m.site)));
       // flatten to rows {tree, site, block, year, n, tied, harvested}
       const rows = [], tmap = {};
@@ -95,7 +98,7 @@
     let rows = [], seasons = [], trees = {}, seq = 0;
     el.innerHTML = DPUI.mtitle(t('nav_tievs')) + `<div class="pagehead"><p>${esc(t('tievsLead'))}</p><div class="row"><button class="btn line" data-xp>${icon('download')}${esc(t('exportExcel'))}</button></div></div>
       <div class="toolbar">${App.siteSel(st.site, {all: true})}<select data-season></select><input type="date" data-from max="${today}"><input type="date" data-to max="${today}"></div>
-      <div data-body><div class="loading"><div class="spin"></div></div></div>`;
+      <div data-body class="repbody"><div class="loading"><div class="spin"></div></div></div>`;
     const sel = $('select[data-site]', el), ss = $('[data-season]', el), fi = $('[data-from]', el), ti = $('[data-to]', el);
     sel.value = st.site;
     sel.onchange = async () => { st.site = sel.value; st.season = ''; st.tab = ''; st.day = null; await pickSeasons(); load(); };
@@ -103,8 +106,12 @@
     fi.onchange = ti.onchange = () => { st.season = 'custom'; ss.value = 'custom'; st.from = fi.value || ''; st.to = ti.value || today; if (st.from > st.to) [st.from, st.to] = [st.to, st.from]; load(); };
     $('[data-xp]', el).onclick = () => exportNow();
     const PRESETS = () => [['y0', t('thisYear')], ['y1', t('lastYear')], ['d90', t('last90')], ['custom', t('customDates')]];
+    let pickSeq = 0;
     async function pickSeasons() {
-      seasons = st.site ? (await PC.seasons(st.site)).slice().reverse() : [];
+      const my = ++pickSeq, site = st.site;
+      const got = site ? (await PC.seasons(site)).slice().reverse() : [];
+      if (my !== pickSeq) return;   // another garden was picked meanwhile
+      seasons = got;
       ss.innerHTML = seasons.map(x => `<option value="s:${esc(x.key)}">${esc(L.seasonLabel(x))} · ${esc(fmt.date(x.start))} – ${esc(fmt.date(x.end))}</option>`).join('') + PRESETS().map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
       applyPeriod(seasons.length ? 's:' + seasons[0].key : 'y0');
     }

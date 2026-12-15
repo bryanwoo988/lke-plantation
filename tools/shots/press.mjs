@@ -33,7 +33,7 @@ const task = await p.evaluate(async () => { const l = await DPStore.list('tasks'
 const steps = ids.map(id => [id, {}]);
 if (tid) steps.push(['tree', {id: tid}]);
 if (task) steps.push(['task', {id: task}]);
-if (ids.includes('settings')) for (const tab of ['types', 'words', 'measure', 'units', 'stock', 'sites', 'varieties']) steps.push(['settings', {tab}]);
+if (ids.includes('settings')) for (const tab of ['types', 'words', 'measure', 'units', 'sites', 'problems', 'general', 'varieties']) steps.push(['settings', {tab}]);
 const ONLY = process.env.PAGES ? process.env.PAGES.split(',') : null;
 // SHARD=k/n: this job takes every n-th page starting at k (the workflow runs the shards side by side)
 const [SK, SN] = (process.env.SHARD || '0/1').split('/').map(Number);

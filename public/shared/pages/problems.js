@@ -7,7 +7,7 @@
   const kindName = k => ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other', 'unknown'].includes(k) ? t('pk_' + k) : L.nameIn('pk', k, k);
   window.problemKindName = kindName;
   const ST = {open: 'red', seen: 'amber', resolved: 'green'};
-  const probQuery = () => App.isMgmt() ? {} : {where: [['site', 'in', App.mySites().slice(0, 30)]]};
+  const probQuery = () => App.isMgmt() ? {} : {where: [['site', 'in', App.siteIn()]]};
 
   // ---------- report a problem (everyone) ----------
   App.page('report', {title: 'reportProblem', icon: 'bug', render(el, p) {

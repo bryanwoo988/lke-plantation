@@ -25,7 +25,7 @@
     App.watch('tasks', {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 120)]]}, l => { mine = l.filter(x => x.status !== 'cancelled'); draw(); });
     if (mgr) {
       App.watch('tasks', TaskOps.query(DP.addDays(today, -L.MAX_DAYS), tmr), l => { all = l.filter(x => x.status !== 'cancelled'); draw(); });
-      App.watch('tasks', {where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.mySites().slice(0, 30)]])]}, l => { reviews = l.length; App.badge('tasks', l.length); draw(); });
+      App.watch('tasks', {where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.siteIn()]])]}, l => { reviews = l.length; App.badge('tasks', l.length); draw(); });
       App.watch('problems', {where: [['status', '==', 'open']]}, l => { const my = App.mySites(); probs = l.filter(x => my.includes(x.site)); App.badge('problems', probs.length); draw(); });   // open ones only (resolved ones pile up over the years)
     }
     App.watch('announcements', {order: ['at', 'desc'], limit: 10}, l => { news = mineNews(l).filter(n => n.pin || Date.now() - n.at < 7 * 864e5); draw(); });
@@ -33,7 +33,7 @@
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 30); }
     function draw0() {
       const open = mine.filter(x => ['todo', 'doing', 'returned'].includes(x.status));
-      const now = open.filter(x => x.date <= today).sort((a, b) => (b.status === 'returned') - (a.status === 'returned') || (b.status === 'doing') - (a.status === 'doing') || (L.timeState(b) === 'overdue') - (L.timeState(a) === 'overdue') || L.dueOf(a).localeCompare(L.dueOf(b)));
+      const now = open.filter(x => x.date <= today || x.status !== 'todo').sort((a, b) => (b.status === 'returned') - (a.status === 'returned') || (b.status === 'doing') - (a.status === 'doing') || (L.timeState(b) === 'overdue') - (L.timeState(a) === 'overdue') || L.dueOf(a).localeCompare(L.dueOf(b)));
       const later = mine.filter(x => x.date > today && x.status === 'todo').sort((a, b) => a.date.localeCompare(b.date)); // work that starts on a later day
       const doneToday = mine.filter(x => x.date === today && ['submitted', 'approved'].includes(x.status));
       let h = '';

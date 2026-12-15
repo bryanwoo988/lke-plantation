@@ -432,6 +432,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .phone{display:flex;gap:8px}
 .phone select{width:auto;min-width:112px;flex:none;font-weight:700;padding-left:14px;padding-right:32px;background-position:right 12px center}
 .phone input{flex:1;font-size:18px!important;letter-spacing:.02em;font-weight:600}
+@media (max-width:599px){.grid2>.phf{grid-column:1/-1}}
 .otp{display:flex;gap:9px;justify-content:space-between}
 .otp input{width:0!important;flex:1;min-width:0;height:58px;padding:0!important;text-align:center;font-size:24px!important;font-weight:800;border-radius:14px!important}
 .lmsg{min-height:20px;font-size:14px;color:var(--ink-2)}.lmsg.bad{color:var(--bad);font-weight:600}
@@ -631,9 +632,10 @@ p.pre,.pre{white-space:pre-wrap}
 .hbar2.tap{cursor:pointer}@media (hover:hover){.hbar2.tap:hover{background:var(--surface-2)}}
 .hbar2>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .hbar2 .t2{position:relative;height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden}
-.hbar2 .t2 i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--accent)}
-.hbar2 .t2 i.b2{background:color-mix(in srgb,var(--gold) 55%,transparent);z-index:0}
-.hbar2 .t2 i:first-child{z-index:1}
+.hbar2 .t2{height:14px}
+.hbar2 .t2 i{position:absolute;left:0;top:0;height:50%;border-radius:3px;background:var(--gold)}
+.hbar2 .t2 i:only-child{height:100%;border-radius:6px}
+.hbar2 .t2 i.b2{top:50%;background:var(--accent)}
 .hbar2 b{font-weight:800;text-align:right;min-width:54px}.hbar2 b small{color:var(--ink-3);font-weight:600}
 .hbar.tap{display:grid;grid-template-columns:1fr minmax(120px,40%);width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
 .hbar.tap:last-child{border-bottom:0}
@@ -703,6 +705,7 @@ button.kpi{cursor:pointer;transition:transform .12s,box-shadow .15s}
 .kpi.warn{background:linear-gradient(160deg,var(--warn-soft),var(--surface) 70%)}.kpi.warn b{color:var(--warn)}
 .kpi.bad{background:linear-gradient(160deg,var(--bad-soft),var(--surface) 70%)}.kpi.bad b{color:var(--bad)}
 .kpis.three{grid-template-columns:repeat(3,1fr)}
+.repbody>*+*{margin-top:14px}.repbody>.crumbs{margin-bottom:0}
 @media (max-width:560px){.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpis.three{grid-template-columns:repeat(3,1fr)}.kpis.three .kpi{padding:12px}.kpis.three .kpi small{font-size:11.5px}.kpis.three .kpi b{font-size:24px}.kpi b{font-size:24px}}
 
 /* page heads */
@@ -710,7 +713,7 @@ button.kpi{cursor:pointer;transition:transform .12s,box-shadow .15s}
 .hello>div:first-child,.dash-h>div:first-child{flex:1 1 300px;min-width:0}
 .hello p,.dash-h p{white-space:nowrap}
 .av.noname svg{width:55%;height:55%}
-.hello h1,.dash-h h1{font-size:26px;letter-spacing:-.02em}
+.hello h1,.dash-h h1{font-size:26px;letter-spacing:-.02em;overflow-wrap:anywhere}
 .hello p,.dash-h p{color:var(--ink-3);font-weight:600;margin-top:2px}
 .dash-h .row{flex:0 1 auto;margin-left:auto;flex-wrap:nowrap}
 @media (max-width:600px){.dash-h .row{flex:1 1 100%;margin-left:0;min-width:0}.dash-h .sitesel{flex:1 1 0;min-width:0!important}.dash-h .row .btn{flex:none}.dash-h [data-reset]{width:46px;padding:0;justify-content:center}.dash-h [data-reset] span{display:none}}
@@ -864,6 +867,8 @@ dialog.viewer::backdrop{background:transparent}
 .mapwrap .mapfloat{right:70px;top:64px;left:56px}
 @media (max-width:999px){.mapwrap .mapfloat{left:12px}}
 @media (max-width:700px){.mapside{left:10px;right:10px;width:auto;top:auto;bottom:80px;max-height:60%}}
+/* with the side panel open on a wide screen, the lock / my-location / fit buttons move to its left instead of hiding under it */
+@media (min-width:701px){.mapwrap:has(>.mapside.open) .maplayers{right:348px}}
 .mapbox.mini{height:220px;min-height:0;border-radius:0}
 .mapbox.dashmap{height:320px;min-height:0;margin-bottom:10px}
 .mapbox.drawing .leaflet-container{cursor:crosshair}
@@ -1313,7 +1318,7 @@ html.wdragging .leaflet-container *{pointer-events:none}
 .sbar.harv i,.dot.harv{background:var(--accent)}
 /* 绑果对收成: daily chart (tap a day) */
 .dchart{display:flex;align-items:flex-end;gap:4px;overflow-x:auto;padding:6px 2px 4px;height:190px;scrollbar-width:thin}
-.dcol{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;min-width:28px;padding:4px 2px;border-radius:8px}
+.dcol{flex:1 0 28px;max-width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;min-width:28px;padding:4px 2px;border-radius:8px}
 .dcol.on{background:var(--surface-2)}
 @media (hover:hover){.dcol:hover{background:var(--surface-2)}}
 .dbars{flex:1;display:flex;align-items:flex-end;gap:2px;width:100%;justify-content:center}

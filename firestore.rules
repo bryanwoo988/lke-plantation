@@ -14,10 +14,16 @@ service cloud.firestore {
     function uid() { return request.auth.uid; }
     // per-person permission set by Management (users/{uid}.permOver.<perm> = true / false);
     // with no own setting the role decides, as before
+    // Then the person's custom role (users/{uid}.rolePerms, copied from Settings > Roles by the functions),
+    // then the Roles table (settings/app.perms), then the role list given here.
+    function appSettings() { return /databases/$(database)/documents/settings/app; }
+    function roleTable(p, roles) { return exists(appSettings()) ? get(appSettings()).data.get('perms', {}).get(p, roles) : roles; }
     function perm(p, roles) {
       return signedIn() && (me().role == 'superadmin' ||
         (me().get('permOver', {}).get(p, null) == true) ||
-        (me().get('permOver', {}).get(p, null) == null && me().role in roles));
+        (me().get('permOver', {}).get(p, null) == null && (
+          me().get('rolePerms', {}).get(p, null) == true ||
+          (me().get('rolePerms', {}).get(p, null) == null && me().role in roleTable(p, roles)))));
     }
     function staffPerm(p) { return perm(p, ['superadmin', 'management', 'manager']); }
     function changes() { return request.resource.data.diff(resource.data).affectedKeys(); }
@@ -54,10 +60,16 @@ service cloud.firestore {
     match /prefs/{id} { allow read, write: if signedIn() && id == uid(); }
 
     // set-up: everyone reads, management changes
-    match /settings/{d} { allow read: if signedIn(); allow write: if isMgmt(); }
-    match /sites/{d} { allow read: if signedIn(); allow write: if isMgmt(); }
-    match /taskTypes/{d} { allow read: if signedIn(); allow write: if isMgmt(); }
-    match /measureItems/{d} { allow read: if signedIn(); allow write: if isMgmt(); }
+    // the Roles table, custom roles and "managers may add workers" are Super Admin's alone
+    function setsUp() { return isMgmt() || perm('settings', ['superadmin', 'management']); }
+    match /settings/{d} {
+      allow read: if signedIn();
+      allow create, delete: if setsUp();
+      allow update: if setsUp() && (me().role == 'superadmin' || !changes().hasAny(['perms', 'roles', 'managersCanAddWorkers']));
+    }
+    match /sites/{d} { allow read: if signedIn(); allow write: if setsUp(); }
+    match /taskTypes/{d} { allow read: if signedIn(); allow write: if setsUp(); }
+    match /measureItems/{d} { allow read: if signedIn(); allow write: if setsUp(); }
     match /blocks/{d} { allow read: if signedIn(); allow write: if isStaff(); }
 
     // trees: staff edit; a worker's task may only fill in what the tree is missing
@@ -80,7 +92,10 @@ service cloud.firestore {
       allow update: if staffPerm('assign') || staffPerm('review') || (signedIn() && uid() in resource.data.assignees &&
         onlyChanges(['status', 'entries', 'sessions', 'treeIds', 'doneBy', 'values', 'submittedAt', 'submittedBy',
                      'submitGps', 'stockMove', 'edits', 'photos']) &&
-        request.resource.data.status in ['doing', 'submitted', resource.data.status]);
+        request.resource.data.status in ['doing', 'submitted', resource.data.status] &&
+        // once a task is sent for checking, approved or cancelled, a late (offline) write from the field may only
+        // add photos still uploading; anything else is refused so it can't reopen or change checked work
+        (resource.data.status in ['todo', 'doing', 'returned'] || onlyChanges(['photos'])));
     }
     match /siteDays/{d} {
       allow read: if signedIn();
@@ -125,8 +140,12 @@ service cloud.firestore {
 
     // records that are never changed afterwards
     match /logins/{d} {
-      allow create: if signedIn() && request.resource.data.uid == uid();
-      allow read: if isMgmt();
+      allow create: if signedIn() && request.resource.data.uid == uid() &&
+        request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 80 &&
+        (request.resource.data.get('lat', null) == null || request.resource.data.lat is number) &&
+        (request.resource.data.get('lng', null) == null || request.resource.data.lng is number) &&
+        (request.resource.data.get('acc', null) == null || request.resource.data.acc is number);
+      allow read: if perm('audit', ['superadmin', 'management']);
     }
     match /audit/{d} {
       allow create: if signedIn() && byMe();

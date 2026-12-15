@@ -92,7 +92,10 @@
     await S().set('tasks', tk.id, {status: 'submitted', values: clean, submittedAt: Date.now(), submittedBy: me(), submitGps: g, doneBy: S().union(me())});
     App.notify([tk.by, ...App.managersOf(tk.site)], 'taskSubmitted', {type: App.typeName(tk.type), page: 'task', params: {id: tk.id}});
   }
+  const approving = new Set();   // a quick second tap must not approve (and take stock out) twice
   async function approve(tk) {
+    if (approving.has(tk.id)) return;
+    approving.add(tk.id); setTimeout(() => approving.delete(tk.id), 8000);
     await S().set('tasks', tk.id, {status: 'approved', review: {by: me(), byName: App.user.name, at: Date.now(), result: 'approved'}});
     App.notify(tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees, 'taskApproved', {type: App.typeName(tk.type), page: 'work', params: {id: tk.id}});
     // take fertilizer / spray out of the store when this is switched on in settings
@@ -108,7 +111,12 @@
     App.notify(tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees, 'taskReturned', {type: App.typeName(tk.type), reason, page: 'work', params: {id: tk.id}});
     App.audit('taskReturn', tk.id, {type: tk.type});
   }
-  async function cancel(tk) { await S().set('tasks', tk.id, {status: 'cancelled', cancelledBy: me(), cancelledAt: Date.now()}); App.audit('taskCancel', tk.id, {type: tk.type}); }
+  async function cancel(tk) {
+    await S().set('tasks', tk.id, {status: 'cancelled', cancelledBy: me(), cancelledAt: Date.now(), ...(tk.stockMove ? {stockMove: S().del()} : {})});
+    // what approving took out of the store goes back
+    if (tk.stockMove) S().set('stockMoves', tk.stockMove, {deleted: true}).catch(() => {});
+    App.audit('taskCancel', tk.id, {type: tk.type});
+  }
   // checker fixes a row; the old value is kept in the task's log
   async function editEntry(tk, eid, patch) {
     const old = (tk.entries || {})[eid] || {}, from = {}, to = {};
@@ -125,6 +133,8 @@
     for (const k in patch) if (String(old[k] ?? '') !== String(patch[k] ?? '')) { from[k] = old[k] ?? null; to[k] = patch[k]; }
     if (!Object.keys(to).length) return;
     await S().set('tasks', tk.id, {values: to, edits: {[DP.newId()]: {by: me(), byName: App.user.name, at: Date.now(), from, to}}});
+    // the amount taken out of the store follows a corrected amount
+    if (tk.stockMove && 'amount' in to && Number(to.amount) > 0) S().set('stockMoves', tk.stockMove, {qty: Number(to.amount)}).catch(() => {});
   }
   async function editTask(tk, patch) {
     await S().set('tasks', tk.id, patch);

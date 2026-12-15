@@ -8,6 +8,7 @@
   const qAll = () => tx('readonly', s => s.getAll());
   const qPut = item => tx('readwrite', s => s.put(item));
   const qDel = id => tx('readwrite', s => s.delete(id));
+  const qHas = id => tx('readonly', s => s.count(id)).then(n => n > 0).catch(() => true);
 
   function shrink(file, max = 1600, q = 0.72) {
     return new Promise((res, rej) => {
@@ -140,7 +141,8 @@
             if (!url) url = await r.getDownloadURL();
             // a marked copy fills the photo's picture; the original of a marked photo goes under "orig" (kept for marking again)
             const pid = it.pid || it.id, rec = it.asOrig ? {orig: {url, path: it.path}} : it.pid ? {url, path: it.path} : {url, path: it.path, at: it.at, by: it.by};
-            await DP.db.collection(it.col).doc(it.docId).set({photos: {[pid]: rec}}, {merge: true});
+            // the photo may have been deleted while its file was going up: then nothing is written back
+            if (await qHas(it.id)) await DP.db.collection(it.col).doc(it.docId).set({photos: {[pid]: rec}}, {merge: true});
             await qDel(it.id); delete st.fails[it.id]; st.done++; if (!Object.keys(st.fails).length) st.error = '';
           } catch (e) {
             console.warn('photo upload', e);

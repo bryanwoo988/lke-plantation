@@ -26,8 +26,9 @@
     if (v instanceof Date && !isNaN(v)) return `${v.getUTCFullYear()}-${String(v.getUTCMonth() + 1).padStart(2, '0')}-${String(v.getUTCDate()).padStart(2, '0')}`;   // Excel dates are read as UTC midnight
     const s = String(v ?? '').trim(); if (!s) return null;
     if (/^\d{4}$/.test(s)) return s + '-01-01';
-    const m = s.match(/^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${(m[3] || '1').padStart(2, '0')}`;
-    const m2 = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if (m2) return `${m2[3]}-${m2[2].padStart(2, '0')}-${m2[1].padStart(2, '0')}`;
+    const real = (y, mo, d) => { const r = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; const t0 = new Date(r + 'T00:00:00Z'); return !isNaN(t0) && t0.toISOString().slice(0, 10) === r ? r : null; };
+    const m = s.match(/^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/); if (m) return real(m[1], m[2], m[3] || 1);
+    const m2 = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/); if (m2) return +m2[2] > 12 && +m2[1] <= 12 ? real(m2[3], m2[1], m2[2]) : real(m2[3], m2[2], m2[1]);
     return null;
   };
   // Returns {sites: [{prefix, name, trees: [{code, id, num, lat, lng, alt, variety, planted}]}], problems: [{k, v}]}
@@ -56,7 +57,13 @@
         const trees = [];
         for (let r = hr + 1; r <= ws.rowCount; r++) {
           const code = val(ws.getCell(r, tt.c));
-          if (code === null || code === undefined || String(code).trim() === '') break;
+          if (code === null || code === undefined || String(code).trim() === '') {
+            // a few empty rows inside a list: carry on when the next filled row is another tree of this garden
+            let nx = 0; for (let k = r + 1; k <= Math.min(ws.rowCount, r + 5); k++) { const v2 = String(val(ws.getCell(k, tt.c)) ?? '').trim(); if (v2) { nx = k; break; } }
+            const m2 = nx && String(val(ws.getCell(nx, tt.c))).trim().toUpperCase().match(/^([A-Z]+)\s*(\d+)$/);
+            if (m2 && m2[1] === tt.prefix) { r = nx - 1; continue; }
+            break;
+          }
           const s = String(code).trim().toUpperCase();
           const m = s.match(/^([A-Z]+)\s*(\d+)$/);
           if (!m || m[1] !== tt.prefix) { problems.push({k: 'xBadCode', v: {sheet: ws.name, row: r, code: s, prefix: tt.prefix}}); continue; }

@@ -114,7 +114,9 @@
   const initials = n => { n = String(n || '').trim(); const w = n.split(/\s+/); return /^[㐀-鿿]/.test(n) ? n[0] : (w.length > 1 ? w[0][0] + w[w.length - 1][0] : n.slice(0, 2)).toUpperCase(); };
   // no own name yet (empty, or still "Super Admin" from the first login): a person icon instead of letters
   const noName = n => { n = String(n || '').trim(); return !n || n === '超级管理员' || n === t('superAdminName'); };
-  const av = (u, cls = '') => u && u.photo ? `<span class="av ${cls}" style="background-image:url('${esc(u.photo)}')"></span>`
+  // a profile picture is a small data: picture or an https link; anything else (a quote could break out of url()) is ignored
+  const okPic = p => typeof p === 'string' && /^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|https:\/\/[^'"()\\\s]+)$/.test(p);
+  const av = (u, cls = '') => u && okPic(u.photo) ? `<span class="av ${cls}" style="background-image:url('${esc(u.photo)}')"></span>`
     : `<span class="av c${hash(u && (u.uid || u.id || u.name)) % 6 + 1} ${cls}${noName(u && u.name) ? ' noname' : ''}">${noName(u && u.name) ? icon('user') : esc(initials(u && u.name))}</span>`;
   const roleName = r => t('role_' + r);
   const pill = (txt, c = '') => `<span class="pill ${c}">${esc(txt)}</span>`;

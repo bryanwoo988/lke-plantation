@@ -28,7 +28,7 @@
       const s = PC.currentSeason(ss);
       ctx.seasonInfo = s;
       if (dead) return; if (!s) return emit();
-      W('tasks', {where: [['site', '==', site], ['date', '>=', s.start]]}, l => {
+      W('tasks', {where: [['site', '==', site], ['date', '>=', DP.addDays(s.start, -L.MAX_DAYS)]]}, l => {
         const y = L.yieldByTree(l.filter(x => x.type === 'tie' || x.type === 'harvest'), {[site]: [{...s, end: '9999-12-31'}]});
         ctx.season = Object.fromEntries(Object.entries(y).map(([k, v]) => [k, v[s.key] || {tied: 0, harvested: 0}])); emit();
       });
@@ -320,7 +320,7 @@
       if (H.asc) list = list.slice().reverse();
       const shown = list.slice(0, H.n), yNow = DP.today().slice(0, 4);
       const dl = dd => dd && dd.slice(0, 4) !== yNow ? fmt.date(dd) : PC.dayLabel(dd);   // older years show the year
-      const row = ev => `<div class="tl ${ev.red ? 'red' : ''}" ${ev.task ? `data-task="${esc(ev.task)}"` : ev.prob ? `data-prob="${esc(ev.prob)}"` : ''}><span class="tl-ic">${icon(ev.ic)}</span><div><b>${esc(ev.title)}</b>${ev.text ? `<p>${esc(ev.text)}</p>` : ''}<small>${esc(dl(ev.date))} · ${esc(App.userName(ev.by))}</small></div></div>`;
+      const row = ev => `<div class="tl ${ev.red ? 'red' : ''}" ${ev.task ? `data-task="${esc(ev.task)}"` : ev.prob ? `data-prob="${esc(ev.prob)}"` : ''}><span class="tl-ic">${icon(ev.ic)}</span><div class="tl-b"><b>${esc(ev.title)}</b>${ev.text ? `<p>${esc(ev.text)}</p>` : ''}<small>${esc(dl(ev.date))} · ${esc(App.userName(ev.by))}</small></div></div>`;
       box.innerHTML = `<div class="card-h"><h3>${icon('history')}${esc(t('history'))}</h3><span class="muted">${fmt.n(list.length)}</span></div>
         ${events.length ? `<div class="toolbar hist-tb">
           ${years.length > 1 ? `<select data-hy aria-label="${esc(t('year'))}"><option value="">${esc(t('allYears'))}</option>${years.map(y => `<option${y === H.year ? ' selected' : ''}>${esc(y)}</option>`).join('')}</select>` : ''}
