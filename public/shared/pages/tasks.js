@@ -6,7 +6,9 @@
 
   const RANGES = {today: () => [DP.today(), DP.today()], tomorrow: () => [DP.addDays(DP.today(), 1), DP.addDays(DP.today(), 1)],
     upcoming: () => [DP.addDays(DP.today(), 1), DP.addDays(DP.today(), 120)],
-    week: () => [DP.addDays(DP.today(), -6), DP.addDays(DP.today(), 1)], month: () => [DP.addDays(DP.today(), -30), DP.addDays(DP.today(), 1)],
+    // 本周 = Monday to Sunday of this week, 本月 = the 1st to the last day of this month (future days included)
+    week: () => { const d = DP.today(), wd = (new Date(d + 'T12:00:00').getDay() + 6) % 7, a = DP.addDays(d, -wd); return [a, DP.addDays(a, 6)]; },
+    month: () => { const d = DP.today(), a = d.slice(0, 8) + '01', n = new Date(+d.slice(0, 4), +d.slice(5, 7), 0).getDate(); return [a, d.slice(0, 8) + String(n).padStart(2, '0')]; },
     quarter: () => [DP.addDays(DP.today(), -92), DP.addDays(DP.today(), 7)]};
   const TABS = ['all', 'overdue', 'todo', 'doing', 'submitted', 'returned', 'approved', 'flagged'];
 
@@ -53,10 +55,10 @@
       q('[data-tabs]').innerHTML = TABS.filter(k => k !== 'overdue' || count(k) || st.tab === k).map(k => `<button class="chip ${st.tab === k ? 'on' : ''} ${k === 'overdue' ? 'bad' : ''}" data-tab="${k}">${esc(t(k === 'all' ? 'all' : k === 'flagged' ? 'flagged' : k === 'overdue' ? 'ts_overdue' : 'st_' + k))}<small>${count(k)}</small></button>`).join('');
       const nUp = later.filter(x => (!st.site || x.site === st.site) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who))).length;
       q('[data-up]').innerHTML = nUp && st.range !== 'upcoming' ? `<button class="upline" data-goup>${icon('cal')}<span>${esc(t('upcomingMore', {n: nUp}))}</span>${icon('chevR')}</button>` : '';
-      const list = base.filter(x => isTab(x, st.tab)).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+      const list = base.filter(x => isTab(x, st.tab)).sort((a, b) => (st.range === 'quarter' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) || (b.createdAt || 0) - (a.createdAt || 0)); // earliest day first; 近3个月 (mostly past) newest first
       if (!list.length) { q('[data-list]').innerHTML = `<div class="card">${empty('tasks', t('noTasks'), t('noTasksHint'), `<button class="btn primary" data-new2>${icon('plus')}${esc(t('newTask'))}</button>`)}</div>`; const n = q('[data-new2]'); if (n) n.onclick = () => App.go('newtask'); return; }
       const days = [...new Set(list.map(x => x.date))];
-      q('[data-list]').innerHTML = days.map(d => `<div class="sec-h"><h2>${esc(PC.dayLabel(d))}</h2><span class="muted">${esc(fmt.date(d))} · ${list.filter(x => x.date === d).length}</span></div>
+      q('[data-list]').innerHTML = days.map(d => `<div class="sec-h"><h2>${esc(PC.dayLabel(d))}${PC.dayLabel(d) !== fmt.day(d) ? ` <small class="muted">${esc(fmt.day(d))}</small>` : ''}</h2><span class="pill sm">${list.filter(x => x.date === d).length}</span></div>
         <div class="card pad0 list">${list.filter(x => x.date === d).map(PC.taskRow).join('')}</div>`).join('');
     }
     load();

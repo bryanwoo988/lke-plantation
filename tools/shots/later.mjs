@@ -40,6 +40,23 @@ for (const [name, w, h, touch] of [['phone', 390, 844, true], ['desktop', 1440, 
     if (up) { await p.click('.upline'); await sleep(1500); }
     const onUp = await p.evaluate(id => !!document.querySelector('[data-r="upcoming"].on') && !!document.querySelector(`[data-task="${id}"]`), tk.id);
     check(onUp, 'tapping it opens Upcoming with the task');
+    // every range tab: shows exactly the tasks whose dates fall in it, earliest day first (近3个月 newest first)
+    for (const r of ['today', 'tomorrow', 'upcoming', 'week', 'month', 'quarter']) {
+      await p.evaluate(r => App.go('tasks', {range: r, tab: 'all', site: ''}), r); await sleep(1300);
+      const res = await p.evaluate(async r => {
+        const all = await DPStore.list('tasks', {}), today = DP.today();
+        const dow = (new Date(today + 'T12:00:00').getDay() + 6) % 7, mon = DP.addDays(today, -dow);
+        const last = new Date(+today.slice(0, 4), +today.slice(5, 7), 0).getDate();
+        const R = {today: [today, today], tomorrow: [DP.addDays(today, 1), DP.addDays(today, 1)], upcoming: [DP.addDays(today, 1), DP.addDays(today, 120)],
+          week: [mon, DP.addDays(mon, 6)], month: [today.slice(0, 8) + '01', today.slice(0, 8) + String(last).padStart(2, '0')], quarter: [DP.addDays(today, -92), DP.addDays(today, 7)]}[r];
+        const want = all.filter(x => x.status !== 'cancelled' && DPLogic.inRange(x, R[0], R[1])).map(x => x.id).sort();
+        const shown = [...document.querySelectorAll('[data-list] [data-task]')].map(e => e.dataset.task);
+        const dates = shown.map(id => (all.find(x => x.id === id) || {}).date);
+        const asc = dates.every((d, i) => !i || (r === 'quarter' ? dates[i - 1] >= d : dates[i - 1] <= d));
+        return {want: want.length, shown: shown.length, same: JSON.stringify(want) === JSON.stringify([...shown].sort()), asc, range: R};
+      }, r);
+      check(res.same && res.asc, `range ${r} ${res.range.join('..')}: shows ${res.shown} of ${res.want} tasks in it, order ok ${res.asc}`);
+    }
     await p.evaluate(u => { App.user = {...App.user, uid: u}; App.go('home'); }, tk.assignees[0]); await sleep(1800);
     const home = await p.evaluate(id => ({sec: /接下来的工作/.test(document.body.textContent), card: !!document.querySelector(`[data-work="${id}"]`)}), tk.id);
     await p.screenshot({path: `${OUT}/${name}-home.png`});

@@ -1212,3 +1212,8 @@ html.wdragging .leaflet-container *{pointer-events:none}
 .bsw button{aspect-ratio:1;border-radius:50%;background:var(--c);border:2px solid var(--line);box-shadow:inset 0 0 0 2px var(--surface);min-height:30px}
 .bsw button.on{border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--surface),0 0 0 2px var(--accent)}
 .bln{display:inline-block;width:22px;height:0;border-top:3px solid currentColor}.bln.dash{border-top-style:dashed}
+
+/* 1.4.0: day headers in the task list: relative name with the date beside it, count as a small pill */
+.sec-h h2 small{font-size:13px;font-weight:600;margin-left:6px}
+.sec-h>.pill.sm{flex:none}
+.li .l-main small.txt-bad{color:var(--bad)}
