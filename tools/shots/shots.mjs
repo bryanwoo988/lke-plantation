@@ -1,0 +1,41 @@
+// Phone-width check of every page (demo data, no Firebase): screenshots + a list of squeezed text.
+import puppeteer from 'puppeteer-core';
+import fs from 'fs';
+const BASE = 'http://localhost:8080', OUT = 'shots-out';
+fs.mkdirSync(OUT, {recursive: true});
+const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
+const report = [];
+for (const [app, w] of [['management', 390], ['workers', 390], ['management', 360]]) {
+  const p = await b.newPage();
+  await p.setViewport({width: w, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true});
+  p.on('pageerror', e => report.push(`${app}${w} pageerror ${e.message}`));
+  await p.goto(`${BASE}/${app}/index.html`, {waitUntil: 'networkidle0'});
+  await p.evaluate(() => localStorage.setItem('dp.lang', 'zh-Hans')); await p.reload({waitUntil: 'networkidle0'});
+  await new Promise(r => setTimeout(r, 1500));
+  await p.screenshot({path: `${OUT}/${app}-${w}-login.png`});
+  await p.type('.lform input[name=p]', '123456789'); await p.click('.lform button.primary'); await new Promise(r => setTimeout(r, 1500));
+  await p.type('.otp input', '123456'); await new Promise(r => setTimeout(r, 3500));
+  const ids = await p.evaluate(() => Object.keys(App.pages).filter(id => !App.pages[id].hidden));
+  for (const id of ids) {
+    await p.evaluate(id => { try { App.go(id); } catch (e) {} }, id); await new Promise(r => setTimeout(r, 900));
+    const bad = await p.evaluate(() => {
+      const out = [];
+      document.querySelectorAll('#root h1,#root h2,#root h3,#root p,#root button,#root label>span,#root th,#root td,#root .pill,#root .chip,#root small,#root b').forEach(e => {
+        const r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
+        const txt = (e.innerText || '').trim(); if (txt.length < 3) return;
+        const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.3;
+        const lines = Math.round(r.height / lh);
+        if (lines >= 3 && txt.length / lines <= 3) out.push(`${e.tagName} "${txt.replace(/\s+/g, ' ').slice(0, 24)}" ${lines} lines in ${Math.round(r.width)}px`);
+        if (r.right > innerWidth + 2) out.push(`${e.tagName} "${txt.replace(/\s+/g, ' ').slice(0, 24)}" sticks out ${Math.round(r.right - innerWidth)}px`);
+      });
+      if (document.documentElement.scrollWidth > innerWidth + 2) out.push('page scrolls sideways ' + (document.documentElement.scrollWidth - innerWidth) + 'px');
+      return [...new Set(out)].slice(0, 12);
+    });
+    if (bad.length) report.push(`${app}${w} #${id}: ` + bad.join(' | '));
+    if (w === 390) await p.screenshot({path: `${OUT}/${app}-${w}-${id}.png`});
+  }
+  await p.close();
+}
+await b.close();
+fs.writeFileSync(`${OUT}/report.txt`, report.join('\n') + '\n');
+console.log(report.join('\n') || 'no squeezed text found');

@@ -1,0 +1,28 @@
+name: Phone layout check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Demo copy (no Firebase)
+        run: |
+          cp -r public /tmp/site
+          echo 'window.FIREBASE_CONFIG = null;' >> /tmp/site/shared/config.js
+          find /tmp/site -name sw.js -delete
+      - name: Shots
+        run: |
+          npm i --no-save --no-audit --no-fund puppeteer-core@23 http-server@14 >/dev/null
+          npx http-server /tmp/site -p 8080 -s &
+          sleep 2
+          node tools/shots/shots.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone-shots
+          path: shots-out
