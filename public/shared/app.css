@@ -948,3 +948,14 @@ html.wdragging .leaflet-container *{pointer-events:none}
 .mapempty{position:absolute;z-index:520;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 40px));background:var(--surface);color:var(--ink);border-radius:20px;box-shadow:var(--shadow-lg);padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .mapempty .me-ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
 .mapempty p{color:var(--ink-2);font-size:14.5px;line-height:1.5}
+/* a clear message box (import page etc.) */
+.notice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;margin-bottom:16px;background:var(--gold-soft);color:var(--ink)}
+.notice>svg.i{width:22px;height:22px;flex:none;color:var(--warn)}
+.notice>div{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.notice b{font-size:15px}.notice small{color:var(--ink-2);font-size:13px;line-height:1.45}
+.notice.bad{background:var(--bad-soft)}.notice.bad>svg.i{color:var(--bad)}
+.notice .btn{flex:none}
+@media (max-width:600px){.notice .btn{flex:1 1 100%;justify-content:center}}
+
+.mapempty[hidden]{display:none}
+.mapsidebtn.on{background:var(--accent);color:var(--on-accent)}

@@ -141,3 +141,8 @@ smsErr	The SMS could not be sent. Please try again later.	短信发不出去，�
 offlineNow	Your phone has no internet now. Please check and try again.	手机现在没有上网，请检查后再试。	Telefon anda tiada internet sekarang. Sila semak dan cuba lagi.
 editName	Change my name	改名字	Tukar nama saya
 mapEmpty	No tree locations yet. After you import the tree list, the map moves to your farm by itself.	还没有树的位置。导入树资料后，地图会自动移到你的园区。	Belum ada lokasi pokok. Selepas anda import senarai pokok, peta akan bergerak ke ladang anda sendiri.
+impNotYet	Not saved yet	还没有存进去	Belum disimpan
+impNotYetHint	This is only a preview of the Excel file. Press the Import button to save the trees.	这只是 Excel 的预览。请按「导入」按钮，树才会存进系统。	Ini hanya pratonton fail Excel. Tekan butang Import untuk simpan pokok.
+impNeedNet	Importing needs internet. Please connect and try again.	导入需要网络，请连上网络再试。	Import memerlukan internet. Sila sambung dan cuba lagi.
+impSaving	Saving…	正在存…	Sedang simpan…
+impFailed	Could not save all trees ({n} of {m} saved). Please press import again.	没有全部存进去（已存 {n} / {m} 棵）。请再按一次导入。	Tidak semua pokok disimpan ({n} daripada {m}). Sila tekan import sekali lagi.

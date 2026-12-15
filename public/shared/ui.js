@@ -139,18 +139,25 @@
     });
   }
   // Popover menu next to a button. items: [{id, icon, label, on, danger}] or {sep:true} or {html}
+  // A second tap on the same button closes the menu; a tap anywhere else closes it; only one menu at a time.
   function menu(anchor, items, onPick) {
-    $$('.menu').forEach(m => m.remove());
-    const m = document.createElement('div'); m.className = 'menu';
+    if (anchor && anchor._menuShut && Date.now() - anchor._menuShut < 600) { anchor._menuShut = 0; return null; }
+    let wasOpen = false;
+    $$('.menu').forEach(x => { if (x._anchor === anchor) wasOpen = true; if (x._shut) x._shut(); else x.remove(); });
+    if (wasOpen) return null;
+    const m = document.createElement('div'); m.className = 'menu'; m._anchor = anchor;
     m.innerHTML = items.map(x => x.sep ? '<hr>' : x.html ? x.html : `<button data-id="${esc(x.id)}" class="${x.on ? 'on' : ''} ${x.danger ? 'danger' : ''}">${x.icon ? icon(x.icon) : ''}<span style="flex:1">${esc(x.label)}</span>${x.on ? icon('check') : ''}</button>`).join('');
     document.body.appendChild(m);
     const r = anchor.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
     let left = Math.min(Math.max(8, r.right - w), innerWidth - w - 8), top = r.bottom + 8;
     if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
     m.style.left = left + 'px'; m.style.top = top + 'px';
-    const off = e => { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', off, true); } };
+    const shut = () => { m.remove(); document.removeEventListener('pointerdown', off, true); };
+    m._shut = shut;
+    // tap outside: close; if that tap is on the menu's own button, remember it so the click that follows doesn't open it again
+    const off = e => { if (m.contains(e.target)) return; if (anchor && anchor.contains(e.target)) anchor._menuShut = Date.now(); shut(); };
     setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
-    m.onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; m.remove(); document.removeEventListener('pointerdown', off, true); onPick(b.dataset.id); };
+    m.onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; shut(); onPick(b.dataset.id); };
     return m;
   }
   function langMenu(anchor, langs) {

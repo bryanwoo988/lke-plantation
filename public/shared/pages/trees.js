@@ -75,7 +75,12 @@
     let loaded = false;
     App.keep(() => m.destroy());
     const side = $('[data-side]', el);
-    $('[data-toggle]', el).onclick = () => { panelOpen = !panelOpen; side.classList.toggle('open', panelOpen); m.invalidate(); };
+    const tog = $('[data-toggle]', el);
+    const setPanel = on => { panelOpen = on; side.classList.toggle('open', on); tog.classList.toggle('on', on); tog.setAttribute('aria-pressed', on); };
+    setPanel(panelOpen);
+    tog.onclick = e => { e.stopPropagation(); setPanel(!panelOpen); m.invalidate(); };
+    // on phones the panel covers the map, so a tap on the map closes it
+    m.map.on('click', () => { if (panelOpen && innerWidth < 1100) setPanel(false); });
     PC.wireSite(el, s => { site = s; $$('[data-s]', el).forEach(b => b.classList.toggle('on', b.dataset.s === s)); load(true); });
     let first = true, stopT = null;
     function load(fit) {
@@ -106,15 +111,15 @@
         ${count[''] && blocks.length ? `<div class="li"><span class="l-ic grey">${icon('tree')}</span><span class="l-main"><b>${esc(t('noBlock'))}</b><small>${esc(t('nTrees', {n: count['']}))}</small></span></div>` : ''}</div>
         ${canEdit && blocks.some(b => b.poly && b.poly.length > 2) ? `<button class="btn line block" data-auto>${icon('refresh')}${esc(t('autoAssign'))}</button>` : ''}`;
       side.onclick = e => {
-        if (e.target.closest('[data-close]')) { panelOpen = false; side.classList.remove('open'); return; }
+        if (e.target.closest('[data-close]')) return setPanel(false);
         if (e.target.closest('[data-noloc]')) return App.go('locations', {site});
         if (e.target.closest('[data-draw]')) return drawBlock();
         if (e.target.closest('[data-auto]')) return autoAssign();
-        const b = e.target.closest('[data-b]'); if (b) { const bl = App.blocks.find(x => x.id === b.dataset.b); m.showBlock(bl); if (innerWidth < 1100) { panelOpen = false; side.classList.remove('open'); } blockSheet(bl); }
+        const b = e.target.closest('[data-b]'); if (b) { const bl = App.blocks.find(x => x.id === b.dataset.b); m.showBlock(bl); if (innerWidth < 1100) setPanel(false); blockSheet(bl); }
       };
     }
     function drawBlock(bl) {
-      if (innerWidth < 1100) { panelOpen = false; side.classList.remove('open'); }
+      if (innerWidth < 1100) setPanel(false);
       m.startDraw(bl ? bl.poly || [] : [], async poly => {
         if (bl) { await DPStore.set('blocks', bl.id, {poly}); App.audit('blockEdit', bl.id); toast(t('saved')); return askAssign(); }
         const s = sheet({title: t('newBlock'), body: `<label class="field"><span>${esc(t('blockName'))}</span><input name="n" value="${esc(t('blockN', {n: App.blocksOf(site).length + 1}))}"></label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
@@ -394,7 +399,8 @@
     }
     function draw() {
       const all = res.sites.flatMap(s => s.on ? s.trees : []), located = all.filter(x => x.lat != null);
-      $('[data-res]', el).innerHTML = `<div class="kpis"><div class="kpi"><small>${esc(t('sites'))}</small><b class="num">${res.sites.length}</b></div><div class="kpi"><small>${esc(t('trees'))}</small><b class="num">${fmt.n(all.length)}</b></div><div class="kpi"><small>${esc(t('withLocation'))}</small><b class="num">${fmt.n(located.length)}</b></div><div class="kpi ${res.problems.length ? 'warn' : ''}"><small>${esc(t('issues'))}</small><b class="num">${res.problems.length}</b></div></div>
+      $('[data-res]', el).innerHTML = `<div class="notice warn impnote">${icon('alert')}<div><b>${esc(t('impNotYet'))}</b><small>${esc(t('impNotYetHint'))}</small></div><button class="btn primary" data-go>${icon('check')}${esc(t('importN', {n: fmt.n(all.length)}))}</button></div>
+        <div class="kpis"><div class="kpi"><small>${esc(t('sites'))}</small><b class="num">${res.sites.length}</b></div><div class="kpi"><small>${esc(t('trees'))}</small><b class="num">${fmt.n(all.length)}</b></div><div class="kpi"><small>${esc(t('withLocation'))}</small><b class="num">${fmt.n(located.length)}</b></div><div class="kpi ${res.problems.length ? 'warn' : ''}"><small>${esc(t('issues'))}</small><b class="num">${res.problems.length}</b></div></div>
         <div class="cols2"><div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th class="ck"></th><th>${esc(t('code'))}</th><th>${esc(t('siteName'))}</th><th class="r">${esc(t('trees'))}</th><th class="r">${esc(t('newOnes'))}</th><th class="r">${esc(t('noLocation'))}</th></tr></thead><tbody>
           ${res.sites.map((s, i) => `<tr><td class="ck"><input type="checkbox" data-on="${i}" ${s.on ? 'checked' : ''}></td><td><b>${esc(s.prefix)}</b></td><td><input class="cellin" data-name="${i}" value="${esc(s.siteNow ? s.siteNow.name : s.name)}"></td><td class="r num">${fmt.n(s.trees.length)}</td><td class="r num">${fmt.n(s.newN)}</td><td class="r num ${s.trees.some(x => x.lat == null) ? 'warn' : ''}">${fmt.n(s.trees.filter(x => x.lat == null).length)}</td></tr>`).join('')}</tbody></table></div></div>
           <div class="card pad0"><div class="mapbox" style="height:360px" data-pm></div></div></div>
@@ -404,28 +410,41 @@
       $$('[data-on]', el).forEach(c => c.onchange = () => { res.sites[+c.dataset.on].on = c.checked; draw(); });
       if (m) m.destroy(); m = DPMap.treeMap($('[data-pm]', el), {showLocate: false}); App.keep(() => m && m.destroy());
       m.setData({trees: located.map(x => ({...x, site: x.id.split('-')[0]}))}); m.fit();
-      $('[data-go]', el).onclick = go;
+      $$('[data-go]', el).forEach(b => b.onclick = go);
     }
     async function go() {
       const keep = $('[data-keep]', el).checked, sites = res.sites.filter(s => s.on);
+      if (!sites.length) return;
+      // a big import must reach the server now, so it needs internet; never say "done" before the server has it
+      if (!navigator.onLine) return DPUI.toast(t('impNeedNet'), true);
       if (!await ask(t('importAsk', {n: fmt.n(sites.reduce((a, s) => a + s.trees.length, 0)), s: sites.length}), {ok: t('import')})) return;
-      $('[data-go]', el).disabled = true;
+      const btns = $$('[data-go]', el); btns.forEach(b => b.disabled = true);
       const prog = $('[data-prog]', el); let done = 0; const total = sites.reduce((a, s) => a + s.trees.length, 0);
-      for (const s of sites) {
-        const name = $(`[data-name="${res.sites.indexOf(s)}"]`, el).value.trim() || s.name;
-        await DPStore.set('sites', s.prefix, {name, order: s.siteNow ? s.siteNow.order : App.sites.length + res.sites.indexOf(s)});
-        const items = s.trees.map(x => {
-          const old = s.ex[x.id], d = {site: s.prefix, n: x.num};
-          const put = (k, v) => { if (v == null || v === '') return; if (keep && old && old[k] != null && old[k] !== '') return; d[k] = v; };
-          if (x.lat != null && !(keep && old && hasLoc(old))) { d.lat = x.lat; d.lng = x.lng; d.alt = x.alt; d.locBy = 'import'; }
-          put('variety', x.variety); put('planted', x.planted);
-          if (!old) { d.status = 'normal'; if (x.lat == null) { d.lat = null; d.lng = null; } }
-          return {id: x.id, data: d};
-        });
-        for (let i = 0; i < items.length; i += 400) { await DPStore.setMany('trees', items.slice(i, i + 400)); done += Math.min(400, items.length - i); prog.innerHTML = `<div class="progress"><i style="width:${done / total * 100}%"></i></div><small class="muted">${fmt.n(done)} / ${fmt.n(total)}</small>`; }
+      const show = () => { prog.innerHTML = `<div class="progress"><i style="width:${done / total * 100}%"></i></div><small class="muted">${esc(t('impSaving'))} ${fmt.n(done)} / ${fmt.n(total)}</small>`; };
+      const note = $('.impnote', el); if (note) note.hidden = true;
+      if (prog.scrollIntoView) prog.scrollIntoView({block: 'center', behavior: 'smooth'});
+      show();
+      try {
+        await DPStore.setMany('sites', sites.map(s => ({id: s.prefix, data: {name: $(`[data-name="${res.sites.indexOf(s)}"]`, el).value.trim() || s.name, order: s.siteNow ? s.siteNow.order : App.sites.length + res.sites.indexOf(s)}})));
+        for (const s of sites) {
+          const items = s.trees.map(x => {
+            const old = s.ex[x.id], d = {site: s.prefix, n: x.num};
+            const put = (k, v) => { if (v == null || v === '') return; if (keep && old && old[k] != null && old[k] !== '') return; d[k] = v; };
+            if (x.lat != null && !(keep && old && hasLoc(old))) { d.lat = x.lat; d.lng = x.lng; d.alt = x.alt; d.locBy = 'import'; }
+            put('variety', x.variety); put('planted', x.planted);
+            if (!old) { d.status = 'normal'; if (x.lat == null) { d.lat = null; d.lng = null; } }
+            return {id: x.id, data: d};
+          });
+          for (let i = 0; i < items.length; i += 400) { await DPStore.setMany('trees', items.slice(i, i + 400)); done += Math.min(400, items.length - i); show(); }
+        }
+      } catch (e) {
+        console.error('import', e);
+        prog.innerHTML = `<div class="notice bad">${icon('alert')}<div><b>${esc(t('impFailed', {n: fmt.n(done), m: fmt.n(total)}))}</b><small>${esc(String(e.code || e.message || e).slice(0, 80))}</small></div></div>`;
+        btns.forEach(b => { b.disabled = false; });
+        return;
       }
       App.audit('import', sites.map(s => s.prefix).join(','), {n: total});
-      toast(t('importDone', {n: fmt.n(total)})); App.go('map', {site: sites[0] && sites[0].prefix});
+      toast(t('importDone', {n: fmt.n(total)})); App.setSite(sites[0].prefix); App.go('map', {site: sites[0].prefix});
     }
   }});
 })();
