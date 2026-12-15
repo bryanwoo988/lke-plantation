@@ -509,9 +509,9 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .empty.sm p{font-size:13px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 @media (max-width:760px){.grid4{grid-template-columns:1fr 1fr}.grid2.m1{grid-template-columns:1fr}}
-.cols2{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:start}
+.cols2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 .cols2.wide-l{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
-@media (max-width:1100px){.cols2,.cols2.wide-l{grid-template-columns:1fr}}
+@media (max-width:1100px){.cols2,.cols2.wide-l{grid-template-columns:minmax(0,1fr)}}
 .narrow{max-width:640px}
 .formpage{max-width:860px}
 .formpage.narrow{max-width:640px}
@@ -669,7 +669,7 @@ button.kpi:hover{box-shadow:var(--shadow)}button.kpi:active{transform:scale(.98)
 .hello h1,.dash-h h1{font-size:26px;letter-spacing:-.02em}
 .hello p,.dash-h p{color:var(--ink-3);font-weight:600;margin-top:2px}
 .dash-h .row{flex:0 1 auto;margin-left:auto;flex-wrap:nowrap}
-@media (max-width:600px){.dash-h .row{flex:1 1 100%;margin-left:0}.dash-h .sitesel{flex:1;min-width:0!important}.dash-h .row .btn{flex:none}}
+@media (max-width:600px){.dash-h .row{flex:1 1 100%;margin-left:0;min-width:0}.dash-h .sitesel{flex:1 1 0;min-width:0!important}.dash-h .row .btn{flex:none}.dash-h [data-reset]{width:46px;padding:0;justify-content:center}.dash-h [data-reset] span{display:none}}
 .hero-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;background:radial-gradient(120% 140% at 0% 0%,var(--brand-0,#0c5a45) 0%,var(--brand) 55%,var(--brand-2) 100%);color:#fff;border-radius:var(--r-lg);padding:20px 22px;box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 30%,transparent);margin-bottom:16px}
 .hero-card h1,.hero-card h2{font-size:22px}
 .hero-card p{opacity:.85;font-weight:600;margin-top:2px}
@@ -813,7 +813,7 @@ button.kpi:hover{box-shadow:var(--shadow)}button.kpi:active{transform:scale(.98)
 .wr{position:absolute;z-index:4;touch-action:none}
 .wr-e{top:12px;right:-6px;bottom:22px;width:14px;cursor:ew-resize}
 .wr-s{left:12px;right:22px;bottom:-6px;height:14px;cursor:ns-resize}
-.wr-se{right:-4px;bottom:-4px;width:30px;height:30px;cursor:nwse-resize;display:grid;place-items:center;border-radius:10px;background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-sm)}
+.wr-se{right:8px;bottom:8px;width:30px;height:30px;cursor:nwse-resize;display:grid;place-items:center;border-radius:10px;background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-sm)}
 .wr-se svg.i{width:16px;height:16px}
 .wr-e::after,.wr-s::after{content:"";position:absolute;background:var(--accent);opacity:0;border-radius:3px;transition:opacity .15s}
 .wr-e::after{top:30%;bottom:30%;left:5px;width:4px}.wr-s::after{left:30%;right:30%;top:5px;height:4px}
@@ -987,7 +987,8 @@ html.wdragging .leaflet-container *{pointer-events:none}
 .mapstat .chip.redtick .cbox{width:18px;height:18px;border-radius:5px;border:2px solid var(--ink-3);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .mapstat .chip.redtick.on .cbox{background:var(--bad);border-color:var(--bad);color:#fff}
 .mapstat .chip.redtick .cbox svg{width:12px;height:12px}
-.mapstat .chip.redtick.on small{color:var(--bad)}
+.mapstat .chip.redtick.on{background:var(--surface);color:var(--ink)}
+.mapstat .chip.redtick.on small{color:var(--bad);font-weight:800}
 .mapwrap .mapfloat{right:0}
 .mapwrap .mapfloat .chips{padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
 @media (max-width:999px){.mapwrap .mapfloat{left:0}.mapwrap .mapfloat .chips{padding-left:12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 22px),transparent)}}

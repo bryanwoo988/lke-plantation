@@ -74,12 +74,12 @@
           ${PC.statusPill(tk.status)}
         </div>
         ${flags.length ? `<div class="note red">${icon('flag')}<span>${flags.map(f => esc(t('flag_' + f))).join('<br>')}</span></div>` : ''}
-        ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: tk.review.byName || '', r: tk.review.reason || ''}))}</span></div>` : ''}
+        ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
         <div class="cols" style="margin-top:16px">
           <div class="stack">
             <div class="card"><div class="card-h"><h3>${esc(t('details'))}</h3></div>
               ${PC.kv([[t('site'), esc(App.siteLabel(tk.site))], [t('block'), esc(App.blockName(tk.block) || '—')], [t('date'), esc(fmt.date(tk.date))],
-                [t('assignees'), (tk.assignees || []).map(u => esc(App.userName(u))).join('、') || '—'], [t('createdBy'), esc(tk.byName || App.userName(tk.by))],
+                [t('assignees'), (tk.assignees || []).map(u => esc(App.userName(u))).join('、') || '—'], [t('createdBy'), esc(DP.uname(tk.byName) || App.userName(tk.by))],
                 (tk.planTrees || []).length ? [t('planTrees'), esc(tk.planTrees.map(L.treeCode).join(', '))] : null,
                 tk.plan && tk.plan.amount ? [t('planAmount'), esc(tk.plan.amount)] : null, tk.plan && tk.plan.product ? [t('f_product'), esc(stockName(tk.plan.product))] : null,
                 tk.note ? [t('instructions'), esc(tk.note)] : null, ...valueRows,
@@ -97,7 +97,7 @@
           <div class="stack">
             <div class="card"><div class="card-h"><h3>${esc(t('photos'))}</h3><span class="pill">${Object.keys(tk.photos || {}).length}</span></div>${Object.keys(tk.photos || {}).length ? PC.photos(tk) : `<p class="muted">${esc(t('noPhotos'))}</p>`}</div>
             ${canReview && tk.status !== 'cancelled' ? `<div class="card review"><div class="card-h"><h3>${esc(t('check'))}</h3></div>
-              ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: (tk.review || {}).byName || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
+              ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
               <p class="sub">${esc(t(tk.status === 'submitted' ? 'checkLead' : 'checkLeadEarly'))}</p>
               <div class="row">${tk.status !== 'approved' ? `<button class="btn primary grow" data-ok>${icon('check')}${esc(t('approve'))}</button>` : ''}
                 <button class="btn danger grow" data-ret>${icon('undo')}${esc(t('returnTask'))}</button></div>
@@ -138,11 +138,11 @@
       ${f.filter(x => x !== 'startNear').length ? `<small class="bad">${icon('flag')} ${esc(t('outsideNote'))}</small>` : ''}</div></div>`;
   }
   function historyHtml(tk, edits) {
-    const ev = [{at: tk.createdAt, ic: 'plus', txt: t('h_created', {who: tk.byName || App.userName(tk.by)})}];
+    const ev = [{at: tk.createdAt, ic: 'plus', txt: t('h_created', {who: DP.uname(tk.byName) || App.userName(tk.by)})}];
     for (const s of L.sessionList(tk)) { ev.push({at: s.startAt, ic: 'play', txt: t('h_start', {who: App.userName(s.by)})}); if (s.endAt) ev.push({at: s.endAt, ic: 'flag', txt: t('h_finish', {who: App.userName(s.by)})}); }
     if (tk.submittedAt) ev.push({at: tk.submittedAt, ic: 'send', txt: t('h_submitted', {who: App.userName(tk.submittedBy)})});
-    if (tk.review) ev.push({at: tk.review.at, ic: tk.review.result === 'approved' ? 'check' : 'undo', txt: t('h_' + tk.review.result, {who: tk.review.byName || ''}) + (tk.review.reason ? ' · ' + tk.review.reason : '')});
-    for (const e of edits) ev.push({at: e.at, ic: 'edit', txt: t('h_edit', {who: e.byName || ''}) + ' · ' + Object.keys(e.to).map(k => `${t('f_' + k)}: ${e.from[k] ?? '—'} → ${e.to[k]}`).join(', ')});
+    if (tk.review) ev.push({at: tk.review.at, ic: tk.review.result === 'approved' ? 'check' : 'undo', txt: t('h_' + tk.review.result, {who: DP.uname(tk.review.byName) || ''}) + (tk.review.reason ? ' · ' + tk.review.reason : '')});
+    for (const e of edits) ev.push({at: e.at, ic: 'edit', txt: t('h_edit', {who: DP.uname(e.byName) || ''}) + ' · ' + Object.keys(e.to).map(k => `${t('f_' + k)}: ${e.from[k] ?? '—'} → ${e.to[k]}`).join(', ')});
     return ev.filter(x => x.at).sort((a, b) => b.at - a.at).map(x => `<div class="tl"><span class="tl-ic">${icon(x.ic)}</span><div class="tl-b">${esc(x.txt)}<small>${esc(fmt.dt(x.at))}</small></div></div>`).join('');
   }
   function returnSheet(tk) {

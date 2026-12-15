@@ -17,7 +17,7 @@
   App.blockName = id => { const b = App.blocks.find(x => x.id === id); return b ? b.name : ''; };
   App.blocksOf = site => App.blocks.filter(b => b.site === site).sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, {numeric: true}));
   App.userOf = uid => App.users.find(u => u.id === uid) || (App.user && App.user.uid === uid ? App.user : null);
-  App.userName = uid => { const u = App.userOf(uid); return u ? u.name : '—'; };
+  App.userName = uid => { const u = App.userOf(uid); return u ? DP.uname(u.name) : '—'; };
   App.typeOf = id => App.types.find(x => x.id === id) || {id, name: id, kind: 'block', fields: {}};
   App.typeName = id => L.typeName(App.typeOf(id));
   App.can = perm => L.can(App.user, perm, App.settings);
@@ -101,7 +101,7 @@
   function meMenu(anchor) {
     const u = App.user;
     const m = menu(anchor, [
-      {html: `<div class="m-h">${av(u)}<div><b>${esc(u.name)}</b><small>${esc(L.roleLabel(u, App.settings))} · ${esc(DP.showPhone(u.phone))}</small></div></div>`}, {sep: true},
+      {html: `<div class="m-h">${av(u)}<div><b>${esc(DP.uname(u.name))}</b><small>${esc(L.roleLabel(u, App.settings))} · ${esc(DP.showPhone(u.phone))}</small></div></div>`}, {sep: true},
       {id: 'profile', icon: 'user', label: t('myProfile')},
       {id: 'theme', icon: document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun', label: t('appearance') + ' · ' + t('look_' + DP.lookOf(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'))},
       {id: 'version', icon: 'info', label: t('nav_version') + ' · v' + window.APP_VERSION}, {sep: true},
@@ -117,7 +117,7 @@
 
   // ---------- notifications ----------
   let notifs = [];
-  const notifText = n => t('nf_' + n.kind, {who: n.fromName || '', ...n.data});
+  const notifText = n => t('nf_' + n.kind, {who: DP.uname(n.fromName) || '', ...n.data});
   const NF_ICON = {taskNew: 'tasks', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', problemNew: 'bug', postNew: 'image', review: 'review', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge'};
   function bellMenu(anchor) {
     const list = notifs.slice(0, 30);
@@ -207,7 +207,7 @@
         return;
       }
       if (started && was === u.uid) { // profile changed (name, photo, role) — keep page
-        if (shell) { const me = $('[data-me]'); if (me) me.innerHTML = av(u) + `<span class="nm">${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>`; }
+        if (shell) { const me = $('[data-me]'); if (me) me.innerHTML = av(u) + `<span class="nm">${esc(DP.uname(u.name))}<small>${esc(L.roleLabel(u, App.settings))}</small></span>`; }
         return;
       }
       started = true;

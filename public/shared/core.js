@@ -221,7 +221,11 @@
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded && !window.DP_BUSY) { reloaded = true; location.reload(); } });
   }
 
-  window.DP = {$, $$, esc, ls, t, words, LANGS, langLabel, langBoth, setLang, loadLang, onLang: f => langListeners.push(f), get lang() { return lang; },
+  // the first person's stand-in name ("Super Admin" in any language) is shown in the language in use
+  const DEF_NAMES = new Set(['超级管理员', '超級管理員', 'Super Admin', 'Pentadbir Super', 'প্রধান অ্যাডমিন', 'Admin Utama', 'អ្នកគ្រប់គ្រងកំពូល', 'အဓိက အက်ဒမင်', 'मुख्य एडमिन', 'ผู้ดูแลสูงสุด', 'Quản trị chính']);
+  const uname = n => { const s = String(n || '').trim(); return DEF_NAMES.has(s) ? t('superAdminName') : n; };
+  const firstName = n => { const s = String(n || '').trim(); return DEF_NAMES.has(s) ? t('superAdminName') : s.split(' ')[0]; };
+  window.DP = {$, $$, esc, uname, firstName, ls, t, words, LANGS, langLabel, langBoth, setLang, loadLang, onLang: f => langListeners.push(f), get lang() { return lang; },
     setTheme, themeOf, applyTheme, setLook, lookOf, LOOKS, LOOK_COLOURS, splashDone, normPhone, showPhone, COUNTRIES, ROLES, LEVEL, levelOf, isMgmt, isManager,
     demo, DEMO_CODE, get auth() { return auth; }, get db() { return db; }, get storage() { return storage; }, callFn, login, onUser, cur,
     readGps, logLogin, newId, ymd, today, addDays, toMs, BASE,

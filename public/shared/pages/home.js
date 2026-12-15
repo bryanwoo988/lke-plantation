@@ -20,7 +20,7 @@
   App.page('home', {title: 'nav_home', icon: 'home', render(el) {
     const mgr = App.isManager(), me = App.user.uid, today = DP.today(), tmr = DP.addDays(today, 1);
     let mine = [], all = [], news = [], probs = [], reviews = 0;
-    el.innerHTML = `<div class="hello"><div><h1>${esc(t('helloName', {n: App.user.name.split(' ')[0]}))}</h1><p>${esc(fmt.day(today))}</p></div>${DPUI.av(App.user, 'lg')}</div><div data-body><div class="loading"><div class="spin"></div></div></div>`;
+    el.innerHTML = `<div class="hello"><div><h1>${esc(t('helloName', {n: DP.firstName(App.user.name)}))}</h1><p>${esc(fmt.day(today))}</p></div>${DPUI.av(App.user, 'lg')}</div><div data-body><div class="loading"><div class="spin"></div></div></div>`;
     // my own work (managers can be given work too)
     App.watch('tasks', {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -14)], ['date', '<=', DP.addDays(today, 7)]]}, l => { mine = l.filter(x => x.status !== 'cancelled'); draw(); });
     if (mgr) {

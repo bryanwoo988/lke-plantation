@@ -265,7 +265,7 @@
             <span class="sync m" data-sync></span>
             <button class="iconbtn langbtn" data-langmenu title="${esc(t('language'))}" aria-label="${esc(t('language'))}">${icon('globe')}</button>
             <button class="iconbtn" data-bell title="${esc(t('notifications'))}">${icon('bell')}<b class="badge" data-badge="bell"></b></button>
-            <button class="me" data-me>${av(u)}<span class="nm">${esc(u.name)}<small>${esc(roleName(u.role))}</small></span></button>
+            <button class="me" data-me>${av(u)}<span class="nm">${esc(DP.uname(u.name))}<small>${esc(roleName(u.role))}</small></span></button>
           </div>
         </header>
         ${DP.demo ? `<div class="demo-strip">${icon('info')}<span>${esc(t('demoStrip'))}</span></div>` : ''}

@@ -40,7 +40,7 @@
         .sort((a, b) => DP.levelOf(a) - DP.levelOf(b) || (a.name || '').localeCompare(b.name || ''));
       shown = list;
       $('[data-list]', el).innerHTML = list.length ? `<div class="card pad0"><div class="tblwrap"><table class="tbl ptbl"><thead><tr><th>${esc(t('person'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('role'))}</th><th>${esc(t('sites'))}</th><th>${esc(t('language'))}</th><th>${esc(t('lastLogin'))}</th></tr></thead><tbody>
-        ${list.map(u => `<tr class="tap" data-u="${esc(u.id)}"><td><span class="who">${av(u, 'sm')}<span><b>${esc(u.name)}</b>${u.id === App.user.uid ? `<small>${esc(t('you'))}</small>` : ''}</span></span></td><td class="num">${esc(DP.showPhone(u.phone))}</td>
+        ${list.map(u => `<tr class="tap" data-u="${esc(u.id)}"><td><span class="who">${av(u, 'sm')}<span><b>${esc(DP.uname(u.name))}</b>${u.id === App.user.uid ? `<small>${esc(t('you'))}</small>` : ''}</span></span></td><td class="num">${esc(DP.showPhone(u.phone))}</td>
           <td>${pill(L.roleLabel(u, App.settings), ROLE_C[u.role])}${u.active === false ? ' ' + pill(t('inactive'), 'grey') : ''}</td><td>${(u.sites || []).length ? esc(u.sites.map(App.siteName).join('、')) : `<span class="muted">${esc(t('allSites'))}</span>`}</td>
           <td>${esc(u.lang ? DP.langLabel(u.lang) : '—')}</td><td class="muted">${last[u.id] ? esc(fmt.ago(last[u.id])) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : `<div class="card">${empty('users', t('nobodyHere'))}</div>`;
     }
@@ -56,7 +56,7 @@
     const sel = new Set(u ? u.sites || [] : []);
     const role0 = u ? u.role : give[give.length - 1];
     const custom = r => (App.settings.roles || []).filter(x => x.base === r);
-    const s = sheet({title: u ? u.name : t('addPerson'), sub: u ? L.roleLabel(u, App.settings) : t('addPersonHint'), wide: true, body: `
+    const s = sheet({title: u ? DP.uname(u.name) : t('addPerson'), sub: u ? L.roleLabel(u, App.settings) : t('addPersonHint'), wide: true, body: `
       ${u && !editable ? `<div class="warnrow">${icon('lock')}<span>${esc(u.id === me.uid ? t('cantEditSelf') : t('cantEditHigher'))}</span></div>` : ''}
       <div class="grid2">
         <label class="field"><span>${esc(t('name'))}<em>*</em></span><input name="name" value="${esc(u ? u.name : '')}" ${editable && nameOk ? '' : 'disabled'} autocomplete="off"></label>
@@ -194,7 +194,7 @@
     const text = x => t('a_' + x.action, {t: x.target ? L.treeCode(x.target) : ''}) + (x.detail && x.detail.name ? ' · ' + x.detail.name : '') + (x.detail && x.detail.n ? ' · ' + x.detail.n : '');
     function draw() {
       const l = list.filter(x => (!st.who || x.by === st.who) && (!st.q || text(x).toLowerCase().includes(st.q) || String(x.target).toLowerCase().includes(st.q)));
-      $('[data-list]', el).innerHTML = l.length ? `<div class="list">${l.slice(0, 500).map(x => `<div class="li"><span class="l-ic">${icon(/tree|block|import|auto|past/i.test(x.action) ? 'tree' : /user|role|perm/i.test(x.action) ? 'users' : /task/i.test(x.action) ? 'tasks' : /stock/i.test(x.action) ? 'box' : 'edit')}</span><span class="l-main"><b>${esc(text(x))}</b><small>${esc(x.byName || App.userName(x.by))} · ${esc(fmt.dt(x.at))}</small></span></div>`).join('')}</div>` : empty('list', t('noAudit'));
+      $('[data-list]', el).innerHTML = l.length ? `<div class="list">${l.slice(0, 500).map(x => `<div class="li"><span class="l-ic">${icon(/tree|block|import|auto|past/i.test(x.action) ? 'tree' : /user|role|perm/i.test(x.action) ? 'users' : /task/i.test(x.action) ? 'tasks' : /stock/i.test(x.action) ? 'box' : 'edit')}</span><span class="l-main"><b>${esc(text(x))}</b><small>${esc(DP.uname(x.byName) || App.userName(x.by))} · ${esc(fmt.dt(x.at))}</small></span></div>`).join('')}</div>` : empty('list', t('noAudit'));
     }
     load();
   }});

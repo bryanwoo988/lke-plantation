@@ -8,7 +8,7 @@
   window.newsTitle = newsTitle;
   const mineNews = l => l.filter(n => !n.deleted && (!(n.sites || []).length || App.isMgmt() || (n.sites || []).some(s => App.mySites().includes(s)) || !(App.user.sites || []).length));
   window.mineNews = mineNews;
-  PC.newsCard = n => `<div class="news ${n.pin ? 'pin' : ''}"><div class="n-ic">${icon(n.pin ? 'star' : 'megaphone')}</div><div class="grow"><b>${esc(newsTitle(n))}</b>${n.text ? `<p>${esc(n.text)}</p>` : ''}<small>${esc(n.byName || App.userName(n.by))} · ${esc(fmt.ago(n.at))}${(n.sites || []).length ? ' · ' + esc(n.sites.map(App.siteName).join('、')) : ''}</small></div></div>`;
+  PC.newsCard = n => `<div class="news ${n.pin ? 'pin' : ''}"><div class="n-ic">${icon(n.pin ? 'star' : 'megaphone')}</div><div class="grow"><b>${esc(newsTitle(n))}</b>${n.text ? `<p>${esc(n.text)}</p>` : ''}<small>${esc(DP.uname(n.byName) || App.userName(n.by))} · ${esc(fmt.ago(n.at))}${(n.sites || []).length ? ' · ' + esc(n.sites.map(App.siteName).join('、')) : ''}</small></div></div>`;
 
   App.page('news', {title: 'nav_news', icon: 'megaphone', render(el, p) {
     const canPost = App.isManager();
@@ -29,7 +29,7 @@
         $$('[data-pin]', body).forEach(b => b.onclick = () => { const n = news.find(x => x.id === b.dataset.pin); DPStore.set('announcements', n.id, {pin: !n.pin}); });
         $$('[data-deln]', body).forEach(b => b.onclick = async () => { if (await ask(t('deleteNewsAsk'), {danger: true, ok: t('delete')})) DPStore.set('announcements', b.dataset.deln, {deleted: true}); });
       } else {
-        body.innerHTML = posts.length ? `<div class="feed">${posts.map(x => `<article class="card post"><div class="row">${av(App.userOf(x.by) || {name: x.byName || '?', id: x.by}, 'sm')}<div class="grow"><b>${esc(x.byName || App.userName(x.by))}</b><small class="muted block">${esc(App.siteName(x.site))} · ${esc(fmt.ago(x.at))}</small></div>${App.isMgmt() || x.by === App.user.uid ? `<button class="iconbtn sm" data-delp="${esc(x.id)}">${icon('trash')}</button>` : ''}</div>${x.text ? `<p>${esc(x.text)}</p>` : ''}${PC.photos(x, {col: 'posts', id: x.id})}</article>`).join('')}</div>` : `<div class="card">${empty('image', t('noPosts'), t('noPostsHint'))}</div>`;
+        body.innerHTML = posts.length ? `<div class="feed">${posts.map(x => `<article class="card post"><div class="row">${av(App.userOf(x.by) || {name: x.byName || '?', id: x.by}, 'sm')}<div class="grow"><b>${esc(DP.uname(x.byName) || App.userName(x.by))}</b><small class="muted block">${esc(App.siteName(x.site))} · ${esc(fmt.ago(x.at))}</small></div>${App.isMgmt() || x.by === App.user.uid ? `<button class="iconbtn sm" data-delp="${esc(x.id)}">${icon('trash')}</button>` : ''}</div>${x.text ? `<p>${esc(x.text)}</p>` : ''}${PC.photos(x, {col: 'posts', id: x.id})}</article>`).join('')}</div>` : `<div class="card">${empty('image', t('noPosts'), t('noPostsHint'))}</div>`;
         posts.forEach(x => { const a = $(`[data-photos="posts|${x.id}"]`, body); if (a) PC.wirePhotos(a.closest('.post'), x, {col: 'posts', id: x.id}); });
         $$('[data-delp]', body).forEach(b => b.onclick = async () => { if (await ask(t('deletePostAsk'), {danger: true, ok: t('delete')})) DPStore.set('posts', b.dataset.delp, {deleted: true}); });
       }

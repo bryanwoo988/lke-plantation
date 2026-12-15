@@ -28,9 +28,9 @@
           <span class="h-ic">${icon(ty.icon || 'tasks')}</span>
           <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : ''} · ${esc(PC.dayLabel(tk.date))}</p></div>
         </div>
-        ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: tk.review.byName || '', r: tk.review.reason || ''}))}</span></div>` : ''}
+        ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
         ${tk.status === 'submitted' ? `<div class="note info">${icon('send')}<span>${esc(t('waitingCheck'))}</span></div>` : ''}
-        ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: (tk.review || {}).byName || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
+        ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
         ${tk.note || (tk.plan || {}).amount || (tk.planTrees || []).length ? `<div class="card instr"><div class="card-h"><h3>${icon('info')} ${esc(t('instructions'))}</h3></div>
           ${tk.note ? `<p class="big-text">${esc(tk.note)}</p>` : ''}${(tk.plan || {}).amount ? `<p><b>${esc(t('planAmount'))}:</b> ${esc(tk.plan.amount)}</p>` : ''}
           ${(tk.planTrees || []).length ? `<p><b>${esc(t('planTrees'))}:</b> ${esc(tk.planTrees.map(L.treeCode).join(', '))}</p>` : ''}</div>` : ''}

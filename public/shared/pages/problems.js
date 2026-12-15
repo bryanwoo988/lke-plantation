@@ -71,7 +71,7 @@
     return `<button class="pcard" data-pid="${esc(x.id)}">${ph ? `<img data-ph="${esc(ph.id)}" src="${esc(PC.photoSrc(ph))}" alt="">` : `<div class="noimg">${icon('bug')}</div>`}
       <div class="pc-b"><div class="row"><b class="grow">${esc(kindName(x.kind))}</b>${pill(t('ps_' + x.status), ST[x.status])}</div>
       <small>${esc(x.tree ? L.treeCode(x.tree) + ' · ' : '')}${esc(App.siteName(x.site))}</small>
-      ${x.note ? `<p>${esc(x.note)}</p>` : ''}<small class="muted">${esc(x.byName || App.userName(x.by))} · ${esc(fmt.ago(x.at))}</small></div></button>`;
+      ${x.note ? `<p>${esc(x.note)}</p>` : ''}<small class="muted">${esc(DP.uname(x.byName) || App.userName(x.by))} · ${esc(fmt.ago(x.at))}</small></div></button>`;
   }
   window.problemCard = probCard;
   function detail(x) {
@@ -81,7 +81,7 @@
       ${pill(t('ps_' + x.status), ST[x.status])}
       ${PC.photos(x, {add: can && x.status !== 'resolved', col: 'problems', id: x.id})}
       ${x.note ? `<p class="big-text">${esc(x.note)}</p>` : ''}
-      ${PC.kv([[t('reportedBy'), esc(x.byName || App.userName(x.by))], [t('site'), esc(App.siteLabel(x.site))], [t('tree'), x.tree ? `<a href="#/tree?id=${esc(x.tree)}">${esc(L.treeCode(x.tree))}</a>` : '—'], [t('block'), esc(App.blockName(x.block) || '—')], [t('location'), PC.gpsLink(x.gps)],
+      ${PC.kv([[t('reportedBy'), esc(DP.uname(x.byName) || App.userName(x.by))], [t('site'), esc(App.siteLabel(x.site))], [t('tree'), x.tree ? `<a href="#/tree?id=${esc(x.tree)}">${esc(L.treeCode(x.tree))}</a>` : '—'], [t('block'), esc(App.blockName(x.block) || '—')], [t('location'), PC.gpsLink(x.gps)],
         x.seenBy ? [t('ps_seen'), esc(App.userName(x.seenBy) + ' · ' + fmt.dt(x.seenAt))] : null, x.resolvedBy ? [t('ps_resolved'), esc(App.userName(x.resolvedBy) + ' · ' + fmt.dt(x.resolvedAt)) + (x.resolveNote ? '<br>' + esc(x.resolveNote) : '')] : null, x.task ? [t('task'), `<a href="#/task?id=${esc(x.task)}">${esc(t('openTask'))}</a>`] : null])}
       ${can ? `<label class="field"><span>${esc(t('fixKind'))}</span><select name="kind">${[...(App.settings.problemKinds || []), 'unknown'].map(k => `<option value="${esc(k)}"${k === x.kind ? ' selected' : ''}>${esc(kindName(k))}</option>`).join('')}</select></label>` : ''}`,
       foot: can ? `${x.status === 'open' ? `<button class="btn line" data-seen>${icon('eye')}${esc(t('markSeen'))}</button>` : ''}
@@ -106,7 +106,7 @@
     App.watch('reviews', {where: [['status', '==', 'open']]}, l => { list = l.sort((a, b) => b.at - a.at); draw(); });
     function draw() {
       $('[data-list]', el).innerHTML = list.length ? `<div class="card pad0 list">${list.map(r => `<div class="li"><span class="l-ic ${r.kind === 'variety' ? 'gold' : 'blue'}">${icon(r.kind === 'variety' ? 'leaf' : 'pin')}</span>
-        <span class="l-main"><b>${esc(L.treeCode(r.tree))} · ${esc(t('chk_' + r.kind))}</b><small>${r.kind === 'variety' ? esc(t('varietyDiff', {a: r.from || '—', b: r.to})) : esc(t('locationDiff', {m: r.dist}))} · ${esc(r.byName || '')} · ${esc(fmt.ago(r.at))}</small></span>
+        <span class="l-main"><b>${esc(L.treeCode(r.tree))} · ${esc(t('chk_' + r.kind))}</b><small>${r.kind === 'variety' ? esc(t('varietyDiff', {a: r.from || '—', b: r.to})) : esc(t('locationDiff', {m: r.dist}))} · ${esc(DP.uname(r.byName) || '')} · ${esc(fmt.ago(r.at))}</small></span>
         <span class="l-end">${r.kind === 'location' ? `<button class="btn sm line ico" data-map="${r.id}" title="${esc(t('onMap'))}">${icon('map')}</button>` : ''}<button class="btn sm soft" data-keep="${r.id}">${esc(t('keepOld'))}</button><button class="btn sm primary" data-use="${r.id}">${esc(t('useNew'))}</button></span></div>`).join('')}</div>`
         : `<div class="card">${empty('check', t('noReviews'))}</div>`;
     }
