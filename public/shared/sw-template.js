@@ -16,18 +16,21 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || u.pathname.startsWith('/__/')) return;   // map tiles, fonts and Firebase go straight to the network
+  if (e.request.cache === 'no-store') return;   // the app's own "which version is live" check always asks the server
+  // only this app's own saved copies: the other app (same shared files) may keep an old copy in its own store
+  const mine = r => caches.open(CACHE).then(c => c.match(r, {ignoreSearch: true}));
   if (e.request.mode === 'navigate') {
     // newest page if the server answers within 1.5 s, else the saved copy (no white screen without signal)
     const net = fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('./', c)); } return r; });
     e.waitUntil(net.catch(() => {}));
     const late = new Promise((_, no) => setTimeout(no, 1500));
-    e.respondWith(Promise.race([net, late]).catch(() => caches.match('./').then(h => h || net)));
+    e.respondWith(Promise.race([net, late]).catch(() => mine('./').then(h => h || net)));
     return;
   }
   // app files: saved copy at once, refreshed in the background
   const fresh = fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); } return r; });
   e.waitUntil(fresh.catch(() => {}));
-  e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(h => h || fresh));
+  e.respondWith(mine(e.request).then(h => h || fresh));
 });
 // phone notifications (sent by the server when someone gets a notice)
 self.addEventListener('push', e => {

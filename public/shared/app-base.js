@@ -243,6 +243,8 @@
           return hardReload();
         }
       }
+      // a copy that the normal update missed: the server's own version decides (updates itself in a moment)
+      if (navigator.onLine && !DP.demo && (await sw.checkLive()) === 'new') { await wait(4500); return; }
       // no new version: stay on the page (no reload, so no blank screen), reconnect for the newest data and draw the page again
       const up = DPStore.pending() + (DPPhotos.pending || 0);
       if (!navigator.onLine || up) { await wait(400); render(); toast(!navigator.onLine ? t('refreshOffline') : t('refreshUploading', {n: up})); return; }

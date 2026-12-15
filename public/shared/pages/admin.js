@@ -125,11 +125,11 @@
   App.page('version', {title: 'nav_version', icon: 'info', render(el) {
     el.innerHTML = DPUI.mtitle(t('nav_version')) + `<div class="card hero-card"><div class="h-ic">${DPUI.LOGO}</div><div class="grow"><h1>${esc(t(App.cfg.sub))}</h1><p>${esc(t('versionN', {v: window.APP_VERSION}))}${DP.demo ? ' · ' + esc(t('demoMode')) : ''}</p></div><button class="btn line" data-check>${icon('refresh')}${esc(t('checkUpdate'))}</button></div>
       <div class="sec-h"><h3>${esc(t('changelog'))}</h3></div>${App.changelogHtml(window.CHANGELOG || [])}`;
+    // asks the server which version is live (never a saved copy); a newer one is put in by itself
     $('[data-check]', el).onclick = async () => {
-      if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return toast(t('upToDate'));
-      const r = await navigator.serviceWorker.getRegistration(); if (!r) return toast(t('upToDate'));
-      toast(t('checking')); await r.update().catch(() => {});
-      setTimeout(() => toast(r.installing || r.waiting ? t('updating') : t('upToDate')), 1500);
+      toast(t('checking'));
+      const r = await DP.sw.checkLive();
+      toast(r === 'new' ? t('updating') : r === 'same' ? t('upToDate') : t('refreshOffline'));
     };
   }});
 

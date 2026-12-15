@@ -219,15 +219,17 @@
   // service worker: auto-update. A new version reloads the app by itself only when nothing is being typed or saved;
   // otherwise the app shows a small "new version" bar (DP.sw.onReady) and the person taps it or Refresh.
   const sw = {reg: null, ready: false, listeners: [], onReady: f => sw.listeners.push(f)};
+  let reloadedNow = () => false;
   const busyNow = () => !!(window.DP_BUSY || document.querySelector('dialog[open]') || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) || document.querySelector('.dash.editing'));
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claudeusercontent|claude\.ai/.test(location.host)) {
     navigator.serviceWorker.register('sw.js').then(r => {
       sw.reg = r;
       setInterval(() => r.update().catch(() => {}), 30 * 60e3);
       // phone apps come back from the background without reloading: look for a new version then too
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { r.update().catch(() => {}); sw.checkLive(); } });
     }).catch(() => {});
     let reloaded = false;
+    reloadedNow = () => reloaded;
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (reloaded || !hadController) return;   // the very first install is not an update
@@ -236,6 +238,26 @@
     });
   }
   sw.busyNow = busyNow;
+  // Is this copy the version that is live? Asks the server directly (never a saved copy). If the server has a newer
+  // version and the normal update does not bring it within a few seconds, the saved copies are dropped and the app
+  // opens again once (no launch screen). Returns 'new' (updating), 'same' or 'unknown' (no signal).
+  const vnum = v => String(v || '').split('.').map(n => +n || 0).reduce((a, n) => a * 1000 + n, 0);
+  sw.checkLive = async () => {
+    if (!navigator.onLine || !('fetch' in window)) return 'unknown';
+    let live = '';
+    try { const r = await fetch('../shared/config.js?live=' + Date.now(), {cache: 'no-store'}); live = ((await r.text()).match(/APP_VERSION = '([^']+)'/) || [])[1] || ''; } catch (e) { return 'unknown'; }
+    if (!live || vnum(live) <= vnum(window.APP_VERSION)) return 'same';
+    if (sw.reg) await Promise.race([sw.reg.update().catch(() => {}), new Promise(r => setTimeout(r, 6000))]);
+    setTimeout(async () => {
+      if (reloadedNow()) return;
+      if (busyNow()) { sw.ready = true; sw.listeners.forEach(f => f()); return; }
+      try { if (sessionStorage.getItem('dp.healed') === live) return; sessionStorage.setItem('dp.healed', live); } catch (e) {}
+      try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('dp-')).map(k => caches.delete(k))); } catch (e) {}
+      sessionStorage.setItem('dp.refreshed', '1'); location.reload();
+    }, 4000);
+    return 'new';
+  };
+  if (location.protocol === 'https:' && 'serviceWorker' in navigator && !/claudeusercontent|claude\.ai/.test(location.host)) setTimeout(() => sw.checkLive(), 5000);
 
   // the first person's stand-in name ("Super Admin" in any language) is shown in the language in use
   const DEF_NAMES = new Set(['超级管理员', '超級管理員', 'Super Admin', 'Pentadbir Super', 'প্রধান অ্যাডমিন', 'Admin Utama', 'អ្នកគ្រប់គ្រងកំពូល', 'အဓိက အက်ဒမင်', 'मुख्य एडमिन', 'ผู้ดูแลสูงสุด', 'Quản trị chính']);
