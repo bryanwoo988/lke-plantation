@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.3.6', date: '2026-12-15', items: {
+    'zh-Hans': ['手机上画区块：上面的提示栏占满一整行，园地按钮暂时收起来，「复原」「取消」「完成」都看得到、按得到。'],
+    'zh-Hant': ['手機上畫區塊：上面的提示欄佔滿一整行，園地按鈕暫時收起來，「復原」「取消」「完成」都看得到、按得到。'],
+    en: ['Drawing a block on a phone: the bar at the top now takes the full width and the garden buttons step aside, so Undo, Cancel and Done are always visible and easy to press.'],
+    ms: ['Melukis blok pada telefon: bar di atas kini selebar skrin dan butang kebun diketepikan, jadi Buat asal, Batal dan Siap sentiasa kelihatan dan mudah ditekan.'],
+  }},
   {v: '1.3.5', date: '2026-12-15', items: {
     'zh-Hans': ['画区块：点角的时候线不会自己围起来，要点回蓝色的第一点或按「完成」才围成区块。', '画区块时点到树也是放一个角，不会弹出树的资料；树和其他区块会变淡。画好或取消后，点树又会显示资料。', '画区块时可以拖动角来调整，点线中间的「+」加一个角，「复原」一步步退回；修改旧区块也一样。线交叉的时候会变红，不能保存。', '各种手机、折叠手机、iPad 和电脑都检查过：排名页前三名在手机上不会超出画面；窄手机上设定的标题不会被挤成直的。'],
     'zh-Hant': ['畫區塊：點角的時候線不會自己圍起來，要點回藍色的第一點或按「完成」才圍成區塊。', '畫區塊時點到樹也是放一個角，不會彈出樹的資料；樹和其他區塊會變淡。畫好或取消後，點樹又會顯示資料。', '畫區塊時可以拖動角來調整，點線中間的「+」加一個角，「復原」一步步退回；修改舊區塊也一樣。線交叉的時候會變紅，不能保存。', '各種手機、摺疊手機、iPad 和電腦都檢查過：排名頁前三名在手機上不會超出畫面；窄手機上設定的標題不會被擠成直的。'],
