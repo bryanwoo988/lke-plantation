@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.3.4', date: '2026-12-15', items: {
+    'zh-Hans': ['往下滑的时候，地图不会再盖住最上面的标志和标题栏（手机、电脑、iPad，两个 app 有地图的页面都一样）。'],
+    'zh-Hant': ['往下滑的時候，地圖不會再蓋住最上面的標誌和標題欄（手機、電腦、iPad，兩個 app 有地圖的頁面都一樣）。'],
+    en: ['When you scroll, a map no longer draws over the logo and header bar at the top (phone, computer and iPad, every page with a map in both apps).'],
+    ms: ['Semasa menatal, peta tidak lagi menutup logo dan bar tajuk di atas (telefon, komputer dan iPad, semua halaman berpeta dalam kedua-dua app).'],
+  }},
   {v: '1.3.3', date: '2026-12-15', items: {
     'zh-Hans': ['用语与翻译：改好一个字按保存后，会回到刚才那个字的位置（会亮一下），不再跳回最上面；搜寻的字和列出的数量也会保留。', '用语与翻译多了「导出 / 导入档案」：所有用语导出成 Excel 或 CSV，每个语言一栏，可以发给翻译的人。档案回来后选它，先列出会更新几个字、几处改动和每个改动（原本 → 新的），按「确认更新」才存，存好显示总共更新了多少。空白或一样的格不会改，不认识的代码会跳过。'],
     'zh-Hant': ['用語與翻譯：改好一個字按保存後，會回到剛才那個字的位置（會亮一下），不再跳回最上面；搜尋的字和列出的數量也會保留。', '用語與翻譯多了「匯出 / 匯入檔案」：所有用語匯出成 Excel 或 CSV，每個語言一欄，可以發給翻譯的人。檔案回來後選它，先列出會更新幾個字、幾處改動和每個改動（原本 → 新的），按「確認更新」才存，存好顯示總共更新了多少。空白或一樣的格不會改，不認識的代碼會跳過。'],

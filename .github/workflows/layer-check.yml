@@ -1,0 +1,37 @@
+name: Header over map check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Chinese font
+        run: sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
+      - name: Demo copy (no Firebase)
+        run: |
+          cp -r public /tmp/site
+          echo 'window.FIREBASE_CONFIG = null;' >> /tmp/site/shared/config.js
+          find /tmp/site -name sw.js -delete
+      - name: Shots
+        run: |
+          npm i --no-save --no-audit --no-fund puppeteer-core@23 http-server@14 >/dev/null
+          npx http-server /tmp/site -p 8080 -s &
+          sleep 2
+          node tools/shots/layers.mjs
+      - name: Keep pictures on branch layer-shots-${{ github.ref_name }}
+        if: always()
+        run: |
+          cd shots-out
+          git init -q -b layer-shots-${{ github.ref_name }}
+          git -c user.name=ci -c user.email=ci@localhost add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "layer shots $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layer-shots-${{ github.ref_name }}

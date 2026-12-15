@@ -273,7 +273,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .sync.pend{color:var(--warn)}
 .side .sync{color:rgba(255,255,255,.6)}.side .sync.pend{color:var(--hi)}
 .main{margin-left:var(--side-w);min-height:100vh;display:flex;flex-direction:column}
-.top{position:sticky;top:0;z-index:400;height:calc(var(--top-h) + var(--safe-t));padding:var(--safe-t) 28px 0;display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent}
+.top{position:sticky;top:0;z-index:900;height:calc(var(--top-h) + var(--safe-t));padding:var(--safe-t) 28px 0;display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent}
 .top.scrolled{border-bottom-color:var(--line)}
 .top .t-title{flex:1;min-width:0}
 .top .t-title h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -448,7 +448,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- map ---------- */
-.mapbox{position:relative;flex:1;min-height:360px;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm);background:#dfe8e3}
+.mapbox{position:relative;isolation:isolate;z-index:0;flex:1;min-height:360px;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm);background:#dfe8e3}
 .content.full .mapbox{border-radius:0;box-shadow:none}
 .mapbox .leaflet-container{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(30,80,60,.06) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(30,80,60,.06) 39px 40px),#e3ece7;font-family:var(--font)}
 :root[data-theme=dark] .mapbox .leaflet-container{background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.04) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.04) 39px 40px),#16201c}
@@ -1154,3 +1154,6 @@ html.wdragging .leaflet-container *{pointer-events:none}
 .li.wchg .l-main small { display: block; margin-top: 3px; white-space: normal; }
 .li.wchg s { opacity: .6; }
 .okrow { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--good-soft); margin-bottom: 10px; }
+
+/* 1.3.4 a map never draws over the header: everything Leaflet draws stays inside its own box */
+.leaflet-container{isolation:isolate}
