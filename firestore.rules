@@ -31,6 +31,8 @@ service cloud.firestore {
       allow read: if signedIn();
       allow update: if signedIn() && (
         (id == uid() && onlyChanges(['lang', 'theme', 'photo', 'pushTokens'])) ||
+        (id == uid() && me().role in ['superadmin', 'management'] && onlyChanges(['name']) &&
+          request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80) ||
         (isMgmt() && onlyChanges(['photo'])));
     }
     match /prefs/{id} { allow read, write: if signedIn() && id == uid(); }

@@ -99,8 +99,11 @@
     },
   };
   const hash = s => [...String(s || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const initials = n => { n = String(n || '?').trim(); const w = n.split(/\s+/); return /[㐀-鿿]/.test(n) ? n.slice(-2) : (w.length > 1 ? w[0][0] + w[w.length - 1][0] : n.slice(0, 2)).toUpperCase(); };
-  const av = (u, cls = '') => u && u.photo ? `<span class="av ${cls}" style="background-image:url('${esc(u.photo)}')"></span>` : `<span class="av c${hash(u && (u.uid || u.id || u.name)) % 6 + 1} ${cls}">${esc(initials(u && u.name))}</span>`;
+  const initials = n => { n = String(n || '').trim(); const w = n.split(/\s+/); return /^[㐀-鿿]/.test(n) ? n[0] : (w.length > 1 ? w[0][0] + w[w.length - 1][0] : n.slice(0, 2)).toUpperCase(); };
+  // no own name yet (empty, or still "Super Admin" from the first login): a person icon instead of letters
+  const noName = n => { n = String(n || '').trim(); return !n || n === '超级管理员' || n === t('superAdminName'); };
+  const av = (u, cls = '') => u && u.photo ? `<span class="av ${cls}" style="background-image:url('${esc(u.photo)}')"></span>`
+    : `<span class="av c${hash(u && (u.uid || u.id || u.name)) % 6 + 1} ${cls}${noName(u && u.name) ? ' noname' : ''}">${noName(u && u.name) ? icon('user') : esc(initials(u && u.name))}</span>`;
   const roleName = r => t('role_' + r);
   const pill = (txt, c = '') => `<span class="pill ${c}">${esc(txt)}</span>`;
   const empty = (ic, title, text = '', act = '') => `<div class="empty"><div class="e-ic">${icon(ic)}</div><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${act}</div>`;

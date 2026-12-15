@@ -169,6 +169,7 @@ DP.words("zh-Hant", {
 "dropHere": "放這裏",
 "dupTreeAsk": "{id} 在這個工作裏已經有記錄，還要再存一筆嗎？",
 "edit": "編輯",
+"editName": "改名字",
 "editReading": "編輯記錄",
 "editRecord": "修改記錄",
 "editTask": "編輯工作",

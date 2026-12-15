@@ -169,6 +169,7 @@ DP.words("zh-Hans", {
 "dropHere": "放这里",
 "dupTreeAsk": "{id} 在这个工作里已经有记录，还要再存一笔吗？",
 "edit": "编辑",
+"editName": "改名字",
 "editReading": "编辑记录",
 "editRecord": "修改记录",
 "editTask": "编辑工作",

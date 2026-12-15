@@ -144,7 +144,7 @@
           <div class="fieldcol"><b>${esc(t('appearance'))}</b>${DPUI.themePicker()}</div>
           ${window.DPPush && DPPush.supported() ? `<label class="fieldrow"><span><b>${esc(t('phoneNotifs'))}</b><small>${esc(t(DPPush.state() === 'granted' ? 'pushOn' : DPPush.state() === 'denied' ? 'pushBlocked' : 'pushOffHint'))}</small></span>${DPPush.state() === 'granted' ? `<span class="pill green">${icon('check')}${esc(t('on'))}</span>` : DPPush.state() === 'denied' ? '' : `<button class="btn sm primary" data-push>${icon('bell')}${esc(t('turnOn'))}</button>`}</label>` : ''}
           ${u.photo ? `<div class="row end"><button class="btn sm ghost" data-rmphoto>${esc(t('removePhoto'))}</button></div>` : ''}
-          <p class="muted sm">${esc(t('nameByMgmt'))}</p></div>
+          ${App.isMgmt() ? `<label class="fieldrow"><span><b>${esc(t('name'))}</b><small>${esc(u.name)}</small></span><button class="btn sm line" data-name>${icon('edit')}${esc(t('editName'))}</button></label>` : `<p class="muted sm">${esc(t('nameByMgmt'))}</p>`}</div>
         <button class="btn line danger block" data-out>${icon('logout')}${esc(t('logout'))}</button>`;
       $('[data-lang]', el).onchange = e => DP.setLang(e.target.value);
       DPUI.bindThemePicker(el, draw);
@@ -154,6 +154,13 @@
         catch (err) { toast(t('photoFail'), true); }
       };
       const pb = $('[data-push]', el); if (pb) pb.onclick = async () => { pb.disabled = true; try { await DPPush.enable(); } catch (e) { toast(t('netErr'), true); } draw(); };
+      const nb = $('[data-name]', el); if (nb) nb.onclick = () => {
+        const s = DPUI.sheet({title: t('editName'), body: `<label class="field"><span>${esc(t('name'))}</span><input name="n" maxlength="80" value="${esc(u.name)}"></label>`,
+          foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
+        const inp = s.q('input'); setTimeout(() => { inp.focus(); inp.select(); }, 50);
+        const go = () => { const v = inp.value.trim(); if (!v) return inp.focus(); DPStore.set('users', u.uid, {name: v}); App.audit('nameSelf', u.uid, {name: v}); toast(t('saved')); s.close(); };
+        s.q('[data-ok]').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+      };
       const rm = $('[data-rmphoto]', el); if (rm) rm.onclick = () => DPStore.set('users', u.uid, {photo: null});
       $('[data-out]', el).onclick = async () => { if (await ask(t('logoutAsk'), {ok: t('logout'), danger: true})) DP.login.out(); };
     };

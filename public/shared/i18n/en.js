@@ -169,6 +169,7 @@ DP.words("en", {
 "dropHere": "Drop here",
 "dupTreeAsk": "Tree {id} already has a record in this task. Save another one?",
 "edit": "Edit",
+"editName": "Change my name",
 "editReading": "Edit reading",
 "editRecord": "Edit record",
 "editTask": "Edit task",

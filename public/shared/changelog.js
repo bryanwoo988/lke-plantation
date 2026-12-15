@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.1.2', date: '2026-12-15', items: {
+    'zh-Hans': ['手机上总览的问候语和日期不会再被挤成一两个字一行。', '右上角头像：中文名字显示第一个字；还没设名字时显示人像。', '超级管理员和管理层可以在「我的资料」自己改名字。', '还没有地区时，地区选择框先不显示。'],
+    'zh-Hant': ['手機上總覽的問候語和日期不會再被擠成一兩個字一行。', '右上角頭像：中文名字顯示第一個字；還沒設名字時顯示人像。', '超級管理員和管理層可以在「我的資料」自己改名字。', '還沒有地區時，地區選擇框先不顯示。'],
+    en: ['On phones the dashboard greeting and date no longer squeeze into one or two characters per line.', 'Avatar: Chinese names show the first character; a person icon until a name is set.', 'Super Admin and Management can change their own name in My profile.', 'The site picker stays hidden until there are sites.'],
+    ms: ['Di telefon, ucapan dan tarikh papan pemuka tidak lagi terhimpit satu dua aksara sebaris.', 'Avatar: nama Cina tunjuk aksara pertama; ikon orang sehingga nama ditetapkan.', 'Super Admin dan Pengurusan boleh tukar nama sendiri di Profil saya.', 'Pemilih tapak disembunyikan sehingga ada tapak.'],
+  }},
   {v: '1.1.1', date: '2026-12-15', items: {
     'zh-Hans': ['修好登录：输入验证码后可以正常进入系统。', '登录出错时会说真正的原因，不会再都说没有网络。', '国家码「MY +60」不会再被切掉；打开 App 的画面拿掉了背后的圆圈。'],
     'zh-Hant': ['修好登入：輸入驗證碼後可以正常進入系統。', '登入出錯時會說真正的原因，不會再都說沒有網路。', '國家碼「MY +60」不會再被切掉；打開 App 的畫面拿掉了背後的圓圈。'],

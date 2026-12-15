@@ -169,6 +169,7 @@ DP.words("ms", {
 "dropHere": "Letak di sini",
 "dupTreeAsk": "Pokok {id} sudah ada rekod dalam tugas ini. Simpan satu lagi?",
 "edit": "Sunting",
+"editName": "Tukar nama saya",
 "editReading": "Sunting bacaan",
 "editRecord": "Ubah rekod",
 "editTask": "Sunting tugas",
