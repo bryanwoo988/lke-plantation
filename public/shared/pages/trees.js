@@ -66,7 +66,13 @@
       <div class="mapfloat">${App.siteChips(site)}</div>
       <aside class="mapside ${panelOpen ? 'open' : ''}" data-side></aside>
       <button class="mapsidebtn iconbtn" data-toggle title="${esc(t('blocks'))}">${icon('layers')}</button></div>`;
-    m = DPMap.treeMap($('[data-map]', el), {popup: tr => PC.treePopup(tr, ctx), onBlock: b => blockSheet(b)});
+    m = DPMap.treeMap($('[data-map]', el), {popup: tr => PC.treePopup(tr, ctx), onBlock: b => blockSheet(b), remember: 'dp.mapView'});
+    // no tree has a location yet (e.g. before the Excel import): say so in the middle of the map
+    const emptyBox = document.createElement('div'); emptyBox.className = 'mapempty'; emptyBox.hidden = true;
+    emptyBox.innerHTML = `<span class="me-ic">${icon('tree')}</span><p>${esc(t('mapEmpty'))}</p>${App.isMgmt() && App.pages.import ? `<button class="btn primary" data-imp>${icon('upload')}${esc(t('nav_import'))}</button>` : ''}`;
+    $("[data-map]", el).appendChild(emptyBox);
+    emptyBox.onclick = e => { if (e.target.closest('[data-imp]')) App.go('import'); };
+    let loaded = false;
     App.keep(() => m.destroy());
     const side = $('[data-side]', el);
     $('[data-toggle]', el).onclick = () => { panelOpen = !panelOpen; side.classList.toggle('open', panelOpen); m.invalidate(); };
@@ -75,13 +81,17 @@
     function load(fit) {
       first = fit; trees = [];
       if (stopT) stopT(); if (ctx.stop) ctx.stop();
-      stopT = PC.liveTrees(site, l => { trees = l; draw(); });
+      loaded = false;
+      stopT = PC.liveTrees(site, l => { trees = l; loaded = true; draw(); });
       ctx = PC.siteCtx(site, c => { ctx = c; draw(); });
     }
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
     function draw0() {
       m.setData({trees, blocks: App.blocksOf(site), ctx});
-      if (first && trees.length) { first = false; m.fit(); if (p.tree) m.show(p.tree); }
+      const located = trees.some(hasLoc);
+      if (first && located) { first = false; m.fit(); if (p.tree) m.show(p.tree); }
+      else if (first && loaded && !m.hadView && App.blocksOf(site).some(b => b.poly && b.poly.length > 2)) { first = false; m.fit(); }
+      emptyBox.hidden = !loaded || located;
       drawSide();
     }
     App.onData(draw);

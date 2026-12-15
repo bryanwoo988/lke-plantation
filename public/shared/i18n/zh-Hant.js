@@ -344,6 +344,7 @@ DP.words("zh-Hant", {
 "makeTask": "建立工作",
 "managersAdd": "經理可以新增工人",
 "managersAddHint": "關閉時：只有管理層和超級管理員能加人。",
+"mapEmpty": "還沒有樹的位置。導入樹資料後，地圖會自動移到你的園區。",
 "mapHintLocked": "地圖已鎖定，只能拖動。按鎖頭可以解鎖。",
 "mapHintMac": "兩指捏合，或按住 ⌘ 再滾動，可以縮放地圖",
 "mapHintPc": "按住 Ctrl 再滾動，或兩指捏合，可以縮放地圖",

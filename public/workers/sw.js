@@ -1,5 +1,5 @@
 // Offline shell. Written by tools/build-html.py from shared/sw-template.js; edit the template, not this file.
-const CACHE = 'dp-workers-1.1.2';
+const CACHE = 'dp-workers-1.1.3';
 const SHELL = [
   './',
   'index.html',

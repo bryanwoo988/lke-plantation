@@ -344,6 +344,7 @@ DP.words("ms", {
 "makeTask": "Buat tugas",
 "managersAdd": "Pengurus boleh tambah pekerja",
 "managersAddHint": "Tutup: hanya pengurusan dan pentadbir super boleh tambah orang.",
+"mapEmpty": "Belum ada lokasi pokok. Selepas anda import senarai pokok, peta akan bergerak ke ladang anda sendiri.",
 "mapHintLocked": "Peta dikunci: seret sahaja. Tekan kunci untuk buka.",
 "mapHintMac": "Cubit, atau tekan ⌘ dan skrol, untuk zum peta",
 "mapHintPc": "Tekan Ctrl dan skrol, atau cubit, untuk zum peta",

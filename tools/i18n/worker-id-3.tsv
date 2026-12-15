@@ -26,3 +26,4 @@ dropHere	Taruh di sini
 serverErr	Sistem bermasalah ({code}). Coba lagi; jika terus terjadi, beri tahu manajer.
 smsErr	SMS tidak bisa dikirim. Coba lagi nanti.
 offlineNow	Ponsel tidak ada internet sekarang. Periksa lalu coba lagi.
+mapEmpty	Belum ada lokasi pohon. Setelah daftar pohon diimpor, peta akan pindah ke kebun Anda dengan sendirinya.

@@ -338,6 +338,7 @@ DP.words("id", {
 "makeTask": "Buat tugas",
 "managersAdd": "Mandor boleh menambah pekerja",
 "managersAddHint": "Mati: hanya manajemen dan admin utama yang menambah orang.",
+"mapEmpty": "Belum ada lokasi pohon. Setelah daftar pohon diimpor, peta akan pindah ke kebun Anda dengan sendirinya.",
 "mapHintLocked": "Peta terkunci: hanya bisa digeser. Ketuk gembok untuk membuka.",
 "mapHintMac": "Cubit, atau tahan ⌘ lalu gulir, untuk memperbesar peta",
 "mapHintPc": "Tahan Ctrl lalu gulir, atau cubit, untuk memperbesar peta",

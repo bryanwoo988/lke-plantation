@@ -338,6 +338,7 @@ DP.words("vi", {
 "makeTask": "Tạo việc",
 "managersAdd": "Quản lý được thêm công nhân",
 "managersAddHint": "Tắt: chỉ ban quản lý và quản trị chính được thêm người.",
+"mapEmpty": "Chưa có vị trí cây. Sau khi nhập danh sách cây, bản đồ sẽ tự chuyển đến vườn của bạn.",
 "mapHintLocked": "Bản đồ đã khóa: chỉ kéo được. Chạm ổ khóa để mở.",
 "mapHintMac": "Chụm hai ngón, hoặc giữ ⌘ và cuộn, để phóng to bản đồ",
 "mapHintPc": "Giữ Ctrl và cuộn, hoặc chụm hai ngón, để phóng to bản đồ",

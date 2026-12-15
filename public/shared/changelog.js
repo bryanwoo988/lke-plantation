@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.1.3', date: '2026-12-15', items: {
+    'zh-Hans': ['手机上地图下面的按钮不会再被底栏挡住。', '还没有树的位置时，地图中间会提示去导入树资料；地图会记住上次看的地方。'],
+    'zh-Hant': ['手機上地圖下面的按鈕不會再被底欄擋住。', '還沒有樹的位置時，地圖中間會提示去導入樹資料；地圖會記住上次看的地方。'],
+    en: ['On phones the buttons at the bottom of the map are no longer hidden behind the bottom bar.', 'With no tree locations yet, the map shows a note to import the tree list; the map remembers where you last looked.'],
+    ms: ['Di telefon, butang di bawah peta tidak lagi tersorok di belakang bar bawah.', 'Jika belum ada lokasi pokok, peta menunjukkan nota untuk import senarai pokok; peta ingat tempat terakhir dilihat.'],
+  }},
   {v: '1.1.2', date: '2026-12-15', items: {
     'zh-Hans': ['手机上总览的问候语和日期不会再被挤成一两个字一行。', '右上角头像：中文名字显示第一个字；还没设名字时显示人像。', '超级管理员和管理层可以在「我的资料」自己改名字。', '还没有地区时，地区选择框先不显示。'],
     'zh-Hant': ['手機上總覽的問候語和日期不會再被擠成一兩個字一行。', '右上角頭像：中文名字顯示第一個字；還沒設名字時顯示人像。', '超級管理員和管理層可以在「我的資料」自己改名字。', '還沒有地區時，地區選擇框先不顯示。'],

@@ -344,6 +344,7 @@ DP.words("en", {
 "makeTask": "Make a task",
 "managersAdd": "Managers can add workers",
 "managersAddHint": "Off: only management and the super admin add people.",
+"mapEmpty": "No tree locations yet. After you import the tree list, the map moves to your farm by itself.",
 "mapHintLocked": "Map is locked: drag only. Tap the lock to unlock.",
 "mapHintMac": "Pinch, or hold ⌘ and scroll, to zoom the map",
 "mapHintPc": "Hold Ctrl and scroll, or pinch, to zoom the map",

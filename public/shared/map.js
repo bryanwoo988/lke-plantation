@@ -83,7 +83,11 @@
     el.innerHTML = '';
     const box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0'; el.appendChild(box);
     Object.assign(L.Control.Zoom.prototype.options, {zoomInTitle: t('zoomIn'), zoomOutTitle: t('zoomOut')});
-    const map = L.map(box, {zoomControl: true, attributionControl: true, tap: true}).setView(opts.center || [3.9, 102.4], opts.zoom || 8);
+    // opts.remember: keep the last place this map was looked at, so it opens there next time
+    const saved = opts.remember ? DP.ls.get(opts.remember) : null;
+    const start = saved && Array.isArray(saved.c) && typeof saved.z === 'number' ? saved : null;
+    const map = L.map(box, {zoomControl: true, attributionControl: true, tap: true}).setView(start ? start.c : opts.center || [3.9, 102.4], start ? start.z : opts.zoom || 8);
+    if (opts.remember) map.on('moveend', () => { const c = map.getCenter(); DP.ls.set(opts.remember, {c: [+c.lat.toFixed(6), +c.lng.toFixed(6)], z: map.getZoom()}); });
     map.attributionControl.setPrefix(false);
     let key = DP.ls.get('dp.layer') || 'sat'; if (!LAYERS[key]) key = 'sat';
     let tiles = null;
@@ -215,8 +219,10 @@
       fit() {
         const b = treeLayer.getBounds(); const bb = blockLayer.getBounds();
         const all = b.isValid() ? (bb.isValid() ? b.extend(bb) : b) : bb;
-        if (all.isValid()) map.fitBounds(all.pad(0.08), {maxZoom: 19});
+        if (all.isValid()) { map.fitBounds(all.pad(0.08), {maxZoom: 19}); return true; }
+        return false;
       },
+      hadView: !!start,
       show(id) { const m = markers[id]; if (!m) return false; map.setView(m.getLatLng(), Math.max(map.getZoom(), 19)); if (m.getPopup()) m.openPopup(); return true; },
       showBlock(b) { if (b.poly && b.poly.length > 2) map.fitBounds(L.polygon(b.poly).getBounds().pad(0.1)); },
       startDraw, stopDraw,

@@ -291,7 +291,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .av.sm{width:28px;height:28px;font-size:12px}
 .av.c1{background:#0a5440}.av.c2{background:#c27c00}.av.c3{background:#2a7cff}.av.c4{background:#8b5cf6}.av.c5{background:#e0393e}.av.c6{background:#0e9aa7}
 .content{flex:1;padding:8px 28px 48px;width:100%;max-width:1440px}
-.content.full{max-width:none;padding:0;display:flex;flex-direction:column;height:calc(100vh - var(--top-h) - var(--safe-t));height:calc(100dvh - var(--top-h) - var(--safe-t))}
+.content.full{max-width:none;padding:0;display:flex;flex-direction:column;position:fixed;z-index:1;top:calc(var(--top-h) + var(--safe-t));bottom:0;left:var(--side-w);right:0;width:auto;height:auto}
 .dock{display:none}
 .demo-strip{display:flex;align-items:center;gap:8px;margin:0 28px 6px;padding:8px 14px;border-radius:12px;background:var(--gold-soft);color:var(--warn);font-size:13px;font-weight:700}
 .demo-strip svg.i{width:16px;height:16px}
@@ -313,7 +313,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
   .top .t-title{display:none}
   .me{padding:0 4px}.me .nm{display:none}
   .content{padding:4px 14px calc(var(--dock-h) + var(--safe-b) + 28px)}
-  .content.full{height:calc(100dvh - var(--top-h) - var(--safe-t) - var(--dock-h) - var(--safe-b))}
+  .content.full{left:0;bottom:calc(var(--dock-h) + var(--safe-b));padding:0}
   .demo-strip{margin:0 14px 6px}
   .mtitle{display:block}
   .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:650;height:calc(var(--dock-h) + var(--safe-b));padding:6px 6px var(--safe-b);background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
@@ -412,7 +412,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .mapfloat{position:absolute;z-index:500;left:14px;right:14px;top:14px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
 .mapfloat>*{pointer-events:auto}
 .mapfloat .chips{flex:1;min-width:0}
-.maplayers{position:absolute;z-index:500;right:14px;bottom:28px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.maplayers{position:absolute;z-index:500;right:max(14px,env(safe-area-inset-right));bottom:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 .maplay{position:absolute;z-index:550;top:12px;left:56px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .maplay .lay-btn{display:flex;align-items:center;gap:7px;height:42px;padding:0 12px 0 11px;border-radius:13px;background:var(--surface);box-shadow:var(--shadow-sm);font-weight:800;font-size:14px;color:var(--ink)}
 .maplay .lay-btn svg.i{width:19px;height:19px}.maplay .lay-btn svg.i:last-child{width:15px;height:15px;color:var(--ink-3)}
@@ -424,7 +424,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .mapnote[hidden]{display:none}
 /* phones, iPad portrait, folding phones: pinch to zoom, so the +/− buttons go and the layer button moves to the corner */
 @media (max-width:999px){.leaflet-control-zoom{display:none}.maplay{left:12px}}
-.mapstat{position:absolute;z-index:500;left:14px;bottom:28px;display:flex;gap:8px;flex-wrap:wrap;right:150px}
+.mapstat{position:absolute;z-index:500;left:max(14px,env(safe-area-inset-left));bottom:18px;display:flex;gap:8px;flex-wrap:wrap;right:150px}
 .mapstat .chip{cursor:default}
 .mapstat button.chip{cursor:pointer}
 .mapstat .chip.redon{background:var(--bad);color:#fff}
@@ -943,3 +943,8 @@ button.kpi:hover{box-shadow:var(--shadow)}button.kpi:active{transform:scale(.98)
 .wghost.settle{box-shadow:var(--shadow-sm)!important}
 html.wdragging,html.wdragging *{cursor:grabbing!important}
 html.wdragging .leaflet-container *{pointer-events:none}
+
+/* map with no tree locations yet: a small card in the middle */
+.mapempty{position:absolute;z-index:520;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 40px));background:var(--surface);color:var(--ink);border-radius:20px;box-shadow:var(--shadow-lg);padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mapempty .me-ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.mapempty p{color:var(--ink-2);font-size:14.5px;line-height:1.5}

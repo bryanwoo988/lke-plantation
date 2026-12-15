@@ -26,3 +26,4 @@ dropHere	Thả vào đây
 serverErr	Hệ thống gặp sự cố ({code}). Vui lòng thử lại; nếu vẫn bị, hãy báo quản lý.
 smsErr	Không gửi được SMS. Vui lòng thử lại sau.
 offlineNow	Điện thoại đang không có mạng. Kiểm tra rồi thử lại.
+mapEmpty	Chưa có vị trí cây. Sau khi nhập danh sách cây, bản đồ sẽ tự chuyển đến vườn của bạn.

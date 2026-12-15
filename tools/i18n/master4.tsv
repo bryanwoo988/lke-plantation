@@ -140,3 +140,4 @@ serverErr	The system had a problem ({code}). Please try again; if it keeps happe
 smsErr	The SMS could not be sent. Please try again later.	短信发不出去，请稍后再试。	SMS tidak dapat dihantar. Sila cuba sebentar lagi.
 offlineNow	Your phone has no internet now. Please check and try again.	手机现在没有上网，请检查后再试。	Telefon anda tiada internet sekarang. Sila semak dan cuba lagi.
 editName	Change my name	改名字	Tukar nama saya
+mapEmpty	No tree locations yet. After you import the tree list, the map moves to your farm by itself.	还没有树的位置。导入树资料后，地图会自动移到你的园区。	Belum ada lokasi pokok. Selepas anda import senarai pokok, peta akan bergerak ke ladang anda sendiri.
