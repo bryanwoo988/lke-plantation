@@ -4,14 +4,14 @@ const {getFirestore} = require('firebase-admin/firestore');
 initializeApp({projectId: 'lke-plantation'});
 const db = getFirestore();
 (async () => {
-  for (const c of ['sites', 'trees', 'blocks', 'users', 'phones', 'settings', 'audit', 'logins']) {
+  for (const c of ['sites', 'trees', 'blocks', 'users', 'phones', 'contacts', 'settings', 'audit', 'logins']) {
     const n = (await db.collection(c).count().get()).data().count;
     console.log(c, n);
   }
   const sites = await db.collection('sites').get();
   sites.forEach(d => console.log('site', d.id, JSON.stringify(Object.keys(d.data()))));
   const users = await db.collection('users').get();
-  users.forEach(d => { const u = d.data(); console.log('user', d.id.slice(0, 6), u.role, 'active=' + u.active, 'deleted=' + !!u.deleted, 'sites=' + (u.sites || []).length); });
+  users.forEach(d => { const u = d.data(); console.log('user', d.id.slice(0, 6), u.role, 'active=' + u.active, 'deleted=' + !!u.deleted, 'sites=' + (u.sites || []).length, 'phoneInUsers=' + !!u.phone); });
   const t = await db.collection('trees').limit(2).get();
   t.forEach(d => console.log('tree sample', d.id, JSON.stringify(Object.keys(d.data()))));
   // per garden: trees far from the garden's middle (no coordinates printed)

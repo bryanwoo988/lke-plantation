@@ -156,6 +156,27 @@
   const root = document.getElementById('root');
   let started = false, loginUi = null, unsubs = [];
   function stopData() { unsubs.forEach(f => f()); unsubs = []; }
+  // Phone numbers are kept in contacts/{id}, apart from users/ (see firestore.rules): Management and anyone with
+  // the People permission read them all; someone with "Contact workers" reads only the workers of their own sites,
+  // one by one. They are put back on App.users as .phone, so pages use them as before.
+  let rawUsers = [], phones = {}, phoneAll = null, phoneOne = {};
+  const mergePhones = () => { App.users = rawUsers.map(u => phones[u.id] ? {...u, phone: phones[u.id]} : u); };
+  const phoneOff = () => { if (phoneAll) { phoneAll(); phoneAll = null; } Object.values(phoneOne).forEach(f => f()); phoneOne = {}; phones = {}; };
+  const phoneChanged = () => { mergePhones(); dataSubs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
+  function watchPhones() {
+    if (!App.user) return;
+    const me = App.user, mine = me.sites || [];
+    if (DP.isMgmt(me) || App.can('people')) {
+      if (!phoneAll) { Object.values(phoneOne).forEach(f => f()); phoneOne = {}; phoneAll = DPStore.watch('contacts', l => { phones = {}; l.forEach(x => { if (x.phone) phones[x.id] = x.phone; }); phoneChanged(); }); }
+      return;
+    }
+    if (phoneAll) { phoneAll(); phoneAll = null; phones = {}; }
+    const may = App.can('contact') || (me.role === 'manager' && App.settings && App.settings.managersCanAddWorkers);
+    const want = new Set(may ? rawUsers.filter(u => u.id !== me.uid && u.role === 'worker' && !u.deleted && (!mine.length || !(u.sites || []).length || u.sites.some(x => mine.includes(x)))).map(u => u.id) : []);
+    for (const id of Object.keys(phoneOne)) if (!want.has(id)) { phoneOne[id](); delete phoneOne[id]; if (phones[id]) { delete phones[id]; phoneChanged(); } }
+    for (const id of want) if (!phoneOne[id]) phoneOne[id] = DPStore.watchDoc('contacts', id, x => { const p = x && x.phone || ''; if ((phones[id] || '') === p) return; if (p) phones[id] = p; else delete phones[id]; phoneChanged(); });
+  }
+  App.phonesAgain = watchPhones;
   function startData(done) {
     stopData();
     let need = 3; const ok = () => { if (--need === 0) done(); };
@@ -166,6 +187,7 @@
       const s = l.find(x => x.id === 'app') || {};
       App.settings = {...L.DEFAULT_SETTINGS, ...s};
       App.types = L.mergeTypes(s.taskTypes || []);
+      if (rawUsers.length) watchPhones();
       first('s'); emit();
     }));
     unsubs.push(DPStore.watch('sites', l => {
@@ -175,8 +197,9 @@
       if (seen && !had && App.sites.length && App.cur && App.cur.id !== 'import') setTimeout(render, 0);
     }));
     unsubs.push(DPStore.watch('blocks', l => { App.blocks = l.filter(x => !x.deleted); first('b'); emit(); }));
-    if (DP.isManager(App.user)) { need++; unsubs.push(DPStore.watch('users', l => { App.users = l; first('u'); emit(); })); }
+    if (DP.isManager(App.user)) { need++; unsubs.push(DPStore.watch('users', l => { rawUsers = l; mergePhones(); watchPhones(); first('u'); emit(); })); }
     else App.users = [{id: App.user.uid, ...App.user}];
+    unsubs.push(() => { phoneOff(); rawUsers = []; });
     unsubs.push(DPStore.watch('stockItems', l => { App.stockItems = l.filter(x => !x.deleted).sort((a, b) => String(a.name).localeCompare(b.name)); emit(); }));
     unsubs.push(DPStore.watch('notifs', l => {
       notifs = l.sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -272,6 +295,7 @@
         return;
       }
       if (started && was === u.uid) { // profile changed (name, photo, role) — keep page
+        if (rawUsers.length) watchPhones();
         if (shell) { const me = $('[data-me]'); if (me) me.innerHTML = av(u) + `<span class="nm">${esc(DP.uname(u.name))}<small>${esc(L.roleLabel(u, App.settings))}</small></span>`; }
         return;
       }

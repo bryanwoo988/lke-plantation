@@ -178,11 +178,16 @@
       demoAuthChanged = check; check();
       return;
     }
-    let unsub = null;
+    let unsub = null, unsubC = null;
     auth.onAuthStateChanged(u => {
       if (unsub) { unsub(); unsub = null; }
+      if (unsubC) { unsubC(); unsubC = null; }
       if (!u) return emit(null);
-      unsub = db.collection('users').doc(u.uid).onSnapshot(s => emit(s.exists && s.data().active !== false ? {uid: u.uid, ...s.data()} : null), () => emit(null));
+      // the own phone number is kept in contacts/{uid} (only a few people may read others' numbers)
+      let prof, phone = '';
+      const out = () => emit(prof ? {...prof, phone: phone || prof.phone || ''} : null);
+      unsub = db.collection('users').doc(u.uid).onSnapshot(s => { prof = s.exists && s.data().active !== false ? {uid: u.uid, ...s.data()} : null; out(); }, () => emit(null));
+      unsubC = db.collection('contacts').doc(u.uid).onSnapshot(s => { const p = s.exists ? s.data().phone || '' : ''; if (p === phone) return; phone = p; if (prof) out(); }, () => {});
     });
   }
 

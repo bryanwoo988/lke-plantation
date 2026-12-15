@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.2.9', date: '2026-12-15', items: {
+    'zh-Hans': ['电话号码锁得更紧：资料库里只有管理层、本人，以及有「联络工人」权限的人（主管只看得到自己园地的工人）才读得到别人的电话。用起来没有差别。', '往下拉刷新或按刷新键时，不再显示开场画面，直接回到原来那一页。', '个人权限里的「联络工人」现在可以保存了。'],
+    'zh-Hant': ['電話號碼鎖得更緊：資料庫裡只有管理層、本人，以及有「聯絡工人」權限的人（主管只看得到自己園地的工人）才讀得到別人的電話。用起來沒有差別。', '往下拉刷新或按刷新鍵時，不再顯示開場畫面，直接回到原來那一頁。', '個人權限裡的「聯絡工人」現在可以保存了。'],
+    en: ['Phone numbers are locked down: in the database only Management, the person themself and people with "Contact workers" (managers: workers of their own sites) can read other people\'s numbers. Nothing changes in use.', 'Pulling down to refresh or pressing the refresh button no longer shows the launch screen; the app comes straight back to the same page.', '"Contact workers" in a person\'s own permissions can now be saved.'],
+    ms: ['Nombor telefon dikunci lebih ketat: dalam pangkalan data hanya Pengurusan, orang itu sendiri dan orang yang ada "Hubungi pekerja" (pengurus: pekerja tapak sendiri) boleh membaca nombor orang lain. Tiada perubahan semasa guna.', 'Tarik ke bawah atau tekan butang muat semula tidak lagi menunjukkan skrin pembuka; app terus kembali ke halaman yang sama.', '"Hubungi pekerja" dalam kebenaran peribadi kini boleh disimpan.'],
+  }},
   {v: '1.2.8', date: '2026-12-15', items: {
     'zh-Hans': ['加照片时可以拍照，也可以从相簿选，一次可以选几张。两个 app 所有加照片的地方都一样。相簿的照片一样会缩小，没有网络时先存在手机里，有网络再上传。'],
     'zh-Hant': ['加照片時可以拍照，也可以從相簿選，一次可以選幾張。兩個 app 所有加照片的地方都一樣。相簿的照片一樣會縮小，沒有網絡時先存在手機裡，有網絡再上傳。'],

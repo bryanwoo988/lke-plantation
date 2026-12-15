@@ -117,7 +117,8 @@ exports.verifyCode = onCall({secrets: twilioSecrets}, async req => {
   if (person.bootstrap) {
     uid = db.collection('users').doc().id;
     const b = db.batch();
-    b.set(db.doc(`users/${uid}`), {name: person.name, phone, role: 'superadmin', active: true, lang: 'zh-Hans', createdAt: FieldValue.serverTimestamp()});
+    b.set(db.doc(`users/${uid}`), {name: person.name, role: 'superadmin', active: true, lang: 'zh-Hans', createdAt: FieldValue.serverTimestamp()});
+    b.set(db.doc(`contacts/${uid}`), {phone});
     b.set(db.doc(`phones/${phone}`), {uid});
     await b.commit();
   }
@@ -148,7 +149,7 @@ async function giver(req) {
 exports.saveUser = onCall(async req => {
   const {me, may, settings} = await giver(req);
   const {uid, name, phone, role, roleId = null, lang = 'zh-Hans', active = true, sites = [], permOver} = req.data || {};
-  const PERM_KEYS = ['people', 'trees', 'importTrees', 'loginIssues', 'assign', 'review', 'problems', 'stock', 'measure', 'reports', 'audit', 'settings'];
+  const PERM_KEYS = ['people', 'trees', 'importTrees', 'loginIssues', 'assign', 'review', 'problems', 'stock', 'measure', 'reports', 'audit', 'settings', 'contact'];
   if (permOver !== undefined) {
     if (!['superadmin', 'management'].includes(me.role)) throw new HttpsError('permission-denied', 'perms');
     if (!permOver || typeof permOver !== 'object' || Array.isArray(permOver) || Object.entries(permOver).some(([k, v]) => !PERM_KEYS.includes(k) || typeof v !== 'boolean')) fail('bad-perms');
@@ -168,15 +169,19 @@ exports.saveUser = onCall(async req => {
   const id = uid || db.collection('users').doc().id;
   await db.runTransaction(async tx => {
     const old = uid ? await tx.get(db.doc(`users/${uid}`)) : null;
+    const oldC = uid ? await tx.get(db.doc(`contacts/${uid}`)) : null;
     if (uid && !old.exists) fail('no-user');
     if (old && !may.includes(old.data().role)) throw new HttpsError('permission-denied', 'role');
     const taken = await tx.get(db.doc(`phones/${phone}`));
     if (taken.exists && taken.data().uid !== id) fail('phone-used');
     // names are changed only by management and up (Bryan's rule)
     const keepName = old && me.role === 'manager' ? old.data().name : String(name).trim();
-    if (old && old.data().phone !== phone) tx.delete(db.doc(`phones/${old.data().phone}`));
+    const oldPhone = old ? (oldC && oldC.exists && oldC.data().phone) || old.data().phone : null;
+    if (oldPhone && oldPhone !== phone) tx.delete(db.doc(`phones/${oldPhone}`));
     tx.set(db.doc(`phones/${phone}`), {uid: id});
-    tx.set(db.doc(`users/${id}`), {name: keepName, phone, role, roleId: roleId || null, lang, active: !!active, sites,
+    // the number is kept in contacts/{id}, which only some people may read (see firestore.rules)
+    tx.set(db.doc(`contacts/${id}`), {phone});
+    tx.set(db.doc(`users/${id}`), {name: keepName, phone: FieldValue.delete(), role, roleId: roleId || null, lang, active: !!active, sites,
       ...(permOver !== undefined ? {permOver: ['superadmin', 'worker'].includes(role) ? {} : permOver} : {}),
       ...(old ? {} : {createdAt: Date.now(), createdBy: req.auth.uid}),
       updatedAt: Date.now(), updatedBy: req.auth.uid, deleted: FieldValue.delete()}, {merge: true});
@@ -193,9 +198,12 @@ exports.deleteUser = onCall(async req => {
   const ref = db.doc(`users/${uid}`), u = await ref.get();
   if (!u.exists) fail('no-user');
   if (!may.includes(u.data().role)) throw new HttpsError('permission-denied', 'role');
+  const c = await db.doc(`contacts/${uid}`).get();
+  const ph = (c.exists && c.data().phone) || u.data().phone;
   const b = db.batch();
-  if (u.data().phone) b.delete(db.doc(`phones/${u.data().phone}`));
-  b.set(ref, {active: false, deleted: true, pushTokens: [], updatedAt: Date.now(), updatedBy: req.auth.uid}, {merge: true});
+  if (ph) b.delete(db.doc(`phones/${ph}`));
+  b.delete(db.doc(`contacts/${uid}`));
+  b.set(ref, {active: false, deleted: true, pushTokens: [], phone: FieldValue.delete(), updatedAt: Date.now(), updatedBy: req.auth.uid}, {merge: true});
   await b.commit();
   await getAuth().revokeRefreshTokens(uid).catch(() => {});
   return {ok: true};

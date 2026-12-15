@@ -1082,3 +1082,5 @@ html.wdragging .leaflet-container *{pointer-events:none}
 .plines{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .list.team .li{align-items:center}
 .list.team .l-ic{background:none;width:auto;height:auto}
+/* refresh (pull-down or the refresh button) reloads straight back to the same page, without the launch screen */
+.quick #splash{display:none}

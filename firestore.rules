@@ -4,7 +4,7 @@ rules_version = '2';
 //   mgmt  = Super Admin and Management
 //   staff = mgmt and Managers
 //   signed in = staff and Workers (only active, registered people can sign in)
-// phones/* and rate/* are written only by Cloud Functions.
+// phones/*, contacts/* and rate/* are written only by Cloud Functions.
 service cloud.firestore {
   match /databases/{database}/documents {
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
@@ -34,6 +34,20 @@ service cloud.firestore {
         (id == uid() && me().role in ['superadmin', 'management'] && onlyChanges(['name']) &&
           request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80) ||
         (isMgmt() && onlyChanges(['photo'])));
+    }
+    // phone numbers live apart from users/, so only these people can read them:
+    //   the person themself; Super Admin and Management; anyone given the People permission;
+    //   someone with "Contact workers" (managers by default) for workers on their own sites;
+    //   a manager who may add workers, for workers on their own sites.
+    // Written only by the saveUser function. People lists, names and roles stay readable by everyone.
+    function phoneSites(u) { return me().get('sites', []).size() == 0 || u.get('sites', []).size() == 0 || u.get('sites', []).hasAny(me().get('sites', [])); }
+    function myWorker(id) { return get(/databases/$(database)/documents/users/$(id)).data.role == 'worker' && phoneSites(get(/databases/$(database)/documents/users/$(id)).data); }
+    function addsWorkers() { return me().role == 'manager' && get(/databases/$(database)/documents/settings/app).data.get('managersCanAddWorkers', false) == true; }
+    match /contacts/{id} {
+      allow get: if signedIn() && (id == uid() || isMgmt() || perm('people', ['superadmin', 'management']) ||
+        ((perm('contact', ['superadmin', 'management', 'manager']) || addsWorkers()) && myWorker(id)));
+      allow list: if isMgmt() || perm('people', ['superadmin', 'management']);
+      allow write: if false;
     }
     // SMS login trouble, written only by the login function; Super Admin (or someone given it) reads
     match /loginIssues/{d} { allow read: if perm('loginIssues', ['superadmin']); allow write: if false; }

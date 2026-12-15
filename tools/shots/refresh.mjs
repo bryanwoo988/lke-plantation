@@ -143,6 +143,7 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
   await p.evaluate(() => document.querySelector('[data-refresh]').click());
   if (!(await nav2)) log('button did not reload');
   else { await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}).catch(() => {}); await sleep(1500); const tt = await toastTxt(); if (!/已刷新/.test(tt)) log('no refreshed note after button, toast=' + tt); }
+  if (await p.evaluate(() => document.documentElement.classList.contains('quick') ? false : true)) log('launch screen not skipped after refresh');
   await p.close();
 }
 // iPhone: no menu of ours, the system menu (take photo / photo library) opens straight away

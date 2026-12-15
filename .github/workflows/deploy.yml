@@ -49,6 +49,9 @@ jobs:
       - name: Deploy
         run: npx --yes firebase-tools@latest deploy --only hosting,firestore,storage,functions --project lke-plantation --non-interactive --force
 
+      - name: Keep phone numbers apart from the people list
+        run: NODE_PATH=functions/node_modules node tools/check/move-phones.js
+
       - name: Remove key
         if: always()
         run: shred -u "$RUNNER_TEMP/sa.json" || true
