@@ -63,3 +63,19 @@ problemReport	Laporan masalah
 shareCopied	Teks laporan disalin. Bisa ditempel ke WhatsApp.
 shareFail	Tidak bisa dibagikan. Coba lagi.
 tapAgain	Sudah siap. Ketuk sekali lagi.
+ts_overdue	Terlambat, belum selesai
+ts_late	Selesai terlambat
+ts_ontime	Selesai tepat waktu
+ts_running	Sedang berjalan
+dueOn	Batas {d}
+startDate	Tanggal mulai
+dueDate	Batas waktu
+howLong	Berapa hari
+durOneDay	1 hari
+durNDays	{n} hari
+durMonth	1 bulan
+durTwoMonths	2 bulan
+dueHint	Jumlah hari termasuk hari mulai (7 hari = hari mulai sampai hari ke-7). Jika lewat batas dan belum dikirim, tampil "Terlambat, belum selesai".
+dueBeforeStart	Batas waktu tidak boleh sebelum tanggal mulai
+dueTooLong	Paling lama {n} hari
+x_onTime	Tepat waktu

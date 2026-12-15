@@ -148,9 +148,11 @@
     if (!App.cfg.changelogPopup || !seen || seen === window.APP_VERSION) return;
     const news = (window.CHANGELOG || []).filter(c => vcmp(c.v, seen) > 0 || c.v === window.APP_VERSION).slice(0, 3);
     if (!news.length) return;
-    sheet({title: t('whatsNew'), sub: 'v' + window.APP_VERSION, body: App.changelogHtml(news), foot: `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
+    sheet({title: t('whatsNew'), sub: 'v' + window.APP_VERSION + (curRel() ? ' · ' + curRel() : ''), body: App.changelogHtml(news), foot: `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
   }
-  App.changelogHtml = list => list.map(c => `<div class="card flat"><div class="card-h"><h3>v${esc(c.v)}</h3><span class="muted">${esc(fmt.date(c.date))}</span></div><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${(c.items[DP.lang] || c.items['zh-Hans'] || c.items.en || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  const curRel = () => { const c = (window.CHANGELOG || []).find(x => x.v === window.APP_VERSION); return c ? fmt.release(c) : ''; };
+  App.releaseText = curRel;
+  App.changelogHtml = list => list.map(c => `<div class="card flat"><div class="card-h"><h3>v${esc(c.v)}</h3><span class="muted">${esc(fmt.release(c))}</span></div><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${(c.items[DP.lang] || c.items['zh-Hans'] || c.items.en || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
 
   // ---------- start-up ----------
   const root = document.getElementById('root');

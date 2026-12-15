@@ -63,3 +63,19 @@ problemReport	সমস্যার রিপোর্ট
 shareCopied	রিপোর্টের লেখা কপি হয়েছে। WhatsApp-এ পেস্ট করতে পারেন।
 shareFail	শেয়ার করা যায়নি। আবার চেষ্টা করুন।
 tapAgain	প্রস্তুত। আরেকবার চাপুন।
+ts_overdue	সময় পেরিয়েছে, শেষ হয়নি
+ts_late	দেরিতে শেষ
+ts_ontime	সময়মতো শেষ
+ts_running	চলছে
+dueOn	শেষ তারিখ {d}
+startDate	শুরুর তারিখ
+dueDate	শেষ তারিখ
+howLong	কত দিন
+durOneDay	1 দিন
+durNDays	{n} দিন
+durMonth	1 মাস
+durTwoMonths	2 মাস
+dueHint	দিনের সংখ্যায় শুরুর দিনও ধরা হয় (7 দিন = শুরুর দিন থেকে 7ম দিন)। শেষ তারিখ পেরিয়ে গেলেও না পাঠালে "সময় পেরিয়েছে, শেষ হয়নি" দেখাবে।
+dueBeforeStart	শেষ তারিখ শুরুর তারিখের আগে হতে পারে না
+dueTooLong	সর্বোচ্চ {n} দিন
+x_onTime	সময়মতো

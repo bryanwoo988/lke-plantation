@@ -331,11 +331,15 @@
   C.statusPill = s => DPUI.pill(t('st_' + s), L.statusPill(s));
   C.taskWhere = tk => [App.siteName(tk.site), tk.block ? App.blockName(tk.block) : '', tk.kind !== 'block' && L.treeCount(tk) ? t('nTrees', {n: L.treeCount(tk)}) : ''].filter(Boolean).join(' · ');
   C.people = uids => `<span class="avs">${(uids || []).slice(0, 4).map(u => DPUI.av(App.userOf(u) || {name: '?', id: u}, 'sm')).join('')}${(uids || []).length > 4 ? `<span class="av sm more">+${uids.length - 4}</span>` : ''}</span>`;
+  // start → due: "今天", or "12月15日 → 12月21日" for a task over several days
+  C.daysText = tk => L.multiDay(tk) ? C.dayLabel(tk.date) + ' → ' + C.dayLabel(L.dueOf(tk)) : C.dayLabel(tk.date);
+  // 逾期未完成 (red) / 逾期完成 (orange); with all, also 准时完成 (green) and 进行中
+  C.timePill = (tk, all = false) => { const s = L.timeState(tk); return s === 'overdue' ? DPUI.pill(t('ts_overdue'), 'red') : s === 'late' ? DPUI.pill(t('ts_late'), 'amber') : all && s === 'ontime' && L.multiDay(tk) ? DPUI.pill(t('ts_ontime'), 'green') : all && s === 'running' && L.multiDay(tk) ? DPUI.pill(t('ts_running'), 'blue') : ''; };
   C.taskRow = tk => {
-    const flags = L.taskFlags(tk);
-    return `<button class="li tap" data-task="${esc(tk.id)}"><span class="l-ic ${flags.length ? 'red' : 'brand'}">${icon(C.typeIcon(tk.type))}</span>
-      <span class="l-main"><b>${esc(App.typeName(tk.type))}${flags.length ? ` <span class="pill red sm">${icon('flag')}${esc(t('flagged'))}</span>` : ''}</b><small>${esc(C.taskWhere(tk))} · ${esc((tk.assignees || []).map(App.userName).join('、') || t('unassigned'))}</small></span>
-      <span class="l-end">${C.statusPill(tk.status)}${icon('chevR')}</span></button>`;
+    const flags = L.taskFlags(tk), late = L.timeState(tk) === 'overdue';
+    return `<button class="li tap" data-task="${esc(tk.id)}"><span class="l-ic ${flags.length || late ? 'red' : 'brand'}">${icon(C.typeIcon(tk.type))}</span>
+      <span class="l-main"><b>${esc(App.typeName(tk.type))}${flags.length ? ` <span class="pill red sm">${icon('flag')}${esc(t('flagged'))}</span>` : ''}</b><small>${esc(C.taskWhere(tk))} · ${esc((tk.assignees || []).map(App.userName).join('、') || t('unassigned'))}${L.multiDay(tk) || late ? ' · ' + esc(t('dueOn', {d: C.dayLabel(L.dueOf(tk))})) : ''}</small></span>
+      <span class="l-end">${C.timePill(tk)}${C.statusPill(tk.status)}${icon('chevR')}</span></button>`;
   };
 
   // ---------- tree-number box: type a number, see which tree it is ----------

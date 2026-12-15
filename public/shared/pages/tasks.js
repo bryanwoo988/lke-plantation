@@ -7,7 +7,7 @@
   const RANGES = {today: () => [DP.today(), DP.today()], tomorrow: () => [DP.addDays(DP.today(), 1), DP.addDays(DP.today(), 1)],
     week: () => [DP.addDays(DP.today(), -6), DP.addDays(DP.today(), 1)], month: () => [DP.addDays(DP.today(), -30), DP.addDays(DP.today(), 1)],
     quarter: () => [DP.addDays(DP.today(), -92), DP.addDays(DP.today(), 7)]};
-  const TABS = ['all', 'todo', 'doing', 'submitted', 'returned', 'approved', 'flagged'];
+  const TABS = ['all', 'overdue', 'todo', 'doing', 'submitted', 'returned', 'approved', 'flagged'];
 
   // ---------------- list ----------------
   App.page('tasks', {title: 'nav_tasks', icon: 'tasks', perm: 'assign', render(el, p) {
@@ -37,13 +37,15 @@
       if (un) un();
       const [a, b] = RANGES[st.range]();
       q('[data-list]').innerHTML = '<div class="center"><div class="spin"></div></div>';
-      un = App.watch('tasks', TaskOps.query(a, b), l => { tasks = l.filter(x => x.status !== 'cancelled'); draw(); });
+      // look back far enough to catch tasks that started earlier and still run (or are overdue) in this range
+      un = App.watch('tasks', TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b), l => { tasks = l.filter(x => x.status !== 'cancelled' && L.inRange(x, a, b)); draw(); });
     }
     function draw() {
       const base = tasks.filter(x => (!st.site || x.site === st.site) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who)));
-      const count = k => k === 'all' ? base.length : k === 'flagged' ? base.filter(x => L.taskFlags(x).length).length : base.filter(x => x.status === k).length;
-      q('[data-tabs]').innerHTML = TABS.map(k => `<button class="chip ${st.tab === k ? 'on' : ''}" data-tab="${k}">${esc(t(k === 'all' ? 'all' : k === 'flagged' ? 'flagged' : 'st_' + k))}<small>${count(k)}</small></button>`).join('');
-      const list = base.filter(x => st.tab === 'all' || (st.tab === 'flagged' ? L.taskFlags(x).length : x.status === st.tab)).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+      const isTab = (x, k) => k === 'all' || (k === 'flagged' ? L.taskFlags(x).length > 0 : k === 'overdue' ? L.timeState(x) === 'overdue' : x.status === k);
+      const count = k => base.filter(x => isTab(x, k)).length;
+      q('[data-tabs]').innerHTML = TABS.filter(k => k !== 'overdue' || count(k) || st.tab === k).map(k => `<button class="chip ${st.tab === k ? 'on' : ''} ${k === 'overdue' ? 'bad' : ''}" data-tab="${k}">${esc(t(k === 'all' ? 'all' : k === 'flagged' ? 'flagged' : k === 'overdue' ? 'ts_overdue' : 'st_' + k))}<small>${count(k)}</small></button>`).join('');
+      const list = base.filter(x => isTab(x, st.tab)).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
       if (!list.length) { q('[data-list]').innerHTML = `<div class="card">${empty('tasks', t('noTasks'), t('noTasksHint'), `<button class="btn primary" data-new2>${icon('plus')}${esc(t('newTask'))}</button>`)}</div>`; const n = q('[data-new2]'); if (n) n.onclick = () => App.go('newtask'); return; }
       const days = [...new Set(list.map(x => x.date))];
       q('[data-list]').innerHTML = days.map(d => `<div class="sec-h"><h2>${esc(PC.dayLabel(d))}</h2><span class="muted">${esc(fmt.date(d))} · ${list.filter(x => x.date === d).length}</span></div>
@@ -72,7 +74,7 @@
           ${tk.status !== 'approved' ? `<button class="btn danger sm" data-cancel>${icon('trash')}${esc(t('cancelTask'))}</button>` : ''}</div>
         <div class="hero-card">
           <span class="h-ic">${icon(ty.icon || 'tasks')}</span>
-          <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(PC.taskWhere(tk))} · ${esc(PC.dayLabel(tk.date))}</p></div>
+          <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(PC.taskWhere(tk))} · ${esc(PC.daysText(tk))}</p></div>
           ${PC.statusPill(tk.status)}
         </div>
         ${flags.length ? `<div class="note red">${icon('flag')}<span>${flags.map(f => esc(t('flag_' + f))).join('<br>')}</span></div>` : ''}
@@ -80,7 +82,7 @@
         <div class="cols" style="margin-top:16px">
           <div class="stack">
             <div class="card"><div class="card-h"><h3>${esc(t('details'))}</h3></div>
-              ${PC.kv([[t('site'), esc(App.siteLabel(tk.site))], [t('block'), esc(App.blockName(tk.block) || '—')], [t('date'), esc(fmt.date(tk.date))],
+              ${PC.kv([[t('site'), esc(App.siteLabel(tk.site))], [t('block'), esc(App.blockName(tk.block) || '—')], [t('date'), esc(L.multiDay(tk) ? fmt.date(tk.date) + ' → ' + fmt.date(L.dueOf(tk)) : fmt.date(tk.date)) + ' ' + PC.timePill(tk, true)],
                 [t('assignees'), (tk.assignees || []).length ? `<span class="plines">${tk.assignees.map(PC.personLine).join('')}</span>` : '—'], [t('createdBy'), esc(DP.uname(tk.byName) || App.userName(tk.by))],
                 (tk.planTrees || []).length ? [t('planTrees'), esc(tk.planTrees.map(L.treeCode).join(', '))] : null,
                 tk.plan && tk.plan.amount ? [t('planAmount'), esc(tk.plan.amount)] : null, tk.plan && tk.plan.product ? [t('f_product'), esc(stockName(tk.plan.product))] : null,
@@ -201,17 +203,22 @@
   function editTaskSheet(tk) {
     const ws = App.workersOf(tk.site).filter(u => DP.levelOf(u) >= DP.levelOf(App.user) || App.isMgmt());
     const sel = new Set(tk.assignees || []);
-    const s = sheet({title: t('editTask'), body: `<label class="field"><span>${esc(t('date'))}</span><input type="date" name="date" value="${esc(tk.date)}"></label>
+    const s = sheet({title: t('editTask'), body: `<div class="grid2"><label class="field"><span>${esc(t('startDate'))}</span><input type="date" name="date" value="${esc(tk.date)}"></label><label class="field"><span>${esc(t('dueDate'))}</span><input type="date" name="due" value="${esc(L.dueOf(tk))}"></label></div>
       <div class="field"><span>${esc(t('assignees'))}</span><div class="chips wrap" data-who>${ws.map(u => `<button type="button" class="chip ${sel.has(u.id) ? 'on' : ''}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}</div></div>
       <label class="field"><span>${esc(t('instructions'))}</span><textarea name="note">${esc(tk.note || '')}</textarea></label>`,
       foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
     s.q('[data-who]').onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; sel.has(b.dataset.u) ? sel.delete(b.dataset.u) : sel.add(b.dataset.u); b.classList.toggle('on'); };
-    s.q('[data-save]').onclick = async () => { await TaskOps.editTask(tk, {date: s.q('[name=date]').value, assignees: [...sel], note: s.q('[name=note]').value}); s.close(); toast(t('saved')); };
+    s.q('[data-save]').onclick = async () => {
+      const date = s.q('[name=date]').value || tk.date, due = s.q('[name=due]').value || date;
+      if (due < date) return toast(t('dueBeforeStart'), true);
+      if (DP.addDays(date, L.MAX_DAYS - 1) < due) return toast(t('dueTooLong', {n: L.MAX_DAYS}), true);
+      await TaskOps.editTask(tk, {date, due: due > date ? due : null, assignees: [...sel], note: s.q('[name=note]').value}); s.close(); toast(t('saved'));
+    };
   }
 
   // ---------------- new task ----------------
   App.page('newtask', {title: 'newTask', icon: 'plus', nav: 'tasks', perm: 'assign', render(el, p) {
-    const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), who: new Set(), trees: p.trees || '', note: p.note || ''};
+    const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || ''};
     const draw = () => {
       const ty = st.type ? App.typeOf(st.type) : null, blocks = App.blocksOf(st.site);
       const ws = App.workersOf(st.site).filter(u => u.active !== false && (App.isMgmt() || DP.levelOf(u) > DP.levelOf(App.user) || u.id === App.user.uid));
@@ -225,7 +232,10 @@
               : `<div class="note">${icon('info')}<span>${esc(t('noBlocksYet'))}</span></div>`}</div>
           ${ty.kind === 'tree' ? `<label class="field"><span>${esc(t('planTrees'))}</span><input name="trees" value="${esc(st.trees)}" placeholder="${esc(t('planTreesPh'))}"><small>${esc(t('planTreesNote'))}</small></label>` : ''}` : ''}</div></div>
         <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">3</span><h3>${esc(t('whenWho'))}</h3></div>
-          <div class="stack"><div class="field"><span>${esc(t('date'))}</span><div class="row"><div class="seg" data-day><button type="button" data-d="${DP.today()}">${esc(t('today'))}</button><button type="button" data-d="${DP.addDays(DP.today(), 1)}">${esc(t('tomorrow'))}</button></div><input type="date" name="date" value="${esc(st.date)}" style="max-width:190px"></div></div>
+          <div class="stack"><div class="field"><span>${esc(t('startDate'))}</span><div class="row"><div class="seg" data-day><button type="button" data-d="${DP.today()}">${esc(t('today'))}</button><button type="button" data-d="${DP.addDays(DP.today(), 1)}">${esc(t('tomorrow'))}</button></div><input type="date" name="date" value="${esc(st.date)}" style="max-width:190px"></div></div>
+          <div class="field"><span>${esc(t('howLong'))}</span><div class="chips wrap" data-dur>${[1, 3, 5, 7, 30, 60].map(n => `<button type="button" class="chip" data-n="${n}">${esc(n === 1 ? t('durOneDay') : n === 30 ? t('durMonth') : n === 60 ? t('durTwoMonths') : t('durNDays', {n}))}</button>`).join('')}</div>
+            <div class="row duerow"><span class="inwrap sm"><input type="number" name="days" min="1" max="${L.MAX_DAYS}" inputmode="numeric" value="${st.days}"><b class="post">${esc(t('days'))}</b></span><span class="muted">→ ${esc(t('dueDate'))}</span><input type="date" name="due" value="${esc(DP.addDays(st.date, st.days - 1))}" min="${esc(st.date)}" style="max-width:190px"></div>
+            <small>${esc(t('dueHint'))}</small></div>
           <div class="field"><span>${esc(t('assignees'))}<em>*</em></span>${ws.length ? `<div class="people-pick" data-who>${ws.map(u => `<button type="button" class="pp ${st.who.has(u.id) ? 'on' : ''}" data-u="${u.id}">${av(u, 'sm')}<span>${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>${icon('check')}</button>`).join('')}</div>` : `<div class="note">${icon('info')}<span>${esc(t('noWorkersHere'))}</span></div>`}</div></div></div>
         <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">4</span><h3>${esc(t('instructions'))}</h3></div>
           <div class="stack">${ty && ty.kind === 'block' && L.mode(ty, 'amount') !== 'off' ? `<label class="field"><span>${esc(t('planAmount'))}</span><input name="amount" placeholder="${esc(t('planAmountPh'))}"></label>` : ''}
@@ -237,15 +247,26 @@
       </form>`;
       const f = $('form', el);
       $$('[data-d]', el).forEach(b => b.classList.toggle('on', b.dataset.d === st.date));
+      // days ↔ due date: type how many days and the due date fills in, or pick the due date and the days follow
+      const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
+      const showDur = () => { f.elements.days.value = st.days; f.elements.due.value = DP.addDays(st.date, st.days - 1); f.elements.due.min = st.date; $$('[data-n]', el).forEach(x => x.classList.toggle('on', +x.dataset.n === st.days)); };
+      const setDays = n => { st.days = Math.max(1, Math.min(L.MAX_DAYS, Math.round(+n) || 1)); showDur(); };
+      if (f.elements.days) {
+        showDur();
+        f.elements.days.oninput = () => { const n = +f.elements.days.value; if (n >= 1) { st.days = Math.min(L.MAX_DAYS, Math.round(n)); f.elements.due.value = DP.addDays(st.date, st.days - 1); $$('[data-n]', el).forEach(x => x.classList.toggle('on', +x.dataset.n === st.days)); } };
+        f.elements.days.onchange = () => setDays(f.elements.days.value);
+        f.elements.due.onchange = () => { const v = f.elements.due.value; if (!v) return showDur(); const n = dayDiff(st.date, v) + 1; if (n < 1) { toast(t('dueBeforeStart'), true); return showDur(); } if (n > L.MAX_DAYS) toast(t('dueTooLong', {n: L.MAX_DAYS}), true); setDays(n); };
+      }
       f.onclick = e => {
+        const nb = e.target.closest('[data-n]'); if (nb) { setDays(nb.dataset.n); return; }
         const ty2 = e.target.closest('[data-ty]'); if (ty2) { save(); st.type = ty2.dataset.ty; draw(); return; }
         const b = e.target.closest('[data-b]'); if (b) { st.blocks.has(b.dataset.b) ? st.blocks.delete(b.dataset.b) : st.blocks.add(b.dataset.b); b.classList.toggle('on'); return; }
         const u = e.target.closest('[data-u]'); if (u) { st.who.has(u.dataset.u) ? st.who.delete(u.dataset.u) : st.who.add(u.dataset.u); u.classList.toggle('on'); return; }
-        const d = e.target.closest('[data-d]'); if (d) { st.date = d.dataset.d; f.elements.date.value = st.date; $$('[data-d]', el).forEach(x => x.classList.toggle('on', x === d)); }
+        const d = e.target.closest('[data-d]'); if (d) { st.date = d.dataset.d; f.elements.date.value = st.date; $$('[data-d]', el).forEach(x => x.classList.toggle('on', x === d)); if (f.elements.days) showDur(); }
         if (e.target.closest('[data-cancel]')) App.back('tasks');
       };
       const ss = $('select[data-site]', el); ss.onchange = () => { save(); st.site = ss.value; App.setSite(st.site); st.blocks.clear(); st.who.clear(); draw(); };
-      f.elements.date.onchange = () => { st.date = f.elements.date.value; $$('[data-d]', el).forEach(x => x.classList.toggle('on', x.dataset.d === st.date)); };
+      f.elements.date.onchange = () => { st.date = f.elements.date.value || DP.today(); $$('[data-d]', el).forEach(x => x.classList.toggle('on', x.dataset.d === st.date)); if (f.elements.days) showDur(); };
       function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; }
       f.onsubmit = async e => {
         e.preventDefault(); save();
@@ -258,7 +279,7 @@
         const btn = $('button.primary', f); btn.disabled = true;
         let last = null;
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
-          last = await TaskOps.create({type: ty.id, site: st.site, block: b, date: st.date, assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked)});
+          last = await TaskOps.create({type: ty.id, site: st.site, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked)});
         toast(t('taskSent', {n: ty.kind === 'block' ? blocks.length : 1}));
         App.go('tasks', {range: st.date > DP.today() ? 'tomorrow' : 'today'});
       };

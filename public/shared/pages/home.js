@@ -12,7 +12,7 @@
       <span class="tc-ic">${icon(ty.icon || 'tasks')}</span>
       <span class="tc-b"><b>${esc(App.typeName(tk.type))}</b><small>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : ''}</small>
         ${ret && tk.review && tk.review.reason ? `<span class="tc-note">${icon('undo')}${esc(tk.review.reason)}</span>` : tk.note ? `<span class="tc-note">${esc(tk.note)}</span>` : ''}
-        <span class="tc-m">${PC.statusPill(tk.status)}${ty.kind === 'tree' && n ? `<span class="pill">${icon('tree')}${n}</span>` : ''}${(tk.assignees || []).length > 1 ? PC.people(tk.assignees) : ''}</span></span>
+        <span class="tc-m">${PC.timePill(tk)}${PC.statusPill(tk.status)}${L.multiDay(tk) && !['submitted', 'approved'].includes(tk.status) ? `<span class="pill">${icon('cal')}${esc(t('dueOn', {d: PC.dayLabel(L.dueOf(tk))}))}</span>` : ''}${ty.kind === 'tree' && n ? `<span class="pill">${icon('tree')}${n}</span>` : ''}${(tk.assignees || []).length > 1 ? PC.people(tk.assignees) : ''}</span></span>
       <span class="tc-go">${esc(t(ACT[tk.status] || 'viewWork'))}${icon('chevR')}</span></button>`;
   };
   PC.bigTaskCard = bigCard;
@@ -22,9 +22,9 @@
     let mine = [], all = [], news = [], probs = [], reviews = 0;
     el.innerHTML = `<div class="hello"><div><h1>${esc(t('helloName', {n: DP.firstName(App.user.name)}))}</h1><p>${esc(fmt.day(today))}</p></div>${DPUI.refreshBtn()}${DPUI.av(App.user, 'lg')}</div><div data-body><div class="loading"><div class="spin"></div></div></div>`;
     // my own work (managers can be given work too)
-    App.watch('tasks', {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -14)], ['date', '<=', DP.addDays(today, 7)]]}, l => { mine = l.filter(x => x.status !== 'cancelled'); draw(); });
+    App.watch('tasks', {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 7)]]}, l => { mine = l.filter(x => x.status !== 'cancelled'); draw(); });
     if (mgr) {
-      App.watch('tasks', TaskOps.query(today, tmr), l => { all = l.filter(x => x.status !== 'cancelled'); draw(); });
+      App.watch('tasks', TaskOps.query(DP.addDays(today, -L.MAX_DAYS), tmr), l => { all = l.filter(x => x.status !== 'cancelled'); draw(); });
       App.watch('tasks', {where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.mySites().slice(0, 30)]])]}, l => { reviews = l.length; App.badge('tasks', l.length); draw(); });
       App.watch('problems', {where: [['site', 'in', App.mySites().slice(0, 30)]]}, l => { probs = l.filter(x => x.status === 'open'); App.badge('problems', probs.length); draw(); });
     }
@@ -33,13 +33,13 @@
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 30); }
     function draw0() {
       const open = mine.filter(x => ['todo', 'doing', 'returned'].includes(x.status));
-      const now = open.filter(x => x.date <= today).sort((a, b) => (b.status === 'returned') - (a.status === 'returned') || (b.status === 'doing') - (a.status === 'doing') || a.date.localeCompare(b.date));
+      const now = open.filter(x => x.date <= today).sort((a, b) => (b.status === 'returned') - (a.status === 'returned') || (b.status === 'doing') - (a.status === 'doing') || (L.timeState(b) === 'overdue') - (L.timeState(a) === 'overdue') || L.dueOf(a).localeCompare(L.dueOf(b)));
       const later = mine.filter(x => x.date === tmr && x.status === 'todo');
       const doneToday = mine.filter(x => x.date === today && ['submitted', 'approved'].includes(x.status));
       let h = '';
       if (news.length) h += `<div class="stack">${news.slice(0, 2).map(n => `<button class="card news-c tap" data-go="news">${PC.newsCard(n)}</button>`).join('')}</div>`;
       if (mgr) {
-        const td = all.filter(x => x.date === today), by = {};
+        const td = all.filter(x => L.inRange(x, today, today)), by = {};
         td.forEach(x => (by[x.site] = by[x.site] || []).push(x));
         h += `<div class="kpis three"><button class="kpi ${reviews ? 'warn' : ''}" data-go="tasks"><small>${icon('review')}${esc(t('waitingReview'))}</small><b class="num">${reviews}</b></button>
           <button class="kpi ${probs.length ? 'bad' : ''}" data-go="problems"><small>${icon('bug')}${esc(t('openProblems'))}</small><b class="num">${probs.length}</b></button>

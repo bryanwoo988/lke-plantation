@@ -251,3 +251,19 @@ foundN	{n} found	找到 {n} 个	{n} ditemui
 nothingTicked	Nothing ticked	没有勾选	Tiada yang ditanda
 replaceAsk	Replace {n} words in {l}? Everyone in the company will see it.	替换{l}里的 {n} 个字？全公司的人都会看到。	Ganti {n} perkataan dalam {l}? Semua orang dalam syarikat akan nampak.
 x_filled	Filled in	填写内容	Diisi
+ts_overdue	Overdue	逾期未完成	Lewat, belum siap
+ts_late	Done late	逾期完成	Siap lewat
+ts_ontime	Done on time	准时完成	Siap tepat masa
+ts_running	In progress	进行中	Sedang berjalan
+dueOn	Due {d}	截止 {d}	Tamat {d}
+startDate	Start date	开始日期	Tarikh mula
+dueDate	Due date	截止日期	Tarikh tamat
+howLong	How many days	做几天	Berapa hari
+durOneDay	1 day	1 天	1 hari
+durNDays	{n} days	{n} 天	{n} hari
+durMonth	1 month	1 个月	1 bulan
+durTwoMonths	2 months	2 个月	2 bulan
+dueHint	The days include the start day (7 days = start day to the 7th day). If it is not sent by the due date it shows "Overdue".	天数包括开始那天（7 天 = 开始日到第 7 天）。过了截止日期还没送出，会显示「逾期未完成」。	Bilangan hari termasuk hari mula (7 hari = hari mula hingga hari ke-7). Jika belum dihantar selepas tarikh tamat, ia dipapar "Lewat, belum siap".
+dueBeforeStart	The due date cannot be before the start date	截止日期不能早过开始日期	Tarikh tamat tidak boleh sebelum tarikh mula
+dueTooLong	At most {n} days	最多 {n} 天	Paling lama {n} hari
+x_onTime	On time	准时	Tepat masa

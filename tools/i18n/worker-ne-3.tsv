@@ -63,3 +63,19 @@ problemReport	समस्या रिपोर्ट
 shareCopied	रिपोर्टको लेख कपी भयो। WhatsApp मा टाँस्न सकिन्छ।
 shareFail	सेयर गर्न सकिएन। फेरि प्रयास गर्नुहोस्।
 tapAgain	तयार भयो। फेरि एक पटक थिच्नुहोस्।
+ts_overdue	म्याद नाघ्यो, सकिएन
+ts_late	ढिलो सकियो
+ts_ontime	समयमै सकियो
+ts_running	चलिरहेको
+dueOn	म्याद {d}
+startDate	सुरु मिति
+dueDate	अन्तिम मिति
+howLong	कति दिन
+durOneDay	1 दिन
+durNDays	{n} दिन
+durMonth	1 महिना
+durTwoMonths	2 महिना
+dueHint	दिनको सङ्ख्यामा सुरु दिन पनि गनिन्छ (7 दिन = सुरु दिनदेखि 7औँ दिनसम्म)। अन्तिम मिति नाघेर पनि नपठाए "म्याद नाघ्यो, सकिएन" देखिन्छ।
+dueBeforeStart	अन्तिम मिति सुरु मितिभन्दा अघि हुन सक्दैन
+dueTooLong	बढीमा {n} दिन
+x_onTime	समयमै

@@ -304,7 +304,7 @@
 
   // ---------- version ----------
   App.page('version', {title: 'nav_version', icon: 'info', render(el) {
-    el.innerHTML = DPUI.mtitle(t('nav_version')) + `<div class="card hero-card"><div class="h-ic">${DPUI.LOGO}</div><div class="grow"><h1>${esc(t(App.cfg.sub))}</h1><p>${esc(t('versionN', {v: window.APP_VERSION}))}${DP.demo ? ' · ' + esc(t('demoMode')) : ''}</p></div><button class="btn line" data-check>${icon('refresh')}${esc(t('checkUpdate'))}</button></div>
+    el.innerHTML = DPUI.mtitle(t('nav_version')) + `<div class="card hero-card"><div class="h-ic">${DPUI.LOGO}</div><div class="grow"><h1>${esc(t(App.cfg.sub))}</h1><p>${esc(t('versionN', {v: window.APP_VERSION}))}${App.releaseText && App.releaseText() ? ' · ' + esc(App.releaseText()) : ''}${DP.demo ? ' · ' + esc(t('demoMode')) : ''}</p></div><button class="btn line" data-check>${icon('refresh')}${esc(t('checkUpdate'))}</button></div>
       <div class="sec-h"><h3>${esc(t('changelog'))}</h3></div>${App.changelogHtml(window.CHANGELOG || [])}`;
     // asks the server which version is live (never a saved copy); a newer one is put in by itself
     $('[data-check]', el).onclick = async () => {

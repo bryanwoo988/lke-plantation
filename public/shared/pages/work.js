@@ -23,10 +23,10 @@
       const showRecipe = stockItem && (App.isManager() || tk.showRecipe);
       saveForm();
       el.innerHTML = `
-        <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>${PC.statusPill(tk.status)}</div>
+        <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>${PC.timePill(tk, true)}${PC.statusPill(tk.status)}</div>
         <div class="hero-card big">
           <span class="h-ic">${icon(ty.icon || 'tasks')}</span>
-          <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : ''} · ${esc(PC.dayLabel(tk.date))}</p></div>
+          <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : ''} · ${esc(PC.daysText(tk))}</p></div>
         </div>
         ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
         ${tk.status === 'submitted' ? `<div class="note info">${icon('send')}<span>${esc(t('waitingCheck'))}</span></div>` : ''}

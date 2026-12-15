@@ -16,11 +16,11 @@
 
   async function create(d) {
     const ty = App.typeOf(d.type);
-    const doc = {type: d.type, kind: ty.kind, site: d.site, block: d.block || null, date: d.date, assignees: d.assignees || [],
+    const doc = {type: d.type, kind: ty.kind, site: d.site, block: d.block || null, date: d.date, ...(d.due && d.due > d.date ? {due: d.due} : {}), assignees: d.assignees || [],
       planTrees: d.planTrees || [], note: d.note || '', plan: d.plan || {}, showRecipe: !!d.showRecipe, by: me(), byName: App.user.name,
       status: 'todo', entries: {}, sessions: {}, values: {}, treeIds: [], doneBy: [], returnedCount: 0, createdAt: Date.now()};
     const id = await S().add('tasks', doc);
-    App.notify(doc.assignees, 'taskNew', {type: App.typeName(d.type), date: d.date, page: 'work', params: {id}});
+    App.notify(doc.assignees, 'taskNew', {type: App.typeName(d.type), date: d.due && d.due > d.date ? d.date + ' → ' + d.due : d.date, page: 'work', params: {id}});
     return id;
   }
 

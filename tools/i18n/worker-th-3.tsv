@@ -63,3 +63,19 @@ problemReport	รายงานปัญหา
 shareCopied	คัดลอกข้อความรายงานแล้ว วางใน WhatsApp ได้
 shareFail	แชร์ไม่ได้ ลองอีกครั้ง
 tapAgain	พร้อมแล้ว กดอีกครั้ง
+ts_overdue	เลยกำหนด ยังไม่เสร็จ
+ts_late	เสร็จช้ากว่ากำหนด
+ts_ontime	เสร็จตรงเวลา
+ts_running	กำลังทำ
+dueOn	กำหนดส่ง {d}
+startDate	วันเริ่ม
+dueDate	วันกำหนดส่ง
+howLong	ทำกี่วัน
+durOneDay	1 วัน
+durNDays	{n} วัน
+durMonth	1 เดือน
+durTwoMonths	2 เดือน
+dueHint	จำนวนวันนับรวมวันเริ่ม (7 วัน = วันเริ่มถึงวันที่ 7) ถ้าเลยกำหนดแล้วยังไม่ส่ง จะแสดง "เลยกำหนด ยังไม่เสร็จ"
+dueBeforeStart	วันกำหนดส่งต้องไม่ก่อนวันเริ่ม
+dueTooLong	นานสุด {n} วัน
+x_onTime	ตรงเวลา

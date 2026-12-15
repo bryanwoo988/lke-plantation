@@ -90,6 +90,8 @@
     day: v => v ? new Intl.DateTimeFormat(loc(), {month: 'short', day: 'numeric', weekday: 'short'}).format(asDate(v)) : '',
     time: v => v ? new Intl.DateTimeFormat(loc(), {hour: '2-digit', minute: '2-digit'}).format(asDate(v)) : '',
     dt: v => v ? new Intl.DateTimeFormat(loc(), {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}).format(asDate(v)) : '',
+    // release time of a version: shown in Malaysia time, 24-hour, so it reads the same on every phone
+    release: c => !c ? '' : c.at ? new Intl.DateTimeFormat(loc(), {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Kuala_Lumpur'}).format(new Date(c.at)) : fmt.date(c.date),
     n: (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString(loc(), {maximumFractionDigits: d}),
     ago(v) {
       const ms = DP.toMs(v); if (!ms) return '';

@@ -49,6 +49,23 @@
   const optName = (ty, c, o) => nameIn('opt', ty.id + ':' + c.id + ':' + o, o);
   const mode = (ty, f) => (ty && ty.fields && ty.fields[f]) || 'off';
 
+  // ---------- start and due date ----------
+  // A task runs from `date` (start) to `due` (last day; old tasks have none, so due = start).
+  // Lists look back this many days so tasks that started earlier and are still running show up.
+  const MAX_DAYS = 62;
+  const dueOf = tk => tk && tk.due && tk.due > tk.date ? tk.due : (tk && tk.date) || '';
+  const multiDay = tk => !!(tk && tk.due && tk.due > tk.date);
+  // overdue: past the due day and not sent; late: sent after the due day; ontime: sent by the due day; running: within the days
+  function timeState(tk, today = DP.today()) {
+    if (!tk || tk.status === 'cancelled' || !tk.date) return '';
+    const due = dueOf(tk);
+    if (tk.status === 'submitted' || tk.status === 'approved') { const at = tk.submittedAt ? DP.ymd(new Date(tk.submittedAt)) : ''; return at && at > due ? 'late' : 'ontime'; }
+    if (today > due) return 'overdue';
+    return tk.date <= today ? 'running' : 'later';
+  }
+  // the task's days overlap [a, b], or it is overdue (still open past its due day)
+  const inRange = (tk, a, b, today = DP.today()) => (tk.date <= b && dueOf(tk) >= a) || timeState(tk, today) === 'overdue';
+
   // ---------- durian seasons ----------
   // From the days that had tying or harvesting: a gap longer than gapDays starts a new season.
   function seasonsFrom(days, gapDays = 60) {
@@ -255,7 +272,7 @@
     points: {}, managersCanAddWorkers: false, roles: [], perms: null,
   };
 
-  window.DPLogic = {treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, measName, customOf, cfKey, cfName, optName,
+  window.DPLogic = {MAX_DAYS, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, measName, customOf, cfKey, cfName, optName,
     seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, centroid, polyArea,
     PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, DEFAULT_SETTINGS};

@@ -63,3 +63,19 @@ problemReport	Báo cáo sự cố
 shareCopied	Đã sao chép nội dung báo cáo. Có thể dán vào WhatsApp.
 shareFail	Không chia sẻ được. Hãy thử lại.
 tapAgain	Đã sẵn sàng. Hãy bấm thêm lần nữa.
+ts_overdue	Quá hạn, chưa xong
+ts_late	Xong trễ hạn
+ts_ontime	Xong đúng hạn
+ts_running	Đang làm
+dueOn	Hạn {d}
+startDate	Ngày bắt đầu
+dueDate	Hạn chót
+howLong	Làm mấy ngày
+durOneDay	1 ngày
+durNDays	{n} ngày
+durMonth	1 tháng
+durTwoMonths	2 tháng
+dueHint	Số ngày tính cả ngày bắt đầu (7 ngày = từ ngày bắt đầu đến ngày thứ 7). Quá hạn mà chưa gửi sẽ hiện "Quá hạn, chưa xong".
+dueBeforeStart	Hạn chót không thể trước ngày bắt đầu
+dueTooLong	Tối đa {n} ngày
+x_onTime	Đúng hạn

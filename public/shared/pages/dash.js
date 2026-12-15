@@ -56,17 +56,18 @@
     const today = DP.today();
     const W = {
       kpis() {
-        const td = tasks.filter(x => x.date === today), done = td.filter(x => ['submitted', 'approved'].includes(x.status)).length;
+        const td = tasks.filter(x => L.inRange(x, today, today)), over = tasks.filter(x => L.timeState(x, today) === 'overdue').length, done = td.filter(x => ['submitted', 'approved'].includes(x.status)).length;
         const wait = tasks.filter(x => x.status === 'submitted').length;
         const m = PC.monthOf(), harv = tasks.filter(x => x.type === 'harvest' && x.date.startsWith(m)).reduce((a, x) => a + L.entryList(x).reduce((b, e) => b + (+e.count || 0), 0), 0);
         return `<div class="kpis">
           <button class="kpi" data-go="tasks"><small>${icon('tasks')}${esc(t('todayTasks'))}</small><b class="num">${done}<small>/${td.length}</small></b><div class="progress"><i style="width:${td.length ? done / td.length * 100 : 0}%"></i></div></button>
           <button class="kpi ${wait ? 'warn' : ''}" data-go="tasks" data-p="flagged"><small>${icon('review')}${esc(t('waitingReview'))}</small><b class="num">${wait}</b></button>
           <button class="kpi ${probs.length ? 'bad' : ''}" data-go="problems"><small>${icon('bug')}${esc(t('openProblems'))}</small><b class="num">${probs.length}</b></button>
+          ${over ? `<button class="kpi bad" data-go="tasks" data-p="overdue"><small>${icon('clock')}${esc(t('ts_overdue'))}</small><b class="num">${over}</b></button>` : ''}
           <button class="kpi" data-go="yield"><small>${icon('fruit')}${esc(t('harvestedThisMonth'))}</small><b class="num">${fmt.n(harv)}</b></button></div>`;
       },
       today() {
-        const td = tasks.filter(x => x.date === today);
+        const td = tasks.filter(x => L.inRange(x, today, today));
         const by = {}; td.forEach(x => (by[x.site] = by[x.site] || []).push(x));
         const sites = Object.keys(by).sort((a, b) => App.mySites().indexOf(a) - App.mySites().indexOf(b));
         return !td.length ? empty('tasks', t('noTasksToday'), '', App.can('assign') ? `<button class="btn sm primary" data-go="newtask">${icon('plus')}${esc(t('newTask'))}</button>` : '')
