@@ -1,10 +1,10 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
-  {v: '1.1.5', date: '2026-12-15', items: {
-    'zh-Hans': ['导入树资料：读完 Excel 后，最上面会写「还没有存进去」，并有导入按钮；存不进去时会清楚显示，不会说成功。', '铃铛、头像、语言选单：再按一次会收起来，按外面也会收起来。', '地图右上角的区块按钮：再按一次会收起来；手机上按地图也会收起来。'],
-    'zh-Hant': ['導入樹資料：讀完 Excel 後，最上面會寫「還沒有存進去」，並有導入按鈕；存不進去時會清楚顯示，不會說成功。', '鈴鐺、頭像、語言選單：再按一次會收起來，按外面也會收起來。', '地圖右上角的區塊按鈕：再按一次會收起來；手機上按地圖也會收起來。'],
-    en: ['Tree import: after reading the Excel file, the top says "Not saved yet" with an Import button; if saving fails it says so clearly and never shows success.', 'Bell, profile and language menus: tap again to close, or tap outside.', 'Map blocks button (top right): tap again to close; on phones a tap on the map closes it too.'],
-    ms: ['Import pokok: selepas baca Excel, bahagian atas tunjuk "Belum disimpan" dengan butang Import; jika gagal disimpan, ia jelas dan tidak tunjuk berjaya.', 'Menu loceng, profil dan bahasa: tekan lagi untuk tutup, atau tekan di luar.', 'Butang blok peta (atas kanan): tekan lagi untuk tutup; di telefon tekan peta juga menutupnya.'],
+  {v: '1.1.6', date: '2026-12-15', items: {
+    'zh-Hans': ['导入树资料：读完 Excel 后，最上面会写「还没有存进去」，并有导入按钮；存不进去时会清楚显示，不会说成功。', '铃铛、头像、语言选单：再按一次会收起来，按外面也会收起来。', '地图右上角的区块按钮：再按一次会收起来；手机上按地图也会收起来。', '地图上方的地区按钮移到第二行，不再被「卫星图」挡住。'],
+    'zh-Hant': ['導入樹資料：讀完 Excel 後，最上面會寫「還沒有存進去」，並有導入按鈕；存不進去時會清楚顯示，不會說成功。', '鈴鐺、頭像、語言選單：再按一次會收起來，按外面也會收起來。', '地圖右上角的區塊按鈕：再按一次會收起來；手機上按地圖也會收起來。', '地圖上方的地區按鈕移到第二行，不再被「衛星圖」擋住。'],
+    en: ['Tree import: after reading the Excel file, the top says "Not saved yet" with an Import button; if saving fails it says so clearly and never shows success.', 'Bell, profile and language menus: tap again to close, or tap outside.', 'Map blocks button (top right): tap again to close; on phones a tap on the map closes it too.', 'The site buttons on the map moved to a second row, so the map style button no longer covers them.'],
+    ms: ['Import pokok: selepas baca Excel, bahagian atas tunjuk "Belum disimpan" dengan butang Import; jika gagal disimpan, ia jelas dan tidak tunjuk berjaya.', 'Menu loceng, profil dan bahasa: tekan lagi untuk tutup, atau tekan di luar.', 'Butang blok peta (atas kanan): tekan lagi untuk tutup; di telefon tekan peta juga menutupnya.', 'Butang tapak di peta dipindah ke baris kedua supaya tidak dilindungi butang jenis peta.'],
   }},
   {v: '1.1.4', date: '2026-12-15', items: {
     'zh-Hans': ['修好：还没有地区时，总览等页面会显示「这一页出了问题」。导入树资料后，地区选择会马上出现。'],
