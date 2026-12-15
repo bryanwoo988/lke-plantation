@@ -45,6 +45,7 @@
   // ---------- list for managers and up ----------
   App.page('problems', {title: 'nav_problems', icon: 'bug', perm: 'problems', render(el, p) {
     const st = {tab: p.tab || 'open', site: ''};
+    App.keepState(() => ({tab: st.tab}));
     let list = [];
     el.innerHTML = DPUI.mtitle(t('nav_problems')) + `<div class="pagehead"><p>${esc(t('problemsLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-new>${icon('plus')}${esc(t('reportProblem'))}</button></div></div>
       <div class="toolbar"><div class="seg" data-tabs>${['open', 'seen', 'resolved'].map(k => `<button data-t="${k}">${esc(t('ps_' + k))}<b class="badge" data-n="${k}"></b></button>`).join('')}</div>${App.siteSel('', {all: true})}</div><div data-list></div>`;

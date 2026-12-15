@@ -15,6 +15,7 @@
   // ---------------- list ----------------
   App.page('tasks', {title: 'nav_tasks', icon: 'tasks', perm: 'assign', render(el, p) {
     const st = {range: p.range || DP.ls.get('dp.tr') || 'week', tab: p.tab || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: ''};
+    App.keepState(() => ({range: st.range, tab: st.tab, site: st.site, type: st.type, who: st.who}));
     let tasks = [];
     el.innerHTML = DPUI.mtitle(t('nav_tasks')) + `<div class="pagehead"><p>${esc(t('tasksLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-new>${icon('plus')}${esc(t('newTask'))}</button></div></div>
       <div class="toolbar">

@@ -53,8 +53,11 @@
   App.watch = (c, q, cb) => { const un = DPStore.watch(c, cb, q); pageSubs.push(un); return un; };
   // runs cb now (once the page is on screen) and again whenever people / sites / settings / store change
   App.onData = cb => { dataSubs.push(cb); setTimeout(() => { if (dataSubs.includes(cb)) try { cb(); } catch (e) { console.error(e); } }, 0); };
-  const endPage = () => { pageSubs.forEach(f => { try { f(); } catch (e) {} }); pageSubs = []; dataSubs = []; $$('.batchbar').forEach(x => x.remove()); };
+  const endPage = () => { pageSubs.forEach(f => { try { f(); } catch (e) {} }); pageSubs = []; dataSubs = []; keepFn = null; $$('.batchbar').forEach(x => x.remove()); };
   App.keep = fn => pageSubs.push(fn);
+  // a page can say which of its choices (tab, filters) to keep when everything is redrawn in a new language
+  let keepFn = null;
+  App.keepState = fn => { keepFn = fn; };
 
   // ---------- routing (#/page?x=1) ----------
   const parse = () => {
@@ -71,14 +74,15 @@
   App.back = fallback => { if (history.length > 1) history.back(); else App.go(fallback || App.cfg.home(App.user)); };
   let shell = null;
   function allowed(p) { return p && (!p.perm || App.can(p.perm)) && (!p.show || p.show(App.user)); }
-  function render() {
+  function render(keep) {
     if (!shell) return;
     endPage();
     let {id, params} = parse();
+    if (keep && typeof keep === 'object') params = {...params, ...Object.fromEntries(Object.entries(keep).filter(([, v]) => v != null && v !== ''))};
     let p = App.pages[id];
     if (!allowed(p)) { id = App.cfg.home(App.user); p = App.pages[id]; params = {}; }
     App.cur = {id, params};
-    window.scrollTo(0, 0);
+    if (!keep) window.scrollTo(0, 0);
     const title = typeof p.title === 'function' ? p.title(params) : t(p.title);
     shell.active(p.nav || id, title, p.sub ? p.sub(params) : '');
     shell.full(!!p.full);
@@ -229,7 +233,16 @@
       toast(t(c === 'permission-denied' ? 'saveNoPerm' : 'saveFailed') + (c ? ' ' + t('errCode', {c}) : ''), true); };
     addEventListener('online', sync); addEventListener('offline', sync); sync();
   }
-  App.rebuild = () => { buildShell(); render(); };
+  // a new language redraws everything in place: same page, same tab (kept in the address) and the same place on the page.
+  // Lists can arrive a moment later, so the place is set again a few times until the page is long enough (unless the person scrolls).
+  App.rebuild = () => {
+    const y = scrollY, h = location.hash; let kept = null; try { kept = keepFn && keepFn(); } catch (e) {} buildShell(); render(kept || true);
+    if (!y) return;
+    let moved = false; const stop = () => { moved = true; };
+    addEventListener('touchstart', stop, {once: true, passive: true}); addEventListener('wheel', stop, {once: true, passive: true});
+    const put = () => { if (!moved && location.hash === h && Math.abs(scrollY - y) > 2) scrollTo(0, y); };
+    put(); requestAnimationFrame(put); [120, 350, 700, 1200].forEach(ms => setTimeout(put, ms));
+  };
   // ---------- upload status: one line near the top of the home page, a sheet with the details ----------
   // what is waiting on this phone (changes + photos), whether it is uploading now, how far, and any problem
   App.syncState = () => {

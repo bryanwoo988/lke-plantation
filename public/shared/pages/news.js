@@ -13,6 +13,7 @@
   App.page('news', {title: 'nav_news', icon: 'megaphone', render(el, p) {
     const canPost = App.isManager();
     const st = {tab: p.tab || 'news'};
+    App.keepState(() => ({tab: st.tab}));
     let news = [], posts = [];
     el.innerHTML = DPUI.mtitle(t('nav_news')) + `<div class="pagehead"><p>${esc(t('newsLead'))}</p>${canPost ? `<div class="row"><button class="btn line" data-post>${icon('camera')}${esc(t('newPost'))}</button><button class="btn primary" data-new>${icon('megaphone')}${esc(t('newAnnouncement'))}</button></div>` : ''}</div>
       ${canPost ? `<div class="seg" data-tabs><button data-t="news">${esc(t('announcements'))}</button><button data-t="posts">${esc(t('sitePhotos'))}</button></div>` : ''}<div data-body></div>`;

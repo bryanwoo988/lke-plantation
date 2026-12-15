@@ -1263,3 +1263,9 @@ html.wdragging .leaflet-container *{pointer-events:none}
 .maplay{z-index:950}
 .maplay .lay{max-width:calc(100vw - 40px)}
 .maplay .lay button{white-space:nowrap}
+/* 1.4.4: add button at the top of a settings list; save is a full-width green bar, set apart from any add button above it */
+.addtop{margin:0 0 14px}
+.card>.addtop:first-child{margin:0 0 14px}
+.savebar{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.savebar .btn{min-height:46px;font-size:15px}
+.cfields>.btn{margin-top:10px}

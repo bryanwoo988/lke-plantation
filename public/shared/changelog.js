@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.4', date: '2026-12-15', items: {
+    'zh-Hans': ['换语言时不会再跳回页面最上面：留在同一页、同一个位置，选好的分页和筛选也保留。', '设置：「新增任务模板」移到最上面，是绿色的大按钮；新增后会自动滑到新的模板。园区、品种、问题种类、测量项目、单位也一样，新增都在最上面。', '每个模板卡片的「保存」改成卡片底部一整条绿色按钮，和「加栏位」之间有分隔线，不会再挤在一起。其他设置的保存按钮也一样。'],
+    'zh-Hant': ['換語言時不會再跳回頁面最上面：留在同一頁、同一個位置，選好的分頁和篩選也保留。', '設置：「新增任務模板」移到最上面，是綠色的大按鈕；新增後會自動滑到新的模板。園區、品種、問題種類、測量項目、單位也一樣，新增都在最上面。', '每個模板卡片的「保存」改成卡片底部一整條綠色按鈕，和「加欄位」之間有分隔線，不會再擠在一起。其他設置的保存按鈕也一樣。'],
+    en: ['Changing the language no longer jumps to the top: you stay on the same page at the same place, with your tab and filters kept.', 'Settings: “New task template” is now a big green button at the top, and the page scrolls to the new template after you add it. Gardens, varieties, problem kinds, measurements and units also have their add at the top.', 'Each template card now ends with a full-width green Save, set apart from “Add field” by a line. Other settings Save buttons match.'],
+    ms: ['Menukar bahasa tidak lagi melompat ke atas: anda kekal di halaman dan tempat yang sama, dengan tab dan penapis dikekalkan.', 'Tetapan: “Templat tugasan baharu” kini butang hijau besar di atas, dan halaman bergerak ke templat baharu selepas ditambah. Kebun, varieti, jenis masalah, ukuran dan unit juga ada butang tambah di atas.', 'Setiap kad templat kini berakhir dengan butang Simpan hijau selebar kad, dipisahkan daripada “Tambah ruangan” dengan garisan. Butang Simpan tetapan lain juga sama.'],
+  }},
   {v: '1.4.3', date: '2026-12-15', items: {
     'zh-Hans': ['地图：打开「卫星图」选单时，上面的园区按钮会先让开，不会再盖住选单；点地图或选好后选单关上，园区按钮回来。长的名字不会被切掉。'],
     'zh-Hant': ['地圖：打開「衛星圖」選單時，上面的園區按鈕會先讓開，不會再蓋住選單；點地圖或選好後選單關上，園區按鈕回來。長的名字不會被切掉。'],

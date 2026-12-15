@@ -19,6 +19,7 @@
   const monthsBack = () => { const ds = allMoves.map(m => m.date).filter(Boolean).sort(); if (!ds.length) return 18; const [y, m] = ds[0].split('-').map(Number), n = new Date(); return Math.max(18, (n.getFullYear() - y) * 12 + n.getMonth() + 1 - m + 1); };
   App.page('stock', {title: 'nav_stock', icon: 'box', perm: 'stock', render(el, p) {
     const st = {tab: p.tab || 'bal', month: PC.monthOf(), site: ''};
+    App.keepState(() => ({tab: st.tab}));
     let moves = [];
     el.innerHTML = DPUI.mtitle(t('nav_stock')) + `<div class="pagehead"><p>${esc(t('stockLead'))}</p><div class="row">${App.isMgmt() ? `<button class="btn line" data-simp>${icon('upload')}${esc(t('importExcel'))}</button>` : ''}${PC.xbtn()}<button class="btn line" data-items>${icon('settings')}${esc(t('stockItems'))}</button><button class="btn soft" data-out>${icon('minus')}${esc(t('stockOut'))}</button><button class="btn primary" data-in>${icon('plus')}${esc(t('stockIn'))}</button></div></div>
       <div class="toolbar"><div class="seg" data-tabs><button data-t="bal">${esc(t('balance'))}</button><button data-t="moves">${esc(t('movements'))}</button></div><span data-mo></span>${App.siteSel('', {all: true})}</div><div data-body></div>`;

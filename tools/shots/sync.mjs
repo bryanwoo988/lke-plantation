@@ -64,6 +64,18 @@ for (const app of ['workers', 'management']) {
       const kept = await p.evaluate(() => { const f = document.querySelector('#content').firstElementChild; return !!(f && f.dataset.mark === '1'); });
       check(kept, `tab ${id}: tapping it again 3 times keeps the page (no rebuild)`);
     }
+    // changing the language keeps the page, the place on it and the chosen tab
+    {
+      const pg = app === 'workers' ? 'more' : 'tasks';
+      await p.evaluate(pg => App.go(pg, pg === 'tasks' ? {range: 'quarter'} : {}), pg); await sleep(1500);
+      const tab = await p.evaluate(() => { const c = [...document.querySelectorAll('[data-tabs] [data-tab]')].find(b => b.dataset.tab !== 'all' && !b.classList.contains('on')); if (c) c.click(); return c ? c.dataset.tab : ''; }); await sleep(600);
+      await p.evaluate(() => { document.querySelector('#content').style.paddingBottom = '1600px'; scrollTo(0, 500); }); await sleep(400);
+      const y0 = await p.evaluate(() => scrollY), h0 = await p.evaluate(() => location.hash);
+      await p.evaluate(() => DP.setLang('en')); await sleep(1600);
+      const r = await p.evaluate(() => ({y: scrollY, h: location.hash, tab: (document.querySelector('[data-tabs] .on') || {dataset: {}}).dataset.tab || '', en: /[A-Za-z]{3}/.test(document.querySelector('.dock').innerText)}));
+      check(r.en && r.h === h0 && Math.abs(r.y - y0) < 40 && (!tab || r.tab === tab), `language change on ${pg}: page ${r.h} (was ${h0}), place ${r.y} (was ${y0}), tab "${r.tab}" (was "${tab}")`);
+      await p.evaluate(() => DP.setLang('zh-Hans')); await sleep(1200);
+    }
     // map page: the background-map list is on top of the garden chips and nothing covers any of its rows, in every language
     for (const lang of (app === 'workers' ? ['zh-Hant', 'en', 'ms', 'my', 'km', 'th', 'vi', 'id', 'bn', 'ne', 'zh-Hans'] : ['zh-Hant', 'en', 'ms', 'zh-Hans'])) {
       await p.evaluate(l => DP.setLang(l), lang); await sleep(1200);
@@ -83,6 +95,27 @@ for (const app of ['workers', 'management']) {
     }
     await p.evaluate(() => DP.setLang('zh-Hans')); await sleep(1200);
     if (app === 'management') {
+      // settings: the add button is right under the title, green and full width; in every template card Save is a full-width green bar set apart from "add field"
+      for (const lang of ['zh-Hans', 'zh-Hant', 'en', 'ms']) {
+        await p.evaluate(l => DP.setLang(l), lang); await sleep(1200);
+        await p.evaluate(() => App.go('settings', {tab: 'types'})); await sleep(1500);
+        const r = await p.evaluate(() => {
+          const h = document.querySelector('[data-body] .sec-h'), add = document.querySelector('[data-addtype]'), card = document.querySelector('.tcard');
+          const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+          const R = e => e.getBoundingClientRect();
+          const cards = [...document.querySelectorAll('.tcard')].map(c => { const s = c.querySelector('[data-savety]'), f = c.querySelector('[data-cfadd]'), bar = s.closest('.savebar'); return {name: c.querySelector('h3').innerText.trim(), gap: Math.round(R(s).top - R(f).bottom), w: Math.round(R(s).width / (R(c).width - 2 * parseFloat(getComputedStyle(c).paddingLeft)) * 100), line: !!bar && parseFloat(getComputedStyle(bar).borderTopWidth) > 0}; });
+          return {underTitle: Math.round(R(add).top - R(h).bottom), aboveCards: R(add).bottom < R(card).top, green: add.classList.contains('primary') && acc.length > 0, full: Math.round(R(add).width) >= Math.round(R(document.querySelector('[data-body]')).width) - 2, text: add.innerText.trim(), cards};
+        });
+        check(r.underTitle >= 0 && r.underTitle < 40 && r.aboveCards && r.green && r.full, `${lang}: "${r.text}" is ${r.underTitle}px under the title, above the templates, green, full width`);
+        check(r.cards.length && r.cards.every(c => c.gap >= 24 && c.w >= 95 && c.line), `${lang}: Save in ${r.cards.length} template cards is full width with a line above it: ` + r.cards.map(c => `${c.name} gap ${c.gap}px width ${c.w}%${c.line ? '' : ' NO LINE'}`).join(', '));
+        if (lang === 'zh-Hans') { await p.screenshot({path: `${OUT}/${app}-templates-top.png`}); const c = await p.$('.tcard'); await c.screenshot({path: `${OUT}/${app}-template-card.png`}); }
+        for (const tab of ['sites', 'varieties', 'problems', 'measure', 'units']) {
+          await p.evaluate(tab => App.go('settings', {tab}), tab); await sleep(900);
+          const first = await p.evaluate(() => { const h = document.querySelector('[data-body] .sec-h'), n = h && h.nextElementSibling; const lists = [...document.querySelectorAll('[data-body] form[data-addf]')]; return lists.length ? lists.every(f => f.matches('.addtop') && !f.previousElementSibling) && (!!n && (n.matches('.addtop') || !!n.querySelector('.addtop'))) : !!n && (n.matches('.addtop') || !!n.querySelector(':scope > .addtop')); });
+          check(first, `${lang}: ${tab} has its add at the top, right under the title`);
+        }
+      }
+      await p.evaluate(() => DP.setLang('zh-Hans')); await sleep(1200);
       // dashboard map, every garden: never 0 trees / empty while coming back to it
       const sites = await p.evaluate(() => App.mySites());
       for (const s of sites) {

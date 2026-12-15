@@ -23,6 +23,7 @@
 
   App.page('people', {title: 'nav_people', icon: 'users', perm: 'people', render(el, p) {
     const st = {tab: p.tab || 'all', q: ''};
+    App.keepState(() => ({tab: st.tab}));
     el.innerHTML = DPUI.mtitle(t('nav_people')) + `<div class="pagehead"><p>${esc(t('peopleLead'))}</p><div class="row">${PC.xbtn()}${App.canAddPeople() ? `<button class="btn primary" data-add>${icon('plus')}${esc(t('addPerson'))}</button>` : ''}</div></div>
       <div class="toolbar"><div class="seg" data-tabs>${['all', 'management', 'manager', 'worker', 'inactive'].map(k => `<button data-t="${k}">${esc(t(k === 'all' ? 'all' : k === 'inactive' ? 'inactive' : 'role_' + k))}<b class="badge sm" data-n="${k}"></b></button>`).join('')}</div>${PC.searchBox(t('searchPerson'))}</div><div data-list></div>`;
     const add = $('[data-add]', el); if (add) add.onclick = () => editPerson(null);

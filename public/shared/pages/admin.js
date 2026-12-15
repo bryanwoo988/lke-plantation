@@ -9,9 +9,11 @@
   const UNIT_BUILTIN = ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'], STOCK_BUILTIN = ['fertilizer', 'pesticide', 'other'];
   const BUILTIN_KINDS = ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other'];
   const WS = {q: '', lang: DP.lang, changed: false, shown: 80, ready: false, focus: null};
+  let JUMP = null;   // a template just added: scroll to its card once it shows
 
   App.page('settings', {title: 'nav_settings', icon: 'settings', perm: 'settings', render(el, p) {
     let tab = p.tab || 'general';
+    App.keepState(() => ({tab}));
     const ws = WS;   // kept across re-renders, so saving a word keeps the search, the list length and the place
     el.innerHTML = DPUI.mtitle(t('nav_settings')) + `<div class="settings"><nav class="snav">${TABS.map(([k, ic]) => `<button data-t="${k}">${icon(ic)}<span>${esc(t('set_' + k))}</span></button>`).join('')}</nav><div class="sbody" data-body></div></div>`;
     $('.snav', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; history.replaceState(null, '', '#/settings?tab=' + tab); draw(); } };
@@ -25,16 +27,16 @@
           <label class="fieldrow"><span><b>${esc(t('farMetres'))}</b><br><small class="muted">${esc(t('farMetresHint'))}</small></span><span class="inwrap sm"><input type="number" min="5" max="500" name="farMetres" value="${esc(S.farMetres)}"><b class="post">m</b></span></label>
           <label class="fieldrow"><span><b>${esc(t('autoDeduct'))}</b><br><small class="muted">${esc(t('autoDeductHint'))}</small></span><span class="switch"><input type="checkbox" name="autoDeduct" ${S.autoDeduct ? 'checked' : ''}><span></span></span></label>
           <label class="fieldrow"><span><b>${esc(t('managersAdd'))}</b><br><small class="muted">${esc(t('managersAddHint'))}</small></span><span class="switch"><input type="checkbox" name="managersCanAddWorkers" ${S.managersCanAddWorkers ? 'checked' : ''} ${App.user.role !== 'superadmin' ? 'disabled' : ''}><span></span></span></label>
-          <div class="row end"><button class="btn primary" data-save>${esc(t('save'))}</button></div></div>`,
-        sites: () => `<div class="card pad0"><div class="list">${App.sites.map((s, i) => `<div class="li"><span class="l-ic brand"><b>${esc(s.id)}</b></span><span class="l-main"><input class="cellin" data-sn="${esc(s.id)}" value="${esc(s.name)}"></span><span class="l-end"><button class="iconbtn sm" data-up="${i}" ${i ? '' : 'disabled'}>${icon('chevU')}</button><button class="iconbtn sm" data-down="${i}" ${i < App.sites.length - 1 ? '' : 'disabled'}>${icon('chevD')}</button><button class="iconbtn sm" data-dels="${esc(s.id)}">${icon('trash')}</button></span></div>`).join('') || empty('map', t('noSites'))}</div></div>
-          <div class="card"><div class="card-h"><h3>${esc(t('addSite'))}</h3></div><div class="grid2"><label class="field"><span>${esc(t('siteCode'))}</span><input name="code" maxlength="4" placeholder="AX" style="text-transform:uppercase"><small>${esc(t('siteCodeHint'))}</small></label><label class="field"><span>${esc(t('siteName'))}</span><input name="name"></label></div><div class="row end"><button class="btn primary" data-adds>${icon('plus')}${esc(t('add'))}</button></div></div>`,
-        types: () => `<div class="stack">${App.types.map(ty => typeCard(ty)).join('')}</div><button class="btn line block" data-addtype>${icon('plus')}${esc(t('addTaskType'))}</button>`,
+          <div class="savebar"><button class="btn primary block" data-save>${esc(t('save'))}</button></div></div>`,
+        sites: () => `<div class="card addtop"><div class="card-h"><h3>${esc(t('addSite'))}</h3></div><div class="grid2"><label class="field"><span>${esc(t('siteCode'))}</span><input name="code" maxlength="4" placeholder="AX" style="text-transform:uppercase"><small>${esc(t('siteCodeHint'))}</small></label><label class="field"><span>${esc(t('siteName'))}</span><input name="name"></label></div><div class="savebar"><button class="btn primary block" data-adds>${icon('plus')}${esc(t('add'))}</button></div></div>
+          <div class="card pad0"><div class="list">${App.sites.map((s, i) => `<div class="li"><span class="l-ic brand"><b>${esc(s.id)}</b></span><span class="l-main"><input class="cellin" data-sn="${esc(s.id)}" value="${esc(s.name)}"></span><span class="l-end"><button class="iconbtn sm" data-up="${i}" ${i ? '' : 'disabled'}>${icon('chevU')}</button><button class="iconbtn sm" data-down="${i}" ${i < App.sites.length - 1 ? '' : 'disabled'}>${icon('chevD')}</button><button class="iconbtn sm" data-dels="${esc(s.id)}">${icon('trash')}</button></span></div>`).join('') || empty('map', t('noSites'))}</div></div>`,
+        types: () => `<button class="btn primary block addtop" data-addtype>${icon('plus')}${esc(t('addTaskType'))}</button><div class="stack">${App.types.map(ty => typeCard(ty)).join('')}</div>`,
         varieties: () => listEditor('varieties', S.varieties || [], x => L.varName(x)),
         problems: () => listEditor('problemKinds', S.problemKinds || [], k => window.problemKindName ? problemKindName(k) : k),
         words: () => wordsTab(),
-        measure: () => `<div class="stack">${(S.measureItems || []).map((m, i) => `<div class="card mitem" data-mi="${i}"><div class="grid4"><label class="field"><span>${esc(t('itemName'))}</span><input data-f="name" value="${esc(m.name)}"></label><label class="field"><span>${esc(t('unit'))}</span><input data-f="unit" value="${esc(m.unit || '')}"></label><label class="field"><span>${esc(t('minNormal'))}</span><input data-f="min" type="number" step="any" value="${esc(m.min ?? '')}"></label><label class="field"><span>${esc(t('maxNormal'))}</span><input data-f="max" type="number" step="any" value="${esc(m.max ?? '')}"></label></div>
+        measure: () => `<button class="btn primary block addtop" data-addm>${icon('plus')}${esc(t('addMeasureItem'))}</button><div class="stack">${(S.measureItems || []).map((m, i) => `<div class="card mitem" data-mi="${i}"><div class="grid4"><label class="field"><span>${esc(t('itemName'))}</span><input data-f="name" value="${esc(m.name)}"></label><label class="field"><span>${esc(t('unit'))}</span><input data-f="unit" value="${esc(m.unit || '')}"></label><label class="field"><span>${esc(t('minNormal'))}</span><input data-f="min" type="number" step="any" value="${esc(m.min ?? '')}"></label><label class="field"><span>${esc(t('maxNormal'))}</span><input data-f="max" type="number" step="any" value="${esc(m.max ?? '')}"></label></div>
             <div class="row sp"><label class="switch"><input type="checkbox" data-f="onDash" ${m.onDash ? 'checked' : ''}><span></span>${esc(t('showOnDash'))}</label><span class="row">${m.id ? `<button class="btn sm ghost" data-trm="${i}">${icon('globe')}${esc(t('namesPerLang'))}</button>` : ''}<button class="btn sm ghost danger" data-delm="${i}">${icon('trash')}${esc(t('delete'))}</button></span></div></div>`).join('')}
-            <div class="row sp"><button class="btn line" data-addm>${icon('plus')}${esc(t('addMeasureItem'))}</button><button class="btn primary" data-savem>${esc(t('save'))}</button></div></div>`,
+            ${(S.measureItems || []).length ? `<div><button class="btn primary block" data-savem>${esc(t('save'))}</button></div>` : ''}</div>`,
         units: () => {
           const sf = {...L.DEFAULT_SETTINGS.stockFields, ...(S.stockFields || {})}, seg = (k, m) => `<div class="seg sm" data-sfm="${esc(k)}">${['off', 'optional', 'required'].map(x => `<button data-m="${x}" class="${m === x ? 'on' : ''}">${esc(t('fm_' + x))}</button>`).join('')}</div>`;
           return `<div class="stack"><div><h3 class="sub-h">${esc(t('stockKinds'))}</h3>${listEditor('stockKinds', S.stockKinds || L.DEFAULT_SETTINGS.stockKinds, k => window.stockKindName ? stockKindName(k) : k)}</div>
@@ -43,15 +45,15 @@
             <div class="fmodes"><div class="fm"><span>${esc(t('item'))} · ${esc(t('quantity'))} · ${esc(t('date'))}</span>${pill(t('fm_required'), 'green')}</div>
             ${['supplier', 'site', 'block', 'person', 'note'].map(f => `<div class="fm"><span>${esc(t(f === 'person' ? 'sf_person' : f === 'supplier' ? 'sf_supplier' : f))}</span>${seg(f, sf[f])}</div>`).join('')}
             ${(S.stockCustom || []).map((c, i) => `<div class="fm" data-sc="${i}"><span class="inwrap grow"><input data-scn value="${esc(c.name)}"></span>${seg('c' + i, c.mode || 'optional')}<button class="iconbtn sm" data-scdel="${i}" aria-label="${esc(t('delete'))}">${icon('trash')}</button></div>`).join('')}</div>
-            <div class="row sp" style="margin-top:12px"><button class="btn line" data-scadd>${icon('plus')}${esc(t('addField'))}</button><button class="btn primary" data-sfsave>${esc(t('save'))}</button></div></div></div>`;
+            <button class="btn sm line" data-scadd style="margin-top:12px">${icon('plus')}${esc(t('addField'))}</button><div class="savebar"><button class="btn primary block" data-sfsave>${esc(t('save'))}</button></div></div></div>`;
         },
       }[tab])();
       wire(body);
+      if (JUMP) { const c = body.querySelector(`[data-ty="${CSS.escape(JUMP)}"]`); if (c) { JUMP = null; setTimeout(() => c.scrollIntoView({behavior: 'smooth', block: 'start'}), 60); } }
     }
     function listEditor(key, list, label) {
-      return `<div class="card"><div class="chips edit" data-list="${key}">${list.map((v, i) => `<span class="chip on"><button type="button" class="ctr" data-tr="${i}" title="${esc(t('namesPerLang'))}">${esc(label(v))}${icon('globe')}</button><button class="x" data-rm="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('') || `<span class="muted">${esc(t('nothingYet'))}</span>`}</div>
-        ${list.length ? `<p class="muted sm" style="margin-top:10px">${esc(t('tapToTranslate'))}</p>` : ''}
-        <form class="row" data-addf="${key}" style="margin-top:14px"><div class="inwrap grow"><input name="v" placeholder="${esc(t('addNew'))}"></div><button class="btn primary">${icon('plus')}${esc(t('add'))}</button></form></div>`;
+      return `<div class="card"><form class="row addtop" data-addf="${key}"><div class="inwrap grow"><input name="v" placeholder="${esc(t('addNew'))}"></div><button class="btn primary">${icon('plus')}${esc(t('add'))}</button></form><div class="chips edit" data-list="${key}">${list.map((v, i) => `<span class="chip on"><button type="button" class="ctr" data-tr="${i}" title="${esc(t('namesPerLang'))}">${esc(label(v))}${icon('globe')}</button><button class="x" data-rm="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('') || `<span class="muted">${esc(t('nothingYet'))}</span>`}</div>
+        ${list.length ? `<p class="muted sm" style="margin-top:10px">${esc(t('tapToTranslate'))}</p>` : ''}</div>`;
     }
     function typeCard(ty) {
       const fields = L.fieldsOfKind(ty.kind);
@@ -62,7 +64,7 @@
         <div class="fmodes">${fields.map(f => `<div class="fm"><span>${esc(t('f_' + f))}${f === 'eremark' ? ` <small class="muted">${esc(t('perTreeRow'))}</small>` : ''}</span><div class="seg sm" data-fm="${f}">${['off', 'optional', 'required'].map(m => `<button data-m="${m}" class="${L.mode(ty, f) === m ? 'on' : ''}">${esc(t('fm_' + m))}</button>`).join('')}</div></div>`).join('')}</div>
         <div class="cfields"><h4>${esc(t('ownFields'))}</h4><p class="muted sm">${esc(t('ownFieldsHint'))}</p><div class="stack sm" data-cfs>${L.customOf(ty).map(c => cfRow(ty, {...c, saved: true})).join('')}</div>
           <button type="button" class="btn sm line" data-cfadd>${icon('plus')}${esc(t('addField'))}</button></div>
-        <div class="row end"><button class="btn sm primary" data-savety="${esc(ty.id)}">${esc(t('save'))}</button></div></div>`;
+        <div class="savebar"><button class="btn primary block" data-savety="${esc(ty.id)}">${esc(t('save'))}</button></div></div>`;
     }
     // one of a template's own fields: name, kind of answer (text / number / choice + choices), off / optional / required
     function cfRow(ty, c) {
@@ -155,7 +157,7 @@
         const name = s.q('[name=n]').value.trim(); if (!name) return toast(t('enterName'), true);
         const fields = Object.fromEntries(L.fieldsOfKind(kind).map(f => [f, f === 'remark' || f === 'photo' ? 'optional' : 'off']));
         const ty = {id: 'c' + DP.newId().slice(0, 8), name, kind, icon: ic, order: 20 + App.types.length, fields};
-        saveS({taskTypes: [...(App.settings.taskTypes || []), ty]}, 'taskTypes'); s.close();
+        JUMP = ty.id; saveS({taskTypes: [...(App.settings.taskTypes || []), ty]}, 'taskTypes'); s.close();
       };
     }
     // ---------- 用语与翻译: every word of both apps, plus the names set in Settings, per language ----------
