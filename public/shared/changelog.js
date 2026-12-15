@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.5', date: '2026-12-15', items: {
+    'zh-Hans': ['地图：卫星图上的细白线已经修好。地图缩放到两个级别之间时，iPhone 会在图块的接缝处留下一条浅色线；现在相邻的图块会稍微重叠，接缝不会再露出来。'],
+    'zh-Hant': ['地圖：衛星圖上的細白線已經修好。地圖縮放到兩個級別之間時，iPhone 會在圖塊的接縫處留下一條淺色線；現在相鄰的圖塊會稍微重疊，接縫不會再露出來。'],
+    en: ['Map: the thin white lines on the satellite map are fixed. When the map was zoomed between two levels, iPhones left a light line where two map tiles met; neighbouring tiles now overlap slightly so the join never shows.'],
+    ms: ['Peta: garisan putih nipis pada peta satelit telah dibaiki. Apabila peta dizum di antara dua tahap, iPhone meninggalkan garisan cerah di sambungan jubin peta; kini jubin bersebelahan bertindih sedikit supaya sambungan tidak kelihatan.'],
+  }},
   {v: '1.4.4', date: '2026-12-15', items: {
     'zh-Hans': ['换语言时不会再跳回页面最上面：留在同一页、同一个位置，选好的分页和筛选也保留。', '设置：「新增任务模板」移到最上面，是绿色的大按钮；新增后会自动滑到新的模板。园区、品种、问题种类、测量项目、单位也一样，新增都在最上面。', '每个模板卡片的「保存」改成卡片底部一整条绿色按钮，和「加栏位」之间有分隔线，不会再挤在一起。其他设置的保存按钮也一样。'],
     'zh-Hant': ['換語言時不會再跳回頁面最上面：留在同一頁、同一個位置，選好的分頁和篩選也保留。', '設置：「新增任務模板」移到最上面，是綠色的大按鈕；新增後會自動滑到新的模板。園區、品種、問題種類、測量項目、單位也一樣，新增都在最上面。', '每個模板卡片的「保存」改成卡片底部一整條綠色按鈕，和「加欄位」之間有分隔線，不會再擠在一起。其他設置的保存按鈕也一樣。'],

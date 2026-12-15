@@ -4,6 +4,13 @@
   const {esc, t, $} = DP;
   const {icon} = DPUI;
   const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+  // The map zooms smoothly (in-between zoom levels), so every tile is drawn scaled and its edges are soft.
+  // Safari (iPhone) leaves a thin light line where two soft edges meet. Drawing each tile 1px bigger makes
+  // neighbours overlap and closes the line; the picture is stretched by 1/256, which can't be seen.
+  if (window.L && L.GridLayer && !L.GridLayer.prototype._dpOverlap) {
+    const init = L.GridLayer.prototype._initTile;
+    L.GridLayer.include({_dpOverlap: true, _initTile(tile) { init.call(this, tile); const s = this.getTileSize(); tile.style.width = s.x + 1 + 'px'; tile.style.height = s.y + 1 + 'px'; }});
+  }
   const ESRI = n => `https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}?blankTile=false`;
   const LAYERS = {
     sat: {name: 'layerSat', url: ESRI('World_Imagery'), attr: 'Tiles © Esri — Maxar, Earthstar Geographics', max: 19},
