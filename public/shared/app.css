@@ -296,7 +296,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .demo-strip{display:flex;align-items:center;gap:8px;margin:0 28px 6px;padding:8px 14px;border-radius:12px;background:var(--gold-soft);color:var(--warn);font-size:13px;font-weight:700}
 .demo-strip svg.i{width:16px;height:16px}
 .sec-h{display:flex;align-items:center;gap:12px;margin:24px 0 12px;flex-wrap:wrap}
-.sec-h h2{font-size:17px;flex:1}
+.sec-h h2{font-size:17px;flex:1 0 auto;max-width:100%}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .toolbar .grow{min-width:180px}
 .pagehead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
@@ -866,6 +866,17 @@ dialog.viewer::backdrop{background:transparent}
 .mapbox.mini{height:220px;min-height:0;border-radius:0}
 .mapbox.dashmap{height:320px;min-height:0;margin-bottom:10px}
 .mapbox.drawing .leaflet-container{cursor:crosshair}
+/* drawing a block: trees, sites and other blocks fade and let taps through, so a tap on a tree adds a corner there */
+.mapbox.drawing :is(.leaflet-marker-pane,.leaflet-overlay-pane,.leaflet-shadow-pane,.leaflet-tooltip-pane,.leaflet-popup-pane){opacity:.35}
+.mapbox.drawing :is(.leaflet-marker-pane,.leaflet-overlay-pane,.leaflet-shadow-pane,.leaflet-tooltip-pane,.leaflet-popup-pane),.mapbox.drawing :is(.leaflet-marker-pane,.leaflet-overlay-pane,.leaflet-shadow-pane,.leaflet-tooltip-pane,.leaflet-popup-pane) *{pointer-events:none!important}
+.leaflet-dpPts-pane .dpt{width:26px;height:26px;border-radius:50%;display:block}
+.leaflet-dpPts-pane .dpt::after{content:'';position:absolute;inset:6px;border-radius:50%;background:#ffd34d;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.leaflet-dpPts-pane .dpt.first::after{background:#2a7cff}
+.leaflet-dpPts-pane .dpt.ready::after{inset:2px;animation:dpready 1.2s ease-in-out infinite}
+@keyframes dpready{50%{box-shadow:0 0 0 7px rgba(42,124,255,.35),0 1px 4px rgba(0,0,0,.45)}}
+.leaflet-dpPts-pane .dmid{width:26px;height:26px;display:grid!important;place-items:center;color:#1b1b1b;font:800 15px/1 system-ui;opacity:.9}
+.leaflet-dpPts-pane .dmid::before{content:'';position:absolute;inset:6px;border-radius:50%;background:rgba(255,255,255,.85);border:1.5px solid #ffd34d;z-index:-1}
+.leaflet-dpPts-pane .dpt,.leaflet-dpPts-pane .dmid{cursor:grab;touch-action:none}
 .tpop .tp-y{display:flex;gap:12px;margin-top:6px;font-weight:800}
 .tpop .tp-y span{display:inline-flex;align-items:center;gap:5px}.tpop .tp-y svg.i{width:16px;height:16px;color:var(--gold)}
 
@@ -900,8 +911,8 @@ dialog.viewer::backdrop{background:transparent}
 @media (pointer:coarse){.wr-se{width:38px;height:38px}}
 .wfoot{display:flex;justify-content:center;padding:4px 0}
 .grip{display:grid;place-items:center;color:var(--ink-3);cursor:grab;padding:4px}
-.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:end;margin-bottom:16px}
-.pod{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:18px 10px;position:relative}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-bottom:16px}
+.pod{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:18px 10px;position:relative}
 .pod b{font-size:14.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pod span{color:var(--ink-2);font-weight:700;font-size:13px}
 .pod::before{position:absolute;top:-12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;box-shadow:var(--shadow-sm)}

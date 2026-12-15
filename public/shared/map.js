@@ -173,10 +173,11 @@
         const bad = data.ctx.badBlocks && data.ctx.badBlocks[b.id];
         L.polygon(b.poly, {color: bad ? '#ff4d52' : '#ffffff', weight: bad ? 3.5 : 2.2, dashArray: bad ? null : '6 5', fillColor: bad ? '#ff4d52' : '#2fae6f', fillOpacity: .08, interactive: !!opts.onBlock})
           .bindTooltip(esc(b.name) + (bad ? ' ⚠' : ''), {permanent: true, direction: 'center', className: 'blocklbl'})
-          .on('click', () => opts.onBlock && opts.onBlock(b)).addTo(blockLayer);
+          .on('click', () => !drawing && opts.onBlock && opts.onBlock(b)).addTo(blockLayer);
       }
     }
     const pop = (tr, ll) => {
+      if (drawing) return; // while drawing a block, a tree under the finger is just a place for a corner
       if (opts.onTree) opts.onTree(tr);
       if (opts.popup) L.popup({maxWidth: 280, minWidth: 220, offset: mode() === 'icons' ? [0, -26] : [0, -4]}).setLatLng(ll).setContent(opts.popup(tr)).openOn(map);
     };
@@ -208,7 +209,7 @@
         if (typeof s.lat !== 'number' || typeof s.lng !== 'number') continue;
         if (m !== 'sites' && (s.id === cur || map.getZoom() >= 16)) continue;
         L.marker([s.lat, s.lng], {icon: L.divIcon({className: 'sitebub-w', html: `<div class="sitebub"><b>${DPUI.fmt.n(s.n || 0)}</b><small>${esc(t('trees'))}</small></div><span class="sitebub-n">${esc(s.name)}</span>`, iconSize: [110, 96], iconAnchor: [55, 34]})})
-          .on('click', () => opts.onSite && opts.onSite(s.id)).addTo(siteLayer);
+          .on('click', () => !drawing && opts.onSite && opts.onSite(s.id)).addTo(siteLayer);
       }
     }
     let lastMode = null;
@@ -243,32 +244,84 @@
     map.on('zoomend', () => render(false));
     map.on('moveend', () => { if (mode() === 'icons') buildIcons(); });
 
-    // ---- block drawing: tap points, then Done ----
+    // ---- block drawing: tap corners one by one; the outline stays open until the first corner is tapped again or Done ----
+    // corners can be dragged, a + on an edge adds a corner, undo steps back; a crossed outline is not saved
     let drawing = null;
+    if (!map.getPane('dpDraw')) { map.createPane('dpDraw').style.zIndex = 640; map.createPane('dpPts').style.zIndex = 645; }
+    const crosses = pts => {
+      const n = pts.length; if (n < 4) return false;
+      const o = (a, b, c) => Math.sign((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]));
+      const hit = (p1, p2, p3, p4) => o(p1, p2, p3) * o(p1, p2, p4) < 0 && o(p3, p4, p1) * o(p3, p4, p2) < 0;
+      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+        if (j === i + 1 || (i === 0 && j === n - 1)) continue;
+        if (hit(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n])) return true;
+      }
+      return false;
+    };
     function startDraw(start = [], onDone) {
       stopDraw();
-      const pts = start.map(p => [...p]);
+      let pts = start.map(p => [...p]), closed = pts.length >= 3;
+      const hist = [];
+      const snap = () => { hist.push({pts: pts.map(p => [...p]), closed}); if (hist.length > 60) hist.shift(); };
+      const r7 = ll => [+ll.lat.toFixed(7), +ll.lng.toFixed(7)];
       const bar = document.createElement('div'); bar.className = 'drawbar';
       el.appendChild(bar); L.DomEvent.disableClickPropagation(bar);
-      const line = L.polygon(pts, {color: '#ffd34d', weight: 3, fillOpacity: .15}).addTo(map);
-      const dots = L.layerGroup().addTo(map);
-      const redraw = () => {
-        line.setLatLngs(pts); dots.clearLayers();
-        pts.forEach((p, i) => L.circleMarker(p, {radius: 6, color: '#fff', weight: 2, fillColor: i === 0 ? '#2a7cff' : '#ffd34d', fillOpacity: 1}).addTo(dots));
-        bar.innerHTML = `${icon('polygon')}<span>${esc(t('drawHint', {n: pts.length}))}</span>
-          <button class="btn sm ghost ico" data-u title="${esc(t('undo'))}">${icon('undo')}</button>
-          <button class="btn sm ghost" data-c>${esc(t('cancel'))}</button>
-          <button class="btn sm primary" data-d ${pts.length < 3 ? 'disabled' : ''}>${esc(t('done'))}</button>`;
+      const lineOpts = {pane: 'dpDraw', interactive: false};
+      const open = L.polyline([], {...lineOpts, color: '#ffd34d', weight: 3}).addTo(map);
+      const hint = L.polyline([], {...lineOpts, color: '#ffd34d', weight: 2, opacity: .7, dashArray: '6 8'}).addTo(map);
+      const shape = L.polygon([], {...lineOpts, color: '#ffd34d', weight: 3, fillOpacity: .18}).addTo(map);
+      const handles = L.layerGroup().addTo(map);
+      const ico = (cls, html = '') => L.divIcon({className: cls, html, iconSize: [26, 26], iconAnchor: [13, 13]});
+      const lines = () => {
+        const bad = closed && crosses(pts);
+        shape.setStyle({color: bad ? '#ff5a4f' : '#ffd34d'}); open.setStyle({color: bad ? '#ff5a4f' : '#ffd34d'});
+        if (closed) { shape.setLatLngs(pts); open.setLatLngs([]); hint.setLatLngs([]); }
+        else { shape.setLatLngs([]); open.setLatLngs(pts); hint.setLatLngs(pts.length >= 2 ? [pts[pts.length - 1], pts[0]] : []); }
+        return bad;
       };
-      const onClick = e => { pts.push([+e.latlng.lat.toFixed(7), +e.latlng.lng.toFixed(7)]); redraw(); };
+      const redraw = () => {
+        handles.clearLayers();
+        const bad = lines();
+        pts.forEach((p, i) => {
+          const first = i === 0 && !closed && pts.length >= 3;
+          const m = L.marker(p, {pane: 'dpPts', draggable: true, autoPan: true, icon: ico('dpt' + (i === 0 ? ' first' : '') + (first ? ' ready' : '')), zIndexOffset: 1000, bubblingMouseEvents: false});
+          m.on('dragstart', snap);
+          m.on('drag', e => { pts[i] = r7(e.target.getLatLng()); lines(); });
+          m.on('dragend', () => redraw());
+          m.on('click', () => { if (i === 0 && !closed && pts.length >= 3) { snap(); closed = true; redraw(); } });
+          m.addTo(handles);
+        });
+        // a + in the middle of each edge adds a corner there (tap, or drag it straight to the right place)
+        const n = pts.length, edges = closed ? n : n - 1;
+        for (let i = 0; i < edges && n >= 2; i++) {
+          const a = pts[i], b = pts[(i + 1) % n], mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          const m = L.marker(mid, {pane: 'dpPts', draggable: true, icon: ico('dmid', '+'), bubblingMouseEvents: false});
+          let added = false;
+          const add = ll => { if (added) return; added = true; snap(); pts.splice(i + 1, 0, ll ? r7(ll) : mid.map(v => +v.toFixed(7))); };
+          m.on('click', () => { add(); redraw(); });
+          m.on('dragstart', () => add(m.getLatLng()));
+          m.on('drag', e => { pts[i + 1] = r7(e.target.getLatLng()); lines(); });
+          m.on('dragend', () => redraw());
+          m.addTo(handles);
+        }
+        const msg = bad ? t('drawCrosses') : closed ? t('drawClosed', {n}) : n >= 3 ? t('drawHintClose', {n}) : t('drawHint', {n});
+        bar.innerHTML = `${icon('polygon')}<span class="${bad ? 'bad' : ''}">${esc(msg)}</span>
+          <button class="btn sm ghost ico" data-u title="${esc(t('undo'))}" ${hist.length ? '' : 'disabled'}>${icon('undo')}</button>
+          <button class="btn sm ghost" data-c>${esc(t('cancel'))}</button>
+          <button class="btn sm primary" data-d ${n < 3 ? 'disabled' : ''}>${esc(t('done'))}</button>`;
+      };
+      const onClick = e => { if (closed) return; snap(); pts.push(r7(e.latlng)); redraw(); };
       map.on('click', onClick);
       bar.onclick = e => {
-        if (e.target.closest('[data-u]')) { pts.pop(); redraw(); }
+        if (e.target.closest('[data-u]') && hist.length) { const h = hist.pop(); pts = h.pts; closed = h.closed; redraw(); }
         if (e.target.closest('[data-c]')) stopDraw();
-        if (e.target.closest('[data-d]') && pts.length >= 3) { const p = pts.slice(); stopDraw(); onDone(p); }
+        if (e.target.closest('[data-d]') && pts.length >= 3) {
+          if (crosses(pts)) { if (!closed) { snap(); closed = true; redraw(); } return DPUI.toast(t('drawCrosses'), true); }
+          const p = pts.slice(); stopDraw(); onDone(p);
+        }
       };
-      drawing = () => { map.off('click', onClick); line.remove(); dots.remove(); bar.remove(); el.classList.remove('drawing'); };
-      el.classList.add('drawing'); redraw();
+      drawing = () => { map.off('click', onClick); open.remove(); hint.remove(); shape.remove(); handles.remove(); bar.remove(); el.classList.remove('drawing'); };
+      map.closePopup(); el.classList.add('drawing'); redraw();
     }
     function stopDraw() { if (drawing) { drawing(); drawing = null; } }
 

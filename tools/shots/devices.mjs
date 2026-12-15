@@ -55,8 +55,9 @@ for (const size of only) {
           const txt = (e.innerText || '').trim(); if (txt.length < 2) return;
           const short = txt.replace(/\s+/g, ' ').slice(0, 24);
           if (e.children.length <= 1) {
-            const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.3;
-            const lines = Math.round(r.height / lh);
+            // count the lines the text really takes (cell padding and row height don't count)
+            const rg = document.createRange(); rg.selectNodeContents(e);
+            const lines = new Set([...rg.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size;
             if (lines >= 3 && txt.length / lines <= 3) out.push(`squeezed "${short}" ${lines} lines in ${Math.round(r.width)}px`);
           }
           if (!inScroller && (r.right > W + 2 || r.left < -2)) out.push(`sticks out "${short}" ${Math.round(Math.max(r.right - W, -r.left))}px`);

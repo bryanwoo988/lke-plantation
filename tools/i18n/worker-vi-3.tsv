@@ -79,3 +79,6 @@ dueHint	Số ngày tính cả ngày bắt đầu (7 ngày = từ ngày bắt đ�
 dueBeforeStart	Hạn chót không thể trước ngày bắt đầu
 dueTooLong	Tối đa {n} ngày
 x_onTime	Đúng hạn
+drawHintClose	Thêm góc, hoặc chạm góc xanh đầu tiên hoặc Xong để khép lại ({n})
+drawClosed	Đã khép lô ({n} góc). Kéo góc để chỉnh, chạm + để thêm góc
+drawCrosses	Các đường cắt nhau. Kéo góc để đường không cắt nhau

@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.3.5', date: '2026-12-15', items: {
+    'zh-Hans': ['画区块：点角的时候线不会自己围起来，要点回蓝色的第一点或按「完成」才围成区块。', '画区块时点到树也是放一个角，不会弹出树的资料；树和其他区块会变淡。画好或取消后，点树又会显示资料。', '画区块时可以拖动角来调整，点线中间的「+」加一个角，「复原」一步步退回；修改旧区块也一样。线交叉的时候会变红，不能保存。', '各种手机、折叠手机、iPad 和电脑都检查过：排名页前三名在手机上不会超出画面；窄手机上设定的标题不会被挤成直的。'],
+    'zh-Hant': ['畫區塊：點角的時候線不會自己圍起來，要點回藍色的第一點或按「完成」才圍成區塊。', '畫區塊時點到樹也是放一個角，不會彈出樹的資料；樹和其他區塊會變淡。畫好或取消後，點樹又會顯示資料。', '畫區塊時可以拖動角來調整，點線中間的「+」加一個角，「復原」一步步退回；修改舊區塊也一樣。線交叉的時候會變紅，不能保存。', '各種手機、摺疊手機、iPad 和電腦都檢查過：排名頁前三名在手機上不會超出畫面；窄手機上設定的標題不會被擠成直的。'],
+    en: ['Drawing a block: the line no longer closes by itself as you add corners. Tap the blue first corner or press Done to close it.', 'While drawing, a tap on a tree adds a corner there instead of opening the tree; trees and other blocks fade. After Done or Cancel, tapping a tree shows it again.', 'While drawing you can drag corners, tap the + in the middle of a line to add a corner, and Undo step by step; the same when editing a block. Lines that cross turn red and cannot be saved.', 'Checked on small and large phones, foldables, iPad and computers: the top 3 on the ranking page no longer run off a phone screen, and settings titles are no longer squeezed on narrow phones.'],
+    ms: ['Melukis blok: garisan tidak lagi tertutup sendiri semasa menambah bucu. Tekan bucu biru pertama atau Siap untuk menutupnya.', 'Semasa melukis, tekanan pada pokok menambah bucu di situ dan tidak membuka maklumat pokok; pokok dan blok lain menjadi pudar. Selepas Siap atau Batal, tekan pokok untuk lihat maklumatnya semula.', 'Semasa melukis anda boleh seret bucu, tekan + di tengah garisan untuk tambah bucu, dan Buat asal langkah demi langkah; sama semasa ubah blok. Garisan yang bersilang jadi merah dan tidak boleh disimpan.', 'Disemak pada telefon kecil dan besar, telefon lipat, iPad dan komputer: 3 teratas di halaman kedudukan tidak lagi terkeluar skrin telefon, dan tajuk tetapan tidak lagi tersepit pada telefon sempit.'],
+  }},
   {v: '1.3.4', date: '2026-12-15', items: {
     'zh-Hans': ['往下滑的时候，地图不会再盖住最上面的标志和标题栏（手机、电脑、iPad，两个 app 有地图的页面都一样）。'],
     'zh-Hant': ['往下滑的時候，地圖不會再蓋住最上面的標誌和標題欄（手機、電腦、iPad，兩個 app 有地圖的頁面都一樣）。'],
