@@ -1,0 +1,9 @@
+management390 #trees: TH "树编号" 3 lines in 76px | TH "种植日期" 3 lines in 163px | TH "树围（CM）" 3 lines in 97px
+management390 #rank: B "Somchai Dee" sticks out 8px | TD "19.0" 3 lines in 76px | TD "12.7" 3 lines in 76px | TD "11.7" 3 lines in 76px | TD "8.0" 3 lines in 76px | TD "8.3" 3 lines in 76px
+management390 #stock: TD "126" 3 lines in 53px
+workers390 #trees: TH "树编号" 3 lines in 76px | TH "种植日期" 3 lines in 163px | TH "树围（CM）" 3 lines in 97px
+workers390 #rank: B "Somchai Dee" sticks out 8px | TD "19.0" 3 lines in 76px | TD "12.7" 3 lines in 76px | TD "11.7" 3 lines in 76px | TD "8.0" 3 lines in 76px | TD "8.3" 3 lines in 76px
+workers390 #stock: TD "126" 3 lines in 53px
+management360 #trees: TH "树编号" 3 lines in 76px | TH "种植日期" 3 lines in 163px | TH "树围（CM）" 3 lines in 97px
+management360 #rank: TD "19.0" 3 lines in 76px | TD "12.7" 3 lines in 76px | TD "11.7" 3 lines in 76px | TD "8.0" 3 lines in 76px | TD "8.3" 3 lines in 76px
+management360 #stock: TD "126" 3 lines in 53px
