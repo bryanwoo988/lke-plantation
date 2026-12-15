@@ -29,7 +29,7 @@
   C.liveTrees = (site, cb) => {
     let dead = false;
     const stop = () => { dead = true; if (cache[site]) cache[site].subs.delete(cb); };
-    C.trees(site).then(() => { if (dead) return; const c = cache[site]; c.subs.add(cb); cb(c.list); });
+    C.trees(site).then(() => { const c = cache[site]; if (dead || !c) { if (!dead && !c) cb([]); return; } c.subs.add(cb); cb(c.list); });
     App.keep(stop);
     return stop;
   };

@@ -34,7 +34,7 @@
   // site picked at the top of many pages (kept between visits)
   App.site = () => { const s = DP.ls.get('dp.site'); const mine = App.mySites(); return mine.includes(s) ? s : mine[0] || ''; };
   App.setSite = s => DP.ls.set('dp.site', s);
-  App.siteSel = (cur, {all = false} = {}) => !App.mySites().length ? '' : `<select data-site class="sitesel">${all ? `<option value="">${esc(t('allSites'))}</option>` : ''}${App.mySites().map(id => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(App.siteLabel(id))}</option>`).join('')}</select>`;
+  App.siteSel = (cur, {all = false} = {}) => !App.mySites().length ? '<select data-site class="sitesel" style="display:none"></select>' : `<select data-site class="sitesel">${all ? `<option value="">${esc(t('allSites'))}</option>` : ''}${App.mySites().map(id => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(App.siteLabel(id))}</option>`).join('')}</select>`;
   App.siteChips = (cur, {all = false, counts = {}} = {}) => `<div class="chips" data-sitechips>${all ? `<button class="chip ${!cur ? 'on' : ''}" data-s="">${esc(t('allSites'))}</button>` : ''}${App.mySites().map(id => `<button class="chip ${id === cur ? 'on' : ''}" data-s="${esc(id)}">${esc(App.siteName(id))}${counts[id] != null ? `<small>${fmt.n(counts[id])}</small>` : ''}</button>`).join('')}</div>`;
 
   App.audit = (action, target, detail = {}) => DPStore.add('audit', {action, target: target || '', detail, by: App.user.uid, byName: App.user.name, at: Date.now()}).catch(() => {});
@@ -159,7 +159,12 @@
       App.types = L.mergeTypes(s.taskTypes || []);
       first('s'); emit();
     }));
-    unsubs.push(DPStore.watch('sites', l => { App.sites = l.filter(x => !x.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.id.localeCompare(b.id)); first('sites'); emit(); }));
+    unsubs.push(DPStore.watch('sites', l => {
+      const had = (App.sites || []).length, seen = !!once.sites;
+      App.sites = l.filter(x => !x.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.id.localeCompare(b.id)); first('sites'); emit();
+      // the first sites just arrived (e.g. after the tree import): draw the open page again so its site picker shows
+      if (seen && !had && App.sites.length && App.cur && App.cur.id !== 'import') setTimeout(render, 0);
+    }));
     unsubs.push(DPStore.watch('blocks', l => { App.blocks = l.filter(x => !x.deleted); first('b'); emit(); }));
     if (DP.isManager(App.user)) { need++; unsubs.push(DPStore.watch('users', l => { App.users = l; first('u'); emit(); })); }
     else App.users = [{id: App.user.uid, ...App.user}];

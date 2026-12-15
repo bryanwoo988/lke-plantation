@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.1.4', date: '2026-12-15', items: {
+    'zh-Hans': ['修好：还没有地区时，总览等页面会显示「这一页出了问题」。导入树资料后，地区选择会马上出现。'],
+    'zh-Hant': ['修好：還沒有地區時，總覽等頁面會顯示「這一頁出了問題」。導入樹資料後，地區選擇會馬上出現。'],
+    en: ['Fixed: with no sites yet, the dashboard and other pages showed "Something went wrong". After importing trees the site picker appears straight away.'],
+    ms: ['Dibaiki: tanpa tapak, papan pemuka dan halaman lain menunjukkan ralat. Selepas import pokok, pemilih tapak terus muncul.'],
+  }},
   {v: '1.1.3', date: '2026-12-15', items: {
     'zh-Hans': ['手机上地图下面的按钮不会再被底栏挡住。', '还没有树的位置时，地图中间会提示去导入树资料；地图会记住上次看的地方。'],
     'zh-Hant': ['手機上地圖下面的按鈕不會再被底欄擋住。', '還沒有樹的位置時，地圖中間會提示去導入樹資料；地圖會記住上次看的地方。'],
