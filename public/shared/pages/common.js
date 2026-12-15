@@ -48,6 +48,7 @@
   };
   // start the garden's tree list again from the database (after a big import)
   C.dropTrees = site => { const c = cache[site]; if (!c) return; delete cache[site]; try { c.un && c.un(); } catch (e) {} };
+  C.treesNow = site => cache[site] && cache[site].map ? cache[site].list : null;   // already loaded on this phone, or null
   C.treeNow = (site, id) => cache[site] && cache[site].map ? cache[site].map[id] : null;
   // call cb now and whenever the garden's trees change (stops with the page)
   // returns stop(), so a page that switches garden can drop the old one

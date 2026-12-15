@@ -92,3 +92,24 @@ upcomingMore	Còn {n} việc sắp tới (bắt đầu sau)
 blockLine	Màu và kiểu đường viền
 lineDashed	Nét đứt
 lineSolid	Nét liền
+syncNone	Không có dữ liệu cần đồng bộ
+syncAllUp	Mọi thứ đã lưu lên máy chủ
+syncUploading	Đang tải lên {n} mục…
+syncKeepOpen	Hãy để ứng dụng mở cho đến khi tải lên xong
+syncWaitNet	{n} mục đang chờ tải lên
+syncSavedHere	Đã lưu trong điện thoại này. Sẽ tự tải lên khi có mạng.
+syncFailed	{n} mục chưa tải lên được
+syncWillRetry	Vẫn lưu trong điện thoại. Sẽ tự thử lại; chạm để xem hoặc thử lại.
+syncPhotos	Ảnh {d}/{t}
+syncTitle	Trạng thái tải lên
+syncPhotoOf	Ảnh cho {k}
+syncRecord	bản ghi
+syncWrites	{n} thay đổi đang chờ
+syncWritesSub	Báo cáo, công việc và các thay đổi khác
+syncLastErr	Lỗi gần nhất: {e}
+syncHow	Mọi dữ liệu được giữ an toàn trong điện thoại này và tự tải lên khi có mạng và ứng dụng đang mở. Nếu chuyển sang ứng dụng khác, việc tải lên tạm dừng và tiếp tục khi bạn quay lại.
+syncRetry	Thử lại
+syncRetrying	Đang thử lại…
+syncNoNet	Hiện không có mạng. Sẽ tự tải lên khi có mạng lại.
+offlineBarT	Ngoại tuyến: không có mạng
+offlineBarS	Bạn vẫn làm việc được. Mọi thứ được lưu trong điện thoại và tải lên khi có mạng lại.

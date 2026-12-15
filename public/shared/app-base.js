@@ -218,11 +218,11 @@
     App.cfg.dock = dock;
     shell = DPUI.shell(root, {sub: t(App.cfg.sub), nav: [...nav, {id: 'more', icon: 'grid', label: t('nav_more'), hideSide: true}],
       dock, fab: App.cfg.fab ? {...App.cfg.fab(App.user), label: t('add')} : null, langs: App.cfg.langs, user: App.user, alias: App.cfg.alias || {},
-      onNav: id => App.go(id), onMe: meMenu, onBell: bellMenu, onRefresh: () => App.refreshAll()});
+      onNav: id => { if (App.cur && App.cur.id === id && !Object.keys(App.cur.params || {}).length) { window.scrollTo({top: 0, behavior: 'smooth'}); return; } App.go(id); }, onMe: meMenu, onBell: bellMenu, onRefresh: () => App.refreshAll(), onSync: () => App.syncSheet()});
     shell.updateBar(DP.sw.ready);
     if (sessionStorage.getItem('dp.refreshed')) { sessionStorage.removeItem('dp.refreshed'); setTimeout(() => toast(t('refreshedV', {v: window.APP_VERSION})), 700); }
     Object.entries(badges).forEach(([k, n]) => shell.badge(k, n));
-    const sync = () => shell.sync(DPStore.pending() + (DPPhotos.pending || 0));
+    const sync = () => { shell.sync(DPStore.pending() + (DPPhotos.pending || 0)); App.drawSync(); };
     DPStore.onPending = sync; DPPhotos.onPending = sync;
     // a save that did not go through always says so (before, it only went to the console)
     DPStore.onError = e => { const c = String((e && e.code) || (e && e.message) || '').split(':')[0].replace(/^firestore\//, '').slice(0, 30);
@@ -230,6 +230,49 @@
     addEventListener('online', sync); addEventListener('offline', sync); sync();
   }
   App.rebuild = () => { buildShell(); render(); };
+  // ---------- upload status: one line near the top of the home page, a sheet with the details ----------
+  // what is waiting on this phone (changes + photos), whether it is uploading now, how far, and any problem
+  App.syncState = () => {
+    const ph = DPPhotos.status ? DPPhotos.status() : {pending: DPPhotos.pending || 0, total: 0, done: 0, busy: false, error: '', items: []};
+    const writes = DPStore.pending(), n = writes + ph.pending, online = navigator.onLine;
+    const state = !n ? (online ? 'done' : 'offnone') : !online ? 'offline' : ph.error && !ph.busy ? 'failed' : 'busy';
+    return {n, writes, ph, online, state};
+  };
+  App.syncLine = () => `<div class="syncline" data-syncline role="status" aria-live="polite"></div>`;
+  App.drawSync = () => {
+    const els = document.querySelectorAll('[data-syncline]'); if (!els.length) return;
+    const s = App.syncState(), ph = s.ph, pct = ph.total ? Math.round(ph.done / ph.total * 100) : 0;
+    const main = {done: t('syncNone'), offnone: t('syncNone'), offline: t('syncWaitNet', {n: s.n}), failed: t('syncFailed', {n: s.n}), busy: t('syncUploading', {n: s.n})}[s.state];
+    const sub = s.state === 'done' ? t('syncAllUp') : s.state === 'offnone' ? t('offline') : s.state === 'offline' ? t('syncSavedHere')
+      : s.state === 'failed' ? t('syncWillRetry') : t('syncKeepOpen');
+    const ic = {done: 'check', offnone: 'cloudOff', offline: 'cloudOff', failed: 'alert', busy: 'upload'}[s.state];
+    const bar = ph.total && s.state !== 'done' ? `<div class="sl-bar"><i style="width:${Math.max(4, pct)}%"></i></div><small class="sl-n">${esc(t('syncPhotos', {d: ph.done, t: ph.total}))}</small>` : '';
+    const html = `<button type="button" class="sl-in" data-syncopen><span class="sl-ic">${icon(ic)}</span><span class="sl-t"><b>${esc(main)}</b><small>${esc(sub)}</small>${bar}</span>${s.n ? icon('chevR') : ''}</button>`;
+    els.forEach(el => { el.className = 'syncline ' + s.state; if (el.innerHTML !== html) el.innerHTML = html; el.onclick = e => { if (e.target.closest('[data-syncopen]')) App.syncSheet(); }; });
+  };
+  App.syncSheet = () => {
+    const kinds = {reports: 'report', problems: 'report', tasks: 'task', trees: 'tree'};
+    const s0 = App.syncState();
+    const body = () => { const s = App.syncState();
+      const rows = s.ph.items.map(x => `<div class="li"><span class="l-ic ${s.state === 'failed' ? 'red' : 'blue'}">${icon('camera')}</span><span class="l-main"><b>${esc(t('syncPhotoOf', {k: kinds[x.col] ? t(kinds[x.col]) : t('syncRecord')}))}</b><small>${esc(fmt.ago(x.at))}</small></span></div>`).join('');
+      return `<div data-syncline class="syncline"></div>
+        ${s.writes ? `<div class="li"><span class="l-ic blue">${icon('file')}</span><span class="l-main"><b>${esc(t('syncWrites', {n: s.writes}))}</b><small>${esc(t('syncWritesSub'))}</small></span></div>` : ''}
+        ${rows ? `<div class="list">${rows}</div>` : ''}
+        ${s.ph.error && s.ph.pending ? `<p class="muted sm">${esc(t('syncLastErr', {e: s.ph.error}))}</p>` : ''}
+        <p class="muted sm">${esc(t('syncHow'))}</p>`; };
+    const sh = sheet({title: t('syncTitle'), body: body(), foot: `<button class="btn ghost" data-x>${esc(t('close'))}</button><button class="btn primary" data-retry ${s0.n ? '' : 'disabled'}>${icon('refresh')}${esc(t('syncRetry'))}</button>`});
+    App.drawSync();
+    const redraw = () => { if (!sh.el.isConnected) return; const b = sh.q('.sh-b'); if (b) { b.innerHTML = body(); App.drawSync(); } const r = sh.q('[data-retry]'); if (r) r.disabled = !App.syncState().n; };
+    const tm = setInterval(redraw, 1500);
+    sh.el.addEventListener('close', () => clearInterval(tm));
+    sh.q('[data-retry]').onclick = async () => {
+      if (!navigator.onLine) return toast(t('syncNoNet'), 'warn');
+      if (DP.db) { try { await Promise.race([DP.db.disableNetwork().then(() => DP.db.enableNetwork()), wait(3000)]); } catch (e) {} }
+      DPPhotos.upload && DPPhotos.upload(); toast(t('syncRetrying')); setTimeout(redraw, 600);
+    };
+  };
+  setInterval(() => { if (document.querySelector('[data-syncline]')) App.drawSync(); }, 2000);
+
 
   // ---------- refresh: the header button, the "new version" bar and pulling the page down ----------
   // a new version: switch to it and reload. No new version: reload for the newest data, but never while something is saving
@@ -256,7 +299,7 @@
       if (navigator.onLine && !DP.demo && (await sw.checkLive()) === 'new') { await wait(4500); return; }
       // no new version: stay on the page (no reload, so no blank screen), reconnect for the newest data and draw the page again
       const up = DPStore.pending() + (DPPhotos.pending || 0);
-      if (!navigator.onLine || up) { await wait(400); render(); toast(!navigator.onLine ? t('refreshOffline') : t('refreshUploading', {n: up})); return; }
+      if (!navigator.onLine || up) { await wait(400); render(); toast(!navigator.onLine ? t('refreshOffline') : t('refreshUploading', {n: up}), 'warn'); return; }
       const t0 = Date.now();
       if (DP.db) { try { await Promise.race([DP.db.disableNetwork().then(() => DP.db.enableNetwork()), wait(4000)]); } catch (e) {} }
       DPPhotos.upload && DPPhotos.upload();

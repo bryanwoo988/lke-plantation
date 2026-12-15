@@ -92,3 +92,24 @@ upcomingMore	{n} lagi akan datang (mulai nanti)
 blockLine	Warna dan gaya garis
 lineDashed	Putus-putus
 lineSolid	Penuh
+syncNone	Tidak ada data untuk disinkronkan
+syncAllUp	Semua sudah tersimpan di server
+syncUploading	Mengunggah {n} item…
+syncKeepOpen	Biarkan aplikasi terbuka sampai unggahan selesai
+syncWaitNet	{n} item menunggu diunggah
+syncSavedHere	Tersimpan di ponsel ini. Akan terunggah sendiri saat ada internet.
+syncFailed	{n} item belum terunggah
+syncWillRetry	Masih tersimpan di ponsel. Akan dicoba lagi sendiri; ketuk untuk melihat atau coba lagi.
+syncPhotos	Foto {d}/{t}
+syncTitle	Status unggahan
+syncPhotoOf	Foto untuk {k}
+syncRecord	catatan
+syncWrites	{n} perubahan menunggu
+syncWritesSub	Laporan, tugas, dan perubahan lain
+syncLastErr	Masalah terakhir: {e}
+syncHow	Semua data aman di ponsel ini dan terunggah sendiri saat ada internet dan aplikasi terbuka. Jika pindah ke aplikasi lain, unggahan berhenti sebentar dan lanjut saat Anda kembali.
+syncRetry	Coba lagi
+syncRetrying	Mencoba lagi…
+syncNoNet	Saat ini tidak ada internet. Akan terunggah sendiri saat internet kembali.
+offlineBarT	Offline: tidak ada internet
+offlineBarS	Anda tetap bisa bekerja. Semua tersimpan di ponsel ini dan terunggah saat internet kembali.

@@ -294,3 +294,24 @@ upcomingMore	{n} more coming up (starting later)	接下来还有 {n} 项（开�
 blockLine	Line colour and style	线的颜色和样式	Warna dan gaya garisan
 lineDashed	Dashed	虚线	Putus-putus
 lineSolid	Solid	实线	Padu
+syncNone	No data to sync	没有资料要同步	Tiada data untuk disegerakkan
+syncAllUp	Everything is saved to the server	全部都已经传上去了	Semua sudah disimpan ke pelayan
+syncUploading	Uploading {n} item(s)…	正在上传 {n} 项…	Memuat naik {n} item…
+syncKeepOpen	Keep the app open until the upload finishes	上传完之前请不要关掉 app	Biarkan aplikasi terbuka sehingga muat naik selesai
+syncWaitNet	{n} item(s) waiting to upload	{n} 项等着上传	{n} item menunggu dimuat naik
+syncSavedHere	Saved on this phone. They upload by themselves when there is internet.	已经存在这部手机里，有网络时会自己传上去。	Disimpan dalam telefon ini. Ia dimuat naik sendiri apabila ada internet.
+syncFailed	{n} item(s) not uploaded yet	{n} 项还没传上去	{n} item belum dimuat naik
+syncWillRetry	Still saved on this phone. It tries again by itself; tap to see or retry.	还存在手机里，会自己再试；点这里看或再试。	Masih disimpan dalam telefon. Ia cuba lagi sendiri; tekan untuk lihat atau cuba lagi.
+syncPhotos	Photos {d}/{t}	照片 {d}/{t}	Gambar {d}/{t}
+syncTitle	Upload status	上传状态	Status muat naik
+syncPhotoOf	Photo for a {k}	{k}的照片	Gambar untuk {k}
+syncRecord	record	记录	rekod
+syncWrites	{n} change(s) waiting	{n} 个更改在等着上传	{n} perubahan menunggu
+syncWritesSub	Reports, task updates and other changes	报告、工作进度和其他更改	Laporan, kemas kini tugas dan perubahan lain
+syncLastErr	Last problem: {e}	上一次的问题：{e}	Masalah terakhir: {e}
+syncHow	Everything waits safely on this phone and uploads by itself when there is internet and the app is open. If you switch to another app, the upload pauses and carries on when you come back.	所有资料都安全地存在这部手机里，有网络又打开 app 时会自己上传。切换到别的 app 时上传会暂停，回来后会继续。	Semua data selamat dalam telefon ini dan dimuat naik sendiri apabila ada internet dan aplikasi dibuka. Jika anda tukar ke aplikasi lain, muat naik berhenti seketika dan sambung apabila anda kembali.
+syncRetry	Try again	再试一次	Cuba lagi
+syncRetrying	Trying again…	正在再试…	Mencuba lagi…
+syncNoNet	No internet right now. It uploads by itself when the internet is back.	现在没有网络，有网络时会自己上传。	Tiada internet sekarang. Ia dimuat naik sendiri apabila internet kembali.
+offlineBarT	Offline: no internet	离线：没有网络	Luar talian: tiada internet
+offlineBarS	You can keep working. Everything is saved on this phone and uploads when the internet is back.	可以继续用。资料会存在手机里，有网络后自己上传。	Anda boleh terus bekerja. Semua disimpan dalam telefon ini dan dimuat naik apabila internet kembali.

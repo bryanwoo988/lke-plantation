@@ -88,7 +88,14 @@
   };
   const docs = s => s.docs.map(d => fromDb({id: d.id, ...d.data()}));
   const stamp = d => toDb({...d, updatedAt: Date.now(), updatedBy: who()});
-  let pendingWrites = 0;
+  let pendingWrites = 0, leftover = 0, checking = false;
+  const checkLeft = () => {
+    if (checking || !DP.db || !DP.db.waitForPendingWrites) return; checking = true;
+    let done = false; const w = DP.db.waitForPendingWrites().catch(() => {}).finally(() => { done = true; checking = false; if (leftover) { leftover = 0; DPStore.onPending && DPStore.onPending(); } });
+    setTimeout(() => { if (!done && !pendingWrites) { leftover = 1; DPStore.onPending && DPStore.onPending(); } }, 600);
+    return w;
+  };
+  if (!demo && typeof document !== 'undefined') { setTimeout(checkLeft, 2500); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkLeft(); }); }
   const track = p => { pendingWrites++; DPStore.onPending && DPStore.onPending(); return p.finally(() => { pendingWrites--; DPStore.onPending && DPStore.onPending(); }); };
   const fsStore = {
     watch(c, cb, q, onErr) { return build(c, q).onSnapshot({includeMetadataChanges: false}, s => cb(docs(s)), e => { console.warn(c, e); if (onErr) onErr(e); }); },
@@ -110,7 +117,8 @@
     },
     async updateMany(c, ids, patch) { await fsStore.setMany(c, ids.map(id => ({id, data: patch}))); },
     async remove(c, id) { const p = track(ref(c).doc(id).delete()); if (navigator.onLine) await p; else p.catch(failed); },
-    pending: () => pendingWrites,
+    // changes saved on this phone before the app was closed (Firestore keeps them on the phone) count as one waiting item
+    pending: () => pendingWrites + leftover,
     _test: {toDb, fromDb, nested},
     inc: n => firebase.firestore.FieldValue.increment(n), del: () => firebase.firestore.FieldValue.delete(),
     union: (...a) => firebase.firestore.FieldValue.arrayUnion(...a), unionOf: a => firebase.firestore.FieldValue.arrayUnion(...a), removeOf: a => firebase.firestore.FieldValue.arrayRemove(...a),

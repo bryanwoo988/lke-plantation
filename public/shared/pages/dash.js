@@ -20,13 +20,15 @@
   ];
   const COLS = 12, ROW = 8, GAP = 16, MIN_W = 3, MIN_H = 120;
   const defW = w => w.w || 6;
+  // last trees and red-tree data per garden, so opening the dashboard again (or tapping 總覽 again) shows them at once, never an empty map with 0
+  const MEMO = {};
   App.page('dash', {title: 'nav_dash', icon: 'dash', render(el) {
     const uid = App.user.uid;
     let pref = {order: WIDGETS.map(w => w.id), hidden: [], lay: {}}, editing = false, site = App.site();
     let tasks = [], probs = [], reviews = [], meas = [], moves = [], news = [], seasons = {}, mapApi = null;
     const D = {};
     el.innerHTML = `<div class="dash-h"><div><h1>${esc(t('helloName', {n: DP.firstName(App.user.name)}))}</h1><p class="muted">${esc(fmt.day(DP.today()))}</p></div>${DPUI.refreshBtn()}
-      <div class="row">${App.siteSel(site)}<button class="btn ghost" data-reset hidden title="${esc(t('resetLayout'))}" aria-label="${esc(t('resetLayout'))}">${icon('refresh')}<span>${esc(t('resetLayout'))}</span></button><button class="btn line" data-edit>${icon('grid')}<span>${esc(t('customize'))}</span></button></div></div><div class="dash" data-dash></div>`;
+      <div class="row">${App.siteSel(site)}<button class="btn ghost" data-reset hidden title="${esc(t('resetLayout'))}" aria-label="${esc(t('resetLayout'))}">${icon('refresh')}<span>${esc(t('resetLayout'))}</span></button><button class="btn line" data-edit>${icon('grid')}<span>${esc(t('customize'))}</span></button></div></div>${App.syncLine()}<div class="dash" data-dash></div>`;
     const box = $('[data-dash]', el);
     if (App.smsWarn) App.smsWarn(el, box);
     let lastDash = null; // only a change to the dashboard layout redraws it (the map lock is saved in the same place)
@@ -134,11 +136,21 @@
       if (mb) {
         if (!D.host) { D.host = document.createElement('div'); D.host.className = 'mapbox dashmap'; }
         mb.replaceWith(D.host);
-        if (!mapApi) mapApi = DPMap.treeMap(D.host, {showLocate: false, popup: tr => PC.treePopup(tr, D.ctx || {}), onStat: s => { D.stat = t('mapStat', {n: fmt.n(s.located), r: s.red}); const x = $('[data-mapstat]', box); if (x) x.textContent = D.stat; }});
-        if (D.site !== site) { D.site = site; if (D.stopT) D.stopT(); if (D.ctx && D.ctx.stop) D.ctx.stop(); D.trees = []; D.fit = true; D.stopT = PC.liveTrees(site, l => { D.trees = l; draw(); }); D.ctx = PC.siteCtx(site, c => { D.ctx = c; draw(); }); }
+        if (!mapApi) mapApi = DPMap.treeMap(D.host, {showLocate: false, popup: tr => PC.treePopup(tr, D.ctx || {}), onStat: s => { if (!D.trees) return; D.stat = t('mapStat', {n: fmt.n(s.located), r: s.red}); const x = $('[data-mapstat]', box); if (x) x.textContent = D.stat; }});
+        if (D.site !== site) {
+          if (D.site === undefined) mapApi.map.on('moveend', () => { if (D.site && D.trees) { const c = mapApi.map.getCenter(); MEMO[D.site] = {...MEMO[D.site], view: {c: [c.lat, c.lng], z: mapApi.map.getZoom()}}; } });
+          D.site = site; if (D.stopT) D.stopT(); if (D.ctx && D.ctx.stop) D.ctx.stop();
+          const m = MEMO[site] || {}; D.trees = PC.treesNow(site) || m.trees || null; D.ctxNow = m.ctx || null; D.stat = m.stat || '';
+          // same garden seen before in this visit: open exactly where it was, with no zoom animation
+          D.fit = !m.view; if (m.view) mapApi.map.setView(m.view.c, m.view.z, {animate: false});
+          D.stopT = PC.liveTrees(site, l => { D.trees = l; MEMO[site] = {...MEMO[site], trees: l}; draw(); });
+          D.ctx = PC.siteCtx(site, c => { D.ctx = c; D.ctxNow = c; MEMO[site] = {...MEMO[site], ctx: c}; draw(); });
+        }
         mapApi.invalidate();
-        mapApi.setData({trees: D.trees || [], blocks: App.blocksOf(site), ctx: D.ctx || {}});
-        if (D.fit && (D.trees || []).length) { D.fit = false; setTimeout(() => mapApi.fit(), 80); }
+        // until this garden's trees are known, keep what is shown (no blank map, no 0)
+        if (D.trees) mapApi.setData({trees: D.trees, blocks: App.blocksOf(site), ctx: D.ctxNow || {}});
+        if (D.trees && D.stat) MEMO[site] = {...MEMO[site], stat: D.stat};
+        if (D.fit && D.trees && D.trees.length) { D.fit = false; setTimeout(() => mapApi.fit(), 80); }
         const x = $('[data-mapstat]', box); if (x && D.stat) x.textContent = D.stat;
       }
     }

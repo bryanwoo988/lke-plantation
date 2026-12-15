@@ -112,11 +112,14 @@
   const pill = (txt, c = '') => `<span class="pill ${c}">${esc(txt)}</span>`;
   const empty = (ic, title, text = '', act = '') => `<div class="empty"><div class="e-ic">${icon(ic)}</div><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${act}</div>`;
 
+  // toast(msg) = done (green tick), toast(msg, true) = error (red), toast(msg, 'warn') = heads-up (amber); a tap closes it
   function toast(msg, bad) {
     $$('.toast').forEach(x => x.remove());
-    const d = document.createElement('div'); d.className = 'toast' + (bad ? ' bad' : '');
-    d.innerHTML = icon(bad ? 'alert' : 'check') + `<span>${esc(msg)}</span>`;
-    document.body.appendChild(d); setTimeout(() => d.remove(), 2800);
+    const warn = bad === 'warn';
+    const d = document.createElement('div'); d.className = 'toast' + (warn ? ' warn' : bad ? ' bad' : '');
+    d.innerHTML = icon(warn ? 'info' : bad ? 'alert' : 'check') + `<span>${esc(msg)}</span>`;
+    d.onclick = () => d.remove();
+    document.body.appendChild(d); setTimeout(() => d.remove(), msg.length > 40 ? 3200 : 2600);
   }
 
   // Bottom sheet on phones, centred dialog on larger screens. Returns {el, close, q}.
@@ -312,6 +315,7 @@
           </div>
         </header>
         <button class="upbar" data-upbar hidden>${icon('refresh')}<span>${esc(t('updateReady'))}</span></button>
+        <div class="offbar" data-offbar role="status" ${navigator.onLine === false ? '' : 'hidden'}>${icon('cloudOff')}<span><b>${esc(t('offlineBarT'))}</b><small>${esc(t('offlineBarS'))}</small></span></div>
         ${DP.demo ? `<div class="demo-strip">${icon('info')}<span>${esc(t('demoStrip'))}</span></div>` : ''}
         <div class="content" id="content"></div>
       </div>
@@ -326,6 +330,7 @@
       const me = e.target.closest('[data-me]'); if (me) return o.onMe(me);
       const bell = e.target.closest('[data-bell]'); if (bell) return o.onBell && o.onBell(bell);
       if (e.target.closest('[data-refresh],[data-upbar]')) return o.onRefresh && o.onRefresh();
+      if (e.target.closest('[data-sync]')) return o.onSync && o.onSync();
     };
     const top = $('.top', root);
     addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 4), {passive: true});
@@ -338,6 +343,7 @@
       },
       badge(id, n) { $$(`[data-badge="${id}"]`, root).forEach(b => { b.textContent = n ? (n > 99 ? '99+' : n) : ''; }); },
       sync(n, online = navigator.onLine) {
+        const ob = $('[data-offbar]', root); if (ob) ob.hidden = online;
         $$('[data-sync]', root).forEach(s => {
           s.className = 'sync' + (s.classList.contains('m') ? ' m' : '') + (n || !online ? ' pend' : '');
           s.innerHTML = !online ? icon('cloudOff') + `<span>${esc(t('offline'))}</span>` : n ? icon('upload') + `<span>${esc(t('pendingN', {n}))}</span>` : icon('cloud') + `<span>${esc(t('synced'))}</span>`;

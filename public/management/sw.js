@@ -1,5 +1,5 @@
 // Offline shell. Written by tools/build-html.py from shared/sw-template.js; edit the template, not this file.
-const CACHE = 'dp-management-1.4.1';
+const CACHE = 'dp-management-1.4.2';
 const SHELL = [
   './',
   'index.html',
@@ -101,3 +101,56 @@ self.addEventListener('notificationclick', e => {
   const url = (e.notification.data && e.notification.data.url) || './';
   e.waitUntil(clients.matchAll({type: 'window'}).then(ws => { const w = ws.find(x => x.url.includes(self.registration.scope)); return w ? (w.focus(), w.navigate(url)) : clients.openWindow(url); }));
 });
+// Photos waiting on the phone (queue "dp-photos"): on Android/Chrome the phone wakes this up when the internet comes back,
+// even if the app is closed, and sends the photo files to Firebase Storage. The app finishes the record (one small write)
+// the next time it is opened. iPhone does not support this: there the app sends them when it is open.
+// Nothing is removed from the queue here; only the app removes a photo, after the server has the record.
+const BG = {
+  open(name, ver, up) { return new Promise((res, rej) => { const r = indexedDB.open(name, ver); r.onupgradeneeded = () => up(r); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async cfg() { const db = await BG.open('dp-bg', 1, r => r.result.createObjectStore('kv', {keyPath: 'k'})); try { return await BG.req(db.transaction('kv').objectStore('kv').get('cfg')); } finally { db.close(); } },
+  // the signed-in user's key, read from Firebase's own store on this phone (never created here if it is missing)
+  async token(cfg) {
+    let db; try { db = await BG.open('firebaseLocalStorageDb', undefined, r => r.transaction.abort()); } catch (e) { return null; }
+    try {
+      if (!db.objectStoreNames.contains('firebaseLocalStorage')) return null;
+      const row = await BG.req(db.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').get('firebase:authUser:' + cfg.apiKey + ':[DEFAULT]'));
+      const m = row && row.value && row.value.stsTokenManager; if (!m) return null;
+      if (m.accessToken && m.expirationTime - Date.now() > 120e3) return m.accessToken;
+      if (!m.refreshToken) return null;
+      const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(cfg.apiKey), {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(m.refreshToken)});
+      if (!r.ok) return null;
+      return (await r.json()).id_token || null;
+    } finally { db.close(); }
+  },
+  async put(cfg, tok, it) {
+    const b = 'dp' + Math.random().toString(36).slice(2), meta = JSON.stringify({name: it.path, fullPath: it.path, contentType: 'image/jpeg'});
+    const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=utf-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: image/jpeg\r\n\r\n`, it.blob, `\r\n--${b}--`]);
+    const r = await fetch('https://firebasestorage.googleapis.com/v0/b/' + encodeURIComponent(cfg.bucket) + '/o?name=' + encodeURIComponent(it.path),
+      {method: 'POST', headers: {Authorization: 'Firebase ' + tok, 'X-Goog-Upload-Protocol': 'multipart', 'Content-Type': 'multipart/related; boundary=' + b}, body});
+    if (!r.ok) return {status: r.status};
+    const j = await r.json(), tk = String(j.downloadTokens || '').split(',')[0];
+    return tk ? {url: 'https://firebasestorage.googleapis.com/v0/b/' + encodeURIComponent(cfg.bucket) + '/o/' + encodeURIComponent(it.path) + '?alt=media&token=' + tk} : {status: 0};
+  },
+  async run() {
+    // the app is on screen: it does the work itself
+    const ws = await clients.matchAll({type: 'window', includeUncontrolled: true});
+    if (ws.some(w => w.visibilityState === 'visible')) return;
+    const cfg = await BG.cfg(); if (!cfg || !cfg.apiKey || !cfg.bucket) return;
+    const db = await BG.open('dp-photos', 1, r => r.result.createObjectStore('q', {keyPath: 'id'}));
+    try {
+      const all = (await BG.req(db.transaction('q').objectStore('q').getAll())).filter(x => !x.url && x.blob && x.path);
+      if (!all.length) return;
+      const tok = await BG.token(cfg); if (!tok) return;
+      for (const it of all) {
+        const out = await BG.put(cfg, tok, it);   // a network failure throws, and the phone tries this again later
+        if (!out.url) continue;
+        const tx = db.transaction('q', 'readwrite'), s = tx.objectStore('q');
+        const cur = await BG.req(s.get(it.id)); if (cur) s.put({...cur, url: out.url});
+        await new Promise(res => { tx.oncomplete = tx.onerror = tx.onabort = res; });
+      }
+    } finally { db.close(); }
+  }
+};
+self.addEventListener('sync', e => { if (e.tag === 'dp-photos') e.waitUntil(BG.run()); });
+self.BG = BG;

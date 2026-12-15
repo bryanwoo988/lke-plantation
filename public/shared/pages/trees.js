@@ -109,9 +109,9 @@
     PC.wireSite(el, s => goSite(s));
     let first = true, stopT = null;
     function load(fit) {
-      first = fit; trees = [];
+      first = fit; const known = PC.treesNow(site); trees = known || [];
       if (stopT) stopT(); if (ctx.stop) ctx.stop();
-      loaded = false;
+      loaded = !!known;
       stopT = PC.liveTrees(site, l => { trees = l; loaded = true; draw(); });
       ctx = PC.siteCtx(site, c => { ctx = c; draw(); });
     }

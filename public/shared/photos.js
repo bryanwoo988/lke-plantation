@@ -25,10 +25,17 @@
   const toDataUrl = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 
   const local = {};
-  let pendingN = 0;
+  let pendingN = 0, items = [];
   const listeners = [];
+  // progress of the current round of uploads (resets when everything is up), and the last problem, so the app can show it
+  const st = {total: 0, done: 0, busy: false, error: '', errorAt: 0, fails: {}};
   const notify = () => listeners.forEach(f => f(pendingN));
-  async function count() { try { pendingN = demo ? 0 : (await qAll()).length; } catch (e) { pendingN = 0; } notify(); return pendingN; }
+  async function count() {
+    try { items = demo ? [] : (await qAll()).map(x => ({id: x.id, col: x.col, docId: x.docId, at: x.at})); } catch (e) { items = []; }
+    pendingN = items.length;
+    if (!pendingN) { st.total = 0; st.done = 0; st.fails = {}; } else if (st.total < st.done + pendingN) st.total = st.done + pendingN;
+    notify(); return pendingN;
+  }
 
   // Adds a photo to collection/doc. Returns the photo entry (with a local preview url).
   async function add(col, docId, file) {
@@ -43,7 +50,7 @@
     const u = URL.createObjectURL(blob); local[id] = u;
     await qPut({id, col, docId, path, blob, at, by});
     await DPStore.set(col, docId, {photos: {[id]: {url: '', path, at, by}}});
-    count(); upload();
+    count(); bgSync(); upload();
     return {id, url: u};
   }
   async function remove(col, docId, id) {
@@ -53,29 +60,53 @@
     await DPStore.set(col, docId, {photos: p}, true);
     if (!demo) await DP.db.collection(col).doc(docId).update({['photos.' + id]: firebase.firestore.FieldValue.delete()}).catch(() => {});
   }
+  // Android/Chrome: ask the phone to wake the app's service worker when the internet is back, even if the app is closed,
+  // so the photo files go up in the background (sw-template.js). The service worker needs to know where to send them.
+  function bgSync() {
+    if (demo || !('serviceWorker' in navigator) || !window.SyncManager) return;
+    navigator.serviceWorker.ready.then(r => r.sync && r.sync.register('dp-photos')).catch(() => {});
+  }
+  if (!demo && window.FIREBASE_CONFIG) {
+    const c = window.FIREBASE_CONFIG;
+    const r = indexedDB.open('dp-bg', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv', {keyPath: 'k'});
+    r.onsuccess = () => { try { r.result.transaction('kv', 'readwrite').objectStore('kv').put({k: 'cfg', apiKey: c.apiKey, bucket: c.storageBucket}); } catch (e) {} };
+  }
   // one upload run at a time; a photo added while a run is going is picked up by that run right after
+  // A photo that fails is kept and tried again (next round, when the network comes back, or when the app is opened again);
+  // a failure of one photo no longer stops the others. Nothing is removed from this phone until the server has it.
   let busy = false, again = false;
+  const netErr = e => !navigator.onLine || /network|retry-limit|unavailable|timeout|canceled/i.test(String((e && (e.code || e.message)) || ''));
   async function upload() {
-    if (demo || !navigator.onLine || !DP.storage) return;
+    if (demo || !navigator.onLine || !DP.storage || !(DP.cur && DP.cur.user)) return;
     if (busy) { again = true; return; }
-    busy = true;
+    busy = true; st.busy = true; notify();
     try {
-      let failed = false;
+      let stop = false;
       do {
         again = false;
         for (const it of await qAll()) {
           try {
             const r = DP.storage.ref(it.path);
-            await r.put(it.blob, {contentType: 'image/jpeg'});
-            const url = await r.getDownloadURL();
+            // the phone may already have sent the file in the background (Android); a file that is already there is not sent twice
+            let url = it.url || '';
+            if (!url) {
+              try { await r.put(it.blob, {contentType: 'image/jpeg'}); }
+              catch (e) { if (!/unauthorized/i.test(String(e && e.code))) throw e; url = await r.getDownloadURL().catch(() => { throw e; }); }
+            }
+            if (!url) url = await r.getDownloadURL();
             await DP.db.collection(it.col).doc(it.docId).set({photos: {[it.id]: {url, path: it.path, at: it.at, by: it.by}}}, {merge: true});
-            await qDel(it.id);
-          } catch (e) { console.warn('photo upload', e); failed = true; break; }
-          count();
+            await qDel(it.id); delete st.fails[it.id]; st.done++; if (!Object.keys(st.fails).length) st.error = '';
+          } catch (e) {
+            console.warn('photo upload', e);
+            st.fails[it.id] = (st.fails[it.id] || 0) + 1; st.error = String((e && (e.code || e.message)) || 'error').replace(/^storage\//, '').slice(0, 40); st.errorAt = Date.now();
+            if (netErr(e)) { stop = true; bgSync(); break; }
+          }
+          await count();
         }
-      } while (again && !failed);
-    } finally { busy = false; again = false; count(); }
+      } while (again && !stop);
+    } finally { busy = false; again = false; st.busy = false; await count(); }
   }
+  const status = () => ({pending: pendingN, total: st.total, done: st.done, busy: st.busy, error: pendingN ? st.error : '', items: items.slice()});
   // local preview for photos still waiting on this phone
   async function srcOf(id, p) {
     if (p && p.url) return p.url;
@@ -84,9 +115,13 @@
     try { const it = (await qAll()).find(x => x.id === id); if (it) return (local[id] = URL.createObjectURL(it.blob)); } catch (e) {}
     return '';
   }
+  // try again when the network comes back, when the app comes back to the front (a phone pauses a web app in the background),
+  // and every 30 seconds while it is open
   window.addEventListener('online', upload);
-  setInterval(upload, 60e3);
-  setTimeout(() => { count(); upload(); }, 1500);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upload(); });
+  window.addEventListener('pageshow', () => upload());
+  setInterval(() => { if (pendingN) upload(); }, 30e3);
+  setTimeout(() => { count().then(n => { if (n) bgSync(); }); upload(); }, 1500);
 
-  window.DPPhotos = {add, remove, srcOf, srcNow: id => local[id] || '', upload, count, onPending: f => listeners.push(f), get pending() { return pendingN; }, shrink};
+  window.DPPhotos = {add, remove, srcOf, srcNow: id => local[id] || '', upload, count, status, onPending: f => listeners.push(f), get pending() { return pendingN; }, shrink};
 })();
