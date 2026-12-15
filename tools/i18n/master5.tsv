@@ -1,0 +1,149 @@
+# key	en	zh-Hans	ms
+# 1.4.5: usage records (用量记录), store mode, usage chart, historical yield import, tree details update
+nav_usage	Usage Records	用量记录	Rekod Penggunaan
+w_usage	Usage Records	用量记录	Rekod Penggunaan
+usageLead	What was used, where and when. You can fill in any past date and edit old entries.	记录用了什么、在哪里用、哪一天用。可以补填以前任何日期，旧记录也可以改。	Apa yang digunakan, di mana dan bila. Boleh isi tarikh lama dan ubah rekod lama.
+usageAdd	Add usage	新增用量	Tambah penggunaan
+usageEdit	Edit usage	修改用量	Ubah penggunaan
+usageList	Records	记录	Rekod
+usageSum	Monthly totals	每月合计	Jumlah bulanan
+usageNone	No usage this month	这个月还没有用量记录	Tiada penggunaan bulan ini
+usageNoneHint	Tap “Add usage” to record what was used. Any past date is fine.	按「新增用量」记录用了什么，以前的日期也可以。	Tekan “Tambah penggunaan” untuk merekod. Tarikh lama pun boleh.
+usageNoneMonth	No usage recorded for this month	这个月没有用量记录	Tiada penggunaan direkod bulan ini
+usageCount	{n} entries	{n} 笔	{n} rekod
+usageAll	See all	看全部	Lihat semua
+usageSumSites	By site	按园地	Ikut tapak
+usageSumBlocks	By block	按区块	Ikut blok
+noSite	No site	无园地	Tiada tapak
+newItemOpt	New item…	新物品…	Barang baru…
+newItemHint	Type the item's name; it is added to the item list.	输入物品名称，会自动加进物品清单。	Taip nama barang; ia ditambah ke senarai barang.
+prevMonth	Previous month	上个月	Bulan sebelum
+nextMonth	Next month	下个月	Bulan seterusnya
+storeMode	Store mode	仓库模式	Mod stor
+modeUsage	Usage records	用量记录	Rekod penggunaan
+modeStock	Stock in + out	入库 + 出库	Stok masuk + keluar
+modeUsageHint	Only record what was used, where and when. No stock balance and no low-stock alerts.	只记录用了什么、在哪里、哪一天。不算库存，也没有库存不足提醒。	Hanya rekod apa yang digunakan, di mana dan bila. Tiada baki stok dan amaran stok rendah.
+modeStockHint	Record stock coming in and going out, with balances and low-stock alerts.	记录入库和出库，会算库存，也有库存不足提醒。	Rekod stok masuk dan keluar, dengan baki dan amaran stok rendah.
+importedTag	Imported	导入	Diimport
+x_usage	Usage records	用量记录	Rekod penggunaan
+x_usageD	Every usage entry, monthly totals per item and site, and totals per block.	每一笔用量、每个物品每个园地的每月合计、各区块合计。	Setiap rekod, jumlah bulanan ikut barang dan tapak, dan jumlah ikut blok.
+x_month	Month	月份	Bulan
+x_byMonth	By month	按月	Ikut bulan
+x_howTo	How to fill in	怎么填	Cara mengisi
+x_example	Example	示范	Contoh
+x_exampleMark	Example – delete this row	示范，请删除这一行	Contoh – padam baris ini
+x_exampleSkip	Example, skipped	示范行，已跳过	Contoh, dilangkau
+x_exampleRows	{n} example rows will be skipped. Clear the “Example” column to import a row.	{n} 行示范资料不会导入。要导入的话，把「示范」那一格清空。	{n} baris contoh akan dilangkau. Kosongkan lajur “Contoh” untuk import baris itu.
+x_noRows	No rows found in this file.	这个文件里没有资料。	Tiada baris dalam fail ini.
+x_newRec	New	新增	Baru
+x_rowsOk	Rows to import	可以导入	Baris untuk import
+x_badRowsY	{n} rows have problems and will not be imported. Fix them in the file and pick it again.	{n} 行有问题，不会导入。请在文件里改好再重新选。	{n} baris ada masalah dan tidak akan diimport. Betulkan dalam fail dan pilih semula.
+x_moreRows	And {n} more rows.	还有 {n} 行。	Dan {n} baris lagi.
+x_confirmImport	Confirm import	确认导入	Sahkan import
+x_confirmImportN	Confirm import ({n} rows)	确认导入（{n} 行）	Sahkan import ({n} baris)
+x_errFuture	The date is after today	日期在今天之后	Tarikh selepas hari ini
+x_errTree	Tree number missing	没有树编号	Nombor pokok tiada
+x_errTreeNF	Tree {id} is not in {s}	{s} 没有 {id} 这棵树	Pokok {id} tiada di {s}
+x_errKindY	Unknown type “{v}” (use Post-harvest or Pre-harvest)	看不懂类型「{v}」（请写收果或绑果）	Jenis “{v}” tidak dikenali (guna tuai atau ikat)
+x_yieldImport	Import past yield	导入历史产量	Import hasil lama
+x_yieldImportD	Past tying and harvest counts per tree, from Excel or CSV.	从 Excel 或 CSV 导入以前每棵树的绑果、收果数量。	Kiraan ikat dan tuai lama setiap pokok, dari Excel atau CSV.
+x_yieldImportLead	Add tying and harvest counts from past years. They count in each tree's profile, the seasons and the yield reports, like records made in the app.	补进以前年份的绑果和收果数量。导入后会算进每棵树的资料、季节和产量报告，跟在 app 里记录的一样。	Tambah kiraan ikat dan tuai tahun lepas. Ia dikira dalam profil pokok, musim dan laporan hasil, sama seperti rekod dalam app.
+x_yStep1	Download the template	下载模板	Muat turun templat
+x_yStep1H	It has example rows to follow and a sheet with every site and tree number.	里面有示范资料，还有一张表列出所有园地和树编号。	Ada baris contoh dan helaian dengan semua tapak dan nombor pokok.
+x_yStep2	Fill it in	填好资料	Isi maklumat
+x_yStep2H	One row per tree per day: date, site, tree number, harvest or tying, count. Delete the example rows.	每棵树每一天一行：日期、园地、树编号、收果或绑果、数量。示范行请删除。	Satu baris setiap pokok setiap hari: tarikh, tapak, nombor pokok, tuai atau ikat, bilangan. Padam baris contoh.
+x_yStep3	Import and check	导入并检查	Import dan semak
+x_yStep3H	Pick the file. You see every row before anything is saved.	选择文件。保存之前会先让你看每一行。	Pilih fail. Anda lihat setiap baris sebelum disimpan.
+x_yieldTpl	Past yield template	历史产量模板	Templat hasil lama
+x_yieldSheet	Yield	产量	Hasil
+x_treeList	Trees	树清单	Senarai pokok
+x_yGuide1	One row per tree per day. Date: 2023-07-15 (year-month-day).	每棵树每一天一行。日期写法：2023-07-15（年-月-日）。	Satu baris setiap pokok setiap hari. Tarikh: 2023-07-15 (tahun-bulan-hari).
+x_yGuide2	Site: the site code or name. Tree number: as in the app, e.g. LG 25. The “Trees” sheet lists them all.	园地：代号或名称。树编号：跟 app 一样，例如 LG 25。「树清单」那张表有全部。	Tapak: kod atau nama tapak. Nombor pokok: seperti dalam app, cth. LG 25. Helaian “Senarai pokok” ada semuanya.
+x_yGuide3	Type: {a} or {b}. Left blank, it counts as {a}.	类型：{a} 或 {b}。留空就当作 {a}。	Jenis: {a} atau {b}. Jika kosong, dikira sebagai {a}.
+x_yGuide4	Importing the same tree, day and type again replaces the number; it is never counted twice.	同一棵树、同一天、同一类型再导入，会换成新的数量，不会重复计算。	Import semula pokok, hari dan jenis yang sama akan menggantikan bilangan; tidak dikira dua kali.
+x_yGuide5	Rows with anything in the “Example” column are not imported. Delete the example rows before importing.	「示范」那一格有字的行不会导入。导入前请删除示范行。	Baris yang ada isi dalam lajur “Contoh” tidak diimport. Padam baris contoh sebelum import.
+x_dupRow	Same tree and day again: the lower row is used	同一棵树同一天重复了，用下面那一行	Pokok dan hari sama berulang: baris bawah digunakan
+x_replaceN	Replaces {n}	取代原本的 {n}	Ganti {n}
+x_replaceHint	{n} rows are already in the app from an earlier import. Their numbers will be replaced, not added.	有 {n} 行之前已经导入过，会换成新的数量，不会加多一次。	{n} baris sudah diimport sebelum ini. Bilangannya akan diganti, bukan ditambah.
+x_yieldAsk	Import {n} rows of past yield?	导入 {n} 行历史产量？	Import {n} baris hasil lama?
+x_yieldFail	Saving stopped part way. Check the internet and try again; rows already saved won't be counted twice.	保存到一半停了。请检查网络再试一次，已保存的不会重复计算。	Simpanan terhenti. Semak internet dan cuba lagi; baris yang sudah disimpan tidak dikira dua kali.
+x_yieldDone	Imported {n} rows	已导入 {n} 行	{n} baris diimport
+x_treeUpdate	Update tree details	批量更新树资料	Kemas kini butiran pokok
+x_treeUpdateLead	Fill in variety and planting date for many trees at once. Blank cells leave the tree as it is.	一次过填很多棵树的品种和种植日期。留空的格子不会改动。	Isi baka dan tarikh tanam untuk banyak pokok sekaligus. Sel kosong tidak diubah.
+x_tStep1	Download the template	下载模板	Muat turun templat
+x_tStep1H	Pick the sites. Every tree number is already filled in, with the variety and planting date the app has now.	选园地。模板里已经填好全部树编号，还有 app 现在有的品种和种植日期。	Pilih tapak. Semua nombor pokok sudah diisi, dengan baka dan tarikh tanam yang ada sekarang.
+x_tStep2	Fill in variety and planting date	填品种和种植日期	Isi baka dan tarikh tanam
+x_tStep2H	Copy and paste freely. Leave a cell blank when you don't know it. Valid variety names are in the “Varieties” sheet.	可以随便复制贴上。不知道的就留空。品种名称可以从「品种」那张表复制。	Boleh salin dan tampal. Biarkan kosong jika tidak tahu. Nama baka ada dalam helaian “Baka”.
+x_tStep3H	Pick the file. You see every change before anything is saved.	选择文件。保存之前会先让你看每一个改动。	Pilih fail. Anda lihat setiap perubahan sebelum disimpan.
+x_treeTpl	Tree details template	树资料模板	Templat butiran pokok
+x_treeSheet	Trees	树	Pokok
+x_plantedCol	Planting date (2018-03-15, 2018-03 or 2018)	种植日期（2018-03-15、2018-03 或 2018）	Tarikh tanam (2018-03-15, 2018-03 atau 2018)
+x_tGuide1	Every tree of the picked sites is listed. Fill in only what you know; a blank cell keeps what the app has.	选的园地每一棵树都列出来了。只填你知道的，留空的格子会保留 app 原本的资料。	Semua pokok tapak dipilih disenaraikan. Isi yang anda tahu sahaja; sel kosong kekal seperti dalam app.
+x_tGuide2	Variety: copy a name from the “Varieties” sheet. Names in other languages also work; capital letters and spaces don't matter.	品种：从「品种」那张表复制名称。其他语言的名称也可以，大小写和空格没关系。	Baka: salin nama dari helaian “Baka”. Nama dalam bahasa lain juga boleh; huruf besar dan jarak tidak penting.
+x_tGuide3	A variety name the app doesn't know yet: when importing you choose to add it as a new variety or leave it out.	app 还没有的品种名称：导入时可以选择加成新品种，或者不导入这个品种。	Nama baka yang belum ada: semasa import anda pilih untuk tambah sebagai baka baru atau langkau.
+x_tGuide4	Planting date: 2018-03-15. If you only know the month or year, write 2018-03 or 2018.	种植日期：2018-03-15。只知道月份或年份的话，写 2018-03 或 2018。	Tarikh tanam: 2018-03-15. Jika tahu bulan atau tahun sahaja, tulis 2018-03 atau 2018.
+x_tGuide5	The first rows are examples. Rows with anything in the “Example” column are not imported.	最上面几行是示范。「示范」那一格有字的行不会导入。	Baris pertama adalah contoh. Baris yang ada isi dalam lajur “Contoh” tidak diimport.
+x_errPlanted	Planting date not understood (use 2018-03-15, 2018-03 or 2018)	看不懂种植日期（请写 2018-03-15、2018-03 或 2018）	Tarikh tanam tidak difahami (guna 2018-03-15, 2018-03 atau 2018)
+x_toUpdate	Trees to update	要更新的树	Pokok untuk dikemas kini
+x_unchanged	No change	没有改动	Tiada perubahan
+x_newVarieties	{n} variety names the app doesn't know yet	有 {n} 个品种名称 app 里还没有	{n} nama baka belum ada dalam app
+x_addAsNew	Add as new varieties	加成新品种	Tambah sebagai baka baru
+x_skipVariety	Don't import these	这些不导入	Jangan import
+x_addAsNewH	They are added to Settings > Varieties and given to these trees.	会加进「设定 > 品种」，并填进这些树。	Ia ditambah ke Tetapan > Baka dan diberi kepada pokok ini.
+x_skipVarietyH	These trees keep their variety. Their planting dates are still updated.	这些树的品种不改，种植日期照样更新。	Baka pokok ini tidak diubah. Tarikh tanam tetap dikemas kini.
+x_newVar	New variety	新品种	Baka baru
+x_varSkipped	Variety not imported	品种不导入	Baka tidak diimport
+x_blankKeeps	Blank cells keep what the app has. Only the changes below will be saved.	空白的格子保留原本资料，只会保存下面列出的改动。	Sel kosong kekal. Hanya perubahan di bawah akan disimpan.
+x_confirmUpdN	Confirm update ({n} trees)	确认更新（{n} 棵树）	Sahkan kemas kini ({n} pokok)
+x_treeUpdAsk	Update {n} trees?	更新 {n} 棵树？	Kemas kini {n} pokok?
+x_treeUpdDone	Updated {n} trees	已更新 {n} 棵树	{n} pokok dikemas kini
+tapSeasonDays	Tap a season to see its days.	点一下季节，可以看每一天的记录。	Tekan musim untuk lihat setiap hari.
+noDaily	No daily records in this season.	这一季没有每天的记录。	Tiada rekod harian musim ini.
+manualPart	Filled in by hand for this season (no days): pre-harvest {a}, post-harvest {b}.	这一季手填的合计（没有日期）：绑果 {a}，收果 {b}。	Diisi sendiri untuk musim ini (tiada hari): ikat {a}, tuai {b}.
+nav_tievs	Pre-harvest vs post-harvest	绑果对收成	Pra-tuai lwn pasca-tuai
+tievsLead	Fruits tied (pre-harvest) against fruits really harvested (post-harvest), day by day, to check the tying count. Red: more harvested than tied.	每天每棵树绑了几粒（绑果）对比实际收了几粒（收成），检查绑果数量准不准。红色＝收成比绑果多。	Buah diikat (pra-tuai) berbanding buah dituai (pasca-tuai), hari demi hari. Merah: tuai lebih daripada ikat.
+thisYear	This year	今年	Tahun ini
+lastYear	Last year	去年	Tahun lepas
+last90	Last 90 days	最近 90 天	90 hari lepas
+customDates	Pick dates	自选日期	Pilih tarikh
+tievsNone	No pre-harvest or post-harvest in this period	这段时间没有绑果或收成记录	Tiada ikat atau tuai dalam tempoh ini
+tievsNoneHint	Pick another season or dates, or import past yield.	换别的季节或日期，或者导入历史产量。	Pilih musim atau tarikh lain, atau import hasil lama.
+tievsDiff	Difference {n}	相差 {n}	Beza {n}
+tievsRed	Trees with more post-harvest than pre-harvest	收成比绑果多的树	Pokok tuai lebih daripada ikat
+tievsNoPost	{n} trees with pre-harvest, no post-harvest yet	{n} 棵有绑果、还没收成	{n} pokok diikat, belum dituai
+tievsDaily	Day by day	每日	Harian
+tievsDayTap	Tap a day to see its trees.	点一天，看那天每棵树的数量。	Tekan satu hari untuk lihat pokoknya.
+tievsDayTapOff	Tap the day again to close.	再点一次就收起。	Tekan sekali lagi untuk tutup.
+tievsCum	Up to this day: pre-harvest {a}, post-harvest {b}	到这天为止：绑果 {a}，收成 {b}	Hingga hari ini: ikat {a}, tuai {b}
+tievsBy_site	Site	园地	Tapak
+tievsBy_block	Block	区块	Blok
+tievsBy_tree	Tree	树	Pokok
+tievsBy_worker	Recorded by	记录人	Direkod oleh
+tievsOnlyRed	Only red	只看红色	Merah sahaja
+tievsNote	Counts come from tying and harvest records in the app and from imported past yield. Seasons can start before the dates picked, so tying from just before the period isn't included.	数量来自 app 里的绑果、收成记录和导入的历史产量。只算所选日期之内的记录，日期之前的绑果不算进去。	Bilangan dari rekod ikat dan tuai dalam app dan hasil lama yang diimport. Hanya rekod dalam tarikh dipilih dikira.
+allYears	All years	全部年份	Semua tahun
+newestFirst	Newest first	新到旧	Terbaru dahulu
+oldestFirst	Oldest first	旧到新	Terlama dahulu
+histShown	Showing {n} of {m}	显示 {n} / {m} 条	Memaparkan {n} daripada {m}
+mkMark	Mark	标注	Tanda
+mkMarked	Marked photo	已标注	Foto bertanda
+mkMarkedBy	{n} marks by {who}	{who} 标注了 {n} 处	{n} tanda oleh {who}
+mkDraw	Draw	画	Lukis
+mkMove	Move	移动	Gerak
+mk_ellipse	Circle	圆圈	Bulatan
+mk_rect	Box	方框	Kotak
+mk_arrow	Arrow	箭头	Anak panah
+mk_pen	Pen	画笔	Pen
+mk_text	Text	文字	Teks
+mkRedo	Redo	重做	Buat semula
+mkClear	Clear all	全部清除	Padam semua
+mkClearAsk	Remove all marks on this photo?	清除这张照片上的所有标注？	Padam semua tanda pada foto ini?
+mkDiscardAsk	Leave without saving the marks?	不保存标注就离开？	Keluar tanpa simpan tanda?
+mkDiscard	Leave	离开	Keluar
+mkHint	Pick a shape and draw on the photo. Two fingers zoom in.	选一个形状，在照片上画。两只手指可以放大。	Pilih bentuk dan lukis pada foto. Dua jari untuk zum.
+mkTextAsk	Text on the photo	照片上的文字	Teks pada foto
+mkTextPh	e.g. stem borer hole	例如：钻心虫洞	cth. lubang ulat batang
+mkSaved	Marks saved	标注已保存	Tanda disimpan
+mkRemoved	Marks removed, the original photo is back	标注已清除，照片恢复原样	Tanda dipadam, foto asal dikembalikan
+mkFail	Couldn't save the marks. Please try again.	标注没能保存，请再试一次。	Tanda tidak dapat disimpan. Sila cuba lagi.
+mkNoPhoto	The photo can't be opened yet. Try again when it has finished uploading.	照片暂时打不开，上传好了再试。	Foto belum boleh dibuka. Cuba lagi selepas muat naik selesai.

@@ -54,11 +54,53 @@
     return {id, url: u};
   }
   async function remove(col, docId, id) {
-    if (!demo) { try { await qDel(id); } catch (e) {} }
+    if (!demo) { try { await qDel(id); await qDel(id + '~m'); } catch (e) {} }
     const cur = await DPStore.get(col, docId); if (!cur || !cur.photos) return;
     const p = {...cur.photos}; delete p[id];
     await DPStore.set(col, docId, {photos: p}, true);
     if (!demo) await DP.db.collection(col).doc(docId).update({['photos.' + id]: firebase.firestore.FieldValue.delete()}).catch(() => {});
+  }
+  // Marks drawn on a photo (病虫害 etc.): the photo shows a copy with the marks drawn in, the original stays under "orig",
+  // and the marks themselves are kept (marks: [{t, col, w, p: [[u, v]…], s}] with u, v from 0 to 1) so they can be changed later.
+  // blob = the marked copy (JPEG), or null with no marks to go back to the original.
+  async function annotate(col, docId, id, blob, marks) {
+    const cur = await DPStore.get(col, docId), p = cur && cur.photos && cur.photos[id];
+    if (!p) throw new Error('nophoto');
+    const by = DP.cur.user && DP.cur.user.uid, at = Date.now();
+    const orig = p.orig || {url: p.url || '', path: p.path || ''};
+    if (!marks.length || !blob) {
+      if (!p.orig) return;   // never marked: nothing to undo
+      if (!demo) { try { await qDel(id + '~m'); const q = (await qAll()).find(x => x.id === id); if (q && q.asOrig) { delete q.asOrig; await qPut(q); } } catch (e) {} }
+      if (local[id + '~o']) local[id] = local[id + '~o']; else delete local[id];
+      await DPStore.set(col, docId, {photos: {[id]: {url: orig.url || '', path: orig.path || '', marks: [], mby: by, mat: at}}});
+      return;
+    }
+    if (demo) {
+      const url = await toDataUrl(blob);
+      await DPStore.set(col, docId, {photos: {[id]: {url, orig, marks, mby: by, mat: at}}});
+      return;
+    }
+    const n = (p.mn || 0) + 1, path = `photos/${new Date().getFullYear()}/${col}/${docId}/${id}-m${n}.jpg`;
+    if (!p.orig) {
+      // the original may still be waiting on this phone: when it goes up, it is filed as the original
+      try { const q = (await qAll()).find(x => x.id === id); if (q && !q.asOrig) { q.asOrig = true; await qPut(q); } } catch (e) {}
+      if (local[id]) local[id + '~o'] = local[id];
+    }
+    local[id] = URL.createObjectURL(blob);
+    await qPut({id: id + '~m', pid: id, col, docId, path, blob, at, by});
+    await DPStore.set(col, docId, {photos: {[id]: {url: '', path, orig, marks, mn: n, mby: by, mat: at}}});
+    count(); bgSync(); upload();
+  }
+  // the picture under the marks (for marking again); a blob or http url, or '' when it can't be found
+  async function origSrc(id, p) {
+    if (!p || !p.orig) return local[id] || p && p.url || '';
+    if (local[id + '~o']) return local[id + '~o'];
+    if (p.orig.url) return p.orig.url;
+    if (!demo) {
+      try { const it = (await qAll()).find(x => x.id === id); if (it) return (local[id + '~o'] = URL.createObjectURL(it.blob)); } catch (e) {}
+      if (p.orig.path && DP.storage) { try { return await DP.storage.ref(p.orig.path).getDownloadURL(); } catch (e) {} }
+    }
+    return '';
   }
   // Android/Chrome: ask the phone to wake the app's service worker when the internet is back, even if the app is closed,
   // so the photo files go up in the background (sw-template.js). The service worker needs to know where to send them.
@@ -94,7 +136,9 @@
               catch (e) { if (!/unauthorized/i.test(String(e && e.code))) throw e; url = await r.getDownloadURL().catch(() => { throw e; }); }
             }
             if (!url) url = await r.getDownloadURL();
-            await DP.db.collection(it.col).doc(it.docId).set({photos: {[it.id]: {url, path: it.path, at: it.at, by: it.by}}}, {merge: true});
+            // a marked copy fills the photo's picture; the original of a marked photo goes under "orig" (kept for marking again)
+            const pid = it.pid || it.id, rec = it.asOrig ? {orig: {url, path: it.path}} : it.pid ? {url, path: it.path} : {url, path: it.path, at: it.at, by: it.by};
+            await DP.db.collection(it.col).doc(it.docId).set({photos: {[pid]: rec}}, {merge: true});
             await qDel(it.id); delete st.fails[it.id]; st.done++; if (!Object.keys(st.fails).length) st.error = '';
           } catch (e) {
             console.warn('photo upload', e);
@@ -112,7 +156,7 @@
     if (p && p.url) return p.url;
     if (local[id]) return local[id];
     if (demo) return '';
-    try { const it = (await qAll()).find(x => x.id === id); if (it) return (local[id] = URL.createObjectURL(it.blob)); } catch (e) {}
+    try { const all = await qAll(), it = all.find(x => x.id === id + '~m') || all.find(x => x.id === id); if (it) return (local[id] = URL.createObjectURL(it.blob)); } catch (e) {}
     return '';
   }
   // try again when the network comes back, when the app comes back to the front (a phone pauses a web app in the background),
@@ -123,5 +167,5 @@
   setInterval(() => { if (pendingN) upload(); }, 30e3);
   setTimeout(() => { count().then(n => { if (n) bgSync(); }); upload(); }, 1500);
 
-  window.DPPhotos = {add, remove, srcOf, srcNow: id => local[id] || '', upload, count, status, onPending: f => listeners.push(f), get pending() { return pendingN; }, shrink};
+  window.DPPhotos = {add, remove, annotate, origSrc, srcOf, srcNow: id => local[id] || '', upload, count, status, onPending: f => listeners.push(f), get pending() { return pendingN; }, shrink};
 })();

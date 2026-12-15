@@ -107,12 +107,44 @@
         }).join('')}</div>`;
       },
       stock() {
+        if (App.usageMode()) return usageChart();
         const bal = L.stockBalance(moves, App.stockItems), low = App.stockItems.filter(i => i.low != null && i.low !== '' && bal[i.id] <= +i.low);
         if (!App.stockItems.length) return empty('box', t('noStockItems'), '', `<button class="btn sm primary" data-go="stock">${esc(t('nav_stock'))}</button>`);
         return low.length ? `<div class="list">${low.map(i => `<button class="li tap" data-go="stock"><span class="l-ic amber">${icon('box')}</span><span class="l-main"><b>${esc(i.name)}</b><small>${esc(t('lowAt', {n: i.low, u: i.unit || ''}))}</small></span><b class="num bad">${fmt.n(bal[i.id])} ${esc(i.unit || '')}</b></button>`).join('')}</div>` : empty('check', t('stockOk'));
       },
       news() { return news.length ? `<div class="list">${news.slice(0, 3).map(n => `<div class="li"><span class="l-ic brand">${icon('megaphone')}</span><span class="l-main"><b>${esc(n.title || '')}</b><small>${esc(n.text || '').slice(0, 90)} · ${esc(fmt.ago(n.at))}</small></span></div>`).join('')}</div>` : empty('megaphone', t('noNews'), '', App.can('people') ? `<button class="btn sm line" data-go="news">${esc(t('nav_news'))}</button>` : ''); },
     };
+    // ---- 用量记录 card: this month's usage per item as bars; pick the month, a garden and a category; tap a bar for the days ----
+    const U = {month: PC.monthOf(), site: '', kind: '', open: null};
+    const addMonth = (m, d) => { const [y, mo] = m.split('-').map(Number), x = new Date(y, mo - 1 + d, 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); };
+    const itemById = id => (App.stockItems || []).find(i => i.id === id);
+    function usageChart() {
+      const kinds = App.settings.stockKinds || L.DEFAULT_SETTINGS.stockKinds || [];
+      const list = moves.filter(m => !m.deleted && m.dir === 'out' && (m.date || '').startsWith(U.month) && (!U.site || m.site === U.site) && (!U.kind || ((itemById(m.item) || {}).kind || 'other') === U.kind));
+      const by = {}; for (const m of list) { const r = by[m.item] || (by[m.item] = {id: m.item, qty: 0, n: 0}); r.qty += +m.qty || 0; r.n++; }
+      const rows = Object.values(by).map(r => ({...r, it: itemById(r.id) || {name: '?', unit: ''}})).sort((a, b) => b.qty - a.qty);
+      const maxU = {}; rows.forEach(r => { const u = r.it.unit || ''; maxU[u] = Math.max(maxU[u] || 0, r.qty); });
+      const un = u => window.unitName ? unitName(u) : u, kn = k => window.stockKindName ? stockKindName(k) : k;
+      const head = `<div class="ubar-h"><div class="row nowrap"><button class="iconbtn sm" data-um="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b class="ubar-m">${esc(fmt.month(U.month))}</b><button class="iconbtn sm" data-um="1" aria-label="${esc(t('nextMonth'))}" ${U.month >= PC.monthOf() ? 'disabled' : ''}>${icon('chevR')}</button></div>
+        <select class="sm" data-us><option value="">${esc(t('allSites'))}</option>${App.mySites().map(s => `<option value="${esc(s)}" ${U.site === s ? 'selected' : ''}>${esc(App.siteName(s))}</option>`).join('')}</select></div>
+        <div class="chips scroll ubar-k"><button class="chip ${U.kind ? '' : 'on'}" data-uk="">${esc(t('all'))}</button>${kinds.map(k => `<button class="chip ${U.kind === k ? 'on' : ''}" data-uk="${esc(k)}">${esc(kn(k))}</button>`).join('')}</div>`;
+      if (!rows.length) return head + empty('box', t('usageNoneMonth'), '', App.can('stock') ? `<button class="btn sm primary" data-go="stock">${icon('plus')}${esc(t('usageAdd'))}</button>` : '');
+      return head + `<div class="ubars">${rows.map(r => {
+        const pct = maxU[r.it.unit || ''] ? Math.max(3, r.qty / maxU[r.it.unit || ''] * 100) : 0, open = U.open === r.id;
+        const days = open ? list.filter(m => m.item === r.id).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.at || 0) - (a.at || 0)) : [];
+        return `<button class="ubar ${open ? 'on' : ''}" data-ui="${esc(r.id)}" aria-expanded="${open}"><span class="ub-l">${esc(L.itemName(r.it))}</span><span class="ub-t"><i style="width:${pct}%"></i></span><b class="num">${esc(fmt.n(r.qty, 3))}<small>${esc(un(r.it.unit || ''))}</small></b></button>
+          ${open ? `<div class="ubar-d"><div class="row sp"><small class="muted">${esc(kn(r.it.kind || 'other'))} · ${esc(t('usageCount', {n: r.n}))}</small><button class="btn sm ghost" data-go="stock">${esc(t('usageAll'))}${icon('chevR')}</button></div>
+            ${days.map(m => `<div class="ubar-row"><span class="num">${esc(fmt.date(m.date))}</span><span class="grow">${esc([m.site ? App.siteName(m.site) : '', m.block ? App.blockName(m.block) : ''].filter(Boolean).join(' · ') || t('noSite'))}</span><b class="num">${esc(fmt.n(+m.qty || 0, 3))} ${esc(un(r.it.unit || ''))}</b></div>`).join('')}</div>` : ''}`;
+      }).join('')}</div>`;
+    }
+    function wireUsage(b) {
+      if (!b || !App.usageMode()) return;
+      const again = () => { b.innerHTML = usageChart(); wireUsage(b); $$('[data-go]', b).forEach(x => x.onclick = () => App.go(x.dataset.go, {site: x.dataset.site})); };
+      $$('[data-um]', b).forEach(x => x.onclick = () => { U.month = addMonth(U.month, +x.dataset.um); U.open = null; again(); });
+      const sel = $('[data-us]', b); if (sel) sel.onchange = () => { U.site = sel.value; U.open = null; again(); };
+      $$('[data-uk]', b).forEach(x => x.onclick = () => { U.kind = x.dataset.uk; U.open = null; again(); });
+      $$('[data-ui]', b).forEach(x => x.onclick = () => { U.open = U.open === x.dataset.ui ? null : x.dataset.ui; again(); });
+    }
     const allowedW = w => ({review: App.can('review'), problems: App.can('problems'), rank: App.can('reports'), season: App.can('reports'), stock: App.can('stock'), measure: App.can('measure'), map: App.can('trees')}[w.id] ?? true);
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
     function draw0() {
@@ -125,7 +157,7 @@
         const hid = pref.hidden.includes(w.id);
         const sz = sizes()[w.id] || {}, cw = Math.min(COLS, Math.max(MIN_W, sz.w || defW(w))), ch = sz.h ? Math.max(MIN_H, sz.h) : 0;
         return `<section class="card wcard ${ch ? 'fixed' : ''} ${hid ? 'dim' : ''}" data-w="${w.id}" data-cw="${cw}" style="--cw:${cw};--cwm:${Math.max(6, cw)};${ch ? `height:${ch}px;` : ''}">
-          <div class="card-h" ${editing ? 'data-move' : ''}><h3>${editing ? `<span class="grip">${icon('grip')}</span>` : ''}${icon(w.icon)}${esc(t('w_' + w.id))}</h3>${editing ? `<div class="row"><button class="iconbtn sm" data-up title="${esc(t('moveUp'))}">${icon('chevU')}</button><button class="iconbtn sm" data-down title="${esc(t('moveDown'))}">${icon('chevD')}</button><button class="iconbtn sm" data-hide title="${esc(hid ? t('show') : t('hide'))}">${icon(hid ? 'eyeOff' : 'eye')}</button></div>` : ''}</div>
+          <div class="card-h" ${editing ? 'data-move' : ''}><h3>${editing ? `<span class="grip">${icon('grip')}</span>` : ''}${icon(w.icon)}${esc(t(w.id === 'stock' && App.usageMode() ? 'w_usage' : 'w_' + w.id))}</h3>${editing ? `<div class="row"><button class="iconbtn sm" data-up title="${esc(t('moveUp'))}">${icon('chevU')}</button><button class="iconbtn sm" data-down title="${esc(t('moveDown'))}">${icon('chevD')}</button><button class="iconbtn sm" data-hide title="${esc(hid ? t('show') : t('hide'))}">${icon(hid ? 'eyeOff' : 'eye')}</button></div>` : ''}</div>
           <div class="wbody">${editing && hid ? `<p class="muted sm">${esc(t('hiddenCard'))}</p>` : W[w.id]()}</div>
           ${editing ? `<span class="wr wr-e" data-rs="e"></span><span class="wr wr-s" data-rs="s"></span><span class="wr wr-se" data-rs="se" title="${esc(t('dragResize'))}">${icon('resize')}</span>` : ''}</section>`;
       }).join('') + (editing ? `<div class="wide wfoot row center" style="--cw:12;--cwm:12"><span class="muted sm">${esc(t(LK() === 'ph' ? 'dashEditHintP' : 'dashEditHint'))}</span></div>` : '');
@@ -173,6 +205,7 @@
       $$('[data-prob]', box).forEach(b => b.onclick = () => problemDetail(probs.find(x => x.id === b.dataset.prob)));
       $$('[data-task]', box).forEach(b => b.onclick = () => App.go('task', {id: b.dataset.task}));
       $$('.hbar2[data-k]', box).forEach(b => b.onclick = () => App.go('yield', {site: b.dataset.k}));
+      wireUsage($('[data-w="stock"] .wbody', box));
       if (!editing) return;
       const move = (id, d) => { const o = order().slice(), i = o.indexOf(id), j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; pref.order = o; save(); draw(); };
       $$('[data-w]', box).forEach(c => {

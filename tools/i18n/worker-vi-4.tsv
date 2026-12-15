@@ -1,0 +1,50 @@
+# key	text
+nav_usage	Nhật ký sử dụng
+w_usage	Nhật ký sử dụng
+usageLead	Đã dùng gì, ở đâu và khi nào. Có thể nhập ngày cũ và sửa bản ghi cũ.
+usageAdd	Thêm lượt dùng
+usageEdit	Sửa lượt dùng
+usageList	Bản ghi
+usageSum	Tổng theo tháng
+usageNone	Tháng này chưa có lượt dùng
+usageNoneHint	Bấm “Thêm lượt dùng”. Ngày cũ cũng được.
+usageNoneMonth	Tháng này không có bản ghi
+usageCount	{n} bản ghi
+usageAll	Xem tất cả
+usageSumSites	Theo vườn
+usageSumBlocks	Theo lô
+noSite	Không có vườn
+newItemOpt	Vật tư mới…
+newItemHint	Nhập tên vật tư; sẽ được thêm vào danh sách.
+prevMonth	Tháng trước
+nextMonth	Tháng sau
+importedTag	Đã nhập
+tapSeasonDays	Bấm vào mùa để xem từng ngày.
+noDaily	Mùa này không có ghi chép theo ngày.
+manualPart	Nhập tay cho mùa này (không có ngày): buộc {a}, thu hoạch {b}.
+allYears	Tất cả các năm
+newestFirst	Mới nhất trước
+oldestFirst	Cũ nhất trước
+histShown	Hiển thị {n} / {m}
+mkMark	Đánh dấu
+mkMarked	Ảnh đã đánh dấu
+mkMarkedBy	{who} đánh dấu {n} chỗ
+mkDraw	Vẽ
+mkMove	Di chuyển
+mk_ellipse	Vòng tròn
+mk_rect	Khung
+mk_arrow	Mũi tên
+mk_pen	Bút
+mk_text	Chữ
+mkRedo	Làm lại
+mkClear	Xóa hết
+mkClearAsk	Xóa tất cả đánh dấu trên ảnh này?
+mkDiscardAsk	Thoát mà không lưu đánh dấu?
+mkDiscard	Thoát
+mkHint	Chọn hình rồi vẽ lên ảnh. Dùng hai ngón tay để phóng to.
+mkTextAsk	Chữ trên ảnh
+mkTextPh	vd: lỗ sâu đục thân
+mkSaved	Đã lưu đánh dấu
+mkRemoved	Đã xóa đánh dấu, ảnh gốc đã trở lại
+mkFail	Không lưu được. Vui lòng thử lại.
+mkNoPhoto	Chưa mở được ảnh. Thử lại khi tải lên xong.

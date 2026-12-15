@@ -39,7 +39,9 @@
             ${(S.measureItems || []).length ? `<div><button class="btn primary block" data-savem>${esc(t('save'))}</button></div>` : ''}</div>`,
         units: () => {
           const sf = {...L.DEFAULT_SETTINGS.stockFields, ...(S.stockFields || {})}, seg = (k, m) => `<div class="seg sm" data-sfm="${esc(k)}">${['off', 'optional', 'required'].map(x => `<button data-m="${x}" class="${m === x ? 'on' : ''}">${esc(t('fm_' + x))}</button>`).join('')}</div>`;
-          return `<div class="stack"><div><h3 class="sub-h">${esc(t('stockKinds'))}</h3>${listEditor('stockKinds', S.stockKinds || L.DEFAULT_SETTINGS.stockKinds, k => window.stockKindName ? stockKindName(k) : k)}</div>
+          const um = (S.stockMode || 'usage') !== 'stock';
+          return `<div class="stack"><div class="card"><div class="card-h"><h3>${esc(t('storeMode'))}</h3></div><div class="seg block2" data-smode><button data-m="usage" class="${um ? 'on' : ''}">${esc(t('modeUsage'))}</button><button data-m="stock" class="${um ? '' : 'on'}">${esc(t('modeStock'))}</button></div><p class="muted sm" style="margin-top:10px">${esc(t(um ? 'modeUsageHint' : 'modeStockHint'))}</p></div>
+          <div><h3 class="sub-h">${esc(t('stockKinds'))}</h3>${listEditor('stockKinds', S.stockKinds || L.DEFAULT_SETTINGS.stockKinds, k => window.stockKindName ? stockKindName(k) : k)}</div>
           <div><h3 class="sub-h">${esc(t('set_unitsOnly'))}</h3>${listEditor('units', S.units || [], u => window.unitName ? unitName(u) : u)}</div>
           <div class="card"><div class="card-h"><h3>${esc(t('stockForm'))}</h3></div><p class="muted sm">${esc(t('stockFormHint'))}</p>
             <div class="fmodes"><div class="fm"><span>${esc(t('item'))} · ${esc(t('quantity'))} · ${esc(t('date'))}</span>${pill(t('fm_required'), 'green')}</div>
@@ -100,6 +102,7 @@
         const custom = $$('[data-sc]', body).map(r => { const i = +r.dataset.sc, old = (S.stockCustom || [])[i] || {}; return {id: old.id || 'c' + DP.newId().slice(-6), name: $('[data-scn]', r).value.trim(), mode: m('c' + i)}; });
         return {fields, custom};
       };
+      const smode = $('[data-smode]', body); if (smode) smode.onclick = e => { const b = e.target.closest('[data-m]'); if (!b || b.classList.contains('on')) return; saveS({stockMode: b.dataset.m}, 'stockMode'); };
       on('[data-sfsave]', () => { const {fields, custom} = readSF(); if (custom.some(c => !c.name)) return toast(t('enterName'), true); saveS({stockFields: fields, stockCustom: custom}, 'stockFields'); });
       on('[data-scadd]', () => { const {fields, custom} = readSF(); saveS({stockFields: fields, stockCustom: [...custom.filter(c => c.name), {id: 'c' + DP.newId().slice(-6), name: t('newField'), mode: 'optional'}]}, 'stockFields'); });
       on('[data-scdel]', async b => { if (!await ask(t('removeAsk', {v: (S.stockCustom || [])[+b.dataset.scdel].name}), {danger: true, ok: t('delete')})) return; const {fields, custom} = readSF(); custom.splice(+b.dataset.scdel, 1); saveS({stockFields: fields, stockCustom: custom}, 'stockFields'); });
@@ -232,6 +235,7 @@
     if (cat === 'unit') return UB.includes(v) ? {word: 'u_' + v, group: 'wg_items', what: t('set_unitsOnly')} : {cat, key: v, base: v, group: 'wg_items', what: t('set_unitsOnly')};
     if (cat === 'sk') return SB.includes(v) ? {word: 'k_' + v, group: 'wg_items', what: t('stockKinds')} : {cat, key: v, base: v, group: 'wg_items', what: t('stockKinds')};
     if (cat === 'meas') return {cat, key: v.id, base: v.name, group: 'wg_items', what: t('set_measure')};
+    if (cat === 'si') return {cat, key: v.id, base: v.name, group: 'wg_items', what: t(App.usageMode() ? 'nav_usage' : 'nav_stock') + ' · ' + t('stockItems')};
     return {cat: 'var', key: v, base: v, group: 'wg_items', what: t('set_varieties')};
   }
   // the names set in Settings first (templates, their fields and choices, varieties, problem types…), then every other word
@@ -243,9 +247,12 @@
     (S.measureItems || []).filter(m => m.id).forEach(m => add(specOf('meas', m)));
     (S.units || []).forEach(v => add(specOf('unit', v)));
     (S.stockKinds || L.DEFAULT_SETTINGS.stockKinds || []).forEach(v => add(specOf('sk', v)));
+    (App.stockItems || []).forEach(i => add(specOf('si', i)));
     DP.wordKeys().filter(k => !/^(ln_)/.test(k)).sort((a, b) => DP.builtIn('en', a).localeCompare(DP.builtIn('en', b))).forEach(k => add({word: k, group: 'wg_all'}));
     return out;
   }
+  // other pages open the same per-language names sheet (e.g. a store item's name)
+  App.namesOf = (cat, v) => nameSheet(specOf(cat, v));
   async function nameSheet(spec) {
     await Promise.all(langIds().map(l => DP.loadLang(l)));
     const x = spec.text ? spec : term(spec);

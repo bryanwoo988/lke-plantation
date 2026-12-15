@@ -34,6 +34,7 @@ const SHELL = [
   '../shared/excel.js',
   '../shared/app-base.js',
   '../shared/pages/common.js',
+  '../shared/pages/annotate.js',
   '../shared/pages/taskops.js',
   '../shared/pages/problems.js',
   '../shared/pages/trees.js',

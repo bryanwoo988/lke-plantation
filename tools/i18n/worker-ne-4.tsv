@@ -1,0 +1,50 @@
+# key	text
+nav_usage	प्रयोग अभिलेख
+w_usage	प्रयोग अभिलेख
+usageLead	के प्रयोग भयो, कहाँ र कहिले। पुरानो मिति पनि भर्न र पुरानो अभिलेख सच्याउन सकिन्छ।
+usageAdd	प्रयोग थप्नुहोस्
+usageEdit	प्रयोग सच्याउनुहोस्
+usageList	अभिलेख
+usageSum	मासिक जम्मा
+usageNone	यो महिना कुनै प्रयोग छैन
+usageNoneHint	“प्रयोग थप्नुहोस्” थिच्नुहोस्। पुरानो मिति पनि हुन्छ।
+usageNoneMonth	यो महिनाको कुनै अभिलेख छैन
+usageCount	{n} अभिलेख
+usageAll	सबै हेर्नुहोस्
+usageSumSites	बगैंचा अनुसार
+usageSumBlocks	ब्लक अनुसार
+noSite	बगैंचा छैन
+newItemOpt	नयाँ सामान…
+newItemHint	सामानको नाम लेख्नुहोस्; सूचीमा थपिन्छ।
+prevMonth	अघिल्लो महिना
+nextMonth	अर्को महिना
+importedTag	आयात गरिएको
+tapSeasonDays	दिनहरू हेर्न सिजनमा थिच्नुहोस्।
+noDaily	यो सिजनमा दैनिक अभिलेख छैन।
+manualPart	यो सिजनको हातले भरिएको (मिति बिना): बाँधिएको {a}, टिपिएको {b}।
+allYears	सबै वर्ष
+newestFirst	नयाँ पहिले
+oldestFirst	पुरानो पहिले
+histShown	{m} मध्ये {n} देखाइँदै
+mkMark	चिन्ह लगाउनुहोस्
+mkMarked	चिन्ह लगाइएको फोटो
+mkMarkedBy	{who} ले {n} ठाउँमा चिन्ह लगाए
+mkDraw	कोर्नुहोस्
+mkMove	सार्नुहोस्
+mk_ellipse	गोलो
+mk_rect	बाकस
+mk_arrow	तीर
+mk_pen	कलम
+mk_text	अक्षर
+mkRedo	फेरि गर्नुहोस्
+mkClear	सबै हटाउनुहोस्
+mkClearAsk	यो फोटोका सबै चिन्ह हटाउने?
+mkDiscardAsk	चिन्ह सेभ नगरी निस्कने?
+mkDiscard	निस्कनुहोस्
+mkHint	आकार छानेर फोटोमा कोर्नुहोस्। दुई औंलाले ठूलो पार्नुहोस्।
+mkTextAsk	फोटोमा अक्षर
+mkTextPh	जस्तै: काण्ड छेड्ने कीराको प्वाल
+mkSaved	चिन्ह सेभ भयो
+mkRemoved	चिन्ह हटाइयो, सक्कली फोटो फर्कियो
+mkFail	सेभ गर्न सकिएन। फेरि प्रयास गर्नुहोस्।
+mkNoPhoto	फोटो अहिले खोल्न सकिँदैन। अपलोड सकिएपछि फेरि प्रयास गर्नुहोस्।

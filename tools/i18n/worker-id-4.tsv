@@ -1,0 +1,50 @@
+# key	text
+nav_usage	Catatan Pemakaian
+w_usage	Catatan Pemakaian
+usageLead	Apa yang dipakai, di mana dan kapan. Tanggal lama bisa diisi dan catatan lama bisa diubah.
+usageAdd	Tambah pemakaian
+usageEdit	Ubah pemakaian
+usageList	Catatan
+usageSum	Total bulanan
+usageNone	Belum ada pemakaian bulan ini
+usageNoneHint	Tekan “Tambah pemakaian”. Tanggal lama juga bisa.
+usageNoneMonth	Tidak ada catatan bulan ini
+usageCount	{n} catatan
+usageAll	Lihat semua
+usageSumSites	Per kebun
+usageSumBlocks	Per blok
+noSite	Tanpa kebun
+newItemOpt	Barang baru…
+newItemHint	Ketik nama barang; akan ditambah ke daftar.
+prevMonth	Bulan lalu
+nextMonth	Bulan berikutnya
+importedTag	Diimpor
+tapSeasonDays	Ketuk musim untuk melihat harian.
+noDaily	Tidak ada catatan harian musim ini.
+manualPart	Diisi manual untuk musim ini (tanpa tanggal): ikat {a}, panen {b}.
+allYears	Semua tahun
+newestFirst	Terbaru dulu
+oldestFirst	Terlama dulu
+histShown	Menampilkan {n} dari {m}
+mkMark	Tandai
+mkMarked	Foto bertanda
+mkMarkedBy	{n} tanda oleh {who}
+mkDraw	Gambar
+mkMove	Geser
+mk_ellipse	Lingkaran
+mk_rect	Kotak
+mk_arrow	Panah
+mk_pen	Pena
+mk_text	Teks
+mkRedo	Ulangi
+mkClear	Hapus semua
+mkClearAsk	Hapus semua tanda di foto ini?
+mkDiscardAsk	Keluar tanpa menyimpan tanda?
+mkDiscard	Keluar
+mkHint	Pilih bentuk lalu gambar di foto. Dua jari untuk memperbesar.
+mkTextAsk	Teks di foto
+mkTextPh	mis. lubang penggerek batang
+mkSaved	Tanda disimpan
+mkRemoved	Tanda dihapus, foto asli kembali
+mkFail	Tanda tidak bisa disimpan. Coba lagi.
+mkNoPhoto	Foto belum bisa dibuka. Coba lagi setelah selesai diunggah.

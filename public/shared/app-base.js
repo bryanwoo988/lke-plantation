@@ -10,6 +10,9 @@
     stockItems: [], cur: {id: null, params: {}},
   };
   App.page = (id, def) => { App.pages[id] = {id, ...def}; };
+  // a page's name: a word key, or a function when the name depends on a setting (仓库 / 用量记录)
+  App.pageTitle = p => typeof p.title === 'function' ? p.title({}) : t(p.title);
+  App.usageMode = () => (App.settings.stockMode || 'usage') !== 'stock';
 
   // ---------- data helpers ----------
   App.siteName = code => { const s = App.sites.find(x => x.id === code); return s ? s.name : code || ''; };
@@ -96,12 +99,12 @@
   App.page('more', {title: 'nav_more', icon: 'grid', render(el) {
     // a few small groups, so a phone shows everything on about one screen; groups with nothing allowed are left out
     const GROUPS = [['nav_trees', ['map', 'trees', 'locations', 'import']], ['g_work', ['mine', 'tasks', 'templates', 'problems', 'reviews', 'report', 'team', 'measure']],
-      ['g_reports', ['yield', 'rank', 'exports']], ['g_manage', ['stock', 'news', 'people', 'roles', 'logins', 'loginIssues', 'audit', 'words', 'settings']]];
+      ['g_reports', ['yield', 'tievs', 'rank', 'exports']], ['g_manage', ['stock', 'news', 'people', 'roles', 'logins', 'loginIssues', 'audit', 'words', 'settings']]];
     const items = App.cfg.nav.filter(n => !App.cfg.dock.includes(n.id)).map(n => App.pages[n.id]).filter(allowed);
     const inGroup = new Set(GROUPS.flatMap(g => g[1]));
     const groups = GROUPS.map(([k, ids]) => [k, ids.map(id => items.find(p => p.id === id)).filter(Boolean)]);
     const rest = items.filter(p => !inGroup.has(p.id)); if (rest.length) groups[3][1].push(...rest);
-    const tile = p => `<button class="tile" data-nav="${p.id}"><span class="t-ic">${icon(p.icon)}</span><span class="t-l">${esc(t(p.title))}</span><b class="badge" data-badge="${p.id}"></b></button>`;
+    const tile = p => `<button class="tile" data-nav="${p.id}"><span class="t-ic">${icon(p.icon)}</span><span class="t-l">${esc(App.pageTitle(p))}</span><b class="badge" data-badge="${p.id}"></b></button>`;
     el.innerHTML = DPUI.mtitle(t('nav_more')) + groups.filter(g => g[1].length).map(([k, l]) => `<section class="moreg"><h4>${esc(t(k))}</h4><div class="tiles">${l.map(tile).join('')}</div></section>`).join('');
     Object.entries(badges).forEach(([k, n]) => shell.badge(k, n));
   }});
@@ -191,12 +194,13 @@
     const emit = () => { dataSubs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
     unsubs.push(DPStore.watch('settings', l => {
       const s = l.find(x => x.id === 'app') || {};
-      const namesBefore = JSON.stringify((App.settings || {}).names || {});
+      const namesBefore = JSON.stringify((App.settings || {}).names || {}), modeBefore = (App.settings || {}).stockMode;
       App.settings = {...L.DEFAULT_SETTINGS, ...s};
       App.types = L.mergeTypes(s.taskTypes || []);
       // company word changes (用语与翻译) and per-language names: draw the whole page again so menus and titles change too
       const wordsChanged = DP.setWords(s.words), namesChanged = namesBefore !== JSON.stringify(s.names || {});
-      if (once.s && (wordsChanged || namesChanged)) setTimeout(render, 0);
+      if (once.s && modeBefore !== App.settings.stockMode) setTimeout(() => App.rebuild(), 0);   // 仓库 ⇄ 用量记录: the menu name changes too
+      else if (once.s && (wordsChanged || namesChanged)) setTimeout(render, 0);
       if (rawUsers.length) watchPhones();
       first('s'); emit();
     }));
@@ -217,7 +221,7 @@
     }, {where: [['to', '==', App.user.uid]], order: ['at', 'desc'], limit: 40}));
   }
   function buildShell() {
-    const nav = App.cfg.nav.map(n => ({...n, ...App.pages[n.id]})).filter(allowed).map(p => ({id: p.id, icon: p.icon, label: t(p.title), short: p.short ? t(p.short) : null, group: p.group ? t(p.group) : ''}));
+    const nav = App.cfg.nav.map(n => ({...n, ...App.pages[n.id]})).filter(allowed).map(p => ({id: p.id, icon: p.icon, label: App.pageTitle(p), short: p.short ? t(p.short) : null, group: p.group ? t(p.group) : ''}));
     const dock = App.cfg.dockFor ? App.cfg.dockFor(App.user) : App.cfg.dock;
     App.cfg.dock = dock;
     shell = DPUI.shell(root, {sub: t(App.cfg.sub), nav: [...nav, {id: 'more', icon: 'grid', label: t('nav_more'), hideSide: true}],

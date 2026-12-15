@@ -65,6 +65,13 @@
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
     undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+    pen: '<path d="M3 21c3-1 5-4 8-7l6-6a2.1 2.1 0 0 0-3-3l-6 6c-3 3-6 5-7 8z"/><path d="m13 7 4 4"/>',
+    ellipse: '<ellipse cx="12" cy="12" rx="9" ry="6.5"/>',
+    square: '<rect x="4" y="5" width="16" height="14" rx="1.5"/>',
+    arrow: '<path d="M5 19 19 5"/><path d="M10 5h9v9"/>',
+    text: '<path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/>',
+    move: '<path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
     copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
     polygon: '<path d="m12 3 8 6-3 11H7L4 9z"/><circle cx="12" cy="3" r="1.3"/><circle cx="20" cy="9" r="1.3"/><circle cx="17" cy="20" r="1.3"/><circle cx="7" cy="20" r="1.3"/><circle cx="4" cy="9" r="1.3"/>',
     crosshair: '<circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/>',
@@ -88,6 +95,7 @@
   const asDate = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T12:00:00') : new Date(DP.toMs(v));
   const fmt = {
     date: v => v ? new Intl.DateTimeFormat(loc(), {year: 'numeric', month: 'short', day: 'numeric'}).format(asDate(v)) : '',
+    month: m => m ? new Intl.DateTimeFormat(loc(), {year: 'numeric', month: 'long'}).format(asDate(m.slice(0, 7) + '-15')) : '',
     day: v => v ? new Intl.DateTimeFormat(loc(), {month: 'short', day: 'numeric', weekday: 'short'}).format(asDate(v)) : '',
     time: v => v ? new Intl.DateTimeFormat(loc(), {hour: '2-digit', minute: '2-digit'}).format(asDate(v)) : '',
     dt: v => v ? new Intl.DateTimeFormat(loc(), {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}).format(asDate(v)) : '',

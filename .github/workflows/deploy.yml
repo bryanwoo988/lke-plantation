@@ -25,6 +25,10 @@ jobs:
         with:
           node-version: 22
 
+      # every word the app shows must be in the dictionary (用语与翻译), so a new feature can't go live with a missing word
+      - name: Words check
+        run: node tools/check/words-check.js
+
       - name: Install function packages
         working-directory: functions
         run: npm install --no-audit --no-fund

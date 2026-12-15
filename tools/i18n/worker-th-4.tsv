@@ -1,0 +1,50 @@
+# key	text
+nav_usage	บันทึกการใช้
+w_usage	บันทึกการใช้
+usageLead	ใช้อะไร ที่ไหน เมื่อไร กรอกวันที่ย้อนหลังได้ และแก้ไขบันทึกเก่าได้
+usageAdd	เพิ่มการใช้
+usageEdit	แก้ไขการใช้
+usageList	บันทึก
+usageSum	ยอดรวมรายเดือน
+usageNone	เดือนนี้ยังไม่มีการใช้
+usageNoneHint	กด “เพิ่มการใช้” วันที่ย้อนหลังก็ได้
+usageNoneMonth	เดือนนี้ไม่มีบันทึก
+usageCount	{n} รายการ
+usageAll	ดูทั้งหมด
+usageSumSites	ตามสวน
+usageSumBlocks	ตามแปลง
+noSite	ไม่มีสวน
+newItemOpt	ของใหม่…
+newItemHint	พิมพ์ชื่อของ จะเพิ่มเข้ารายการให้
+prevMonth	เดือนก่อน
+nextMonth	เดือนถัดไป
+importedTag	นำเข้า
+tapSeasonDays	แตะฤดูเพื่อดูรายวัน
+noDaily	ฤดูนี้ไม่มีบันทึกรายวัน
+manualPart	กรอกเองสำหรับฤดูนี้ (ไม่มีวันที่): ผูก {a} เก็บ {b}
+allYears	ทุกปี
+newestFirst	ใหม่สุดก่อน
+oldestFirst	เก่าสุดก่อน
+histShown	แสดง {n} จาก {m}
+mkMark	ทำเครื่องหมาย
+mkMarked	รูปที่ทำเครื่องหมายแล้ว
+mkMarkedBy	{who} ทำเครื่องหมาย {n} จุด
+mkDraw	วาด
+mkMove	เลื่อน
+mk_ellipse	วงกลม
+mk_rect	กรอบ
+mk_arrow	ลูกศร
+mk_pen	ปากกา
+mk_text	ข้อความ
+mkRedo	ทำซ้ำ
+mkClear	ลบทั้งหมด
+mkClearAsk	ลบเครื่องหมายทั้งหมดบนรูปนี้?
+mkDiscardAsk	ออกโดยไม่บันทึกเครื่องหมาย?
+mkDiscard	ออก
+mkHint	เลือกรูปทรงแล้ววาดบนรูป ใช้สองนิ้วเพื่อซูม
+mkTextAsk	ข้อความบนรูป
+mkTextPh	เช่น รูหนอนเจาะลำต้น
+mkSaved	บันทึกเครื่องหมายแล้ว
+mkRemoved	ลบเครื่องหมายแล้ว รูปเดิมกลับมาแล้ว
+mkFail	บันทึกไม่ได้ กรุณาลองใหม่
+mkNoPhoto	ยังเปิดรูปไม่ได้ ลองใหม่เมื่ออัปโหลดเสร็จ

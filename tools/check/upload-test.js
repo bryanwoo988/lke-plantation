@@ -12,6 +12,7 @@ const check = (name, cond, extra) => { if (cond) { ok++; console.log('ok  ', nam
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const net = {on: false};
 const server = {files: {}, docs: {}, puts: 0, failOnce: {}, breakAt: null, notThere: false};
+const store = {};
 
 // one "start" of the app: a fresh copy of photos.js on the same phone storage
 function startApp() {
@@ -30,8 +31,9 @@ function startApp() {
         server.puts++; server.files[p] = 'https://files/' + p;
       },
       async getDownloadURL() { if (!server.files[p]) throw Object.assign(new Error('x'), {code: 'storage/object-not-found'}); return server.files[p]; }})},
-    db: {collection: c => ({doc: id => ({async set(d) { if (!net.on) throw Object.assign(new Error('x'), {code: 'unavailable'}); const k = c + '/' + id; server.docs[k] = server.docs[k] || {photos: {}}; Object.assign(server.docs[k].photos, d.photos); }})})}};
-  ctx.DPStore = {set: async () => {}};
+    db: {collection: c => ({doc: id => ({async set(d) { if (!net.on) throw Object.assign(new Error('x'), {code: 'unavailable'}); const k = c + '/' + id; server.docs[k] = server.docs[k] || {photos: {}}; for (const [pid, v] of Object.entries(d.photos)) { const o = server.docs[k].photos[pid] || {}; server.docs[k].photos[pid] = {...o, ...v, ...(v.orig ? {orig: {...(o.orig || {}), ...v.orig}} : {})}; } }})})}};
+  // the app's own copy of the records (what DPStore keeps on the phone), merged like Firestore does
+  ctx.DPStore = {get: async (c, id) => JSON.parse(JSON.stringify(store[c + '/' + id] || null)), set: async (c, id, d) => { const k = c + '/' + id; const o = store[k] = store[k] || {photos: {}}; for (const [pid, v] of Object.entries(d.photos || {})) o.photos[pid] = {...(o.photos[pid] || {}), ...v}; }};
   vm.createContext(ctx); vm.runInContext(photosSrc, ctx);
   return {P: ctx.DPPhotos, fire: k => (ev[k] || []).forEach(f => f())};
 }
@@ -75,6 +77,34 @@ const until = async (f, ms = 3000) => { const t0 = Date.now(); while (!f() && Da
   const p0 = server.puts; app = startApp(); await app.P.count(); await app.P.upload();
   check('a file already on the server is not sent again and its record is finished', server.puts === p0 && (await qAll()).length === 0
     && server.docs['problems/r2'].photos.p11.url === 'https://files/x11' && server.docs['problems/r2'].photos.p12.url === 'https://files/bg12');
+
+  // ---------- photo marks (标注) ----------
+  // 7. a photo marked while still offline: the original and the marked copy both wait; when they go up the marked copy
+  //    is what the record shows and the original is filed under "orig"
+  net.on = false; app = startApp();
+  await qAdd([photo(31, 'r4')]); store['problems/r4'] = {photos: {p31: {url: '', path: 'photos/2026/problems/r4/p31.jpg', at: 1, by: 'w1'}}};
+  const marks = [{t: 'ellipse', col: '#e53935', w: 2, p: [[0.1, 0.1], [0.3, 0.3]]}];
+  await app.P.annotate('problems', 'r4', 'p31', new Blob(['marked']), marks);
+  let q7 = await qAll();
+  check('marked offline: original and marked copy both wait on the phone', q7.length === 2 && q7.find(x => x.id === 'p31').asOrig === true && q7.find(x => x.id === 'p31~m').pid === 'p31', JSON.stringify(q7.map(x => [x.id, x.asOrig, x.pid])));
+  check('marked offline: the record keeps the marks and where the original is', store['problems/r4'].photos.p31.marks.length === 1 && store['problems/r4'].photos.p31.orig.path === 'photos/2026/problems/r4/p31.jpg' && /p31-m1\.jpg$/.test(store['problems/r4'].photos.p31.path));
+  net.on = true; await app.P.upload();
+  const d7 = server.docs['problems/r4'].photos.p31;
+  check('marked offline, then online: record shows the marked copy, original kept under orig', (await qAll()).length === 0 && /p31-m1\.jpg$/.test(d7.url) && /p31\.jpg$/.test(d7.orig.url), JSON.stringify(d7));
+  // 8. a photo already on the server marked again: a new file (the old one is never written over), original untouched
+  store['problems/r4'].photos.p31 = {...store['problems/r4'].photos.p31, url: d7.url, orig: d7.orig};
+  await app.P.annotate('problems', 'r4', 'p31', new Blob(['marked2']), [...marks, {t: 'text', col: '#1e88e5', w: 2, p: [[0.5, 0.5]], s: 'hole'}]);
+  await until(() => !app.P.status().busy && !app.P.status().pending);
+  const d8 = server.docs['problems/r4'].photos.p31;
+  check('marked again: new marked file, same original', /p31-m2\.jpg$/.test(d8.url) && /p31\.jpg$/.test(d8.orig.url) && store['problems/r4'].photos.p31.marks.length === 2, JSON.stringify(d8));
+  // 9. all marks taken off: back to the original picture
+  store['problems/r4'].photos.p31.url = d8.url;
+  await app.P.annotate('problems', 'r4', 'p31', null, []);
+  check('marks taken off: the record shows the original again', store['problems/r4'].photos.p31.url === d8.orig.url && store['problems/r4'].photos.p31.marks.length === 0);
+  // 10. a photo that was never marked: taking marks off changes nothing
+  store['problems/r5'] = {photos: {p51: {url: 'https://files/p51', path: 'x'}}};
+  await app.P.annotate('problems', 'r5', 'p51', null, []);
+  check('never marked: nothing changes', store['problems/r5'].photos.p51.url === 'https://files/p51' && !store['problems/r5'].photos.p51.orig);
 
   // ---------- the Android background upload (service worker) ----------
   const sw = (opt = {}) => {

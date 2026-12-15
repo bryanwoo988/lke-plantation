@@ -1,0 +1,50 @@
+# key	text
+nav_usage	កំណត់ត្រាការប្រើប្រាស់
+w_usage	កំណត់ត្រាការប្រើប្រាស់
+usageLead	ប្រើអ្វី នៅឯណា និងពេលណា។ អាចបំពេញថ្ងៃចាស់ និងកែកំណត់ត្រាចាស់បាន។
+usageAdd	បន្ថែមការប្រើប្រាស់
+usageEdit	កែការប្រើប្រាស់
+usageList	កំណត់ត្រា
+usageSum	សរុបប្រចាំខែ
+usageNone	ខែនេះមិនទាន់មានការប្រើប្រាស់
+usageNoneHint	ចុច “បន្ថែមការប្រើប្រាស់”។ ថ្ងៃចាស់ក៏បាន។
+usageNoneMonth	ខែនេះគ្មានកំណត់ត្រា
+usageCount	{n} កំណត់ត្រា
+usageAll	មើលទាំងអស់
+usageSumSites	តាមចម្ការ
+usageSumBlocks	តាមប្លុក
+noSite	គ្មានចម្ការ
+newItemOpt	របស់ថ្មី…
+newItemHint	វាយឈ្មោះរបស់ វានឹងបញ្ចូលក្នុងបញ្ជី។
+prevMonth	ខែមុន
+nextMonth	ខែក្រោយ
+importedTag	បាននាំចូល
+tapSeasonDays	ចុចរដូវដើម្បីមើលប្រចាំថ្ងៃ។
+noDaily	រដូវនេះគ្មានកំណត់ត្រាប្រចាំថ្ងៃ។
+manualPart	បំពេញដោយដៃសម្រាប់រដូវនេះ (គ្មានថ្ងៃ)៖ ចង {a} ប្រមូល {b}។
+allYears	គ្រប់ឆ្នាំ
+newestFirst	ថ្មីបំផុតមុន
+oldestFirst	ចាស់បំផុតមុន
+histShown	បង្ហាញ {n} ក្នុងចំណោម {m}
+mkMark	សម្គាល់
+mkMarked	រូបថតដែលបានសម្គាល់
+mkMarkedBy	{who} បានសម្គាល់ {n} កន្លែង
+mkDraw	គូរ
+mkMove	ផ្លាស់ទី
+mk_ellipse	រង្វង់
+mk_rect	ប្រអប់
+mk_arrow	ព្រួញ
+mk_pen	ប៊ិច
+mk_text	អក្សរ
+mkRedo	ធ្វើវិញ
+mkClear	លុបទាំងអស់
+mkClearAsk	លុបការសម្គាល់ទាំងអស់លើរូបនេះ?
+mkDiscardAsk	ចាកចេញដោយមិនរក្សាទុក?
+mkDiscard	ចាកចេញ
+mkHint	ជ្រើសរូបរាង ហើយគូរលើរូបថត។ ប្រើម្រាមដៃពីរដើម្បីពង្រីក។
+mkTextAsk	អក្សរលើរូបថត
+mkTextPh	ឧ. រន្ធដង្កូវស៊ីដើម
+mkSaved	បានរក្សាទុកការសម្គាល់
+mkRemoved	បានលុបការសម្គាល់ រូបដើមវិលមកវិញ
+mkFail	មិនអាចរក្សាទុកបានទេ។ សូមព្យាយាមម្តងទៀត។
+mkNoPhoto	មិនទាន់អាចបើករូបបានទេ។ សូមព្យាយាមម្តងទៀតពេលផ្ទុកឡើងរួច។

@@ -89,6 +89,8 @@
         if (i < hr) row.font = {bold: true, size: 13};
         if (i === hr) { row.font = {bold: true}; row.eachCell(c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFE1F1EA'}}; }); }
       });
+      // text columns: what is typed or pasted stays as written (2019-06 stays 2019-06, not a date)
+      for (const c of sh.textCols || []) ws.getColumn(c + 1).numFmt = '@';
       for (const [r, c] of sh.red || []) { const cell = ws.getCell(r + 1, c + 1); cell.font = {bold: true, color: {argb: 'FFD92D33'}}; }
       ws.columns.forEach((c, i) => { c.width = (sh.widths && sh.widths[i]) || 14; });
       if (sh.rows.length > hr + 1) ws.views = [{state: 'frozen', ySplit: hr + 1}];

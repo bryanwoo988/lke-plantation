@@ -91,7 +91,7 @@
     const src = C.photoSrc(p), up = !p.url;
     return `<span class="pt"${small ? '' : ' role="button" tabindex="0"'} data-ph="${esc(p.id)}" data-i="${i}">${src ? `<img loading="lazy" src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}
       ${up ? `<i class="upl">${small ? '' : `<b class="spin"></b><em>${esc(t(navigator.onLine ? 'uploading' : 'waitNet'))}</em>`}</i>` : ''}
-      ${more ? `<i class="more">+${more}</i>` : ''}
+      ${more ? `<i class="more">+${more}</i>` : ''}${p.marks && p.marks.length && !more ? `<i class="mkd" title="${esc(t('mkMarked'))}">${icon('pen')}</i>` : ''}
       ${del && !more ? `<button type="button" class="phx" data-phx="${esc(p.id)}" aria-label="${esc(t('delete'))}">${icon('x')}</button>` : ''}</span>`;
   };
   C.photoGrid = (ps, {del = false, small = false} = {}) => {
@@ -117,7 +117,7 @@
         box.onclick = async e => {
           const x = e.target.closest('[data-phx]');
           if (x) { e.stopPropagation(); if (await DPUI.ask(t('deletePhotoAsk'), {danger: true, ok: t('delete')})) { await DPPhotos.remove(col, id, x.dataset.phx); onChange && onChange(); } return; }
-          const tile = e.target.closest('[data-ph]'); if (tile) C.viewer(photoList(cur), tile.dataset.ph, {del: opts.del, col, id, title: box.dataset.title || ''});
+          const tile = e.target.closest('[data-ph]'); if (tile) C.viewer(photoList(cur), tile.dataset.ph, {del: opts.del, mark: opts.add || opts.del, col, id, title: box.dataset.title || '', onChange});
         };
         const inp = box.querySelector('input[type=file]');
         if (inp) inp.onchange = async () => {
@@ -199,13 +199,15 @@
   C.mapsLink = C.dirUrl;
 
   // ---- full-screen viewer (a modal dialog, so it sits above any open sheet) ----
-  C.viewer = (list, startId, {del = false, col = '', id = '', title = ''} = {}) => {
+  C.viewer = (list, startId, {del = false, mark = false, col = '', id = '', title = '', onChange = null} = {}) => {
+    mark = mark && !!col && !!id && !!window.DPMark;
     list = list.slice(); if (!list.length) return;
     let i = Math.max(0, list.findIndex(p => p.id === startId));
     const d = document.createElement('dialog'); d.className = 'viewer';
     d.innerHTML = `<div class="v-top"><span class="v-n"></span><span class="grow"></span>
         <button class="vb" data-dl title="${esc(t('download'))}" aria-label="${esc(t('download'))}">${icon('download')}</button>
         ${list.length > 1 ? `<button class="vb wide" data-dlall title="${esc(t('downloadAll'))}">${icon('download')}<span>${esc(t('downloadAll'))}</span></button>` : ''}
+        ${mark ? `<button class="vb wide" data-mark title="${esc(t('mkMark'))}">${icon('pen')}<span>${esc(t('mkMark'))}</span></button>` : ''}
         ${del ? `<button class="vb" data-del title="${esc(t('delete'))}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}
         <button class="vb" data-x title="${esc(t('close'))}" aria-label="${esc(t('close'))}">${icon('x')}</button></div>
       <div class="v-stage"><div class="v-track">${list.map(p => `<div class="v-slide"><img alt="" draggable="false" data-v="${esc(p.id)}"></div>`).join('')}</div></div>
@@ -224,7 +226,7 @@
       [i - 1, i, i + 1].forEach(load);
       const p = list[i];
       $('.v-n', d).textContent = list.length > 1 ? `${i + 1} / ${list.length}` : '';
-      $('.vbar', d).textContent = [title, p.at ? fmt.dt(p.at) : '', p.by ? App.userName(p.by) : ''].filter(Boolean).join(' · ');
+      $('.vbar', d).textContent = [title, p.at ? fmt.dt(p.at) : '', p.by ? App.userName(p.by) : '', p.marks && p.marks.length ? t('mkMarkedBy', {n: p.marks.length, who: App.userName(p.mby || p.by)}) : ''].filter(Boolean).join(' · ');
       const pb = $('[data-p]', d), nb = $('[data-n]', d); if (pb) pb.hidden = i === 0; if (nb) nb.hidden = i === list.length - 1;
     };
     const go = k => { i = Math.max(0, Math.min(list.length - 1, k)); show(); };
@@ -240,6 +242,16 @@
       if (e.target.closest('[data-x]')) return close();
       if (e.target.closest('[data-dl]')) return C.savePhotos([list[i]], 'LKE');
       if (e.target.closest('[data-dlall]')) return C.savePhotos(list, 'LKE');
+      if (e.target.closest('[data-mark]')) {
+        // marks are drawn on the original; the viewer then shows the marked copy
+        const p = list[i], cur = await DPStore.get(col, id), fresh = cur && cur.photos && cur.photos[p.id] ? {id: p.id, ...cur.photos[p.id]} : p;
+        if (!await DPMark.editSaved(col, id, fresh)) return;
+        const now = await DPStore.get(col, id), np = now && now.photos && now.photos[p.id];
+        if (np) list[i] = {id: p.id, ...np};
+        blobs.delete(p.id);
+        const s2 = C.photoSrc(list[i]); imgs[i].removeAttribute('src'); if (s2) imgs[i].src = s2; else DPPhotos.srcOf(p.id).then(u => { if (u) imgs[i].src = u; });
+        show(false); onChange && onChange(); return;
+      }
       if (e.target.closest('[data-del]')) {
         if (!(await DPUI.ask(t('deletePhotoAsk'), {danger: true, ok: t('delete')}))) return;
         await DPPhotos.remove(col, id, list[i].id);
@@ -281,11 +293,29 @@
   // photos picked before the record exists (new problem report / post)
   C.photoPicker = () => {
     const files = [];
-    const html = () => `<div class="photos" data-pick>${files.map((f, i) => `<span class="phw"><img src="${f.url}" alt=""><button type="button" class="phx" data-rm="${i}">${icon('x')}</button></span>`).join('')}<label class="add">${icon('camera')}<input type="file" accept="image/*" multiple hidden></label></div>`;
+    const html = () => `<div class="photos" data-pick>${files.map((f, i) => `<span class="phw"><img src="${f.url}" alt="" data-mk="${i}"><button type="button" class="phx" data-rm="${i}">${icon('x')}</button>${window.DPMark ? `<button type="button" class="phm${f.marks && f.marks.length ? ' on' : ''}" data-mk="${i}" aria-label="${esc(t('mkMark'))}">${icon('pen')}</button>` : ''}</span>`).join('')}<label class="add">${icon('camera')}<input type="file" accept="image/*" multiple hidden></label></div>`;
     return {files, html, wire(box, redraw) {
-      box.onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { e.preventDefault(); URL.revokeObjectURL(files[+b.dataset.rm].url); files.splice(+b.dataset.rm, 1); redraw(); } };
+      box.onclick = async e => {
+        const b = e.target.closest('[data-rm]'); if (b) { e.preventDefault(); URL.revokeObjectURL(files[+b.dataset.rm].url); files.splice(+b.dataset.rm, 1); redraw(); return; }
+        // tap a photo (or its pen) to mark it before sending; the original is kept and sent too
+        const m = e.target.closest('[data-mk]'); if (!m || !window.DPMark) return;
+        e.preventDefault();
+        const f = files[+m.dataset.mk]; if (!f) return;
+        const r = await DPMark.open(f.orig ? f.orig.url : f.url, f.marks || []); if (!r) return;
+        if (!f.orig) f.orig = {file: f.file, url: f.url}; else if (f.url !== f.orig.url) URL.revokeObjectURL(f.url);
+        if (r.marks.length) { f.marks = r.marks; f.file = r.blob; f.url = URL.createObjectURL(r.blob); }
+        else { f.marks = null; f.file = f.orig.file; f.url = f.orig.url; f.orig = null; }
+        redraw();
+      };
       const inp = box.querySelector('input'); inp.onchange = () => { for (const f of inp.files) files.push({file: f, url: URL.createObjectURL(f)}); inp.value = ''; redraw(); };
-    }, async save(col, id) { for (const f of files) { try { await DPPhotos.add(col, id, f.file); } catch (e) {} } }};
+    }, async save(col, id) {
+      for (const f of files) {
+        try {
+          if (f.marks && f.marks.length && f.orig) { const r = await DPPhotos.add(col, id, f.orig.file); await DPPhotos.annotate(col, id, r.id, f.file, f.marks); }
+          else await DPPhotos.add(col, id, f.file);
+        } catch (e) { console.warn('photo', e); }
+      }
+    }};
   };
 
   // Adding photos: on iPhone/iPad the system menu already offers Take Photo or Photo Library. On Android and other
@@ -341,7 +371,7 @@
   C.taskRow = tk => {
     const flags = L.taskFlags(tk), late = L.timeState(tk) === 'overdue';
     return `<button class="li tap" data-task="${esc(tk.id)}"><span class="l-ic ${flags.length || late ? 'red' : 'brand'}">${icon(C.typeIcon(tk.type))}</span>
-      <span class="l-main"><b>${esc(App.typeName(tk.type))}${flags.length ? ` <span class="pill red sm">${icon('flag')}${esc(t('flagged'))}</span>` : ''}</b><small>${esc(C.taskWhere(tk))} · ${esc((tk.assignees || []).map(App.userName).join('、') || t('unassigned'))}</small>${L.multiDay(tk) || late ? `<small class="${late ? 'txt-bad' : ''}">${esc(t('dueOn', {d: C.dayLabel(L.dueOf(tk))}))}</small>` : ''}</span>
+      <span class="l-main"><b>${esc(App.typeName(tk.type))}${tk.imported ? ` <span class="pill grey sm">${esc(t('importedTag'))}</span>` : ''}${flags.length ? ` <span class="pill red sm">${icon('flag')}${esc(t('flagged'))}</span>` : ''}</b><small>${esc(C.taskWhere(tk))} · ${esc((tk.assignees || []).map(App.userName).join('、') || t('unassigned'))}</small>${L.multiDay(tk) || late ? `<small class="${late ? 'txt-bad' : ''}">${esc(t('dueOn', {d: C.dayLabel(L.dueOf(tk))}))}</small>` : ''}</span>
       <span class="l-end">${C.timePill(tk)}${C.statusPill(tk.status)}${icon('chevR')}</span></button>`;
   };
 

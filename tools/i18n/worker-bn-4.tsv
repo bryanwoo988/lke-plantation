@@ -1,0 +1,50 @@
+# key	text
+nav_usage	ব্যবহারের রেকর্ড
+w_usage	ব্যবহারের রেকর্ড
+usageLead	কী ব্যবহার হলো, কোথায় এবং কবে। পুরোনো তারিখও লেখা যায় এবং পুরোনো রেকর্ড বদলানো যায়।
+usageAdd	ব্যবহার যোগ করুন
+usageEdit	ব্যবহার বদলান
+usageList	রেকর্ড
+usageSum	মাসিক মোট
+usageNone	এই মাসে কোনো ব্যবহার নেই
+usageNoneHint	“ব্যবহার যোগ করুন” চাপুন। পুরোনো তারিখও চলবে।
+usageNoneMonth	এই মাসে কোনো রেকর্ড নেই
+usageCount	{n}টি রেকর্ড
+usageAll	সব দেখুন
+usageSumSites	বাগান অনুযায়ী
+usageSumBlocks	ব্লক অনুযায়ী
+noSite	বাগান নেই
+newItemOpt	নতুন জিনিস…
+newItemHint	জিনিসের নাম লিখুন; তালিকায় যোগ হবে।
+prevMonth	আগের মাস
+nextMonth	পরের মাস
+importedTag	আমদানি করা
+tapSeasonDays	দিনগুলো দেখতে মৌসুমে চাপুন।
+noDaily	এই মৌসুমে দৈনিক রেকর্ড নেই।
+manualPart	এই মৌসুমে হাতে লেখা (তারিখ নেই): বাঁধা {a}, তোলা {b}।
+allYears	সব বছর
+newestFirst	নতুনগুলো আগে
+oldestFirst	পুরনোগুলো আগে
+histShown	{m} টির মধ্যে {n} টি দেখানো হচ্ছে
+mkMark	চিহ্ন দিন
+mkMarked	চিহ্নিত ছবি
+mkMarkedBy	{who} {n}টি চিহ্ন দিয়েছেন
+mkDraw	আঁকুন
+mkMove	সরান
+mk_ellipse	বৃত্ত
+mk_rect	বাক্স
+mk_arrow	তীর
+mk_pen	কলম
+mk_text	লেখা
+mkRedo	আবার করুন
+mkClear	সব মুছুন
+mkClearAsk	এই ছবির সব চিহ্ন মুছবেন?
+mkDiscardAsk	চিহ্ন সংরক্ষণ না করে বের হবেন?
+mkDiscard	বের হন
+mkHint	একটি আকার বেছে ছবিতে আঁকুন। দুই আঙুলে বড় করুন।
+mkTextAsk	ছবির উপর লেখা
+mkTextPh	যেমন: কাণ্ড ছিদ্রকারী পোকার গর্ত
+mkSaved	চিহ্ন সংরক্ষিত
+mkRemoved	চিহ্ন মুছে গেছে, আসল ছবি ফিরে এসেছে
+mkFail	সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।
+mkNoPhoto	ছবি এখনো খোলা যাচ্ছে না। আপলোড শেষ হলে আবার চেষ্টা করুন।

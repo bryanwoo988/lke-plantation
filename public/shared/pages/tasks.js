@@ -194,7 +194,7 @@
   const fieldInput = window.TaskFieldInput = (f, val = '', req = false) => {
     const lab = `<span>${esc(t('f_' + f))}${req ? '<em>*</em>' : ''}</span>`;
     if (f === 'percent') return `<label class="field">${lab}<div class="seg full" data-pct>${[25, 50, 75, 100].map(n => `<button type="button" data-v="${n}" class="${String(val) === String(n) ? 'on' : ''}">${n}%</button>`).join('')}</div><input name="percent" type="hidden" value="${esc(val ?? '')}"></label>`;
-    if (f === 'product') return `<label class="field">${lab}<select name="product"><option value=""></option>${App.stockItems.map(i => `<option value="${i.id}"${i.id === val ? ' selected' : ''}>${esc(i.name)}</option>`).join('')}</select></label>`;
+    if (f === 'product') return `<label class="field">${lab}<select name="product"><option value=""></option>${App.stockItems.map(i => `<option value="${i.id}"${i.id === val ? ' selected' : ''}>${esc(DPLogic.itemName(i))}</option>`).join('')}</select></label>`;
     if (f === 'weather') return `<label class="field">${lab}<select name="weather"><option value=""></option>${['sunny', 'cloudy', 'drizzle', 'rain'].map(w => `<option value="${w}"${w === val ? ' selected' : ''}>${esc(t('w_' + w))}</option>`).join('')}</select></label>`;
     if (f === 'remark') return `<label class="field">${lab}<textarea name="remark">${esc(val ?? '')}</textarea></label>`;
     return `<label class="field">${lab}<input name="${f}" value="${esc(val ?? '')}" ${f === 'amount' ? `placeholder="${esc(t('amountPh'))}"` : ''}></label>`;
@@ -250,7 +250,7 @@
           <div class="field"><span>${esc(t('assignees'))}<em>*</em></span>${ws.length ? `<div class="people-pick" data-who>${ws.map(u => `<button type="button" class="pp ${st.who.has(u.id) ? 'on' : ''}" data-u="${u.id}">${av(u, 'sm')}<span>${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>${icon('check')}</button>`).join('')}</div>` : `<div class="note">${icon('info')}<span>${esc(t('noWorkersHere'))}</span></div>`}</div></div></div>
         <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">4</span><h3>${esc(t('instructions'))}</h3></div>
           <div class="stack">${ty && ty.kind === 'block' && L.mode(ty, 'amount') !== 'off' ? `<label class="field"><span>${esc(t('planAmount'))}</span><input name="amount" placeholder="${esc(t('planAmountPh'))}"></label>` : ''}
-          ${ty && L.mode(ty, 'product') !== 'off' ? `<label class="field"><span>${esc(t('f_product'))}</span><select name="product"><option value=""></option>${App.stockItems.map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></label>
+          ${ty && L.mode(ty, 'product') !== 'off' ? `<label class="field"><span>${esc(t('f_product'))}</span><select name="product"><option value=""></option>${App.stockItems.map(i => `<option value="${i.id}">${esc(DPLogic.itemName(i))}</option>`).join('')}</select></label>
             <label class="fieldrow"><span><b>${esc(t('showRecipe'))}</b><br><small class="muted">${esc(t('showRecipeNote'))}</small></span><span class="switch"><input type="checkbox" name="recipe"><i></i></span></label>` : ''}
           <label class="field"><span>${esc(t('noteForWorkers'))}</span><textarea name="note" placeholder="${esc(t('noteForWorkersPh'))}">${esc(st.note)}</textarea></label>
           ${ty ? `<div class="note info">${icon('info')}<span>${esc(fieldSummary(ty))}</span></div>` : ''}</div></div>

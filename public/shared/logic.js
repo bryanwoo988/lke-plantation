@@ -41,6 +41,7 @@
   const nameIn = (cat, key, base) => { const n = window.App && App.settings && App.settings.names, v = n && n[cat] && n[cat][key] && n[cat][key][DP.lang]; return typeof v === 'string' && v.trim() ? v.trim() : base; };
   const typeName = ty => !ty ? '' : nameIn('type', ty.id, ty.builtin && !ty.name ? t('tt_' + ty.builtin) : (ty.name || t('tt_' + ty.builtin)));
   const varName = v => v ? nameIn('var', v, v) : v;
+  const itemName = i => !i ? '' : nameIn('si', i.id, i.name || '');
   const measName = m => !m ? '' : nameIn('meas', m.id, m.name);
   // a task template's own fields (name, text / number / choice, off / optional / required); values are kept as c_<id>
   const customOf = ty => ((ty && ty.custom) || []).filter(c => c && c.id && c.name);
@@ -267,12 +268,13 @@
     ],
     units: ['bag', 'kg', 'L', 'bottle', 'pack'],
     stockKinds: ['fertilizer', 'pesticide', 'other'],
+    stockMode: 'usage',   // 'usage' = 用量记录 (what was used, where, how much); 'stock' = stock in + out with balances
     stockFields: {supplier: 'optional', note: 'optional', site: 'optional', block: 'off', person: 'off'},
     stockCustom: [],
     points: {}, managersCanAddWorkers: false, roles: [], perms: null,
   };
 
-  window.DPLogic = {MAX_DAYS, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, measName, customOf, cfKey, cfName, optName,
+  window.DPLogic = {MAX_DAYS, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
     seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, centroid, polyArea,
     PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, DEFAULT_SETTINGS};

@@ -9,8 +9,8 @@ role_superadmin	Super admin	超级管理员	Pentadbir super
 role_management	Management	管理层	Pengurusan
 role_manager	Manager	经理	Pengurus
 role_worker	Worker	工人	Pekerja
-tt_tie	Fruit tying	绑果	Ikat buah
-tt_harvest	Harvest	收成	Tuai
+tt_tie	Pre-harvest	绑果	Ikat buah
+tt_harvest	Post-harvest	收成	Tuai
 tt_prune	Pruning	修枝	Cantas
 tt_measure	Measure trees	量树	Ukur pokok
 tt_water	Watering	浇水	Siram
@@ -26,8 +26,8 @@ st_approved	Approved	已通过	Diluluskan
 st_returned	Sent back	已退回	Dipulangkan
 st_cancelled	Cancelled	已取消	Dibatalkan
 f_count	Count	数量	Bilangan
-f_countTie	Fruits tied	绑果数量	Buah diikat
-f_countHarvest	Fruits harvested	收成数量	Buah dituai
+f_countTie	Pre-harvest fruits	绑果数量	Buah diikat
+f_countHarvest	Post-harvest fruits	收成数量	Buah dituai
 f_variety	Variety	品种	Baka
 f_girth	Trunk girth	树围	Lilitan batang
 f_gps	Tree location	树的位置	Lokasi pokok
@@ -49,7 +49,7 @@ flag_endOutside	Finished outside the block	在区块外完成	Siap di luar blok
 flag_startNear	Started near the block, not inside	在区块附近开始，不在里面	Mula dekat blok, bukan di dalam
 flag_variety	Variety differs from the tree profile	品种和树资料不同	Baka berbeza dengan profil pokok
 flag_location	Location differs from the saved one	位置和原本的不同	Lokasi berbeza dengan yang disimpan
-flag_harvest	Harvested more than tied	收成比绑果多	Dituai lebih dari diikat
+flag_harvest	Post-harvest more than pre-harvest	收成比绑果多	Dituai lebih dari diikat
 chk_variety	Variety change	品种改动	Perubahan baka
 chk_location	Location change	位置改动	Perubahan lokasi
 k_fertilizer	Fertilizer	肥料	Baja
@@ -114,7 +114,7 @@ np_rainNoSpray	Rain today: no spraying	今天下雨，不喷药	Hujan hari ini: 
 np_noWorkTomorrow	No work tomorrow	明天休息	Tiada kerja esok
 np_safetyGear	Wear gloves and a mask when spraying	喷药要戴手套和口罩	Pakai sarung tangan dan topeng semasa meracun
 np_meetingTomorrow	Meeting tomorrow morning	明天早上开会	Mesyuarat esok pagi
-np_harvestStart	Harvest starts	开始收成	Musim tuai bermula
+np_harvestStart	Post-harvest starts	开始收成	Musim tuai bermula
 np_heatRest	Very hot: rest and drink water	天气很热，多休息多喝水	Sangat panas: rehat dan minum air
 nf_taskNew	New task: {type} on {date}	新工作：{date} {type}	Tugas baharu: {type} pada {date}
 nf_taskSubmitted	{who} submitted {type}	{who} 提交了{type}	{who} hantar {type}

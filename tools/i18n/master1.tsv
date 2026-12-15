@@ -168,9 +168,9 @@ gpsGot	Location saved (±{m} m)	已记录位置（±{m} 米）	Lokasi disimpan (
 gpsNote	Saves the time and your location	会记录时间和你的位置	Simpan masa dan lokasi anda
 gpsSaved	location saved	已记录位置	lokasi disimpan
 handFilled	Filled by hand	手动补填	Diisi manual
-harvestVsTied	Harvested vs tied	收成 / 绑果	Dituai / diikat
-harvested	Harvested	收成	Dituai
-harvestedThisMonth	Harvested this month	本月收成	Dituai bulan ini
+harvestVsTied	Post-harvest vs pre-harvest	收成 / 绑果	Dituai / diikat
+harvested	Post-harvest	收成	Dituai
+harvestedThisMonth	Post-harvest this month	本月收成	Dituai bulan ini
 hasRecipe	has a recipe	有配方	ada resipi
 helloName	Hello, {n}	你好，{n}	Hai, {n}
 hereGps	I'm at the tree	我在树旁边	Saya di pokok

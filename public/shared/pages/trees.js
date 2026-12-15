@@ -204,7 +204,7 @@
     let trees = [], ctx = {};
     el.innerHTML = DPUI.mtitle(t('nav_trees')) + `<div class="pagehead"><p>${esc(t('treesLead'))}</p><div class="row">
         ${App.isMgmt() ? PC.xbtn() : `<button class="btn line" data-export>${icon('download')}${esc(t('exportExcel'))}</button>`}
-        ${App.isMgmt() && App.can('importTrees') ? `<button class="btn line" data-import>${icon('upload')}${esc(t('importExcel'))}</button>` : ''}
+        ${App.isMgmt() && App.can('importTrees') ? `<button class="btn line" data-tupd>${icon('upload')}${esc(t('x_treeUpdate'))}</button><button class="btn line" data-import>${icon('upload')}${esc(t('importExcel'))}</button>` : ''}
         <button class="btn primary" data-add>${icon('plus')}${esc(t('addTree'))}</button></div></div>
       <div class="toolbar">${App.siteSel(st.site)}<select data-block></select>${PC.searchBox(t('searchTree'))}</div>
       <div class="chips" data-f>${['all', 'red', 'noloc', 'novar', 'noplant', 'dead'].map(k => `<button class="chip" data-k="${k}">${esc(t('tf_' + k))}<small data-c="${k}"></small></button>`).join('')}</div>
@@ -215,6 +215,7 @@
     $('[data-f]', el).onclick = e => { const b = e.target.closest('[data-k]'); if (b) { st.f = b.dataset.k; st.shown = 150; draw(); } };
     $('[data-add]', el).onclick = () => addTree(st.site);
     const imp = $('[data-import]', el); if (imp) imp.onclick = () => App.go('import');
+    const tupd = $('[data-tupd]', el); if (tupd) tupd.onclick = () => PX.treeUpdate({site: st.site});
     const oe = $('[data-export]', el); if (oe) oe.onclick = () => exportTrees(rows(), st.site, ctx);
     PC.wireX(el, () => PX.trees({site: st.site, blocks: st.block ? [st.block] : []}));
     let stopT = null;
@@ -301,7 +302,38 @@
     App.watch('manualSeasons', {where: [['tree', '==', id]]}, l => { manual = l; draw(); });
     PC.seasons(site).then(s => { seasons = s; draw(); });
     ctx = PC.siteCtx(site, c => { ctx = c; draw(); });
-    let mini = null;
+    let mini = null, miniEl = null, miniLoc = '', miniKept = false;
+    const openS = new Set();   // seasons opened to show their days (kept while the page redraws)
+    const H = {year: '', ty: '', asc: false, n: 60};   // history filters (kept while the page redraws)
+    let events = [];
+    // history card: every record of this tree, filter by year and type, newest/oldest first, shown in pages
+    function drawHist() {
+      const box = $('[data-hist]', el); if (!box) return;
+      const years = [...new Set(events.map(e => (e.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+      const tys = [...new Set(events.map(e => e.ty))];
+      const tyName = k => k === '_prob' ? t('problem') : App.typeName(k);
+      if (H.year && !years.includes(H.year)) H.year = '';
+      if (H.ty && !tys.includes(H.ty)) H.ty = '';
+      let list = events.filter(e => (!H.year || (e.date || '').startsWith(H.year)) && (!H.ty || e.ty === H.ty));
+      if (H.asc) list = list.slice().reverse();
+      const shown = list.slice(0, H.n), yNow = DP.today().slice(0, 4);
+      const dl = dd => dd && dd.slice(0, 4) !== yNow ? fmt.date(dd) : PC.dayLabel(dd);   // older years show the year
+      const row = ev => `<div class="tl ${ev.red ? 'red' : ''}" ${ev.task ? `data-task="${esc(ev.task)}"` : ev.prob ? `data-prob="${esc(ev.prob)}"` : ''}><span class="tl-ic">${icon(ev.ic)}</span><div><b>${esc(ev.title)}</b>${ev.text ? `<p>${esc(ev.text)}</p>` : ''}<small>${esc(dl(ev.date))} · ${esc(App.userName(ev.by))}</small></div></div>`;
+      box.innerHTML = `<div class="card-h"><h3>${icon('history')}${esc(t('history'))}</h3><span class="muted">${fmt.n(list.length)}</span></div>
+        ${events.length ? `<div class="toolbar hist-tb">
+          ${years.length > 1 ? `<select data-hy aria-label="${esc(t('year'))}"><option value="">${esc(t('allYears'))}</option>${years.map(y => `<option${y === H.year ? ' selected' : ''}>${y}</option>`).join('')}</select>` : ''}
+          ${tys.length > 1 ? `<select data-ht aria-label="${esc(t('allTypes'))}"><option value="">${esc(t('allTypes'))}</option>${tys.map(k => [k, tyName(k)]).sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${esc(k)}"${k === H.ty ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
+          ${events.length > 1 ? `<div class="seg" data-hs><button data-a="0" class="${H.asc ? '' : 'on'}">${esc(t('newestFirst'))}</button><button data-a="1" class="${H.asc ? 'on' : ''}">${esc(t('oldestFirst'))}</button></div>` : ''}</div>` : ''}
+        ${shown.length ? `<div class="timeline">${shown.map(row).join('')}</div>
+          ${list.length > shown.length ? `<div class="row hist-more"><span class="muted sm">${esc(t('histShown', {n: fmt.n(shown.length), m: fmt.n(list.length)}))}</span><button class="btn sm line" data-hmore>${esc(t('showMoreN', {n: fmt.n(Math.min(100, list.length - shown.length))}))}</button></div>` : ''}`
+          : empty('history', t('noHistory'))}`;
+      const hy = $('[data-hy]', box); if (hy) hy.onchange = () => { H.year = hy.value; H.n = 60; drawHist(); };
+      const ht = $('[data-ht]', box); if (ht) ht.onchange = () => { H.ty = ht.value; H.n = 60; drawHist(); };
+      $$('[data-hs] button', box).forEach(b => b.onclick = () => { H.asc = b.dataset.a === '1'; H.n = 60; drawHist(); });
+      const hm = $('[data-hmore]', box); if (hm) hm.onclick = () => { H.n += 100; drawHist(); };
+      $$('[data-task]', box).forEach(x => x.onclick = () => App.go(App.pages.task ? 'task' : 'work', {id: x.dataset.task}));
+      $$('[data-prob]', box).forEach(x => x.onclick = () => window.problemDetail && problemDetail(probs.find(p => p.id === x.dataset.prob)));
+    }
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
     function draw0() {
       if (tree === undefined) return;
@@ -309,10 +341,33 @@
       const rs = PC.reasonText(tree, ctx);
       const y = L.yieldByTree(tasks, {[site]: seasons}, manual)[id] || {};
       const keys = Object.keys(y).sort().reverse();
+      // tying and harvest of this tree per day, per season (records from the app and imported ones)
+      const daysBy = {};
+      for (const tk of tasks) {
+        if (!['tie', 'harvest'].includes(tk.type)) continue;
+        for (const e of Object.values(tk.entries || {})) {
+          if (e.tree !== id || !(e.count > 0)) continue;
+          const d = e.date || tk.date, ss = L.seasonOf(seasons, d), k = ss ? ss.key : d.slice(0, 4) + '-x';
+          const r = ((daysBy[k] = daysBy[k] || {})[d] = daysBy[k][d] || {tied: 0, harvested: 0, by: new Set()});
+          r[tk.type === 'tie' ? 'tied' : 'harvested'] += +e.count;
+          r.by.add(tk.imported || e.imp ? t('importedTag') : App.userName(e.by));
+        }
+      }
+      const manualOf = k => manual.find(m => m.season === k);
+      const dayList = k => {
+        const ds = Object.entries(daysBy[k] || {}).sort((a, b) => a[0].localeCompare(b[0])), mx = Math.max(1, ...ds.map(([, r]) => Math.max(r.tied, r.harvested)));
+        const m = manualOf(k);
+        return `<div class="sdays">${ds.length ? `<div class="sday sday-h"><span>${esc(t('date'))}</span><span><i class="dot tie"></i>${esc(t('tied'))}</span><span><i class="dot harv"></i>${esc(t('harvested'))}</span></div>` : ''}
+          ${ds.map(([d, r]) => `<div class="sday"><span class="num">${esc(fmt.date(d))}<small>${esc([...r.by].join('、'))}</small></span>
+            <span class="sbar tie">${r.tied ? `<i style="width:${r.tied / mx * 100}%"></i><b class="num">${fmt.n(r.tied)}</b>` : '<em>—</em>'}</span>
+            <span class="sbar harv">${r.harvested ? `<i style="width:${r.harvested / mx * 100}%"></i><b class="num">${fmt.n(r.harvested)}</b>` : '<em>—</em>'}</span></div>`).join('')}
+          ${m ? `<p class="muted sm">${esc(t('manualPart', {a: fmt.n(+m.tied || 0), b: fmt.n(+m.harvested || 0)}))}</p>` : ''}
+          ${!ds.length && !m ? `<p class="muted sm">${esc(t('noDaily'))}</p>` : ''}</div>`;
+      };
       const sLabel = k => { const s = seasons.find(x => x.key === k); if (s) return L.seasonLabel(s) + ` <small class="muted">${esc(fmt.date(s.start))} – ${esc(fmt.date(s.end))}</small>`; if (/-x$/.test(k)) return esc(k.slice(0, 4)); const m = L.manualSeason(k); return esc(L.seasonLabel(m)) + ` <span class="pill sm">${esc(t('handFilled'))}</span>`; };
-      const events = [
-        ...tasks.flatMap(tk => Object.values(tk.entries || {}).filter(e => e.tree === id).map(e => ({at: e.at || 0, date: e.date || tk.date, ic: PC.typeIcon(tk.type), title: App.typeName(tk.type), text: [e.count ? t('countN', {n: e.count}) : '', e.girth ? t('girthN', {n: e.girth}) : '', e.variety || '', e.eremark || ''].filter(Boolean).join(' · '), by: e.by, task: tk.id, st: tk.status}))),
-        ...probs.map(x => ({at: x.at, date: DP.ymd(new Date(x.at)), ic: 'bug', title: t('problem') + ': ' + problemKindName(x.kind), text: x.note || '', by: x.by, prob: x.id, st: 'p_' + x.status, red: x.status !== 'resolved'})),
+      events = [
+        ...tasks.flatMap(tk => Object.values(tk.entries || {}).filter(e => e.tree === id).map(e => ({at: e.at || 0, date: e.date || tk.date, ic: PC.typeIcon(tk.type), title: App.typeName(tk.type) + (tk.imported ? ' · ' + t('importedTag') : ''), text: [e.count ? t('countN', {n: e.count}) : '', e.girth ? t('girthN', {n: e.girth}) : '', e.variety || '', e.eremark || ''].filter(Boolean).join(' · '), by: e.by, task: tk.id, st: tk.status, ty: tk.type}))),
+        ...probs.map(x => ({at: x.at, date: DP.ymd(new Date(x.at)), ic: 'bug', title: t('problem') + ': ' + problemKindName(x.kind), text: x.note || '', by: x.by, prob: x.id, st: 'p_' + x.status, red: x.status !== 'resolved', ty: '_prob'})),
       ].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.at - a.at);
       const girths = tasks.flatMap(tk => Object.values(tk.entries || {}).filter(e => e.tree === id && e.girth).map(e => ({x: Date.parse(e.date || tk.date), y: +e.girth})));
       el.innerHTML = `<div class="hero-card ${rs.length ? 'bad' : ''}">
@@ -321,7 +376,7 @@
         <div class="row">${canEdit ? `<button class="btn line" data-edit>${icon('edit')}${esc(t('edit'))}</button>` : ''}<button class="btn soft" data-rep>${icon('bug')}${esc(t('report'))}</button></div></div>
       <div class="cols2">
         <div class="stack">
-          <div class="card">${PC.kv([[t('variety'), esc(L.varName(tree.variety) || '—')], [t('planted'), tree.planted ? esc(fmt.date(tree.planted)) + ' · ' + esc(PC.age(tree.planted)) : '—'], [t('girthCm'), tree.girth ? esc(tree.girth) + (tree.girthAt ? ` <small class="muted">${esc(fmt.date(tree.girthAt))}</small>` : '') : '—'],
+          <div class="card">${PC.kv([[t('variety'), esc(L.varName(tree.variety) || '—')], [t('planted'), tree.planted ? esc(tree.plantedPrec ? PX.plantedText(tree) : fmt.date(tree.planted)) + ' · ' + esc(PC.age(tree.planted)) : '—'], [t('girthCm'), tree.girth ? esc(tree.girth) + (tree.girthAt ? ` <small class="muted">${esc(fmt.date(tree.girthAt))}</small>` : '') : '—'],
             [t('location'), hasLoc(tree) ? PC.gpsLink(tree) + (tree.alt != null ? `<small class="muted kv-sub">${esc(t('altM', {n: Math.round(tree.alt)}))}</small>` : '') : `<span class="pill amber">${icon('pin')}${esc(t('noLocation'))}</span>`], tree.note ? [t('note'), esc(tree.note)] : null])}
             ${!hasLoc(tree) || canEdit ? `<div class="row" style="margin-top:10px"><button class="btn sm line wrap" data-gps>${icon('crosshair')}${esc(hasLoc(tree) ? t('updateLocGps') : t('fillLocGps'))}</button></div>` : ''}</div>
           ${hasLoc(tree) ? `<div class="card pad0"><div class="mapbox mini" data-mini></div></div>` : ''}
@@ -329,10 +384,9 @@
         </div>
         <div class="stack">
           <div class="card"><div class="card-h"><h3>${icon('fruit')}${esc(t('seasonRecord'))}</h3>${canEdit ? `<button class="btn sm soft" data-man>${icon('plus')}${esc(t('addPastSeason'))}</button>` : ''}</div>
-            ${keys.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('season'))}</th><th class="r">${esc(t('tied'))}</th><th class="r">${esc(t('harvested'))}</th><th class="r">${esc(t('diff'))}</th></tr></thead><tbody>${keys.map(k => { const v = y[k]; const d = v.harvested - v.tied; return `<tr><td>${sLabel(k)}</td><td class="r num">${fmt.n(v.tied)}</td><td class="r num">${fmt.n(v.harvested)}</td><td class="r num ${d > 0 ? 'bad' : ''}">${d > 0 ? '+' : ''}${fmt.n(d)}</td></tr>`; }).join('')}</tbody></table></div>` : empty('fruit', t('noSeasonYet'), t('noSeasonHint'))}</div>
+            ${keys.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('season'))}</th><th class="r">${esc(t('tied'))}</th><th class="r">${esc(t('harvested'))}</th><th class="r">${esc(t('diff'))}</th></tr></thead><tbody>${keys.map(k => { const v = y[k]; const d = v.harvested - v.tied, op = openS.has(k); return `<tr class="tap srow ${op ? 'on' : ''}" data-sk="${esc(k)}" aria-expanded="${op}"><td><span class="row nowrap" style="gap:6px">${icon(op ? 'chevD' : 'chevR')}<span>${sLabel(k)}</span></span></td><td class="r num">${fmt.n(v.tied)}</td><td class="r num">${fmt.n(v.harvested)}</td><td class="r num ${d > 0 ? 'bad' : ''}">${d > 0 ? '+' : ''}${fmt.n(d)}</td></tr>${op ? `<tr class="sdrow"><td colspan="4">${dayList(k)}</td></tr>` : ''}`; }).join('')}</tbody></table></div><p class="muted sm" style="margin-top:6px">${esc(t('tapSeasonDays'))}</p>` : empty('fruit', t('noSeasonYet'), t('noSeasonHint'))}</div>
           ${girths.length > 1 ? `<div class="card"><div class="card-h"><h3>${icon('trend')}${esc(t('girthTrend'))}</h3></div>${PC.lineChart([{name: t('girthCm'), pts: girths}], {unit: 'cm', key: 'girth'})}</div>` : ''}
-          <div class="card"><div class="card-h"><h3>${icon('history')}${esc(t('history'))}</h3><span class="muted">${fmt.n(events.length)}</span></div>
-            ${events.length ? `<div class="timeline">${events.slice(0, 80).map(ev => `<div class="tl ${ev.red ? 'red' : ''}" ${ev.task ? `data-task="${esc(ev.task)}"` : ev.prob ? `data-prob="${esc(ev.prob)}"` : ''}><span class="tl-ic">${icon(ev.ic)}</span><div><b>${esc(ev.title)}</b>${ev.text ? `<p>${esc(ev.text)}</p>` : ''}<small>${esc(PC.dayLabel(ev.date))} · ${esc(App.userName(ev.by))}</small></div></div>`).join('')}</div>` : empty('history', t('noHistory'))}</div>
+          <div class="card" data-hist></div>
         </div></div>`;
       PC.wirePhotos(el, tree, {col: 'trees', id});
       const on = (q, f) => { const b = $(q, el); if (b) b.onclick = f; };
@@ -340,10 +394,13 @@
       on('[data-rep]', () => App.go('report', {site, tree: id}));
       on('[data-gps]', () => fillGps(tree));
       on('[data-man]', () => manualSheet(tree, seasons));
-      $$('[data-task]', el).forEach(x => x.onclick = () => App.go(App.pages.task ? 'task' : 'work', {id: x.dataset.task}));
-      $$('[data-prob]', el).forEach(x => x.onclick = () => window.problemDetail && problemDetail(probs.find(p => p.id === x.dataset.prob)));
-      const mb = $('[data-mini]', el);
-      if (mb) { if (mini) mini.destroy(); mini = DPMap.treeMap(mb, {showLocate: true, center: [tree.lat, tree.lng], zoom: 19, noStat: true}); mini.setData({trees: [tree], blocks: App.blocksOf(site), ctx}); App.keep(() => mini && mini.destroy()); }
+      $$('[data-sk]', el).forEach(x => x.onclick = () => { const k = x.dataset.sk; if (openS.has(k)) openS.delete(k); else openS.add(k); draw0(); });
+      drawHist();
+      // keep the small map between redraws (opening a season or a new record must not rebuild it)
+      const mb = $('[data-mini]', el), locKey = hasLoc(tree) ? tree.lat + ',' + tree.lng : '';
+      if (mb && mini && miniEl && miniLoc === locKey) { mb.replaceWith(miniEl); mini.setData({trees: [tree], blocks: App.blocksOf(site), ctx}); mini.invalidate(); }
+      else if (mb) { if (mini) mini.destroy(); mini = DPMap.treeMap(mb, {showLocate: true, center: [tree.lat, tree.lng], zoom: 19, noStat: true}); miniEl = mb; miniLoc = locKey; mini.setData({trees: [tree], blocks: App.blocksOf(site), ctx}); if (!miniKept) { miniKept = true; App.keep(() => mini && mini.destroy()); } }
+      else if (mini) { mini.destroy(); mini = null; miniEl = null; }
     }
   }});
   function editTree(tr) {

@@ -170,7 +170,7 @@ reading	Reading…	读取中…	Membaca…
 readingGps	Getting your location…	正在拿位置…	Mendapatkan lokasi…
 readings	Readings	记录	Bacaan
 reasonDead	Dead	死树	Mati
-reasonHarvest	Harvested {h}, tied only {t}	收成 {h}，绑果只有 {t}	Dituai {h}, diikat hanya {t}
+reasonHarvest	Post-harvest {h}, pre-harvest only {t}	收成 {h}，绑果只有 {t}	Dituai {h}, diikat hanya {t}
 reasonProblem	Problem	问题	Masalah
 reasonReview	Change waiting for review	改动待审核	Perubahan menunggu semakan
 recentLogins	Recent logins	最近登录	Log masuk terkini
@@ -285,7 +285,7 @@ tasksApproved	Tasks approved	通过的工作	Tugas diluluskan
 tasksLead	All work by date, site and status.	按日期、园地、状态看所有工作。	Semua kerja ikut tarikh, tapak dan status.
 theme	Theme	外观	Tema
 thisSeason	This season	本季	Musim ini
-tied	Tied	绑果	Diikat
+tied	Pre-harvest	绑果	Diikat
 time	Time	时间	Masa
 title	Title	标题	Tajuk
 today	Today	今天	Hari ini
