@@ -1,0 +1,24 @@
+name: tile-check
+# Read-only: asks Esri which zoom levels have satellite photos at one spot (no farm data stored here).
+on:
+  workflow_dispatch:
+    inputs:
+      lat: {required: true}
+      lng: {required: true}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - "${{ inputs.lat }}" "${{ inputs.lng }}" <<'PY'
+          import math, sys, urllib.request, urllib.error
+          lat, lng = float(sys.argv[1]), float(sys.argv[2])
+          for z in range(14, 21):
+              n = 2 ** z; x = int((lng + 180) / 360 * n)
+              y = int((1 - math.log(math.tan(math.radians(lat)) + 1 / math.cos(math.radians(lat))) / math.pi) / 2 * n)
+              u = f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false"
+              try:
+                  r = urllib.request.urlopen(u, timeout=20); print('zoom', z, r.status, len(r.read()), 'bytes')
+              except urllib.error.HTTPError as e:
+                  print('zoom', z, 'HTTP', e.code)
+          PY
