@@ -5,7 +5,13 @@ const SHELL = [
 ];
 self.addEventListener('install', e => {
   // keep going if one file fails, so one missing file never stops the app from installing
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, {cache: 'reload'})).catch(() => {})))));
+  // big files that don't change between versions (Firebase, map, Excel, login photos) are copied from the last version's store,
+  // so an update downloads only what changed (they are still refreshed in the background when used)
+  const SAME = /\/(vendor|login|fonts)\//;
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(async u => {
+    try { if (SAME.test(u)) { const old = await caches.match(u, {ignoreSearch: true}); if (old) return await c.put(u, old); } } catch (x) {}
+    return c.add(new Request(u, {cache: 'reload'})).catch(() => {});
+  }))));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {

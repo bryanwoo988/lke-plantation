@@ -26,7 +26,7 @@
     if (mgr) {
       App.watch('tasks', TaskOps.query(DP.addDays(today, -L.MAX_DAYS), tmr), l => { all = l.filter(x => x.status !== 'cancelled'); draw(); });
       App.watch('tasks', {where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.mySites().slice(0, 30)]])]}, l => { reviews = l.length; App.badge('tasks', l.length); draw(); });
-      App.watch('problems', {where: [['site', 'in', App.mySites().slice(0, 30)]]}, l => { probs = l.filter(x => x.status === 'open'); App.badge('problems', probs.length); draw(); });
+      App.watch('problems', {where: [['status', '==', 'open']]}, l => { const my = App.mySites(); probs = l.filter(x => my.includes(x.site)); App.badge('problems', probs.length); draw(); });   // open ones only (resolved ones pile up over the years)
     }
     App.watch('announcements', {order: ['at', 'desc'], limit: 10}, l => { news = mineNews(l).filter(n => n.pin || Date.now() - n.at < 7 * 864e5); draw(); });
     App.onData(draw);

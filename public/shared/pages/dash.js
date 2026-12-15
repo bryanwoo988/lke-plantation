@@ -44,10 +44,13 @@
 
     // ---- data ----
     App.watch('tasks', TaskOps.query(DP.addDays(DP.today(), -120), DP.addDays(DP.today(), 7)), l => { tasks = l.filter(x => x.status !== 'cancelled'); draw(); });
-    App.watch('problems', App.isMgmt() ? {where: [['status', 'in', ['open', 'seen']]]} : {where: [['site', 'in', App.mySites().slice(0, 30)]]}, l => { probs = l.filter(x => x.status !== 'resolved').sort((a, b) => b.at - a.at); draw(); });
+    App.watch('problems', {where: [['status', 'in', ['open', 'seen']]]}, l => { const my = App.isMgmt() ? null : App.mySites(); probs = l.filter(x => !my || my.includes(x.site)).sort((a, b) => b.at - a.at); draw(); });
     if (App.can('trees')) App.watch('reviews', {where: [['status', '==', 'open']]}, l => { reviews = App.isMgmt() ? l : l.filter(x => App.mySites().includes(x.site)); draw(); });
     App.watch('announcements', {order: ['at', 'desc'], limit: 5}, l => { news = l; draw(); });
-    if (App.can('stock')) App.watch('stockMoves', {}, l => { moves = l; draw(); });
+    // stock in/out needs every move for the balances; 用量记录 only needs the months shown (more are read when going back)
+    let movesUn = null, movesFrom = '';
+    const watchMoves = from => { if (movesUn) movesUn(); movesFrom = from; movesUn = App.watch('stockMoves', from ? {where: [['date', '>=', from + '-01']]} : {}, l => { moves = l; draw(); }); };
+    if (App.can('stock')) { const d0 = new Date(); d0.setDate(1); d0.setMonth(d0.getMonth() - 2); watchMoves(App.usageMode() ? DP.ymd(d0).slice(0, 7) : ''); }
     let measUn = null;
     function loadSite() { if (measUn) measUn(); measUn = App.watch('measurements', {where: [['site', '==', site]], order: ['date', 'desc'], limit: 200}, l => { meas = l.filter(x => !x.deleted); draw(); }); }
     loadSite();
@@ -140,7 +143,7 @@
     function wireUsage(b) {
       if (!b || !App.usageMode()) return;
       const again = () => { b.innerHTML = usageChart(); wireUsage(b); $$('[data-go]', b).forEach(x => x.onclick = () => App.go(x.dataset.go, {site: x.dataset.site})); };
-      $$('[data-um]', b).forEach(x => x.onclick = () => { U.month = addMonth(U.month, +x.dataset.um); U.open = null; again(); });
+      $$('[data-um]', b).forEach(x => x.onclick = () => { U.month = addMonth(U.month, +x.dataset.um); U.open = null; if (movesFrom && U.month < movesFrom) watchMoves(U.month); again(); });
       const sel = $('[data-us]', b); if (sel) sel.onchange = () => { U.site = sel.value; U.open = null; again(); };
       $$('[data-uk]', b).forEach(x => x.onclick = () => { U.kind = x.dataset.uk; U.open = null; again(); });
       $$('[data-ui]', b).forEach(x => x.onclick = () => { U.open = U.open === x.dataset.ui ? null : x.dataset.ui; again(); });

@@ -7,7 +7,7 @@ window.APP_CFG = {
     {id: 'dash', group: 'g_overview'},
     {id: 'tasks', group: 'g_work'}, {id: 'problems', group: 'g_work'}, {id: 'reviews', group: 'g_work'},
     {id: 'map', group: 'g_garden'}, {id: 'trees', group: 'g_garden'}, {id: 'locations', group: 'g_garden'}, {id: 'measure', group: 'g_garden'}, {id: 'stock', group: 'g_garden'},
-    {id: 'yield', group: 'g_reports'}, {id: 'rank', group: 'g_reports'}, {id: 'exports', group: 'g_reports'},
+    {id: 'yield', group: 'g_reports'}, {id: 'tievs', group: 'g_reports'}, {id: 'rank', group: 'g_reports'}, {id: 'exports', group: 'g_reports'},
     {id: 'news', group: 'g_team'}, {id: 'people', group: 'g_team'}, {id: 'roles', group: 'g_team'}, {id: 'logins', group: 'g_team'}, {id: 'loginIssues', group: 'g_team'}, {id: 'audit', group: 'g_team'},
     {id: 'import', group: 'g_system'}, {id: 'templates', group: 'g_system'}, {id: 'words', group: 'g_system'}, {id: 'settings', group: 'g_system'},
   ],

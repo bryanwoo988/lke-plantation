@@ -220,11 +220,13 @@
     if (s.startBlock && !s.startBlock.inside && s.startBlock.block === tk.block && s.startBlock.dist > 50) f.push('startNear');
     return f;
   };
+  const flagMemo = new WeakMap();   // a task object from a snapshot never changes, so its flags are worked out once
   const taskFlags = tk => {
+    if (tk && typeof tk === 'object' && flagMemo.has(tk)) return flagMemo.get(tk).slice();
     const f = new Set();
     for (const s of sessionList(tk)) sessionFlags(tk, s).filter(x => x !== 'startNear').forEach(x => f.add('outside'));
     for (const e of entryList(tk)) (e.checks || []).forEach(c => f.add(c.kind));
-    return [...f];
+    const out = [...f]; if (tk && typeof tk === 'object') flagMemo.set(tk, out); return out.slice();
   };
 
   // ---------- ranking (approved work only) ----------
@@ -233,7 +235,7 @@
     const by = {};
     const row = uid => by[uid] || (by[uid] = {uid, done: 0, returned: 0, points: 0, trees: 0, pruneTrees: 0, pruneDays: new Set(), days: new Set(), late: 0});
     for (const tk of tasks) {
-      if (tk.status === 'cancelled') continue;
+      if (tk.status === 'cancelled' || tk.imported) continue;   // imported past yield is not anyone's work
       const who = tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees || [];
       for (const uid of who) {
         const r = row(uid);

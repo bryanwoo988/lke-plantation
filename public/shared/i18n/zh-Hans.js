@@ -1154,6 +1154,7 @@ DP.words("zh-Hans", {
 "x_importAsk": "把 {n} 行导入仓库？",
 "x_importN": "导入 {n} 行",
 "x_imported": "完成：新增 {a}，更新 {b}，入库 {c}",
+"x_inApp": "app 里这天已有记录：跳过，不重复计算",
 "x_inBlock": "在区内",
 "x_inOut": "入 / 出",
 "x_issue": "问题",

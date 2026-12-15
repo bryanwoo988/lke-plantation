@@ -16,8 +16,8 @@
     ctx.stop = () => { dead = true; subs.forEach(f => f()); };
     const emit = () => { if (!dead) cb(ctx); };
     const W = (c, q, f) => subs.push(App.watch(c, q, f));
-    W('problems', {where: [['site', '==', site]]}, l => {
-      ctx.probList = l.filter(x => x.status !== 'resolved');
+    W('problems', {where: [['status', 'in', ['open', 'seen']]]}, l => {   // open ones only (resolved ones pile up over the years)
+      ctx.probList = l.filter(x => x.site === site);
       ctx.problems = {}; ctx.probList.forEach(x => { if (x.tree) (ctx.problems[x.tree] = ctx.problems[x.tree] || []).push(x); }); emit();
     });
     W('reviews', {where: [['site', '==', site], ['status', '==', 'open']]}, l => {
@@ -265,7 +265,7 @@
     const s = sheet({title: t('batchSet', {f: t(what === 'status' ? 'status' : what)}), sub: t('nSelected', {n: ids.length}), body: `<label class="field"><span>${esc(t(what))}</span>${input}</label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('applyN', {n: ids.length}))}</button>`});
     s.q('[data-ok]').onclick = async () => {
       const v = s.q('[name=v]').value; if (what === 'planted' && !v) return toast(t('pickDate'), true);
-      await DPStore.updateMany('trees', ids, {[what]: v || null});
+      await DPStore.updateMany('trees', ids, {[what]: v || null, ...(what === 'planted' ? {plantedPrec: null} : {})});
       App.audit('treeBatch', site, {field: what, value: v, n: ids.length}); s.close(); toast(t('updatedN', {n: ids.length})); done();
     };
   }
@@ -301,7 +301,9 @@
     App.watch('problems', {where: [['tree', '==', id]]}, l => { probs = l; draw(); });
     App.watch('manualSeasons', {where: [['tree', '==', id]]}, l => { manual = l; draw(); });
     PC.seasons(site).then(s => { seasons = s; draw(); });
-    ctx = PC.siteCtx(site, c => { ctx = c; draw(); });
+    // only this tree's open reviews (the garden-wide context would read every problem and task of the garden)
+    let revs = [];
+    App.watch('reviews', {where: [['tree', '==', id], ['status', '==', 'open']]}, l => { revs = l; draw(); });
     let mini = null, miniEl = null, miniLoc = '', miniKept = false;
     const openS = new Set();   // seasons opened to show their days (kept while the page redraws)
     const H = {year: '', ty: '', asc: false, n: 60};   // history filters (kept while the page redraws)
@@ -321,7 +323,7 @@
       const row = ev => `<div class="tl ${ev.red ? 'red' : ''}" ${ev.task ? `data-task="${esc(ev.task)}"` : ev.prob ? `data-prob="${esc(ev.prob)}"` : ''}><span class="tl-ic">${icon(ev.ic)}</span><div><b>${esc(ev.title)}</b>${ev.text ? `<p>${esc(ev.text)}</p>` : ''}<small>${esc(dl(ev.date))} · ${esc(App.userName(ev.by))}</small></div></div>`;
       box.innerHTML = `<div class="card-h"><h3>${icon('history')}${esc(t('history'))}</h3><span class="muted">${fmt.n(list.length)}</span></div>
         ${events.length ? `<div class="toolbar hist-tb">
-          ${years.length > 1 ? `<select data-hy aria-label="${esc(t('year'))}"><option value="">${esc(t('allYears'))}</option>${years.map(y => `<option${y === H.year ? ' selected' : ''}>${y}</option>`).join('')}</select>` : ''}
+          ${years.length > 1 ? `<select data-hy aria-label="${esc(t('year'))}"><option value="">${esc(t('allYears'))}</option>${years.map(y => `<option${y === H.year ? ' selected' : ''}>${esc(y)}</option>`).join('')}</select>` : ''}
           ${tys.length > 1 ? `<select data-ht aria-label="${esc(t('allTypes'))}"><option value="">${esc(t('allTypes'))}</option>${tys.map(k => [k, tyName(k)]).sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${esc(k)}"${k === H.ty ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
           ${events.length > 1 ? `<div class="seg" data-hs><button data-a="0" class="${H.asc ? '' : 'on'}">${esc(t('newestFirst'))}</button><button data-a="1" class="${H.asc ? 'on' : ''}">${esc(t('oldestFirst'))}</button></div>` : ''}</div>` : ''}
         ${shown.length ? `<div class="timeline">${shown.map(row).join('')}</div>
@@ -338,8 +340,9 @@
     function draw0() {
       if (tree === undefined) return;
       if (!tree) { el.innerHTML = empty('tree', t('treeNotFound', {id: L.treeCode(id)}), '', `<button class="btn line" onclick="history.back()">${esc(t('back'))}</button>`); return; }
+      const y = L.yieldByTree(tasks, {[site]: seasons}, manual)[id] || {}, cs = PC.currentSeason(seasons), openP = probs.filter(x => x.status !== 'resolved');
+      ctx = {problems: openP.length ? {[id]: openP} : {}, reviews: revs.length ? {[id]: revs} : {}, season: cs && y[cs.key] ? {[id]: y[cs.key]} : {}, badBlocks: {}};
       const rs = PC.reasonText(tree, ctx);
-      const y = L.yieldByTree(tasks, {[site]: seasons}, manual)[id] || {};
       const keys = Object.keys(y).sort().reverse();
       // tying and harvest of this tree per day, per season (records from the app and imported ones)
       const daysBy = {};
@@ -416,6 +419,7 @@
       const f = n => s.q(`[name=${n}]`).value.trim();
       const patch = {variety: f('variety') || null, planted: f('planted') || null, block: f('block') || null, status: f('status'), note: f('note') || null};
       const g = f('girth'); patch.girth = g ? +g : null; if (patch.girth !== (tr.girth || null)) patch.girthAt = DP.today();
+      if (patch.planted !== (tr.planted || null) && tr.plantedPrec) patch.plantedPrec = null;   // a new full date replaces a year- or month-only one
       const ll = f('ll');
       if (ll) { const m = ll.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/); if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180) return toast(t('badLatLng'), true); if (+m[1] !== tr.lat || +m[2] !== tr.lng) Object.assign(patch, {lat: +m[1], lng: +m[2], locBy: App.user.uid, locAt: Date.now()}); }
       else if (hasLoc(tr)) Object.assign(patch, {lat: null, lng: null});
@@ -529,7 +533,7 @@
             const old = s.ex[x.id], d = {site: s.prefix, n: x.num, impAt: Date.now()};
             const put = (k, v) => { if (v == null || v === '') return; if (keep && old && old[k] != null && old[k] !== '') return; d[k] = v; };
             if (x.lat != null && !(keep && old && hasLoc(old))) { d.lat = x.lat; d.lng = x.lng; d.alt = x.alt; d.locBy = 'import'; }
-            put('variety', x.variety); put('planted', x.planted);
+            put('variety', x.variety); put('planted', x.planted); if (d.planted) d.plantedPrec = null;
             if (!old) { d.status = 'normal'; if (x.lat == null) { d.lat = null; d.lng = null; } }
             return {id: x.id, data: d};
           });

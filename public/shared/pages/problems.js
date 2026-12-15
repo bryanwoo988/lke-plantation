@@ -90,7 +90,7 @@
         ${x.status !== 'resolved' ? `<button class="btn soft" data-task>${icon('tasks')}${esc(t('makeTask'))}</button><button class="btn primary" data-res>${icon('check')}${esc(t('resolve'))}</button>` : `<button class="btn line" data-reopen>${icon('undo')}${esc(t('reopen'))}</button>`}` : `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
     PC.wirePhotos(s.el, x, {col: 'problems', id: x.id});
     let live = x; PC.prefetchPhotos(PC.photoList(x));
-    const unLive = DPStore.watchDoc('problems', x.id, d => { if (!s.el.isConnected) return unLive && unLive(); if (d) { live = d; PC.prefetchPhotos(PC.photoList(d)); } });
+    const unLive = DPStore.watchDoc('problems', x.id, d => { if (!s.el.isConnected) return unLive && unLive(); if (d) { live = d; PC.prefetchPhotos(PC.photoList(d)); } }); App.keep(unLive);
     s.q('[data-share]').onclick = () => PC.shareWith(shareText(live), PC.photoList(live), 'LKE-' + (live.tree ? L.treeCode(live.tree) : 'report'));
     const on = (q, f) => { const b = s.q(q); if (b) b.onclick = f; };
     const kindSel = s.q('[name=kind]'); if (kindSel) kindSel.onchange = () => { DPStore.set('problems', x.id, {kind: kindSel.value, kindFixedBy: App.user.uid}); toast(t('saved')); };

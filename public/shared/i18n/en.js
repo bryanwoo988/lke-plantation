@@ -1154,6 +1154,7 @@ DP.words("en", {
 "x_importAsk": "Import {n} rows into the store?",
 "x_importN": "Import {n} rows",
 "x_imported": "Done: {a} new, {b} updated, {c} stock in",
+"x_inApp": "Already recorded in the app that day: skipped",
 "x_inBlock": "In the block",
 "x_inOut": "In / out",
 "x_issue": "Problem",

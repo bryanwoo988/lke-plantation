@@ -1154,6 +1154,7 @@ DP.words("zh-Hant", {
 "x_importAsk": "把 {n} 行導入倉庫？",
 "x_importN": "導入 {n} 行",
 "x_imported": "完成：新增 {a}，更新 {b}，入庫 {c}",
+"x_inApp": "app 裏這天已有記錄：跳過，不重複計算",
 "x_inBlock": "在區內",
 "x_inOut": "入 / 出",
 "x_issue": "問題",

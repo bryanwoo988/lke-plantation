@@ -15,6 +15,7 @@
   const TITLE = /^\s*(.+?)\s*[(（]\s*代号\s*[:：]\s*([A-Za-z]+)\s*[)）]/;
   const val = c => {
     let v = c && c.value;
+    if (v instanceof Date) return v;   // a date typed into Excel
     if (v && typeof v === 'object') v = v.result ?? v.text ?? (v.richText ? v.richText.map(r => r.text).join('') : null);
     return v;
   };
@@ -22,7 +23,7 @@
 
   const HEAD = {lat: /纬度|緯度|lat/i, lng: /经度|經度|lon|lng/i, alt: /海拔|alt|elev/i, variety: /品种|品種|variet/i, planted: /种植|種植|plant/i};
   const dateOf = v => {
-    if (v instanceof Date && !isNaN(v)) return DP.ymd(v);
+    if (v instanceof Date && !isNaN(v)) return `${v.getUTCFullYear()}-${String(v.getUTCMonth() + 1).padStart(2, '0')}-${String(v.getUTCDate()).padStart(2, '0')}`;   // Excel dates are read as UTC midnight
     const s = String(v ?? '').trim(); if (!s) return null;
     if (/^\d{4}$/.test(s)) return s + '-01-01';
     const m = s.match(/^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${(m[3] || '1').padStart(2, '0')}`;

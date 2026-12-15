@@ -49,7 +49,8 @@
       const upEnd = RANGES.upcoming()[1];
       if (st.range !== 'upcoming' && b < upEnd) unUp = App.watch('tasks', TaskOps.query(DP.addDays(b, 1), upEnd), l => { later = l.filter(x => x.status !== 'cancelled' && x.date > rangeEnd); draw(); });
     }
-    function draw() {
+    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }   // many snapshots in a row draw once
+    function draw0() {
       const base = tasks.filter(x => (!st.site || x.site === st.site) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who)));
       const isTab = (x, k) => k === 'all' || (k === 'flagged' ? L.taskFlags(x).length > 0 : k === 'overdue' ? L.timeState(x) === 'overdue' : x.status === k);
       const count = k => base.filter(x => isTab(x, k)).length;

@@ -16,7 +16,7 @@
     $('[data-metric]', el).onclick = e => { const b = e.target.closest('[data-m]'); if (b) { st.metric = b.dataset.m; draw(); } };
     $('[data-export]', el).onclick = () => exportNow();
     PC.wireX(el, () => PX.harvest({site: st.site}));
-    { const yb = $('[data-yimp]', el); if (yb) yb.onclick = () => PX.yieldImport(); }
+    { const yb = $('[data-yimp]', el); if (yb) yb.onclick = () => PX.yieldImport({onDone: () => load()}); }
     async function load() {
       $('[data-body]', el).innerHTML = '<div class="loading"><div class="spin"></div></div>';
       const y = st.year, sites = App.mySites();
@@ -92,7 +92,7 @@
   App.page('tievs', {title: 'nav_tievs', icon: 'chart', perm: 'reports', render(el, p) {
     const y = new Date().getFullYear(), today = DP.today();
     const st = {site: p.site || '', season: '', from: `${y}-01-01`, to: today, tab: '', day: null, red: false};
-    let rows = [], seasons = [], trees = {}, loading = false;
+    let rows = [], seasons = [], trees = {}, seq = 0;
     el.innerHTML = DPUI.mtitle(t('nav_tievs')) + `<div class="pagehead"><p>${esc(t('tievsLead'))}</p><div class="row"><button class="btn line" data-xp>${icon('download')}${esc(t('exportExcel'))}</button></div></div>
       <div class="toolbar">${App.siteSel(st.site, {all: true})}<select data-season></select><input type="date" data-from max="${today}"><input type="date" data-to max="${today}"></div>
       <div data-body><div class="loading"><div class="spin"></div></div></div>`;
@@ -117,24 +117,25 @@
       fi.value = st.from; ti.value = st.to;
     }
     async function load() {
-      if (loading) return; loading = true;
+      const my = ++seq;   // a filter changed while loading: only the newest load draws
       $('[data-body]', el).innerHTML = '<div class="loading"><div class="spin"></div></div>';
       try {
         const sites = st.site ? [st.site] : App.mySites();
         const q = App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', DP.addDays(st.from, -62)], ['date', '<=', st.to]]} : TaskOps.query(DP.addDays(st.from, -62), st.to);
         const [tasks] = await Promise.all([DPStore.list('tasks', q), ...sites.map(async s2 => { trees[s2] = Object.fromEntries((await PC.trees(s2)).map(x => [x.id, x])); })]);
-        rows = [];
+        if (my !== seq) return;
+        const out = [];
         for (const tk of tasks) {
           if (tk.status === 'cancelled' || !['tie', 'harvest'].includes(tk.type) || !sites.includes(tk.site)) continue;
           for (const e of Object.values(tk.entries || {})) {
             if (!e.tree || !(e.count > 0)) continue;
             const d = e.date || tk.date; if (d < st.from || d > st.to) continue;
             const tr = (trees[tk.site] || {})[e.tree] || {};
-            rows.push({tree: e.tree, site: tk.site, block: tr.block || tk.block || '', date: d, type: tk.type, n: +e.count, by: tk.imported || e.imp ? '' : e.by || ''});
+            out.push({tree: e.tree, site: tk.site, block: tr.block || tk.block || '', date: d, type: tk.type, n: +e.count, by: tk.imported || e.imp ? '' : e.by || ''});
           }
         }
-      } catch (e) { console.warn(e); $('[data-body]', el).innerHTML = `<div class="card">${empty('alert', t('netErr'))}</div>`; loading = false; return; }
-      loading = false;
+        rows = out;
+      } catch (e) { if (my !== seq) return; console.warn(e); $('[data-body]', el).innerHTML = `<div class="card">${empty('alert', t('netErr'))}</div>`; return; }
       draw();
     }
     const agg = list => { const a = {pre: 0, post: 0}; for (const r of list) a[r.type === 'tie' ? 'pre' : 'post'] += r.n; return a; };
@@ -161,7 +162,7 @@
           <div class="kpi ${tot.post > tot.pre ? 'bad' : ''}"><small>${esc(t('harvestVsTied'))}</small><b class="num">${rate(tot)}</b><small class="muted">${esc(t('tievsDiff', {n: fmt.n(tot.post - tot.pre)}))}</small></div>
           <button class="kpi ${red.length ? 'bad' : ''}" data-redk><small>${icon('alert')}${esc(t('tievsRed'))}</small><b class="num">${fmt.n(red.length)}</b><small class="muted">${esc(t('tievsNoPost', {n: fmt.n(noPost)}))}</small></button></div>
         <div class="card"><div class="card-h"><h3>${icon('chart')}${esc(t('tievsDaily'))}</h3><span class="row" style="gap:12px"><span class="muted sm"><i class="dot tie"></i> ${esc(t('tied'))}</span><span class="muted sm"><i class="dot harv"></i> ${esc(t('harvested'))}</span></span></div>
-          <div class="dchart" data-dchart>${days.map(d => `<button class="dcol ${st.day === d.key ? 'on' : ''}" data-day="${esc(d.key)}" title="${esc(fmt.date(d.key))}"><span class="dbars"><i class="tie" style="height:${d.pre / mx * 100}%"></i><i class="harv" style="height:${d.post / mx * 100}%"></i></span><small>${esc(d.key.slice(5).replace('-', '/'))}</small></button>`).join('')}</div>
+          <div class="dchart" data-dchart>${days.map(d => `<button class="dcol ${st.day === d.key ? 'on' : ''}" data-day="${esc(d.key)}" title="${esc(fmt.date(d.key))}"><span class="dbars"><i class="tie" style="height:${d.pre / mx * 100}%"></i><i class="harv" style="height:${d.post / mx * 100}%"></i></span><small>${esc(days[0].key.slice(0, 4) !== days[days.length - 1].key.slice(0, 4) ? d.key.slice(2).replace(/-/g, '/') : d.key.slice(5).replace('-', '/'))}</small></button>`).join('')}</div>
           <p class="muted sm">${esc(t(dsel ? 'tievsDayTapOff' : 'tievsDayTap'))}</p>
           ${dsel ? `<div class="dday"><div class="row sp"><b>${esc(fmt.date(dsel.key))}</b><span class="muted sm">${esc(t('tied'))} ${fmt.n(dsel.pre)} · ${esc(t('harvested'))} ${fmt.n(dsel.post)} · ${esc(t('tievsCum', {a: fmt.n(cum.pre), b: fmt.n(cum.post)}))}</span></div>
             <div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('tree'))}</th><th class="r">${esc(t('tied'))}</th><th class="r">${esc(t('harvested'))}</th></tr></thead><tbody>${dayRows.slice(0, 200).map(g => `<tr class="tap" data-tree="${esc(g.key)}"><td><b>${esc(g.label)}</b></td><td class="r num">${g.pre ? fmt.n(g.pre) : '—'}</td><td class="r num">${g.post ? fmt.n(g.post) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}</div>

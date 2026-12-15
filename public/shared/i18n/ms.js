@@ -1154,6 +1154,7 @@ DP.words("ms", {
 "x_importAsk": "Import {n} baris ke stor?",
 "x_importN": "Import {n} baris",
 "x_imported": "Siap: {a} baru, {b} dikemas kini, {c} stok masuk",
+"x_inApp": "Sudah direkod dalam app hari itu: dilangkau",
 "x_inBlock": "Dalam blok",
 "x_inOut": "Masuk / keluar",
 "x_issue": "Masalah",

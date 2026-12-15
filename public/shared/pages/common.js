@@ -130,6 +130,9 @@
       if (!col || !id) return;
       const sig = o => JSON.stringify(photoList(o).map(p => [p.id, !!p.url]));
       let last = sig(obj);
+      // a page that redraws makes a new photo box each time: stop the listeners of boxes no longer on screen
+      const reg = C._photoSubs || (C._photoSubs = []);
+      for (let i = reg.length - 1; i >= 0; i--) if (!reg[i].box.isConnected) { reg[i].un(); reg.splice(i, 1); }
       const un = DPStore.watchDoc(col, id, d => {
         if (!box.isConnected) { un && un(); return; }
         if (!d) return;
@@ -137,6 +140,7 @@
         const tmp = document.createElement('div'); tmp.innerHTML = C.photos(d, opts);
         box.innerHTML = tmp.firstElementChild.innerHTML; wire();
       });
+      reg.push({box, un}); App.keep(un);
     });
   };
   // ---- download / share ----
@@ -296,7 +300,7 @@
     const html = () => `<div class="photos" data-pick>${files.map((f, i) => `<span class="phw"><img src="${f.url}" alt="" data-mk="${i}"><button type="button" class="phx" data-rm="${i}">${icon('x')}</button>${window.DPMark ? `<button type="button" class="phm${f.marks && f.marks.length ? ' on' : ''}" data-mk="${i}" aria-label="${esc(t('mkMark'))}">${icon('pen')}</button>` : ''}</span>`).join('')}<label class="add">${icon('camera')}<input type="file" accept="image/*" multiple hidden></label></div>`;
     return {files, html, wire(box, redraw) {
       box.onclick = async e => {
-        const b = e.target.closest('[data-rm]'); if (b) { e.preventDefault(); URL.revokeObjectURL(files[+b.dataset.rm].url); files.splice(+b.dataset.rm, 1); redraw(); return; }
+        const b = e.target.closest('[data-rm]'); if (b) { e.preventDefault(); { const f0 = files[+b.dataset.rm]; URL.revokeObjectURL(f0.url); if (f0.orig) URL.revokeObjectURL(f0.orig.url); } files.splice(+b.dataset.rm, 1); redraw(); return; }
         // tap a photo (or its pen) to mark it before sending; the original is kept and sent too
         const m = e.target.closest('[data-mk]'); if (!m || !window.DPMark) return;
         e.preventDefault();

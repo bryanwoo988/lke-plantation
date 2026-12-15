@@ -147,3 +147,4 @@ mkSaved	Marks saved	标注已保存	Tanda disimpan
 mkRemoved	Marks removed, the original photo is back	标注已清除，照片恢复原样	Tanda dipadam, foto asal dikembalikan
 mkFail	Couldn't save the marks. Please try again.	标注没能保存，请再试一次。	Tanda tidak dapat disimpan. Sila cuba lagi.
 mkNoPhoto	The photo can't be opened yet. Try again when it has finished uploading.	照片暂时打不开，上传好了再试。	Foto belum boleh dibuka. Cuba lagi selepas muat naik selesai.
+x_inApp	Already recorded in the app that day: skipped	app 里这天已有记录：跳过，不重复计算	Sudah direkod dalam app hari itu: dilangkau

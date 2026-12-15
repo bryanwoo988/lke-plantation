@@ -42,14 +42,14 @@
         const bal = Object.fromEntries(sites.map(s => [s, L.stockBalance(moves, items, s)]));
         const total = L.stockBalance(moves.filter(m => sites.includes(m.site) || (!st.site && !m.site)), items);
         $('[data-body]', el).innerHTML = `<div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('item'))}</th>${sites.length > 1 ? sites.map(s => `<th class="r">${esc(App.siteName(s))}</th>`).join('') : ''}<th class="r">${esc(sites.length > 1 ? t('total') : t('balance'))}</th></tr></thead>
-          <tbody>${items.map(i => { const low = i.low != null && i.low !== '' && total[i.id] <= +i.low; return `<tr class="tap" data-item="${esc(i.id)}"><td><b>${esc(i.name)}</b><small class="muted block">${esc(stockKindName(i.kind))} · ${esc(unitName(i.unit || ''))}${i.low ? ' · ' + esc(t('lowAt', {n: i.low, u: unitName(i.unit || '')})) : ''}</small></td>${sites.length > 1 ? sites.map(s => `<td class="r num ${bal[s][i.id] < 0 ? 'bad' : ''}">${fmt.n(bal[s][i.id] || 0)}</td>`).join('') : ''}<td class="r num"><b class="${low ? 'bad' : ''}">${fmt.n(total[i.id] || 0)}</b>${low ? ` ${pill(t('lowStock'), 'red')}` : ''}</td></tr>`; }).join('')}</tbody></table></div></div>
+          <tbody>${items.map(i => { const low = i.low != null && i.low !== '' && total[i.id] <= +i.low; return `<tr class="tap" data-item="${esc(i.id)}"><td><b>${esc(i.name)}</b><small class="muted block">${esc(stockKindName(i.kind))} · ${esc(unitName(i.unit || ''))}${i.low ? ' · ' + esc(t('lowAt', {n: i.low, u: unitName(i.unit || '')})) : ''}</small></td>${sites.length > 1 ? sites.map(s => `<td class="r num ${bal[s][i.id] < 0 ? 'bad' : ''}">${fmt.n(bal[s][i.id] || 0, 3)}</td>`).join('') : ''}<td class="r num"><b class="${low ? 'bad' : ''}">${fmt.n(total[i.id] || 0, 3)}</b>${low ? ` ${pill(t('lowStock'), 'red')}` : ''}</td></tr>`; }).join('')}</tbody></table></div></div>
           <p class="muted sm">${esc(App.settings.autoDeduct ? t('autoDeductOn') : t('autoDeductOff'))}</p>`;
         $$('[data-item]', el).forEach(r => r.onclick = () => itemSheet(items.find(x => x.id === r.dataset.item)));
       } else {
         const [a, b] = PC.monthRange(st.month);
         const l = moves.filter(m => m.date >= a && m.date <= b && (!st.site || m.site === st.site)).sort((x, y) => (y.date || '').localeCompare(x.date || '') || y.at - x.at);
         $('[data-body]', el).innerHTML = l.length ? `<div class="card pad0"><div class="list">${l.map(m => { const i = items.find(x => x.id === m.item) || {name: '?'}; return `<div class="li tap" data-mv="${esc(m.id)}"><span class="l-ic ${m.dir === 'in' ? 'green' : 'amber'}">${icon(m.dir === 'in' ? 'download' : 'upload')}</span>
-          <span class="l-main"><b>${esc(i.name)} · ${m.dir === 'in' ? '+' : '−'}${fmt.n(m.qty)} ${esc(unitName(i.unit || ''))}</b><small>${esc(moveLine(m))}</small></span>
+          <span class="l-main"><b>${esc(i.name)} · ${m.dir === 'in' ? '+' : '−'}${fmt.n(m.qty, 3)} ${esc(unitName(i.unit || ''))}</b><small>${esc(moveLine(m))}</small></span>
           <span class="l-end">${m.task ? `<a class="btn sm ghost ico" href="#/task?id=${esc(m.task)}">${icon('tasks')}</a>` : ''}<button class="btn sm ghost ico" data-delm="${esc(m.id)}">${icon('trash')}</button></span></div>`; }).join('')}</div></div>` : `<div class="card">${empty('box', t('noMoves'))}</div>`;
         $$('[data-mv]', el).forEach(r => r.onclick = e => { if (e.target.closest('a,button')) return; const m = moves.find(x => x.id === r.dataset.mv); if (m) moveSheet(m.dir, m.site, m); });
         $$('[data-delm]', el).forEach(b => b.onclick = async () => { if (await ask(t('deleteMoveAsk'), {danger: true, ok: t('delete')})) { await DPStore.set('stockMoves', b.dataset.delm, {deleted: true}); App.audit('stockMoveDelete', b.dataset.delm); } });
@@ -76,12 +76,17 @@
     $('[data-items]', el).onclick = () => itemsSheet();
     $('[data-kinds]', el).onclick = e => { const b = e.target.closest('[data-k]'); if (b) { st.kind = b.dataset.k; draw(); } };
     PC.wireX(el, () => PX.usage());
-    App.watch('stockMoves', {}, l => { allMoves = l.filter(x => !x.deleted); uses = usesOf(allMoves); draw(); });
+    // only the month shown is read (usage records pile up over the years); the oldest record sets how far back the month list goes
+    let unM = null, wMonth = '';
+    const watchMonth = () => { if (wMonth === st.month) return; wMonth = st.month; if (unM) unM(); const [a, b] = PC.monthRange(st.month);
+      unM = App.watch('stockMoves', {where: [['date', '>=', a], ['date', '<=', b]]}, l => { uses = usesOf(l); draw(); }); };
+    DPStore.list('stockMoves', {order: ['date', 'asc'], limit: 1}).then(l => { allMoves = l; draw(); }).catch(() => {});
     App.onData(draw);
     function draw() {
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === st.tab));
       $('[data-mo]', el).innerHTML = PC.monthSel(st.month, monthsBack());
       const mo = $('[data-month]', el); if (mo) mo.onchange = e => { st.month = e.target.value; draw(); };
+      watchMonth();
       const ks = kindsList();
       $('[data-kinds]', el).innerHTML = ks.length > 1 ? ['', ...ks].map(k => `<button class="chip ${st.kind === k ? 'on' : ''}" data-k="${esc(k)}">${esc(k ? stockKindName(k) : t('all'))}</button>`).join('') : '';
       const [a, b] = PC.monthRange(st.month);
@@ -95,7 +100,7 @@
         let day = '';
         body.innerHTML = itemBar + `<p class="muted sm uselead">${esc(t('usageCount', {n: l.length}))}</p><div class="card pad0"><div class="list">${l.map(m => { const i = itemOf(m.item) || {name: '?'}; const h = m.date !== day ? `<div class="li-h">${esc(fmt.date(m.date))}</div>` : ''; day = m.date;
           return h + `<div class="li tap" data-mv="${esc(m.id)}"><span class="l-ic ${i.kind === 'pesticide' ? 'amber' : 'green'}">${icon(kindIcon(i.kind))}</span>
-          <span class="l-main"><b>${esc(L.itemName(i))} · ${fmt.n(m.qty)} ${esc(unitName(i.unit || ''))}</b><small>${esc(useLine(m))}</small></span>
+          <span class="l-main"><b>${esc(L.itemName(i))} · ${fmt.n(m.qty, 3)} ${esc(unitName(i.unit || ''))}</b><small>${esc(useLine(m))}</small></span>
           <span class="l-end">${m.task ? `<a class="btn sm ghost ico" href="#/task?id=${esc(m.task)}">${icon('tasks')}</a>` : ''}</span></div>`; }).join('')}</div></div>`;
         $$('[data-mv]', body).forEach(r => r.onclick = e => { if (e.target.closest('a')) return; const m = uses.find(x => x.id === r.dataset.mv); if (m) moveSheet('out', m.site, m); });
       } else {
@@ -106,7 +111,7 @@
         const items = [...new Set(l.map(m => m.item))].map(id => itemOf(id) || {id, name: '?'}).sort((x, y) => ks.indexOf(x.kind) - ks.indexOf(y.kind) || L.itemName(x).localeCompare(L.itemName(y)));
         const sum = (id, c) => l.filter(m => m.item === id && (c === undefined || (m[byCol] || '') === c)).reduce((s2, m) => s2 + (+m.qty || 0), 0);
         body.innerHTML = itemBar + `<div class="card pad0"><div class="tblwrap"><table class="tbl usetbl"><thead><tr><th>${esc(t('item'))}</th>${cols.length > 1 ? cols.map(c => `<th class="r">${esc(colName(c))}</th>`).join('') : ''}<th class="r">${esc(t('total'))}</th></tr></thead>
-          <tbody>${items.map(i => `<tr class="tap" data-it="${esc(i.id)}"><td><b>${esc(L.itemName(i))}</b><small class="muted block">${esc(stockKindName(i.kind))} · ${esc(unitName(i.unit || ''))}</small></td>${cols.length > 1 ? cols.map(c => { const v = sum(i.id, c); return `<td class="r num">${v ? fmt.n(v) : '<span class="muted">–</span>'}</td>`; }).join('') : ''}<td class="r num"><b>${fmt.n(sum(i.id))}</b> <small class="muted">${esc(unitName(i.unit || ''))}</small></td></tr>`).join('')}</tbody></table></div></div>
+          <tbody>${items.map(i => `<tr class="tap" data-it="${esc(i.id)}"><td><b>${esc(L.itemName(i))}</b><small class="muted block">${esc(stockKindName(i.kind))} · ${esc(unitName(i.unit || ''))}</small></td>${cols.length > 1 ? cols.map(c => { const v = sum(i.id, c); return `<td class="r num">${v ? fmt.n(v, 3) : '<span class="muted">–</span>'}</td>`; }).join('') : ''}<td class="r num"><b>${fmt.n(sum(i.id), 3)}</b> <small class="muted">${esc(unitName(i.unit || ''))}</small></td></tr>`).join('')}</tbody></table></div></div>
           <p class="muted sm">${esc(t(byCol === 'site' ? 'usageSumSites' : 'usageSumBlocks'))}</p>`;
         $$('[data-it]', body).forEach(r => r.onclick = () => { st.item = r.dataset.it; st.tab = 'list'; draw(); });
       }
@@ -166,12 +171,12 @@
     s.q('[data-ok]').onclick = async () => {
       const qty = +s.q('[name=qty]').value; if (!(qty > 0)) return toast(t('enterQty'), true);
       const date = s.q('[name=date]').value; if (!date) return toast(t('enterDate'), true);
-      let item = s.q('[name=item]').value;
+      let item = s.q('[name=item]').value, newItem = null;
       if (item === '__new') {
         const name = s.q('[name=nname]').value.trim(); if (!name) return toast(t('enterName'), true);
         const same = App.stockItems.find(x => String(x.name).trim().toLowerCase() === name.toLowerCase());
         if (same) item = same.id;
-        else { const nd = {name, kind: s.q('[name=nkind]').value, unit: s.q('[name=nunit]').value, low: null, recipe: ''}; item = await DPStore.add('stockItems', nd); App.audit('stockItemSave', item, {name}); }
+        else newItem = {name, kind: s.q('[name=nkind]').value, unit: s.q('[name=nunit]').value, low: null, recipe: ''};   // made only once the form is complete
       }
       const d = {item, dir, qty, date: date > DP.today() ? DP.today() : date};
       for (const f of SF) { if (f === 'supplier' && dir !== 'in') continue; if (!show(f)) continue; const x = val(f); if (req(f) && !x) return toast(t('fillRequired', {f: t(f === 'person' ? (dir === 'in' ? 'receivedBy' : 'takenBy') : f)}), true); d[f] = x; }
@@ -179,6 +184,7 @@
       const extra = {...(v.extra || {})};
       for (const c of custom) { const x = s.q(`[data-cx="${c.id}"]`).value.trim(); if (c.mode === 'required' && !x) return toast(t('fillRequired', {f: c.name}), true); if (x) extra[c.id] = x; else delete extra[c.id]; }
       if (Object.keys(extra).length || v.extra) d.extra = extra;
+      if (newItem) { d.item = await DPStore.add('stockItems', newItem); App.audit('stockItemSave', d.item, {name: newItem.name}); }
       if (m) {
         d.edits = [...(m.edits || []), {by: App.user.uid, at: Date.now()}].slice(-10);
         await DPStore.set('stockMoves', m.id, d); App.audit('stockMoveEdit', m.id, {qty, item: d.item});

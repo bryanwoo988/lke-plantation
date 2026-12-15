@@ -124,6 +124,7 @@
     auth = firebase.auth(); db = firebase.firestore();
     if (firebase.storage) storage = firebase.storage();
     // keep data on the phone so the app works without signal; writes wait and upload later
+    try { db.settings({cacheSizeBytes: 100 * 1048576, merge: true}); } catch (e) {}   // room for a busy season (the default is 40 MB)
     db.enablePersistence({synchronizeTabs: true}).catch(() => {});
   }
   async function callFn(name, data) {

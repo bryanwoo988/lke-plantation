@@ -246,7 +246,7 @@
       for (const site of c.sites.get()) {
         const tasks = await DPStore.list('tasks', {where: [['site', '==', site], ...dateWhere(from, to)]});
         for (const tk of tasks.sort((a, b) => (a.date || '').localeCompare(b.date || ''))) {
-          if (!types.includes(tk.type)) continue;
+          if (!types.includes(tk.type) || tk.imported) continue;   // imported past yield is not work done
           const ss = L.sessionList(tk), es = L.entryList(tk);
           const people = [...new Set([...(tk.assignees || []), ...ss.map(s => s.by), ...es.map(e => e.by)].filter(Boolean))];
           if (who && !people.includes(who)) continue;
@@ -352,8 +352,9 @@
   const kindOf = v => { const s = norm(v); if (!s) return null; for (const [k, ws] of Object.entries(KIND_WORDS)) if (ws.includes(s) || s === norm(kindText(k))) return k; const c = kindList().find(k => norm(k) === s || norm(kindText(k)) === s); return c || String(v).trim(); };
   const UNITS = ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'];
   const unitOf = v => { const s = String(v ?? '').trim(); if (!s) return null; const k = UNITS.find(u => norm(u) === norm(s) || norm(t('u_' + u)) === norm(s)); return k || s; };
+  const ymdUtc = d => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;   // Excel dates are read as UTC midnight
   const dateOfCell = v => {
-    if (v instanceof Date && !isNaN(v)) return DP.ymd(v);
+    if (v instanceof Date && !isNaN(v)) return ymdUtc(v);
     if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 864e5)); return DP.ymd(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); }
     const s = String(v ?? '').trim(); if (!s) return '';
     let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
@@ -523,11 +524,24 @@
     for (const x of out) if (x.replaced) x.dup = true;
     // already in the app (an earlier import of this file): show that the number will be replaced, not added
     const ok = out.filter(x => !x.errs.length && !x.example && !x.dup), keys = [...new Set(ok.map(x => `imp-${x.site}-${x.date}-${x.kind}`))];
-    const old = {}; for (const k of keys) { try { old[k] = await DPStore.get('tasks', k); } catch (e) { old[k] = null; } }
+    const old = {};
+    for (let i = 0; i < keys.length; i += 20) await Promise.all(keys.slice(i, i + 20).map(async k => { try { old[k] = await DPStore.get('tasks', k); } catch (e) { old[k] = null; } }));
     for (const x of ok) { const o = old[`imp-${x.site}-${x.date}-${x.kind}`]; const e = o && o.entries && o.entries[x.tree]; if (e) x.was = +e.count || 0; }
+    // the same tree, day and kind already recorded by the team in the app: skipped, so it isn't counted twice
+    if (ok.length) {
+      const ds = ok.map(x => x.date).sort(), sites = new Set(ok.map(x => x.site)), inApp = new Set();
+      try {
+        const q = App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', DP.addDays(ds[0], -62)], ['date', '<=', ds[ds.length - 1]]]} : TaskOps.query(DP.addDays(ds[0], -62), ds[ds.length - 1]);
+        for (const tk of await DPStore.list('tasks', q)) {
+          if (tk.imported || tk.status === 'cancelled' || !sites.has(tk.site) || !['tie', 'harvest'].includes(tk.type)) continue;
+          for (const e of Object.values(tk.entries || {})) if (e.tree && e.count > 0) inApp.add(`${tk.site}|${e.date || tk.date}|${tk.type}|${e.tree}`);
+        }
+      } catch (e) { console.warn('yield check', e); }
+      for (const x of ok) if (inApp.has(`${x.site}|${x.date}|${x.kind}|${x.tree}`)) x.inApp = true;
+    }
     return out;
   };
-  X.yieldImport = () => {
+  X.yieldImport = (o = {}) => {
     let checked = null;
     const step = (n, title, inner) => `<div class="ystep"><span class="ystep-n">${n}</span><div class="grow"><b>${esc(title)}</b>${inner}</div></div>`;
     const s = sheet({title: t('x_yieldImport'), wide: true, body: `<p class="muted">${esc(t('x_yieldImportLead'))}</p>
@@ -550,9 +564,9 @@
       if (res.scrollIntoView) res.scrollIntoView({block: 'start', behavior: 'smooth'});
     }
     function draw() {
-      const ok = checked.filter(x => !x.errs.length && !x.example && !x.dup), bad = checked.filter(x => x.errs.length), exN = checked.filter(x => x.example).length;
+      const ok = checked.filter(x => !x.errs.length && !x.example && !x.dup && !x.inApp), bad = checked.filter(x => x.errs.length), exN = checked.filter(x => x.example).length;
       const sum = k => ok.filter(x => x.kind === k).reduce((a, x) => a + x.count, 0), nRep = ok.filter(x => x.was != null).length;
-      const st = x => x.example ? DPUI.pill(t('x_exampleSkip'), 'grey') : x.errs.length ? `<span class="bad">${icon('alert')}${esc(x.errs.join('；'))}</span>` : x.dup ? DPUI.pill(t('x_dupRow'), 'grey') : x.was != null ? DPUI.pill(t('x_replaceN', {n: x.was}), 'blue') : DPUI.pill(t('x_newRec'), 'green');
+      const st = x => x.example ? DPUI.pill(t('x_exampleSkip'), 'grey') : x.errs.length ? `<span class="bad">${icon('alert')}${esc(x.errs.join('；'))}</span>` : x.dup ? DPUI.pill(t('x_dupRow'), 'grey') : x.inApp ? DPUI.pill(t('x_inApp'), 'amber') : x.was != null ? DPUI.pill(t('x_replaceN', {n: x.was}), 'blue') : DPUI.pill(t('x_newRec'), 'green');
       res.innerHTML = !checked.length ? empty('fruit', t('x_noRows')) : `<div class="kpis"><div class="kpi"><small>${esc(t('x_rowsOk'))}</small><b class="num">${fmt.n(ok.length)}</b></div><div class="kpi"><small>${esc(App.typeName('harvest'))}</small><b class="num">${fmt.n(sum('harvest'))}</b></div><div class="kpi"><small>${esc(App.typeName('tie'))}</small><b class="num">${fmt.n(sum('tie'))}</b></div><div class="kpi ${bad.length ? 'bad' : ''}"><small>${esc(t('issues'))}</small><b class="num">${bad.length}</b></div></div>
         ${bad.length ? `<div class="warnrow">${icon('alert')}<span>${esc(t('x_badRowsY', {n: bad.length}))}</span></div>` : ''}
         ${exN ? `<div class="warnrow">${icon('info')}<span>${esc(t('x_exampleRows', {n: exN}))}</span></div>` : ''}
@@ -563,7 +577,7 @@
       go.disabled = !ok.length; go.innerHTML = `${icon('check')}${esc(t('x_confirmImportN', {n: fmt.n(ok.length)}))}`;
     }
     go.onclick = async () => {
-      const ok = checked.filter(x => !x.errs.length && !x.example && !x.dup);
+      const ok = checked.filter(x => !x.errs.length && !x.example && !x.dup && !x.inApp);
       if (!ok.length) return;
       if (!navigator.onLine) return toast(t('impNeedNet'), true);
       if (!await ask(t('x_yieldAsk', {n: fmt.n(ok.length)}), {ok: t('import')})) return;
@@ -589,7 +603,7 @@
       }
       window.DP_BUSY = false;
       App.audit('yieldImport', Object.keys(docs).length + '', {n: ok.length});
-      toast(t('x_yieldDone', {n: fmt.n(ok.length)})); s.close();
+      toast(t('x_yieldDone', {n: fmt.n(ok.length)})); s.close(); if (o.onDone) o.onDone();
     };
   };
 
@@ -602,7 +616,7 @@
   const TCOLS = () => [t('site'), t('treeNo'), t('block'), t('variety'), t('x_plantedCol'), t('x_example')];
   const plantedText = tr => !tr.planted ? '' : tr.plantedPrec === 'y' ? tr.planted.slice(0, 4) : tr.plantedPrec === 'm' ? tr.planted.slice(0, 7) : tr.planted;
   const plantedOf = v => {
-    if (v instanceof Date && !isNaN(v)) return {d: DP.ymd(v), p: ''};
+    if (v instanceof Date && !isNaN(v)) return {d: ymdUtc(v), p: ''};
     if (typeof v === 'number' && v >= 1900 && v <= 2200) return {d: v + '-01-01', p: 'y'};
     if (typeof v === 'number' && v > 20000 && v < 80000) return {d: dateOfCell(v), p: ''};
     const x = String(v ?? '').trim(); if (!x) return null;
@@ -692,7 +706,8 @@
     }
     let addNew = true;
     // a new name counts once, written the way it first appears
-    const newNames = () => { const m = new Map(); for (const x of checked) if (x.vNew && !x.errs.length && !x.example) { const k = norm(x.vNew); if (!m.has(k)) m.set(k, x.vNew); } return m; };
+    let nnFor = null, nnMap = null;   // worked out once per file (4,100 rows would otherwise freeze the preview)
+    const newNames = () => { if (nnFor === checked) return nnMap; const m = new Map(); for (const x of checked) if (x.vNew && !x.errs.length && !x.example) { const k = norm(x.vNew); if (!m.has(k)) m.set(k, x.vNew); } nnFor = checked; return (nnMap = m); };
     const patchOf = x => { if (!x.patch) return null; const p = {...x.patch}; const o = x.old || {};
       const v = x.variety || (x.vNew && addNew ? newNames().get(norm(x.vNew)) : ''); if (v && v !== o.variety) p.variety = v; return p; };
     const ch = x => { const p = patchOf(x); return p && Object.keys(p).length && !x.dup; };
@@ -725,7 +740,7 @@
         const items = upd.map(x => ({id: x.tree, data: {...patchOf(x), updBy: 'import'}})); for (let i = 0; i < items.length; i += 400) await DPStore.setMany('trees', items.slice(i, i + 400)); }
       catch (e) { console.error('tree update', e); window.DP_BUSY = false; go.disabled = false; res.insertAdjacentHTML('afterbegin', `<div class="notice bad">${icon('alert')}<div><b>${esc(t('x_yieldFail'))}</b><small>${esc(String(e.code || e.message || e).slice(0, 80))}</small></div></div>`); return; }
       window.DP_BUSY = false;
-      [...new Set(upd.map(x => x.site))].forEach(st => PC.dropTrees(st));
+      // the open tree lists follow the changes by themselves (no need to start them again)
       App.audit('treeUpdate', '', {n: upd.length});
       toast(t('x_treeUpdDone', {n: fmt.n(upd.length)})); s.close();
     };

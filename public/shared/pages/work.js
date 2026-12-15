@@ -11,6 +11,7 @@
     App.keep(DPStore.watchDoc('tasks', p.id, d => { tk = d; if (!busy) draw(); }));
     PC.trees(App.site()); // warm the tree list for this garden
 
+    let showAll = false;   // the newest 50 rows first (a phone redraws them after every tree)
     function draw() {
       clearInterval(tickT);
       if (tk === undefined) { el.innerHTML = '<div class="loading"><div class="spin"></div></div>'; return; }
@@ -70,9 +71,9 @@
           <button class="btn primary lg block">${icon('send')}${esc(t('saveTreeRow'))}</button>
         </form>` : ''}
         <div class="card pad0"><div class="card-h"><h3>${esc(t('rowsDone'))}</h3><span class="pill">${mine.length}</span>${f('count') !== 'off' ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(total)}))}</span>` : ''}</div>
-          ${mine.length ? `<div class="list">${mine.slice().reverse().map(e => `<div class="li"><span class="l-ic ${(e.checks || []).length ? 'amber' : 'green'}">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(e.tree))}${e.count != null ? ` · ${esc(t('nFruits', {n: e.count}))}` : ''}${e.girth != null ? ` · ${e.girth} cm` : ''}</b>
+          ${mine.length ? `<div class="list">${mine.slice().reverse().slice(0, showAll ? undefined : 50).map(e => `<div class="li"><span class="l-ic ${(e.checks || []).length ? 'amber' : 'green'}">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(e.tree))}${e.count != null ? ` · ${esc(t('nFruits', {n: e.count}))}` : ''}${e.girth != null ? ` · ${e.girth} cm` : ''}</b>
             <small>${esc(fmt.time(e.at))}${e.variety ? ' · ' + esc(L.varName(e.variety)) : ''}${e.gps ? ' · ' + esc(t('gpsSaved')) : ''}${(e.checks || []).length ? ' · ' + esc(t('sentForReview')) : ''}${App.isManager() && e.by !== App.user.uid ? ' · ' + esc(App.userName(e.by)) : ''}</small></span>
-            ${editable && e.by === App.user.uid ? `<button class="btn ghost sm ico" data-rm="${e.id}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>` : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}
+            ${editable && e.by === App.user.uid ? `<button class="btn ghost sm ico" data-rm="${e.id}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>${!showAll && mine.length > 50 ? `<div class="row hist-more" style="padding:0 14px 12px"><span class="muted sm">${esc(t('histShown', {n: 50, m: fmt.n(mine.length)}))}</span><button class="btn sm line" data-showall>${esc(t('showAll'))}</button></div>` : ''}` : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}
         </div>`;
     }
     function finishPart(tk, ty, v) {
@@ -88,6 +89,7 @@
 
     function wire(ty, editable) {
       const on = (s, f) => { const b = $(s, el); if (b) b.onclick = f; };
+      on('[data-showall]', () => { showAll = true; draw(); });
       on('[data-back]', () => App.back('home'));
       PC.wirePhotos(el, tk, {col: 'tasks', id: tk.id});
       on('[data-start]', async e => {
