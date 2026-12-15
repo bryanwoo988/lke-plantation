@@ -107,7 +107,7 @@ for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390,
   await p.screenshot({path: `${OUT}/${name}-4-done.png`});
   // 9b) type a name and press Save: the sheet closes and the block is saved (outline kept in a form the database accepts)
   const bname = 'T' + name.slice(0, 3).toUpperCase() + Date.now() % 1000;
-  await p.type('dialog.sheet[open] [name=n]', bname);
+  await p.$eval('dialog.sheet[open] [name=n]', e => { e.value = ''; }); await p.type('dialog.sheet[open] [name=n]', bname);
   await p.click('dialog.sheet[open] [data-ok]'); await sleep(900);
   // the demo store refuses a list inside a list just like Firestore, so a block found here passed that rule
   const sv = await p.evaluate(async n => { const b = (await DPStore.list('blocks')).find(x => x.name === n); const t = document.querySelector('.toast');
