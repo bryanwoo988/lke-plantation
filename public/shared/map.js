@@ -86,6 +86,7 @@
     // opts.remember: keep the last place this map was looked at, so it opens there next time
     const saved = opts.remember ? DP.ls.get(opts.remember) : null;
     const start = saved && Array.isArray(saved.c) && typeof saved.z === 'number' ? saved : null;
+    let dead = false;
     const map = L.map(box, {zoomControl: true, attributionControl: true, tap: true}).setView(start ? start.c : opts.center || [3.9, 102.4], start ? start.z : opts.zoom || 8);
     if (opts.remember) map.on('moveend', () => { const c = map.getCenter(); DP.ls.set(opts.remember, {c: [+c.lat.toFixed(6), +c.lng.toFixed(6)], z: map.getZoom()}); });
     map.attributionControl.setPrefix(false);
@@ -115,7 +116,7 @@
       tiles.on('tileerror', e => {
         // no closer photo for this spot (Esri answers 404): use one level less, shown bigger (like Map Notes)
         const z = e.coords && e.coords.z;
-        if (navigator.onLine && z > 15 && tl.options.maxNativeZoom >= z) { tl.options.maxNativeZoom = z - 1; bad = 0; clearTimeout(rt); rt = setTimeout(() => tl === tiles && tl.redraw(), 150); return; }
+        if (navigator.onLine && z > 15 && tl.options.maxNativeZoom >= z) { tl.options.maxNativeZoom = z - 1; bad = 0; clearTimeout(rt); rt = setTimeout(() => !dead && tl === tiles && tl.redraw(), 150); return; }
         bad++; if (!ok && bad >= 2) note.hidden = false;
       });
       if (!navigator.onLine) note.hidden = false;
@@ -274,10 +275,11 @@
     setLayer(key);
     const api = {
       map,
-      setData(d) { data = {trees: d.trees || [], blocks: d.blocks || [], ctx: d.ctx || {}}; drawBlocks(); drawTrees(); },
+      setData(d) { data = {trees: d.trees || [], blocks: d.blocks || [], ctx: d.ctx || {}}; if (!dead) { drawBlocks(); drawTrees(); } },
       setSelected(ids) { sel = new Set(ids); drawTrees(); },
-      redraw() { drawBlocks(); drawTrees(); },
+      redraw() { if (!dead) { drawBlocks(); drawTrees(); } },
       fit() {
+        if (dead) return false;
         const b = items.length ? L.latLngBounds(items.map(it => [it.tr.lat, it.tr.lng])) : L.latLngBounds([]); const bb = blockLayer.getBounds();
         const all = b.isValid() ? (bb.isValid() ? b.extend(bb) : b) : bb;
         if (!all.isValid()) return false;
@@ -292,16 +294,17 @@
       },
       hadView: !!start,
       show(id) {
+        if (dead) return false;
         const it = items.find(x => x.tr.id === id); if (!it) return false;
         const ll = L.latLng(it.tr.lat, it.tr.lng); map.setView(ll, Math.max(map.getZoom(), 19));
-        setTimeout(() => pop(it.tr, ll), 350); return true;
+        setTimeout(() => { if (!dead) pop(it.tr, ll); }, 350); return true;
       },
       sitesChanged() { buildSites(); },
       showBlock(b) { if (b.poly && b.poly.length > 2) map.fitBounds(L.polygon(b.poly).getBounds().pad(0.1)); },
       startDraw, stopDraw,
       get redIds() { return reds; },
-      invalidate() { setTimeout(() => map.invalidateSize(), 50); },
-      destroy() { removeEventListener('online', onNet); removeEventListener('offline', onNet); gx.off(); map.remove(); },
+      invalidate() { setTimeout(() => { if (!dead) map.invalidateSize(); }, 50); },
+      destroy() { dead = true; removeEventListener('online', onNet); removeEventListener('offline', onNet); gx.off(); try { map.stop(); } catch (e) {} try { map.off(); map.remove(); } catch (e) {} },
     };
     return api;
   }
