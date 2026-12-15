@@ -40,7 +40,7 @@
         .sort((a, b) => DP.levelOf(a) - DP.levelOf(b) || (a.name || '').localeCompare(b.name || ''));
       shown = list;
       $('[data-list]', el).innerHTML = list.length ? `<div class="card pad0"><div class="tblwrap"><table class="tbl ptbl"><thead><tr><th>${esc(t('person'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('role'))}</th><th>${esc(t('sites'))}</th><th>${esc(t('language'))}</th><th>${esc(t('lastLogin'))}</th></tr></thead><tbody>
-        ${list.map(u => `<tr class="tap" data-u="${esc(u.id)}"><td><span class="who">${av(u, 'sm')}<span><b>${esc(DP.uname(u.name))}</b>${u.id === App.user.uid ? `<small>${esc(t('you'))}</small>` : ''}</span></span></td><td class="num">${esc(DP.showPhone(u.phone))}</td>
+        ${list.map(u => `<tr class="tap" data-u="${esc(u.id)}"><td><span class="who">${av(u, 'sm')}<span><b>${esc(DP.uname(u.name))}</b>${u.id === App.user.uid ? `<small>${esc(t('you'))}</small>` : ''}</span></span></td><td class="num"><span class="pline">${esc(DP.showPhone(u.phone))}${PC.contact(u)}</span></td>
           <td>${pill(L.roleLabel(u, App.settings), ROLE_C[u.role])}${u.active === false ? ' ' + pill(t('inactive'), 'grey') : ''}</td><td>${(u.sites || []).length ? esc(u.sites.map(App.siteName).join('、')) : `<span class="muted">${esc(t('allSites'))}</span>`}</td>
           <td>${esc(u.lang ? DP.langLabel(u.lang) : '—')}</td><td class="muted">${last[u.id] ? esc(fmt.ago(last[u.id])) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : `<div class="card">${empty('users', t('nobodyHere'))}</div>`;
     }
@@ -60,6 +60,7 @@
     const sel = new Set(u ? ((u.sites || []).length ? u.sites.filter(x => pick.includes(x)) : pick) : (ALLR.includes(role0) ? pick : []));
     const custom = r => (App.settings.roles || []).filter(x => x.base === r);
     const s = sheet({title: u ? DP.uname(u.name) : t('addPerson'), sub: u ? L.roleLabel(u, App.settings) : t('addPersonHint'), wide: true, body: `
+      ${u && PC.canContact(u) ? `<div class="crow">${PC.contact(u, {label: true})}</div>` : ''}
       ${u && !editable ? `<div class="warnrow">${icon('lock')}<span>${esc(u.id === me.uid ? t('cantEditSelf') : t('cantEditHigher'))}</span></div>` : ''}
       <div class="grid2">
         <label class="field"><span>${esc(t('name'))}<em>*</em></span><input name="name" value="${esc(u ? u.name : '')}" ${editable && nameOk ? '' : 'disabled'} autocomplete="off"></label>
@@ -249,5 +250,18 @@
       $('[data-list]', el).innerHTML = !recent.length ? `<div class="card">${empty('check', t('liNone'))}</div>`
         : `<div class="card pad0"><div class="card-h pad"><h3>${icon('alert')}${esc(t('liRecent'))}</h3><span class="muted sm">${fmt.n(recent.length)}</span></div><div class="list">${recent.map(x => `<div class="li"><span class="l-ic">${icon('alert')}</span><span class="l-main"><b>${esc(t('lic_' + (LI_CATS.includes(x.cat) ? x.cat : 'other')))}</b><small class="muted block">${esc(fmt.ago(x.at))} · ${esc(x.phone || '')} · ${esc(x.ref || '')}${x.step === 'check' ? ' · ' + esc(t('liCheckStep')) : ''}</small><small class="block">${esc(t('lif_' + (LI_CATS.includes(x.cat) ? x.cat : 'other')))}</small></span></div>`).join('')}</div></div>`;
     });
+  }});
+  // ---------- my workers (workers app): name, garden, WhatsApp and call ----------
+  App.page('team', {title: 'nav_team', icon: 'users', perm: 'contact', render(el) {
+    el.innerHTML = DPUI.mtitle(t('nav_team')) + `<div class="pagehead"><p>${esc(t('teamLead'))}</p></div><div class="toolbar">${PC.searchBox(t('searchPerson'))}</div><div data-list></div>`;
+    let q = '';
+    $('[data-q]', el).oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); };
+    App.onData(draw); draw();
+    function draw() {
+      const list = App.users.filter(PC.canContact).filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.phone || '').includes(q.replace(/\D/g, '') || '§'))
+        .sort((a, b) => DP.levelOf(a) - DP.levelOf(b) || (a.name || '').localeCompare(b.name || ''));
+      $('[data-list]', el).innerHTML = list.length ? `<div class="card pad0"><div class="list team">${list.map(u => `<div class="li"><span class="l-ic">${av(u)}</span><span class="l-main"><b>${esc(DP.uname(u.name))}</b><small>${esc(L.roleLabel(u, App.settings))} · ${(u.sites || []).length ? esc(u.sites.map(App.siteName).join('、')) : esc(t('allSites'))}</small></span>${PC.contact(u)}</div>`).join('')}</div></div>`
+        : `<div class="card">${empty('users', t(q ? 'nobodyHere' : 'noTeam'))}</div>`;
+    }
   }});
 })();

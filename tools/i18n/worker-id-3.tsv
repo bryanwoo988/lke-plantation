@@ -43,3 +43,9 @@ refreshBusy	Sedang menyimpan. Muat ulang setelah selesai
 refreshOffline	Tidak ada internet. Menampilkan data yang tersimpan di ponsel ini
 refreshUploading	{n} data masih diunggah, jadi hanya halaman ini yang dimuat ulang
 refreshedV	Dimuat ulang · versi {v}
+nav_team	Pekerja saya
+teamLead	Ketuk tombol hijau untuk WhatsApp, atau tombol telepon untuk menelepon
+call	Telepon
+noTeam	Belum ada pekerja di kebun Anda
+perm_contact	Hubungi pekerja
+permd_contact	Lihat nomor HP pekerja, dengan tombol WhatsApp dan telepon

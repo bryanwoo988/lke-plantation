@@ -302,7 +302,6 @@
           <div class="t-title"><h1 data-title></h1><small data-subtitle></small></div>
           <div class="top-act">
             <span class="sync m" data-sync></span>
-            <button class="iconbtn" data-refresh title="${esc(t('refresh'))}" aria-label="${esc(t('refresh'))}">${icon('refresh')}</button>
             <button class="iconbtn langbtn" data-langmenu title="${esc(t('language'))}" aria-label="${esc(t('language'))}">${icon('globe')}</button>
             <button class="iconbtn" data-bell title="${esc(t('notifications'))}">${icon('bell')}<b class="badge" data-badge="bell"></b></button>
             <button class="me" data-me>${av(u)}<span class="nm">${esc(DP.uname(u.name))}<small>${esc(roleName(u.role))}</small></span></button>
@@ -347,6 +346,7 @@
     return api;
   }
   // Mobile page title (desktop shows it in the top bar)
+  const refreshBtn = () => `<button class="iconbtn rbtn" data-refresh title="${esc(t('refresh'))}" aria-label="${esc(t('refresh'))}">${icon('refresh')}</button>`;
   const mtitle = (title, sub = '') => `<div class="mtitle"><h1>${esc(title)}</h1>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
 
   // Appearance: light / dark / follow the phone, and a look for each side (company look first)
@@ -367,5 +367,5 @@
     };
   }
   function themeSheet() { const s = sheet({title: t('appearance'), body: themePicker()}); bindThemePicker(s.el); return s; }
-  window.DPUI = {themePicker, bindThemePicker, themeSheet, icon, LOGO, fmt, av, roleName, pill, empty, toast, sheet, ask, menu, langMenu, loginScreen, shell, mtitle, hash};
+  window.DPUI = {themePicker, bindThemePicker, themeSheet, icon, LOGO, fmt, av, roleName, pill, empty, toast, sheet, ask, menu, langMenu, loginScreen, shell, mtitle, refreshBtn, hash};
 })();

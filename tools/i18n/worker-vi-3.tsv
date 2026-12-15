@@ -43,3 +43,9 @@ refreshBusy	Đang lưu. Làm mới sau khi lưu xong
 refreshOffline	Không có mạng. Đang hiện dữ liệu lưu trên điện thoại này
 refreshUploading	{n} mục vẫn đang tải lên, nên chỉ làm mới trang này
 refreshedV	Đã làm mới · phiên bản {v}
+nav_team	Công nhân của tôi
+teamLead	Nhấn nút xanh để nhắn WhatsApp, hoặc nút điện thoại để gọi
+call	Gọi
+noTeam	Chưa có công nhân ở vườn của bạn
+perm_contact	Liên lạc công nhân
+permd_contact	Xem số điện thoại công nhân, có nút WhatsApp và gọi

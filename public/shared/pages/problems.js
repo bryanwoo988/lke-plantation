@@ -81,7 +81,7 @@
       ${pill(t('ps_' + x.status), ST[x.status])}
       ${PC.photos(x, {add: can && x.status !== 'resolved', col: 'problems', id: x.id})}
       ${x.note ? `<p class="big-text">${esc(x.note)}</p>` : ''}
-      ${PC.kv([[t('reportedBy'), esc(DP.uname(x.byName) || App.userName(x.by))], [t('site'), esc(App.siteLabel(x.site))], [t('tree'), x.tree ? `<a href="#/tree?id=${esc(x.tree)}">${esc(L.treeCode(x.tree))}</a>` : '—'], [t('block'), esc(App.blockName(x.block) || '—')], [t('location'), PC.gpsLink(x.gps)],
+      ${PC.kv([[t('reportedBy'), `<span class="pline"><span>${esc(DP.uname(x.byName) || App.userName(x.by))}</span>${PC.contact(App.userOf(x.by))}</span>`], [t('site'), esc(App.siteLabel(x.site))], [t('tree'), x.tree ? `<a href="#/tree?id=${esc(x.tree)}">${esc(L.treeCode(x.tree))}</a>` : '—'], [t('block'), esc(App.blockName(x.block) || '—')], [t('location'), PC.gpsLink(x.gps)],
         x.seenBy ? [t('ps_seen'), esc(App.userName(x.seenBy) + ' · ' + fmt.dt(x.seenAt))] : null, x.resolvedBy ? [t('ps_resolved'), esc(App.userName(x.resolvedBy) + ' · ' + fmt.dt(x.resolvedAt)) + (x.resolveNote ? '<br>' + esc(x.resolveNote) : '')] : null, x.task ? [t('task'), `<a href="#/task?id=${esc(x.task)}">${esc(t('openTask'))}</a>`] : null])}
       ${can ? `<label class="field"><span>${esc(t('fixKind'))}</span><select name="kind">${[...(App.settings.problemKinds || []), 'unknown'].map(k => `<option value="${esc(k)}"${k === x.kind ? ' selected' : ''}>${esc(kindName(k))}</option>`).join('')}</select></label>` : ''}`,
       foot: can ? `${x.status === 'open' ? `<button class="btn line" data-seen>${icon('eye')}${esc(t('markSeen'))}</button>` : ''}

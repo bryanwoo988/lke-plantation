@@ -6,6 +6,25 @@
   const L = DPLogic;
   const C = window.PC = {};
 
+  // ---------- contact a worker: WhatsApp and call (permission 'contact'; managers only reach workers of their own gardens) ----------
+  const WA = '<svg class="wa-i" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#25D366"/><path d="M16 7.4a8.6 8.6 0 0 0-7.4 13l-1.1 4.2 4.3-1.1A8.6 8.6 0 1 0 16 7.4z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/><path d="M12.8 11.5c.3-.5.6-.6.9-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .4-.1.6l-.6.7c-.1.1-.2.3 0 .5.6 1 1.6 2 2.7 2.6.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.2.1.3.2.3.4 0 .5-.2 1.2-.8 1.6-.6.4-1.4.6-2.5.3-1.2-.4-2.6-1.2-3.8-2.4-1.1-1.1-1.9-2.4-2.2-3.5-.3-1 0-1.8.4-2.4z" fill="#fff"/></svg>';
+  C.waIcon = WA;
+  C.canContact = u => {
+    if (!u || !u.phone || u.deleted || u.active === false || !App.user || u.id === App.user.uid || !App.can('contact')) return false;
+    if (App.isMgmt()) return true;
+    if (u.role !== 'worker') return false;
+    const s = u.sites || [], mine = App.mySites();
+    return !s.length || s.some(x => mine.includes(x));
+  };
+  C.contact = (u, {label = false} = {}) => {
+    if (!C.canContact(u)) return '';
+    const n = DP.uname(u.name), digits = String(u.phone).replace(/\D/g, '');
+    return `<span class="cbtns${label ? ' big' : ''}"><a class="cb wa" href="https://wa.me/${digits}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp ${esc(n)}">${WA}${label ? '<span>WhatsApp</span>' : ''}</a><a class="cb tel" href="tel:${esc(u.phone)}" title="${esc(t('call'))}" aria-label="${esc(t('call'))} ${esc(n)}">${icon('phone')}${label ? `<span>${esc(t('call'))}</span>` : ''}</a></span>`;
+  };
+  C.personLine = id => `<span class="pline"><span>${esc(App.userName(id))}</span>${C.contact(App.userOf(id))}</span>`;
+  // a tap on WhatsApp / call opens it and does not also open the row it sits in
+  addEventListener('click', e => { if (e.target.closest && e.target.closest('.cbtns')) e.stopPropagation(); }, true);
+
   // ---------- trees of one garden, loaded once and kept live ----------
   const cache = {};
   C.trees = site => {

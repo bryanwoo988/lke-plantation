@@ -29,11 +29,35 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
     const rs = els.map(e => [e, e.getBoundingClientRect()]);
     for (const [e, r] of rs) { if (r.right > innerWidth + 1 || r.left < -1) out.push('off screen ' + e.className); }
     for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) { const a = rs[i][1], c = rs[j][1]; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push('overlap ' + rs[i][0].className + ' / ' + rs[j][0].className); }
-    const rb = document.querySelector('[data-refresh]'); if (!rb || !rb.getBoundingClientRect().width) out.push('no refresh button');
+    if (document.querySelector('.top [data-refresh]')) out.push('refresh button still in the header');
+    const rb = document.querySelector('.hello [data-refresh], .dash-h [data-refresh]'), h1 = document.querySelector('.hello h1, .dash-h h1');
+    if (!rb || !rb.getBoundingClientRect().width) out.push('no refresh button in greeting row');
+    else { const r = rb.getBoundingClientRect(), hr = h1.getBoundingClientRect(); if (r.right > innerWidth + 1) out.push('refresh off screen'); if (r.bottom < hr.top - 4 || r.top > hr.bottom + 30) out.push('refresh not on the greeting line (btn ' + Math.round(r.top) + ' h1 ' + Math.round(hr.top) + ')'); }
     return out;
   });
   if (hdr.length) log('header:', hdr.join(' | '));
-  await p.screenshot({path: `${OUT}/${app}-${name}-top.png`, clip: {x: 0, y: 0, width: w, height: 130}});
+  await p.screenshot({path: `${OUT}/${app}-${name}-top.png`, clip: {x: 0, y: 0, width: w, height: Math.min(h, 300)}});
+  // contact buttons: people page (management), my workers (workers app), a task's assignees, a person sheet
+  const cpage = app === 'management' ? 'people' : 'team';
+  await p.evaluate(id => App.go(id), cpage); await sleep(1200);
+  const nC = await p.evaluate(() => document.querySelectorAll('#content .cbtns').length);
+  if (!nC) log('no WhatsApp buttons on ' + cpage);
+  await p.screenshot({path: `${OUT}/${app}-${name}-${cpage}.png`});
+  const wa = await p.evaluate(() => { const a = document.querySelector('#content .cb.wa'); return a ? a.getAttribute('href') : ''; });
+  if (nC && !/^https:\/\/wa\.me\/\d{8,15}$/.test(wa)) log('bad WhatsApp link ' + wa);
+  if (app === 'management') {
+    // tapping the WhatsApp button must not open the person sheet
+    await p.evaluate(() => { const a = document.querySelector('#content .cb.wa'); if (a) { a.removeAttribute('href'); a.click(); } }); await sleep(500);
+    if (await p.evaluate(() => !!document.querySelector('dialog[open]'))) log('WhatsApp tap also opened the person');
+    await p.evaluate(() => { const r = [...document.querySelectorAll('[data-u]')].find(x => x.querySelector('.cbtns')); r && r.click(); }); await sleep(700);
+    if (!(await p.evaluate(() => !!document.querySelector('dialog[open] .crow .cb.wa')))) log('no big WhatsApp button in person sheet');
+    await p.screenshot({path: `${OUT}/${app}-${name}-person.png`});
+    await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(300);
+  }
+  const tid = await p.evaluate(async () => { const l = await DPStore.list('tasks'); const x = l.find(t => (t.assignees || []).some(u => PC.canContact(App.userOf(u)))); return x && x.id; });
+  if (tid) { await p.evaluate(id => App.go('task', {id}), tid); await sleep(1200); if (!(await p.evaluate(() => document.querySelectorAll('#content .cbtns').length))) log('no WhatsApp next to task workers'); await p.screenshot({path: `${OUT}/${app}-${name}-task.png`}); }
+  else log('no demo task with a contactable worker');
+  await p.evaluate(() => App.go(App.cfg.home(App.user))); await sleep(1200);
   // the "new version" bar
   await p.evaluate(() => { DP.sw.ready = true; DP.sw.listeners.forEach(f => f()); }); await sleep(400);
   await p.screenshot({path: `${OUT}/${app}-${name}-bar.png`, clip: {x: 0, y: 0, width: w, height: 190}});

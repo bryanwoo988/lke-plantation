@@ -79,7 +79,7 @@
           <div class="stack">
             <div class="card"><div class="card-h"><h3>${esc(t('details'))}</h3></div>
               ${PC.kv([[t('site'), esc(App.siteLabel(tk.site))], [t('block'), esc(App.blockName(tk.block) || '—')], [t('date'), esc(fmt.date(tk.date))],
-                [t('assignees'), (tk.assignees || []).map(u => esc(App.userName(u))).join('、') || '—'], [t('createdBy'), esc(DP.uname(tk.byName) || App.userName(tk.by))],
+                [t('assignees'), (tk.assignees || []).length ? `<span class="plines">${tk.assignees.map(PC.personLine).join('')}</span>` : '—'], [t('createdBy'), esc(DP.uname(tk.byName) || App.userName(tk.by))],
                 (tk.planTrees || []).length ? [t('planTrees'), esc(tk.planTrees.map(L.treeCode).join(', '))] : null,
                 tk.plan && tk.plan.amount ? [t('planAmount'), esc(tk.plan.amount)] : null, tk.plan && tk.plan.product ? [t('f_product'), esc(stockName(tk.plan.product))] : null,
                 tk.note ? [t('instructions'), esc(tk.note)] : null, ...valueRows,

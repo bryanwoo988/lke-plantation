@@ -146,6 +146,7 @@
     audit:    ['superadmin', 'management'],
     loginIssues: ['superadmin'],
     settings: ['superadmin', 'management'],
+    contact:  ['superadmin', 'management', 'manager'],
   };
   function can(user, perm, settings) {
     if (!user) return false;

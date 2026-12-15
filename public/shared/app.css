@@ -1061,4 +1061,24 @@ html.wdragging .leaflet-container *{pointer-events:none}
 .ptr.spin span{transform:none}
 .ptr.spin svg{animation:spin .8s linear infinite}
 .ptr svg.i{width:22px;height:22px}
-@media (max-width:380px){.top-act .iconbtn{width:38px;height:38px;border-radius:12px}.me{height:38px}}
+/* refresh button at the end of the greeting row ("Hello …") */
+.hello .rbtn,.dash-h .rbtn{flex:none}
+@media (max-width:600px){.hello>div:first-child,.dash-h>div:first-child{flex:1 1 0}}
+
+/* contact a worker: WhatsApp (green) and call */
+.cbtns{display:inline-flex;align-items:center;gap:6px;flex:none;vertical-align:middle}
+.cb{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:34px;height:34px;border-radius:50%;text-decoration:none;font-weight:700;font-size:14px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cb .wa-i{width:34px;height:34px;display:block}
+.cb.tel{background:var(--accent-soft);color:var(--accent)}
+.cb.tel svg.i{width:17px;height:17px}
+.cb:active{transform:scale(.94)}
+.cbtns.big{gap:10px;width:100%}
+.cbtns.big .cb{flex:1;width:auto;height:46px;border-radius:14px;padding:0 14px}
+.cbtns.big .cb.wa{background:#25D366;color:#fff}
+.cbtns.big .cb.wa .wa-i{width:26px;height:26px}
+.cbtns.big .cb.wa .wa-i circle{fill:none}
+.crow{margin:0 0 14px}
+.pline{display:inline-flex;align-items:center;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.plines{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.list.team .li{align-items:center}
+.list.team .l-ic{background:none;width:auto;height:auto}

@@ -190,3 +190,9 @@ refreshBusy	Saving now. Refresh again when it finishes	正在保存，存好后�
 refreshOffline	No internet. Showing what is saved on this phone	没有网络，先显示手机里存的资料	Tiada internet. Memaparkan data yang disimpan dalam telefon ini
 refreshUploading	{n} item(s) still uploading, so only this page was refreshed	还有 {n} 个资料在上传，先只刷新这一页	{n} item masih dimuat naik, jadi hanya halaman ini dimuat semula
 refreshedV	Refreshed · version {v}	已刷新，版本 {v}	Dimuat semula · versi {v}
+perm_contact	Contact workers	联络工人	Hubungi pekerja
+permd_contact	See workers' phone numbers, with WhatsApp and call buttons	看工人的电话，按 WhatsApp 或打电话	Lihat nombor telefon pekerja, dengan butang WhatsApp dan panggil
+nav_team	My workers	我的工人	Pekerja saya
+teamLead	Tap the green button to WhatsApp, or the phone to call	按绿色按钮用 WhatsApp 联络，按电话按钮直接打电话	Tekan butang hijau untuk WhatsApp, atau telefon untuk panggil
+call	Call	打电话	Panggil
+noTeam	No workers at your sites yet	你负责的园地还没有工人	Belum ada pekerja di tapak anda

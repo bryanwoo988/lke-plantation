@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.2.7', date: '2026-12-15', items: {
+    'zh-Hans': ['刷新按钮移到「你好」那一排的右边，顶部不再挤；页面最上面往下拉一样可以刷新。', '联络工人：人员页、工作详情、问题详情的工人旁边有绿色 WhatsApp 按钮和打电话按钮，一按就联络。', '工人 app 的主管多了「我的工人」页，列出自己园地的工人，可以直接 WhatsApp 或打电话。', '新权限「联络工人」：管理层、超级管理员、主管默认有，工人没有；可以按角色或按个人开关。'],
+    'zh-Hant': ['刷新按鈕移到「你好」那一排的右邊，頂部不再擠；頁面最上面往下拉一樣可以刷新。', '聯絡工人：人員頁、工作詳情、問題詳情的工人旁邊有綠色 WhatsApp 按鈕和打電話按鈕，一按就聯絡。', '工人 app 的主管多了「我的工人」頁，列出自己園地的工人，可以直接 WhatsApp 或打電話。', '新權限「聯絡工人」：管理層、超級管理員、主管默認有，工人沒有；可以按角色或按個人開關。'],
+    en: ['The refresh button moved to the right end of the "Hello" row, so the top bar is less crowded; pulling down at the top still refreshes.', 'Contact workers: a green WhatsApp button and a call button next to workers on People, task details and problem details.', 'Managers in the workers app get a "My workers" page listing the workers of their sites, with WhatsApp and call.', 'New permission "Contact workers": on for Management, Super Admin and managers, off for workers; switchable per role or per person.'],
+    ms: ['Butang muat semula dipindah ke hujung kanan baris "Hai", jadi bar atas kurang sesak; tarik ke bawah di atas halaman masih memuat semula.', 'Hubungi pekerja: butang WhatsApp hijau dan butang panggil di sebelah pekerja dalam Orang, butiran tugas dan butiran masalah.', 'Pengurus dalam app pekerja mendapat halaman "Pekerja saya" yang menyenaraikan pekerja tapak mereka, dengan WhatsApp dan panggil.', 'Kebenaran baharu "Hubungi pekerja": hidup untuk Pengurusan, Super Admin dan pengurus, mati untuk pekerja; boleh ditukar ikut peranan atau orang.'],
+  }},
   {v: '1.2.6', date: '2026-12-15', items: {
     'zh-Hans': ['右上角新增刷新按钮；在页面最上面往下拉也可以刷新。有新版本就直接更新，不用关掉 app 再开。', '有新版本时，顶部会出现「有新版本，按这里更新」。正在打字、开着窗口或正在保存时不会自己跳掉，等你按了才更新。', '刷新时如果还有资料在上传或没有网络，只刷新这一页，手机里还没送出的资料不会丢。', 'app 从背景回来时会自己检查有没有新版本。'],
     'zh-Hant': ['右上角新增刷新按鈕；在頁面最上面往下拉也可以刷新。有新版本就直接更新，不用關掉 app 再開。', '有新版本時，頂部會出現「有新版本，按這裡更新」。正在打字、開著視窗或正在保存時不會自己跳掉，等你按了才更新。', '刷新時如果還有資料在上傳或沒有網絡，只刷新這一頁，手機裡還沒送出的資料不會丟。', 'app 從背景回來時會自己檢查有沒有新版本。'],
