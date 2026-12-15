@@ -1254,7 +1254,9 @@ html.wdragging .leaflet-container *{pointer-events:none}
 .offbar small{font-size:12px;opacity:.85}
 @media (max-width:900px){.offbar{margin:0 14px 6px}}
 @media (max-width:600px){.offbar{margin:0 10px 6px}}
-/* 1.4.5: lines between map tiles are closed in map.js (tiles overlap by 1px); the 1.4.2 blend trick did nothing on iPhone */
+/* 1.4.5: lines between map tiles are closed in map.js (tiles overlap by 1px). Leaflet's own fix (plus-lighter blending)
+   leaves a light line in Safari and would make the overlap brighter, so tiles are drawn normally */
+.leaflet-container img.leaflet-tile{mix-blend-mode:normal}
 /* 1.4.3: the background-map list sits above everything on the map: the garden chips step aside while it is open; long names stay whole */
 .mapwrap.layopen .mapfloat,.mapwrap.layopen .mapfloat *{opacity:0;visibility:hidden;pointer-events:none}
 .mapwrap .mapfloat{transition:opacity .15s,visibility .15s}
