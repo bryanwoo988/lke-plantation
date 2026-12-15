@@ -51,3 +51,15 @@ perm_contact	कामदारलाई सम्पर्क
 permd_contact	कामदारको फोन नम्बर हेर्नुहोस्, WhatsApp र फोन बटनसहित
 takePhoto	फोटो खिच्नुहोस्
 fromAlbum	एल्बमबाट छान्नुहोस्
+uploading	अपलोड हुँदैछ…
+waitNet	नेटवर्क पर्खँदै
+download	डाउनलोड
+downloadAll	सबै डाउनलोड
+dlFail	फोटो डाउनलोड भएन। फेरि प्रयास गर्नुहोस्।
+dlDone	फोटो डाउनलोड भयो
+dlDoneN	{n} वटा फोटो डाउनलोड भए
+shareReport	रिपोर्ट सेयर गर्नुहोस्
+problemReport	समस्या रिपोर्ट
+shareCopied	रिपोर्टको लेख कपी भयो। WhatsApp मा टाँस्न सकिन्छ।
+shareFail	सेयर गर्न सकिएन। फेरि प्रयास गर्नुहोस्।
+tapAgain	तयार भयो। फेरि एक पटक थिच्नुहोस्।

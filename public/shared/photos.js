@@ -40,10 +40,10 @@
     }
     const blob = await shrink(file);
     const d = new Date(), path = `photos/${d.getFullYear()}/${col}/${docId}/${id}.jpg`;
+    const u = URL.createObjectURL(blob); local[id] = u;
     await qPut({id, col, docId, path, blob, at, by});
     await DPStore.set(col, docId, {photos: {[id]: {url: '', path, at, by}}});
     count(); upload();
-    const u = URL.createObjectURL(blob); local[id] = u;
     return {id, url: u};
   }
   async function remove(col, docId, id) {
@@ -53,22 +53,28 @@
     await DPStore.set(col, docId, {photos: p}, true);
     if (!demo) await DP.db.collection(col).doc(docId).update({['photos.' + id]: firebase.firestore.FieldValue.delete()}).catch(() => {});
   }
-  let busy = false;
+  // one upload run at a time; a photo added while a run is going is picked up by that run right after
+  let busy = false, again = false;
   async function upload() {
-    if (demo || busy || !navigator.onLine || !DP.storage) return;
+    if (demo || !navigator.onLine || !DP.storage) return;
+    if (busy) { again = true; return; }
     busy = true;
     try {
-      for (const it of await qAll()) {
-        try {
-          const r = DP.storage.ref(it.path);
-          await r.put(it.blob, {contentType: 'image/jpeg'});
-          const url = await r.getDownloadURL();
-          await DP.db.collection(it.col).doc(it.docId).set({photos: {[it.id]: {url, path: it.path, at: it.at, by: it.by}}}, {merge: true});
-          await qDel(it.id);
-        } catch (e) { console.warn('photo upload', e); break; }
-        count();
-      }
-    } finally { busy = false; count(); }
+      let failed = false;
+      do {
+        again = false;
+        for (const it of await qAll()) {
+          try {
+            const r = DP.storage.ref(it.path);
+            await r.put(it.blob, {contentType: 'image/jpeg'});
+            const url = await r.getDownloadURL();
+            await DP.db.collection(it.col).doc(it.docId).set({photos: {[it.id]: {url, path: it.path, at: it.at, by: it.by}}}, {merge: true});
+            await qDel(it.id);
+          } catch (e) { console.warn('photo upload', e); failed = true; break; }
+          count();
+        }
+      } while (again && !failed);
+    } finally { busy = false; again = false; count(); }
   }
   // local preview for photos still waiting on this phone
   async function srcOf(id, p) {

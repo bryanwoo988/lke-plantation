@@ -243,9 +243,15 @@
           return hardReload();
         }
       }
+      // no new version: stay on the page (no reload, so no blank screen), reconnect for the newest data and draw the page again
       const up = DPStore.pending() + (DPPhotos.pending || 0);
-      if (!navigator.onLine || up) { await wait(400); render(); toast(!navigator.onLine ? t('refreshOffline') : t('refreshUploading', {n: up})); }
-      else return hardReload();
+      if (!navigator.onLine || up) { await wait(400); render(); toast(!navigator.onLine ? t('refreshOffline') : t('refreshUploading', {n: up})); return; }
+      const t0 = Date.now();
+      if (DP.db) { try { await Promise.race([DP.db.disableNetwork().then(() => DP.db.enableNetwork()), wait(4000)]); } catch (e) {} }
+      DPPhotos.upload && DPPhotos.upload();
+      await wait(Math.max(0, 700 - (Date.now() - t0)));
+      const y = scrollY; render(); if (y) requestAnimationFrame(() => scrollTo(0, 0));
+      toast(t('refreshedV', {v: window.APP_VERSION}));
     } finally { sw.wanted = false; refreshing = false; if (shell) shell.spinning(false); pull.spin(false); }
   };
   DP.sw.onReady(() => { if (shell) shell.updateBar(true); });

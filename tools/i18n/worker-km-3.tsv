@@ -51,3 +51,15 @@ perm_contact	ទាក់ទងកម្មករ
 permd_contact	មើលលេខទូរសព្ទកម្មករ ជាមួយប៊ូតុង WhatsApp និងហៅ
 takePhoto	ថតរូប
 fromAlbum	ជ្រើសពីអាល់ប៊ុម
+uploading	កំពុងផ្ទុកឡើង…
+waitNet	កំពុងរង់ចាំសេវាអ៊ីនធឺណិត
+download	ទាញយក
+downloadAll	ទាញយកទាំងអស់
+dlFail	មិនអាចទាញយករូបបានទេ។ សូមព្យាយាមម្តងទៀត។
+dlDone	បានទាញយករូប
+dlDoneN	បានទាញយករូប {n}
+shareReport	ចែករំលែករបាយការណ៍
+problemReport	របាយការណ៍បញ្ហា
+shareCopied	បានចម្លងអត្ថបទរបាយការណ៍។ អាចបិទភ្ជាប់ក្នុង WhatsApp។
+shareFail	មិនអាចចែករំលែកបានទេ។ សូមព្យាយាមម្តងទៀត។
+tapAgain	រួចរាល់ហើយ។ សូមចុចម្តងទៀត។

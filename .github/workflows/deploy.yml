@@ -49,6 +49,22 @@ jobs:
       - name: Deploy
         run: npx --yes firebase-tools@latest deploy --only hosting,firestore,storage,functions --project lke-plantation --non-interactive --force
 
+      - name: Show the version that is live now
+        continue-on-error: true
+        run: |
+          sleep 20
+          for a in management workers; do
+            v=$(curl -fsS -H 'Cache-Control: no-cache' "https://lke-plantation.web.app/shared/config.js?x=$RANDOM" | grep -o "APP_VERSION = '[^']*'")
+            c=$(curl -fsS -H 'Cache-Control: no-cache' "https://lke-plantation.web.app/$a/sw.js?x=$RANDOM" | grep -o "CACHE = '[^']*'" | head -1)
+            h=$(curl -fsSI "https://lke-plantation.web.app/$a/sw.js" | grep -i '^cache-control' | tr -d '\r')
+            echo "$a: $v | $c | $h"
+          done
+
+      # Download and share of photos read the stored picture from the app's own pages
+      - name: Let the app read its own photos (download and share)
+        continue-on-error: true
+        run: gcloud storage buckets update gs://lke-plantation.firebasestorage.app --cors-file=storage-cors.json --project lke-plantation
+
       - name: Keep phone numbers apart from the people list
         run: NODE_PATH=functions/node_modules node tools/check/move-phones.js
 

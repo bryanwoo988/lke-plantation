@@ -51,3 +51,15 @@ perm_contact	ติดต่อคนงาน
 permd_contact	ดูเบอร์โทรของคนงาน พร้อมปุ่ม WhatsApp และโทร
 takePhoto	ถ่ายรูป
 fromAlbum	เลือกจากอัลบั้ม
+uploading	กำลังอัปโหลด…
+waitNet	รอสัญญาณ
+download	ดาวน์โหลด
+downloadAll	ดาวน์โหลดทั้งหมด
+dlFail	ดาวน์โหลดรูปไม่ได้ ลองอีกครั้ง
+dlDone	ดาวน์โหลดรูปแล้ว
+dlDoneN	ดาวน์โหลดรูป {n} รูปแล้ว
+shareReport	แชร์รายงาน
+problemReport	รายงานปัญหา
+shareCopied	คัดลอกข้อความรายงานแล้ว วางใน WhatsApp ได้
+shareFail	แชร์ไม่ได้ ลองอีกครั้ง
+tapAgain	พร้อมแล้ว กดอีกครั้ง

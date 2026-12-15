@@ -51,3 +51,15 @@ perm_contact	কর্মীদের সাথে যোগাযোগ
 permd_contact	কর্মীদের ফোন নম্বর দেখুন, WhatsApp ও ফোন বোতামসহ
 takePhoto	ছবি তুলুন
 fromAlbum	অ্যালবাম থেকে বাছুন
+uploading	আপলোড হচ্ছে…
+waitNet	নেটওয়ার্কের অপেক্ষা
+download	ডাউনলোড
+downloadAll	সব ডাউনলোড
+dlFail	ছবি ডাউনলোড হয়নি। আবার চেষ্টা করুন।
+dlDone	ছবি ডাউনলোড হয়েছে
+dlDoneN	{n}টি ছবি ডাউনলোড হয়েছে
+shareReport	রিপোর্ট শেয়ার করুন
+problemReport	সমস্যার রিপোর্ট
+shareCopied	রিপোর্টের লেখা কপি হয়েছে। WhatsApp-এ পেস্ট করতে পারেন।
+shareFail	শেয়ার করা যায়নি। আবার চেষ্টা করুন।
+tapAgain	প্রস্তুত। আরেকবার চাপুন।

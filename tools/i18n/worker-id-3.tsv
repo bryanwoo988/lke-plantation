@@ -51,3 +51,15 @@ perm_contact	Hubungi pekerja
 permd_contact	Lihat nomor HP pekerja, dengan tombol WhatsApp dan telepon
 takePhoto	Ambil foto
 fromAlbum	Pilih dari album
+uploading	Mengunggah…
+waitNet	Menunggu sinyal
+download	Unduh
+downloadAll	Unduh semua
+dlFail	Foto tidak bisa diunduh. Coba lagi.
+dlDone	Foto sudah diunduh
+dlDoneN	{n} foto sudah diunduh
+shareReport	Bagikan laporan
+problemReport	Laporan masalah
+shareCopied	Teks laporan disalin. Bisa ditempel ke WhatsApp.
+shareFail	Tidak bisa dibagikan. Coba lagi.
+tapAgain	Sudah siap. Ketuk sekali lagi.

@@ -51,3 +51,15 @@ perm_contact	Liên lạc công nhân
 permd_contact	Xem số điện thoại công nhân, có nút WhatsApp và gọi
 takePhoto	Chụp ảnh
 fromAlbum	Chọn từ thư viện ảnh
+uploading	Đang tải lên…
+waitNet	Đang chờ mạng
+download	Tải về
+downloadAll	Tải tất cả
+dlFail	Không tải được ảnh. Hãy thử lại.
+dlDone	Đã tải ảnh
+dlDoneN	Đã tải {n} ảnh
+shareReport	Chia sẻ báo cáo
+problemReport	Báo cáo sự cố
+shareCopied	Đã sao chép nội dung báo cáo. Có thể dán vào WhatsApp.
+shareFail	Không chia sẻ được. Hãy thử lại.
+tapAgain	Đã sẵn sàng. Hãy bấm thêm lần nữa.

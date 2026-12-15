@@ -63,12 +63,12 @@
       ['open', 'seen'].forEach(k => { const n = $(`[data-n="${k}"]`, el); n.textContent = base.filter(x => x.status === k).length || ''; });
       const rows = base.filter(x => x.status === st.tab).slice(0, 200);
       $('[data-list]', el).innerHTML = rows.length ? `<div class="cards">${rows.map(probCard).join('')}</div>` : `<div class="card">${empty('check', t('noProblems'))}</div>`;
-      $$('img[data-ph]', el).forEach(im => { if (!im.getAttribute('src')) DPPhotos.srcOf(im.dataset.ph).then(u => { if (u) im.src = u; }); });
+      PC.fillWaiting(el);
     }
   }});
   function probCard(x) {
-    const ph = PC.photoList(x)[0];
-    return `<button class="pcard" data-pid="${esc(x.id)}">${ph ? `<img data-ph="${esc(ph.id)}" src="${esc(PC.photoSrc(ph))}" alt="">` : `<div class="noimg">${icon('bug')}</div>`}
+    const ps = PC.photoList(x);
+    return `<button class="pcard" data-pid="${esc(x.id)}">${ps.length ? PC.photoGrid(ps, {small: true}) : `<div class="noimg">${icon('bug')}</div>`}
       <div class="pc-b"><div class="row"><b class="grow">${esc(kindName(x.kind))}</b>${pill(t('ps_' + x.status), ST[x.status])}</div>
       <small>${esc(x.tree ? L.treeCode(x.tree) + ' · ' : '')}${esc(App.siteName(x.site))}</small>
       ${x.note ? `<p>${esc(x.note)}</p>` : ''}<small class="muted">${esc(DP.uname(x.byName) || App.userName(x.by))} · ${esc(fmt.ago(x.at))}</small></div></button>`;
@@ -80,6 +80,7 @@
     const s = sheet({title: kindName(x.kind), sub: `${x.tree ? L.treeCode(x.tree) + ' · ' : ''}${App.siteName(x.site)} · ${fmt.dt(x.at)}`, wide: true, body: `
       ${pill(t('ps_' + x.status), ST[x.status])}
       ${PC.photos(x, {add: can && x.status !== 'resolved', col: 'problems', id: x.id})}
+      <div class="row wrap"><button class="btn line sm" data-share>${icon('share')}${esc(t('shareReport'))}</button></div>
       ${x.note ? `<p class="big-text">${esc(x.note)}</p>` : ''}
       ${PC.kv([[t('reportedBy'), `<span class="pline"><span>${esc(DP.uname(x.byName) || App.userName(x.by))}</span>${PC.contact(App.userOf(x.by))}</span>`], [t('site'), esc(App.siteLabel(x.site))], [t('tree'), x.tree ? `<a href="#/tree?id=${esc(x.tree)}">${esc(L.treeCode(x.tree))}</a>` : '—'], [t('block'), esc(App.blockName(x.block) || '—')], [t('location'), PC.gpsLink(x.gps)],
         x.seenBy ? [t('ps_seen'), esc(App.userName(x.seenBy) + ' · ' + fmt.dt(x.seenAt))] : null, x.resolvedBy ? [t('ps_resolved'), esc(App.userName(x.resolvedBy) + ' · ' + fmt.dt(x.resolvedAt)) + (x.resolveNote ? '<br>' + esc(x.resolveNote) : '')] : null, x.task ? [t('task'), `<a href="#/task?id=${esc(x.task)}">${esc(t('openTask'))}</a>`] : null])}
@@ -87,6 +88,9 @@
       foot: can ? `${x.status === 'open' ? `<button class="btn line" data-seen>${icon('eye')}${esc(t('markSeen'))}</button>` : ''}
         ${x.status !== 'resolved' ? `<button class="btn soft" data-task>${icon('tasks')}${esc(t('makeTask'))}</button><button class="btn primary" data-res>${icon('check')}${esc(t('resolve'))}</button>` : `<button class="btn line" data-reopen>${icon('undo')}${esc(t('reopen'))}</button>`}` : `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
     PC.wirePhotos(s.el, x, {col: 'problems', id: x.id});
+    let live = x; PC.prefetchPhotos(PC.photoList(x));
+    const unLive = DPStore.watchDoc('problems', x.id, d => { if (!s.el.isConnected) return unLive && unLive(); if (d) { live = d; PC.prefetchPhotos(PC.photoList(d)); } });
+    s.q('[data-share]').onclick = () => PC.shareWith(shareText(live), PC.photoList(live), 'LKE-' + (live.tree ? L.treeCode(live.tree) : 'report'));
     const on = (q, f) => { const b = s.q(q); if (b) b.onclick = f; };
     const kindSel = s.q('[name=kind]'); if (kindSel) kindSel.onchange = () => { DPStore.set('problems', x.id, {kind: kindSel.value, kindFixedBy: App.user.uid}); toast(t('saved')); };
     on('[data-seen]', () => { DPStore.set('problems', x.id, {status: 'seen', seenBy: App.user.uid, seenAt: Date.now()}); s.close(); });
@@ -98,6 +102,15 @@
     on('[data-task]', () => { s.close(); App.go('newtask', {type: 'spray', site: x.site, block: x.block || '', note: `${kindName(x.kind)}${x.tree ? ' · ' + L.treeCode(x.tree) : ''}${x.note ? ' · ' + x.note : ''}`, from: x.id}); });
   }
   window.problemDetail = detail;
+  // the text that goes with the photos when a report is shared (WhatsApp etc.), in the user's language
+  function shareText(x) {
+    const where = [x.tree ? t('tree') + ' ' + L.treeCode(x.tree) : '', App.siteName(x.site), App.blockName(x.block) || ''].filter(Boolean).join(' · ');
+    const map = PC.mapsLink(x.gps);
+    return [`【${t('problemReport')}】${kindName(x.kind)}`, where, x.note ? `${t('note')}: ${x.note}` : '',
+      `${t('reportedBy')}: ${DP.uname(x.byName) || App.userName(x.by)} · ${fmt.dt(x.at)}`,
+      `${t('status')}: ${t('ps_' + x.status)}`, map ? `${t('location')}: ${map}` : ''].filter(Boolean).join('\n');
+  }
+  window.problemShareText = shareText;
 
   // ---------- reviews: worker rows that differ from the tree profile ----------
   App.page('reviews', {title: 'nav_reviews', icon: 'review', perm: 'trees', render(el) {

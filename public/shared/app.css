@@ -441,6 +441,9 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .note svg.i{width:18px;height:18px;margin-top:1px}
 .center{display:flex;align-items:center;justify-content:center;min-height:60vh;padding:20px}
 .boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg)}
+/* coming back from a refresh or an update: no launch screen and no centred spinner, only the small pull-down circle at the top */
+.quick .boot{place-items:start center;padding-top:calc(var(--safe-t) + 14px)}
+.quick .boot .spin{width:40px;height:40px;border-width:3px;box-shadow:var(--shadow);background:var(--surface)}
 .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface-3);border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -793,15 +796,50 @@ button.kpi:hover{box-shadow:var(--shadow)}button.kpi:active{transform:scale(.98)
 .phx{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;box-shadow:var(--shadow-sm)}
 .phx svg.i{width:13px;height:13px}
 .photos .add{cursor:pointer;transition:border-color .15s,color .15s}.photos .add:hover{border-color:var(--accent);color:var(--accent)}
-.viewer{position:fixed;inset:0;z-index:5000;background:rgba(5,12,9,.94);display:flex;align-items:center;justify-content:center;animation:pop .15s ease-out}
-.viewer img{max-width:96vw;max-height:84vh;border-radius:12px;object-fit:contain}
-.viewer .vbar{position:absolute;left:0;right:0;bottom:0;padding:16px 20px calc(16px + var(--safe-b));color:rgba(255,255,255,.8);font-size:13.5px;font-weight:600;text-align:center}
-.viewer .vnav,.viewer .vx{position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
-.viewer .vnav.l{left:16px;top:50%;transform:translateY(-50%)}.viewer .vnav.r{right:16px;top:50%;transform:translateY(-50%)}
-.viewer .vx{top:calc(16px + var(--safe-t));right:16px}
+/* photo grid by count: 1 big, 2 side by side, 3 = one big + two, 4 = 2x2, 5+ = 2x2 with "+N" */
+.photos[data-photos]{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+.pgrid{display:grid;gap:4px;border-radius:14px;overflow:hidden;width:100%;max-width:520px;background:var(--surface-2)}
+.pgrid.n1{grid-template-columns:1fr;aspect-ratio:4/3}
+.pgrid.n2{grid-template-columns:1fr 1fr;aspect-ratio:2/1}
+.pgrid.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:3/2}
+.pgrid.n3 .pt:first-child{grid-row:span 2}
+.pgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:4/3}
+.pgrid .pt{position:relative;display:block;min-width:0;min-height:0;overflow:hidden;background:var(--surface-2);cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.pgrid .pt img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s}
+.pgrid .pt img:not([src]){opacity:0}
+.pgrid .pt:active img{opacity:.85}
+.pgrid .upl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(8,20,14,.38);color:#fff;font-style:normal;font-size:13px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none}
+.pgrid .upl .spin{width:28px;height:28px;border-width:3px;border-color:rgba(255,255,255,.35);border-top-color:#fff}
+.pgrid .upl em{font-style:normal}
+.pgrid .more{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,20,14,.5);color:#fff;font-style:normal;font-size:28px;font-weight:800;pointer-events:none}
+.pgrid .phx{top:7px;right:7px;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(4px)}
+.pgrid.sm{border-radius:0;max-width:none;gap:2px;aspect-ratio:16/9}
+.pgrid.sm .upl{background:rgba(8,20,14,.25)}
+.pgrid.sm .more{font-size:22px}
+.photos .add.wide{width:100%;max-width:520px;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14.5px}
+/* full-screen photo viewer: a modal dialog, so it sits above any open sheet */
+dialog.viewer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(5,12,9,var(--vbg,.96));color:#fff;overflow:hidden;touch-action:none;animation:vfade .16s ease-out}
+dialog.viewer::backdrop{background:transparent}
+@keyframes vfade{from{opacity:0}}
+.viewer .v-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) 12px 18px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.viewer .v-n{font-weight:800;font-size:15px;padding-left:6px;font-variant-numeric:tabular-nums}
+.viewer .vb{height:44px;min-width:44px;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 11px;flex:none}
+.viewer .vb:active{background:rgba(255,255,255,.28)}
+.viewer .vb span{font-size:14px;font-weight:700;white-space:nowrap}
+.viewer .v-stage{position:absolute;inset:0;overflow:hidden}
+.viewer .v-track{display:flex;height:100%;will-change:transform}
+.viewer .v-slide{flex:0 0 100%;height:100%;display:grid;place-items:center;overflow:hidden}
+.viewer .v-slide img{max-width:100%;max-height:calc(100% - 132px);object-fit:contain;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;transition:transform .12s ease-out;transform-origin:center}
+.viewer.zoomed .v-slide img{transition:none}
+.viewer .vbar{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:22px 20px calc(16px + var(--safe-b));background:linear-gradient(transparent,rgba(0,0,0,.55));color:rgba(255,255,255,.85);font-size:13.5px;font-weight:600;text-align:center;pointer-events:none}
+.viewer .vnav{position:absolute;z-index:3;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+.viewer .vnav.l{left:16px}.viewer .vnav.r{right:16px}
+.viewer .vnav[hidden]{display:none}
+@media (pointer:coarse){.viewer .vnav{display:none}}
+@media (max-width:360px){.viewer .vb.wide span{display:none}}
 .pcard{display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);overflow:hidden;text-align:left;transition:box-shadow .15s,transform .12s}
 .pcard:hover{box-shadow:var(--shadow)}.pcard:active{transform:scale(.985)}
-.pcard img,.pcard .noimg{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--bad-soft)}
+.pcard .noimg{width:100%;aspect-ratio:16/9;background:var(--bad-soft)}
 .pcard .noimg{display:grid;place-items:center;color:var(--bad)}.pcard .noimg svg.i{width:38px;height:38px;opacity:.6}
 .pcard .pc-b{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
 .pcard .pc-b b{font-size:16px}.pcard .pc-b small{color:var(--ink-3);font-size:13px}

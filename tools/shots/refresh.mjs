@@ -87,6 +87,69 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
       await fc.cancel();
     }
   } catch (e) { log('photo add failed', e.message); }
+  // photo grid, full-screen viewer above the sheet, swipe, download/share buttons (demo problem with 6 photos)
+  try {
+    const pid = await p.evaluate(async () => {
+      const mk = (i) => { const c = document.createElement('canvas'); c.width = 800; c.height = 600; const g = c.getContext('2d'); g.fillStyle = ['#2e7d4f', '#c0392b', '#2a7cff', '#e1a100', '#6b4fbb', '#11998e'][i]; g.fillRect(0, 0, 800, 600); g.fillStyle = '#fff'; g.font = 'bold 220px sans-serif'; g.fillText(String(i + 1), 330, 380); return c.toDataURL('image/jpeg', 0.6); };
+      const l = (await DPStore.list('problems')).filter(x => !x.deleted); const x = l[0]; if (!x) return '';
+      const photos = {}; for (let i = 0; i < 6; i++) photos['ph' + i] = {url: mk(i), at: Date.now() - 6e4 + i, by: App.user.uid};
+      await DPStore.set('problems', x.id, {photos, status: 'open', gps: {lat: 3.1, lng: 101.6, acc: 5}});
+      return x.id;
+    });
+    if (!pid) log('no demo problem');
+    else {
+      // grid shapes for 1..6 photos
+      const shapes = await p.evaluate(() => [1, 2, 3, 4, 5, 6].map(n => { const ps = Array.from({length: n}, (_, i) => ({id: 'g' + i, url: 'data:,', at: i})); const d = document.createElement('div'); d.innerHTML = PC.photoGrid(ps); const g = d.firstElementChild; return [g.className, g.querySelectorAll('.pt').length, (g.querySelector('.more') || {}).textContent || ''].join('/'); }));
+      const want = ['pgrid n1/1/', 'pgrid n2/2/', 'pgrid n3/3/', 'pgrid n4/4/', 'pgrid n4/4/+1', 'pgrid n4/4/+2'];
+      if (shapes.join(',') !== want.join(',')) log('grid shapes ' + shapes.join(','));
+      await p.evaluate(() => App.go('problems')); await sleep(1300);
+      await p.screenshot({path: `${OUT}/${app}-${name}-plist.png`});
+      await p.evaluate(id => problemDetail(DPStore._peek ? DPStore._peek('problems', id) : null), pid).catch(() => {});
+      if (!(await p.evaluate(() => !!document.querySelector('dialog[open].sheet')))) await p.evaluate(async id => problemDetail(await DPStore.get('problems', id)), pid);
+      await sleep(900);
+      const sh = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return d ? {tiles: d.querySelectorAll('.pgrid .pt').length, more: (d.querySelector('.pgrid .more') || {}).textContent || '', share: !!d.querySelector('[data-share]'), fit: [...d.querySelectorAll('.pgrid, [data-share]')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)} : null; });
+      if (!sh) log('problem sheet did not open');
+      else {
+        if (sh.tiles !== 4 || sh.more !== '+2') log('sheet grid ' + JSON.stringify(sh));
+        if (!sh.share) log('no share button');
+        if (!sh.fit) log('sheet photos off screen');
+        await p.screenshot({path: `${OUT}/${app}-${name}-psheet.png`});
+        const share = await p.evaluate(() => window.problemShareText && problemShareText({kind: 'unknown', tree: '', site: '', note: 'x', by: App.user.uid, at: Date.now(), status: 'open', gps: {lat: 3.1, lng: 101.6}}));
+        if (!/maps\.google\.com\/\?q=3\.100000,101\.600000/.test(share || '')) log('share text has no maps link: ' + share);
+        // open the second tile
+        await p.evaluate(() => document.querySelector('dialog[open] .pgrid .pt:nth-child(2)').scrollIntoView({block: 'center'})); await sleep(300);
+        if (touch) await p.tap('dialog[open] .pgrid .pt:nth-child(2)'); else await p.click('dialog[open] .pgrid .pt:nth-child(2)');
+        await sleep(700);
+        const v = await p.evaluate(() => { const ds = [...document.querySelectorAll('dialog[open]')]; const vw = document.querySelector('dialog.viewer[open]'); const top = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return {open: !!vw, last: ds.length && ds[ds.length - 1].classList.contains('viewer'), onTop: !!(vw && top && vw.contains(top)), n: vw ? vw.querySelector('.v-n').textContent : '', dl: !!(vw && vw.querySelector('[data-dl]')), all: !!(vw && vw.querySelector('[data-dlall]')), fit: vw ? [...vw.querySelectorAll('.vb')].every(b => b.getBoundingClientRect().right <= innerWidth + 1 && b.getBoundingClientRect().left >= -1) : false}; });
+        if (!v.open) log('viewer did not open');
+        else {
+          if (!v.last || !v.onTop) log('viewer not on top ' + JSON.stringify(v));
+          if (v.n !== '2 / 6') log('viewer count ' + v.n);
+          if (!v.dl || !v.all) log('viewer download buttons missing');
+          if (!v.fit) log('viewer buttons off screen');
+          await sleep(400); await p.screenshot({path: `${OUT}/${app}-${name}-viewer.png`});
+          if (touch) {
+            // swipe left: next photo
+            const y = Math.round(h / 2);
+            await p.touchscreen.touchStart(w * 0.8, y); for (let i = 1; i <= 10; i++) { await p.touchscreen.touchMove(w * 0.8 - w * 0.6 * i / 10, y); await sleep(16); } await p.touchscreen.touchEnd(); await sleep(500);
+            const n2 = await p.evaluate(() => document.querySelector('dialog.viewer[open] .v-n').textContent);
+            if (n2 !== '3 / 6') log('swipe left gave ' + n2);
+            // swipe down: closes, sheet stays
+            await p.touchscreen.touchStart(w / 2, y - 100); for (let i = 1; i <= 10; i++) { await p.touchscreen.touchMove(w / 2, y - 100 + 250 * i / 10); await sleep(16); } await p.touchscreen.touchEnd(); await sleep(600);
+            if (await p.evaluate(() => !!document.querySelector('dialog.viewer[open]'))) log('swipe down did not close viewer');
+          } else {
+            await p.click('dialog.viewer[open] [data-n]'); await sleep(500);
+            const n2 = await p.evaluate(() => document.querySelector('dialog.viewer[open] .v-n').textContent);
+            if (n2 !== '3 / 6') log('next button gave ' + n2);
+            await p.keyboard.press('Escape'); await sleep(500);
+            if (await p.evaluate(() => !!document.querySelector('dialog.viewer[open]'))) log('Escape did not close viewer');
+          }
+          if (!(await p.evaluate(() => !!document.querySelector('dialog[open].sheet, dialog[open]')))) log('sheet closed together with the viewer');
+        }
+      }
+      await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close())); await sleep(300);
+    }
+  } catch (e) { log('photo viewer check failed', e.message); }
   await p.evaluate(() => App.go(App.cfg.home(App.user))); await sleep(1200);
   // the "new version" bar
   await p.evaluate(() => { DP.sw.ready = true; DP.sw.listeners.forEach(f => f()); }); await sleep(400);
@@ -105,13 +168,12 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
   };
   if (touch) {
     const home = await p.evaluate(() => App.cur.id);
-    // 1) pull at the top of the home page: reloads, then says "refreshed"
+    // 1) pull at the top of the home page: no reload (no blank screen), page drawn again, says "refreshed"
     await mark(); await p.evaluate(() => scrollTo(0, 0));
-    const nav = p.waitForNavigation({timeout: 8000}).catch(() => null);
     await pull(w / 2, 220, 260, true);
-    const went = await nav;
-    if (!went) log('pull at top did not reload');
-    else { await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}).catch(() => {}); await sleep(1500); const tt = await toastTxt(); if (!/已刷新/.test(tt)) log('no refreshed note after pull, toast=' + tt); if (await p.evaluate(() => App.cur.id) !== home) log('page changed after refresh'); }
+    await sleep(1800);
+    if (!(await stayed())) log('pull reloaded the page (blank screen)');
+    { const tt = await toastTxt(); if (!/已刷新/.test(tt)) log('no refreshed note after pull, toast=' + tt); if (await p.evaluate(() => App.cur.id) !== home) log('page changed after refresh'); }
     // 2) pull with the page scrolled down: nothing
     await p.evaluate(() => App.go('tasks')); await sleep(900);
     const canScroll = await p.evaluate(() => { scrollTo(0, 300); return scrollY > 0; });
@@ -137,13 +199,21 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
     if (!(await stayed())) log('refresh while busy reloaded'); else if (!/正在保存/.test(await toastTxt())) log('no busy note, toast=' + await toastTxt());
     await p.evaluate(() => { window.DP_BUSY = false; });
   }
-  // 7) the button reloads
-  await mark();
-  const nav2 = p.waitForNavigation({timeout: 8000}).catch(() => null);
+  // 7) the button: same as pulling, no reload, no blank screen
+  await mark(); await p.evaluate(() => scrollTo(0, 0));
   await p.evaluate(() => document.querySelector('[data-refresh]').click());
-  if (!(await nav2)) log('button did not reload');
-  else { await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}).catch(() => {}); await sleep(1500); const tt = await toastTxt(); if (!/已刷新/.test(tt)) log('no refreshed note after button, toast=' + tt); }
-  if (await p.evaluate(() => document.documentElement.classList.contains('quick') ? false : true)) log('launch screen not skipped after refresh');
+  await sleep(300); await p.screenshot({path: `${OUT}/${app}-${name}-btnspin.png`, clip: {x: 0, y: 0, width: w, height: 260}});
+  await sleep(1500);
+  if (!(await stayed())) log('button reloaded the page (blank screen)');
+  else { const tt = await toastTxt(); if (!/已刷新/.test(tt)) log('no refreshed note after button, toast=' + tt); }
+  // 8) a new version reloads: no launch screen, only the small circle at the top while it starts
+  await p.evaluate(() => sessionStorage.setItem('dp.refreshed', '1'));
+  await p.reload({waitUntil: 'domcontentloaded'}); await sleep(120);
+  const q = await p.evaluate(() => { const sp = document.getElementById('splash'); const bt = document.querySelector('.boot .spin'); return {quick: document.documentElement.classList.contains('quick'), splash: sp ? getComputedStyle(sp).display : 'none', top: bt ? Math.round(bt.getBoundingClientRect().top) : -1}; });
+  if (!q.quick || q.splash !== 'none') log('launch screen shown after update reload ' + JSON.stringify(q));
+  if (q.top > 120) log('boot spinner not at the top ' + JSON.stringify(q));
+  await p.screenshot({path: `${OUT}/${app}-${name}-reboot.png`, clip: {x: 0, y: 0, width: w, height: 260}});
+  await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}).catch(() => log('app did not come back after update reload'));
   await p.close();
 }
 // iPhone: no menu of ours, the system menu (take photo / photo library) opens straight away

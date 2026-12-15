@@ -78,45 +78,202 @@
   C.markDays = (site, dates) => { const days = {}; for (const d of dates) days[d] = DPStore.inc(1); if (dates.length) DPStore.set('siteDays', site, {days}); };
 
   // ---------- photos ----------
+  // Shown as a grid by how many there are (1 big, 2 side by side, 3 = one big + two, 4 = 2x2, 5+ = 2x2 with "+N"),
+  // like chat apps. A photo just taken shows at once from the phone, with "uploading" on it, and is swapped quietly
+  // for the uploaded one. Tapping a photo opens a full-screen viewer on top of everything: swipe between photos,
+  // pinch or double-tap to zoom, swipe down to close, download one or all.
   const photoList = obj => Object.entries((obj && obj.photos) || {}).map(([id, p]) => ({id, ...p})).sort((a, b) => (a.at || 0) - (b.at || 0));
   C.photoList = photoList;
-  C.photoSrc = p => p.url || DPPhotos.srcNow(p.id);
+  // a photo still on this phone keeps its own picture (no flash when the upload finishes)
+  C.photoSrc = p => DPPhotos.srcNow(p.id) || p.url || '';
+  const tileHtml = (p, i, {del, more, small}) => {
+    const src = C.photoSrc(p), up = !p.url;
+    return `<span class="pt"${small ? '' : ' role="button" tabindex="0"'} data-ph="${esc(p.id)}" data-i="${i}">${src ? `<img loading="lazy" src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}
+      ${up ? `<i class="upl">${small ? '' : `<b class="spin"></b><em>${esc(t(navigator.onLine ? 'uploading' : 'waitNet'))}</em>`}</i>` : ''}
+      ${more ? `<i class="more">+${more}</i>` : ''}
+      ${del && !more ? `<button type="button" class="phx" data-phx="${esc(p.id)}" aria-label="${esc(t('delete'))}">${icon('x')}</button>` : ''}</span>`;
+  };
+  C.photoGrid = (ps, {del = false, small = false} = {}) => {
+    if (!ps.length) return '';
+    const shown = ps.slice(0, 4), more = ps.length - 4;
+    return `<div class="pgrid n${Math.min(ps.length, 4)}${small ? ' sm' : ''}">${shown.map((p, i) => tileHtml(p, i, {del, small, more: i === 3 && more > 0 ? more : 0})).join('')}</div>`;
+  };
   C.photos = (obj, {add = false, del = false, col = '', id = ''} = {}) => {
     const ps = photoList(obj);
-    return `<div class="photos" data-photos="${esc(col)}|${esc(id)}">${ps.map(p => `<span class="phw"><img loading="lazy" data-ph="${esc(p.id)}" src="${esc(C.photoSrc(p))}" alt="">${!p.url ? `<i class="up" title="${esc(t('notUploaded'))}">${icon('upload')}</i>` : ''}${del ? `<button class="phx" data-phx="${esc(p.id)}" aria-label="${esc(t('delete'))}">${icon('x')}</button>` : ''}</span>`).join('')}
-      ${add ? `<label class="add" title="${esc(t('addPhoto'))}">${icon('camera')}<input type="file" accept="image/*" multiple hidden></label>` : ''}</div>`;
+    return `<div class="photos" data-photos="${esc(col)}|${esc(id)}" data-add="${add ? 1 : ''}" data-del="${del ? 1 : ''}">${C.photoGrid(ps, {del})}
+      ${add ? `<label class="add wide" title="${esc(t('addPhoto'))}">${icon('camera')}<span>${esc(t('addPhoto'))}</span><input type="file" accept="image/*" multiple hidden></label>` : ''}</div>`;
   };
-  // wire a photos block: viewing, adding, deleting
+  const fillWaiting = root => root.querySelectorAll('img[data-wait]').forEach(im => DPPhotos.srcOf(im.dataset.wait).then(u => { if (u) { im.src = u; im.removeAttribute('data-wait'); } }));
+  C.fillWaiting = fillWaiting;
+  // wire a photos block: viewing, adding, deleting; it follows the record, so uploads finishing elsewhere show up by themselves
   C.wirePhotos = (root, obj, {col, id, onChange} = {}) => {
-    root.querySelectorAll('img[data-ph]').forEach(im => { if (!im.getAttribute('src')) DPPhotos.srcOf(im.dataset.ph).then(u => { if (u) im.src = u; }); });
+    fillWaiting(root);
     root.querySelectorAll('[data-photos]').forEach(box => {
-      box.onclick = async e => {
-        const x = e.target.closest('[data-phx]');
-        if (x) { e.stopPropagation(); if (await DPUI.ask(t('deletePhotoAsk'), {danger: true, ok: t('delete')})) { await DPPhotos.remove(col, id, x.dataset.phx); onChange && onChange(); } return; }
-        const im = e.target.closest('[data-ph]'); if (im) C.viewer(photoList(obj), im.dataset.ph);
+      let cur = obj;
+      const opts = {add: !!box.dataset.add, del: !!box.dataset.del, col, id};
+      const wire = () => {
+        fillWaiting(box);
+        box.onclick = async e => {
+          const x = e.target.closest('[data-phx]');
+          if (x) { e.stopPropagation(); if (await DPUI.ask(t('deletePhotoAsk'), {danger: true, ok: t('delete')})) { await DPPhotos.remove(col, id, x.dataset.phx); onChange && onChange(); } return; }
+          const tile = e.target.closest('[data-ph]'); if (tile) C.viewer(photoList(cur), tile.dataset.ph, {del: opts.del, col, id, title: box.dataset.title || ''});
+        };
+        const inp = box.querySelector('input[type=file]');
+        if (inp) inp.onchange = async () => {
+          const files = [...inp.files]; inp.value = '';
+          for (const f of files) { try { await DPPhotos.add(col, id, f); } catch (e) { toast(t('photoFail'), true); } }
+          onChange && onChange();
+        };
       };
-      const inp = box.querySelector('input[type=file]');
-      if (inp) inp.onchange = async () => {
-        const files = [...inp.files]; inp.value = '';
-        for (const f of files) { try { await DPPhotos.add(col, id, f); } catch (e) { toast(t('photoFail'), true); } }
-        onChange && onChange();
-      };
+      wire();
+      if (!col || !id) return;
+      const sig = o => JSON.stringify(photoList(o).map(p => [p.id, !!p.url]));
+      let last = sig(obj);
+      const un = DPStore.watchDoc(col, id, d => {
+        if (!box.isConnected) { un && un(); return; }
+        if (!d) return;
+        const s = sig(d); if (s === last) return; last = s; cur = d;
+        const tmp = document.createElement('div'); tmp.innerHTML = C.photos(d, opts);
+        box.innerHTML = tmp.firstElementChild.innerHTML; wire();
+      });
     });
   };
-  C.viewer = (list, startId) => {
+  // ---- download / share ----
+  // Phones only allow the share menu right after a tap, so the pictures are fetched ahead (when a viewer or
+  // report opens) and the tap can share at once. If they were not ready yet, a second tap shares them.
+  const fileName = (p, i, base) => `${base || 'LKE'}-${new Date(p.at || Date.now()).toISOString().slice(0, 10)}-${i + 1}.jpg`;
+  const blobs = new Map();
+  async function blobOf(p) {
+    if (blobs.has(p.id)) return blobs.get(p.id);
+    const src = C.photoSrc(p) || await DPPhotos.srcOf(p.id); if (!src) throw new Error('nosrc');
+    const r = await fetch(src, src.startsWith('blob:') || src.startsWith('data:') ? undefined : {mode: 'cors'});
+    if (!r.ok) throw new Error('http ' + r.status);
+    const b = await r.blob(); blobs.set(p.id, b); return b;
+  }
+  const toFiles = (list, base) => list.map((p, i) => new File([blobs.get(p.id)], fileName(p, i, base), {type: 'image/jpeg'}));
+  const ready = list => list.every(p => blobs.has(p.id));
+  C.prefetchPhotos = list => { list.forEach(p => { if (p.url || DPPhotos.srcNow(p.id)) blobOf(p).catch(() => {}); }); };
+  async function filesOf(list, base) {
+    for (const p of list) await blobOf(p);
+    return toFiles(list, base);
+  }
+  const canShareFiles = files => !!(navigator.canShare && navigator.share && navigator.canShare({files}));
+  const isPhone = () => window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  // saves photos: on phones through the share menu (iPhone: "Save Image" puts them in the album), else as downloads
+  C.savePhotos = async (list, base) => {
+    const quick = ready(list);
+    let files;
+    try { files = quick ? toFiles(list, base) : await filesOf(list, base); }
+    catch (e) { if (list.length === 1 && list[0].url) { window.open(list[0].url, '_blank', 'noopener'); return; } return toast(t('dlFail'), true); }
+    if (isPhone() && canShareFiles(files)) {
+      try { await navigator.share({files}); }
+      catch (e) { if (e && e.name === 'NotAllowedError') toast(t('tapAgain')); else if (e && e.name !== 'AbortError') toast(t('dlFail'), true); }
+      return;
+    }
+    for (const f of files) {
+      const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 4000); await new Promise(r => setTimeout(r, 350));
+    }
+    toast(t(files.length > 1 ? 'dlDoneN' : 'dlDone', {n: files.length}));
+  };
+  // shares a text with photos (one share: all photos + the text). Phones that can't share photos get the text only;
+  // where nothing can be shared, the text is copied.
+  C.shareWith = async (text, list, base) => {
+    let files = [];
+    if (list.length) { try { files = ready(list) ? toFiles(list, base) : await filesOf(list, base); } catch (e) { files = []; } }
+    if (navigator.share) {
+      try {
+        if (files.length && canShareFiles(files)) await navigator.share({files, text});
+        else await navigator.share({text});
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        if (e && e.name === 'NotAllowedError') return toast(t('tapAgain'));
+      }
+    }
+    try { await navigator.clipboard.writeText(text); toast(t('shareCopied')); } catch (e) { toast(t('shareFail'), true); }
+  };
+  C.mapsLink = g => g && typeof g.lat === 'number' ? `https://maps.google.com/?q=${g.lat.toFixed(6)},${g.lng.toFixed(6)}` : '';
+
+  // ---- full-screen viewer (a modal dialog, so it sits above any open sheet) ----
+  C.viewer = (list, startId, {del = false, col = '', id = '', title = ''} = {}) => {
+    list = list.slice(); if (!list.length) return;
     let i = Math.max(0, list.findIndex(p => p.id === startId));
-    const d = document.createElement('div'); d.className = 'viewer';
-    const show = () => { const p = list[i]; d.innerHTML = `<img src="${esc(C.photoSrc(p))}" alt=""><div class="vbar"><span>${i + 1} / ${list.length}${p.at ? ' · ' + esc(fmt.dt(p.at)) : ''}${p.by ? ' · ' + esc(App.userName(p.by)) : ''}</span></div>
-      ${list.length > 1 ? `<button class="vnav l" data-p>${icon('chevL')}</button><button class="vnav r" data-n>${icon('chevR')}</button>` : ''}<button class="vx" data-x>${icon('x')}</button>`; };
-    show(); document.body.appendChild(d);
-    const close = () => { d.remove(); removeEventListener('keydown', key); };
-    const key = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') { i = (i - 1 + list.length) % list.length; show(); } if (e.key === 'ArrowRight') { i = (i + 1) % list.length; show(); } };
-    addEventListener('keydown', key);
-    d.onclick = e => {
-      if (e.target.closest('[data-p]')) { i = (i - 1 + list.length) % list.length; return show(); }
-      if (e.target.closest('[data-n]')) { i = (i + 1) % list.length; return show(); }
-      if (e.target.closest('[data-x]') || e.target === d) close();
+    const d = document.createElement('dialog'); d.className = 'viewer';
+    d.innerHTML = `<div class="v-top"><span class="v-n"></span><span class="grow"></span>
+        <button class="vb" data-dl title="${esc(t('download'))}" aria-label="${esc(t('download'))}">${icon('download')}</button>
+        ${list.length > 1 ? `<button class="vb wide" data-dlall title="${esc(t('downloadAll'))}">${icon('download')}<span>${esc(t('downloadAll'))}</span></button>` : ''}
+        ${del ? `<button class="vb" data-del title="${esc(t('delete'))}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}
+        <button class="vb" data-x title="${esc(t('close'))}" aria-label="${esc(t('close'))}">${icon('x')}</button></div>
+      <div class="v-stage"><div class="v-track">${list.map(p => `<div class="v-slide"><img alt="" draggable="false" data-v="${esc(p.id)}"></div>`).join('')}</div></div>
+      ${list.length > 1 ? `<button class="vnav l" data-p aria-label="‹">${icon('chevL')}</button><button class="vnav r" data-n aria-label="›">${icon('chevR')}</button>` : ''}
+      <div class="vbar"></div>`;
+    document.body.appendChild(d); d.showModal(); C.prefetchPhotos(list);
+    const track = $('.v-track', d), stage = $('.v-stage', d), imgs = [...d.querySelectorAll('.v-slide img')];
+    let zoom = 1, px = 0, py = 0;
+    const load = k => { const p = list[k], im = imgs[k]; if (!p || !im || im.getAttribute('src')) return; const s = C.photoSrc(p); if (s) im.src = s; else DPPhotos.srcOf(p.id).then(u => { if (u) im.src = u; }); };
+    const setZoom = (z, x = 0, y = 0) => { zoom = z; px = x; py = y; const im = imgs[i]; if (im) im.style.transform = z === 1 ? '' : `translate(${x}px,${y}px) scale(${z})`; d.classList.toggle('zoomed', z > 1); };
+    const show = (anim = true) => {
+      imgs.forEach((im, k) => { if (k !== i) im.style.transform = ''; });
+      zoom = 1; px = py = 0; d.classList.remove('zoomed');
+      track.style.transition = anim ? 'transform .28s cubic-bezier(.2,.8,.2,1)' : 'none';
+      track.style.transform = `translateX(${-i * 100}%)`;
+      [i - 1, i, i + 1].forEach(load);
+      const p = list[i];
+      $('.v-n', d).textContent = list.length > 1 ? `${i + 1} / ${list.length}` : '';
+      $('.vbar', d).textContent = [title, p.at ? fmt.dt(p.at) : '', p.by ? App.userName(p.by) : ''].filter(Boolean).join(' · ');
+      const pb = $('[data-p]', d), nb = $('[data-n]', d); if (pb) pb.hidden = i === 0; if (nb) nb.hidden = i === list.length - 1;
     };
+    const go = k => { i = Math.max(0, Math.min(list.length - 1, k)); show(); };
+    show(false);
+    const close = () => { if (d.open) d.close(); };
+    const key = e => { if (e.key === 'ArrowLeft') go(i - 1); if (e.key === 'ArrowRight') go(i + 1); };
+    addEventListener('keydown', key);
+    d.addEventListener('close', () => { removeEventListener('keydown', key); d.remove(); });
+    d.addEventListener('cancel', () => {});
+    d.onclick = async e => {
+      if (e.target.closest('[data-p]')) return go(i - 1);
+      if (e.target.closest('[data-n]')) return go(i + 1);
+      if (e.target.closest('[data-x]')) return close();
+      if (e.target.closest('[data-dl]')) return C.savePhotos([list[i]], 'LKE');
+      if (e.target.closest('[data-dlall]')) return C.savePhotos(list, 'LKE');
+      if (e.target.closest('[data-del]')) {
+        if (!(await DPUI.ask(t('deletePhotoAsk'), {danger: true, ok: t('delete')}))) return;
+        await DPPhotos.remove(col, id, list[i].id);
+        list.splice(i, 1); imgs[i].parentNode.remove(); imgs.splice(i, 1);
+        if (!list.length) return close();
+        if (i >= list.length) i = list.length - 1; show(false); return;
+      }
+      if (e.target === stage || e.target.classList.contains('v-slide')) { if (!moved) close(); }
+    };
+    // touch: swipe sideways between photos, swipe down to close, pinch or double-tap to zoom, drag to look around when zoomed
+    let sx = 0, sy = 0, dx = 0, dy = 0, mode = '', moved = false, pinch0 = 0, z0 = 1, lastTap = 0, ox = 0, oy = 0;
+    const dist = t2 => Math.hypot(t2[0].clientX - t2[1].clientX, t2[0].clientY - t2[1].clientY);
+    let lastTouch = 0;
+    stage.addEventListener('touchstart', e => {
+      moved = false; lastTouch = Date.now();
+      if (e.touches.length === 2) { mode = 'pinch'; pinch0 = dist(e.touches); z0 = zoom; return; }
+      const tt = e.touches[0]; sx = tt.clientX; sy = tt.clientY; dx = dy = 0; ox = px; oy = py; mode = zoom > 1 ? 'pan' : '';
+      const now = Date.now(); if (now - lastTap < 280) { setZoom(zoom > 1 ? 1 : 2.5); lastTap = 0; mode = 'done'; } else lastTap = now;
+    }, {passive: true});
+    stage.addEventListener('touchmove', e => {
+      if (mode === 'pinch' && e.touches.length === 2) { e.preventDefault(); setZoom(Math.max(1, Math.min(5, z0 * dist(e.touches) / pinch0)), px, py); moved = true; return; }
+      if (mode === 'done' || e.touches.length !== 1) return;
+      const tt = e.touches[0]; dx = tt.clientX - sx; dy = tt.clientY - sy;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+      if (mode === 'pan') { e.preventDefault(); setZoom(zoom, ox + dx, oy + dy); return; }
+      if (!mode && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : (dy > 0 ? 'down' : 'none');
+      if (mode === 'swipe') { e.preventDefault(); track.style.transition = 'none'; const edge = (i === 0 && dx > 0) || (i === list.length - 1 && dx < 0) ? 0.35 : 1; track.style.transform = `translateX(calc(${-i * 100}% + ${dx * edge}px))`; }
+      if (mode === 'down') { e.preventDefault(); stage.style.transform = `translateY(${Math.max(0, dy)}px)`; d.style.setProperty('--vbg', String(Math.max(0.3, 0.94 - dy / 600))); }
+    }, {passive: false});
+    stage.addEventListener('touchend', e => {
+      if (mode === 'pinch') { if (e.touches.length === 0) { if (zoom < 1.05) setZoom(1); mode = ''; } return; }
+      if (mode === 'swipe') { const w = stage.clientWidth || innerWidth; if (dx < -w * 0.18) go(i + 1); else if (dx > w * 0.18) go(i - 1); else show(); }
+      if (mode === 'down') { stage.style.transition = 'transform .2s'; if (dy > 110) close(); else { stage.style.transform = ''; d.style.removeProperty('--vbg'); setTimeout(() => { stage.style.transition = ''; }, 220); } }
+      mode = '';
+    });
+    // computer: wheel or double-click zooms
+    stage.addEventListener('dblclick', () => { if (Date.now() - lastTouch > 800) setZoom(zoom > 1 ? 1 : 2.5); });
   };
   // photos picked before the record exists (new problem report / post)
   C.photoPicker = () => {

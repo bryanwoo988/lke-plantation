@@ -198,3 +198,15 @@ call	Call	打电话	Panggil
 noTeam	No workers at your sites yet	你负责的园地还没有工人	Belum ada pekerja di tapak anda
 takePhoto	Take photo	拍照	Ambil gambar
 fromAlbum	Choose from album	从相簿选	Pilih dari album
+uploading	Uploading…	上传中…	Memuat naik…
+waitNet	Waiting for signal	等网络	Menunggu rangkaian
+download	Download	下载	Muat turun
+downloadAll	Download all	全部下载	Muat turun semua
+dlFail	Could not download the photo. Please try again.	照片下载不了，请再试一次	Gambar tidak dapat dimuat turun. Cuba lagi.
+dlDone	Photo downloaded	照片已下载	Gambar dimuat turun
+dlDoneN	{n} photos downloaded	已下载 {n} 张照片	{n} gambar dimuat turun
+shareReport	Share report	分享报告	Kongsi laporan
+problemReport	Problem report	问题报告	Laporan masalah
+shareCopied	Report text copied. You can paste it into WhatsApp.	报告文字已复制，可以贴到 WhatsApp	Teks laporan disalin. Boleh tampal ke WhatsApp.
+shareFail	Could not share. Please try again.	分享不了，请再试一次	Tidak dapat dikongsi. Cuba lagi.
+tapAgain	Ready. Please tap once more.	准备好了，请再按一次	Sudah sedia. Sila tekan sekali lagi.
