@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.3.7', date: '2026-12-15', items: {
+    'zh-Hans': ['开始日期在后天或更后面的工作，以前派发后在工作列表和工人的首页都看不到（工作其实有保存）。现在工作列表多了「接下来」，派发后会直接打开它；工人首页也多了「接下来的工作」，每张卡写着哪天开始。'],
+    'zh-Hant': ['開始日期在後天或更後面的工作，以前派發後在工作列表和工人的首頁都看不到（工作其實有保存）。現在工作列表多了「接下來」，派發後會直接打開它；工人首頁也多了「接下來的工作」，每張卡寫著哪天開始。'],
+    en: ['Tasks that start the day after tomorrow or later used to be missing from the task list and the worker home page after saving (they were saved). The task list now has "Upcoming" and opens it after you save; the worker home page has "Coming up", with the start day on each card.'],
+    ms: ['Tugas yang bermula lusa atau lebih lewat dahulu tidak kelihatan dalam senarai tugas dan halaman utama pekerja selepas disimpan (ia sebenarnya disimpan). Senarai tugas kini ada "Akan datang" dan membukanya selepas simpan; halaman utama pekerja ada "Kerja akan datang", dengan hari mula pada setiap kad.'],
+  }},
   {v: '1.3.6', date: '2026-12-15', items: {
     'zh-Hans': ['手机上画区块：上面的提示栏占满一整行，园地按钮暂时收起来，「复原」「取消」「完成」都看得到、按得到。'],
     'zh-Hant': ['手機上畫區塊：上面的提示欄佔滿一整行，園地按鈕暫時收起來，「復原」「取消」「完成」都看得到、按得到。'],

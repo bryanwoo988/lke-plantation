@@ -5,6 +5,7 @@
   const L = DPLogic;
 
   const RANGES = {today: () => [DP.today(), DP.today()], tomorrow: () => [DP.addDays(DP.today(), 1), DP.addDays(DP.today(), 1)],
+    upcoming: () => [DP.addDays(DP.today(), 1), DP.addDays(DP.today(), 120)],
     week: () => [DP.addDays(DP.today(), -6), DP.addDays(DP.today(), 1)], month: () => [DP.addDays(DP.today(), -30), DP.addDays(DP.today(), 1)],
     quarter: () => [DP.addDays(DP.today(), -92), DP.addDays(DP.today(), 7)]};
   const TABS = ['all', 'overdue', 'todo', 'doing', 'submitted', 'returned', 'approved', 'flagged'];
@@ -281,7 +282,7 @@
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
           last = await TaskOps.create({type: ty.id, site: st.site, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked)});
         toast(t('taskSent', {n: ty.kind === 'block' ? blocks.length : 1}));
-        App.go('tasks', {range: st.date > DP.today() ? 'tomorrow' : 'today'});
+        App.go('tasks', {range: st.date <= DP.today() ? 'today' : st.date === DP.addDays(DP.today(), 1) ? 'tomorrow' : 'upcoming'}); // show the list the new task is in
       };
     };
     const fieldSummary = ty => t('workerFills') + ': ' + L.fieldsOfKind(ty.kind).filter(f => L.mode(ty, f) !== 'off').map(f => t('f_' + f) + (L.mode(ty, f) === 'required' ? '*' : '')).join('、');

@@ -284,3 +284,6 @@ x_wDone	Updated {n} words, {m} changes	已更新 {n} 个字，共 {m} 处	{n} pe
 drawHintClose	Add more corners, or tap the blue first corner or Done to close ({n} so far)	继续点角，或点蓝色的第一点 / 按完成把区块围起来（已点 {n} 个）	Tambah bucu lagi, atau tekan bucu biru pertama atau Siap untuk tutup ({n} setakat ini)
 drawClosed	Block closed ({n} corners). Drag a corner to adjust, tap + to add one	区块已围好（{n} 个角）。可拖动角调整，点 + 加一个角	Blok ditutup ({n} bucu). Seret bucu untuk ubah, tekan + untuk tambah
 drawCrosses	The lines cross. Drag the corners so the lines don't cross	线交叉了，请拖动角让线不交叉	Garisan bersilang. Seret bucu supaya garisan tidak bersilang
+r_upcoming	Upcoming	接下来	Akan datang
+laterWork	Coming up	接下来的工作	Kerja akan datang
+startsOn	Starts {d}	{d} 开始	Mula {d}

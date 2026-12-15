@@ -12,7 +12,7 @@
       <span class="tc-ic">${icon(ty.icon || 'tasks')}</span>
       <span class="tc-b"><b>${esc(App.typeName(tk.type))}</b><small>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : ''}</small>
         ${ret && tk.review && tk.review.reason ? `<span class="tc-note">${icon('undo')}${esc(tk.review.reason)}</span>` : tk.note ? `<span class="tc-note">${esc(tk.note)}</span>` : ''}
-        <span class="tc-m">${PC.timePill(tk)}${PC.statusPill(tk.status)}${L.multiDay(tk) && !['submitted', 'approved'].includes(tk.status) ? `<span class="pill">${icon('cal')}${esc(t('dueOn', {d: PC.dayLabel(L.dueOf(tk))}))}</span>` : ''}${ty.kind === 'tree' && n ? `<span class="pill">${icon('tree')}${n}</span>` : ''}${(tk.assignees || []).length > 1 ? PC.people(tk.assignees) : ''}</span></span>
+        <span class="tc-m">${tk.date > DP.today() ? `<span class="pill blue">${icon('cal')}${esc(t('startsOn', {d: PC.dayLabel(tk.date)}))}</span>` : ''}${PC.timePill(tk)}${PC.statusPill(tk.status)}${L.multiDay(tk) && !['submitted', 'approved'].includes(tk.status) ? `<span class="pill">${icon('cal')}${esc(t('dueOn', {d: PC.dayLabel(L.dueOf(tk))}))}</span>` : ''}${ty.kind === 'tree' && n ? `<span class="pill">${icon('tree')}${n}</span>` : ''}${(tk.assignees || []).length > 1 ? PC.people(tk.assignees) : ''}</span></span>
       <span class="tc-go">${esc(t(ACT[tk.status] || 'viewWork'))}${icon('chevR')}</span></button>`;
   };
   PC.bigTaskCard = bigCard;
@@ -22,7 +22,7 @@
     let mine = [], all = [], news = [], probs = [], reviews = 0;
     el.innerHTML = `<div class="hello"><div><h1>${esc(t('helloName', {n: DP.firstName(App.user.name)}))}</h1><p>${esc(fmt.day(today))}</p></div>${DPUI.refreshBtn()}${DPUI.av(App.user, 'lg')}</div><div data-body><div class="loading"><div class="spin"></div></div></div>`;
     // my own work (managers can be given work too)
-    App.watch('tasks', {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 7)]]}, l => { mine = l.filter(x => x.status !== 'cancelled'); draw(); });
+    App.watch('tasks', {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 120)]]}, l => { mine = l.filter(x => x.status !== 'cancelled'); draw(); });
     if (mgr) {
       App.watch('tasks', TaskOps.query(DP.addDays(today, -L.MAX_DAYS), tmr), l => { all = l.filter(x => x.status !== 'cancelled'); draw(); });
       App.watch('tasks', {where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.mySites().slice(0, 30)]])]}, l => { reviews = l.length; App.badge('tasks', l.length); draw(); });
@@ -34,7 +34,7 @@
     function draw0() {
       const open = mine.filter(x => ['todo', 'doing', 'returned'].includes(x.status));
       const now = open.filter(x => x.date <= today).sort((a, b) => (b.status === 'returned') - (a.status === 'returned') || (b.status === 'doing') - (a.status === 'doing') || (L.timeState(b) === 'overdue') - (L.timeState(a) === 'overdue') || L.dueOf(a).localeCompare(L.dueOf(b)));
-      const later = mine.filter(x => x.date === tmr && x.status === 'todo');
+      const later = mine.filter(x => x.date > today && x.status === 'todo').sort((a, b) => a.date.localeCompare(b.date)); // work that starts on a later day
       const doneToday = mine.filter(x => x.date === today && ['submitted', 'approved'].includes(x.status));
       let h = '';
       if (news.length) h += `<div class="stack">${news.slice(0, 2).map(n => `<button class="card news-c tap" data-go="news">${PC.newsCard(n)}</button>`).join('')}</div>`;
@@ -49,7 +49,7 @@
       }
       if (now.length || !mgr) h += `<div class="sec-h"><h2>${esc(t('myWorkToday'))}</h2>${doneToday.length ? `<span class="pill green">${icon('check')}${esc(t('nDone', {n: doneToday.length}))}</span>` : ''}</div>` +
         (now.length ? `<div class="stack">${now.map(bigCard).join('')}</div>` : `<div class="card">${empty(doneToday.length ? 'check' : 'sun', doneToday.length ? t('allDoneToday') : t('noWorkToday'), doneToday.length ? t('allDoneTodayHint') : t('noWorkTodayHint'))}</div>`);
-      if (later.length) h += `<div class="sec-h"><h2>${esc(t('tomorrow'))}</h2></div><div class="stack">${later.map(bigCard).join('')}</div>`;
+      if (later.length) h += `<div class="sec-h"><h2>${esc(t('laterWork'))}</h2></div><div class="stack">${later.map(bigCard).join('')}</div>`;
       h += `<div class="tiles quick"><button class="tile" data-go="report"><span class="t-ic red">${icon('bug')}</span><span>${esc(t('reportProblem'))}</span></button>
         <button class="tile" data-go="mine"><span class="t-ic">${icon('history')}</span><span>${esc(t('nav_mine'))}</span></button>
         ${mgr ? `<button class="tile" data-go="map"><span class="t-ic">${icon('map')}</span><span>${esc(t('nav_map'))}</span></button><button class="tile" data-go="measure"><span class="t-ic">${icon('gauge')}</span><span>${esc(t('nav_measure'))}</span></button>` : `<button class="tile" data-go="news"><span class="t-ic">${icon('megaphone')}</span><span>${esc(t('nav_news'))}</span></button>`}</div>`;
