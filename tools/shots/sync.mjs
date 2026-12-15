@@ -69,12 +69,12 @@ for (const app of ['workers', 'management']) {
       const pg = app === 'workers' ? 'more' : 'tasks';
       await p.evaluate(pg => App.go(pg, pg === 'tasks' ? {range: 'quarter'} : {}), pg); await sleep(1500);
       const tab = await p.evaluate(() => { const c = [...document.querySelectorAll('[data-tabs] [data-tab]')].find(b => b.dataset.tab !== 'all' && !b.classList.contains('on')); if (c) c.click(); return c ? c.dataset.tab : ''; }); await sleep(600);
-      await p.evaluate(() => { document.querySelector('#content').style.paddingBottom = '1600px'; scrollTo(0, 500); }); await sleep(400);
+      await p.evaluate(() => { const st = document.createElement('style'); st.id = 'padtest'; st.textContent = '#content{padding-bottom:1600px!important}'; document.head.appendChild(st); scrollTo(0, 500); }); await sleep(400);
       const y0 = await p.evaluate(() => scrollY), h0 = await p.evaluate(() => location.hash);
       await p.evaluate(() => DP.setLang('en')); await sleep(1600);
       const r = await p.evaluate(() => ({y: scrollY, h: location.hash, tab: (document.querySelector('[data-tabs] .on') || {dataset: {}}).dataset.tab || '', en: /[A-Za-z]{3}/.test(document.querySelector('.dock').innerText)}));
       check(r.en && r.h === h0 && Math.abs(r.y - y0) < 40 && (!tab || r.tab === tab), `language change on ${pg}: page ${r.h} (was ${h0}), place ${r.y} (was ${y0}), tab "${r.tab}" (was "${tab}")`);
-      await p.evaluate(() => DP.setLang('zh-Hans')); await sleep(1200);
+      await p.evaluate(() => { DP.setLang('zh-Hans'); document.getElementById('padtest').remove(); }); await sleep(1200);
     }
     // map page: the background-map list is on top of the garden chips and nothing covers any of its rows, in every language
     for (const lang of (app === 'workers' ? ['zh-Hant', 'en', 'ms', 'my', 'km', 'th', 'vi', 'id', 'bn', 'ne', 'zh-Hans'] : ['zh-Hant', 'en', 'ms', 'zh-Hans'])) {

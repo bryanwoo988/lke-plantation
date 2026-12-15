@@ -89,8 +89,8 @@
     const el = shell.content; el.innerHTML = '';
     try { p.render(el, params); } catch (e) { console.error(e); el.innerHTML = DPUI.empty('alert', t('errPage'), String(e.message || e)); }
   }
-  App.refresh = render;
-  addEventListener('hashchange', render);
+  App.refresh = () => render();
+  addEventListener('hashchange', () => render());   // never pass the event on: render(keep) takes an object of choices to keep
 
   // ---------- the "more" page for phones ----------
   App.page('more', {title: 'nav_more', icon: 'grid', render(el) {
