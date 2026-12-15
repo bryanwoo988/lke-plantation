@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.1.7', date: '2026-12-15', items: {
+    'zh-Hans': ['导入树资料：手机上园地名称会完整显示（代号和名称放在同一格）；读完 Excel 后会自动滑到黄色提示，不会被上面挡住。'],
+    'zh-Hant': ['導入樹資料：手機上園地名稱會完整顯示（代號和名稱放在同一格）；讀完 Excel 後會自動滑到黃色提示，不會被上面擋住。'],
+    en: ['Tree import: on phones the full site names now show (code and name share one column); after reading the Excel file the page scrolls to the yellow note so it is not hidden under the top bar.'],
+    ms: ['Import pokok: di telefon nama tapak kini dipaparkan penuh (kod dan nama dalam satu lajur); selepas baca Excel, halaman skrol ke nota kuning supaya tidak tersorok di bawah bar atas.'],
+  }},
   {v: '1.1.6', date: '2026-12-15', items: {
     'zh-Hans': ['导入树资料：读完 Excel 后，最上面会写「还没有存进去」，并有导入按钮；存不进去时会清楚显示，不会说成功。', '铃铛、头像、语言选单：再按一次会收起来，按外面也会收起来。', '地图右上角的区块按钮：再按一次会收起来；手机上按地图也会收起来。', '地图上方的地区按钮移到第二行，不再被「卫星图」挡住。'],
     'zh-Hant': ['導入樹資料：讀完 Excel 後，最上面會寫「還沒有存進去」，並有導入按鈕；存不進去時會清楚顯示，不會說成功。', '鈴鐺、頭像、語言選單：再按一次會收起來，按外面也會收起來。', '地圖右上角的區塊按鈕：再按一次會收起來；手機上按地圖也會收起來。', '地圖上方的地區按鈕移到第二行，不再被「衛星圖」擋住。'],

@@ -384,7 +384,7 @@
   App.page('import', {title: 'nav_import', icon: 'upload', perm: 'trees', show: u => DP.isMgmt(u), nav: 'trees', render(el) {
     let res = null, m = null;
     el.innerHTML = DPUI.mtitle(t('nav_import')) + `<div class="pagehead"><p>${esc(t('importLead'))}</p>${PC.xbtn(t('x_trees'))}</div>
-      <label class="drop" data-drop>${icon('upload')}<b>${esc(t('dropExcel'))}</b><small>${esc(t('dropExcelHint'))}</small><input type="file" accept=".xlsx" hidden></label><div data-res></div>`;
+      <label class="drop" data-drop>${icon('upload')}<b>${esc(t('dropExcel'))}</b><small>${esc(t('dropExcelHint'))}</small><input type="file" accept=".xlsx" hidden></label><div data-res class="impwrap"></div>`;
     PC.wireX(el, () => PX.trees({}));
     const drop = $('[data-drop]', el), inp = $('input', drop);
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
@@ -396,13 +396,14 @@
       const existing = {}; for (const s of res.sites) { const l = await PC.trees(s.prefix); existing[s.prefix] = Object.fromEntries(l.map(x => [x.id, x])); }
       res.sites.forEach(s => { s.on = true; s.newN = s.trees.filter(x => !existing[s.prefix][x.id]).length; s.ex = existing[s.prefix]; s.siteNow = App.sites.find(x => x.id === s.prefix); });
       draw();
+      const n = $('.impnote', el); if (n && n.scrollIntoView) n.scrollIntoView({block: 'start', behavior: 'smooth'});
     }
     function draw() {
       const all = res.sites.flatMap(s => s.on ? s.trees : []), located = all.filter(x => x.lat != null);
       $('[data-res]', el).innerHTML = `<div class="notice warn impnote">${icon('alert')}<div><b>${esc(t('impNotYet'))}</b><small>${esc(t('impNotYetHint'))}</small></div><button class="btn primary" data-go>${icon('check')}${esc(t('importN', {n: fmt.n(all.length)}))}</button></div>
         <div class="kpis"><div class="kpi"><small>${esc(t('sites'))}</small><b class="num">${res.sites.length}</b></div><div class="kpi"><small>${esc(t('trees'))}</small><b class="num">${fmt.n(all.length)}</b></div><div class="kpi"><small>${esc(t('withLocation'))}</small><b class="num">${fmt.n(located.length)}</b></div><div class="kpi ${res.problems.length ? 'warn' : ''}"><small>${esc(t('issues'))}</small><b class="num">${res.problems.length}</b></div></div>
-        <div class="cols2"><div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th class="ck"></th><th>${esc(t('code'))}</th><th>${esc(t('siteName'))}</th><th class="r">${esc(t('trees'))}</th><th class="r">${esc(t('newOnes'))}</th><th class="r">${esc(t('noLocation'))}</th></tr></thead><tbody>
-          ${res.sites.map((s, i) => `<tr><td class="ck"><input type="checkbox" data-on="${i}" ${s.on ? 'checked' : ''}></td><td><b>${esc(s.prefix)}</b></td><td><input class="cellin" data-name="${i}" value="${esc(s.siteNow ? s.siteNow.name : s.name)}"></td><td class="r num">${fmt.n(s.trees.length)}</td><td class="r num">${fmt.n(s.newN)}</td><td class="r num ${s.trees.some(x => x.lat == null) ? 'warn' : ''}">${fmt.n(s.trees.filter(x => x.lat == null).length)}</td></tr>`).join('')}</tbody></table></div></div>
+        <div class="cols2"><div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th class="ck"></th><th>${esc(t('siteName'))}</th><th class="r">${esc(t('trees'))}</th><th class="r">${esc(t('newOnes'))}</th><th class="r">${esc(t('noLocation'))}</th></tr></thead><tbody>
+          ${res.sites.map((s, i) => `<tr><td class="ck"><input type="checkbox" data-on="${i}" ${s.on ? 'checked' : ''}></td><td class="sitecell"><div><b>${esc(s.prefix)}</b><input class="cellin" data-name="${i}" value="${esc(s.siteNow ? s.siteNow.name : s.name)}"></div></td><td class="r num">${fmt.n(s.trees.length)}</td><td class="r num">${fmt.n(s.newN)}</td><td class="r num ${s.trees.some(x => x.lat == null) ? 'warn' : ''}">${fmt.n(s.trees.filter(x => x.lat == null).length)}</td></tr>`).join('')}</tbody></table></div></div>
           <div class="card pad0"><div class="mapbox" style="height:360px" data-pm></div></div></div>
         ${res.problems.length ? `<div class="card"><div class="card-h"><h3>${icon('alert')}${esc(t('issues'))}</h3></div><ul class="issues">${res.problems.slice(0, 60).map(x => `<li>${esc(t(x.k, x.v))}</li>`).join('')}</ul></div>` : ''}
         <div class="card"><label class="switch"><input type="checkbox" data-keep checked><span></span>${esc(t('keepFilledFields'))}</label><p class="muted sm">${esc(t('keepFilledHint'))}</p>
