@@ -420,6 +420,7 @@
       if (!navigator.onLine) return DPUI.toast(t('impNeedNet'), true);
       if (!await ask(t('importAsk', {n: fmt.n(sites.reduce((a, s) => a + s.trees.length, 0)), s: sites.length}), {ok: t('import')})) return;
       const btns = $$('[data-go]', el); btns.forEach(b => b.disabled = true);
+      window.DP_BUSY = true;   // no app update / reload in the middle of saving
       const prog = $('[data-prog]', el); let done = 0; const total = sites.reduce((a, s) => a + s.trees.length, 0);
       const show = () => { prog.innerHTML = `<div class="progress"><i style="width:${done / total * 100}%"></i></div><small class="muted">${esc(t('impSaving'))} ${fmt.n(done)} / ${fmt.n(total)}</small>`; };
       const note = $('.impnote', el); if (note) note.hidden = true;
@@ -442,8 +443,11 @@
         console.error('import', e);
         prog.innerHTML = `<div class="notice bad">${icon('alert')}<div><b>${esc(t('impFailed', {n: fmt.n(done), m: fmt.n(total)}))}</b><small>${esc(String(e.code || e.message || e).slice(0, 80))}</small></div></div>`;
         btns.forEach(b => { b.disabled = false; });
+        window.DP_BUSY = false;
         return;
       }
+      window.DP_BUSY = false;
+      sites.forEach(s => PC.dropTrees(s.prefix));
       App.audit('import', sites.map(s => s.prefix).join(','), {n: total});
       toast(t('importDone', {n: fmt.n(total)})); App.setSite(sites[0].prefix); App.go('map', {site: sites[0].prefix});
     }

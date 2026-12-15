@@ -144,6 +144,7 @@
     measure:  ['superadmin', 'management', 'manager'],
     reports:  ['superadmin', 'management', 'manager'],
     audit:    ['superadmin', 'management'],
+    loginIssues: ['superadmin'],
     settings: ['superadmin', 'management'],
   };
   function can(user, perm, settings) {

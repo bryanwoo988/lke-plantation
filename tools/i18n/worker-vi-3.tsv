@@ -24,8 +24,12 @@ mapLockedNow	Đã khóa bản đồ: chỉ kéo bằng tay
 mapUnlockedNow	Đã mở khóa: có thể chụm để phóng to
 dropHere	Thả vào đây
 serverErr	Hệ thống gặp sự cố ({code}). Vui lòng thử lại; nếu vẫn bị, hãy báo quản lý.
-smsErr	Không gửi được SMS. Vui lòng thử lại sau.
+smsErr	Tạm thời không gửi được mã. Vui lòng liên hệ ban quản lý.
 offlineNow	Điện thoại đang không có mạng. Kiểm tra rồi thử lại.
 mapEmpty	Chưa có vị trí cây. Sau khi nhập danh sách cây, bản đồ sẽ tự chuyển đến vườn của bạn.
 perm_importTrees	Nhập danh sách cây
 permd_importTrees	Nhập toàn bộ danh sách cây từ Excel
+errCode	(mã lỗi {c})
+perm_loginIssues	Sự cố đăng nhập
+permd_loginIssues	Xem vì sao mã SMS không gửi được
+nav_loginIssues	Sự cố đăng nhập

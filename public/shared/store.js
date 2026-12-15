@@ -74,7 +74,7 @@
   let pendingWrites = 0;
   const track = p => { pendingWrites++; DPStore.onPending && DPStore.onPending(); return p.finally(() => { pendingWrites--; DPStore.onPending && DPStore.onPending(); }); };
   const fsStore = {
-    watch(c, cb, q) { return build(c, q).onSnapshot({includeMetadataChanges: false}, s => cb(docs(s)), e => console.warn(c, e)); },
+    watch(c, cb, q, onErr) { return build(c, q).onSnapshot({includeMetadataChanges: false}, s => cb(docs(s)), e => { console.warn(c, e); if (onErr) onErr(e); }); },
     async list(c, q) { return docs(await build(c, q).get()); },
     watchDoc(c, id, cb) { return ref(c).doc(id).onSnapshot(s => cb(s.exists ? {id: s.id, ...s.data()} : null), e => { console.warn(c, e); cb(null); }); },
     async get(c, id) { const s = await ref(c).doc(id).get(); return s.exists ? {id, ...s.data()} : null; },

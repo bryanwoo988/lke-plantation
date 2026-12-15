@@ -30,12 +30,40 @@ const isE164 = p => typeof p === 'string' && /^\+\d{8,15}$/.test(p);
 
 async function twilio(path, form) {
   const auth = Buffer.from(`${TWILIO_ACCOUNT_SID.value()}:${TWILIO_AUTH_TOKEN.value()}`).toString('base64');
-  const r = await fetch(`https://verify.twilio.com/v2/Services/${TWILIO_VERIFY_SID.value()}/${path}`, {
-    method: 'POST', headers: {Authorization: 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded'},
-    body: new URLSearchParams(form).toString(),
-  });
+  let r;
+  try {
+    r = await fetch(`https://verify.twilio.com/v2/Services/${TWILIO_VERIFY_SID.value()}/${path}`, {
+      method: 'POST', headers: {Authorization: 'Basic ' + auth, 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams(form).toString(), signal: AbortSignal.timeout(15000),
+    });
+  } catch (e) { return {status: 0, body: {message: String(e.message || e).slice(0, 200)}}; }
   const j = await r.json().catch(() => ({}));
   return {status: r.status, body: j};
+}
+
+// When Twilio refuses to send or check a code: sort the error into a plain category, keep a record
+// (Management app > Login problems, Super Admin) and give the phone a short code to tell management.
+function twilioCat(status, code) {
+  if (!status) return 'down';
+  if (status >= 500) return 'down';
+  if ([20003].includes(code)) return 'auth';
+  if ([20005, 20008, 10001, 21608].includes(code)) return 'account';
+  if ([20404].includes(code)) return 'service';
+  if ([60200, 60205, 21211, 21614, 21612, 21408].includes(code)) return 'number';
+  if ([60410, 60605, 60220, 60214, 60224].includes(code)) return 'blocked';
+  if ([60203, 60202, 20429].includes(code) || status === 429) return 'rate';
+  return 'other';
+}
+const maskPhone = p => String(p || '').replace(/^(\+\d{2,4})\d*(\d{4})$/, '$1 ****$2');
+async function smsTrouble(step, phone, r) {
+  const code = r.body && r.body.code ? Number(r.body.code) : null, cat = twilioCat(r.status, code);
+  const ref = 'T' + (code || r.status || 0);
+  console.error('twilio', step, r.status, code, cat);
+  try {
+    await db.collection('loginIssues').add({at: Date.now(), step, phone: maskPhone(phone), status: r.status || 0, code, cat, ref,
+      msg: String((r.body && r.body.message) || '').slice(0, 300)});
+  } catch (e) { console.error('loginIssues write', e.message || e); }
+  throw new HttpsError('internal', 'sms', {code: 'sms', ref});
 }
 
 // Finds the person for a phone number. The very first login of the owner's number (SUPERADMIN_PHONE)
@@ -70,8 +98,8 @@ exports.sendCode = onCall({secrets: twilioSecrets}, async req => {
   if (!await personFor(phone)) fail('not-registered');
   await rateLimit(phone);
   const r = await twilio('Verifications', {To: phone, Channel: 'sms'});
-  if (r.status === 429) fail('too-many');
-  if (r.status >= 400) { console.error('twilio send', r.status, r.body.code); throw new HttpsError('internal', 'sms', {code: 'sms'}); }
+  if (r.status === 429 && Number(r.body.code) === 60203) fail('too-many');
+  if (!r.status || r.status >= 400) await smsTrouble('send', phone, r);
   return {ok: true};
 });
 
@@ -82,8 +110,9 @@ exports.verifyCode = onCall({secrets: twilioSecrets}, async req => {
   const person = await personFor(phone);
   if (!person) fail('not-registered');
   const r = await twilio('VerificationCheck', {To: phone, Code: String(code)});
-  if (r.status === 429) fail('too-many');
-  if (r.status === 404 || r.body.status !== 'approved') fail('bad-code');
+  if (r.status === 429 && Number(r.body.code) === 60202) fail('too-many');
+  if (r.status === 404 || (r.status && r.status < 400 && r.body.status !== 'approved')) fail('bad-code');
+  if (!r.status || r.status >= 400) await smsTrouble('check', phone, r);
   let uid = person.uid;
   if (person.bootstrap) {
     uid = db.collection('users').doc().id;
@@ -119,7 +148,7 @@ async function giver(req) {
 exports.saveUser = onCall(async req => {
   const {me, may, settings} = await giver(req);
   const {uid, name, phone, role, roleId = null, lang = 'zh-Hans', active = true, sites = [], permOver} = req.data || {};
-  const PERM_KEYS = ['people', 'trees', 'assign', 'review', 'problems', 'stock', 'measure', 'reports', 'audit', 'settings'];
+  const PERM_KEYS = ['people', 'trees', 'importTrees', 'loginIssues', 'assign', 'review', 'problems', 'stock', 'measure', 'reports', 'audit', 'settings'];
   if (permOver !== undefined) {
     if (!['superadmin', 'management'].includes(me.role)) throw new HttpsError('permission-denied', 'perms');
     if (!permOver || typeof permOver !== 'object' || Array.isArray(permOver) || Object.entries(permOver).some(([k, v]) => !PERM_KEYS.includes(k) || typeof v !== 'boolean')) fail('bad-perms');
@@ -188,4 +217,19 @@ exports.pushNotice = onDocumentCreated('notifs/{id}', async ev => {
   // forget phones that no longer accept notifications
   const dead = tokens.filter((tk, i) => !r.responses[i].success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test((r.responses[i].error || {}).code || ''));
   if (dead.length) await uref.update({pushTokens: FieldValue.arrayRemove(...dead)}).catch(() => {});
+});
+
+// Twilio balance, for the Login problems page. Only people who may see that page.
+exports.smsHealth = onCall({secrets: twilioSecrets}, async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'login');
+  const me = (await db.doc(`users/${req.auth.uid}`).get()).data();
+  const over = me && me.permOver && me.permOver.loginIssues;
+  if (!me || !me.active || !(me.role === 'superadmin' || over === true)) throw new HttpsError('permission-denied', 'perm');
+  const auth = Buffer.from(`${TWILIO_ACCOUNT_SID.value()}:${TWILIO_AUTH_TOKEN.value()}`).toString('base64');
+  try {
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID.value()}/Balance.json`, {headers: {Authorization: 'Basic ' + auth}, signal: AbortSignal.timeout(10000)});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return {ok: false, status: r.status, code: j.code || null, cat: twilioCat(r.status, Number(j.code) || null)};
+    return {ok: true, balance: Number(j.balance), currency: j.currency || 'USD'};
+  } catch (e) { return {ok: false, status: 0, cat: 'down'}; }
 });

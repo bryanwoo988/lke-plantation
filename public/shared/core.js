@@ -127,7 +127,7 @@
     try { r = await fetch(url, {method: 'POST', headers, body: JSON.stringify({data})}); }
     catch (e) { throw Object.assign(new Error('net'), {code: 'net'}); }
     const j = await r.json().catch(() => ({}));
-    if (j.error) throw Object.assign(new Error(j.error.message || 'error'), {code: (j.error.details && j.error.details.code) || j.error.status || 'error'});
+    if (j.error) throw Object.assign(new Error(j.error.message || 'error'), {code: (j.error.details && j.error.details.code) || j.error.status || 'error', ref: j.error.details && j.error.details.ref});
     if (!r.ok) throw Object.assign(new Error('http ' + r.status), {code: 'http-' + r.status});
     return j.result;
   }

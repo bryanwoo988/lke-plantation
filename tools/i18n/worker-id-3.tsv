@@ -24,8 +24,12 @@ mapLockedNow	Peta terkunci: geser dengan tangan saja
 mapUnlockedNow	Peta terbuka: bisa dicubit untuk zoom
 dropHere	Taruh di sini
 serverErr	Sistem bermasalah ({code}). Coba lagi; jika terus terjadi, beri tahu manajer.
-smsErr	SMS tidak bisa dikirim. Coba lagi nanti.
+smsErr	Kode belum bisa dikirim. Silakan hubungi manajemen.
 offlineNow	Ponsel tidak ada internet sekarang. Periksa lalu coba lagi.
 mapEmpty	Belum ada lokasi pohon. Setelah daftar pohon diimpor, peta akan pindah ke kebun Anda dengan sendirinya.
 perm_importTrees	Impor daftar pohon
 permd_importTrees	Impor seluruh daftar pohon dari Excel
+errCode	(kode galat {c})
+perm_loginIssues	Masalah masuk
+permd_loginIssues	Lihat kenapa kode SMS tidak terkirim
+nav_loginIssues	Masalah masuk

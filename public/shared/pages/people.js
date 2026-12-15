@@ -198,4 +198,45 @@
     }
     load();
   }});
+
+  // ---------- Login problems: when the SMS code could not be sent, why, and how to fix it ----------
+  const LI_CATS = ['account', 'auth', 'service', 'number', 'blocked', 'rate', 'down', 'other'];
+  const LOW = 5;   // US$: warn below this
+  // Twilio balance, asked at most every 6 hours (each ask wakes a server function)
+  App.smsHealth = async (force) => {
+    if (DP.demo || !App.can('loginIssues')) return null;
+    const c = DP.ls.get('dp.smsHealth');
+    if (!force && c && Date.now() - c.at < 6 * 3600e3) return c.r;
+    try { const r = await DP.callFn('smsHealth', {}); DP.ls.set('dp.smsHealth', {at: Date.now(), r}); return r; } catch (e) { return null; }
+  };
+  App.smsWarn = async (el, before) => {
+    const r = await App.smsHealth(); if (!r || !el.isConnected) return;
+    const low = r.ok ? r.balance < LOW : r.cat === 'account' || r.cat === 'auth';
+    if (!low) return;
+    const n = document.createElement('div'); n.className = 'notice bad';
+    n.innerHTML = `${icon('alert')}<div><b>${esc(r.ok ? t('smsLow', {b: r.currency + ' ' + r.balance.toFixed(2)}) : t('lic_' + r.cat))}</b><small>${esc(t('smsLowHint'))}</small></div><button class="btn line" data-li>${esc(t('nav_loginIssues'))}</button>`;
+    n.querySelector('[data-li]').onclick = () => App.go('loginIssues');
+    el.insertBefore(n, before || el.firstChild);
+  };
+  App.page('loginIssues', {title: 'nav_loginIssues', icon: 'alert', perm: 'loginIssues', render(el) {
+    el.innerHTML = DPUI.mtitle(t('nav_loginIssues')) + `<div class="pagehead"><p>${esc(t('liLead'))}</p></div>
+      <div class="card"><div class="card-h"><h3>${icon('phone')}${esc(t('smsBalance'))}</h3><button class="btn ghost sm" data-re>${icon('refresh')}</button></div><div data-bal class="muted">${esc(t('loading'))}</div></div>
+      <div data-list></div>
+      <div class="card"><div class="card-h"><h3>${icon('info')}${esc(t('liCodes'))}</h3></div><div class="list">${LI_CATS.map(c => `<div class="li"><span class="l-main"><b>${esc(t('lic_' + c))}</b><small class="muted block">${esc(t('lif_' + c))}</small></span></div>`).join('')}</div>
+        <p class="muted sm" style="margin-top:10px">${esc(t('liNote'))}</p></div>`;
+    const bal = async force => {
+      const b = $('[data-bal]', el);
+      if (DP.demo) { b.textContent = t('liDemo'); return; }
+      const r = await App.smsHealth(force);
+      if (!r) { b.textContent = t('liNoBal'); return; }
+      b.innerHTML = r.ok ? `<b class="num ${r.balance < LOW ? 'txt-bad' : ''}" style="font-size:24px">${esc(r.currency)} ${esc(r.balance.toFixed(2))}</b>${r.balance < LOW ? `<p class="txt-bad">${esc(t('smsLowHint'))}</p>` : ''}`
+        : `<b class="txt-bad">${esc(t('lic_' + r.cat))}</b><small class="block">${esc(t('lif_' + r.cat))}</small>`;
+    };
+    bal(); $('[data-re]', el).onclick = () => bal(true);
+    App.watch('loginIssues', {order: ['at', 'desc'], limit: 200}, l => {
+      const since = Date.now() - 30 * 864e5, recent = l.filter(x => x.at >= since);
+      $('[data-list]', el).innerHTML = !recent.length ? `<div class="card">${empty('check', t('liNone'))}</div>`
+        : `<div class="card pad0"><div class="card-h pad"><h3>${icon('alert')}${esc(t('liRecent'))}</h3><span class="muted sm">${fmt.n(recent.length)}</span></div><div class="list">${recent.map(x => `<div class="li"><span class="l-ic">${icon('alert')}</span><span class="l-main"><b>${esc(t('lic_' + (LI_CATS.includes(x.cat) ? x.cat : 'other')))}</b><small class="muted block">${esc(fmt.ago(x.at))} · ${esc(x.phone || '')} · ${esc(x.ref || '')}${x.step === 'check' ? ' · ' + esc(t('liCheckStep')) : ''}</small><small class="block">${esc(t('lif_' + (LI_CATS.includes(x.cat) ? x.cat : 'other')))}</small></span></div>`).join('')}</div></div>`;
+    });
+  }});
 })();

@@ -35,6 +35,8 @@ service cloud.firestore {
           request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80) ||
         (isMgmt() && onlyChanges(['photo'])));
     }
+    // SMS login trouble, written only by the login function; Super Admin (or someone given it) reads
+    match /loginIssues/{d} { allow read: if perm('loginIssues', ['superadmin']); allow write: if false; }
     match /prefs/{id} { allow read, write: if signedIn() && id == uid(); }
 
     // set-up: everyone reads, management changes

@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.1.9', date: '2026-12-15', items: {
+    'zh-Hans': ['导入树资料：存的时候 App 不会自动更新打断；存完后地图会重新读取，马上看到所有树。中途断了的话再按一次导入就可以，已经存的不会重复。', '登录：没有账号的号码会显示「您没有账号，请联络管理层」；验证码发不出时显示「验证码暂时发不出，请联络管理层」和错误代码。', '新页面「登录问题」（只有超级管理员）：记录验证码为什么发不出、怎样修，也显示 Twilio 余额；余额少过 US$5 时总览会出现红色提示。'],
+    'zh-Hant': ['導入樹資料：存的時候 App 不會自動更新打斷；存完後地圖會重新讀取，馬上看到所有樹。中途斷了的話再按一次導入就可以，已經存的不會重複。', '登錄：沒有賬號的號碼會顯示「您沒有賬號，請聯絡管理層」；驗證碼發不出時顯示「驗證碼暫時發不出，請聯絡管理層」和錯誤代碼。', '新頁面「登錄問題」（只有超級管理員）：記錄驗證碼為什麼發不出、怎樣修，也顯示 Twilio 餘額；餘額少過 US$5 時總覽會出現紅色提示。'],
+    en: ['Tree import: the app no longer updates itself in the middle of saving; afterwards the map reloads and shows every tree. If it stops halfway, press Import again; trees already saved are not doubled.', 'Login: a number without an account is told "You don\'t have an account. Please contact management."; when the code cannot be sent it says so with an error code.', 'New page "Login problems" (Super Admin): why codes could not be sent and how to fix it, plus the Twilio balance; the dashboard shows a red note when it is under US$5.'],
+    ms: ['Import pokok: aplikasi tidak lagi dikemas kini di tengah-tengah menyimpan; selepas itu peta dimuat semula dan tunjuk semua pokok. Jika terhenti, tekan Import lagi; pokok yang sudah disimpan tidak berganda.', 'Log masuk: nombor tanpa akaun diberitahu "Anda tiada akaun. Sila hubungi pihak pengurusan."; jika kod tidak dapat dihantar, ia beritahu dengan kod ralat.', 'Halaman baharu "Masalah log masuk" (Super Admin): sebab kod tidak dihantar dan cara membaikinya, serta baki Twilio; papan pemuka tunjuk nota merah jika bawah US$5.'],
+  }},
   {v: '1.1.8', date: '2026-12-15', items: {
     'zh-Hans': ['新权限「导入树资料」：可以在 人员 → 打开某个人 → 权限，单独决定谁可以整批导入树资料，不影响他编辑树。管理层默认可以。', '手机上：搜索框的放大镜不会再盖住字；人员名单改成一行一个人，角色完整显示。'],
     'zh-Hant': ['新權限「導入樹資料」：可以在 人員 → 打開某個人 → 權限，單獨決定誰可以整批導入樹資料，不影響他編輯樹。管理層默認可以。', '手機上：搜索框的放大鏡不會再蓋住字；人員名單改成一行一個人，角色完整顯示。'],

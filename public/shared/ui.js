@@ -186,8 +186,8 @@
       };
     };
     // say the real reason; "no network" only when the phone really could not reach the server
-    const errText = c => ({'not-registered': t('notRegistered'), 'bad-phone': t('badPhone'), 'bad-code': t('badCode'), 'too-many': t('tooMany'),
-      net: navigator.onLine === false ? t('offlineNow') : t('netErr'), sms: t('smsErr')}[c] || t('serverErr', {code: String(c || '?').replace(/^auth\//, '').slice(0, 30)}));
+    const errText = (c, ref) => ({'not-registered': t('notRegistered'), 'bad-phone': t('badPhone'), 'bad-code': t('badCode'), 'too-many': t('tooMany'),
+      net: navigator.onLine === false ? t('offlineNow') : t('netErr'), sms: t('smsErr') + (ref ? ' ' + t('errCode', {c: ref}) : '')}[c] || t('serverErr', {code: String(c || '?').replace(/^auth\//, '').slice(0, 30)}));
     const msg = (s, bad) => { const m = $('.lmsg', root); if (m) { m.textContent = s || ''; m.classList.toggle('bad', !!bad); } };
     const demoNote = () => DP.demo ? `<div class="note">${icon('info')}<span>${esc(t('demoLoginNote', {code: DP.DEMO_CODE}))}</span></div>` : '';
     function stepPhone() {
@@ -207,7 +207,7 @@
         if (!phone) return msg(t('badPhone'), true);
         const b = $('button.primary', f); b.disabled = true; msg(t('sending'));
         try { await DP.login.send(phone); stepCode(); }
-        catch (err) { msg(errText(err.code), true); b.disabled = false; }
+        catch (err) { msg(errText(err.code, err.ref), true); b.disabled = false; }
       };
     }
     function stepCode() {
@@ -231,14 +231,14 @@
       const rs = $('[data-resend]', f); let left = 60;
       const tick = () => { rs.disabled = left > 0; rs.textContent = left > 0 ? t('resendIn', {s: left}) : t('resend'); left--; };
       clearInterval(timer); tick(); timer = setInterval(tick, 1000);
-      rs.onclick = async () => { if (left > 0) return; msg(t('sending')); try { await DP.login.send(phone); left = 60; msg(t('codeSentAgain')); } catch (err) { msg(errText(err.code), true); } };
+      rs.onclick = async () => { if (left > 0) return; msg(t('sending')); try { await DP.login.send(phone); left = 60; msg(t('codeSentAgain')); } catch (err) { msg(errText(err.code, err.ref), true); } };
       let busy = false;
       f.onsubmit = async e => {
         e.preventDefault(); if (busy) return;
         if (code().length < 6) return msg(t('enterSix'), true);
         busy = true; const b = $('button.primary', f); b.disabled = true; msg(t('checking'));
         try { await DP.login.verify(phone, code()); clearInterval(timer); }
-        catch (err) { msg(errText(err.code), true); b.disabled = false; busy = false; ins.forEach(x => { x.value = ''; }); ins[0].focus(); }
+        catch (err) { msg(errText(err.code, err.ref), true); b.disabled = false; busy = false; ins.forEach(x => { x.value = ''; }); ins[0].focus(); }
       };
     }
     shell(); stepPhone();

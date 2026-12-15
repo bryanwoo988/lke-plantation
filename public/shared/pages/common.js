@@ -14,15 +14,21 @@
     const c = cache[site] = {list: [], subs: new Set()};
     c.ready = new Promise(res => {
       let first = true;
-      DPStore.watch('trees', l => {
+      c.un = DPStore.watch('trees', l => {
         c.list = l.filter(x => !x.deleted).sort((a, b) => (a.n || 0) - (b.n || 0) || a.id.localeCompare(b.id));
         c.map = Object.fromEntries(c.list.map(x => [x.id, x]));
         if (first) { first = false; res(c.list); }
         c.subs.forEach(f => f(c.list));
-      }, {where: [['site', '==', site]]});
+      }, {where: [['site', '==', site]]}, () => {
+        // the live link broke: forget it, so the next page opens a fresh one instead of showing an old empty list
+        if (cache[site] === c) delete cache[site];
+        if (first) { first = false; res(c.list); }
+      });
     });
     return c.ready;
   };
+  // start the garden's tree list again from the database (after a big import)
+  C.dropTrees = site => { const c = cache[site]; if (!c) return; delete cache[site]; try { c.un && c.un(); } catch (e) {} };
   C.treeNow = (site, id) => cache[site] && cache[site].map ? cache[site].map[id] : null;
   // call cb now and whenever the garden's trees change (stops with the page)
   // returns stop(), so a page that switches garden can drop the old one

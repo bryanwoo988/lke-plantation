@@ -28,6 +28,7 @@
     el.innerHTML = `<div class="dash-h"><div><h1>${esc(t('helloName', {n: App.user.name.split(' ')[0]}))}</h1><p class="muted">${esc(fmt.day(DP.today()))}</p></div>
       <div class="row">${App.siteSel(site)}<button class="btn ghost" data-reset hidden>${icon('refresh')}<span>${esc(t('resetLayout'))}</span></button><button class="btn line" data-edit>${icon('grid')}<span>${esc(t('customize'))}</span></button></div></div><div class="dash" data-dash></div>`;
     const box = $('[data-dash]', el);
+    if (App.smsWarn) App.smsWarn(el, box);
     App.keep(DPStore.watchDoc('prefs', uid, d => { if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || [], lay: d.dash.lay || {}}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); } draw(); }));
     $('select[data-site]', el).onchange = e => { site = e.target.value; App.setSite(site); loadSite(); draw(); };
     $('[data-edit]', el).onclick = () => { editing = !editing; $('[data-edit] span', el).textContent = editing ? t('done') : t('customize'); $('[data-edit]', el).classList.toggle('primary', editing); $('[data-edit]', el).classList.toggle('line', !editing); $('[data-reset]', el).hidden = !editing; draw(); };
