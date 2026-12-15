@@ -101,7 +101,7 @@
     App.keep(() => m.destroy());
     const side = $('[data-side]', el);
     const tog = $('[data-toggle]', el);
-    const setPanel = on => { panelOpen = on; side.classList.toggle('open', on); tog.classList.toggle('on', on); tog.setAttribute('aria-pressed', on); };
+    const setPanel = on => { panelOpen = on; side.classList.toggle('open', on); el.querySelector('.mapwrap').classList.toggle('sideopen', on); tog.classList.toggle('on', on); tog.setAttribute('aria-pressed', on); };
     setPanel(panelOpen);
     tog.onclick = e => { e.stopPropagation(); setPanel(!panelOpen); m.invalidate(); };
     // on phones the panel covers the map, so a tap on the map closes it
@@ -148,10 +148,18 @@
       if (innerWidth < 1100) setPanel(false);
       m.startDraw(bl ? bl.poly || [] : [], async poly => {
         if (bl) { try { await DPStore.set('blocks', bl.id, {poly}); } catch (e) { return; } App.audit('blockEdit', bl.id); toast(t('saved')); return askAssign(); }
-        const s = sheet({title: t('newBlock'), body: `<label class="field"><span>${esc(t('blockName'))}</span><input name="n" value="${esc(t('blockN', {n: App.blocksOf(site).length + 1}))}"></label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
-        s.q('[data-ok]').onclick = async () => { const n = s.q('[name=n]').value.trim(); if (!n) return; let id; try { id = await DPStore.add('blocks', {site, name: n, poly}); } catch (e) { return; } App.audit('blockAdd', id, {name: n}); s.close(); toast(t('saved')); askAssign(); };
+        const s = sheet({title: t('newBlock'), body: `<label class="field"><span>${esc(t('blockName'))}</span><input name="n" value="${esc(t('blockN', {n: App.blocksOf(site).length + 1}))}"></label>${styleField(null)}`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
+        const sty = styleWire(s); s.q('[data-ok]').onclick = async () => { const n = s.q('[name=n]').value.trim(); if (!n) return; let id; try { id = await DPStore.add('blocks', {site, name: n, poly, ...sty()}); } catch (e) { return; } App.audit('blockAdd', id, {name: n}); s.close(); toast(t('saved')); askAssign(); };
       });
     }
+    // line colour + solid/dashed for a block (8 presets; white dashed is the default)
+    const styleField = b => { const col = DPMap.blockColor(b), dash = !(b && b.dash === 'solid');
+      return `<div class="field"><span>${esc(t('blockLine'))}</span><div class="bsw" data-bsw>${DPMap.BLOCK_COLORS.map(c => `<button type="button" class="${c === col ? 'on' : ''}" data-c="${c}" style="--c:${c}" aria-label="${c}" aria-pressed="${c === col}"></button>`).join('')}</div>
+        <div class="seg full sm" data-bdash style="margin-top:8px"><button type="button" data-d="dashed" class="${dash ? 'on' : ''}"><i class="bln dash"></i>${esc(t('lineDashed'))}</button><button type="button" data-d="solid" class="${dash ? '' : 'on'}"><i class="bln"></i>${esc(t('lineSolid'))}</button></div></div>`; };
+    const styleWire = s => { const box = s.q('[data-bsw]'), seg = s.q('[data-bdash]'); if (!box) return () => ({});
+      box.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; box.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
+      seg.onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+      return () => ({color: (box.querySelector('.on') || {dataset: {c: '#ffffff'}}).dataset.c, dash: (seg.querySelector('.on') || {dataset: {d: 'dashed'}}).dataset.d}); };
     async function askAssign() { if (await ask(t('autoAssignAsk'), {ok: t('autoAssign')})) autoAssign(); }
     async function autoAssign() {
       const blocks = App.blocksOf(site).filter(b => b.poly && b.poly.length > 2), changes = {};
@@ -168,13 +176,18 @@
       const s = sheet({title: b.name, sub: `${App.siteName(site)} · ${t('nTrees', {n})}`, body: `
         ${bad ? `<div class="warnrow">${icon('alert')}<span>${bad.map(x => esc(`${L.measName(x.item)} ${x.v}${x.item.unit || ''} (${fmt.date(x.date)})`)).join('、')}</span></div>` : ''}
         ${PC.kv([[t('area'), b.poly && b.poly.length > 2 ? `${(L.polyArea(b.poly) / 4046.86).toFixed(2)} ${esc(t('acre'))} · ${fmt.n(Math.round(L.polyArea(b.poly)))} m²` : esc(t('notDrawn'))]])}
-        ${canEdit ? `<label class="field"><span>${esc(t('blockName'))}</span><input name="n" value="${esc(b.name)}"></label>` : ''}`,
+        ${canEdit ? `<label class="field"><span>${esc(t('blockName'))}</span><input name="n" value="${esc(b.name)}"></label>${styleField(b)}` : ''}`,
         foot: canEdit ? `<button class="btn ghost danger" data-del>${icon('trash')}</button><button class="btn line" data-redraw>${icon('polygon')}${esc(t('redraw'))}</button><button class="btn line" data-list>${icon('list')}${esc(t('trees'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`
           : `<button class="btn line" data-list>${icon('list')}${esc(t('trees'))}</button><button class="btn primary" data-x>${esc(t('ok'))}</button>`});
       const on = (q, f) => { const x = s.q(q); if (x) x.onclick = f; };
       on('[data-list]', () => { s.close(); App.go('trees', {site, block: b.id}); });
       on('[data-redraw]', () => { s.close(); drawBlock(b); });
-      on('[data-ok]', async () => { const nm = s.q('[name=n]').value.trim(); if (nm && nm !== b.name) { await DPStore.set('blocks', b.id, {name: nm}); App.audit('blockEdit', b.id, {name: nm}); } s.close(); });
+      const sty = styleWire(s);
+      on('[data-ok]', async () => { const nm = s.q('[name=n]').value.trim(), d = {}, st = sty();
+        if (nm && nm !== b.name) d.name = nm;
+        if (st.color && st.color !== DPMap.blockColor(b)) d.color = st.color;
+        if (st.dash && st.dash !== (b.dash === 'solid' ? 'solid' : 'dashed')) d.dash = st.dash;
+        if (Object.keys(d).length) { try { await DPStore.set('blocks', b.id, d); } catch (e) { return; } App.audit('blockEdit', b.id, d); toast(t('saved')); } s.close(); });
       on('[data-del]', async () => {
         if (!await ask(t('deleteBlockAsk', {b: b.name}), {danger: true, ok: t('delete')})) return;
         await DPStore.set('blocks', b.id, {deleted: true}); const ids = trees.filter(x => x.block === b.id).map(x => x.id);
@@ -310,7 +323,7 @@
         <div class="stack">
           <div class="card">${PC.kv([[t('variety'), esc(L.varName(tree.variety) || '—')], [t('planted'), tree.planted ? esc(fmt.date(tree.planted)) + ' · ' + esc(PC.age(tree.planted)) : '—'], [t('girthCm'), tree.girth ? esc(tree.girth) + (tree.girthAt ? ` <small class="muted">${esc(fmt.date(tree.girthAt))}</small>` : '') : '—'],
             [t('location'), hasLoc(tree) ? PC.gpsLink(tree) + (tree.alt != null ? `<small class="muted kv-sub">${esc(t('altM', {n: Math.round(tree.alt)}))}</small>` : '') : `<span class="pill amber">${icon('pin')}${esc(t('noLocation'))}</span>`], tree.note ? [t('note'), esc(tree.note)] : null])}
-            ${!hasLoc(tree) || canEdit ? `<div class="row" style="margin-top:10px"><button class="btn sm line" data-gps>${icon('crosshair')}${esc(hasLoc(tree) ? t('updateLocGps') : t('fillLocGps'))}</button></div>` : ''}</div>
+            ${!hasLoc(tree) || canEdit ? `<div class="row" style="margin-top:10px"><button class="btn sm line wrap" data-gps>${icon('crosshair')}${esc(hasLoc(tree) ? t('updateLocGps') : t('fillLocGps'))}</button></div>` : ''}</div>
           ${hasLoc(tree) ? `<div class="card pad0"><div class="mapbox mini" data-mini></div></div>` : ''}
           <div class="card"><div class="card-h"><h3>${icon('image')}${esc(t('photos'))}</h3></div>${PC.photos(tree, {add: true, del: canEdit, col: 'trees', id})}</div>
         </div>

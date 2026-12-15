@@ -89,3 +89,6 @@ saveFailed	সেভ হয়নি। আবার চেষ্টা কর�
 saveNoPerm	সেভ হয়নি: এটার অনুমতি আপনার নেই।
 goHere	এখানে যাওয়ার পথ (Google Maps)
 upcomingMore	আরও {n}টি আসছে (পরে শুরু)
+blockLine	লাইনের রং ও ধরন
+lineDashed	ড্যাশ লাইন
+lineSolid	টানা লাইন

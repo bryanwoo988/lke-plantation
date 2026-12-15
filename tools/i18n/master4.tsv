@@ -291,3 +291,6 @@ saveFailed	Not saved. Please try again.	没有保存成功，请再试一次。	
 saveNoPerm	Not saved: you do not have permission for this.	没有保存成功：你没有这个权限。	Tidak disimpan: anda tiada kebenaran untuk ini.
 goHere	Directions (Google Maps)	导航去这里（Google 地图）	Arah ke sini (Google Maps)
 upcomingMore	{n} more coming up (starting later)	接下来还有 {n} 项（开始日期在以后）	{n} lagi akan datang (bermula kemudian)
+blockLine	Line colour and style	线的颜色和样式	Warna dan gaya garisan
+lineDashed	Dashed	虚线	Putus-putus
+lineSolid	Solid	实线	Padu

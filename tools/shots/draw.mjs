@@ -108,13 +108,20 @@ for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390,
   // 9b) type a name and press Save: the sheet closes and the block is saved (outline kept in a form the database accepts)
   const bname = 'T' + name.slice(0, 3).toUpperCase() + Date.now() % 1000;
   await p.$eval('dialog.sheet[open] [name=n]', e => { e.value = ''; }); await p.type('dialog.sheet[open] [name=n]', bname);
+  // pick the yellow line and solid style in the same sheet
+  await p.click('dialog.sheet[open] [data-bsw] [data-c="#ffd400"]'); await p.click('dialog.sheet[open] [data-bdash] [data-d="solid"]');
   await p.click('dialog.sheet[open] [data-ok]'); await sleep(900);
   // the demo store refuses a list inside a list just like Firestore, so a block found here passed that rule
   const sv = await p.evaluate(async n => { const b = (await DPStore.list('blocks')).find(x => x.name === n); const t = document.querySelector('.toast');
     return {found: !!b, pts: b && b.poly ? b.poly.length : 0, toast: t ? t.textContent : '', bad: !!(t && t.classList.contains('bad')),
+      color: b && b.color, dash: b && b.dash,
+      drawn: [...document.querySelectorAll('.leaflet-overlay-pane path')].some(x => x.getAttribute('stroke') === '#ffd400' && !x.getAttribute('stroke-dasharray')),
+      casing: [...document.querySelectorAll('.leaflet-overlay-pane path')].some(x => x.getAttribute('stroke') === '#08140f'),
       inApp: App.blocks.some(x => x.name === n), sheet: !!document.querySelector('dialog.sheet[open] [name=n]')}; }, bname);
   check(sv.found && sv.pts === 4 && !sv.bad && !sv.sheet, `Save stores the new block with its 4 corners and closes the name sheet (found ${sv.found}, corners ${sv.pts}, toast "${sv.toast}")`);
   check(sv.inApp, `the new block is in the app's block list (${bname})`);
+  check(sv.color === '#ffd400' && sv.dash === 'solid', `the chosen line colour and style are saved with the block (${sv.color}, ${sv.dash})`);
+  check(sv.drawn && sv.casing, `the map draws the block in the chosen colour, solid, with a dark edge underneath (drawn ${sv.drawn}, edge ${sv.casing})`);
   await p.screenshot({path: `${OUT}/${name}-5-saved.png`});
   // 10) after drawing, a tap on the tree opens its info again
   await p.keyboard.press('Escape'); await sleep(300);

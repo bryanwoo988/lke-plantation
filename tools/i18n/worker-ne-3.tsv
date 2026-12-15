@@ -89,3 +89,6 @@ saveFailed	सेभ भएन। फेरि प्रयास गर्न�
 saveNoPerm	सेभ भएन: तपाईंलाई यसको अनुमति छैन।
 goHere	यहाँ जाने बाटो (Google Maps)
 upcomingMore	अझै {n} वटा आउँदैछन् (पछि सुरु)
+blockLine	रेखाको रङ र शैली
+lineDashed	टुटेको रेखा
+lineSolid	पूरा रेखा

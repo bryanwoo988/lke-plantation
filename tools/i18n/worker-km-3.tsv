@@ -89,3 +89,6 @@ saveFailed	មិនបានរក្សាទុកទេ។ សូមព្�
 saveNoPerm	មិនបានរក្សាទុកទេ៖ អ្នកគ្មានសិទ្ធិធ្វើរឿងនេះទេ។
 goHere	ផ្លូវទៅទីនេះ (Google Maps)
 upcomingMore	នៅមាន {n} ទៀតខាងមុខ (ចាប់ផ្តើមពេលក្រោយ)
+blockLine	ពណ៌ និងរបៀបបន្ទាត់
+lineDashed	បន្ទាត់ដាច់ៗ
+lineSolid	បន្ទាត់ជាប់

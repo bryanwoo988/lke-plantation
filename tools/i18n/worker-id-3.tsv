@@ -89,3 +89,6 @@ saveFailed	Tidak tersimpan. Silakan coba lagi.
 saveNoPerm	Tidak tersimpan: Anda tidak punya izin untuk ini.
 goHere	Arah ke sini (Google Maps)
 upcomingMore	{n} lagi akan datang (mulai nanti)
+blockLine	Warna dan gaya garis
+lineDashed	Putus-putus
+lineSolid	Penuh

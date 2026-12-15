@@ -89,3 +89,6 @@ saveFailed	บันทึกไม่สำเร็จ กรุณาลอ�
 saveNoPerm	บันทึกไม่สำเร็จ: คุณไม่มีสิทธิ์ทำสิ่งนี้
 goHere	นำทางไปที่นี่ (Google Maps)
 upcomingMore	มีอีก {n} งานถัดไป (เริ่มทีหลัง)
+blockLine	สีและแบบของเส้น
+lineDashed	เส้นประ
+lineSolid	เส้นทึบ

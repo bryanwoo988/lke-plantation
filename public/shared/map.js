@@ -171,9 +171,7 @@
       for (const b of data.blocks) {
         if (!b.poly || b.poly.length < 3) continue;
         const bad = data.ctx.badBlocks && data.ctx.badBlocks[b.id];
-        L.polygon(b.poly, {color: bad ? '#ff4d52' : '#ffffff', weight: bad ? 3.5 : 2.2, dashArray: bad ? null : '6 5', fillColor: bad ? '#ff4d52' : '#2fae6f', fillOpacity: .08, interactive: !!opts.onBlock})
-          .bindTooltip(esc(b.name) + (bad ? ' ⚠' : ''), {permanent: true, direction: 'center', className: 'blocklbl'})
-          .on('click', () => !drawing && opts.onBlock && opts.onBlock(b)).addTo(blockLayer);
+        addBlock(blockLayer, b, {bad, interactive: !!opts.onBlock}).on('click', () => !drawing && opts.onBlock && opts.onBlock(b));
       }
     }
     const pop = (tr, ll) => {
@@ -362,5 +360,16 @@
     return api;
   }
 
-  window.DPMap = {treeMap, LAYERS, gestures, setLock, last: null, get locked() { return lockOn; }};
+
+  // block outline style: 8 preset colours, solid or dashed, always with a thin dark casing underneath so it shows on any ground
+  const BLOCK_COLORS = ['#ffffff', '#ffd400', '#ff8a00', '#ff5fd2', '#b388ff', '#38bdf8', '#4ade80', '#111111'];
+  const blockColor = b => BLOCK_COLORS.includes(b && b.color) ? b.color : '#ffffff';
+  function addBlock(layer, b, o = {}) {
+    const bad = !!o.bad, col = bad ? '#ff4d52' : blockColor(b), w = bad ? 3.5 : 2.4;
+    const dash = bad || (b && b.dash === 'solid') ? null : '6 5';
+    window.L.polygon(b.poly, {color: col === '#111111' ? '#ffffff' : '#08140f', opacity: .6, weight: w + 2.4, fill: false, interactive: false}).addTo(layer);
+    return window.L.polygon(b.poly, {color: col, weight: w, dashArray: dash, fillColor: bad ? '#ff4d52' : col === '#ffffff' || col === '#111111' ? '#2fae6f' : col, fillOpacity: .08, interactive: !!o.interactive})
+      .bindTooltip(esc(b.name || '') + (bad ? ' ⚠' : ''), {permanent: true, direction: 'center', className: 'blocklbl'}).addTo(layer);
+  }
+  window.DPMap = {treeMap, LAYERS, addBlock, BLOCK_COLORS, blockColor, gestures, setLock, last: null, get locked() { return lockOn; }};
 })();

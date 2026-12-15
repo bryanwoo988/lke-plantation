@@ -89,3 +89,6 @@ saveFailed	မသိမ်းရသေးပါ။ ထပ်ကြိုးစ�
 saveNoPerm	မသိမ်းရပါ - ဒီအတွက် ခွင့်ပြုချက် မရှိပါ။
 goHere	ဒီနေရာကို လမ်းညွှန် (Google Maps)
 upcomingMore	နောက်ထပ် {n} ခု လာမည် (နောက်မှ စမည်)
+blockLine	လိုင်းအရောင်နှင့် ပုံစံ
+lineDashed	အစက်ချလိုင်း
+lineSolid	လိုင်းအပြည့်

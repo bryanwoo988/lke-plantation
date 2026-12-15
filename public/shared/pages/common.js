@@ -315,7 +315,7 @@
       box.style.position = 'relative'; DPMap.gestures(map, box, {lock: false});
       window.L.tileLayer(DPMap.LAYERS.sat.url, {maxZoom: 21, maxNativeZoom: 19, attribution: DPMap.LAYERS.sat.attr}).addTo(map);
       const g = window.L.featureGroup().addTo(map);
-      polys.forEach(p => p.poly && p.poly.length > 2 && window.L.polygon(p.poly, {color: '#fff', weight: 2, dashArray: '6 5', fillOpacity: .08}).bindTooltip(esc(p.name), {permanent: true, direction: 'center', className: 'blocklbl'}).addTo(g));
+      polys.forEach(p => p.poly && p.poly.length > 2 && DPMap.addBlock(g, p));
       pts.forEach(p => window.L.circleMarker([p.lat, p.lng], {radius: 9, color: '#fff', weight: 3, fillColor: p.color || '#2a7cff', fillOpacity: 1}).bindTooltip(esc(p.label || ''), {permanent: !!p.label, direction: 'top', offset: [0, -8]}).addTo(g));
       if (g.getBounds().isValid()) map.fitBounds(g.getBounds().pad(0.3), {maxZoom: 19});
     }, 60);
