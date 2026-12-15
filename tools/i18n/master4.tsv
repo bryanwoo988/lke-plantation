@@ -267,3 +267,17 @@ dueHint	The days include the start day (7 days = start day to the 7th day). If i
 dueBeforeStart	The due date cannot be before the start date	截止日期不能早过开始日期	Tarikh tamat tidak boleh sebelum tarikh mula
 dueTooLong	At most {n} days	最多 {n} 天	Paling lama {n} hari
 x_onTime	On time	准时	Tepat masa
+wordsXfer	Export / import file	导出 / 导入档案	Eksport / import fail
+wordsXferLead	Export every word to Excel or CSV and send it to a translator. Keep the code column as it is. When the file comes back, pick it here: you see every change first and nothing is saved until you press Confirm update. A blank cell or one like now changes nothing; unknown codes are skipped.	把所有用语导出成 Excel 或 CSV，发给翻译的人。代码那一栏不要改。档案回来后在这里选它：会先列出每个改动，按「确认更新」才会存。空白或跟现在一样的格不会改；不认识的代码会跳过。	Eksport semua perkataan ke Excel atau CSV dan hantar kepada penterjemah. Jangan ubah lajur kod. Bila fail kembali, pilih di sini: setiap perubahan dipapar dulu dan tiada yang disimpan sehingga anda tekan Sahkan kemas kini. Sel kosong atau sama seperti sekarang tidak mengubah apa-apa; kod tidak dikenali dilangkau.
+x_wCode	Code (do not change)	代码（不要改）	Kod (jangan ubah)
+x_wWhat	Item	项目	Item
+x_wNoLang	No language columns found in this file. Use a file exported from this page.	这个档案找不到语言栏。请用这一页导出的档案。	Tiada lajur bahasa dalam fail ini. Guna fail yang dieksport dari halaman ini.
+x_wNoChange	Nothing to change: the file is the same as now.	没有要改的：档案跟现在一样。	Tiada perubahan: fail sama seperti sekarang.
+x_wTerms	Words to update	会更新的字	Perkataan dikemas kini
+x_wCells	Changes	改动	Perubahan
+x_wSame	Same, kept	一样，不改	Sama, kekal
+x_wSkipped	Skipped	跳过	Dilangkau
+x_wUnknown	{n} unknown codes skipped	{n} 个不认识的代码，跳过	{n} kod tidak dikenali dilangkau
+x_wBad	{n} skipped: the marks in { } must stay as they are	{n} 个跳过：{ } 里的符号要保留原样	{n} dilangkau: tanda dalam { } mesti kekal
+x_wApply	Confirm update	确认更新	Sahkan kemas kini
+x_wDone	Updated {n} words, {m} changes	已更新 {n} 个字，共 {m} 处	{n} perkataan dikemas kini, {m} perubahan

@@ -8,10 +8,11 @@
   const TABS = [['general', 'settings'], ['sites', 'map'], ['types', 'tasks'], ['varieties', 'leaf'], ['problems', 'bug'], ['measure', 'gauge'], ['units', 'box'], ['words', 'globe']];
   const UNIT_BUILTIN = ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'], STOCK_BUILTIN = ['fertilizer', 'pesticide', 'other'];
   const BUILTIN_KINDS = ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other'];
+  const WS = {q: '', lang: DP.lang, changed: false, shown: 80, ready: false, focus: null};
 
   App.page('settings', {title: 'nav_settings', icon: 'settings', perm: 'settings', render(el, p) {
     let tab = p.tab || 'general';
-    const ws = {q: '', lang: DP.lang, changed: false, shown: 80, ready: false};
+    const ws = WS;   // kept across re-renders, so saving a word keeps the search, the list length and the place
     el.innerHTML = DPUI.mtitle(t('nav_settings')) + `<div class="settings"><nav class="snav">${TABS.map(([k, ic]) => `<button data-t="${k}">${icon(ic)}<span>${esc(t('set_' + k))}</span></button>`).join('')}</nav><div class="sbody" data-body></div></div>`;
     $('.snav', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; history.replaceState(null, '', '#/settings?tab=' + tab); draw(); } };
     App.onData(() => { if (!document.activeElement || !el.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') draw(); });
@@ -164,7 +165,7 @@
       return `<div class="card stack"><div class="row wrap"><div class="inwrap grow">${icon('search')}<input data-wq type="search" value="${esc(ws.q)}" placeholder="${esc(t('wordsSearch'))}"></div>
           <select data-wl aria-label="${esc(t('language'))}">${DP.LANGS.map(l => `<option value="${l.id}"${l.id === ws.lang ? ' selected' : ''}>${esc(DP.langBoth(l.id))}</option>`).join('')}</select></div>
         <div class="row wrap sp"><label class="switch sm"><input type="checkbox" data-wchg ${ws.changed ? 'checked' : ''}><span></span>${esc(t('onlyChanged'))}</label>
-          <span class="row">${undo ? `<button class="btn line sm" data-wundo>${icon('undo')}${esc(t('undoReplace', {n: undo.items.length}))}</button>` : ''}<button class="btn soft sm" data-fr>${icon('edit')}${esc(t('findReplace'))}</button></span></div>
+          <span class="row wrap">${undo ? `<button class="btn line sm" data-wundo>${icon('undo')}${esc(t('undoReplace', {n: undo.items.length}))}</button>` : ''}<button class="btn line sm" data-wx>${icon('download')}${esc(t('wordsXfer'))}</button><button class="btn soft sm" data-fr>${icon('edit')}${esc(t('findReplace'))}</button></span></div>
         <p class="muted sm">${esc(t('wordsHint'))}</p></div>
         <div class="card pad0"><div class="list" data-wlist></div></div><div data-wmorebox></div>`;
     }
@@ -174,20 +175,25 @@
       const paint = () => {
         const q = ws.q.trim().toLowerCase(), l = ws.lang;
         let rows = allTerms();
-        if (ws.changed) rows = rows.filter(x => x.changed());
-        if (q) rows = rows.filter(x => (x.word || '').toLowerCase().includes(q) || DP.LANGS.some(g => x.text(g.id).toLowerCase().includes(q)));
+        const fk = ws.focus && ws.focus.until > Date.now() ? ws.focus.k : null, keep = x => fk && codeOf(x) === fk;   // the word just saved stays in view even if it no longer matches
+        if (ws.changed) rows = rows.filter(x => keep(x) || x.changed());
+        if (q) rows = rows.filter(x => keep(x) || (x.word || '').toLowerCase().includes(q) || DP.LANGS.some(g => x.text(g.id).toLowerCase().includes(q)));
         const show = rows.slice(0, ws.shown);
         let sec = '';
         list.innerHTML = show.map((x, i) => { const h = x.group !== sec ? `<div class="li-h">${esc(t(x.group))}</div>` : ''; sec = x.group;
-          return h + `<button class="li" data-wi="${i}"><span class="l-main"><b>${esc(x.text(l))}</b><small>${esc(l === 'en' ? x.text('zh-Hans') : x.text('en'))}${x.what ? ' · ' + esc(x.what) : ''}</small></span><span class="l-end">${x.changed(l) ? pill(t('changedWord'), 'amber') : ''}${icon('chevR')}</span></button>`; }).join('') || empty('search', t('nothingFound'));
+          return h + `<button class="li" data-wi="${i}" data-wk="${esc(codeOf(x))}"><span class="l-main"><b>${esc(x.text(l))}</b><small>${esc(l === 'en' ? x.text('zh-Hans') : x.text('en'))}${x.what ? ' · ' + esc(x.what) : ''}</small></span><span class="l-end">${x.changed(l) ? pill(t('changedWord'), 'amber') : ''}${icon('chevR')}</span></button>`; }).join('') || empty('search', t('nothingFound'));
         list.onclick = e => { const b = e.target.closest('[data-wi]'); if (b) nameSheet(show[+b.dataset.wi]); };
         more.innerHTML = rows.length > show.length ? `<button class="btn line block" data-wmore>${esc(t('showMoreN', {n: rows.length - show.length}))}</button>` : '';
         const mb = $('[data-wmore]', more); if (mb) mb.onclick = () => { ws.shown += 120; paint(); };
+        // back to the word just saved, so the list does not jump to the top
+        const f = ws.focus;
+        if (f && f.until > Date.now()) { const r = $$('[data-wk]', list).find(b => b.dataset.wk === f.k); if (r) { r.classList.add('flash'); const go = () => r.scrollIntoView && r.scrollIntoView({block: 'center'}); go(); requestAnimationFrame(go); } }
       };
       let tm; $('[data-wq]', body).oninput = e => { ws.q = e.target.value; ws.shown = 80; clearTimeout(tm); tm = setTimeout(paint, 150); };
       $('[data-wl]', body).onchange = e => { ws.lang = e.target.value; paint(); };
       $('[data-wchg]', body).onchange = e => { ws.changed = e.target.checked; ws.shown = 80; paint(); };
       $('[data-fr]', body).onclick = () => findReplace(ws.lang);
+      $('[data-wx]', body).onclick = () => wordsXfer();
       const ub = $('[data-wundo]', body); if (ub) ub.onclick = undoReplace;
       paint();
     }
@@ -198,6 +204,7 @@
   // spec.word: a built-in word (changes go to settings.words[lang][key]); otherwise cat/key/base: a name typed in Settings
   // (changes go to settings.names[cat][key][lang]). Empty = the built-in word or the name as typed.
   const langIds = () => DP.LANGS.map(l => l.id);
+  const codeOf = x => x.word ? 'w:' + x.word : 'n:' + x.cat + ':' + x.key;
   const marks = s => (String(s).match(/\{[a-zA-Z0-9_]+\}/g) || []).sort().join(' ');
   function term(spec) {
     const own = l => {
@@ -254,6 +261,7 @@
         if (v !== x.own(l).trim()) patchOf(x, l, v, patch);
       }
       s.close();
+      WS.focus = {k: codeOf(x), until: Date.now() + 5000};
       if (Object.keys(patch).length) await saveS(patch, patch.words ? 'words' : 'names');
     };
   }
@@ -295,6 +303,87 @@
       for (const h of pick) { const v = h.after === h.x.base(lang) ? '' : h.after; undo.items.push({word: h.x.word, cat: h.x.cat, key: h.x.key, prev: h.x.own(lang)}); patchOf(h.x, lang, v, patch); }
       DP.ls.set('dp.lastReplace', JSON.stringify(undo));
       s.close(); await saveS(patch, 'words');
+    };
+  }
+
+  // ---------- export every word to Excel / CSV for a translator, and bring the file back ----------
+  // Columns: code (keep as is), item, then one column per language. Back in: a cell like the current text or blank
+  // changes nothing; a different cell replaces that language's text. Every change is listed before 确认.
+  function wordsTable() {
+    const ls = langIds();
+    return [[t('x_wCode'), t('x_wWhat'), ...ls.map(l => DP.langBoth(l) + ' (' + l + ')')],
+      ...allTerms().map(x => [codeOf(x), x.what || t('wg_all'), ...ls.map(l => x.text(l))])];
+  }
+  const cellText = v => { let s = String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim(); if (/^'[=+@\-]/.test(s)) s = s.slice(1); return s; };
+  function checkWords(rows) {
+    const ls = langIds(), head = (rows[0] || []).map(h => String(h == null ? '' : h).trim());
+    const cols = head.map(h => { const m = h.match(/\(([A-Za-z-]+)\)$/), id = m ? m[1] : h; return ls.includes(id) ? id : null; });
+    if (!cols.some(Boolean)) return {err: t('x_wNoLang')};
+    let ci = head.findIndex(h => h === t('x_wCode') || /code|代码|代碼|kod/i.test(h)); if (ci < 0) ci = 0;
+    const byCode = new Map(allTerms().map(x => [codeOf(x), x]));
+    const out = {changes: [], unknown: [], bad: [], same: 0, cells: 0};
+    for (const row of rows.slice(1)) {
+      const code = cellText(row[ci]); if (!code) continue;
+      const x = byCode.get(code); if (!x) { out.unknown.push(code); continue; }
+      const ch = [];
+      cols.forEach((l, c) => {
+        if (!l) return; const v = cellText(row[c]); if (!v || v === x.text(l).trim()) return;
+        if (x.word && marks(v) !== marks(x.base(l))) { out.bad.push({x, l, v, need: marks(x.base(l))}); return; }
+        ch.push({l, before: x.text(l), after: v});
+      });
+      if (ch.length) { out.changes.push({x, ch}); out.cells += ch.length; } else out.same++;
+    }
+    return out;
+  }
+  async function wordsXfer() {
+    await Promise.all(langIds().map(l => DP.loadLang(l)));
+    const X = window.PX;
+    let res = null;
+    const s = sheet({title: t('wordsXfer'), wide: true, body: `<p class="muted">${esc(t('wordsXferLead'))}</p>
+      <div class="row wrap"><button type="button" class="btn line" data-ex="xlsx">${icon('download')}${esc(t('exportExcel'))}</button><button type="button" class="btn ghost" data-ex="csv">${icon('download')}CSV</button></div>
+      <label class="drop" data-drop>${icon('upload')}<b>${esc(t('x_pickFile'))}</b><small>.xlsx / .csv</small><input type="file" accept=".xlsx,.csv,text/csv" hidden></label><div data-res></div>`,
+      foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-go disabled>${icon('check')}${esc(t('x_wApply'))}</button>`});
+    const box = s.q('[data-res]'), go = s.q('[data-go]'), drop = s.q('[data-drop]'), inp = $('input', drop);
+    $$('[data-ex]', s.el).forEach(b => b.onclick = async () => {
+      const rows = wordsTable();
+      try {
+        if (b.dataset.ex === 'csv') X.csv(X.name(t('set_words'), 'csv'), rows);
+        else await DPExcel.download(X.name(t('set_words'), 'xlsx'), [{name: t('set_words'), rows, widths: [26, 18, ...langIds().map(() => 30)]}]);
+        App.audit('export', 'words');
+      } catch (e) { toast(t('excelFail') + ' ' + (e.message || e), true); }
+    });
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); };
+    inp.onchange = () => { if (inp.files[0]) read(inp.files[0]); inp.value = ''; };
+    const name = x => x.text(DP.lang) || codeOf(x);
+    const list = (r, done) => r.changes.slice(0, 400).map(c => `<div class="li wchg"><span class="l-main"><b>${esc(name(c.x))}</b>${c.ch.map(h => `<small><span class="pill">${esc(DP.langLabel(h.l))}</span> <s>${esc(h.before)}</s> → <b>${esc(h.after)}</b></small>`).join('')}</span>${done ? `<span class="l-end">${icon('check')}</span>` : ''}</div>`).join('')
+      + (r.changes.length > 400 ? `<p class="muted sm">${esc(t('moreNotShown', {n: r.changes.length - 400}))}</p>` : '');
+    function draw(done) {
+      const r = res;
+      if (r.err) { box.innerHTML = empty('alert', r.err); go.disabled = true; return; }
+      box.innerHTML = (done ? `<div class="okrow">${icon('check')}<b>${esc(t('x_wDone', {n: r.changes.length, m: r.cells}))}</b></div>` : '')
+        + `<div class="kpis"><div class="kpi"><small>${esc(t('x_wTerms'))}</small><b class="num">${r.changes.length}</b></div><div class="kpi"><small>${esc(t('x_wCells'))}</small><b class="num">${r.cells}</b></div><div class="kpi"><small>${esc(t('x_wSame'))}</small><b class="num">${r.same}</b></div><div class="kpi ${r.unknown.length + r.bad.length ? 'bad' : ''}"><small>${esc(t('x_wSkipped'))}</small><b class="num">${r.unknown.length + r.bad.length}</b></div></div>`
+        + (r.unknown.length ? `<div class="warnrow">${icon('alert')}<span>${esc(t('x_wUnknown', {n: r.unknown.length}))}: ${esc(r.unknown.slice(0, 20).join(', '))}${r.unknown.length > 20 ? ' …' : ''}</span></div>` : '')
+        + (r.bad.length ? `<div class="warnrow">${icon('alert')}<span>${esc(t('x_wBad', {n: r.bad.length}))}<br>${r.bad.slice(0, 10).map(b => esc(DP.langLabel(b.l) + ' · ' + name(b.x) + ': ' + b.v + ' (' + t('keepMarks', {m: b.need}) + ')')).join('<br>')}</span></div>` : '')
+        + (r.changes.length ? `<div class="list frlist">${list(r, done)}</div>` : (done ? '' : empty('check', t('x_wNoChange'))));
+      go.disabled = done || !r.changes.length;
+      if (done) { go.classList.add('hide'); const x = s.q('[data-x]'); if (x) x.textContent = t('done'); }
+    }
+    async function read(file) {
+      box.innerHTML = `<div class="loading"><div class="spin"></div><span>${esc(t('reading'))}</span></div>`; go.disabled = true;
+      let rows;
+      try { rows = /\.csv$/i.test(file.name) || /csv/.test(file.type) ? X.parseCsv(await file.text()) : await DPExcel.readRows(await file.arrayBuffer()); }
+      catch (e) { box.innerHTML = empty('alert', t('excelFail'), String(e.message || e)); return; }
+      res = checkWords(rows || []); draw(false);
+    }
+    go.onclick = async () => {
+      if (!res || !res.changes.length) return;
+      const patch = {};
+      for (const c of res.changes) for (const h of c.ch) patchOf(c.x, h.l, h.after === c.x.base(h.l) ? '' : h.after, patch);
+      go.disabled = true;
+      try { await DPStore.set('settings', 'app', patch); App.audit('settings', 'words import ' + res.cells); }
+      catch (e) { go.disabled = false; return toast(String(e.message || e), true); }
+      draw(true); toast(t('x_wDone', {n: res.changes.length, m: res.cells}));
     };
   }
 
