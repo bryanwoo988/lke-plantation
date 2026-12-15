@@ -12,6 +12,7 @@ const report = [], bad = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390, 844, true]]) {
   const p = await b.newPage();
+  try {
   const log = (...a) => report.push(`${name}: ` + a.join(' '));
   const check = (ok, what) => { log(ok ? 'ok' : 'FAIL', what); if (!ok) bad.push(`${name}: ${what}`); };
   await p.setViewport({width: w, height: h, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch});
@@ -28,9 +29,12 @@ for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390,
   await p.evaluate(s => App.go('map', {site: s}), tree.site); await sleep(2500);
   // zoom right in on that tree so it shows as a tree icon
   await p.evaluate(t => { const m = window.__maps[window.__maps.length - 1]; m.setView([t.lat, t.lng], 19, {animate: false}); }, tree); await sleep(1500);
-  const panelOpen = await p.evaluate(() => !!document.querySelector('[data-side].open'));
-  if (!panelOpen) { await p.click('[data-toggle]'); await sleep(500); }
-  await p.waitForSelector('[data-draw]', {timeout: 8000}); await p.click('[data-draw]'); await sleep(800);
+  // open the blocks panel (if it is closed) and press 新增区块
+  const openDraw = async () => {
+    if (!(await p.evaluate(() => !!document.querySelector('[data-side].open')))) { await p.click('[data-toggle]'); await sleep(600); }
+    await p.waitForSelector('[data-side].open [data-draw]', {visible: true, timeout: 8000}); await p.click('[data-side].open [data-draw]'); await sleep(800);
+  };
+  await openDraw();
   check(await p.evaluate(() => !!document.querySelector('.drawbar') && document.querySelector('.mapbox').classList.contains('drawing')), 'drawing starts');
   const at = (dx, dy) => p.evaluate((t, dx, dy) => { const m = window.__maps[window.__maps.length - 1]; const pt = m.latLngToContainerPoint([t.lat, t.lng]); const r = m.getContainer().getBoundingClientRect(); return {x: r.left + pt.x + dx, y: r.top + pt.y + dy}; }, tree, dx, dy);
   const tap = async (x, y) => { if (touch) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); await sleep(350); };
@@ -81,9 +85,7 @@ for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390,
   // 8) cancel, then draw a crossed outline (bow tie) and press Done: not saved
   await p.click('.drawbar [data-c]'); await sleep(400);
   check(!(await state()).drawing, 'cancel stops drawing');
-  await p.click('[data-toggle]').catch(() => {}); await sleep(300);
-  if (!(await p.$('[data-draw]'))) { await p.click('[data-toggle]'); await sleep(400); }
-  await p.click('[data-draw]'); await sleep(600);
+  await openDraw();
   for (const [dx, dy] of [[-60, -60], [60, 60], [60, -60], [-60, 60]]) { const q = await at(dx, dy); await tap(q.x, q.y); }
   await p.click('.drawbar [data-d]'); await sleep(500);
   s = await state();
@@ -104,6 +106,7 @@ for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390,
   { const q = await at(0, 0); await tap(q.x, q.y); await sleep(400); }
   s = await state();
   check(s.popup, `after drawing, a tap on the tree opens its info again (popup ${s.popup})`);
+  } catch (e) { report.push(`${name}: FAIL test stopped: ${e.message}`); bad.push(`${name}: test stopped: ${e.message}`); await p.screenshot({path: `${OUT}/${name}-stopped.png`}).catch(() => {}); }
   await p.close();
 }
 await b.close();
