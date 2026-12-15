@@ -62,7 +62,7 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
   if (!fs.existsSync('/tmp/t.jpg')) { const d = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#2a7'; g.fillRect(0, 0, 400, 300); return c.toDataURL('image/jpeg', .8); }); fs.writeFileSync('/tmp/t.jpg', Buffer.from(d.split(',')[1], 'base64')); }
   try {
     if (touch) {
-      await p.tap('.photos label.add'); await sleep(500);
+      await p.evaluate(() => document.querySelector('.photos label.add').scrollIntoView({block: 'center'})); await sleep(300); await p.tap('.photos label.add'); await sleep(500);
       const items = await p.evaluate(() => [...document.querySelectorAll('.menu [data-id]')].map(x => x.dataset.id + ':' + x.textContent.trim()));
       if (items.length !== 2) log('photo menu items', JSON.stringify(items));
       else {
@@ -74,7 +74,7 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
         await fc.accept(['/tmp/t.jpg', '/tmp/t.jpg']); await sleep(800);
         const n = await p.evaluate(() => document.querySelectorAll('.photos .phw img').length);
         if (n !== 2) log('album photos shown: ' + n);
-        await p.tap('.photos label.add'); await sleep(500);
+        await p.evaluate(() => document.querySelector('.photos label.add').scrollIntoView({block: 'center'})); await sleep(300); await p.tap('.photos label.add'); await sleep(500);
         const [fc2] = await Promise.all([p.waitForFileChooser({timeout: 5000}), p.click('.menu [data-id=cam]')]);
         const cap2 = await p.evaluate(() => document.querySelector('.photos label.add input').getAttribute('capture'));
         if (cap2 !== 'environment') log('camera choice capture=' + cap2);
