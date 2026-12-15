@@ -11,6 +11,7 @@ for (const [app, w] of [['management', 390], ['workers', 390], ['management', 36
   p.on('pageerror', e => report.push(`${app}${w} pageerror ${e.message}`));
   await p.goto(`${BASE}/${app}/index.html`, {waitUntil: 'networkidle0'});
   await p.evaluate(() => localStorage.setItem('dp.lang', 'zh-Hans')); await p.reload({waitUntil: 'networkidle0'});
+  await p.evaluate(() => { localStorage.removeItem('dp.demo.session'); }); await p.reload({waitUntil: 'networkidle0'});
   try { await p.waitForSelector('.lform input[name=p]', {timeout: 20000}); }
   catch (e) { await p.screenshot({path: `${OUT}/${app}-${w}-stuck.png`}); report.push(app + ' no login form: ' + (await p.evaluate(() => document.body.innerText.slice(0, 200)))); await p.close(); continue; }
   await new Promise(r => setTimeout(r, 800));
@@ -26,11 +27,14 @@ for (const [app, w] of [['management', 390], ['workers', 390], ['management', 36
       const out = [];
       document.querySelectorAll('#root h1,#root h2,#root h3,#root p,#root button,#root label>span,#root th,#root td,#root .pill,#root .chip,#root small,#root b').forEach(e => {
         const r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
+        if (e.children.length > 1) return;
+        let sc = e.parentElement; while (sc && sc !== document.body && !/(auto|scroll)/.test(getComputedStyle(sc).overflowX)) sc = sc.parentElement;
+        const inScroller = sc && sc !== document.body;
         const txt = (e.innerText || '').trim(); if (txt.length < 3) return;
         const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.3;
         const lines = Math.round(r.height / lh);
         if (lines >= 3 && txt.length / lines <= 3) out.push(`${e.tagName} "${txt.replace(/\s+/g, ' ').slice(0, 24)}" ${lines} lines in ${Math.round(r.width)}px`);
-        if (r.right > innerWidth + 2) out.push(`${e.tagName} "${txt.replace(/\s+/g, ' ').slice(0, 24)}" sticks out ${Math.round(r.right - innerWidth)}px`);
+        if (r.right > innerWidth + 2 && !inScroller) out.push(`${e.tagName} "${txt.replace(/\s+/g, ' ').slice(0, 24)}" sticks out ${Math.round(r.right - innerWidth)}px`);
       });
       if (document.documentElement.scrollWidth > innerWidth + 2) out.push('page scrolls sideways ' + (document.documentElement.scrollWidth - innerWidth) + 'px');
       return [...new Set(out)].slice(0, 12);

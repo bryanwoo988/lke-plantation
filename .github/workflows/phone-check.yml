@@ -3,6 +3,9 @@ name: Phone layout check
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -27,3 +30,11 @@ jobs:
         with:
           name: phone-shots
           path: shots-out
+      - name: Keep pictures on branch layout-shots
+        if: always()
+        run: |
+          cd shots-out
+          git init -q -b layout-shots
+          git -c user.name=ci -c user.email=ci@localhost add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "phone shots $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" layout-shots
