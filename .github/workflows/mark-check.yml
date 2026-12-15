@@ -30,8 +30,9 @@ jobs:
           npx playwright install --with-deps webkit chromium >/dev/null
           npx http-server /tmp/site -p 8080 -s &
           sleep 2
-          node tools/shots/mark.mjs; a=$?
-          ENGINE=chromium node tools/shots/mark.mjs; c=$?
+          a=0; c=0
+          node tools/shots/mark.mjs || a=1
+          ENGINE=chromium node tools/shots/mark.mjs || c=1
           exit $((a|c))
       - name: Keep pictures on branch mark-shots-${{ github.ref_name }}
         if: always()

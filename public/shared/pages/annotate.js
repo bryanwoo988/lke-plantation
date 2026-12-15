@@ -2,6 +2,7 @@
 // Marks are kept as shapes (so they can be changed later) and the photo also gets a copy with the marks drawn in,
 // which is what everyone sees, downloads and shares. The original photo is never changed.
 // A mark: {t: 'pen'|'ellipse'|'rect'|'arrow'|'text', col, w: 1|2|3, p: [[u, v], …] (0..1 of the photo), s: text}
+// Saved with p as one flat list [u, v, u, v, …], because Firestore refuses a list inside a list.
 (function () {
   const {esc, t} = DP, {icon, toast} = DPUI, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const COLS = ['#e53935', '#fb8c00', '#c0a000', '#1e88e5', '#d81b60', '#8e24aa', '#757575'];
@@ -9,12 +10,15 @@
   const MARK_W = {1: 0.004, 2: 0.008, 3: 0.014};      // line width, part of the photo width
   const TEXT_H = {1: 0.034, 2: 0.048, 3: 0.068};      // text height, part of the photo width
   const r4 = x => Math.round(x * 10000) / 10000;
+  const pairs = p => !Array.isArray(p) ? [] : Array.isArray(p[0]) ? p : p.reduce((a, x, i) => (i % 2 ? a[a.length - 1].push(x) : a.push([x]), a), []);
+  const unpack = marks => (Array.isArray(marks) ? marks : []).map(m => m && {...m, p: pairs(m.p)});
+  const pack = marks => marks.map(m => ({...m, p: m.p.flat()}));
   const clean = marks => (marks || []).filter(m => m && m.p && m.p.length && (m.t !== 'text' || String(m.s || '').trim()))
     .map(m => ({t: m.t, col: m.col, w: m.w, p: m.p.map(q => [r4(q[0]), r4(q[1])]), ...(m.t === 'text' ? {s: String(m.s).slice(0, 120)} : {})}));
 
   // draws marks into an <svg> the size of the photo on screen (cw × ch)
   function render(svg, marks, cw, ch, opts = {}) {
-    svg.setAttribute('viewBox', `0 0 ${cw} ${ch}`);
+    svg.setAttribute('viewBox', `0 0 ${cw} ${ch}`); marks = unpack(marks);
     const sw = m => Math.max(1.5, (MARK_W[m.w] || MARK_W[2]) * cw);
     const P = q => `${(q[0] * cw).toFixed(1)},${(q[1] * ch).toFixed(1)}`;
     const out = [];
@@ -118,7 +122,7 @@
   // Opens the editor over everything. Resolves with {marks, blob} (blob null when all marks were taken off), or null if cancelled.
   function open(src, marks0 = [], {title = ''} = {}) {
     return new Promise(resolve => {
-      const me = {marks: JSON.parse(JSON.stringify(marks0 || [])), hist: [], fut: [], tool: 'ellipse', w: 2, col: DP.ls.get('dp.mkcol') || COLS[0], mode: 'draw', cur: null, pid: null};
+      const me = {marks: unpack(JSON.parse(JSON.stringify(marks0 || []))), hist: [], fut: [], tool: 'ellipse', w: 2, col: DP.ls.get('dp.mkcol') || COLS[0], mode: 'draw', cur: null, pid: null};
       const start = JSON.stringify(clean(me.marks));
       const d = document.createElement('dialog'); d.className = 'mk';
       d.innerHTML = `<div class="mk-top"><button class="mk-b" data-cancel>${esc(t('cancel'))}</button>
@@ -196,17 +200,17 @@
         const s = await askText(d, m.s); if (s && s !== m.s) { snap(); m.s = s; draw(); }
       };
       let closing = false;
-      const finish = v => { if (closing) return; closing = true; if (d.open) d.close(); d.remove(); resolve(v); };
+      const finish = v => { if (closing) return; closing = true; removeEventListener('resize', onResize); if (d.open) d.close(); d.remove(); resolve(v); };
       d.addEventListener('cancel', e => { e.preventDefault(); $('[data-cancel]', d).click(); });
       $('[data-cancel]', d).onclick = async () => { if (JSON.stringify(clean(me.marks)) !== start && !await DPUI.ask(t('mkDiscardAsk'), {ok: t('mkDiscard'), danger: true})) return; finish(null); };
       $('[data-done]', d).onclick = async () => {
         const marks = clean(me.marks);
         if (JSON.stringify(marks) === start) return finish(null);
         const btn = $('[data-done]', d); btn.disabled = true; btn.innerHTML = '<span class="spin sm"></span>';
-        try { finish({marks, blob: marks.length ? await flatten(src, marks) : null}); }
+        try { finish({marks: pack(marks), blob: marks.length ? await flatten(src, marks) : null}); }
         catch (e) { console.warn('mark save', e); btn.disabled = false; btn.textContent = t('done'); toast(t('mkFail'), true); }
       };
-      addEventListener('resize', () => { if (d.isConnected) z.fit(); });
+      const onResize = () => { if (d.isConnected) z.fit(); }; addEventListener('resize', onResize);
       img.onload = () => { $('.mk-load', d).remove(); z.fit(img.naturalWidth, img.naturalHeight); };
       img.onerror = () => { const l = $('.mk-load', d); if (l) l.innerHTML = `<p>${esc(t('mkNoPhoto'))}</p>`; };
       img.src = src;
@@ -225,5 +229,5 @@
     catch (e) { console.warn('mark', e); toast(t('mkFail'), true); return false; }
   }
 
-  window.DPMark = {open, render, flatten, editSaved, COLS};
+  window.DPMark = {open, render, flatten, editSaved, pack, unpack, COLS};
 })();

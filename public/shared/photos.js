@@ -66,6 +66,7 @@
   async function annotate(col, docId, id, blob, marks) {
     const cur = await DPStore.get(col, docId), p = cur && cur.photos && cur.photos[id];
     if (!p) throw new Error('nophoto');
+    marks = (marks || []).map(m => m && Array.isArray(m.p) && Array.isArray(m.p[0]) ? {...m, p: m.p.flat()} : m);   // Firestore: no list inside a list
     const by = DP.cur.user && DP.cur.user.uid, at = Date.now();
     const orig = p.orig || {url: p.url || '', path: p.path || ''};
     if (!marks.length || !blob) {
@@ -88,7 +89,8 @@
     }
     local[id] = URL.createObjectURL(blob);
     await qPut({id: id + '~m', pid: id, col, docId, path, blob, at, by});
-    await DPStore.set(col, docId, {photos: {[id]: {url: '', path, orig, marks, mn: n, mby: by, mat: at}}});
+    // others keep seeing the photo they had until the marked copy is up (this phone shows it already)
+    await DPStore.set(col, docId, {photos: {[id]: {url: p.url || '', path, orig, marks, mn: n, mby: by, mat: at}}});
     count(); bgSync(); upload();
   }
   // the picture under the marks (for marking again); a blob or http url, or '' when it can't be found

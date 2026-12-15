@@ -42,6 +42,7 @@ for (const app of ['management', 'workers']) {
   const check = (ok, what) => { log(ok ? 'ok' : 'FAIL', what); if (!ok) bad.push(`${ENGINE} ${app}: ${what}`); };
   p.on('pageerror', e => { log('pageerror', e.message); bad.push(`${ENGINE} ${app}: page error ${e.message}`); });
   p.on('dialog', d => d.accept());
+  p.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') log('console', m.type(), m.text().slice(0, 300)); });
   try {
     await p.goto(`${BASE}/${app}/index.html`);
     await p.evaluate(() => { localStorage.setItem('dp.lang', 'zh-Hans'); localStorage.removeItem('dp.demo.session'); }); await p.reload();
@@ -74,6 +75,7 @@ for (const app of ['management', 'workers']) {
       let m = await marksOf(p, id, pid);
       check(m && m.n === 3 && m.hasOrig && m.same === false, `saved: 3 marks, original kept, photo shows the marked copy (${JSON.stringify(m && {n: m.n, hasOrig: m.hasOrig, same: m.same})})`);
       check(m && m.marks.some(x => x.t === 'text' && x.s === '钻心虫洞'), 'the text mark keeps its words');
+      check(m && m.marks.every(x => Array.isArray(x.p) && !x.p.some(Array.isArray)), 'marks are saved without a list inside a list (Firestore refuses those)');
       await shot('3-viewer-marked');
       // open again: marks come back; delete one, undo, redo, then done
       await p.click('dialog.viewer [data-mark]');

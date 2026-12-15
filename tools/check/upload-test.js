@@ -87,6 +87,7 @@ const until = async (f, ms = 3000) => { const t0 = Date.now(); while (!f() && Da
   await app.P.annotate('problems', 'r4', 'p31', new Blob(['marked']), marks);
   let q7 = await qAll();
   check('marked offline: original and marked copy both wait on the phone', q7.length === 2 && q7.find(x => x.id === 'p31').asOrig === true && q7.find(x => x.id === 'p31~m').pid === 'p31', JSON.stringify(q7.map(x => [x.id, x.asOrig, x.pid])));
+  check('marks are stored without a list inside a list (Firestore refuses those)', !store['problems/r4'].photos.p31.marks.some(m => m.p.some(Array.isArray)));
   check('marked offline: the record keeps the marks and where the original is', store['problems/r4'].photos.p31.marks.length === 1 && store['problems/r4'].photos.p31.orig.path === 'photos/2026/problems/r4/p31.jpg' && /p31-m1\.jpg$/.test(store['problems/r4'].photos.p31.path));
   net.on = true; await app.P.upload();
   const d7 = server.docs['problems/r4'].photos.p31;
