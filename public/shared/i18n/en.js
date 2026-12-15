@@ -949,6 +949,7 @@ DP.words("en", {
 "unit": "Unit",
 "unpin": "Unpin",
 "upToDate": "You have the latest version",
+"upcomingMore": "{n} more coming up (starting later)",
 "updateLocGps": "Update location here (GPS)",
 "updateReady": "New version ready. Tap here to update",
 "updatedN": "Updated {n}",

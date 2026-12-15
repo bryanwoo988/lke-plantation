@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.3.9', date: '2026-12-15', items: {
+    'zh-Hans': ['工作列表在「今天」「明天」等下面，多了一行「接下来还有 N 项」，点一下就打开「接下来」。', '手机上的版本页：上面的卡片不再把名字切掉、日期挤成一直排，「检查更新」按钮移到下面一行。所有语言都检查过版面。'],
+    'zh-Hant': ['工作列表在「今天」「明天」等下面，多了一行「接下來還有 N 項」，點一下就打開「接下來」。', '手機上的版本頁：上面的卡片不再把名字切掉、日期擠成一直排，「檢查更新」按鈕移到下面一行。所有語言都檢查過版面。'],
+    en: ['The task list now shows a line "N more coming up" under Today, Tomorrow and the other ranges; tap it to open Upcoming.', 'Version page on phones: the top card no longer cuts the name or squeezes the date into a narrow column; Check for update moves to its own line. Layout checked in every language.'],
+    ms: ['Senarai tugas kini menunjukkan baris "N lagi akan datang" di bawah Hari ini, Esok dan lain-lain; tekan untuk membuka Akan datang.', 'Halaman versi di telefon: kad atas tidak lagi memotong nama atau menghimpit tarikh; butang Semak kemas kini pindah ke baris sendiri. Susun atur disemak dalam semua bahasa.'],
+  }},
   {v: '1.3.8', date: '2026-12-15', items: {
     'zh-Hans': ['画好新区块后按「保存」没有反应的问题修好了。原因是区块的角点格式资料库不接受，以前保存失败也没有提示。现在可以正常保存，修改旧区块的形状也一样。', '以后任何资料没有保存成功，都会跳出红色提示（例如「没有保存成功，请再试一次」），不会再没反应。', '在地图上点一棵树，多了「导航去这里（Google 地图）」按钮；点经纬度（树的资料、工作的 GPS）也一样，会打开 Google 地图，从你现在的位置导航过去。'],
     'zh-Hant': ['畫好新區塊後按「保存」沒有反應的問題修好了。原因是區塊的角點格式資料庫不接受，以前保存失敗也沒有提示。現在可以正常保存，修改舊區塊的形狀也一樣。', '以後任何資料沒有保存成功，都會跳出紅色提示（例如「沒有保存成功，請再試一次」），不會再沒反應。', '在地圖上點一棵樹，多了「導航去這裡（Google 地圖）」按鈕；點經緯度（樹的資料、工作的 GPS）也一樣，會打開 Google 地圖，從你現在的位置導航過去。'],

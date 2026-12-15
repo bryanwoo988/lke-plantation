@@ -949,6 +949,7 @@ DP.words("ms", {
 "unit": "Unit",
 "unpin": "Nyahpin",
 "upToDate": "Anda guna versi terkini",
+"upcomingMore": "{n} lagi akan datang (bermula kemudian)",
 "updateLocGps": "Kemas kini lokasi di sini (GPS)",
 "updateReady": "Versi baharu sedia. Tekan di sini untuk kemas kini",
 "updatedN": "{n} dikemas kini",

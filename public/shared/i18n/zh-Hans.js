@@ -949,6 +949,7 @@ DP.words("zh-Hans", {
 "unit": "单位",
 "unpin": "取消置顶",
 "upToDate": "已是最新版本",
+"upcomingMore": "接下来还有 {n} 项（开始日期在以后）",
 "updateLocGps": "在这里更新位置（GPS）",
 "updateReady": "有新版本，按这里更新",
 "updatedN": "已更新 {n} 个",

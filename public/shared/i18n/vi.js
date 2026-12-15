@@ -860,6 +860,7 @@ DP.words("vi", {
 "unit": "Đơn vị",
 "unpin": "Bỏ ghim",
 "upToDate": "Đang dùng bản mới nhất",
+"upcomingMore": "Còn {n} việc sắp tới (bắt đầu sau)",
 "updateLocGps": "Cập nhật vị trí tại đây (GPS)",
 "updateReady": "Có phiên bản mới. Nhấn vào đây để cập nhật",
 "updatedN": "Đã cập nhật {n}",

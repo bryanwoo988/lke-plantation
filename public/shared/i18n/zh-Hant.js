@@ -949,6 +949,7 @@ DP.words("zh-Hant", {
 "unit": "單位",
 "unpin": "取消置頂",
 "upToDate": "已是最新版本",
+"upcomingMore": "接下來還有 {n} 項（開始日期在以後）",
 "updateLocGps": "在這裏更新位置（GPS）",
 "updateReady": "有新版本，按這裏更新",
 "updatedN": "已更新 {n} 個",

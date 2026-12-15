@@ -860,6 +860,7 @@ DP.words("id", {
 "unit": "Satuan",
 "unpin": "Lepas sematan",
 "upToDate": "Sudah versi terbaru",
+"upcomingMore": "{n} lagi akan datang (mulai nanti)",
 "updateLocGps": "Perbarui lokasi di sini (GPS)",
 "updateReady": "Ada versi baru. Ketuk di sini untuk memperbarui",
 "updatedN": "{n} diperbarui",

@@ -21,7 +21,7 @@
         <select data-type><option value="">${esc(t('allTypes'))}</option>${App.types.map(ty => `<option value="${ty.id}">${esc(L.typeName(ty))}</option>`).join('')}</select>
         <select data-who><option value="">${esc(t('everyone'))}</option>${App.users.filter(u => u.active !== false).map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
       </div>
-      <div class="chips" data-tabs></div><div data-list></div>`;
+      <div class="chips" data-tabs></div><div data-up></div><div data-list></div>`;
     const q = s => $(s, el);
     q('[data-type]').value = st.type; q('[data-who]').value = st.who;
     q('[data-new]').onclick = () => App.go('newtask', {site: st.site});
@@ -32,7 +32,9 @@
     q('[data-who]').onchange = e => { st.who = e.target.value; draw(); };
     q('[data-tabs]').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { st.tab = b.dataset.tab; draw(); } };
     q('[data-list]').onclick = e => { const b = e.target.closest('[data-task]'); if (b) App.go('task', {id: b.dataset.task}); };
-    let un = null;
+    // tasks that start after this range: a line "N more coming up" that opens Upcoming, so they are never thought lost
+    let un = null, unUp = null, later = [], rangeEnd = '';
+    q('[data-up]').onclick = e => { if (e.target.closest('[data-goup]')) { st.range = 'upcoming'; DP.ls.set('dp.tr', st.range); load(); } };
     function load() {
       $$('[data-r]', el).forEach(b => b.classList.toggle('on', b.dataset.r === st.range));
       if (un) un();
@@ -40,12 +42,17 @@
       q('[data-list]').innerHTML = '<div class="center"><div class="spin"></div></div>';
       // look back far enough to catch tasks that started earlier and still run (or are overdue) in this range
       un = App.watch('tasks', TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b), l => { tasks = l.filter(x => x.status !== 'cancelled' && L.inRange(x, a, b)); draw(); });
+      if (unUp) { unUp(); unUp = null; } later = []; rangeEnd = b;
+      const upEnd = RANGES.upcoming()[1];
+      if (st.range !== 'upcoming' && b < upEnd) unUp = App.watch('tasks', TaskOps.query(DP.addDays(b, 1), upEnd), l => { later = l.filter(x => x.status !== 'cancelled' && x.date > rangeEnd); draw(); });
     }
     function draw() {
       const base = tasks.filter(x => (!st.site || x.site === st.site) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who)));
       const isTab = (x, k) => k === 'all' || (k === 'flagged' ? L.taskFlags(x).length > 0 : k === 'overdue' ? L.timeState(x) === 'overdue' : x.status === k);
       const count = k => base.filter(x => isTab(x, k)).length;
       q('[data-tabs]').innerHTML = TABS.filter(k => k !== 'overdue' || count(k) || st.tab === k).map(k => `<button class="chip ${st.tab === k ? 'on' : ''} ${k === 'overdue' ? 'bad' : ''}" data-tab="${k}">${esc(t(k === 'all' ? 'all' : k === 'flagged' ? 'flagged' : k === 'overdue' ? 'ts_overdue' : 'st_' + k))}<small>${count(k)}</small></button>`).join('');
+      const nUp = later.filter(x => (!st.site || x.site === st.site) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who))).length;
+      q('[data-up]').innerHTML = nUp && st.range !== 'upcoming' ? `<button class="upline" data-goup>${icon('cal')}<span>${esc(t('upcomingMore', {n: nUp}))}</span>${icon('chevR')}</button>` : '';
       const list = base.filter(x => isTab(x, st.tab)).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
       if (!list.length) { q('[data-list]').innerHTML = `<div class="card">${empty('tasks', t('noTasks'), t('noTasksHint'), `<button class="btn primary" data-new2>${icon('plus')}${esc(t('newTask'))}</button>`)}</div>`; const n = q('[data-new2]'); if (n) n.onclick = () => App.go('newtask'); return; }
       const days = [...new Set(list.map(x => x.date))];

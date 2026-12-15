@@ -1091,8 +1091,9 @@ html.wdragging .leaflet-container *{pointer-events:none}
 @media (max-width:600px){
   .hero-card{flex-wrap:wrap;row-gap:14px}
   .hero-card>.grow{flex:1 1 0;min-width:0}
-  .hero-card>.grow h1,.hero-card>.grow h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hero-card>.grow p{overflow-wrap:anywhere}
+  .hero-card>.grow h1,.hero-card>.grow h2{overflow-wrap:break-word}
+  .hero-card>.grow p{overflow-wrap:break-word}
+  .hero-card>.btn{flex:1 1 100%;justify-content:center}
   .hero-card>.row{flex:1 1 100%;display:flex;gap:10px}
   .hero-card>.row .btn{flex:1;justify-content:center}
   .hero-card .pill{white-space:nowrap;max-width:100%}
@@ -1172,3 +1173,7 @@ html.wdragging .leaflet-container *{pointer-events:none}
 
 /* 1.3.4 a map never draws over the header: everything Leaflet draws stays inside its own box */
 .leaflet-container{isolation:isolate}
+/* task list: "N more coming up" under the day tabs, opens Upcoming */
+.upline{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,var(--brand) 9%,var(--card,#fff));color:var(--brand);font-weight:700;font-size:14.5px;text-align:left;border:1px solid color-mix(in srgb,var(--brand) 18%,transparent)}
+.upline span{flex:1;min-width:0}
+.upline svg.i{width:18px;height:18px;flex:none}

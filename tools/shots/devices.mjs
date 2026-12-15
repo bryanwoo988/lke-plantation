@@ -10,6 +10,9 @@ const SIZES = {
   'fold-closed': [344, 882, true], 'fold-open': [673, 841, true], 'ipad': [820, 1180, true], 'ipad-land': [1180, 820, true],
   'laptop': [1366, 768, false], 'desktop': [1920, 1080, false], 'phone-land': [844, 390, true],
 };
+// every language: the first one gets the full check (also scrolling under the header), the others the text checks
+const LANGS = {management: ['en', 'zh-Hans', 'ms', 'zh-Hant'], workers: ['en', 'zh-Hans', 'ms', 'my', 'km', 'th', 'vi', 'id', 'bn', 'ne', 'zh-Hant']};
+const onlyLang = process.env.LANG_ONLY ? process.env.LANG_ONLY.split(',') : null;
 const only = process.env.SIZE ? process.env.SIZE.split(',') : Object.keys(SIZES);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
@@ -37,8 +40,11 @@ for (const size of only) {
     if (tid) steps.push(['tree', {id: tid}]);
     if (task) steps.push(['task', {id: task}]);
     for (const tab of ['types', 'words', 'measure', 'units']) if (ids.includes('settings')) steps.push(['settings', {tab}]);
+    const langs = LANGS[app].filter(l => !onlyLang || onlyLang.includes(l));
+    for (const [li, lang] of langs.entries()) {
+    await p.evaluate(l => DP.setLang(l), lang); await sleep(1500);
     for (const [id, params] of steps) {
-      const name = id + (params.tab ? '-' + params.tab : '');
+      const name = id + (params.tab ? '-' + params.tab : '') + '-' + lang;
       errs.length = 0;
       await p.evaluate((id, params) => { try { App.go(id, params); } catch (e) {} window.scrollTo(0, 0); }, id, params); await sleep(1300);
       const check = () => p.evaluate(() => {
@@ -61,10 +67,13 @@ for (const size of only) {
             for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const rg = document.createRange(); rg.selectNodeContents(n); for (const x of rg.getClientRects()) if (x.width > 0) tops.push(x.top); }
             tops.sort((a, b) => a - b);
             const lines = tops.reduce((n, y, i) => n + (i === 0 || y - tops[i - 1] > fs * 0.6 ? 1 : 0), 0);
-            if (lines >= 3 && txt.length / lines <= 3) out.push(`squeezed "${short}" ${lines} lines in ${Math.round(r.width)}px`);
+            // squeezed: a few letters per line, or 3+ lines in a column narrower than about 6 letters
+            if (lines >= 3 && (txt.length / lines <= 3 || r.width < fs * 6)) out.push(`squeezed "${short}" ${lines} lines in ${Math.round(r.width)}px`);
           }
           if (!inScroller && (r.right > W + 2 || r.left < -2)) out.push(`sticks out "${short}" ${Math.round(Math.max(r.right - W, -r.left))}px`);
           const s = getComputedStyle(e);
+          // a title or name cut short with … (lists may shorten long text on purpose, titles may not)
+          if (/^H[123]$/.test(e.tagName) && s.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 2) out.push(`title cut with … "${short}"`);
           if (e.children.length === 0 && s.overflow === 'hidden' && s.textOverflow !== 'ellipsis' && s.webkitLineClamp === 'none' && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 3)) out.push(`cut off "${short}"`);
         });
         // buttons and fields that stick out
@@ -94,14 +103,16 @@ for (const size of only) {
       let bad = await check();
       const scrollTo = y => p.evaluate(y => { const c = document.querySelector('.content.full'); if (c) return; window.scrollTo(0, y); for (const s of document.querySelectorAll('.main,.content')) s.scrollTop = y; }, y);
       const maxY = await p.evaluate(() => Math.max(document.scrollingElement.scrollHeight, ...[...document.querySelectorAll('.main,.content')].map(e => e.scrollHeight)) - innerHeight);
-      for (const y of [120, 260, 420, 640, 900].filter(y => y < maxY + 60)) { await scrollTo(y); await sleep(120); bad = bad.concat(await over()); }
-      if (maxY > 1000) { await scrollTo(maxY); await sleep(150); bad = bad.concat(await over(), await check()); }
+      if (li === 0) for (const y of [120, 260, 420, 640, 900].filter(y => y < maxY + 60)) { await scrollTo(y); await sleep(120); bad = bad.concat(await over()); }
+      if (maxY > 1000) { await scrollTo(maxY); await sleep(150); bad = bad.concat(li === 0 ? await over() : [], await check()); }
       if (errs.length) bad.push('page error: ' + errs[0]);
       bad = [...new Set(bad)];
       all.push(`${app} #${name}: ${bad.length ? bad.join(' | ') : 'ok'}`);
       if (bad.length) { report.push(`${app} #${name}: ` + bad.slice(0, 10).join(' | ')); await scrollTo(0); await sleep(100); await p.screenshot({path: `${OUT}/${app}-${name}.png`}); }
     }
-    // dialogs: the new-task form, a person, the language menu
+    }
+    // dialogs: the new-task form, a person, the language menu (in English, usually the longest)
+    await p.evaluate(() => DP.setLang('en')); await sleep(1000);
     const sheets = app === 'management' ? [['newtask', '[data-ty]'], ['people', '[data-add]'], ['settings-words', '[data-wx]']] : [['report', null]];
     for (const [pg, btn] of sheets) {
       const [id, tab] = pg.split('-');

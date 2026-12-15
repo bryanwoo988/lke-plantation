@@ -33,6 +33,13 @@ for (const [name, w, h, touch] of [['phone', 390, 844, true], ['desktop', 1440, 
     const inList = await p.evaluate(id => !!document.querySelector(`[data-task="${id}"]`), tk.id);
     await p.screenshot({path: `${OUT}/${name}-list.png`});
     check(inList, `after saving, the task list shows it (${await p.evaluate(() => location.hash)})`);
+    // on Today, a line says how many start later, and tapping it opens Upcoming
+    await p.evaluate(() => App.go('tasks', {range: 'today'})); await sleep(1500);
+    const up = await p.evaluate(() => { const b = document.querySelector('.upline'); return b ? b.textContent.trim() : ''; });
+    check(/\d/.test(up), `Today shows the coming-up line ("${up}")`);
+    if (up) { await p.click('.upline'); await sleep(1500); }
+    const onUp = await p.evaluate(id => !!document.querySelector('[data-r="upcoming"].on') && !!document.querySelector(`[data-task="${id}"]`), tk.id);
+    check(onUp, 'tapping it opens Upcoming with the task');
     await p.evaluate(u => { App.user = {...App.user, uid: u}; App.go('home'); }, tk.assignees[0]); await sleep(1800);
     const home = await p.evaluate(id => ({sec: /接下来的工作/.test(document.body.textContent), card: !!document.querySelector(`[data-work="${id}"]`)}), tk.id);
     await p.screenshot({path: `${OUT}/${name}-home.png`});
