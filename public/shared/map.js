@@ -284,7 +284,7 @@
         // keep the trees clear of the buttons and chips that sit on the map
         const r = el.getBoundingClientRect(), vis = n => n && !n.hidden && n.offsetHeight ? n.getBoundingClientRect() : null;
         const ly = vis(lay), st = vis(stat), bt = vis(layers), cap = (v, m) => Math.round(Math.max(10, Math.min(v + 10, m)));
-        const top = cap(ly ? ly.bottom - r.top : 0, r.height * .3), bottom = cap(st ? r.bottom - st.top : 0, r.height * .3), right = cap(bt ? r.right - bt.left : 0, r.width * .25);
+        const top = cap(ly ? ly.bottom - r.top : 0, r.height * .3), bottom = cap(st ? r.bottom - st.top : 0, r.height * .45), right = cap(bt ? r.right - bt.left : 0, r.width * .25);
         if (r.width && r.height) map.fitBounds(all, {paddingTopLeft: [10, top], paddingBottomRight: [right, bottom], maxZoom: 19});
         else map.fitBounds(all.pad(0.08), {maxZoom: 19});
         return true;
