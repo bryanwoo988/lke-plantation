@@ -1,0 +1,17 @@
+# key	text
+tc_r7	7 hari
+tc_r30	30 hari
+tc_r1y	1 tahun
+tc_all	Semua
+tc_vsPrev	dibanding sebelumnya
+tc_ok	Normal
+tc_out	Di luar batas
+tc_none	Tidak ada catatan pada periode ini
+supplier	Pemasok
+receivedBy	Diterima oleh
+takenBy	Diambil oleh
+backfillHint	Tanggal lalu boleh untuk catatan lama.
+enterDate	Pilih tanggal
+fillRequired	Mohon isi: {f}
+editRecord	Ubah catatan
+editedBy	diubah oleh {n}

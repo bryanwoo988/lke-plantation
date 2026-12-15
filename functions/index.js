@@ -115,7 +115,12 @@ async function giver(req) {
 // Save a person (new or changed). Phone numbers are kept unique through phones/{phone}.
 exports.saveUser = onCall(async req => {
   const {me, may, settings} = await giver(req);
-  const {uid, name, phone, role, roleId = null, lang = 'zh-Hans', active = true, sites = []} = req.data || {};
+  const {uid, name, phone, role, roleId = null, lang = 'zh-Hans', active = true, sites = [], permOver} = req.data || {};
+  const PERM_KEYS = ['people', 'trees', 'assign', 'review', 'problems', 'stock', 'measure', 'reports', 'audit', 'settings'];
+  if (permOver !== undefined) {
+    if (!['superadmin', 'management'].includes(me.role)) throw new HttpsError('permission-denied', 'perms');
+    if (!permOver || typeof permOver !== 'object' || Array.isArray(permOver) || Object.entries(permOver).some(([k, v]) => !PERM_KEYS.includes(k) || typeof v !== 'boolean')) fail('bad-perms');
+  }
   if (!name || !String(name).trim() || String(name).length > 80) fail('bad-name');
   if (!isE164(phone)) fail('bad-phone');
   if (!ROLES.includes(role) || !may.includes(role)) throw new HttpsError('permission-denied', 'role');
@@ -138,6 +143,7 @@ exports.saveUser = onCall(async req => {
     if (old && old.data().phone !== phone) tx.delete(db.doc(`phones/${old.data().phone}`));
     tx.set(db.doc(`phones/${phone}`), {uid: id});
     tx.set(db.doc(`users/${id}`), {name: keepName, phone, role, roleId: roleId || null, lang, active: !!active, sites,
+      ...(permOver !== undefined ? {permOver: ['superadmin', 'worker'].includes(role) ? {} : permOver} : {}),
       ...(old ? {} : {createdAt: Date.now(), createdBy: req.auth.uid}),
       updatedAt: Date.now(), updatedBy: req.auth.uid, deleted: FieldValue.delete()}, {merge: true});
   });

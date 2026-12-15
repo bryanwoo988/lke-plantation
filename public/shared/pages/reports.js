@@ -9,12 +9,13 @@
     const thisYear = new Date().getFullYear();
     const st = {year: +p.year || thisYear, n: p.n ? +p.n : null, site: p.site || '', block: p.block || '', metric: 'harvested'};
     let data = null;
-    el.innerHTML = DPUI.mtitle(t('nav_yield')) + `<div class="pagehead"><p>${esc(t('yieldLead'))}</p><button class="btn line" data-export>${icon('download')}${esc(t('exportExcel'))}</button></div>
+    el.innerHTML = DPUI.mtitle(t('nav_yield')) + `<div class="pagehead"><p>${esc(t('yieldLead'))}</p><div class="row">${PC.xbtn(t('x_harvest'))}<button class="btn line" data-export>${icon('download')}${esc(t('exportExcel'))}</button></div></div>
       <div class="toolbar"><select data-year>${Array.from({length: 10}, (_, i) => thisYear - i).map(y => `<option${y === st.year ? ' selected' : ''}>${y}</option>`).join('')}</select><div class="seg" data-metric><button data-m="harvested">${esc(t('harvested'))}</button><button data-m="tied">${esc(t('tied'))}</button></div></div>
       <div data-body><div class="loading"><div class="spin"></div></div></div>`;
     $('[data-year]', el).onchange = e => { st.year = +e.target.value; st.n = null; st.site = ''; st.block = ''; load(); };
     $('[data-metric]', el).onclick = e => { const b = e.target.closest('[data-m]'); if (b) { st.metric = b.dataset.m; draw(); } };
     $('[data-export]', el).onclick = () => exportNow();
+    PC.wireX(el, () => PX.harvest({site: st.site}));
     async function load() {
       $('[data-body]', el).innerHTML = '<div class="loading"><div class="spin"></div></div>';
       const y = st.year, sites = App.mySites();

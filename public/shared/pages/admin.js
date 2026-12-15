@@ -31,7 +31,16 @@
         measure: () => `<div class="stack">${(S.measureItems || []).map((m, i) => `<div class="card mitem" data-mi="${i}"><div class="grid4"><label class="field"><span>${esc(t('itemName'))}</span><input data-f="name" value="${esc(m.name)}"></label><label class="field"><span>${esc(t('unit'))}</span><input data-f="unit" value="${esc(m.unit || '')}"></label><label class="field"><span>${esc(t('minNormal'))}</span><input data-f="min" type="number" step="any" value="${esc(m.min ?? '')}"></label><label class="field"><span>${esc(t('maxNormal'))}</span><input data-f="max" type="number" step="any" value="${esc(m.max ?? '')}"></label></div>
             <div class="row sp"><label class="switch"><input type="checkbox" data-f="onDash" ${m.onDash ? 'checked' : ''}><span></span>${esc(t('showOnDash'))}</label><button class="btn sm ghost danger" data-delm="${i}">${icon('trash')}${esc(t('delete'))}</button></div></div>`).join('')}
             <div class="row sp"><button class="btn line" data-addm>${icon('plus')}${esc(t('addMeasureItem'))}</button><button class="btn primary" data-savem>${esc(t('save'))}</button></div></div>`,
-        units: () => listEditor('units', S.units || [], u => window.unitName ? unitName(u) : u),
+        units: () => {
+          const sf = {...L.DEFAULT_SETTINGS.stockFields, ...(S.stockFields || {})}, seg = (k, m) => `<div class="seg sm" data-sfm="${esc(k)}">${['off', 'optional', 'required'].map(x => `<button data-m="${x}" class="${m === x ? 'on' : ''}">${esc(t('fm_' + x))}</button>`).join('')}</div>`;
+          return `<div class="stack"><div><h3 class="sub-h">${esc(t('stockKinds'))}</h3>${listEditor('stockKinds', S.stockKinds || L.DEFAULT_SETTINGS.stockKinds, k => window.stockKindName ? stockKindName(k) : k)}</div>
+          <div><h3 class="sub-h">${esc(t('set_unitsOnly'))}</h3>${listEditor('units', S.units || [], u => window.unitName ? unitName(u) : u)}</div>
+          <div class="card"><div class="card-h"><h3>${esc(t('stockForm'))}</h3></div><p class="muted sm">${esc(t('stockFormHint'))}</p>
+            <div class="fmodes"><div class="fm"><span>${esc(t('item'))} · ${esc(t('quantity'))} · ${esc(t('date'))}</span>${pill(t('fm_required'), 'green')}</div>
+            ${['supplier', 'site', 'block', 'person', 'note'].map(f => `<div class="fm"><span>${esc(t(f === 'person' ? 'sf_person' : f === 'supplier' ? 'sf_supplier' : f))}</span>${seg(f, sf[f])}</div>`).join('')}
+            ${(S.stockCustom || []).map((c, i) => `<div class="fm" data-sc="${i}"><span class="inwrap grow"><input data-scn value="${esc(c.name)}"></span>${seg('c' + i, c.mode || 'optional')}<button class="iconbtn sm" data-scdel="${i}" aria-label="${esc(t('delete'))}">${icon('trash')}</button></div>`).join('')}</div>
+            <div class="row sp" style="margin-top:12px"><button class="btn line" data-scadd>${icon('plus')}${esc(t('addField'))}</button><button class="btn primary" data-sfsave>${esc(t('save'))}</button></div></div></div>`;
+        },
       }[tab])();
       wire(body);
     }
@@ -59,12 +68,23 @@
       on('[data-adds]', async () => { const code = $('[name=code]', body).value.trim().toUpperCase(), name = $('[name=name]', body).value.trim(); if (!/^[A-Z]{1,4}$/.test(code)) return toast(t('siteCodeBad'), true); if (!name) return toast(t('enterName'), true); const old = await DPStore.get('sites', code); if (old && !old.deleted) return toast(t('siteCodeUsed'), true); await DPStore.set('sites', code, {name, order: App.sites.length, deleted: false}); App.audit('siteAdd', code, {name}); toast(t('saved')); });
       // simple lists
       $$('[data-addf]', body).forEach(f => f.onsubmit = e => { e.preventDefault(); const k = f.dataset.addf, v = f.elements.v.value.trim(); if (!v) return; const l = S[k] || []; if (l.includes(v)) return toast(t('alreadyThere'), true); saveS({[k]: [...l, v]}, k); });
-      on('[data-rm]', async b => { const k = b.closest('[data-list]').dataset.list, l = (S[k] || []).slice(); const v = l[+b.dataset.rm]; if (await ask(t('removeAsk', {v: k === 'problemKinds' && BUILTIN_KINDS.includes(v) ? t('pk_' + v) : v}), {ok: t('delete'), danger: true})) { l.splice(+b.dataset.rm, 1); saveS({[k]: l}, k); } });
+      on('[data-rm]', async b => { const k = b.closest('[data-list]').dataset.list, l = (S[k] || []).slice(); const v = l[+b.dataset.rm]; if (await ask(t('removeAsk', {v: k === 'problemKinds' && BUILTIN_KINDS.includes(v) ? t('pk_' + v) : k === 'stockKinds' && window.stockKindName ? stockKindName(v) : v}), {ok: t('delete'), danger: true})) { l.splice(+b.dataset.rm, 1); saveS({[k]: l}, k); } });
       // measurement items
       const readM = () => $$('[data-mi]', body).map(c => { const g = f => c.querySelector(`[data-f="${f}"]`); const old = (S.measureItems || [])[+c.dataset.mi] || {}; return {id: old.id || 'm' + DP.newId().slice(0, 6), name: g('name').value.trim(), unit: g('unit').value.trim(), min: g('min').value === '' ? null : +g('min').value, max: g('max').value === '' ? null : +g('max').value, onDash: g('onDash').checked}; });
       on('[data-addm]', () => saveS({measureItems: [...readM(), {id: 'm' + DP.newId().slice(0, 6), name: t('newItem'), unit: '', min: null, max: null, onDash: false}]}, 'measureItems'));
       on('[data-savem]', () => { const l = readM(); if (l.some(x => !x.name)) return toast(t('enterName'), true); saveS({measureItems: l}, 'measureItems'); });
       on('[data-delm]', async b => { if (await ask(t('deleteMeasureAsk'), {danger: true, ok: t('delete')})) { const l = readM(); l.splice(+b.dataset.delm, 1); saveS({measureItems: l}, 'measureItems'); } });
+      // store form fields
+      $$('[data-sfm]', body).forEach(sg => sg.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; $$('[data-m]', sg).forEach(x => x.classList.toggle('on', x === b)); });
+      const readSF = () => {
+        const m = k => (($(`[data-sfm="${k}"] [data-m].on`, body) || {}).dataset || {}).m || 'off';
+        const fields = Object.fromEntries(['supplier', 'site', 'block', 'person', 'note'].map(f => [f, m(f)]));
+        const custom = $$('[data-sc]', body).map(r => { const i = +r.dataset.sc, old = (S.stockCustom || [])[i] || {}; return {id: old.id || 'c' + DP.newId().slice(0, 6), name: $('[data-scn]', r).value.trim(), mode: m('c' + i)}; });
+        return {fields, custom};
+      };
+      on('[data-sfsave]', () => { const {fields, custom} = readSF(); if (custom.some(c => !c.name)) return toast(t('enterName'), true); saveS({stockFields: fields, stockCustom: custom}, 'stockFields'); });
+      on('[data-scadd]', () => { const {fields, custom} = readSF(); saveS({stockFields: fields, stockCustom: [...custom.filter(c => c.name), {id: 'c' + DP.newId().slice(0, 6), name: t('newField'), mode: 'optional'}]}, 'stockFields'); });
+      on('[data-scdel]', async b => { if (!await ask(t('removeAsk', {v: (S.stockCustom || [])[+b.dataset.scdel].name}), {danger: true, ok: t('delete')})) return; const {fields, custom} = readSF(); custom.splice(+b.dataset.scdel, 1); saveS({stockFields: fields, stockCustom: custom}, 'stockFields'); });
       // task types
       $$('[data-fm]', body).forEach(sg => sg.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; $$('[data-m]', sg).forEach(x => x.classList.toggle('on', x === b)); });
       on('[data-savety]', b => saveType(b.closest('[data-ty]')));

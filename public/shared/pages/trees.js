@@ -149,7 +149,7 @@
     const st = {site: p.site || App.site(), q: '', f: p.f || 'all', block: p.block || '', shown: 150, sel: new Set()};
     let trees = [], ctx = {};
     el.innerHTML = DPUI.mtitle(t('nav_trees')) + `<div class="pagehead"><p>${esc(t('treesLead'))}</p><div class="row">
-        <button class="btn line" data-export>${icon('download')}${esc(t('exportExcel'))}</button>
+        ${App.isMgmt() ? PC.xbtn() : `<button class="btn line" data-export>${icon('download')}${esc(t('exportExcel'))}</button>`}
         ${App.isMgmt() ? `<button class="btn line" data-import>${icon('upload')}${esc(t('importExcel'))}</button>` : ''}
         <button class="btn primary" data-add>${icon('plus')}${esc(t('addTree'))}</button></div></div>
       <div class="toolbar">${App.siteSel(st.site)}<select data-block></select>${PC.searchBox(t('searchTree'))}</div>
@@ -161,7 +161,8 @@
     $('[data-f]', el).onclick = e => { const b = e.target.closest('[data-k]'); if (b) { st.f = b.dataset.k; st.shown = 150; draw(); } };
     $('[data-add]', el).onclick = () => addTree(st.site);
     const imp = $('[data-import]', el); if (imp) imp.onclick = () => App.go('import');
-    $('[data-export]', el).onclick = () => exportTrees(rows(), st.site, ctx);
+    const oe = $('[data-export]', el); if (oe) oe.onclick = () => exportTrees(rows(), st.site, ctx);
+    PC.wireX(el, () => PX.trees({site: st.site, blocks: st.block ? [st.block] : []}));
     let stopT = null;
     function load() { if (stopT) stopT(); if (ctx.stop) ctx.stop(); trees = []; stopT = PC.liveTrees(st.site, l => { trees = l; draw(); }); ctx = PC.siteCtx(st.site, c => { ctx = c; draw(); }); }
     const test = {all: () => true, red: x => L.redReasons(x, ctx).length > 0, noloc: x => !hasLoc(x), novar: x => !x.variety, noplant: x => !x.planted, dead: x => x.status === 'dead' || x.status === 'replant'};
@@ -275,7 +276,7 @@
         <div class="stack">
           <div class="card"><div class="card-h"><h3>${icon('fruit')}${esc(t('seasonRecord'))}</h3>${canEdit ? `<button class="btn sm soft" data-man>${icon('plus')}${esc(t('addPastSeason'))}</button>` : ''}</div>
             ${keys.length ? `<table class="tbl"><thead><tr><th>${esc(t('season'))}</th><th class="r">${esc(t('tied'))}</th><th class="r">${esc(t('harvested'))}</th><th class="r">${esc(t('diff'))}</th></tr></thead><tbody>${keys.map(k => { const v = y[k]; const d = v.harvested - v.tied; return `<tr><td>${sLabel(k)}</td><td class="r num">${fmt.n(v.tied)}</td><td class="r num">${fmt.n(v.harvested)}</td><td class="r num ${d > 0 ? 'bad' : ''}">${d > 0 ? '+' : ''}${fmt.n(d)}</td></tr>`; }).join('')}</tbody></table>` : empty('fruit', t('noSeasonYet'), t('noSeasonHint'))}</div>
-          ${girths.length > 1 ? `<div class="card"><div class="card-h"><h3>${icon('trend')}${esc(t('girthTrend'))}</h3></div>${PC.lineChart([{name: t('girthCm'), pts: girths}], {h: 160, unit: 'cm'})}</div>` : ''}
+          ${girths.length > 1 ? `<div class="card"><div class="card-h"><h3>${icon('trend')}${esc(t('girthTrend'))}</h3></div>${PC.lineChart([{name: t('girthCm'), pts: girths}], {unit: 'cm', key: 'girth'})}</div>` : ''}
           <div class="card"><div class="card-h"><h3>${icon('history')}${esc(t('history'))}</h3><span class="muted">${fmt.n(events.length)}</span></div>
             ${events.length ? `<div class="timeline">${events.slice(0, 80).map(ev => `<div class="tl ${ev.red ? 'red' : ''}" ${ev.task ? `data-task="${esc(ev.task)}"` : ev.prob ? `data-prob="${esc(ev.prob)}"` : ''}><span class="tl-ic">${icon(ev.ic)}</span><div><b>${esc(ev.title)}</b>${ev.text ? `<p>${esc(ev.text)}</p>` : ''}<small>${esc(PC.dayLabel(ev.date))} · ${esc(App.userName(ev.by))}</small></div></div>`).join('')}</div>` : empty('history', t('noHistory'))}</div>
         </div></div>`;
@@ -342,9 +343,10 @@
   // ---------- trees without a good location ----------
   App.page('locations', {title: 'nav_locations', icon: 'pin', perm: 'trees', render(el, p) {
     let site = p.site || App.site(), trees = [], q = '';
-    el.innerHTML = DPUI.mtitle(t('nav_locations')) + `<div class="pagehead"><p>${esc(t('locationsLead'))}</p></div>
+    el.innerHTML = DPUI.mtitle(t('nav_locations')) + `<div class="pagehead"><p>${esc(t('locationsLead'))}</p>${PC.xbtn()}</div>
       <div class="toolbar">${App.siteSel(site)}${PC.searchBox(t('searchTree'))}</div><div data-list></div>`;
     PC.wireSite(el, s => { site = s; load(); });
+    PC.wireX(el, () => PX.noLoc({site}));
     $('[data-q]', el).oninput = e => { q = e.target.value.trim().toUpperCase().replace(/\s/g, ''); draw(); };
     let stopT = null;
     function load() { if (stopT) stopT(); trees = []; stopT = PC.liveTrees(site, l => { trees = l; draw(); }); }
@@ -366,8 +368,9 @@
   // ---------- import trees from Excel ----------
   App.page('import', {title: 'nav_import', icon: 'upload', perm: 'trees', show: u => DP.isMgmt(u), nav: 'trees', render(el) {
     let res = null, m = null;
-    el.innerHTML = DPUI.mtitle(t('nav_import')) + `<div class="pagehead"><p>${esc(t('importLead'))}</p></div>
+    el.innerHTML = DPUI.mtitle(t('nav_import')) + `<div class="pagehead"><p>${esc(t('importLead'))}</p>${PC.xbtn(t('x_trees'))}</div>
       <label class="drop" data-drop>${icon('upload')}<b>${esc(t('dropExcel'))}</b><small>${esc(t('dropExcelHint'))}</small><input type="file" accept=".xlsx" hidden></label><div data-res></div>`;
+    PC.wireX(el, () => PX.trees({}));
     const drop = $('[data-drop]', el), inp = $('input', drop);
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); };

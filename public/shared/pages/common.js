@@ -157,29 +157,151 @@
     return {get: () => cur, check, clear() { inp.value = ''; ok.innerHTML = ''; cur = null; }};
   };
 
-  // ---------- charts (plain SVG) ----------
-  const PAL = ['#0a5440', '#e0b400', '#2a7cff', '#e0393e', '#8b5cf6', '#0e9aa7', '#c27c00', '#7a5230'];
+  // ---------- trend charts (interactive SVG, drawn at real pixel size) ----------
+  // Colours come from the theme, so the chart follows the chosen appearance.
+  const PAL = ['var(--accent)', 'var(--info)', '#a855f7', '#14b8a6', 'var(--warn)', '#ec4899', '#84cc16', '#f97316'];
   C.PAL = PAL;
-  // series: [{name, color, pts: [{x: ms, y}]}], band: {min, max}
-  C.lineChart = (series, {band, h = 200, unit = ''} = {}) => {
-    const all = series.flatMap(s => s.pts); if (!all.length) return '';
-    const W = 640, H = h, P = {l: 40, r: 12, t: 12, b: 26};
-    let x0 = Math.min(...all.map(p => p.x)), x1 = Math.max(...all.map(p => p.x)); if (x0 === x1) { x0 -= 864e5; x1 += 864e5; }
-    let y0 = Math.min(...all.map(p => p.y), band && band.min != null ? band.min : Infinity), y1 = Math.max(...all.map(p => p.y), band && band.max != null ? band.max : -Infinity);
-    const pad = (y1 - y0) * 0.15 || 1; y0 -= pad; y1 += pad;
-    const X = x => P.l + (x - x0) / (x1 - x0) * (W - P.l - P.r), Y = y => P.t + (1 - (y - y0) / (y1 - y0)) * (H - P.t - P.b);
-    const ticks = [0, .5, 1].map(k => y0 + (y1 - y0) * k);
-    let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">`;
-    ticks.forEach(v => { svg += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${+v.toFixed(2)}</text>`; });
-    if (band && (band.min != null || band.max != null)) { const a = Y(band.max != null ? band.max : y1), b = Y(band.min != null ? band.min : y0); svg += `<rect x="${P.l}" y="${a}" width="${W - P.l - P.r}" height="${Math.max(0, b - a)}" class="band"/>`; }
-    [x0, (x0 + x1) / 2, x1].forEach((v, i) => { svg += `<text x="${X(v)}" y="${H - 6}" text-anchor="${['start', 'middle', 'end'][i]}" class="ax">${esc(fmt.date(v))}</text>`; });
-    series.forEach((s, i) => {
-      const c = s.color || PAL[i % PAL.length], pts = s.pts.slice().sort((a, b) => a.x - b.x);
-      svg += `<polyline fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p => X(p.x) + ',' + Y(p.y)).join(' ')}"/>`;
-      pts.forEach(p => { const bad = band && ((band.min != null && p.y < band.min) || (band.max != null && p.y > band.max)); svg += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${bad ? 4.5 : 3.2}" fill="${bad ? '#e0393e' : c}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(s.name)} · ${esc(fmt.date(p.x))} · ${p.y}${esc(unit)}</title></circle>`; });
-    });
-    return svg + '</svg>' + (series.length > 1 ? `<div class="legend">${series.map((s, i) => `<span><i style="background:${s.color || PAL[i % PAL.length]}"></i>${esc(s.name)}</span>`).join('')}</div>` : '');
+  const TC = new Map(); let tcSeq = 0;
+  const RANGES = [['7', 7], ['30', 30], ['365', 365], ['all', 0]];
+  const rangeLabel = {'7': 'tc_r7', '30': 'tc_r30', '365': 'tc_r1y', all: 'tc_all'};
+  const tcPref = {};
+  const numFmt = v => { const a = Math.abs(v); return (+v.toFixed(a >= 100 ? 0 : a >= 10 ? 1 : 2)).toLocaleString(DP.locale ? DP.locale() : undefined); };
+  const dFmt = (ms, withYear) => { try { return new Intl.DateTimeFormat(DP.locale ? DP.locale() : undefined, withYear ? {year: 'numeric', month: 'short', day: 'numeric'} : {month: 'short', day: 'numeric'}).format(new Date(ms)); } catch (e) { return fmt.date(ms); } };
+  const isOut = (b, y) => !!b && ((b.min != null && b.min !== '' && y < +b.min) || (b.max != null && b.max !== '' && y > +b.max));
+  // monotone cubic path (no overshoot), like the smooth lines in weather / health apps
+  function smooth(p) {
+    if (p.length < 2) return p.length ? `M${p[0][0]},${p[0][1]}` : '';
+    if (p.length === 2) return `M${p[0][0]},${p[0][1]}L${p[1][0]},${p[1][1]}`;
+    const n = p.length, d = [], m = [];
+    for (let i = 0; i < n - 1; i++) d.push((p[i + 1][1] - p[i][1]) / ((p[i + 1][0] - p[i][0]) || 1e-6));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) { if (!d[i]) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b; if (s > 9) { const k = 3 / Math.sqrt(s); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; } }
+    let s = `M${p[0][0]},${p[0][1]}`;
+    for (let i = 0; i < n - 1; i++) { const h = (p[i + 1][0] - p[i][0]) / 3; s += `C${p[i][0] + h},${p[i][1] + m[i] * h} ${p[i + 1][0] - h},${p[i + 1][1] - m[i] * h} ${p[i + 1][0]},${p[i + 1][1]}`; }
+    return s;
+  }
+  const niceTicks = (a, b, n = 3) => {
+    const span = b - a || 1, raw = span / (n - 1), mag = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw) || raw;
+    const out = []; for (let v = Math.ceil(a / st) * st; v <= b + 1e-9; v += st) out.push(+v.toFixed(6)); return out;
   };
+  // series: [{name, color, pts: [{x: ms, y}]}]; opts: {band: {min, max}, unit, title, h, key}
+  C.lineChart = (series, opts = {}) => {
+    series = (series || []).map((s, i) => ({...s, c: s.color || PAL[i % PAL.length], pts: (s.pts || []).filter(p => isFinite(p.x) && isFinite(p.y)).sort((a, b) => a.x - b.x)})).filter(s => s.pts.length);
+    if (!series.length) return '';
+    const id = 'tc' + (++tcSeq);
+    TC.set(id, {series, o: opts}); if (TC.size > 300) TC.delete(TC.keys().next().value);
+    return `<div class="tc" data-tc="${id}"><div class="tc-top"></div><div class="tc-plot"></div><div class="tc-leg"></div></div>`;
+  };
+  function tcMount(el) {
+    const d = TC.get(el.dataset.tc); if (!d) return; TC.delete(el.dataset.tc);
+    el.dataset.on = '1';
+    const {series, o} = d, band = o.band && (o.band.min != null && o.band.min !== '' || o.band.max != null && o.band.max !== '') ? o.band : null, unit = o.unit || '';
+    const all = series.flatMap(s => s.pts), first = Math.min(...all.map(p => p.x)), last = Math.max(...all.map(p => p.x));
+    const span = (Date.now() - first) / 864e5;
+    const key = o.key || o.title || '';
+    const enough = r => !r || series.some(s => s.pts.filter(p => p.x >= Date.now() - r * 864e5).length >= 2);
+    const st = {range: tcPref[key] || (['30', '365'].find(r => enough(+r)) || 'all'), focus: series.length === 1 ? 0 : -1, anim: true, hover: null};
+    const showRanges = span > 8 && all.length > 2;
+    const top = el.querySelector('.tc-top'), plot = el.querySelector('.tc-plot'), leg = el.querySelector('.tc-leg');
+    const vis = () => { const r = +(RANGES.find(x => x[0] === st.range) || [0, 0])[1], from = r ? Date.now() - r * 864e5 : -Infinity; return series.map((s, i) => ({...s, i, pts: s.pts.filter(p => p.x >= from)})); };
+    function head(hv) {
+      const v = vis(), fs = st.focus >= 0 ? [v[st.focus]] : v;
+      let cur, prev, sname = '';
+      if (hv) { cur = hv.p; sname = series.length > 1 ? hv.s.name : ''; const sp = series[hv.s.i].pts, k = sp.indexOf(hv.p); prev = k > 0 ? sp[k - 1] : null; }
+      else { let best = null; fs.forEach(s => { const sp = series[s.i].pts, p = sp[sp.length - 1]; if (!best || p.x > best.p.x) best = {p, s, prev: sp[sp.length - 2] || null}; }); cur = best.p; prev = best.prev; sname = series.length > 1 ? best.s.name : ''; }
+      const out = isOut(band, cur.y), dv = prev ? cur.y - prev.y : null;
+      const chg = dv == null ? '' : `<span class="tc-chg">${dv > 0 ? '▲' : dv < 0 ? '▼' : '='} ${dv ? numFmt(Math.abs(dv)) : ''} <small>${esc(t('tc_vsPrev'))}</small></span>`;
+      const state = band ? `<span class="tc-st ${out ? 'bad' : 'good'}"><i></i>${esc(out ? t('tc_out') : t('tc_ok'))}</span>` : '';
+      return `<div class="tc-v"><span class="tc-big num">${esc(numFmt(cur.y))}</span>${unit ? `<span class="tc-u">${esc(unit)}</span>` : ''}${chg}</div>
+        <div class="tc-sub">${state}<span>${esc(dFmt(cur.x, true))}${sname ? ' · ' + esc(sname) : ''}</span></div>`;
+    }
+    function drawTop(hv) {
+      const rng = showRanges ? `<div class="tc-rng" role="group">${RANGES.map(([k]) => `<button type="button" data-rg="${k}" class="${k === st.range ? 'on' : ''}">${esc(t(rangeLabel[k]))}</button>`).join('')}</div>` : '';
+      const title = o.title ? `<div class="tc-t"><b>${esc(o.title)}</b>${band ? `<small>${esc(t('normalRange'))} ${band.min ?? '…'}–${band.max ?? '…'}${unit ? ' ' + esc(unit) : ''}</small>` : ''}</div>` : (band ? `<div class="tc-t"><small>${esc(t('normalRange'))} ${band.min ?? '…'}–${band.max ?? '…'}</small></div>` : '<div class="tc-t"></div>');
+      top.innerHTML = `<div class="tc-row">${title}${rng}</div><div class="tc-head">${head(hv)}</div>`;
+    }
+    const headOnly = hv => { const h = top.querySelector('.tc-head'); if (h) h.innerHTML = head(hv); };
+    function drawLeg() {
+      leg.innerHTML = series.length > 1 ? `<button type="button" data-fc="-1" class="${st.focus < 0 ? 'on' : ''}">${esc(t('tc_all'))}</button>${series.map((s, i) => `<button type="button" data-fc="${i}" class="${st.focus === i ? 'on' : ''}" style="--c:${s.c}"><i></i>${esc(s.name)}</button>`).join('')}` : '';
+    }
+    let geo = null;
+    function drawPlot() {
+      const W = Math.max(220, Math.round(plot.clientWidth || el.clientWidth || 320)), H = o.h || (W < 420 ? 128 : 150);
+      const v = vis(), pts = v.flatMap(s => s.pts);
+      if (!pts.length) { plot.innerHTML = `<div class="tc-empty">${esc(t('tc_none'))}</div>`; geo = null; return; }
+      const P = {l: 6, r: 38, t: 10, b: 22};
+      let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)); if (x0 === x1) { x0 -= 864e5; x1 += 864e5; }
+      let y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+      if (band) { if (band.min != null && band.min !== '') { y0 = Math.min(y0, +band.min); y1 = Math.max(y1, +band.min); } if (band.max != null && band.max !== '') { y0 = Math.min(y0, +band.max); y1 = Math.max(y1, +band.max); } }
+      const pad = (y1 - y0) * 0.18 || Math.abs(y1) * 0.1 || 1; y0 -= pad; y1 += pad;
+      const X = x => P.l + (x - x0) / (x1 - x0) * (W - P.l - P.r), Y = y => P.t + (1 - (y - y0) / (y1 - y0)) * (H - P.t - P.b);
+      const gid = el.dataset.tc + 'g';
+      let s = `<svg class="tcsvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title || '')}"><defs>${v.map(sr => `<linearGradient id="${gid}${sr.i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${sr.c};stop-opacity:.26"/><stop offset="1" style="stop-color:${sr.c};stop-opacity:0"/></linearGradient>`).join('')}</defs>`;
+      niceTicks(y0, y1).forEach(tv => { const y = Y(tv); if (y < P.t - 2 || y > H - P.b + 2) return; s += `<line class="tc-grid" x1="${P.l}" x2="${W - P.r + 4}" y1="${y}" y2="${y}"/><text class="tc-ax" x="${W - 2}" y="${y + 3.5}" text-anchor="end">${esc(numFmt(tv))}</text>`; });
+      if (band) {
+        const a = Y(band.max != null && band.max !== '' ? +band.max : y1), b = Y(band.min != null && band.min !== '' ? +band.min : y0);
+        s += `<rect class="tc-band" x="${P.l}" y="${Math.min(a, b)}" width="${W - P.l - P.r}" height="${Math.abs(b - a)}" rx="3"/>`;
+        if (band.max != null && band.max !== '') s += `<line class="tc-bl" x1="${P.l}" x2="${W - P.r}" y1="${a}" y2="${a}"/>`;
+        if (band.min != null && band.min !== '') s += `<line class="tc-bl" x1="${P.l}" x2="${W - P.r}" y1="${b}" y2="${b}"/>`;
+      }
+      const yr = new Date(x0).getFullYear() !== new Date(x1).getFullYear();
+      s += `<text class="tc-ax" x="${P.l}" y="${H - 5}">${esc(dFmt(x0, yr))}</text><text class="tc-ax" x="${W - P.r}" y="${H - 5}" text-anchor="end">${esc(dFmt(x1, yr))}</text>`;
+      const anim = st.anim && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      v.forEach(sr => {
+        if (!sr.pts.length) return;
+        const dim = st.focus >= 0 && st.focus !== sr.i, main = st.focus === sr.i || (series.length === 1);
+        const xy = sr.pts.map(p => [+X(p.x).toFixed(1), +Y(p.y).toFixed(1)]), path = smooth(xy);
+        s += `<g class="tc-s${dim ? ' dim' : ''}${anim ? ' anim' : ''}" style="--c:${sr.c}">`;
+        if (main && xy.length > 1) s += `<path class="tc-area" d="${path}L${xy[xy.length - 1][0]},${H - P.b}L${xy[0][0]},${H - P.b}Z" fill="url(#${gid}${sr.i})"/>`;
+        s += `<path class="tc-line${main ? ' main' : ''}" d="${path}" pathLength="1"/>`;
+        sr.pts.forEach((p, k) => { const bad = isOut(band, p.y), lastPt = k === sr.pts.length - 1;
+          if (bad && !dim) s += `<circle class="tc-halo" cx="${xy[k][0]}" cy="${xy[k][1]}" r="7"/><circle class="tc-bad" cx="${xy[k][0]}" cy="${xy[k][1]}" r="3.6"/>`;
+          else if (lastPt && !dim) s += `<circle class="tc-end" cx="${xy[k][0]}" cy="${xy[k][1]}" r="3.6"/>`;
+          else if (sr.pts.length <= 16 && !dim) s += `<circle class="tc-dot" cx="${xy[k][0]}" cy="${xy[k][1]}" r="2.3"/>`; });
+        s += '</g>';
+      });
+      s += `<g class="tc-cur" style="display:none"><line class="tc-cl" x1="0" x2="0" y1="${P.t - 4}" y2="${H - P.b}"/></g></svg><div class="tc-tip" hidden></div>`;
+      plot.innerHTML = s;
+      geo = {X, Y, W, H, P, v};
+      st.anim = false;
+    }
+    function hoverAt(clientX) {
+      if (!geo) return;
+      const r = plot.getBoundingClientRect(), px = clientX - r.left;
+      const cands = geo.v.filter(sr => st.focus < 0 || sr.i === st.focus).flatMap(sr => sr.pts.map(p => ({p, s: sr, d: Math.abs(geo.X(p.x) - px)})));
+      if (!cands.length) return;
+      const best = cands.reduce((a, b) => b.d < a.d ? b : a), x = best.p.x, cx = geo.X(x);
+      const same = cands.filter(c => c.p.x === x);
+      const g = plot.querySelector('.tc-cur'); if (!g) return;
+      g.style.display = '';
+      g.querySelector('line').setAttribute('x1', cx); g.querySelector('line').setAttribute('x2', cx);
+      g.querySelectorAll('circle').forEach(c => c.remove());
+      same.forEach(c => { const ci = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); ci.setAttribute('cx', cx); ci.setAttribute('cy', geo.Y(c.p.y)); ci.setAttribute('r', 5); ci.setAttribute('class', 'tc-hp' + (isOut(band, c.p.y) ? ' bad' : '')); ci.setAttribute('style', '--c:' + c.s.c); g.appendChild(ci); });
+      const tip = plot.querySelector('.tc-tip');
+      if (series.length > 1 && st.focus < 0) {
+        tip.innerHTML = `<b>${esc(dFmt(x, true))}</b>${same.map(c => `<span style="--c:${c.s.c}"><i></i>${esc(c.s.name)}<em class="num${isOut(band, c.p.y) ? ' bad' : ''}">${esc(numFmt(c.p.y))}</em></span>`).join('')}`;
+        tip.hidden = false;
+        const tw = tip.offsetWidth || 120; tip.style.left = Math.max(0, Math.min(geo.W - tw, cx > geo.W / 2 ? cx - tw - 10 : cx + 10)) + 'px';
+      } else tip.hidden = true;
+      if (st.hover !== best.p) { st.hover = best.p; headOnly(best); }
+    }
+    function hoverOff() { if (!geo) return; const g = plot.querySelector('.tc-cur'); if (g) g.style.display = 'none'; const tip = plot.querySelector('.tc-tip'); if (tip) tip.hidden = true; if (st.hover) { st.hover = null; headOnly(null); } }
+    let touching = false;
+    plot.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { touching = true; try { plot.setPointerCapture(e.pointerId); } catch (x) {} } hoverAt(e.clientX); });
+    plot.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || touching) hoverAt(e.clientX); });
+    plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hoverOff(); });
+    ['pointerup', 'pointercancel'].forEach(ev => plot.addEventListener(ev, e => { if (e.pointerType !== 'mouse') { touching = false; setTimeout(hoverOff, ev === 'pointerup' ? 1400 : 0); } }));
+    el.addEventListener('click', e => {
+      const rg = e.target.closest('[data-rg]'); if (rg) { st.range = rg.dataset.rg; if (key) tcPref[key] = st.range; st.anim = true; st.hover = null; drawTop(); drawPlot(); return; }
+      const fc = e.target.closest('[data-fc]'); if (fc) { st.focus = +fc.dataset.fc; st.anim = true; st.hover = null; drawTop(); drawLeg(); drawPlot(); }
+    });
+    drawTop(); drawLeg(); drawPlot();
+    if (window.ResizeObserver) { let lw = plot.clientWidth; new ResizeObserver(() => { const w = plot.clientWidth; if (w && Math.abs(w - lw) > 2) { lw = w; drawPlot(); } }).observe(plot); }
+  }
+  const tcScan = () => document.querySelectorAll('.tc[data-tc]:not([data-on])').forEach(tcMount);
+  if (window.MutationObserver) new MutationObserver(tcScan).observe(document.documentElement, {childList: true, subtree: true});
+  C.mountCharts = tcScan;
   // rows: [{label, a, b}] two bars (e.g. tied / harvested)
   C.bars = (rows, {a = '', b = '', fmtN = n => fmt.n(n), click} = {}) => {
     const max = Math.max(1, ...rows.map(r => Math.max(r.a || 0, r.b || 0)));
@@ -194,5 +316,8 @@
     el.querySelectorAll('[data-sitechips]').forEach(box => box.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; App.setSite(b.dataset.s); cb(b.dataset.s); });
     el.querySelectorAll('select[data-site]').forEach(s => s.onchange = () => { App.setSite(s.value); cb(s.value); });
   };
+  // export button (management and Super Admin only); pages wire [data-xp] to a PX export
+  C.xbtn = (label = t('x_export')) => App.isMgmt() ? `<button class="btn line" data-xp>${icon('download')}${esc(label)}</button>` : '';
+  C.wireX = (el, f) => { const b = el.querySelector('[data-xp]'); if (b) b.onclick = f; };
   C.downloadName = base => `LKE-${base}-${DP.today()}.xlsx`;
 })();

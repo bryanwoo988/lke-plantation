@@ -148,12 +148,16 @@
   function can(user, perm, settings) {
     if (!user) return false;
     if (user.role === 'superadmin') return true;
+    // per-person setting (People > open a person > Permissions) beats the role
+    if (user.permOver && perm !== 'roles' && typeof user.permOver[perm] === 'boolean') return user.permOver[perm];
     const custom = user.roleId && settings && (settings.roles || []).find(r => r.id === user.roleId);
     if (custom && custom.perms && perm in custom.perms) return !!custom.perms[perm];
     const p = (settings && settings.perms && settings.perms[perm]) || PERMS[perm] || [];
     return p.includes(user.role);
   }
   // you can only manage people below your own level
+  // what the person would have from the role alone (shown as 'default' next to their own setting)
+  const roleCan = (user, perm, settings) => can({...user, permOver: null}, perm, settings);
   const canManage = (me, other) => me && other && (me.role === 'superadmin' || DP.levelOf(me) < DP.levelOf(other));
   const roleLabel = (u, settings) => { const c = u && u.roleId && settings && (settings.roles || []).find(r => r.id === u.roleId); return c ? c.name : t('role_' + (u && u.role)); };
 
@@ -232,11 +236,14 @@
       {id: 'ec', name: 'EC', unit: 'mS/cm', what: 'soil', min: null, max: null, onDash: true},
     ],
     units: ['bag', 'kg', 'L', 'bottle', 'pack'],
+    stockKinds: ['fertilizer', 'pesticide', 'other'],
+    stockFields: {supplier: 'optional', note: 'optional', site: 'optional', block: 'off', person: 'off'},
+    stockCustom: [],
     points: {}, managersCanAddWorkers: false, roles: [], perms: null,
   };
 
   window.DPLogic = {treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode,
     seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, centroid, polyArea,
-    PERMS, can, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
+    PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, DEFAULT_SETTINGS};
 })();

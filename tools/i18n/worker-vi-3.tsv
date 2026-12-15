@@ -1,0 +1,17 @@
+# key	text
+tc_r7	7 ngày
+tc_r30	30 ngày
+tc_r1y	1 năm
+tc_all	Tất cả
+tc_vsPrev	so với lần trước
+tc_ok	Bình thường
+tc_out	Ngoài phạm vi
+tc_none	Không có số liệu trong thời gian này
+supplier	Nhà cung cấp
+receivedBy	Người nhận
+takenBy	Người lấy
+backfillHint	Có thể chọn ngày cũ cho bản ghi cũ.
+enterDate	Chọn ngày
+fillRequired	Vui lòng điền: {f}
+editRecord	Sửa bản ghi
+editedBy	{n} đã sửa

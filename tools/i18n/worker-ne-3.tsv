@@ -1,0 +1,17 @@
+# key	text
+tc_r7	७ दिन
+tc_r30	३० दिन
+tc_r1y	१ वर्ष
+tc_all	सबै
+tc_vsPrev	अघिल्लोसँग तुलना
+tc_ok	सामान्य
+tc_out	सीमाबाहिर
+tc_none	यो अवधिमा कुनै रेकर्ड छैन
+supplier	आपूर्तिकर्ता
+receivedBy	प्राप्त गर्ने
+takenBy	लैजाने
+backfillHint	पुराना रेकर्डका लागि अघिल्लो मिति राख्न मिल्छ।
+enterDate	मिति छान्नुहोस्
+fillRequired	कृपया भर्नुहोस्: {f}
+editRecord	रेकर्ड सम्पादन
+editedBy	{n} ले बदल्नुभयो

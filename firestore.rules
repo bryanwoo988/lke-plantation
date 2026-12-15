@@ -12,6 +12,14 @@ service cloud.firestore {
     function isMgmt() { return signedIn() && me().role in ['superadmin', 'management']; }
     function isStaff() { return signedIn() && me().role in ['superadmin', 'management', 'manager']; }
     function uid() { return request.auth.uid; }
+    // per-person permission set by Management (users/{uid}.permOver.<perm> = true / false);
+    // with no own setting the role decides, as before
+    function perm(p, roles) {
+      return signedIn() && (me().role == 'superadmin' ||
+        (me().get('permOver', {}).get(p, null) == true) ||
+        (me().get('permOver', {}).get(p, null) == null && me().role in roles));
+    }
+    function staffPerm(p) { return perm(p, ['superadmin', 'management', 'manager']); }
     function changes() { return request.resource.data.diff(resource.data).affectedKeys(); }
     // the app stamps every write with updatedAt / updatedBy
     function onlyChanges(keys) { return changes().hasOnly(keys.concat(['updatedAt', 'updatedBy'])); }
@@ -37,8 +45,8 @@ service cloud.firestore {
     // trees: staff edit; a worker's task may only fill in what the tree is missing
     match /trees/{d} {
       allow read: if signedIn();
-      allow create, delete: if isStaff();
-      allow update: if isStaff() || (signedIn() &&
+      allow create, delete: if staffPerm('trees');
+      allow update: if staffPerm('trees') || (signedIn() &&
         onlyChanges(['variety', 'lat', 'lng', 'locBy', 'locAt', 'locAcc', 'girth', 'girthAt']) &&
         (!changes().hasAny(['variety']) || resource.data.get('variety', null) == null) &&
         (!changes().hasAny(['lat', 'lng']) || resource.data.get('lat', null) == null));
@@ -48,8 +56,8 @@ service cloud.firestore {
     // tasks: staff create and review; the people on a task record their own work on it
     match /tasks/{d} {
       allow read: if signedIn();
-      allow create, delete: if isStaff();
-      allow update: if isStaff() || (signedIn() && uid() in resource.data.assignees &&
+      allow create, delete: if staffPerm('assign');
+      allow update: if staffPerm('assign') || staffPerm('review') || (signedIn() && uid() in resource.data.assignees &&
         onlyChanges(['status', 'entries', 'sessions', 'treeIds', 'doneBy', 'values', 'submittedAt', 'submittedBy',
                      'submitGps', 'stockMove', 'edits', 'photos']) &&
         request.resource.data.status in ['doing', 'submitted', resource.data.status]);
@@ -64,7 +72,7 @@ service cloud.firestore {
     match /problems/{d} {
       allow read: if signedIn();
       allow create: if signedIn() && byMe();
-      allow update: if isStaff() || (signedIn() && resource.data.by == uid() && onlyChanges(['photos']));
+      allow update: if staffPerm('problems') || (signedIn() && resource.data.by == uid() && onlyChanges(['photos']));
     }
     match /reviews/{d} {
       allow read: if signedIn();
@@ -77,14 +85,15 @@ service cloud.firestore {
       allow update: if isStaff() || (signedIn() && resource.data.by == uid());
     }
     match /announcements/{d} { allow read: if signedIn(); allow write: if isStaff(); }
-    match /measurements/{d} { allow read: if signedIn(); allow write: if isStaff(); }
+    match /measurements/{d} { allow read: if signedIn(); allow write: if staffPerm('measure'); }
 
     // store
-    match /stockItems/{d} { allow read: if signedIn(); allow write: if isStaff(); }
+    match /stockItems/{d} { allow read: if signedIn(); allow write: if staffPerm('stock'); }
     match /stockMoves/{d} {
       allow read: if signedIn();
-      allow create: if signedIn() && byMe();
-      allow update: if isStaff();
+      // a task's own fertiliser / spray use may be written by the person doing it
+      allow create: if signedIn() && byMe() && (staffPerm('stock') || request.resource.data.get('task', null) != null);
+      allow update: if staffPerm('stock');
     }
 
     // notices: anyone may send one; only the person it is for reads it and marks it read
@@ -101,7 +110,7 @@ service cloud.firestore {
     }
     match /audit/{d} {
       allow create: if signedIn() && byMe();
-      allow read: if isMgmt();
+      allow read: if perm('audit', ['superadmin', 'management']);
     }
 
     match /{path=**} { allow read, write: if false; }

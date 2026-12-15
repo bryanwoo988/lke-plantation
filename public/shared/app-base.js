@@ -104,13 +104,11 @@
       {html: `<div class="m-h">${av(u)}<div><b>${esc(u.name)}</b><small>${esc(L.roleLabel(u, App.settings))} · ${esc(DP.showPhone(u.phone))}</small></div></div>`}, {sep: true},
       {id: 'profile', icon: 'user', label: t('myProfile')},
       {id: 'theme', icon: document.documentElement.dataset.theme === 'dark' ? 'moon' : 'sun', label: t('appearance') + ' · ' + t('look_' + DP.lookOf(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'))},
-      ...(App.cfg.langs.length > 4 || innerWidth < 1000 ? [{id: 'lang', icon: 'globe', label: t('language') + ' · ' + DP.LANGS.find(l => l.id === DP.lang).name}] : []),
       {id: 'version', icon: 'info', label: t('nav_version') + ' · v' + window.APP_VERSION}, {sep: true},
       {id: 'out', icon: 'logout', label: t('logout'), danger: true},
     ], async id => {
       if (id === 'profile') App.go('profile');
       if (id === 'version') App.go('version');
-      if (id === 'lang') DPUI.langMenu(anchor, App.cfg.langs);
       if (id === 'theme') DPUI.themeSheet();
       if (id === 'out' && await DPUI.ask(t('logoutAsk'), {ok: t('logout'), danger: true})) DP.login.out();
     });

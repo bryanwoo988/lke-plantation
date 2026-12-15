@@ -52,6 +52,7 @@
     moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
     phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
     shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+    resize: '<path d="M21 15v6h-6"/><path d="M21 21l-7-7"/><path d="M9 3H3v6"/><path d="M3 3l7 7"/>',
     grip: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeOff: '<path d="M3 3l18 18M10.6 5.1A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.9 3.7M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1"/>',
@@ -151,7 +152,6 @@
   function langMenu(anchor, langs) {
     menu(anchor, DP.LANGS.filter(l => langs.includes(l.id)).map(l => ({id: l.id, label: DP.langBoth(l.id), on: l.id === DP.lang})), id => DP.setLang(id));
   }
-  const langSeg = langs => `<div class="langsw" role="group" aria-label="${esc(t('language'))}">${DP.LANGS.filter(l => langs.includes(l.id)).map(l => `<button data-lang="${l.id}" class="${l.id === DP.lang ? 'on' : ''}" title="${esc(l.name)}">${esc(l.short)}</button>`).join('')}</div>`;
 
   // ---------- login screen ----------
   function loginScreen(root, o) {
@@ -250,8 +250,7 @@
           <div class="t-title"><h1 data-title></h1><small data-subtitle></small></div>
           <div class="top-act">
             <span class="sync m" data-sync></span>
-            ${o.langs.length <= 4 ? langSeg(o.langs) : ''}
-            <button class="iconbtn langbtn" data-langmenu title="${esc(t('language'))}" style="${o.langs.length > 4 ? 'display:grid!important' : ''}">${icon('globe')}</button>
+            <button class="iconbtn langbtn" data-langmenu title="${esc(t('language'))}" aria-label="${esc(t('language'))}">${icon('globe')}</button>
             <button class="iconbtn" data-bell title="${esc(t('notifications'))}">${icon('bell')}<b class="badge" data-badge="bell"></b></button>
             <button class="me" data-me>${av(u)}<span class="nm">${esc(u.name)}<small>${esc(roleName(u.role))}</small></span></button>
           </div>

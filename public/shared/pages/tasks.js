@@ -13,7 +13,7 @@
   App.page('tasks', {title: 'nav_tasks', icon: 'tasks', perm: 'assign', render(el, p) {
     const st = {range: p.range || DP.ls.get('dp.tr') || 'week', tab: p.tab || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: ''};
     let tasks = [];
-    el.innerHTML = DPUI.mtitle(t('nav_tasks')) + `<div class="pagehead"><p>${esc(t('tasksLead'))}</p><button class="btn primary" data-new>${icon('plus')}${esc(t('newTask'))}</button></div>
+    el.innerHTML = DPUI.mtitle(t('nav_tasks')) + `<div class="pagehead"><p>${esc(t('tasksLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-new>${icon('plus')}${esc(t('newTask'))}</button></div></div>
       <div class="toolbar">
         <div class="seg" data-range>${Object.keys(RANGES).map(k => `<button data-r="${k}">${esc(t('r_' + k))}</button>`).join('')}</div>
         ${App.siteSel(st.site, {all: true}).replace('data-site', 'data-tsite')}
@@ -24,6 +24,7 @@
     const q = s => $(s, el);
     q('[data-type]').value = st.type; q('[data-who]').value = st.who;
     q('[data-new]').onclick = () => App.go('newtask', {site: st.site});
+    PC.wireX(el, () => PX.work({site: st.site}));
     q('[data-range]').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { st.range = b.dataset.r; DP.ls.set('dp.tr', st.range); load(); } };
     q('[data-tsite]').onchange = e => { st.site = e.target.value; DP.ls.set('dp.tsite', st.site); draw(); };
     q('[data-type]').onchange = e => { st.type = e.target.value; draw(); };

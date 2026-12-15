@@ -1,0 +1,17 @@
+# key	text
+tc_r7	៧ ថ្ងៃ
+tc_r30	៣០ ថ្ងៃ
+tc_r1y	១ ឆ្នាំ
+tc_all	ទាំងអស់
+tc_vsPrev	ធៀបនឹងមុន
+tc_ok	ធម្មតា
+tc_out	ក្រៅកម្រិត
+tc_none	គ្មានកំណត់ត្រាក្នុងរយៈពេលនេះ
+supplier	អ្នកផ្គត់ផ្គង់
+receivedBy	អ្នកទទួល
+takenBy	អ្នកយក
+backfillHint	អាចជ្រើសថ្ងៃមុនៗសម្រាប់កំណត់ត្រាចាស់។
+enterDate	ជ្រើសថ្ងៃ
+fillRequired	សូមបំពេញ៖ {f}
+editRecord	កែកំណត់ត្រា
+editedBy	កែដោយ {n}

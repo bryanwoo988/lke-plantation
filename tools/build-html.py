@@ -8,7 +8,7 @@ VER = re.search(r"APP_VERSION = '([^']+)'", open(os.path.join(ROOT, 'shared/conf
 VENDOR = ['vendor/leaflet.js', 'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js',
           'vendor/firebase-firestore-compat.js', 'vendor/firebase-storage-compat.js', 'vendor/firebase-messaging-compat.js']
 CORE = ['config.js', 'core.js', 'ui.js', 'store.js', 'photos.js', 'logic.js', 'trees.js', 'map.js', 'excel.js', 'app-base.js']
-PAGES = ['common', 'taskops', 'problems', 'trees', 'tasks', 'work', 'reports', 'dash', 'people', 'ops', 'news', 'admin', 'home']
+PAGES = ['common', 'taskops', 'problems', 'trees', 'tasks', 'work', 'reports', 'dash', 'people', 'ops', 'news', 'admin', 'home', 'exports']
 AFTER = ['changelog.js', 'demo.js', 'push.js']
 APPS = {
   'management': dict(title='LKE · Management', color='#013f30'),

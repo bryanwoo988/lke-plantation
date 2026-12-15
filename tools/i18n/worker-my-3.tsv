@@ -1,0 +1,17 @@
+# key	text
+tc_r7	၇ ရက်
+tc_r30	၃၀ ရက်
+tc_r1y	၁ နှစ်
+tc_all	အားလုံး
+tc_vsPrev	ယခင်နှင့်နှိုင်းယှဉ်
+tc_ok	ပုံမှန်
+tc_out	အပိုင်းအခြားပြင်ပ
+tc_none	ဤကာလတွင် မှတ်တမ်းမရှိပါ
+supplier	ပေးသွင်းသူ
+receivedBy	လက်ခံသူ
+takenBy	ထုတ်ယူသူ
+backfillHint	မှတ်တမ်းဟောင်းများအတွက် ယခင်ရက်စွဲ ရွေးနိုင်သည်။
+enterDate	ရက်စွဲ ရွေးပါ
+fillRequired	ကျေးဇူးပြု၍ ဖြည့်ပါ- {f}
+editRecord	မှတ်တမ်း ပြင်ရန်
+editedBy	{n} ပြင်ဆင်ခဲ့သည်

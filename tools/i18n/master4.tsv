@@ -1,0 +1,130 @@
+# key	en	zh-Hans	ms
+tc_r7	7 days	7天	7 hari
+tc_r30	30 days	30天	30 hari
+tc_r1y	1 year	1年	1 tahun
+tc_all	All	全部	Semua
+tc_vsPrev	vs previous	比上次	berbanding sebelum
+tc_ok	Normal	正常	Normal
+tc_out	Out of range	超出范围	Luar julat
+tc_none	No readings in this period	这段时间没有记录	Tiada bacaan dalam tempoh ini
+nav_exports	Export data	导出资料	Eksport data
+exportsLead	Download records as Excel or CSV for checking or analysis.	把记录下载成 Excel 或 CSV，方便核对和分析。	Muat turun rekod sebagai Excel atau CSV untuk semakan atau analisis.
+noAccess	You don't have access to this page.	你没有权限看这一页。	Anda tiada akses ke halaman ini.
+x_export	Export	导出	Eksport
+x_format	File type	文件格式	Jenis fail
+x_csvHint	CSV opens in Excel and most other tools.	CSV 可以用 Excel 和大部分软件打开。	CSV boleh dibuka dalam Excel dan kebanyakan aplikasi lain.
+x_params	Readings	参数	Parameter
+x_param	Reading	参数	Parameter
+x_value	Value	数值	Nilai
+x_dates	Dates	日期	Tarikh
+x_from	From	从	Dari
+x_to	To	到	Hingga
+x_thisYear	This year	今年	Tahun ini
+x_lastYear	Last year	去年	Tahun lepas
+x_time	Time recorded	记录时间	Masa direkod
+x_long	One row per reading	每个数值一行	Satu baris setiap bacaan
+x_none	Nothing to export for this choice.	这个选择没有资料可以导出。	Tiada data untuk pilihan ini.
+x_done	Exported {n} rows	已导出 {n} 行	{n} baris dieksport
+x_working	Preparing…	准备中…	Sedang disediakan…
+x_measure	Measurements	测量记录	Rekod ukuran
+x_measureD	pH, EC and other readings by site, reading and date.	按园区、参数和日期导出 pH、EC 等数值。	Bacaan pH, EC dan lain-lain ikut kebun, parameter dan tarikh.
+x_trees	Tree list	树资料	Senarai pokok
+x_treesD	All trees with location, variety and harvest per season. Can be imported back.	所有树的位置、品种和每季收成，可以再导入回来。	Semua pokok dengan lokasi, varieti dan hasil setiap musim. Boleh diimport semula.
+x_seasons	Add harvest per season	加上每季收成	Tambah hasil setiap musim
+x_blocksHint	Pick one site to choose blocks.	选一个园区才能选区。	Pilih satu kebun untuk memilih blok.
+x_missingLoc	Missing location	缺位置	Tiada lokasi
+x_roundtrip	The Excel file keeps the same layout as the tree import, so you can edit it and import it again.	Excel 的格式和导入树资料一样，改好后可以再导入。	Fail Excel ikut susunan import pokok, jadi boleh diubah dan diimport semula.
+x_harvest	Harvest records	收成记录	Rekod tuaian
+x_harvestD	Every tying and harvest row with tree, count, person and flags.	每一笔绑果和收成：树号、数量、人员、红旗。	Setiap rekod ikat buah dan tuaian: pokok, bilangan, pekerja dan tanda.
+x_kindBoth	Both	两种	Kedua-dua
+x_treeFilter	Tree number (optional)	树号（选填）	No. pokok (pilihan)
+x_perTree	Total per tree	每棵树合计	Jumlah setiap pokok
+x_season	Season	季节	Musim
+x_count	Count	数量	Bilangan
+x_work	Work records	工作记录	Rekod kerja
+x_workD	Who did what, where and when, with start, finish and red flags.	谁在哪里做了什么、日期、开始和完成时间、红旗。	Siapa buat apa, di mana dan bila, dengan masa mula, tamat dan tanda merah.
+x_allPeople	Everyone	所有人	Semua orang
+x_types	Task types	工作类型	Jenis kerja
+x_tasksSheet	Tasks	工作	Kerja
+x_sessionsSheet	Start and finish	开始和完成	Mula dan tamat
+x_minutes	Minutes	分钟	Minit
+x_flags	Flags	红旗	Tanda
+x_people	People	人员	Pekerja
+x_inBlock	In the block	在区内	Dalam blok
+x_nearBlock	Near the block	在区附近	Dekat blok
+x_problems	Problem trees	问题树	Pokok bermasalah
+x_problemsD	Reported problems, how long they have been open and who solved them.	回报的问题、开了多少天、谁解决的。	Masalah yang dilapor, berapa lama terbuka dan siapa selesaikan.
+x_openOnly	Still open	未解决	Belum selesai
+x_reported	Reported	回报时间	Dilapor
+x_daysOpen	Days open	已开天数	Hari terbuka
+x_resolvedAt	Solved on	解决时间	Diselesaikan pada
+x_kind	Problem	问题	Masalah
+x_noLoc	Trees without location	缺位置的树	Pokok tanpa lokasi
+x_noLocD	Trees with no GPS point or sharing a point with another tree.	没有 GPS 或和别棵树同一个点的树。	Pokok tanpa titik GPS atau berkongsi titik dengan pokok lain.
+x_issue	Problem	问题	Masalah
+x_stock	Store stock	仓库库存	Stok stor
+x_stockD	Every item with its current stock per site, plus the full in and out history.	每样物品各园区的现有库存，加上全部进出记录。	Setiap barang dengan stok semasa setiap kebun, serta semua rekod masuk dan keluar.
+x_stockImport	Import store items	导入仓库物品	Import barang stor
+x_stockImportD	Fill in the template in Excel and import items and stock in one go.	用 Excel 模板填好，一次导入物品和库存。	Isi templat dalam Excel dan import barang serta stok sekali gus.
+x_stockImportLead	Download the template, fill it in, then pick the file. You will see a preview before anything is saved.	先下载模板，填好后选文件。保存前会先给你看预览。	Muat turun templat, isi, kemudian pilih fail. Anda akan lihat pratonton sebelum disimpan.
+x_template	Template	模板	Templat
+x_pickFile	Pick or drop a file	选择或拖入文件	Pilih atau letak fail
+x_qtyIn	Quantity in	入库数量	Kuantiti masuk
+x_siteCode	Site code	园区代号	Kod kebun
+x_current	Current stock	现有库存	Stok semasa
+x_history	In and out history	进出记录	Sejarah masuk dan keluar
+x_inOut	In / out	入 / 出	Masuk / keluar
+x_edited	Last changed	最后修改	Kali terakhir diubah
+x_rowNew	New item	新物品	Barang baru
+x_rowUpd	Update	更新	Kemas kini
+x_rowIn	+{n} in	入库 +{n}	+{n} masuk
+x_rowSame	No change	没有改变	Tiada perubahan
+x_errName	Item name is empty	物品名称是空的	Nama barang kosong
+x_errKind	Unknown category: {v}	不认识的类别：{v}	Kategori tidak dikenali: {v}
+x_errLow	Low-stock alert must be a number	低库存提醒要填数字	Amaran stok rendah mesti nombor
+x_errQty	Quantity must be a number	数量要填数字	Kuantiti mesti nombor
+x_errSite	Unknown site: {s}	不认识的园区：{s}	Kebun tidak dikenali: {s}
+x_errSiteNeed	Fill in the site code for stock in	有入库数量就要填园区代号	Isi kod kebun untuk stok masuk
+x_errDate	Date is not valid or is in the future	日期不对或是未来的日期	Tarikh tidak sah atau pada masa depan
+x_importN	Import {n} rows	导入 {n} 行	Import {n} baris
+x_importAsk	Import {n} rows into the store?	把 {n} 行导入仓库？	Import {n} baris ke stor?
+x_imported	Done: {a} new, {b} updated, {c} stock in	完成：新增 {a}，更新 {b}，入库 {c}	Siap: {a} baru, {b} dikemas kini, {c} stok masuk
+x_badRows	{n} rows have problems and will be skipped	{n} 行有问题，会被跳过	{n} baris ada masalah dan akan dilangkau
+x_row	Row	行	Baris
+x_result	Result	结果	Keputusan
+x_guide	How to fill in the store sheet	仓库表格怎么填	Cara mengisi helaian stor
+x_guide1	One row per item. Only the item name is required; leave the rest empty if not needed.	一行一样物品。只有物品名称必填，其他不需要的可以留空。	Satu baris setiap barang. Hanya nama barang wajib; yang lain boleh dibiar kosong.
+x_guide2	Quantity in adds stock, for example opening stock or a past delivery. Past dates are fine, and the same item can be on several rows.	入库数量会加进库存，例如开始的库存或以前进的货。可以填过去的日期，同一样物品可以写好几行。	Kuantiti masuk menambah stok, contohnya stok permulaan atau penghantaran lama. Tarikh lepas boleh, dan barang yang sama boleh ada beberapa baris.
+x_guide3	Category: {k}, or a new name of your own.	类别：{k}，或自己写新的类别。	Kategori: {k}, atau nama baru sendiri.
+x_guide4	Site codes: {s}. Leave empty if you only have one site.	园区代号：{s}。只有一个园区可以留空。	Kod kebun: {s}. Biar kosong jika hanya ada satu kebun.
+x_guide5	Items already in the app are matched by name and updated; new names are added. Check the preview before importing.	已经有的物品按名称对上并更新，新名称会新增。导入前先看预览。	Barang sedia ada dipadankan ikut nama dan dikemas kini; nama baru ditambah. Semak pratonton sebelum import.
+x_people2	People list	人员名单	Senarai pekerja
+x_peopleD	Everyone with phone, role, sites and last sign-in.	所有人的电话、角色、园区和最后登录。	Semua orang dengan telefon, peranan, kebun dan log masuk terakhir.
+x_nPeople	{n} people, as filtered on the page	{n} 人（按页面上的筛选）	{n} orang, ikut tapisan di halaman
+x_added	Added on	加入日期	Ditambah pada
+x_active	Active	使用中	Aktif
+supplier	Supplier	供应商	Pembekal
+sf_supplier	Supplier (stock in)	供应商（入库）	Pembekal (stok masuk)
+sf_person	Who received / took it	收货人 / 领取人	Penerima / pengambil
+receivedBy	Received by	收货人	Diterima oleh
+takenBy	Taken by	领取人	Diambil oleh
+backfillHint	Past dates are fine for old records.	旧记录可以选过去的日期。	Tarikh lepas boleh untuk rekod lama.
+enterDate	Pick a date	请选日期	Pilih tarikh
+fillRequired	Please fill in: {f}	请填：{f}	Sila isi: {f}
+editRecord	Edit record	修改记录	Ubah rekod
+editedBy	changed by {n}	{n} 修改过	diubah oleh {n}
+stockKinds	Categories	类别	Kategori
+set_unitsOnly	Units	单位	Unit
+stockForm	Stock in / out form	入库 / 出库表格	Borang stok masuk / keluar
+stockFormHint	Item, quantity and date are always asked. Choose which other fields show and which must be filled.	物品、数量、日期一定要填。其他栏位可以选要不要显示、是不是必填。	Barang, kuantiti dan tarikh sentiasa ditanya. Pilih medan lain yang dipapar dan yang wajib.
+addField	Add field	加栏位	Tambah medan
+newField	New field	新栏位	Medan baru
+personPerms	Permissions for this person	这个人的权限	Kebenaran untuk orang ini
+personPermsHint	Default follows the role. Choose On or Off to change it for this person only.	默认跟角色一样。选开或关，只改这个人。	Lalai ikut peranan. Pilih Hidup atau Tutup untuk orang ini sahaja.
+po_default	Default ({v})	默认（{v}）	Lalai ({v})
+po_on	On	开	Hidup
+po_off	Off	关	Tutup
+dragResize	Drag to resize. Double-click for automatic height.	拖动改大小，双击恢复自动高度。	Seret untuk ubah saiz. Klik dua kali untuk tinggi automatik.
+dashEditHint	Drag a card by its title to move it. Drag its right edge, bottom edge or corner to resize.	按住卡片标题拖动可以换位置；拉右边、下边或角落可以改大小。	Seret tajuk kad untuk alih. Seret tepi kanan, tepi bawah atau bucu untuk ubah saiz.
+dashEditHintP	Drag a card by its title to move it. Drag the corner to change its height.	按住卡片标题拖动可以换位置；拉角落可以改高度。	Seret tajuk kad untuk alih. Seret bucu untuk ubah tinggi.
+resetLayoutAsk	Reset the cards to the default order, show all cards and reset sizes for this screen size?	恢复默认：卡片顺序还原、全部显示，并还原这种屏幕上的大小？	Tetapkan semula susunan kad, tunjuk semua kad dan saiz asal untuk saiz skrin ini?

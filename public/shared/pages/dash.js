@@ -1,32 +1,42 @@
-// Dashboard: cards each person can reorder, hide and bring back (saved to their account).
+// Dashboard: cards each person can move, resize, hide and bring back (saved to their account).
+// Computer / iPad: a 12-column grid; drag a card by its title bar to move it, drag its right edge,
+// bottom edge or corner to resize (snaps to the grid, no overlaps, the rest flows around it).
+// Phone: one column; the height can still be changed.
 (function () {
   const {$, $$, esc, t} = DP;
   const {icon, fmt, empty, pill, toast} = DPUI;
   const L = DPLogic;
   const WIDGETS = [
-    {id: 'kpis', icon: 'gauge', wide: true},
+    {id: 'kpis', icon: 'gauge', wide: true, w: 12},
     {id: 'today', icon: 'tasks'},
     {id: 'review', icon: 'review'},
     {id: 'map', icon: 'map'},
     {id: 'season', icon: 'fruit'},
     {id: 'problems', icon: 'bug'},
     {id: 'rank', icon: 'trophy'},
-    {id: 'measure', icon: 'gauge', wide: true},
+    {id: 'measure', icon: 'gauge', wide: true, w: 12},
     {id: 'stock', icon: 'box'},
     {id: 'news', icon: 'megaphone'},
   ];
+  const COLS = 12, ROW = 8, GAP = 16, MIN_W = 3, MIN_H = 120;
+  const defW = w => w.w || 6;
   App.page('dash', {title: 'nav_dash', icon: 'dash', render(el) {
     const uid = App.user.uid;
-    let pref = {order: WIDGETS.map(w => w.id), hidden: []}, editing = false, site = App.site();
+    let pref = {order: WIDGETS.map(w => w.id), hidden: [], lay: {}}, editing = false, site = App.site();
     let tasks = [], probs = [], reviews = [], meas = [], moves = [], news = [], seasons = {}, mapApi = null;
     const D = {};
     el.innerHTML = `<div class="dash-h"><div><h1>${esc(t('helloName', {n: App.user.name.split(' ')[0]}))}</h1><p class="muted">${esc(fmt.day(DP.today()))}</p></div>
-      <div class="row">${App.siteSel(site)}<button class="btn line" data-edit>${icon('grid')}<span>${esc(t('customize'))}</span></button></div></div><div class="dash" data-dash></div>`;
+      <div class="row">${App.siteSel(site)}<button class="btn ghost" data-reset hidden>${icon('refresh')}<span>${esc(t('resetLayout'))}</span></button><button class="btn line" data-edit>${icon('grid')}<span>${esc(t('customize'))}</span></button></div></div><div class="dash" data-dash></div>`;
     const box = $('[data-dash]', el);
-    App.keep(DPStore.watchDoc('prefs', uid, d => { if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || []}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); } draw(); }));
+    App.keep(DPStore.watchDoc('prefs', uid, d => { if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || [], lay: d.dash.lay || {}}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); } draw(); }));
     $('select[data-site]', el).onchange = e => { site = e.target.value; App.setSite(site); loadSite(); draw(); };
-    $('[data-edit]', el).onclick = () => { editing = !editing; $('[data-edit] span', el).textContent = editing ? t('done') : t('customize'); $('[data-edit]', el).classList.toggle('primary', editing); draw(); };
+    $('[data-edit]', el).onclick = () => { editing = !editing; $('[data-edit] span', el).textContent = editing ? t('done') : t('customize'); $('[data-edit]', el).classList.toggle('primary', editing); $('[data-edit]', el).classList.toggle('line', !editing); $('[data-reset]', el).hidden = !editing; draw(); };
     const save = () => DPStore.set('prefs', uid, {dash: pref});
+    // small layout by screen width, not by device: a folded foldable uses it, unfolded uses the big one
+    const LK = () => window.innerWidth < 600 ? 'ph' : 'lg';
+    const lay = () => { const k = LK(); if (!pref.lay[k]) pref.lay = {...pref.lay, [k]: {size: {}}}; return pref.lay[k]; };
+    const order = () => { const o = pref.order; return [...o, ...WIDGETS.map(w => w.id).filter(x => !o.includes(x))]; };
+    const sizes = () => lay().size || {};
 
     // ---- data ----
     App.watch('tasks', TaskOps.query(DP.addDays(DP.today(), -120), DP.addDays(DP.today(), 7)), l => { tasks = l.filter(x => x.status !== 'cancelled'); draw(); });
@@ -88,7 +98,7 @@
         const blocks = App.blocksOf(site);
         return `<div class="mgrid">${items.map(it => {
           const series = blocks.map(b => ({name: b.name, pts: meas.filter(r => r.block === b.id && r.values && r.values[it.id] != null && r.values[it.id] !== '').map(r => ({x: Date.parse(r.date), y: +r.values[it.id]}))})).filter(s => s.pts.length);
-          return `<div><div class="mg-h"><b>${esc(it.name)}</b>${it.unit ? `<small>${esc(it.unit)}</small>` : ''}${it.min != null || it.max != null ? `<span class="muted sm">${esc(t('normalRange'))} ${it.min ?? '…'}–${it.max ?? '…'}</span>` : ''}</div>${series.length ? PC.lineChart(series, {band: {min: it.min, max: it.max}, h: 170, unit: it.unit || ''}) : `<p class="muted sm">${esc(t('noData'))}</p>`}</div>`;
+          return `<div class="mtile">${series.length ? PC.lineChart(series, {band: {min: it.min, max: it.max}, unit: it.unit || '', title: it.name, key: 'm_' + it.id}) : `<div class="tc-t"><b>${esc(it.name)}</b></div><p class="muted sm">${esc(t('noData'))}</p>`}</div>`;
         }).join('')}</div>`;
       },
       stock() {
@@ -101,15 +111,18 @@
     const allowedW = w => ({review: App.can('review'), problems: App.can('problems'), rank: App.can('reports'), season: App.can('reports'), stock: App.can('stock'), measure: App.can('measure'), map: App.can('trees')}[w.id] ?? true);
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
     function draw0() {
-      const ws = pref.order.map(id => WIDGETS.find(w => w.id === id)).filter(w => w && allowedW(w) && (editing || !pref.hidden.includes(w.id)));
+      const ws = order().map(id => WIDGETS.find(w => w.id === id)).filter(w => w && allowedW(w) && (editing || !pref.hidden.includes(w.id)));
       box.classList.toggle('editing', editing);
       box.innerHTML = ws.map(w => {
         const hid = pref.hidden.includes(w.id);
-        return `<section class="card wcard ${w.wide ? 'wide' : ''} ${hid ? 'dim' : ''}" data-w="${w.id}" ${editing ? 'draggable="true"' : ''}>
-          <div class="card-h"><h3>${icon(w.icon)}${esc(t('w_' + w.id))}</h3>${editing ? `<div class="row"><button class="iconbtn sm" data-up title="${esc(t('moveUp'))}">${icon('chevU')}</button><button class="iconbtn sm" data-down title="${esc(t('moveDown'))}">${icon('chevD')}</button><button class="iconbtn sm" data-hide title="${esc(hid ? t('show') : t('hide'))}">${icon(hid ? 'eyeOff' : 'eye')}</button><span class="grip">${icon('grip')}</span></div>` : ''}</div>
-          ${editing && hid ? `<p class="muted sm">${esc(t('hiddenCard'))}</p>` : W[w.id]()}</section>`;
-      }).join('') + (editing ? `<div class="wide row center"><button class="btn ghost" data-reset>${icon('refresh')}${esc(t('resetLayout'))}</button></div>` : '');
+        const sz = sizes()[w.id] || {}, cw = Math.min(COLS, Math.max(MIN_W, sz.w || defW(w))), ch = sz.h ? Math.max(MIN_H, sz.h) : 0;
+        return `<section class="card wcard ${ch ? 'fixed' : ''} ${hid ? 'dim' : ''}" data-w="${w.id}" data-cw="${cw}" style="--cw:${cw};--cwm:${Math.max(6, cw)};${ch ? `height:${ch}px;` : ''}">
+          <div class="card-h" ${editing ? 'data-move' : ''}><h3>${editing ? `<span class="grip">${icon('grip')}</span>` : ''}${icon(w.icon)}${esc(t('w_' + w.id))}</h3>${editing ? `<div class="row"><button class="iconbtn sm" data-up title="${esc(t('moveUp'))}">${icon('chevU')}</button><button class="iconbtn sm" data-down title="${esc(t('moveDown'))}">${icon('chevD')}</button><button class="iconbtn sm" data-hide title="${esc(hid ? t('show') : t('hide'))}">${icon(hid ? 'eyeOff' : 'eye')}</button></div>` : ''}</div>
+          <div class="wbody">${editing && hid ? `<p class="muted sm">${esc(t('hiddenCard'))}</p>` : W[w.id]()}</div>
+          ${editing ? `<span class="wr wr-e" data-rs="e"></span><span class="wr wr-s" data-rs="s"></span><span class="wr wr-se" data-rs="se" title="${esc(t('dragResize'))}">${icon('resize')}</span>` : ''}</section>`;
+      }).join('') + (editing ? `<div class="wide wfoot row center" style="--cw:12;--cwm:12"><span class="muted sm">${esc(t(LK() === 'ph' ? 'dashEditHintP' : 'dashEditHint'))}</span></div>` : '');
       wire();
+      fitRows();
       const mb = $('[data-dmap]', box);
       if (mb) {
         if (!D.host) { D.host = document.createElement('div'); D.host.className = 'mapbox dashmap'; }
@@ -123,26 +136,67 @@
       }
     }
     App.keep(() => mapApi && mapApi.destroy());
+    const phone = () => LK() === 'ph';
+    // each card takes as many 8px grid rows as its height needs, so cards of any height pack without gaps
+    function fitRows() {
+      $$('.wcard,.wfoot', box).forEach(c => { const hgt = c.classList.contains('fixed') ? parseFloat(c.style.height) || c.offsetHeight : c.scrollHeight || c.offsetHeight; c.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((hgt + GAP) / ROW)); });
+    }
+    function afterResize() { fitRows(); if (mapApi) mapApi.invalidate(); }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { clearTimeout(ro.t); ro.t = setTimeout(afterResize, 60); }); ro.observe(box); App.keep(() => ro.disconnect()); }
+    const onWin = () => afterResize(); window.addEventListener('resize', onWin); App.keep(() => window.removeEventListener('resize', onWin));
     function wire() {
       $$('[data-go]', box).forEach(b => b.onclick = () => App.go(b.dataset.go, {site: b.dataset.site, tab: b.dataset.p}));
       $$('[data-prob]', box).forEach(b => b.onclick = () => problemDetail(probs.find(x => x.id === b.dataset.prob)));
       $$('[data-task]', box).forEach(b => b.onclick = () => App.go('task', {id: b.dataset.task}));
       $$('.hbar2[data-k]', box).forEach(b => b.onclick = () => App.go('yield', {site: b.dataset.k}));
       if (!editing) return;
-      const move = (id, d) => { const o = pref.order, i = o.indexOf(id), j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; save(); draw(); };
+      const move = (id, d) => { const o = order().slice(), i = o.indexOf(id), j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; pref.order = o; save(); draw(); };
       $$('[data-w]', box).forEach(c => {
         const id = c.dataset.w;
         c.querySelector('[data-up]').onclick = () => move(id, -1);
         c.querySelector('[data-down]').onclick = () => move(id, 1);
         c.querySelector('[data-hide]').onclick = () => { pref.hidden = pref.hidden.includes(id) ? pref.hidden.filter(x => x !== id) : [...pref.hidden, id]; save(); draw(); };
-        c.ondragstart = e => { e.dataTransfer.setData('text/plain', id); c.classList.add('dragging'); };
-        c.ondragend = () => c.classList.remove('dragging');
-        c.ondragover = e => { e.preventDefault(); c.classList.add('over'); };
-        c.ondragleave = () => c.classList.remove('over');
-        c.ondrop = e => { e.preventDefault(); const from = e.dataTransfer.getData('text/plain'); if (!from || from === id) return; const o = pref.order.filter(x => x !== from); o.splice(o.indexOf(id), 0, from); pref.order = o; save(); draw(); };
+        // move: hold the title bar and drag; other cards make room as you go (mouse and touch)
+        const h = c.querySelector('[data-move]');
+        h.onpointerdown = e => {
+          if (e.button > 0 || e.target.closest('button')) return;
+          e.preventDefault(); h.setPointerCapture(e.pointerId); c.classList.add('dragging'); box.classList.add('moving');
+          let last = 0;
+          h.onpointermove = ev => {
+            const now = Date.now(); if (now - last < 60) return; last = now;
+            c.style.pointerEvents = 'none'; const under = document.elementFromPoint(ev.clientX, ev.clientY); c.style.pointerEvents = '';
+            const tc = under && under.closest('[data-w]'); if (!tc || tc === c || !box.contains(tc)) return;
+            const r = tc.getBoundingClientRect(), before = ev.clientY < r.top + r.height / 2 && (ev.clientX < r.left + r.width / 2 || ev.clientY < r.top + r.height / 3);
+            box.insertBefore(c, before ? tc : tc.nextSibling); fitRows();
+          };
+          h.onpointerup = h.onpointercancel = () => {
+            h.onpointermove = h.onpointerup = h.onpointercancel = null; c.classList.remove('dragging'); box.classList.remove('moving');
+            const seen = $$('[data-w]', box).map(x => x.dataset.w); pref.order = [...seen, ...order().filter(x => !seen.includes(x))]; save(); afterResize();
+          };
+        };
+        // resize: right edge = width, bottom edge = height, corner = both. Double-click the corner for automatic height.
+        $$('[data-rs]', c).forEach(g => {
+          g.onpointerdown = e => {
+            e.preventDefault(); e.stopPropagation(); g.setPointerCapture(e.pointerId); c.classList.add('resizing');
+            const mode = g.dataset.rs, r0 = c.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, gw = box.clientWidth, colW = (gw - GAP * (COLS - 1)) / COLS, one = phone();
+            const w0 = +c.dataset.cw; let nw = w0, nh = (sizes()[id] || {}).h || 0;
+            g.onpointermove = ev => {
+              if (mode !== 's' && !one) { nw = Math.min(COLS, Math.max(MIN_W, Math.round((r0.width + ev.clientX - x0 + GAP) / (colW + GAP)))); c.style.setProperty('--cw', nw); c.style.setProperty('--cwm', Math.max(6, nw)); c.dataset.cw = nw; }
+              if (mode !== 'e') { nh = Math.max(MIN_H, Math.round((r0.height + ev.clientY - y0) / ROW) * ROW); c.style.height = nh + 'px'; c.classList.add('fixed'); }
+              fitRows();
+            };
+            g.onpointerup = g.onpointercancel = () => {
+              g.onpointermove = g.onpointerup = g.onpointercancel = null; c.classList.remove('resizing');
+              lay().size = {...sizes(), [id]: {w: nw, h: nh || null}}; save(); afterResize();
+            };
+          };
+          if (g.dataset.rs === 'se') g.ondblclick = () => { lay().size = {...sizes(), [id]: {w: +c.dataset.cw, h: null}}; save(); draw(); };
+        });
       });
-      const r = $('[data-reset]', box); if (r) r.onclick = () => { pref = {order: WIDGETS.map(w => w.id), hidden: []}; save(); draw(); toast(t('layoutReset')); };
     }
+    $('[data-reset]', el).onclick = async () => { if (!await DPUI.ask(t('resetLayoutAsk'), {ok: t('resetLayout')})) return; const k = LK(); pref.lay = {...pref.lay, [k]: {size: {}}}; pref.hidden = []; pref.order = WIDGETS.map(w => w.id); DPStore.set('prefs', uid, {dash: {...pref, lay: {[k]: DPStore.del()}}}); draw(); toast(t('layoutReset')); };
+    // crossing between phone and big-screen width switches to that layout
+    let lk0 = LK(); const onBp = () => { if (LK() !== lk0) { lk0 = LK(); draw(); } }; window.addEventListener('resize', onBp); App.keep(() => window.removeEventListener('resize', onBp));
     draw();
   }});
 })();

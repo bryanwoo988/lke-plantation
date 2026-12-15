@@ -83,9 +83,15 @@
     const wb = new ExcelJS.Workbook();
     for (const sh of sheets) {
       const ws = wb.addWorksheet(String(sh.name).slice(0, 31));
-      sh.rows.forEach((r, i) => { const row = ws.addRow(r); if (i === 0) { row.font = {bold: true}; row.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFE1F1EA'}}; } });
+      const hr = sh.headRow || 0;
+      sh.rows.forEach((r, i) => {
+        const row = ws.addRow(r);
+        if (i < hr) row.font = {bold: true, size: 13};
+        if (i === hr) { row.font = {bold: true}; row.eachCell(c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFE1F1EA'}}; }); }
+      });
+      for (const [r, c] of sh.red || []) { const cell = ws.getCell(r + 1, c + 1); cell.font = {bold: true, color: {argb: 'FFD92D33'}}; }
       ws.columns.forEach((c, i) => { c.width = (sh.widths && sh.widths[i]) || 14; });
-      ws.views = [{state: 'frozen', ySplit: 1}];
+      if (sh.rows.length > hr + 1) ws.views = [{state: 'frozen', ySplit: hr + 1}];
     }
     const buf = await wb.xlsx.writeBuffer();
     const url = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
@@ -93,5 +99,19 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
-  window.DPExcel = {readTreeWorkbook, download, lib};
+  // first sheet as plain rows: [[cell, ...], ...] (empty rows dropped, dates stay Date objects)
+  async function readRows(arrayBuffer) {
+    const ExcelJS = await lib();
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(arrayBuffer);
+    const ws = wb.worksheets[0]; if (!ws) return [];
+    const out = [];
+    ws.eachRow({includeEmpty: false}, row => {
+      const r = []; for (let c = 1; c <= row.cellCount; c++) { const v = val(row.getCell(c)); r.push(v == null ? '' : v); }
+      if (r.some(v => String(v).trim() !== '')) out.push(r);
+    });
+    return out;
+  }
+
+  window.DPExcel = {readTreeWorkbook, readRows, download, lib};
 })();

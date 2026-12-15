@@ -154,14 +154,14 @@ set_types	Task types	工作类型	Jenis tugas
 set_varieties	Varieties	品种	Baka
 set_problems	Problem types	问题类型	Jenis masalah
 set_measure	Measurement items	测量项目	Item ukuran
-set_units	Store units	仓库单位	Unit stor
+set_units	Store setup	仓库设定	Tetapan stor
 setd_general	Seasons, location checks and store rules.	季节、位置检查和仓库规则。	Musim, semakan lokasi dan peraturan stor.
 setd_sites	Your farms and their blocks.	你的园地和区块。	Ladang anda dan bloknya.
 setd_types	What workers record for each kind of work.	每种工作工人要填什么。	Apa yang pekerja rekod untuk setiap jenis kerja.
 setd_varieties	Durian varieties to choose from.	可选的榴莲品种。	Baka durian untuk dipilih.
 setd_problems	Problem types workers can report.	工人可以报告的问题类型。	Jenis masalah yang pekerja boleh lapor.
 setd_measure	Readings taken by hand in each block.	每个区块手动测量的项目。	Bacaan manual di setiap blok.
-setd_units	Units for store items.	仓库物品的单位。	Unit untuk barang stor.
+setd_units	Categories, units and the fields on the stock in / out form.	类别、单位，以及入库 / 出库表格的栏位。	Kategori, unit dan medan pada borang stok masuk / keluar.
 a_announce	Posted an announcement	发了公告	Hantar pengumuman
 a_autoAssign	Put trees into blocks	把树分进区块	Letak pokok dalam blok
 a_blockAdd	Added a block	新增区块	Tambah blok

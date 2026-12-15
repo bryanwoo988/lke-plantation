@@ -46,9 +46,10 @@
   App.page('problems', {title: 'nav_problems', icon: 'bug', perm: 'problems', render(el, p) {
     const st = {tab: p.tab || 'open', site: ''};
     let list = [];
-    el.innerHTML = DPUI.mtitle(t('nav_problems')) + `<div class="pagehead"><p>${esc(t('problemsLead'))}</p><button class="btn primary" data-new>${icon('plus')}${esc(t('reportProblem'))}</button></div>
+    el.innerHTML = DPUI.mtitle(t('nav_problems')) + `<div class="pagehead"><p>${esc(t('problemsLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-new>${icon('plus')}${esc(t('reportProblem'))}</button></div></div>
       <div class="toolbar"><div class="seg" data-tabs>${['open', 'seen', 'resolved'].map(k => `<button data-t="${k}">${esc(t('ps_' + k))}<b class="badge" data-n="${k}"></b></button>`).join('')}</div>${App.siteSel('', {all: true})}</div><div data-list></div>`;
     $('[data-new]', el).onclick = () => App.go('report');
+    PC.wireX(el, () => PX.problems({site: st.site}));
     $('[data-tabs]', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { st.tab = b.dataset.t; draw(); } };
     $('select[data-site]', el).onchange = e => { st.site = e.target.value; draw(); };
     $('[data-list]', el).onclick = e => { const b = e.target.closest('[data-pid]'); if (b) detail(list.find(x => x.id === b.dataset.pid)); };

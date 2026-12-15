@@ -1,0 +1,17 @@
+# key	text
+tc_r7	7 วัน
+tc_r30	30 วัน
+tc_r1y	1 ปี
+tc_all	ทั้งหมด
+tc_vsPrev	เทียบกับครั้งก่อน
+tc_ok	ปกติ
+tc_out	นอกช่วง
+tc_none	ไม่มีบันทึกในช่วงนี้
+supplier	ผู้จำหน่าย
+receivedBy	ผู้รับ
+takenBy	ผู้เบิก
+backfillHint	เลือกวันที่ย้อนหลังได้สำหรับบันทึกเก่า
+enterDate	เลือกวันที่
+fillRequired	กรุณากรอก: {f}
+editRecord	แก้ไขบันทึก
+editedBy	แก้ไขโดย {n}

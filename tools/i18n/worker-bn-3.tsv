@@ -1,0 +1,17 @@
+# key	text
+tc_r7	৭ দিন
+tc_r30	৩০ দিন
+tc_r1y	১ বছর
+tc_all	সব
+tc_vsPrev	আগের তুলনায়
+tc_ok	স্বাভাবিক
+tc_out	সীমার বাইরে
+tc_none	এই সময়ে কোনো রেকর্ড নেই
+supplier	সরবরাহকারী
+receivedBy	গ্রহণকারী
+takenBy	নিয়েছেন
+backfillHint	পুরোনো রেকর্ডের জন্য আগের তারিখ দেওয়া যায়।
+enterDate	তারিখ বাছুন
+fillRequired	অনুগ্রহ করে লিখুন: {f}
+editRecord	রেকর্ড সম্পাদনা
+editedBy	{n} বদলেছেন
