@@ -414,6 +414,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 /* phone turned sideways: photos faintly behind, logo left, card right */
 @media (max-height:560px) and (min-width:560px){
   .login .lmedia{height:100%;opacity:.3;-webkit-mask-image:none;mask-image:none}
+  .login .wlang{right:auto;left:max(16px,env(safe-area-inset-left))}
   .login .lphotos{padding:8px}
   .login .lside{flex-direction:row;align-items:center;justify-content:center;gap:28px;padding:calc(var(--safe-t) + 12px) max(20px,env(safe-area-inset-right)) calc(var(--safe-b) + 12px) max(20px,env(safe-area-inset-left))}
   .login .lhero{width:auto;flex:1;max-width:340px;padding:0}
