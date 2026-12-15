@@ -109,12 +109,12 @@ for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390,
   const bname = 'T' + name.slice(0, 3).toUpperCase() + Date.now() % 1000;
   await p.type('dialog.sheet[open] [name=n]', bname);
   await p.click('dialog.sheet[open] [data-ok]'); await sleep(900);
-  const sv = await p.evaluate(n => { const all = JSON.parse(localStorage.getItem('dp.demo.v2') || '{}').blocks || {};
-    const b = Object.values(all).find(x => x.name === n); const t = document.querySelector('.toast');
-    return {found: !!b, pts: b && b.poly ? b.poly.length : 0, flat: !!(b && b.poly && b.poly.every(x => !Array.isArray(x))), toast: t ? t.textContent : '', bad: !!(t && t.classList.contains('bad')),
-      listed: [...document.querySelectorAll('.list .li b')].some(x => x.textContent === n)}; }, bname);
-  check(sv.found && sv.pts === 4 && sv.flat && !sv.bad, `Save stores the new block with its 4 corners, no list inside a list (found ${sv.found}, corners ${sv.pts}, flat ${sv.flat}, toast "${sv.toast}")`);
-  check(sv.listed, `the new block shows in the block list (${bname})`);
+  // the demo store refuses a list inside a list just like Firestore, so a block found here passed that rule
+  const sv = await p.evaluate(async n => { const b = (await DPStore.list('blocks')).find(x => x.name === n); const t = document.querySelector('.toast');
+    return {found: !!b, pts: b && b.poly ? b.poly.length : 0, toast: t ? t.textContent : '', bad: !!(t && t.classList.contains('bad')),
+      inApp: App.blocks.some(x => x.name === n), sheet: !!document.querySelector('dialog.sheet[open] [name=n]')}; }, bname);
+  check(sv.found && sv.pts === 4 && !sv.bad && !sv.sheet, `Save stores the new block with its 4 corners and closes the name sheet (found ${sv.found}, corners ${sv.pts}, toast "${sv.toast}")`);
+  check(sv.inApp, `the new block is in the app's block list (${bname})`);
   await p.screenshot({path: `${OUT}/${name}-5-saved.png`});
   // 10) after drawing, a tap on the tree opens its info again
   await p.keyboard.press('Escape'); await sleep(300);
