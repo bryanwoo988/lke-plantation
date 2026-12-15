@@ -13,7 +13,8 @@ const [W, H, touch] = SIZES[size];
 fs.mkdirSync(`${OUT}/pages`, {recursive: true}); fs.mkdirSync(`${OUT}/dlg`, {recursive: true});
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const report = [], all = [];
-const note = s => { report.push(s); console.log(s); };
+const flush = () => { try { fs.writeFileSync(`${OUT}/report.txt`, report.join('\n') + '\n'); fs.writeFileSync(`${OUT}/all.txt`, all.join('\n') + '\n'); } catch (e) {} };
+const note = s => { report.push(s); console.log(s); flush(); };
 const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
 const p = await b.newPage();
 await p.setViewport({width: W, height: H, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch});
@@ -34,6 +35,8 @@ if (tid) steps.push(['tree', {id: tid}]);
 if (task) steps.push(['task', {id: task}]);
 if (ids.includes('settings')) for (const tab of ['types', 'words', 'measure', 'units', 'stock', 'sites', 'varieties']) steps.push(['settings', {tab}]);
 const ONLY = process.env.PAGES ? process.env.PAGES.split(',') : null;
+// SHARD=k/n: this job takes every n-th page starting at k (the workflow runs the shards side by side)
+const [SK, SN] = (process.env.SHARD || '0/1').split('/').map(Number);
 
 // what covers a point: a short readable name
 const inPage = {
@@ -110,13 +113,15 @@ const reset = async (id, params) => {
   if (!(await p.evaluate(() => !!(window.App && App.user)))) { try { await ready(); } catch (e) {} }
   await closeAll();
   await p.evaluate((id, params, L) => { if (DP.lang !== L) DP.setLang(L); try { App.go(id, params); } catch (e) {} window.scrollTo(0, 0); }, id, params, LANG);
-  await sleep(900);
+  await sleep(700);
 };
 let pressed = 0;
 const MAXP = +(process.env.MAXP || 45);
 for (const [id, params] of steps) {
   const name = id + (params.tab ? '-' + params.tab : '');
+  flush(); console.log('page ' + name);
   if (ONLY && !ONLY.includes(id)) continue;
+  if (steps.findIndex(x => x[0] === id && x[1] === params) % SN !== SK) continue;
   errs.length = 0;
   await reset(id, params); await sleep(500);
   if (errs.length) note(`#${name} opening: page error ${errs[0]}`);
@@ -157,7 +162,7 @@ for (const [id, params] of steps) {
       const inner = await p.evaluate(() => { const dl = [...document.querySelectorAll('dialog[open]')].pop(); const seen = new Set(), out = [];
         [...dl.querySelectorAll('button,.chip,[role=button],label.sw,.tab')].forEach(e => { const r = e.getBoundingClientRect(); if (!r.width || e.disabled) return; const txt = (e.innerText || e.getAttribute('aria-label') || e.title || '').trim().replace(/\d[\d,.]*/g, '#').replace(/\s+/g, ' ').slice(0, 30); const s = Object.keys(e.dataset || {}).sort().join(',') + '|' + txt; if (seen.has(s)) return; seen.add(s); out.push({s, txt, danger: e.classList.contains('danger')}); });
         return out; });
-      for (const ib of inner.slice(0, 14)) {
+      for (const ib of inner.slice(0, +(process.env.MAXI || 8))) {
         if (ib.danger || /取消|关闭|Cancel|Close/.test(ib.txt)) continue;
         errs.length = 0;
         // reopen the dialog the same way

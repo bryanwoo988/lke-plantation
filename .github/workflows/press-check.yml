@@ -9,12 +9,13 @@ permissions:
 jobs:
   press:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         size: [iphone, small, ipad, desktop]
         app: [management, workers]
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,20 +32,21 @@ jobs:
         env:
           SIZE: ${{ matrix.size }}
           APP: ${{ matrix.app }}
+          SHARD: ${{ matrix.shard }}/3
           SHOTS: ${{ (matrix.size == 'iphone' || matrix.size == 'desktop') && '1' || '0' }}
         run: |
           npm i --no-save --no-audit --no-fund puppeteer-core@23 http-server@14 >/dev/null
           npx http-server /tmp/site -p 8080 -s &
           sleep 2
           node tools/shots/press.mjs
-      - name: Keep results on branch press-${{ github.ref_name }}-${{ matrix.app }}-${{ matrix.size }}
+      - name: Keep results on branch press-${{ github.ref_name }}-${{ matrix.app }}-${{ matrix.size }}-${{ matrix.shard }}
         if: always()
         run: |
           cd shots-out
           git init -q -b r
           git -c user.name=ci -c user.email=ci@localhost add -A
           git -c user.name=ci -c user.email=ci@localhost commit -q -m "press $GITHUB_SHA" --allow-empty
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" r:press-${{ github.ref_name }}-${{ matrix.app }}-${{ matrix.size }}
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" r:press-${{ github.ref_name }}-${{ matrix.app }}-${{ matrix.size }}-${{ matrix.shard }}
   perf:
     runs-on: ubuntu-latest
     timeout-minutes: 90
