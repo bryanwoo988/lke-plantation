@@ -12,6 +12,7 @@
     topo: {name: 'layerTopo', url: ESRI('World_Topo_Map'), attr: 'Tiles © Esri', max: 19},
   };
   const treeSvg = (fill, ring) => `<svg viewBox="0 0 30 34" width="30" height="34" aria-hidden="true">
+    <ellipse cx="15" cy="32.2" rx="6.5" ry="1.7" fill="#000" opacity=".28"/>
     ${ring ? `<circle cx="15" cy="14" r="13.5" fill="none" stroke="${ring}" stroke-width="3"/>` : ''}
     <path d="M13.2 21h3.6l.7 10.2a1 1 0 0 1-1 1.1h-3a1 1 0 0 1-1-1.1z" fill="#7a5230"/>
     <path d="M15 4.2c2.6 0 4.6 1.7 5.2 4 2.4.6 4.1 2.7 4.1 5.3 0 1.6-.6 3-1.7 4 .3.6.4 1.2.4 1.9 0 2.6-2.2 4.6-4.9 4.6-1.2 0-2.3-.4-3.1-1.1-.8.7-1.9 1.1-3.1 1.1-2.7 0-4.9-2-4.9-4.6 0-.7.1-1.3.4-1.9a5.3 5.3 0 0 1-1.7-4c0-2.6 1.7-4.7 4.1-5.3.6-2.3 2.6-4 5.2-4z" fill="${fill}" stroke="#fff" stroke-width="1.6"/>
@@ -157,7 +158,7 @@
     const blockLayer = L.featureGroup().addTo(map);
     window.DPMap && (DPMap.last = map);
     const siteLayer = L.layerGroup().addTo(map), dotLayer = L.layerGroup().addTo(map), iconLayer = L.layerGroup().addTo(map);
-    const canvas = L.canvas({padding: 0.4, tolerance: 6});
+    const canvas = L.canvas({padding: 0.2, tolerance: 6}); // a smaller drawing area: on a Retina screen 0.4 made a 13-million-pixel canvas to repaint
     let data = {trees: [], blocks: [], ctx: {}}, onlyRed = false, sel = new Set(), reds = new Set(), items = [];
     // red (problem) trees: a tick inside a garden; remembered on this phone
     let showRed = DP.ls.get('dp.mapRed') !== '0';
@@ -190,15 +191,25 @@
       }
       dotsBuilt = true;
     }
-    function buildIcons() {
-      iconLayer.clearLayers();
-      const b = map.getBounds().pad(0.25);
+    // close up: tree icons only for the trees near the screen. After a drag only the trees that came into or left view
+    // are added or removed (rebuilding every icon on each stop made dragging stutter), and the icons carry no CSS filter.
+    const shown = new Map();
+    const clearIcons = () => { iconLayer.clearLayers(); shown.clear(); };
+    function buildIcons(full) {
+      if (full) clearIcons();
+      const b = map.getBounds().pad(0.3), keep = new Set();
       for (const it of visible()) {
-        const ll = L.latLng(it.tr.lat, it.tr.lng); if (!b.contains(ll)) continue;
-        const s = sel.has(it.tr.id), red = isRed(it);
-        L.marker(ll, {icon: s ? (red ? ICONS.selR : ICONS.selG) : red ? ICONS.red : ICONS.green, title: DPLogic.treeCode(it.tr.id), riseOnHover: true})
-          .on('click', () => pop(it.tr, ll)).addTo(iconLayer);
+        if (!b.contains([it.tr.lat, it.tr.lng])) continue;
+        const s = sel.has(it.tr.id), red = isRed(it), kind = s ? (red ? 'selR' : 'selG') : red ? 'red' : 'green';
+        keep.add(it.tr.id);
+        const had = shown.get(it.tr.id);
+        if (had && had.kind === kind && had.tr === it.tr) continue;
+        if (had) iconLayer.removeLayer(had.m);
+        const ll = L.latLng(it.tr.lat, it.tr.lng);
+        const m = L.marker(ll, {icon: ICONS[kind], title: DPLogic.treeCode(it.tr.id), keyboard: false}).on('click', () => pop(it.tr, ll)).addTo(iconLayer);
+        shown.set(it.tr.id, {m, kind, tr: it.tr});
       }
+      for (const [id, x] of shown) if (!keep.has(id)) { iconLayer.removeLayer(x.m); shown.delete(id); }
     }
     function buildSites() {
       siteLayer.clearLayers(); if (!opts.sites) return;
@@ -215,9 +226,9 @@
       const m = mode();
       el.classList.toggle('map-far', map.getZoom() < 16.5);
       buildSites();
-      if (m === 'sites') { dotLayer.clearLayers(); iconLayer.clearLayers(); dotsBuilt = false; }
-      else if (m === 'dots') { iconLayer.clearLayers(); if (rebuild || !dotsBuilt) buildDots(); else { const r = dotR(); dotLayer.eachLayer(x => x.setRadius(r)); } }
-      else { dotLayer.clearLayers(); dotsBuilt = false; buildIcons(); }
+      if (m === 'sites') { dotLayer.clearLayers(); clearIcons(); dotsBuilt = false; }
+      else if (m === 'dots') { clearIcons(); if (rebuild || !dotsBuilt) buildDots(); else { const r = dotR(); dotLayer.eachLayer(x => x.setRadius(r)); } }
+      else { dotLayer.clearLayers(); dotsBuilt = false; buildIcons(rebuild); }
       if (m !== lastMode || rebuild) { lastMode = m; drawStat(); }
     }
     if (opts.noStat) stat.hidden = true;
@@ -240,7 +251,7 @@
       render(true);
     }
     map.on('zoomend', () => render(false));
-    map.on('moveend', () => { if (mode() === 'icons') buildIcons(); });
+    map.on('moveend', () => { if (mode() === 'icons') buildIcons(false); });
 
     // ---- block drawing: tap corners one by one; the outline stays open until the first corner is tapped again or Done ----
     // corners can be dragged, a + on an edge adds a corner, undo steps back; a crossed outline is not saved

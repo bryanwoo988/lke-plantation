@@ -476,7 +476,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .leaflet-control-zoom{border:0!important;box-shadow:var(--shadow)!important;border-radius:14px!important;overflow:hidden}
 .leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:40px!important;background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 80%,transparent)!important;color:var(--ink-3)!important;font-size:10.5px}
-.treemk{background:none;border:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.treemk{background:none;border:0} /* no CSS filter: hundreds of filtered icons made Safari drag slowly; the shadow is drawn in the icon */
 .leaflet-popup-content-wrapper{background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:var(--shadow)}
 .leaflet-popup-tip{background:var(--surface)}
 .leaflet-popup-content{margin:14px 16px;font:14px/1.45 var(--font)}

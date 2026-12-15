@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.1', date: '2026-12-15', items: {
+    'zh-Hans': ['地图放大后拖动比较顺：树的图标不再用会拖慢浏览器的阴影效果（阴影直接画在图标里），停下来时只补上新进入画面的树，不再全部重画；树点的画布也变小了。'],
+    'zh-Hant': ['地圖放大後拖動比較順：樹的圖標不再用會拖慢瀏覽器的陰影效果（陰影直接畫在圖標裡），停下來時只補上新進入畫面的樹，不再全部重畫；樹點的畫布也變小了。'],
+    en: ['Dragging the map when zoomed in is smoother: tree icons no longer use a shadow effect that slows the browser (the shadow is drawn in the icon), only trees that come into view are added when you stop instead of redrawing all of them, and the tree-dot drawing area is smaller.'],
+    ms: ['Menyeret peta semasa dizum dekat lebih lancar: ikon pokok tidak lagi guna kesan bayang yang melambatkan pelayar (bayang dilukis dalam ikon), hanya pokok yang masuk ke paparan ditambah apabila berhenti dan bukan semua dilukis semula, dan kawasan lukisan titik pokok lebih kecil.'],
+  }},
   {v: '1.4.0', date: '2026-12-15', items: {
     'zh-Hans': ['工作列表：「本周」现在是这个星期一到星期日（包括还没到的日子），「本月」是这个月 1 号到月底，所以这个星期五的工作会在「本周」出现。日子从早排到晚。工作下面的截止日期另起一行，不会被切掉。', '区块可以选线的颜色（8 种）和实线或虚线：点区块，在「线的颜色和样式」里选，按「保存」。旧区块还是白色虚线。', '区块的线下面多了一条细的深色边，区块名字加了黑边，在卫星图上更容易看清楚。', '列表（人员、树、工作等）：手机上下滑动时不会再乱出现阴影；点一下才有一整行的圆角阴影。', '地图上打开园地面板时，地图下面的按钮先收起来，不会被盖住一半；三个数字的格子一样；「把树分进区块」的图标和字之间有空隙。', '其他语言（缅甸文、高棉文、泰文、尼泊尔文等）里几个太长的按钮和标题不再被挤或超出画面。'],
     'zh-Hant': ['工作列表：「本週」現在是這個星期一到星期日（包括還沒到的日子），「本月」是這個月 1 號到月底，所以這個星期五的工作會在「本週」出現。日子從早排到晚。工作下面的截止日期另起一行，不會被切掉。', '區塊可以選線的顏色（8 種）和實線或虛線：點區塊，在「線的顏色和樣式」裡選，按「保存」。舊區塊還是白色虛線。', '區塊的線下面多了一條細的深色邊，區塊名字加了黑邊，在衛星圖上更容易看清楚。', '列表（人員、樹、工作等）：手機上下滑動時不會再亂出現陰影；點一下才有一整行的圓角陰影。', '地圖上打開園地面板時，地圖下面的按鈕先收起來，不會被蓋住一半；三個數字的格子一樣；「把樹分進區塊」的圖標和字之間有空隙。', '其他語言（緬甸文、高棉文、泰文、尼泊爾文等）裡幾個太長的按鈕和標題不再被擠或超出畫面。'],
