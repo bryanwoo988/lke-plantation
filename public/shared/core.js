@@ -128,6 +128,7 @@
     catch (e) { throw Object.assign(new Error('net'), {code: 'net'}); }
     const j = await r.json().catch(() => ({}));
     if (j.error) throw Object.assign(new Error(j.error.message || 'error'), {code: (j.error.details && j.error.details.code) || j.error.status || 'error'});
+    if (!r.ok) throw Object.assign(new Error('http ' + r.status), {code: 'http-' + r.status});
     return j.result;
   }
 
@@ -146,7 +147,12 @@
       await new Promise(r => setTimeout(r, 500));
     },
     async verify(phone, code) {
-      if (!demo) { const {token} = await callFn('verifyCode', {phone, code}); await auth.signInWithCustomToken(token); return; }
+      if (!demo) {
+        const {token} = await callFn('verifyCode', {phone, code});
+        try { await auth.signInWithCustomToken(token); }
+        catch (e) { throw Object.assign(new Error('signin'), {code: e.code === 'auth/network-request-failed' ? 'net' : (e.code || 'signin')}); }
+        return;
+      }
       if (code !== DEMO_CODE) throw Object.assign(new Error('x'), {code: 'bad-code'});
       const us = await demoUsers();
       let u = us.find(x => x.phone === phone && x.active !== false);

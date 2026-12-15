@@ -23,3 +23,6 @@ mapUnlock	Buka kunci peta
 mapLockedNow	Peta terkunci: geser dengan tangan saja
 mapUnlockedNow	Peta terbuka: bisa dicubit untuk zoom
 dropHere	Taruh di sini
+serverErr	Sistem bermasalah ({code}). Coba lagi; jika terus terjadi, beri tahu manajer.
+smsErr	SMS tidak bisa dikirim. Coba lagi nanti.
+offlineNow	Ponsel tidak ada internet sekarang. Periksa lalu coba lagi.

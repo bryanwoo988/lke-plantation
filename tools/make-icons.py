@@ -44,8 +44,6 @@ def launch(w, h, d):
     inner, outer = Image.new('RGB', (w, h), (12, 90, 68)), Image.new('RGB', (w, h), (0, 40, 30))
     im = Image.composite(outer, inner, g)
     dr = ImageDraw.Draw(im, 'RGBA')
-    for r in (110, 170, 235, 310):
-        R = r * d; dr.ellipse((cx - R, cy - R, cx + R, cy + R), outline=(255, 255, 255, 26), width=max(2, int(1.5 * d)))
     t = int(112 * d); tile = rounded(SRC.resize((t, t), Image.LANCZOS), int(28 * d))
     sh = Image.new('RGBA', (w, h), (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
     sd.rounded_rectangle((cx - t / 2, cy - t / 2 + 16 * d, cx + t / 2, cy + t / 2 + 16 * d), int(28 * d), fill=(0, 0, 0, 110))

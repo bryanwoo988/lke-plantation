@@ -175,7 +175,9 @@
         const m = e.target.closest('[data-langmenu]'); if (m) langMenu(m, langs);
       };
     };
-    const errText = c => ({'not-registered': t('notRegistered'), 'bad-phone': t('badPhone'), 'bad-code': t('badCode'), 'too-many': t('tooMany'), net: t('netErr')}[c] || t('netErr'));
+    // say the real reason; "no network" only when the phone really could not reach the server
+    const errText = c => ({'not-registered': t('notRegistered'), 'bad-phone': t('badPhone'), 'bad-code': t('badCode'), 'too-many': t('tooMany'),
+      net: navigator.onLine === false ? t('offlineNow') : t('netErr'), sms: t('smsErr')}[c] || t('serverErr', {code: String(c || '?').replace(/^auth\//, '').slice(0, 30)}));
     const msg = (s, bad) => { const m = $('.lmsg', root); if (m) { m.textContent = s || ''; m.classList.toggle('bad', !!bad); } };
     const demoNote = () => DP.demo ? `<div class="note">${icon('info')}<span>${esc(t('demoLoginNote', {code: DP.DEMO_CODE}))}</span></div>` : '';
     function stepPhone() {

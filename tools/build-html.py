@@ -44,7 +44,7 @@ for app, o in APPS.items():
 <body>
 <div id="root"><div class="boot"><div class="spin"></div></div></div>
 <!-- Launch screen: same picture as shared/splash/*.png (iPhone start-up image); fades out when the app is ready -->
-<div id="splash" aria-hidden="true"><div class="rings"><i></i><i></i><i></i><i></i></div>
+<div id="splash" aria-hidden="true">
   <div class="c"><img src="../shared/icon-512.png" alt=""><div class="ss">DURIAN&nbsp;&nbsp;PLANTATION</div><div class="dots"><i></i><i></i><i></i></div></div></div>
 <script>setTimeout(function(){{var s=document.getElementById('splash');if(s)s.classList.add('out')}},8000)</script>
 <script src="app.js"></script>

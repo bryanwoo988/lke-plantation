@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.1.1', date: '2026-12-15', items: {
+    'zh-Hans': ['修好登录：输入验证码后可以正常进入系统。', '登录出错时会说真正的原因，不会再都说没有网络。', '国家码「MY +60」不会再被切掉；打开 App 的画面拿掉了背后的圆圈。'],
+    'zh-Hant': ['修好登入：輸入驗證碼後可以正常進入系統。', '登入出錯時會說真正的原因，不會再都說沒有網路。', '國家碼「MY +60」不會再被切掉；打開 App 的畫面拿掉了背後的圓圈。'],
+    en: ['Login fixed: entering the SMS code now opens the app.', 'Login errors now say the real reason instead of always "no connection".', 'The country code "MY +60" is no longer cut off; the opening screen no longer has circles behind the logo.'],
+    ms: ['Log masuk dibaiki: masukkan kod SMS kini membuka app.', 'Ralat log masuk kini menyatakan sebab sebenar, bukan selalu "tiada sambungan".', 'Kod negara "MY +60" tidak lagi terpotong; skrin pembuka tiada lagi bulatan di belakang logo.'],
+  }},
   {v: '1.1.0', date: '2026-12-15', items: {
     'zh-Hans': ['地图：电脑上两指滑动会滚动页面，不会再误缩放；要缩放就两指捏合或按住 Ctrl / ⌘ 滚动。新增锁定按钮，锁定后只能用手拖动。', '总览卡片可以拖到任何位置、拉边改大小；电脑 / iPad 和手机各存一套大小，折叠机打开或合上会自动换。', '10 种外观，语言不再混在一起；页面不会被放大或滑动。', '测量图表重做：可以用手指或鼠标滑动看每天的数值，选 7天 / 30天 / 1年 / 全部，超出正常范围变红。', '语言按钮改成一个地球图标。', '弹出的窗口不再把内容挡住，电脑和 iPad 上更宽。', '新的「导出资料」：测量、树资料（可再导入）、收成、工作、问题树、缺位置的树、仓库、人员，Excel 或 CSV。', '仓库：只要填物品、数量、日期；可以补旧记录和修改；可用 Excel 模板导入；类别、单位和栏位在设定里自己定。', '每个人可以单独开或关权限（例如某个经理可以管仓库，另一个不可以）。'],
     'zh-Hant': ['地圖：電腦上兩指滑動會捲動頁面，不會再誤縮放；要縮放就兩指捏合或按住 Ctrl / ⌘ 捲動。新增鎖定按鈕，鎖定後只能用手拖動。', '總覽卡片可以拖到任何位置、拉邊改大小；電腦 / iPad 和手機各存一套大小，摺疊機打開或合上會自動換。', '10 種外觀，語言不再混在一起；頁面不會被放大或滑動。', '測量圖表重做：可以用手指或滑鼠滑動看每天的數值，選 7天 / 30天 / 1年 / 全部，超出正常範圍變紅。', '語言按鈕改成一個地球圖示。', '彈出的視窗不再把內容擋住，電腦和 iPad 上更寬。', '新的「匯出資料」：測量、樹資料（可再匯入）、收成、工作、問題樹、缺位置的樹、倉庫、人員，Excel 或 CSV。', '倉庫：只要填物品、數量、日期；可以補舊記錄和修改；可用 Excel 範本匯入；類別、單位和欄位在設定裡自己定。', '每個人可以單獨開或關權限（例如某個經理可以管倉庫，另一個不可以）。'],

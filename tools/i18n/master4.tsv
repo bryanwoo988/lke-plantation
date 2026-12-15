@@ -136,3 +136,6 @@ mapUnlock	Unlock map	解锁地图	Buka kunci peta
 mapLockedNow	Map locked: drag with your hand only	地图锁定了，只能用手拖动	Peta dikunci: seret dengan tangan sahaja
 mapUnlockedNow	Map unlocked: you can pinch to zoom	地图解锁了，可以捏合缩放	Peta dibuka: anda boleh cubit untuk zum
 dropHere	Drop here	放这里	Letak di sini
+serverErr	The system had a problem ({code}). Please try again; if it keeps happening, tell the manager.	系统出了问题（{code}），请再试。如果一直这样，请告诉管理员。	Sistem ada masalah ({code}). Sila cuba lagi; jika berulang, beritahu pengurus.
+smsErr	The SMS could not be sent. Please try again later.	短信发不出去，请稍后再试。	SMS tidak dapat dihantar. Sila cuba sebentar lagi.
+offlineNow	Your phone has no internet now. Please check and try again.	手机现在没有上网，请检查后再试。	Telefon anda tiada internet sekarang. Sila semak dan cuba lagi.

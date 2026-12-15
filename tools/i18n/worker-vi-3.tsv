@@ -23,3 +23,6 @@ mapUnlock	Mở khóa bản đồ
 mapLockedNow	Đã khóa bản đồ: chỉ kéo bằng tay
 mapUnlockedNow	Đã mở khóa: có thể chụm để phóng to
 dropHere	Thả vào đây
+serverErr	Hệ thống gặp sự cố ({code}). Vui lòng thử lại; nếu vẫn bị, hãy báo quản lý.
+smsErr	Không gửi được SMS. Vui lòng thử lại sau.
+offlineNow	Điện thoại đang không có mạng. Kiểm tra rồi thử lại.

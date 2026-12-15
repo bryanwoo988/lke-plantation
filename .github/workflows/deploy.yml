@@ -30,6 +30,22 @@ jobs:
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
 
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      # Login makes a sign-in token in the function; the function's own account must be allowed to sign it.
+      - name: Let the functions' account sign login tokens
+        run: |
+          gcloud services enable iamcredentials.googleapis.com --project lke-plantation
+          N=$(gcloud projects describe lke-plantation --format='value(projectNumber)')
+          SA="$N-compute@developer.gserviceaccount.com"
+          gcloud iam service-accounts add-iam-policy-binding "$SA" --project lke-plantation \
+            --member="serviceAccount:$SA" --role=roles/iam.serviceAccountTokenCreator --condition=None --quiet >/dev/null
+          echo "token creator set on $SA"
+
       - name: Deploy
         run: npx --yes firebase-tools@latest deploy --only hosting,firestore,storage,functions --project lke-plantation --non-interactive --force
 

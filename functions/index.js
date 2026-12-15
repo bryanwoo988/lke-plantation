@@ -82,6 +82,7 @@ exports.verifyCode = onCall({secrets: twilioSecrets}, async req => {
   const person = await personFor(phone);
   if (!person) fail('not-registered');
   const r = await twilio('VerificationCheck', {To: phone, Code: String(code)});
+  if (r.status === 429) fail('too-many');
   if (r.status === 404 || r.body.status !== 'approved') fail('bad-code');
   let uid = person.uid;
   if (person.bootstrap) {
@@ -92,7 +93,9 @@ exports.verifyCode = onCall({secrets: twilioSecrets}, async req => {
     await b.commit();
   }
   // the app itself records each login (with time and GPS when the phone allows), so nothing is written here
-  const token = await getAuth().createCustomToken(uid);
+  let token;
+  try { token = await getAuth().createCustomToken(uid); }
+  catch (e) { console.error('createCustomToken', e.code || '', e.message || e); throw new HttpsError('internal', 'token', {code: 'token'}); }
   return {token};
 });
 
