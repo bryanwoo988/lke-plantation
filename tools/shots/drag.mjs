@@ -26,7 +26,7 @@ for (const [name, w, h, touch] of sizes) {
     return {order: [...document.querySelectorAll('[data-dash] [data-w]')].map(x => x.dataset.w).join(','), ghosts: document.querySelectorAll('.wghost').length,
       dragging: document.documentElement.classList.contains('wdragging'), ph: document.querySelectorAll('.wph').length, scroll: Math.round(sc.reduce((s, e) => s + e.scrollTop, 0))};
   });
-  const centre = sel => p.evaluate(s => { const e = document.querySelectorAll(s)[0]; if (!e) return null; e.scrollIntoView({block: 'start'}); const r = e.getBoundingClientRect(); return {x: r.left + Math.min(r.width / 2, 80), y: r.top + r.height / 2}; }, sel);
+  const centre = sel => p.evaluate(s => { const e = document.querySelectorAll(s)[0]; if (!e) return null; e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(); return {x: r.left + Math.min(r.width / 2, 80), y: r.top + r.height / 2}; }, sel);
   const down = async (x, y) => { if (touch) await p.touchscreen.touchStart(x, y); else { await p.mouse.move(x, y); await p.mouse.down(); } };
   const mv = async (x, y) => { if (touch) await p.touchscreen.touchMove(x, y); else await p.mouse.move(x, y); };
   const upp = async () => { if (touch) await p.touchscreen.touchEnd(); else await p.mouse.up(); };
