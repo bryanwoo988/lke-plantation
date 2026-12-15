@@ -237,6 +237,7 @@ DP.words("en", {
 "fm_required": "Required",
 "fromTask": "from a task",
 "g_garden": "Farm",
+"g_manage": "Manage",
 "g_overview": "Overview",
 "g_reports": "Reports",
 "g_system": "System",

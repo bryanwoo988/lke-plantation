@@ -237,6 +237,7 @@ DP.words("ms", {
 "fm_required": "Wajib",
 "fromTask": "dari tugas",
 "g_garden": "Ladang",
+"g_manage": "Urus",
 "g_overview": "Ringkasan",
 "g_reports": "Laporan",
 "g_system": "Sistem",

@@ -231,6 +231,7 @@ DP.words("id", {
 "fm_required": "Wajib",
 "fromTask": "dari tugas",
 "g_garden": "Kebun",
+"g_manage": "Kelola",
 "g_overview": "Ringkasan",
 "g_reports": "Laporan",
 "g_system": "Sistem",

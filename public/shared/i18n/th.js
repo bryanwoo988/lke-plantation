@@ -231,6 +231,7 @@ DP.words("th", {
 "fm_required": "บังคับ",
 "fromTask": "จากงาน",
 "g_garden": "สวน",
+"g_manage": "จัดการ",
 "g_overview": "ภาพรวม",
 "g_reports": "รายงาน",
 "g_system": "ระบบ",

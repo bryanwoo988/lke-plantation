@@ -231,6 +231,7 @@ DP.words("km", {
 "fm_required": "ត្រូវតែបំពេញ",
 "fromTask": "ពីការងារ",
 "g_garden": "ចម្ការ",
+"g_manage": "គ្រប់គ្រង",
 "g_overview": "ទិដ្ឋភាពទូទៅ",
 "g_reports": "របាយការណ៍",
 "g_system": "ប្រព័ន្ធ",

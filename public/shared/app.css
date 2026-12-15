@@ -328,11 +328,16 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
   .dock .fab .plus svg.i{width:26px;height:26px;stroke-width:2.4}
 }
 
-/* "more" grid on phones */
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-sm);text-align:left;font-weight:700;position:relative;min-height:104px}
-.tile .t-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
-.tile .badge{position:absolute;top:12px;right:12px}
+/* "more" page on phones: small groups of compact tiles */
+.moreg{margin-bottom:18px}
+.moreg h4{margin:0 4px 8px;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 6px 10px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow-sm);text-align:center;font-weight:700;font-size:13.5px;line-height:1.25;position:relative;min-height:84px}
+.tile .t-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.tile .t-ic svg.i{width:20px;height:20px}
+.tile .t-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;max-width:100%}
+.tile .badge{position:absolute;top:6px;right:6px}
+@media (max-width:359px){.tiles{grid-template-columns:repeat(3,1fr)}}
 
 /* ---------- launch screen + login (same picture as splash/*.png; pattern from Bryan's Bible app) ---------- */
 :root{--lke-bg:radial-gradient(120% 80% at 50% 40%,#0c5a44 0%,#013f30 55%,#00281e 100%)}

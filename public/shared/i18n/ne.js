@@ -231,6 +231,7 @@ DP.words("ne", {
 "fm_required": "अनिवार्य",
 "fromTask": "कामबाट",
 "g_garden": "बगैंचा",
+"g_manage": "व्यवस्थापन",
 "g_overview": "सारांश",
 "g_reports": "रिपोर्ट",
 "g_system": "सिस्टम",

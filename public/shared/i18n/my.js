@@ -231,6 +231,7 @@ DP.words("my", {
 "fm_required": "ဖြည့်ရမည်",
 "fromTask": "အလုပ်မှ",
 "g_garden": "ခြံ",
+"g_manage": "စီမံခန့်ခွဲမှု",
 "g_overview": "အကျဉ်းချုပ်",
 "g_reports": "အစီရင်ခံစာ",
 "g_system": "စနစ်",

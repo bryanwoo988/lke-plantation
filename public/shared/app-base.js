@@ -88,8 +88,15 @@
 
   // ---------- the "more" page for phones ----------
   App.page('more', {title: 'nav_more', icon: 'grid', render(el) {
+    // a few small groups, so a phone shows everything on about one screen; groups with nothing allowed are left out
+    const GROUPS = [['nav_trees', ['map', 'trees', 'locations', 'import']], ['g_work', ['mine', 'tasks', 'problems', 'reviews', 'report', 'measure']],
+      ['g_reports', ['yield', 'rank', 'exports']], ['g_manage', ['stock', 'news', 'people', 'roles', 'logins', 'loginIssues', 'audit', 'settings']]];
     const items = App.cfg.nav.filter(n => !App.cfg.dock.includes(n.id)).map(n => App.pages[n.id]).filter(allowed);
-    el.innerHTML = DPUI.mtitle(t('nav_more')) + `<div class="tiles">${items.map(p => `<button class="tile" data-nav="${p.id}"><span class="t-ic">${icon(p.icon)}</span><span>${esc(t(p.title))}</span><b class="badge" data-badge="${p.id}"></b></button>`).join('')}</div>`;
+    const inGroup = new Set(GROUPS.flatMap(g => g[1]));
+    const groups = GROUPS.map(([k, ids]) => [k, ids.map(id => items.find(p => p.id === id)).filter(Boolean)]);
+    const rest = items.filter(p => !inGroup.has(p.id)); if (rest.length) groups[3][1].push(...rest);
+    const tile = p => `<button class="tile" data-nav="${p.id}"><span class="t-ic">${icon(p.icon)}</span><span class="t-l">${esc(t(p.title))}</span><b class="badge" data-badge="${p.id}"></b></button>`;
+    el.innerHTML = DPUI.mtitle(t('nav_more')) + groups.filter(g => g[1].length).map(([k, l]) => `<section class="moreg"><h4>${esc(t(k))}</h4><div class="tiles">${l.map(tile).join('')}</div></section>`).join('');
     Object.entries(badges).forEach(([k, n]) => shell.badge(k, n));
   }});
 

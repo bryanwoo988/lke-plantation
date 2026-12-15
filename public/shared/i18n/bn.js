@@ -231,6 +231,7 @@ DP.words("bn", {
 "fm_required": "দরকারি",
 "fromTask": "একটি কাজ থেকে",
 "g_garden": "বাগান",
+"g_manage": "ব্যবস্থাপনা",
 "g_overview": "সারসংক্ষেপ",
 "g_reports": "রিপোর্ট",
 "g_system": "সিস্টেম",

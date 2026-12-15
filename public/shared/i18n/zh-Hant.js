@@ -237,6 +237,7 @@ DP.words("zh-Hant", {
 "fm_required": "必填",
 "fromTask": "來自工作",
 "g_garden": "園地",
+"g_manage": "管理",
 "g_overview": "總覽",
 "g_reports": "報表",
 "g_system": "系統",

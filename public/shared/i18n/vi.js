@@ -231,6 +231,7 @@ DP.words("vi", {
 "fm_required": "Bắt buộc",
 "fromTask": "từ một việc",
 "g_garden": "Vườn",
+"g_manage": "Quản lý",
 "g_overview": "Tổng quan",
 "g_reports": "Báo cáo",
 "g_system": "Hệ thống",

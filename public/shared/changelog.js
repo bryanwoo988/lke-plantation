@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.2.4', date: '2026-12-15', items: {
+    'zh-Hans': ['「更多」分成 树、工作、报表、管理 几类，格子变小，手机上一页差不多看得完。没有权限的项目不会出现。'],
+    'zh-Hant': ['「更多」分成 樹、工作、報表、管理 幾類，格子變小，手機上一頁差不多看得完。沒有權限的項目不會出現。'],
+    en: ['"More" is grouped into Trees, Work, Reports and Manage with smaller tiles, so a phone shows nearly everything on one screen. Items you have no permission for are not shown.'],
+    ms: ['"Lagi" kini dikumpul kepada Pokok, Kerja, Laporan dan Urus dengan jubin lebih kecil, hampir semua muat satu skrin telefon. Item tanpa kebenaran tidak dipaparkan.'],
+  }},
   {v: '1.2.3', date: '2026-12-15', items: {
     'zh-Hans': ['总览自订：拖动卡片更顺，手指拉到画面上下边缘时页面会自己滚动；放开、按完成或离开页面后，不会再有卡片浮在画面上。', '总览的地图：按手掌（锁定）按钮时页面不会再跳回最上面。', '地图上的树不会再被「棵树」和「红色树」的标签盖住。'],
     'zh-Hant': ['總覽自訂：拖動卡片更順，手指拉到畫面上下邊緣時頁面會自己滾動；放開、按完成或離開頁面後，不會再有卡片浮在畫面上。', '總覽的地圖：按手掌（鎖定）按鈕時頁面不會再跳回最上面。', '地圖上的樹不會再被「棵樹」和「紅色樹」的標籤蓋住。'],
