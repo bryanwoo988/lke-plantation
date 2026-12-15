@@ -56,8 +56,11 @@ for (const size of only) {
           const short = txt.replace(/\s+/g, ' ').slice(0, 24);
           if (e.children.length <= 1) {
             // count the lines the text really takes (cell padding and row height don't count)
-            const rg = document.createRange(); rg.selectNodeContents(e);
-            const lines = new Set([...rg.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size;
+            // only the element's own text, and tops closer than half a letter count as the same line (a badge beside the text is not a new line)
+            const fs = parseFloat(getComputedStyle(e).fontSize) || 14, tops = [];
+            for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const rg = document.createRange(); rg.selectNodeContents(n); for (const x of rg.getClientRects()) if (x.width > 0) tops.push(x.top); }
+            tops.sort((a, b) => a - b);
+            const lines = tops.reduce((n, y, i) => n + (i === 0 || y - tops[i - 1] > fs * 0.6 ? 1 : 0), 0);
             if (lines >= 3 && txt.length / lines <= 3) out.push(`squeezed "${short}" ${lines} lines in ${Math.round(r.width)}px`);
           }
           if (!inScroller && (r.right > W + 2 || r.left < -2)) out.push(`sticks out "${short}" ${Math.round(Math.max(r.right - W, -r.left))}px`);
