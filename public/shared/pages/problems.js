@@ -4,7 +4,7 @@
   const {$, $$, esc, t} = DP;
   const {icon, fmt, sheet, toast, pill, empty} = DPUI;
   const L = DPLogic;
-  const kindName = k => (App.settings.problemKinds || []).includes(k) && ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other', 'unknown'].includes(k) ? t('pk_' + k) : (k === 'unknown' ? t('pk_unknown') : k);
+  const kindName = k => ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other', 'unknown'].includes(k) ? t('pk_' + k) : L.nameIn('pk', k, k);
   window.problemKindName = kindName;
   const ST = {open: 'red', seen: 'amber', resolved: 'green'};
   const probQuery = () => App.isMgmt() ? {} : {where: [['site', 'in', App.mySites().slice(0, 30)]]};
@@ -119,7 +119,7 @@
     App.watch('reviews', {where: [['status', '==', 'open']]}, l => { list = l.sort((a, b) => b.at - a.at); draw(); });
     function draw() {
       $('[data-list]', el).innerHTML = list.length ? `<div class="card pad0 list">${list.map(r => `<div class="li"><span class="l-ic ${r.kind === 'variety' ? 'gold' : 'blue'}">${icon(r.kind === 'variety' ? 'leaf' : 'pin')}</span>
-        <span class="l-main"><b>${esc(L.treeCode(r.tree))} · ${esc(t('chk_' + r.kind))}</b><small>${r.kind === 'variety' ? esc(t('varietyDiff', {a: r.from || '—', b: r.to})) : esc(t('locationDiff', {m: r.dist}))} · ${esc(DP.uname(r.byName) || '')} · ${esc(fmt.ago(r.at))}</small></span>
+        <span class="l-main"><b>${esc(L.treeCode(r.tree))} · ${esc(t('chk_' + r.kind))}</b><small>${r.kind === 'variety' ? esc(t('varietyDiff', {a: L.varName(r.from) || '—', b: L.varName(r.to)})) : esc(t('locationDiff', {m: r.dist}))} · ${esc(DP.uname(r.byName) || '')} · ${esc(fmt.ago(r.at))}</small></span>
         <span class="l-end">${r.kind === 'location' ? `<button class="btn sm line ico" data-map="${r.id}" title="${esc(t('onMap'))}">${icon('map')}</button>` : ''}<button class="btn sm soft" data-keep="${r.id}">${esc(t('keepOld'))}</button><button class="btn sm primary" data-use="${r.id}">${esc(t('useNew'))}</button></span></div>`).join('')}</div>`
         : `<div class="card">${empty('check', t('noReviews'))}</div>`;
     }

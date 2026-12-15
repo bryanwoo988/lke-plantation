@@ -28,8 +28,15 @@
   const words = (l, w) => { T[l] = Object.assign(T[l] || {}, w); };
   let lang = ls.get('dp.lang') || 'zh-Hans';
   if (!LANGS.some(x => x.id === lang)) lang = 'zh-Hans';
+  // company-wide word changes from Settings > 用语与翻译 (management): {lang: {key: text}}; empty = built-in word
+  let O = {};
+  try { O = JSON.parse(ls.get('dp.words') || '{}') || {}; } catch (e) { O = {}; }
+  const own = (l, k) => { const v = O[l] && O[l][k]; return typeof v === 'string' && v.trim() ? v : null; };
+  const builtIn = (l, k) => (T[l] && T[l][k]) ?? (T.en && T.en[k]) ?? k;
+  const tIn = (l, k) => own(l, k) ?? builtIn(l, k);
+  const setWords = w => { const n = w && typeof w === 'object' ? w : {}; const same = JSON.stringify(n) === JSON.stringify(O); O = n; ls.set('dp.words', JSON.stringify(n)); return !same; };
   const t = (k, vars) => {
-    let s = (T[lang] && T[lang][k]) ?? (T.en && T.en[k]) ?? k;
+    let s = own(lang, k) ?? (T[lang] && T[lang][k]) ?? (T.en && T.en[k]) ?? k;
     for (const v in vars || {}) s = s.split('{' + v + '}').join(vars[v]);
     return s;
   };
@@ -263,7 +270,7 @@
   const DEF_NAMES = new Set(['超级管理员', '超級管理員', 'Super Admin', 'Pentadbir Super', 'প্রধান অ্যাডমিন', 'Admin Utama', 'អ្នកគ្រប់គ្រងកំពូល', 'အဓိက အက်ဒမင်', 'मुख्य एडमिन', 'ผู้ดูแลสูงสุด', 'Quản trị chính']);
   const uname = n => { const s = String(n || '').trim(); return DEF_NAMES.has(s) ? t('superAdminName') : n; };
   const firstName = n => { const s = String(n || '').trim(); return DEF_NAMES.has(s) ? t('superAdminName') : s.split(' ')[0]; };
-  window.DP = {$, $$, esc, uname, firstName, ls, t, words, LANGS, langLabel, langBoth, setLang, loadLang, onLang: f => langListeners.push(f), get lang() { return lang; },
+  window.DP = {$, $$, esc, uname, firstName, ls, t, words, LANGS, langLabel, langBoth, setLang, loadLang, tIn, builtIn, setWords, wordKeys: () => Object.keys(T.en || {}), onLang: f => langListeners.push(f), get lang() { return lang; },
     setTheme, themeOf, applyTheme, setLook, lookOf, LOOKS, LOOK_COLOURS, splashDone, normPhone, showPhone, COUNTRIES, ROLES, LEVEL, levelOf, isMgmt, isManager,
     demo, DEMO_CODE, get auth() { return auth; }, get db() { return db; }, get storage() { return storage; }, callFn, login, onUser, cur,
     readGps, logLogin, newId, ymd, today, addDays, toMs, BASE, sw,

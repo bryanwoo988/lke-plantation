@@ -91,8 +91,8 @@
   // ---------- the "more" page for phones ----------
   App.page('more', {title: 'nav_more', icon: 'grid', render(el) {
     // a few small groups, so a phone shows everything on about one screen; groups with nothing allowed are left out
-    const GROUPS = [['nav_trees', ['map', 'trees', 'locations', 'import']], ['g_work', ['mine', 'tasks', 'problems', 'reviews', 'report', 'team', 'measure']],
-      ['g_reports', ['yield', 'rank', 'exports']], ['g_manage', ['stock', 'news', 'people', 'roles', 'logins', 'loginIssues', 'audit', 'settings']]];
+    const GROUPS = [['nav_trees', ['map', 'trees', 'locations', 'import']], ['g_work', ['mine', 'tasks', 'templates', 'problems', 'reviews', 'report', 'team', 'measure']],
+      ['g_reports', ['yield', 'rank', 'exports']], ['g_manage', ['stock', 'news', 'people', 'roles', 'logins', 'loginIssues', 'audit', 'words', 'settings']]];
     const items = App.cfg.nav.filter(n => !App.cfg.dock.includes(n.id)).map(n => App.pages[n.id]).filter(allowed);
     const inGroup = new Set(GROUPS.flatMap(g => g[1]));
     const groups = GROUPS.map(([k, ids]) => [k, ids.map(id => items.find(p => p.id === id)).filter(Boolean)]);
@@ -185,8 +185,12 @@
     const emit = () => { dataSubs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
     unsubs.push(DPStore.watch('settings', l => {
       const s = l.find(x => x.id === 'app') || {};
+      const namesBefore = JSON.stringify((App.settings || {}).names || {});
       App.settings = {...L.DEFAULT_SETTINGS, ...s};
       App.types = L.mergeTypes(s.taskTypes || []);
+      // company word changes (用语与翻译) and per-language names: draw the whole page again so menus and titles change too
+      const wordsChanged = DP.setWords(s.words), namesChanged = namesBefore !== JSON.stringify(s.names || {});
+      if (once.s && (wordsChanged || namesChanged)) setTimeout(render, 0);
       if (rawUsers.length) watchPhones();
       first('s'); emit();
     }));

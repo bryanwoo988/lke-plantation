@@ -63,7 +63,9 @@
       const canReview = App.can('review') && (App.isMgmt() || tk.by === App.user.uid || App.mySites().includes(tk.site));
       const edits = Object.values(tk.edits || {}).sort((a, b) => b.at - a.at);
       const v = tk.values || {};
-      const valueRows = (L.TASK_FIELDS[ty.kind] || []).filter(f => f !== 'photo' && L.mode(ty, f) !== 'off' && (v[f] != null && v[f] !== '')).map(f => [t('f_' + f), esc(fmtVal(f, v[f]))]);
+      const valueRows = (L.TASK_FIELDS[ty.kind] || []).filter(f => f !== 'photo' && f !== 'remark' && L.mode(ty, f) !== 'off' && (v[f] != null && v[f] !== '')).map(f => [t('f_' + f), esc(fmtVal(f, v[f]))])
+        .concat(L.customOf(ty).filter(c => v[L.cfKey(c)] != null && v[L.cfKey(c)] !== '').map(c => [L.cfName(ty, c), esc(cfVal(ty, c, v[L.cfKey(c)]))]))
+        .concat(L.mode(ty, 'remark') !== 'off' && v.remark ? [[t('f_remark'), esc(v.remark)]] : []);
       el.innerHTML = `
         <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>
           ${['todo', 'doing', 'returned'].includes(tk.status) ? `<button class="btn line sm" data-edit>${icon('edit')}${esc(t('editTask'))}</button>` : ''}
@@ -123,6 +125,7 @@
     App.onData(() => tk && draw());
   }});
   const stockName = id => { const s = App.stockItems.find(x => x.id === id); return s ? s.name : id; };
+  const cfVal = window.TaskCfVal = (ty, c, v) => c.type === 'choice' ? L.optName(ty, c, v) : String(v);
   const fmtVal = (f, v) => f === 'percent' ? v + '%' : f === 'product' ? stockName(v) : f === 'weather' ? t('w_' + v) : v;
   const entryCols = ty => L.ENTRY_FIELDS.filter(f => L.mode(ty, f) !== 'off');
   const sumLine = (tk, entries) => {
@@ -154,7 +157,7 @@
     const ty = App.typeOf(tk.type), e = tk.entries[eid];
     const fields = entryCols(ty).filter(f => ['count', 'variety', 'girth', 'eremark'].includes(f));
     const s = sheet({title: t('fixRow'), sub: L.treeCode(e.tree), body: `<label class="field"><span>${esc(t('tree'))}</span><input name="tree" value="${esc(L.treeCode(e.tree))}"></label>
-      ${fields.map(f => f === 'variety' ? `<label class="field"><span>${esc(t('f_variety'))}</span><select name="variety"><option value=""></option>${App.settings.varieties.map(v => `<option${v === e.variety ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`
+      ${fields.map(f => f === 'variety' ? `<label class="field"><span>${esc(t('f_variety'))}</span><select name="variety"><option value=""></option>${App.settings.varieties.map(v => `<option value="${esc(v)}"${v === e.variety ? ' selected' : ''}>${esc(L.varName(v))}</option>`).join('')}</select></label>`
         : `<label class="field"><span>${esc(t('f_' + f))}</span><input name="${f}" ${f === 'eremark' ? '' : 'type="number" inputmode="decimal" step="any"'} value="${esc(e[f] ?? '')}"></label>`).join('')}
       <p class="muted">${esc(t('fixLogNote'))}</p>`,
       foot: `<button class="btn danger" data-del>${icon('trash')}</button><span class="grow"></span><button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
@@ -169,9 +172,10 @@
   function valuesSheet(tk) {
     const ty = App.typeOf(tk.type), v = tk.values || {};
     const fs = (L.TASK_FIELDS[ty.kind] || []).filter(f => f !== 'photo' && L.mode(ty, f) !== 'off');
-    const s = sheet({title: t('fixValues'), body: fs.map(f => fieldInput(f, v[f])).join('') + `<p class="muted">${esc(t('fixLogNote'))}</p>`,
+    const cs = L.customOf(ty).filter(c => c.mode !== 'off' || v[L.cfKey(c)] != null);
+    const s = sheet({title: t('fixValues'), body: taskInputs(ty, fs, cs, v) + `<p class="muted">${esc(t('fixLogNote'))}</p>`,
       foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
-    s.q('[data-save]').onclick = async () => { const patch = {}; fs.forEach(f => { const x = s.q(`[name=${f}]`); if (x) patch[f] = x.value; }); await TaskOps.editValues(tk, patch); s.close(); toast(t('saved')); };
+    s.q('[data-save]').onclick = async () => { const patch = {}; [...fs, ...cs.map(L.cfKey)].forEach(f => { const x = s.q(`[name="${f}"]`); if (x) patch[f] = x.value; }); await TaskOps.editValues(tk, patch); s.close(); toast(t('saved')); };
   }
   // an input for one task-level field (also used by the worker app)
   const fieldInput = window.TaskFieldInput = (f, val = '', req = false) => {
@@ -182,6 +186,16 @@
     if (f === 'remark') return `<label class="field">${lab}<textarea name="remark">${esc(val ?? '')}</textarea></label>`;
     return `<label class="field">${lab}<input name="${f}" value="${esc(val ?? '')}" ${f === 'amount' ? `placeholder="${esc(t('amountPh'))}"` : ''}></label>`;
   };
+  // a template's own field (text / number / choice)
+  const cfInput = window.CustomFieldInput = (ty, c, val = '', req = false) => {
+    const k = L.cfKey(c), lab = `<span>${esc(L.cfName(ty, c))}${req ? '<em>*</em>' : ''}</span>`;
+    if (c.type === 'choice') return `<label class="field">${lab}<select name="${k}"><option value=""></option>${[...new Set([...(c.options || []), ...(val && !(c.options || []).includes(val) ? [val] : [])])].map(o => `<option value="${esc(o)}"${o === val ? ' selected' : ''}>${esc(L.optName(ty, c, o))}</option>`).join('')}</select></label>`;
+    if (c.type === 'number') return `<label class="field">${lab}<input name="${k}" type="number" step="any" inputmode="decimal" value="${esc(val ?? '')}"></label>`;
+    return `<label class="field">${lab}<input name="${k}" value="${esc(val ?? '')}"></label>`;
+  };
+  // the task-level fields in order: built-in ones, the template's own fields, then the remark (a plain note)
+  const taskInputs = window.TaskInputs = (ty, fs, cs, v, req = () => false) => fs.filter(f => f !== 'remark').map(f => fieldInput(f, v[f], req(f))).join('')
+    + cs.map(c => cfInput(ty, c, v[L.cfKey(c)] ?? '', c.mode === 'required')).join('') + (fs.includes('remark') ? fieldInput('remark', v.remark, req('remark')) : '');
   window.wirePct = root => $$('[data-pct]', root).forEach(seg => seg.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; $$('button', seg).forEach(x => x.classList.toggle('on', x === b)); seg.parentElement.querySelector('[name=percent]').value = b.dataset.v; });
 
   function editTaskSheet(tk) {

@@ -36,7 +36,17 @@
     for (const x of stored || []) if (!DEFAULT_TYPES.some(d => d.id === x.id)) out.push({icon: 'tasks', order: 50, ...x});
     return out.filter(x => !x.deleted).sort((a, b) => (a.order || 99) - (b.order || 99));
   }
-  const typeName = ty => !ty ? '' : ty.builtin && !ty.name ? t('tt_' + ty.builtin) : (ty.name || t('tt_' + ty.builtin));
+  // a name set per language in Settings (名称翻译): names[cat][key][lang]; empty = built-in word or the name as typed.
+  // Records keep the base name or id, so reports and stats never split by language.
+  const nameIn = (cat, key, base) => { const n = window.App && App.settings && App.settings.names, v = n && n[cat] && n[cat][key] && n[cat][key][DP.lang]; return typeof v === 'string' && v.trim() ? v.trim() : base; };
+  const typeName = ty => !ty ? '' : nameIn('type', ty.id, ty.builtin && !ty.name ? t('tt_' + ty.builtin) : (ty.name || t('tt_' + ty.builtin)));
+  const varName = v => v ? nameIn('var', v, v) : v;
+  const measName = m => !m ? '' : nameIn('meas', m.id, m.name);
+  // a task template's own fields (name, text / number / choice, off / optional / required); values are kept as c_<id>
+  const customOf = ty => ((ty && ty.custom) || []).filter(c => c && c.id && c.name);
+  const cfKey = c => 'c_' + c.id;
+  const cfName = (ty, c) => nameIn('cf', ty.id + ':' + c.id, c.name);
+  const optName = (ty, c, o) => nameIn('opt', ty.id + ':' + c.id + ':' + o, o);
   const mode = (ty, f) => (ty && ty.fields && ty.fields[f]) || 'off';
 
   // ---------- durian seasons ----------
@@ -245,7 +255,7 @@
     points: {}, managersCanAddWorkers: false, roles: [], perms: null,
   };
 
-  window.DPLogic = {treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode,
+  window.DPLogic = {treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, measName, customOf, cfKey, cfName, optName,
     seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, centroid, polyArea,
     PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, DEFAULT_SETTINGS};

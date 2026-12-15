@@ -5,11 +5,13 @@
   const {icon, fmt, sheet, toast, pill, empty, ask, av} = DPUI;
   const L = DPLogic;
   const saveS = (patch, what) => DPStore.set('settings', 'app', patch).then(() => { App.audit('settings', what || Object.keys(patch).join(',')); toast(t('saved')); });
-  const TABS = [['general', 'settings'], ['sites', 'map'], ['types', 'tasks'], ['varieties', 'leaf'], ['problems', 'bug'], ['measure', 'gauge'], ['units', 'box']];
+  const TABS = [['general', 'settings'], ['sites', 'map'], ['types', 'tasks'], ['varieties', 'leaf'], ['problems', 'bug'], ['measure', 'gauge'], ['units', 'box'], ['words', 'globe']];
+  const UNIT_BUILTIN = ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'], STOCK_BUILTIN = ['fertilizer', 'pesticide', 'other'];
   const BUILTIN_KINDS = ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other'];
 
   App.page('settings', {title: 'nav_settings', icon: 'settings', perm: 'settings', render(el, p) {
     let tab = p.tab || 'general';
+    const ws = {q: '', lang: DP.lang, changed: false, shown: 80, ready: false};
     el.innerHTML = DPUI.mtitle(t('nav_settings')) + `<div class="settings"><nav class="snav">${TABS.map(([k, ic]) => `<button data-t="${k}">${icon(ic)}<span>${esc(t('set_' + k))}</span></button>`).join('')}</nav><div class="sbody" data-body></div></div>`;
     $('.snav', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; history.replaceState(null, '', '#/settings?tab=' + tab); draw(); } };
     App.onData(() => { if (!document.activeElement || !el.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') draw(); });
@@ -26,10 +28,11 @@
         sites: () => `<div class="card pad0"><div class="list">${App.sites.map((s, i) => `<div class="li"><span class="l-ic brand"><b>${esc(s.id)}</b></span><span class="l-main"><input class="cellin" data-sn="${esc(s.id)}" value="${esc(s.name)}"></span><span class="l-end"><button class="iconbtn sm" data-up="${i}" ${i ? '' : 'disabled'}>${icon('chevU')}</button><button class="iconbtn sm" data-down="${i}" ${i < App.sites.length - 1 ? '' : 'disabled'}>${icon('chevD')}</button><button class="iconbtn sm" data-dels="${esc(s.id)}">${icon('trash')}</button></span></div>`).join('') || empty('map', t('noSites'))}</div></div>
           <div class="card"><div class="card-h"><h3>${esc(t('addSite'))}</h3></div><div class="grid2"><label class="field"><span>${esc(t('siteCode'))}</span><input name="code" maxlength="4" placeholder="AX" style="text-transform:uppercase"><small>${esc(t('siteCodeHint'))}</small></label><label class="field"><span>${esc(t('siteName'))}</span><input name="name"></label></div><div class="row end"><button class="btn primary" data-adds>${icon('plus')}${esc(t('add'))}</button></div></div>`,
         types: () => `<div class="stack">${App.types.map(ty => typeCard(ty)).join('')}</div><button class="btn line block" data-addtype>${icon('plus')}${esc(t('addTaskType'))}</button>`,
-        varieties: () => listEditor('varieties', S.varieties || [], x => x),
-        problems: () => listEditor('problemKinds', S.problemKinds || [], k => BUILTIN_KINDS.includes(k) ? t('pk_' + k) : k),
+        varieties: () => listEditor('varieties', S.varieties || [], x => L.varName(x)),
+        problems: () => listEditor('problemKinds', S.problemKinds || [], k => window.problemKindName ? problemKindName(k) : k),
+        words: () => wordsTab(),
         measure: () => `<div class="stack">${(S.measureItems || []).map((m, i) => `<div class="card mitem" data-mi="${i}"><div class="grid4"><label class="field"><span>${esc(t('itemName'))}</span><input data-f="name" value="${esc(m.name)}"></label><label class="field"><span>${esc(t('unit'))}</span><input data-f="unit" value="${esc(m.unit || '')}"></label><label class="field"><span>${esc(t('minNormal'))}</span><input data-f="min" type="number" step="any" value="${esc(m.min ?? '')}"></label><label class="field"><span>${esc(t('maxNormal'))}</span><input data-f="max" type="number" step="any" value="${esc(m.max ?? '')}"></label></div>
-            <div class="row sp"><label class="switch"><input type="checkbox" data-f="onDash" ${m.onDash ? 'checked' : ''}><span></span>${esc(t('showOnDash'))}</label><button class="btn sm ghost danger" data-delm="${i}">${icon('trash')}${esc(t('delete'))}</button></div></div>`).join('')}
+            <div class="row sp"><label class="switch"><input type="checkbox" data-f="onDash" ${m.onDash ? 'checked' : ''}><span></span>${esc(t('showOnDash'))}</label><span class="row">${m.id ? `<button class="btn sm ghost" data-trm="${i}">${icon('globe')}${esc(t('namesPerLang'))}</button>` : ''}<button class="btn sm ghost danger" data-delm="${i}">${icon('trash')}${esc(t('delete'))}</button></span></div></div>`).join('')}
             <div class="row sp"><button class="btn line" data-addm>${icon('plus')}${esc(t('addMeasureItem'))}</button><button class="btn primary" data-savem>${esc(t('save'))}</button></div></div>`,
         units: () => {
           const sf = {...L.DEFAULT_SETTINGS.stockFields, ...(S.stockFields || {})}, seg = (k, m) => `<div class="seg sm" data-sfm="${esc(k)}">${['off', 'optional', 'required'].map(x => `<button data-m="${x}" class="${m === x ? 'on' : ''}">${esc(t('fm_' + x))}</button>`).join('')}</div>`;
@@ -45,17 +48,29 @@
       wire(body);
     }
     function listEditor(key, list, label) {
-      return `<div class="card"><div class="chips edit" data-list="${key}">${list.map((v, i) => `<span class="chip on">${esc(label(v))}<button class="x" data-rm="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('') || `<span class="muted">${esc(t('nothingYet'))}</span>`}</div>
+      return `<div class="card"><div class="chips edit" data-list="${key}">${list.map((v, i) => `<span class="chip on"><button type="button" class="ctr" data-tr="${i}" title="${esc(t('namesPerLang'))}">${esc(label(v))}${icon('globe')}</button><button class="x" data-rm="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('') || `<span class="muted">${esc(t('nothingYet'))}</span>`}</div>
+        ${list.length ? `<p class="muted sm" style="margin-top:10px">${esc(t('tapToTranslate'))}</p>` : ''}
         <form class="row" data-addf="${key}" style="margin-top:14px"><div class="inwrap grow"><input name="v" placeholder="${esc(t('addNew'))}"></div><button class="btn primary">${icon('plus')}${esc(t('add'))}</button></form></div>`;
     }
     function typeCard(ty) {
       const fields = L.fieldsOfKind(ty.kind);
       return `<div class="card tcard" data-ty="${esc(ty.id)}"><div class="card-h"><h3><span class="l-ic brand">${icon(ty.icon || 'tasks')}</span>${esc(L.typeName(ty))}</h3><span class="row">${pill(t(ty.kind === 'tree' ? 'perTree' : 'perBlock'), ty.kind === 'tree' ? 'green' : 'blue')}${!ty.builtin ? `<button class="iconbtn sm" data-delty="${esc(ty.id)}">${icon('trash')}</button>` : ''}</span></div>
-        <div class="grid3"><label class="field"><span>${esc(t('typeName'))}</span><input data-tf="name" value="${esc(ty.name || '')}" placeholder="${esc(ty.builtin ? t('tt_' + ty.builtin) : '')}"></label>
+        <div class="grid3"><div class="field"><span>${esc(t('typeName'))}</span><div class="row nowrap"><input data-tf="name" value="${esc(ty.name || '')}" placeholder="${esc(ty.builtin ? DP.tIn(DP.lang, 'tt_' + ty.builtin) : '')}"><button type="button" class="iconbtn" data-trty="${esc(ty.id)}" title="${esc(t('namesPerLang'))}" aria-label="${esc(t('namesPerLang'))}">${icon('globe')}</button></div></div>
           <label class="field"><span>${esc(t('points'))}</span><input data-tf="points" type="number" min="0" step="0.5" value="${esc((App.settings.points || {})[ty.id] ?? 1)}"></label>
           ${ty.id === 'prune' || ty.kpi ? `<label class="field"><span>${esc(t('kpiPerDay'))}</span><input data-tf="kpiTarget" type="number" min="0" value="${esc(ty.kpiTarget ?? '')}" placeholder="${esc(t('optional'))}"></label>` : ''}</div>
         <div class="fmodes">${fields.map(f => `<div class="fm"><span>${esc(t('f_' + f))}${f === 'eremark' ? ` <small class="muted">${esc(t('perTreeRow'))}</small>` : ''}</span><div class="seg sm" data-fm="${f}">${['off', 'optional', 'required'].map(m => `<button data-m="${m}" class="${L.mode(ty, f) === m ? 'on' : ''}">${esc(t('fm_' + m))}</button>`).join('')}</div></div>`).join('')}</div>
+        <div class="cfields"><h4>${esc(t('ownFields'))}</h4><p class="muted sm">${esc(t('ownFieldsHint'))}</p><div class="stack sm" data-cfs>${L.customOf(ty).map(c => cfRow(ty, {...c, saved: true})).join('')}</div>
+          <button type="button" class="btn sm line" data-cfadd>${icon('plus')}${esc(t('addField'))}</button></div>
         <div class="row end"><button class="btn sm primary" data-savety="${esc(ty.id)}">${esc(t('save'))}</button></div></div>`;
+    }
+    // one of a template's own fields: name, kind of answer (text / number / choice + choices), off / optional / required
+    function cfRow(ty, c) {
+      const ty2 = c.type || 'text';
+      return `<div class="cfrow" data-cf="${esc(c.id)}"><div class="row nowrap"><input data-cfn value="${esc(c.name || '')}" placeholder="${esc(t('fieldNamePh'))}">
+          <select data-cft>${['text', 'number', 'choice'].map(k => `<option value="${k}"${k === ty2 ? ' selected' : ''}>${esc(t('cft_' + k))}</option>`).join('')}</select>
+          ${c.saved ? `<button type="button" class="iconbtn sm" data-trcf="${esc(c.id)}" aria-label="${esc(t('namesPerLang'))}">${icon('globe')}</button>` : ''}<button type="button" class="iconbtn sm" data-cfdel aria-label="${esc(t('delete'))}">${icon('trash')}</button></div>
+        <input data-cfo class="${ty2 === 'choice' ? '' : 'hide'}" value="${esc((c.options || []).join(', '))}" placeholder="${esc(t('choicesPh'))}">
+        <div class="seg sm" data-cfm>${['off', 'optional', 'required'].map(m => `<button type="button" data-m="${m}" class="${(c.mode || 'optional') === m ? 'on' : ''}">${esc(t('fm_' + m))}</button>`).join('')}</div></div>`;
     }
     function wire(body) {
       const S = App.settings, on = (q, f) => $$(q, body).forEach(b => b.onclick = e => f(b, e));
@@ -70,8 +85,8 @@
       $$('[data-addf]', body).forEach(f => f.onsubmit = e => { e.preventDefault(); const k = f.dataset.addf, v = f.elements.v.value.trim(); if (!v) return; const l = S[k] || []; if (l.includes(v)) return toast(t('alreadyThere'), true); saveS({[k]: [...l, v]}, k); });
       on('[data-rm]', async b => { const k = b.closest('[data-list]').dataset.list, l = (S[k] || []).slice(); const v = l[+b.dataset.rm]; if (await ask(t('removeAsk', {v: k === 'problemKinds' && BUILTIN_KINDS.includes(v) ? t('pk_' + v) : k === 'stockKinds' && window.stockKindName ? stockKindName(v) : v}), {ok: t('delete'), danger: true})) { l.splice(+b.dataset.rm, 1); saveS({[k]: l}, k); } });
       // measurement items
-      const readM = () => $$('[data-mi]', body).map(c => { const g = f => c.querySelector(`[data-f="${f}"]`); const old = (S.measureItems || [])[+c.dataset.mi] || {}; return {id: old.id || 'm' + DP.newId().slice(0, 6), name: g('name').value.trim(), unit: g('unit').value.trim(), min: g('min').value === '' ? null : +g('min').value, max: g('max').value === '' ? null : +g('max').value, onDash: g('onDash').checked}; });
-      on('[data-addm]', () => saveS({measureItems: [...readM(), {id: 'm' + DP.newId().slice(0, 6), name: t('newItem'), unit: '', min: null, max: null, onDash: false}]}, 'measureItems'));
+      const readM = () => $$('[data-mi]', body).map(c => { const g = f => c.querySelector(`[data-f="${f}"]`); const old = (S.measureItems || [])[+c.dataset.mi] || {}; return {id: old.id || 'm' + DP.newId().slice(-6), name: g('name').value.trim(), unit: g('unit').value.trim(), min: g('min').value === '' ? null : +g('min').value, max: g('max').value === '' ? null : +g('max').value, onDash: g('onDash').checked}; });
+      on('[data-addm]', () => saveS({measureItems: [...readM(), {id: 'm' + DP.newId().slice(-6), name: t('newItem'), unit: '', min: null, max: null, onDash: false}]}, 'measureItems'));
       on('[data-savem]', () => { const l = readM(); if (l.some(x => !x.name)) return toast(t('enterName'), true); saveS({measureItems: l}, 'measureItems'); });
       on('[data-delm]', async b => { if (await ask(t('deleteMeasureAsk'), {danger: true, ok: t('delete')})) { const l = readM(); l.splice(+b.dataset.delm, 1); saveS({measureItems: l}, 'measureItems'); } });
       // store form fields
@@ -79,24 +94,48 @@
       const readSF = () => {
         const m = k => (($(`[data-sfm="${k}"] [data-m].on`, body) || {}).dataset || {}).m || 'off';
         const fields = Object.fromEntries(['supplier', 'site', 'block', 'person', 'note'].map(f => [f, m(f)]));
-        const custom = $$('[data-sc]', body).map(r => { const i = +r.dataset.sc, old = (S.stockCustom || [])[i] || {}; return {id: old.id || 'c' + DP.newId().slice(0, 6), name: $('[data-scn]', r).value.trim(), mode: m('c' + i)}; });
+        const custom = $$('[data-sc]', body).map(r => { const i = +r.dataset.sc, old = (S.stockCustom || [])[i] || {}; return {id: old.id || 'c' + DP.newId().slice(-6), name: $('[data-scn]', r).value.trim(), mode: m('c' + i)}; });
         return {fields, custom};
       };
       on('[data-sfsave]', () => { const {fields, custom} = readSF(); if (custom.some(c => !c.name)) return toast(t('enterName'), true); saveS({stockFields: fields, stockCustom: custom}, 'stockFields'); });
-      on('[data-scadd]', () => { const {fields, custom} = readSF(); saveS({stockFields: fields, stockCustom: [...custom.filter(c => c.name), {id: 'c' + DP.newId().slice(0, 6), name: t('newField'), mode: 'optional'}]}, 'stockFields'); });
+      on('[data-scadd]', () => { const {fields, custom} = readSF(); saveS({stockFields: fields, stockCustom: [...custom.filter(c => c.name), {id: 'c' + DP.newId().slice(-6), name: t('newField'), mode: 'optional'}]}, 'stockFields'); });
       on('[data-scdel]', async b => { if (!await ask(t('removeAsk', {v: (S.stockCustom || [])[+b.dataset.scdel].name}), {danger: true, ok: t('delete')})) return; const {fields, custom} = readSF(); custom.splice(+b.dataset.scdel, 1); saveS({stockFields: fields, stockCustom: custom}, 'stockFields'); });
       // task types
       $$('[data-fm]', body).forEach(sg => sg.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; $$('[data-m]', sg).forEach(x => x.classList.toggle('on', x === b)); });
       on('[data-savety]', b => saveType(b.closest('[data-ty]')));
       on('[data-delty]', async b => { if (!await ask(t('deleteTypeAsk'), {danger: true, ok: t('delete')})) return; const stored = (S.taskTypes || []).filter(x => x.id !== b.dataset.delty).concat({id: b.dataset.delty, deleted: true}); saveS({taskTypes: stored}, 'taskTypes'); });
       on('[data-addtype]', () => newType());
+      $$('[data-ty]', body).forEach(card => {
+        const ty = App.typeOf(card.dataset.ty);
+        card.addEventListener('click', async e => {
+          const sg = e.target.closest('[data-cfm] [data-m]');
+          if (sg) { $$('[data-m]', sg.parentElement).forEach(x => x.classList.toggle('on', x === sg)); return; }
+          if (e.target.closest('[data-cfadd]')) { $('[data-cfs]', card).insertAdjacentHTML('beforeend', cfRow(ty, {id: 'f' + DP.newId().slice(-6), name: '', type: 'text', mode: 'optional'})); const r = $('[data-cfs]', card).lastElementChild; $('[data-cfn]', r).focus(); return; }
+          const del = e.target.closest('[data-cfdel]');
+          if (del) { const r = del.closest('[data-cf]'), name = $('[data-cfn]', r).value.trim(); if (name && L.customOf(ty).some(c => c.id === r.dataset.cf) && !(await ask(t('removeFieldAsk', {v: name}), {danger: true, ok: t('delete')}))) return; r.remove(); return; }
+          const tr = e.target.closest('[data-trcf]');
+          if (tr) { const c = L.customOf(ty).find(x => x.id === tr.dataset.trcf); if (c) nameSheet(specOf('cf', {ty, c})); return; }
+          if (e.target.closest('[data-trty]')) nameSheet(specOf('type', ty));
+        });
+        card.addEventListener('change', e => { const s2 = e.target.closest('[data-cft]'); if (s2) s2.closest('[data-cf]').querySelector('[data-cfo]').classList.toggle('hide', s2.value !== 'choice'); });
+      });
+      // names per language: tap a variety / problem type / unit / stock kind chip, or a measurement item's button
+      const CAT = {varieties: 'var', problemKinds: 'pk', units: 'unit', stockKinds: 'sk'};
+      on('[data-tr]', b => { const k = b.closest('[data-list]').dataset.list, v = (k === 'stockKinds' ? (S.stockKinds || L.DEFAULT_SETTINGS.stockKinds) : (S[k] || []))[+b.dataset.tr]; if (v != null) nameSheet(specOf(CAT[k], v)); });
+      on('[data-trm]', b => { const m = (S.measureItems || [])[+b.dataset.trm]; if (m && m.id) nameSheet(specOf('meas', m)); });
+      if (tab === 'words') wireWords(body);
     }
     function saveType(card) {
       const id = card.dataset.ty, ty = App.typeOf(id), S = App.settings;
       const fields = Object.fromEntries($$('[data-fm]', card).map(sg => [sg.dataset.fm, ($('[data-m].on', sg) || {}).dataset.m || 'off']));
       const g = f => { const x = card.querySelector(`[data-tf="${f}"]`); return x ? x.value.trim() : ''; };
       const kt = g('kpiTarget');
-      const entry = {...((S.taskTypes || []).find(x => x.id === id) || {id}), fields, name: g('name') || null, ...(kt !== '' ? {kpiTarget: +kt} : {kpiTarget: null})};
+      const custom = $$('[data-cf]', card).map(r => ({id: r.dataset.cf, name: $('[data-cfn]', r).value.trim(), type: $('[data-cft]', r).value,
+        options: $('[data-cft]', r).value === 'choice' ? [...new Set($('[data-cfo]', r).value.split(/[,，、\n]/).map(x => x.trim()).filter(Boolean))] : [],
+        mode: ($('[data-cfm] [data-m].on', r) || {dataset: {m: 'optional'}}).dataset.m}));
+      if (custom.some(c => !c.name)) return toast(t('enterFieldName'), true);
+      if (custom.some(c => c.type === 'choice' && !c.options.length)) return toast(t('enterChoices'), true);
+      const entry = {...((S.taskTypes || []).find(x => x.id === id) || {id}), fields, custom, name: g('name') || null, ...(kt !== '' ? {kpiTarget: +kt} : {kpiTarget: null})};
       if (!ty.builtin) Object.assign(entry, {kind: ty.kind, icon: ty.icon, order: ty.order});
       const pts = g('points');
       saveS({taskTypes: (S.taskTypes || []).filter(x => x.id !== id).concat(entry), points: {...(S.points || {}), [id]: pts === '' ? 1 : +pts}}, 'taskTypes');
@@ -118,8 +157,150 @@
         saveS({taskTypes: [...(App.settings.taskTypes || []), ty]}, 'taskTypes'); s.close();
       };
     }
+    // ---------- 用语与翻译: every word of both apps, plus the names set in Settings, per language ----------
+    function wordsTab() {
+      if (!ws.ready) { Promise.all(DP.LANGS.map(l => DP.loadLang(l.id))).then(() => { ws.ready = true; if (tab === 'words') draw(); }); return `<div class="card"><div class="empty sm"><span class="spin"></span></div></div>`; }
+      const undo = lastReplace();
+      return `<div class="card stack"><div class="row wrap"><div class="inwrap grow">${icon('search')}<input data-wq type="search" value="${esc(ws.q)}" placeholder="${esc(t('wordsSearch'))}"></div>
+          <select data-wl aria-label="${esc(t('language'))}">${DP.LANGS.map(l => `<option value="${l.id}"${l.id === ws.lang ? ' selected' : ''}>${esc(DP.langBoth(l.id))}</option>`).join('')}</select></div>
+        <div class="row wrap sp"><label class="switch sm"><input type="checkbox" data-wchg ${ws.changed ? 'checked' : ''}><span></span>${esc(t('onlyChanged'))}</label>
+          <span class="row">${undo ? `<button class="btn line sm" data-wundo>${icon('undo')}${esc(t('undoReplace', {n: undo.items.length}))}</button>` : ''}<button class="btn soft sm" data-fr>${icon('edit')}${esc(t('findReplace'))}</button></span></div>
+        <p class="muted sm">${esc(t('wordsHint'))}</p></div>
+        <div class="card pad0"><div class="list" data-wlist></div></div><div data-wmorebox></div>`;
+    }
+    function wireWords(body) {
+      if (!ws.ready) return;
+      const list = $('[data-wlist]', body), more = $('[data-wmorebox]', body);
+      const paint = () => {
+        const q = ws.q.trim().toLowerCase(), l = ws.lang;
+        let rows = allTerms();
+        if (ws.changed) rows = rows.filter(x => x.changed());
+        if (q) rows = rows.filter(x => (x.word || '').toLowerCase().includes(q) || DP.LANGS.some(g => x.text(g.id).toLowerCase().includes(q)));
+        const show = rows.slice(0, ws.shown);
+        let sec = '';
+        list.innerHTML = show.map((x, i) => { const h = x.group !== sec ? `<div class="li-h">${esc(t(x.group))}</div>` : ''; sec = x.group;
+          return h + `<button class="li" data-wi="${i}"><span class="l-main"><b>${esc(x.text(l))}</b><small>${esc(l === 'en' ? x.text('zh-Hans') : x.text('en'))}${x.what ? ' · ' + esc(x.what) : ''}</small></span><span class="l-end">${x.changed(l) ? pill(t('changedWord'), 'amber') : ''}${icon('chevR')}</span></button>`; }).join('') || empty('search', t('nothingFound'));
+        list.onclick = e => { const b = e.target.closest('[data-wi]'); if (b) nameSheet(show[+b.dataset.wi]); };
+        more.innerHTML = rows.length > show.length ? `<button class="btn line block" data-wmore>${esc(t('showMoreN', {n: rows.length - show.length}))}</button>` : '';
+        const mb = $('[data-wmore]', more); if (mb) mb.onclick = () => { ws.shown += 120; paint(); };
+      };
+      let tm; $('[data-wq]', body).oninput = e => { ws.q = e.target.value; ws.shown = 80; clearTimeout(tm); tm = setTimeout(paint, 150); };
+      $('[data-wl]', body).onchange = e => { ws.lang = e.target.value; paint(); };
+      $('[data-wchg]', body).onchange = e => { ws.changed = e.target.checked; ws.shown = 80; paint(); };
+      $('[data-fr]', body).onclick = () => findReplace(ws.lang);
+      const ub = $('[data-wundo]', body); if (ub) ub.onclick = undoReplace;
+      paint();
+    }
     draw();
   }});
+
+  // ---------- one name or word in every language ----------
+  // spec.word: a built-in word (changes go to settings.words[lang][key]); otherwise cat/key/base: a name typed in Settings
+  // (changes go to settings.names[cat][key][lang]). Empty = the built-in word or the name as typed.
+  const langIds = () => DP.LANGS.map(l => l.id);
+  const marks = s => (String(s).match(/\{[a-zA-Z0-9_]+\}/g) || []).sort().join(' ');
+  function term(spec) {
+    const own = l => {
+      if (spec.word) { const v = ((App.settings.words || {})[l] || {})[spec.word]; return typeof v === 'string' ? v : ''; }
+      const v = (((App.settings.names || {})[spec.cat] || {})[spec.key] || {})[l]; return typeof v === 'string' ? v : '';
+    };
+    const base = l => spec.word ? DP.builtIn(l, spec.word) : spec.base;
+    return {...spec, own, base, text: l => own(l).trim() || base(l), changed: l => l ? !!own(l).trim() : langIds().some(x => own(x).trim())};
+  }
+  // a patch for App settings that sets one language's text of a term ('' clears it)
+  function patchOf(x, l, v, into = {}) {
+    if (x.word) { into.words = into.words || {}; (into.words[l] = into.words[l] || {})[x.word] = v; }
+    else { into.names = into.names || {}; const c = into.names[x.cat] = into.names[x.cat] || {}; (c[x.key] = c[x.key] || {})[l] = v; }
+    return into;
+  }
+  const PK = ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other', 'unknown'], UB = ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'], SB = ['fertilizer', 'pesticide', 'other'];
+  function specOf(cat, v) {
+    const S = App.settings;
+    if (cat === 'type') return v.builtin && !v.name ? {word: 'tt_' + v.builtin, group: 'wg_items', what: t('nav_templates')} : {cat, key: v.id, base: v.name, group: 'wg_items', what: t('nav_templates')};
+    if (cat === 'cf') return {cat, key: v.ty.id + ':' + v.c.id, base: v.c.name, group: 'wg_items', what: L.typeName(v.ty) + ' · ' + t('ownFields')};
+    if (cat === 'opt') return {cat, key: v.ty.id + ':' + v.c.id + ':' + v.o, base: v.o, group: 'wg_items', what: L.typeName(v.ty) + ' · ' + L.cfName(v.ty, v.c)};
+    if (cat === 'pk') return PK.includes(v) ? {word: 'pk_' + v, group: 'wg_items', what: t('set_problems')} : {cat, key: v, base: v, group: 'wg_items', what: t('set_problems')};
+    if (cat === 'unit') return UB.includes(v) ? {word: 'u_' + v, group: 'wg_items', what: t('set_unitsOnly')} : {cat, key: v, base: v, group: 'wg_items', what: t('set_unitsOnly')};
+    if (cat === 'sk') return SB.includes(v) ? {word: 'k_' + v, group: 'wg_items', what: t('stockKinds')} : {cat, key: v, base: v, group: 'wg_items', what: t('stockKinds')};
+    if (cat === 'meas') return {cat, key: v.id, base: v.name, group: 'wg_items', what: t('set_measure')};
+    return {cat: 'var', key: v, base: v, group: 'wg_items', what: t('set_varieties')};
+  }
+  // the names set in Settings first (templates, their fields and choices, varieties, problem types…), then every other word
+  function allTerms() {
+    const S = App.settings, out = [], seen = new Set(), add = sp => { const k = sp.word ? 'w:' + sp.word : sp.cat + ':' + sp.key; if (!seen.has(k)) { seen.add(k); out.push(term(sp)); } };
+    for (const ty of App.types) { add(specOf('type', ty)); for (const c of L.customOf(ty)) { add(specOf('cf', {ty, c})); for (const o of c.options || []) add(specOf('opt', {ty, c, o})); } }
+    (S.varieties || []).forEach(v => add(specOf('var', v)));
+    (S.problemKinds || []).forEach(v => add(specOf('pk', v)));
+    (S.measureItems || []).filter(m => m.id).forEach(m => add(specOf('meas', m)));
+    (S.units || []).forEach(v => add(specOf('unit', v)));
+    (S.stockKinds || L.DEFAULT_SETTINGS.stockKinds || []).forEach(v => add(specOf('sk', v)));
+    DP.wordKeys().filter(k => !/^(ln_)/.test(k)).sort((a, b) => DP.builtIn('en', a).localeCompare(DP.builtIn('en', b))).forEach(k => add({word: k, group: 'wg_all'}));
+    return out;
+  }
+  async function nameSheet(spec) {
+    await Promise.all(langIds().map(l => DP.loadLang(l)));
+    const x = spec.text ? spec : term(spec);
+    const s = sheet({title: t('namesPerLang'), body: `<p class="muted">${esc(t('namesPerLangHint'))}</p>${x.word ? `<p class="muted sm">${esc(t('wordKey'))}: <code>${esc(x.word)}</code></p>` : ''}
+      ${langIds().map(l => `<label class="field"><span>${esc(DP.langBoth(l))}${x.changed(l) ? ' ' + pill(t('changedWord'), 'amber') : ''}</span><div class="row nowrap"><input data-l="${l}" value="${esc(x.own(l))}" placeholder="${esc(x.base(l))}" dir="auto"><button type="button" class="iconbtn sm" data-clr="${l}" aria-label="${esc(t('resetWord'))}" title="${esc(t('resetWord'))}">${icon('undo')}</button></div></label>`).join('')}`,
+      foot: `<button class="btn ghost" data-all>${icon('undo')}${esc(t('resetAll'))}</button><span class="grow"></span><button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
+    s.el.addEventListener('click', e => { const b = e.target.closest('[data-clr]'); if (b) s.q(`[data-l="${b.dataset.clr}"]`).value = ''; });
+    s.q('[data-all]').onclick = () => $$('[data-l]', s.el).forEach(i => { i.value = ''; });
+    s.q('[data-save]').onclick = async () => {
+      const patch = {};
+      for (const i of $$('[data-l]', s.el)) {
+        let v = i.value.trim(); const l = i.dataset.l;
+        if (v === x.base(l)) v = '';
+        if (v && x.word && marks(v) !== marks(x.base(l))) return toast(t('keepMarks', {m: marks(x.base(l))}), true);
+        if (v !== x.own(l).trim()) patchOf(x, l, v, patch);
+      }
+      s.close();
+      if (Object.keys(patch).length) await saveS(patch, patch.words ? 'words' : 'names');
+    };
+  }
+  // ---------- find and replace (like Word): one language, a preview of every change with a tick each ----------
+  const lastReplace = () => { try { return JSON.parse(DP.ls.get('dp.lastReplace') || 'null'); } catch (e) { return null; } };
+  async function undoReplace() {
+    const u = lastReplace(); if (!u) return;
+    if (!(await ask(t('undoReplaceAsk', {n: u.items.length}), {ok: t('undo')}))) return;
+    const patch = {}; u.items.forEach(it => patchOf(it, u.lang, it.prev, patch));
+    DP.ls.set('dp.lastReplace', ''); await saveS(patch, 'words');
+  }
+  async function findReplace(lang0) {
+    await Promise.all(langIds().map(l => DP.loadLang(l)));
+    let lang = lang0, hits = [];
+    const s = sheet({title: t('findReplace'), body: `<label class="field"><span>${esc(t('language'))}</span><select data-l>${DP.LANGS.map(l => `<option value="${l.id}"${l.id === lang ? ' selected' : ''}>${esc(DP.langBoth(l.id))}</option>`).join('')}</select></label>
+      <div class="grid2"><label class="field"><span>${esc(t('findWhat'))}</span><input data-f dir="auto"></label><label class="field"><span>${esc(t('replaceWith'))}</span><input data-r dir="auto"></label></div>
+      <div class="row sp"><b data-n class="muted"></b><span class="row"><button type="button" class="btn ghost sm" data-tick="1">${esc(t('tickAll'))}</button><button type="button" class="btn ghost sm" data-tick="0">${esc(t('tickNone'))}</button></span></div>
+      <div class="list frlist" data-p></div>`,
+      foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-go disabled>${esc(t('replaceTicked'))}</button>`});
+    const mark = (txt, f) => txt.split(f).map(esc).join(`<mark>${esc(f)}</mark>`);
+    const paint = () => {
+      const f = s.q('[data-f]').value, r = s.q('[data-r]').value;
+      hits = f ? allTerms().filter(x => x.text(lang).includes(f)).map(x => ({x, before: x.text(lang), after: x.text(lang).split(f).join(r), on: true})) : [];
+      s.q('[data-p]').innerHTML = hits.slice(0, 300).map((h, i) => `<label class="li fr"><input type="checkbox" data-h="${i}" checked><span class="l-main"><span>${mark(h.before, f)}</span><small>→ ${esc(h.after)}</small></span></label>`).join('') + (hits.length > 300 ? `<p class="muted sm">${esc(t('moreNotShown', {n: hits.length - 300}))}</p>` : '');
+      s.q('[data-n]').textContent = f ? t('foundN', {n: hits.length}) : '';
+      s.q('[data-go]').disabled = !hits.length;
+    };
+    let tm; const later = () => { clearTimeout(tm); tm = setTimeout(paint, 200); };
+    s.q('[data-f]').oninput = later; s.q('[data-r]').oninput = later;
+    s.q('[data-l]').onchange = e => { lang = e.target.value; paint(); };
+    s.q('[data-p]').onchange = e => { const c = e.target.closest('[data-h]'); if (c) hits[+c.dataset.h].on = c.checked; };
+    s.el.addEventListener('click', e => { const b = e.target.closest('[data-tick]'); if (!b) return; const v = b.dataset.tick === '1'; hits.forEach(h => { h.on = v; }); $$('[data-h]', s.el).forEach(c => { c.checked = v; }); });
+    s.q('[data-go]').onclick = async () => {
+      const pick = hits.filter(h => h.on); if (!pick.length) return toast(t('nothingTicked'), true);
+      const bad = pick.find(h => h.x.word && marks(h.after) !== marks(h.x.base(lang)));
+      if (bad) return toast(t('keepMarks', {m: marks(bad.x.base(lang))}) + ' · ' + bad.before, true);
+      if (!(await ask(t('replaceAsk', {n: pick.length, l: DP.langLabel(lang)}), {ok: t('replaceTicked')}))) return;
+      const patch = {}, undo = {lang, items: []};
+      for (const h of pick) { const v = h.after === h.x.base(lang) ? '' : h.after; undo.items.push({word: h.x.word, cat: h.x.cat, key: h.x.key, prev: h.x.own(lang)}); patchOf(h.x, lang, v, patch); }
+      DP.ls.set('dp.lastReplace', JSON.stringify(undo));
+      s.close(); await saveS(patch, 'words');
+    };
+  }
+
+  // shortcuts in 更多 and the side menu
+  App.page('templates', {title: 'nav_templates', icon: 'tasks', perm: 'settings', render(el) { el.innerHTML = ''; location.replace('#/settings?tab=types'); }});
+  App.page('words', {title: 'nav_words', icon: 'globe', perm: 'settings', render(el) { el.innerHTML = ''; location.replace('#/settings?tab=words'); }});
 
   // ---------- version ----------
   App.page('version', {title: 'nav_version', icon: 'info', render(el) {

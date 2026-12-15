@@ -11,7 +11,7 @@ addPerson	मान्छे थप्नुहोस्
 addPersonHint	उहाँ यही फोन नम्बरबाट लगइन गर्नुहुन्छ
 addReading	नाप थप्नुहोस्
 addSite	बगैंचा थप्नुहोस्
-addTaskType	कामको प्रकार थप्नुहोस्
+addTaskType	कामको टेम्प्लेट थप्नुहोस्
 addTree	रूख थप्नुहोस्
 addTreeLocHint	रूखको छेउमा उभिएर GPS थिच्नुहोस्, वा स्थान खाली छोडेर पछि भर्नुहोस्।
 addTreeRow	एउटा रूख थप्नुहोस्
@@ -432,7 +432,7 @@ permd_audit	कसले के बदल्यो र कसले लगइन
 permd_settings	एपको सेटिङ बदल्ने
 set_general	सामान्य
 set_sites	बगैंचा र ब्लक
-set_types	कामका प्रकार
+set_types	कामको टेम्प्लेट
 set_varieties	जातहरू
 set_problems	समस्याका प्रकार
 set_measure	नाप्ने कुराहरू

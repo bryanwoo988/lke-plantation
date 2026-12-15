@@ -11,7 +11,7 @@ addPerson	បន្ថែមមនុស្ស
 addPersonHint	គាត់ចូលដោយលេខទូរស័ព្ទនេះ
 addReading	បន្ថែមការវាស់
 addSite	បន្ថែមចម្ការ
-addTaskType	បន្ថែមប្រភេទការងារ
+addTaskType	បន្ថែមគំរូការងារ
 addTree	បន្ថែមដើម
 addTreeLocHint	ឈរក្បែរដើម ហើយចុចប៊ូតុង GPS ឬទុកទីតាំងទទេ ហើយបំពេញពេលក្រោយ។
 addTreeRow	បន្ថែមដើមមួយ
@@ -432,7 +432,7 @@ permd_audit	មើលអ្នកណាកែអ្វី និងអ្នក�
 permd_settings	ប្តូរការកំណត់កម្មវិធី
 set_general	ទូទៅ
 set_sites	ចម្ការ និងប្លុក
-set_types	ប្រភេទការងារ
+set_types	គំរូការងារ
 set_varieties	ពូជ
 set_problems	ប្រភេទបញ្ហា
 set_measure	មុខការវាស់

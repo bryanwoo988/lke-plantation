@@ -83,6 +83,7 @@
     }
     if (L.mode(ty, 'photo') === 'required' && !Object.keys(tk.photos || {}).length) out.push(t('needPhoto'));
     for (const f of L.TASK_FIELDS[ty.kind] || []) if (f !== 'photo' && L.mode(ty, f) === 'required' && (values[f] == null || values[f] === '') && (tk.values || {})[f] == null) out.push(t('needField', {f: t('f_' + f)}));
+    for (const c of L.customOf(ty)) { const k = L.cfKey(c); if (c.mode === 'required' && (values[k] == null || values[k] === '') && (tk.values || {})[k] == null) out.push(t('needField', {f: L.cfName(ty, c)})); }
     return out;
   }
   async function submit(tk, values = {}) {

@@ -11,7 +11,7 @@ addPerson	Tambah orang
 addPersonHint	Mereka masuk dengan nomor HP ini
 addReading	Tambah catatan
 addSite	Tambah kebun
-addTaskType	Tambah jenis tugas
+addTaskType	Tambah templat tugas
 addTree	Tambah pohon
 addTreeLocHint	Berdiri di samping pohon lalu tekan tombol GPS, atau kosongkan lokasi dan isi nanti.
 addTreeRow	Tambah satu pohon
@@ -432,7 +432,7 @@ permd_audit	Lihat siapa mengubah apa dan siapa yang masuk
 permd_settings	Ubah pengaturan aplikasi
 set_general	Umum
 set_sites	Kebun dan blok
-set_types	Jenis tugas
+set_types	Templat tugas
 set_varieties	Varietas
 set_problems	Jenis masalah
 set_measure	Jenis pengukuran

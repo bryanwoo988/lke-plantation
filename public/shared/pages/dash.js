@@ -100,7 +100,7 @@
         const blocks = App.blocksOf(site);
         return `<div class="mgrid">${items.map(it => {
           const series = blocks.map(b => ({name: b.name, pts: meas.filter(r => r.block === b.id && r.values && r.values[it.id] != null && r.values[it.id] !== '').map(r => ({x: Date.parse(r.date), y: +r.values[it.id]}))})).filter(s => s.pts.length);
-          return `<div class="mtile">${series.length ? PC.lineChart(series, {band: {min: it.min, max: it.max}, unit: it.unit || '', title: it.name, key: 'm_' + it.id}) : `<div class="tc-t"><b>${esc(it.name)}</b></div><p class="muted sm">${esc(t('noData'))}</p>`}</div>`;
+          return `<div class="mtile">${series.length ? PC.lineChart(series, {band: {min: it.min, max: it.max}, unit: it.unit || '', title: DPLogic.measName(it), key: 'm_' + it.id}) : `<div class="tc-t"><b>${esc(DPLogic.measName(it))}</b></div><p class="muted sm">${esc(t('noData'))}</p>`}</div>`;
         }).join('')}</div>`;
       },
       stock() {

@@ -11,7 +11,7 @@ addPerson	লোক যোগ করুন
 addPersonHint	তিনি এই ফোন নম্বর দিয়ে লগইন করবেন
 addReading	মাপ যোগ করুন
 addSite	বাগান যোগ করুন
-addTaskType	কাজের ধরন যোগ করুন
+addTaskType	কাজের টেমপ্লেট যোগ করুন
 addTree	গাছ যোগ করুন
 addTreeLocHint	গাছের পাশে দাঁড়িয়ে GPS বোতাম চাপুন, অথবা অবস্থান খালি রেখে পরে পূরণ করুন।
 addTreeRow	একটি গাছ যোগ করুন
@@ -432,7 +432,7 @@ permd_audit	কে কী বদলেছেন ও কে লগইন কর�
 permd_settings	অ্যাপের সেটিংস বদলানো
 set_general	সাধারণ
 set_sites	বাগান ও ব্লক
-set_types	কাজের ধরন
+set_types	কাজের টেমপ্লেট
 set_varieties	জাত
 set_problems	সমস্যার ধরন
 set_measure	মাপের বিষয়

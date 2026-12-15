@@ -150,14 +150,14 @@ permd_audit	See who changed what and who logged in	看谁改了什么、谁登�
 permd_settings	Change app settings	更改系统设定	Ubah tetapan aplikasi
 set_general	General	一般	Umum
 set_sites	Sites and blocks	园地和区块	Tapak dan blok
-set_types	Task types	工作类型	Jenis tugas
+set_types	Task templates	任务模板	Templat tugas
 set_varieties	Varieties	品种	Baka
 set_problems	Problem types	问题类型	Jenis masalah
 set_measure	Measurement items	测量项目	Item ukuran
 set_units	Store setup	仓库设定	Tetapan stor
 setd_general	Seasons, location checks and store rules.	季节、位置检查和仓库规则。	Musim, semakan lokasi dan peraturan stor.
 setd_sites	Your farms and their blocks.	你的园地和区块。	Ladang anda dan bloknya.
-setd_types	What workers record for each kind of work.	每种工作工人要填什么。	Apa yang pekerja rekod untuk setiap jenis kerja.
+setd_types	What workers fill in for each kind of work: built-in fields and your own fields, each off, optional or required.	每种工作工人要填什么：内建栏位和自订栏位，每个可设关、选填或必填。	Apa yang pekerja isi untuk setiap jenis kerja: medan terbina dan medan sendiri, setiap satu tutup, pilihan atau wajib.
 setd_varieties	Durian varieties to choose from.	可选的榴莲品种。	Baka durian untuk dipilih.
 setd_problems	Problem types workers can report.	工人可以报告的问题类型。	Jenis masalah yang pekerja boleh lapor.
 setd_measure	Readings taken by hand in each block.	每个区块手动测量的项目。	Bacaan manual di setiap blok.

@@ -64,21 +64,21 @@
           <label class="field"><span>${esc(t('treeNo'))}<em>*</em></span>${PC.treeInput('tree', tk.site)}</label>
           ${f('count') !== 'off' ? `<label class="field"><span>${esc(t(tk.type === 'tie' ? 'f_countTie' : tk.type === 'harvest' ? 'f_countHarvest' : 'f_count'))}${f('count') === 'required' ? '<em>*</em>' : ''}</span><div class="stepper"><button type="button" data-st="-1">${icon('minus')}</button><input name="count" type="number" inputmode="numeric" min="0" step="1"><button type="button" data-st="1">${icon('plus')}</button></div></label>` : ''}
           ${f('girth') !== 'off' ? `<label class="field"><span>${esc(t('f_girth'))} (cm)${f('girth') === 'required' ? '<em>*</em>' : ''}</span><input name="girth" type="number" inputmode="decimal" step="0.1" min="0"></label>` : ''}
-          ${f('variety') !== 'off' ? `<label class="field"><span>${esc(t('f_variety'))}${f('variety') === 'required' ? '<em>*</em>' : ''}</span><select name="variety"><option value=""></option>${App.settings.varieties.map(v => `<option>${esc(v)}</option>`).join('')}</select><small data-varnote></small></label>` : ''}
+          ${f('variety') !== 'off' ? `<label class="field"><span>${esc(t('f_variety'))}${f('variety') === 'required' ? '<em>*</em>' : ''}</span><select name="variety"><option value=""></option>${App.settings.varieties.map(v => `<option value="${esc(v)}">${esc(L.varName(v))}</option>`).join('')}</select><small data-varnote></small></label>` : ''}
           ${f('gps') !== 'off' ? `<div class="field"><span>${esc(t('f_gps'))}${f('gps') === 'required' ? '<em>*</em>' : ''}</span><button type="button" class="btn line block" data-gps>${icon('crosshair')}${esc(t('recordTreeGps'))}</button><small data-gpsout></small></div>` : ''}
           ${f('eremark') !== 'off' ? `<label class="field"><span>${esc(t('f_eremark'))}${f('eremark') === 'required' ? '<em>*</em>' : ''}</span><input name="eremark"></label>` : ''}
           <button class="btn primary lg block">${icon('send')}${esc(t('saveTreeRow'))}</button>
         </form>` : ''}
         <div class="card pad0"><div class="card-h"><h3>${esc(t('rowsDone'))}</h3><span class="pill">${mine.length}</span>${f('count') !== 'off' ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(total)}))}</span>` : ''}</div>
           ${mine.length ? `<div class="list">${mine.slice().reverse().map(e => `<div class="li"><span class="l-ic ${(e.checks || []).length ? 'amber' : 'green'}">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(e.tree))}${e.count != null ? ` · ${esc(t('nFruits', {n: e.count}))}` : ''}${e.girth != null ? ` · ${e.girth} cm` : ''}</b>
-            <small>${esc(fmt.time(e.at))}${e.variety ? ' · ' + esc(e.variety) : ''}${e.gps ? ' · ' + esc(t('gpsSaved')) : ''}${(e.checks || []).length ? ' · ' + esc(t('sentForReview')) : ''}${App.isManager() && e.by !== App.user.uid ? ' · ' + esc(App.userName(e.by)) : ''}</small></span>
+            <small>${esc(fmt.time(e.at))}${e.variety ? ' · ' + esc(L.varName(e.variety)) : ''}${e.gps ? ' · ' + esc(t('gpsSaved')) : ''}${(e.checks || []).length ? ' · ' + esc(t('sentForReview')) : ''}${App.isManager() && e.by !== App.user.uid ? ' · ' + esc(App.userName(e.by)) : ''}</small></span>
             ${editable && e.by === App.user.uid ? `<button class="btn ghost sm ico" data-rm="${e.id}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>` : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}
         </div>`;
     }
     function finishPart(tk, ty, v) {
       const fs = (L.TASK_FIELDS[ty.kind] || []).filter(f => !['photo', 'percent'].includes(f) && L.mode(ty, f) !== 'off');
       return `<form class="card stack submitform" novalidate><div class="card-h"><h3>${icon('send')} ${esc(t('sendForCheck'))}</h3></div>
-        ${fs.map(f => TaskFieldInput(f, v[f] ?? (f === 'product' ? (tk.plan || {}).product : ''), L.mode(ty, f) === 'required')).join('')}
+        ${TaskInputs(ty, fs, L.customOf(ty).filter(c => c.mode !== 'off'), {...v, product: v.product ?? (tk.plan || {}).product ?? ''}, f => L.mode(ty, f) === 'required')}
         <p class="muted">${esc(t('submitNote'))}</p>
         <button class="btn primary lg block" data-submit>${icon('send')}${esc(t('submit'))}</button></form>`;
     }
@@ -109,7 +109,7 @@
         let tree = null, gps = null;
         const ti = PC.wireTreeInput(ef, 'tree', () => tk.site, tr => {
           tree = tr;
-          const vn = $('[data-varnote]', ef); if (vn) vn.textContent = tr && tr.variety ? t('profileVariety', {v: tr.variety}) : '';
+          const vn = $('[data-varnote]', ef); if (vn) vn.textContent = tr && tr.variety ? t('profileVariety', {v: L.varName(tr.variety)}) : '';
           if (tr && ef.elements.variety && !ef.elements.variety.value && tr.variety) ef.elements.variety.value = App.settings.varieties.includes(tr.variety) ? tr.variety : '';
         });
         $$('[data-st]', ef).forEach(b => b.onclick = () => { const i = ef.elements.count; i.value = Math.max(0, (Number(i.value) || 0) + Number(b.dataset.st)); });
@@ -146,7 +146,7 @@
         wirePct(sf);
         sf.onsubmit = async e => {
           e.preventDefault();
-          const vals = {}; $$('[name]', sf).forEach(x => { vals[x.name] = x.value; });
+          const vals = {}; $$('[name]', sf).forEach(x => { vals[x.name] = x.type === 'number' && x.value !== '' ? Number(x.value) : x.value; });
           const pctLast = L.sessionList(tk).filter(s => s.percent != null).pop();
           if (pctLast) vals.percent = pctLast.percent;
           const miss = TaskOps.missing(tk, vals);

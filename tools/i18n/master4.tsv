@@ -210,3 +210,44 @@ problemReport	Problem report	问题报告	Laporan masalah
 shareCopied	Report text copied. You can paste it into WhatsApp.	报告文字已复制，可以贴到 WhatsApp	Teks laporan disalin. Boleh tampal ke WhatsApp.
 shareFail	Could not share. Please try again.	分享不了，请再试一次	Tidak dapat dikongsi. Cuba lagi.
 tapAgain	Ready. Please tap once more.	准备好了，请再按一次	Sudah sedia. Sila tekan sekali lagi.
+nav_templates	Task templates	任务模板	Templat tugas
+nav_words	Words & translations	用语与翻译	Istilah & terjemahan
+set_words	Words & translations	用语与翻译	Istilah & terjemahan
+setd_words	Change any word of both apps in any language. Everyone in the company sees the change.	改两个 app 里任何一个字的任何语言，全公司的人都会看到。	Tukar mana-mana perkataan kedua-dua app dalam mana-mana bahasa. Semua orang dalam syarikat nampak perubahan.
+namesPerLang	Name in each language	各语言名称	Nama dalam setiap bahasa
+namesPerLangHint	Leave a language empty to use the built-in word or the name as typed. Records keep the original name, so reports never split by language.	空白就用内建的字或原本的名字。记录里存的还是原本的名字，所以报表不会因为语言分开。	Biarkan kosong untuk guna perkataan terbina atau nama asal. Rekod simpan nama asal, jadi laporan tidak berpecah ikut bahasa.
+tapToTranslate	Tap a name to set it per language (e.g. Musang King → 猫山王).	按名字可以设各语言的名称（例如 Musang King → 猫山王）。	Tekan nama untuk tetapkan ikut bahasa (cth. Musang King → 猫山王).
+ownFields	Own fields	自订栏位	Medan sendiri
+ownFieldsHint	Details workers fill in when they send the task, each off, optional or required. No need to write them in the remark.	工人送出时要填的资料，每个可设关、选填或必填。不用再写在备注里。	Butiran yang pekerja isi semasa hantar tugas, setiap satu tutup, pilihan atau wajib. Tak perlu tulis dalam catatan.
+fieldNamePh	Field name, e.g. Bags used	栏位名称，例如：用了几包	Nama medan, cth. Beg digunakan
+cft_text	Text	文字	Teks
+cft_number	Number	数字	Nombor
+cft_choice	Choice	选项	Pilihan
+choicesPh	Choices, separated by commas, e.g. Good, Fair, Poor	选项，用逗号分开，例如：好, 普通, 差	Pilihan, dipisah koma, cth. Baik, Sederhana, Teruk
+enterFieldName	Enter a name for each field	请填每个栏位的名称	Isi nama untuk setiap medan
+enterChoices	A choice field needs at least one choice	选项栏位至少要一个选项	Medan pilihan perlu sekurang-kurangnya satu pilihan
+removeFieldAsk	Remove the field "{v}"? Answers already sent are kept but no longer shown.	删除栏位「{v}」？已经填的资料会保留，只是不再显示。	Buang medan "{v}"? Jawapan yang sudah dihantar disimpan tetapi tidak dipaparkan lagi.
+wordsSearch	Search a word in any language…	搜寻任何语言的字…	Cari perkataan dalam mana-mana bahasa…
+onlyChanged	Only changed ones	只看改过的	Yang diubah sahaja
+undoReplace	Undo last replace ({n})	撤销上次替换（{n} 个）	Buat asal ganti terakhir ({n})
+findReplace	Find and replace	寻找与替换	Cari dan ganti
+wordsHint	Changes show for everyone in the company. Empty = the built-in word. Names from Settings come first, then every word of the apps.	改了全公司的人都会看到。空白 = 内建的字。上面是设定里的名称，下面是 app 里所有的字。	Perubahan dipaparkan untuk semua orang. Kosong = perkataan terbina. Nama dari Tetapan di atas, kemudian semua perkataan app.
+wg_items	Names from Settings	设定里的名称	Nama dari Tetapan
+wg_all	All words of the apps	app 里所有的字	Semua perkataan app
+changedWord	Changed	已改	Diubah
+showMoreN	Show {n} more	再显示 {n} 个	Papar {n} lagi
+wordKey	Code	代号	Kod
+resetWord	Reset	还原	Set semula
+resetAll	Reset all	全部还原	Set semula semua
+keepMarks	Keep the marks {m} (the app puts a number or name there)	请保留 {m} 这些记号（app 会在那里放数字或名字）	Kekalkan tanda {m} (app letak nombor atau nama di situ)
+undoReplaceAsk	Change the {n} words of the last replace back?	把上次替换的 {n} 个字改回原来？	Tukar semula {n} perkataan ganti terakhir?
+findWhat	Find	寻找	Cari
+replaceWith	Replace with	替换成	Ganti dengan
+tickAll	Tick all	全选	Tanda semua
+tickNone	Tick none	全不选	Buang semua tanda
+replaceTicked	Replace ticked	替换勾选的	Ganti yang ditanda
+moreNotShown	{n} more not listed (they are replaced too)	还有 {n} 个没列出（也会一起替换）	{n} lagi tidak disenaraikan (turut diganti)
+foundN	{n} found	找到 {n} 个	{n} ditemui
+nothingTicked	Nothing ticked	没有勾选	Tiada yang ditanda
+replaceAsk	Replace {n} words in {l}? Everyone in the company will see it.	替换{l}里的 {n} 个字？全公司的人都会看到。	Ganti {n} perkataan dalam {l}? Semua orang dalam syarikat akan nampak.
+x_filled	Filled in	填写内容	Diisi

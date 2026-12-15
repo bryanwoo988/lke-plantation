@@ -3,10 +3,10 @@
   const {$, $$, esc, t} = DP;
   const {icon, fmt, sheet, toast, pill, empty, ask} = DPUI;
   const L = DPLogic;
-  const unitName = u => ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'].includes(u) ? t('u_' + u) : u;
+  const unitName = u => ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'].includes(u) ? t('u_' + u) : u ? DPLogic.nameIn('unit', u, u) : u;
   window.unitName = unitName;
   const STOCK_BUILTIN = ['fertilizer', 'pesticide', 'other'];
-  const stockKindName = k => !k ? t('k_other') : STOCK_BUILTIN.includes(k) ? t('k_' + k) : k;
+  const stockKindName = k => !k ? t('k_other') : STOCK_BUILTIN.includes(k) ? t('k_' + k) : DPLogic.nameIn('sk', k, k);
   window.stockKindName = stockKindName;
   // store form: which optional fields show (off / optional / required), set in Settings > Store
   const SF = ['supplier', 'site', 'block', 'person', 'note'];
@@ -158,8 +158,8 @@
       const out = (it, v) => v != null && v !== '' && ((it.min != null && it.min !== '' && +v < +it.min) || (it.max != null && it.max !== '' && +v > +it.max));
       $('[data-body]', el).innerHTML = `${Object.keys(bad).length ? `<div class="warnrow">${icon('alert')}<span>${esc(t('blocksOutOfRange', {b: Object.keys(bad).map(App.blockName).join('、')}))}</span></div>` : ''}
         <div class="mgrid">${items.map(it => { const series = bs.map(b => ({name: b.name, pts: list.filter(r => r.block === b.id && r.values && r.values[it.id] != null && r.values[it.id] !== '').map(r => ({x: Date.parse(r.date), y: +r.values[it.id]}))})).filter(x => x.pts.length);
-          return `<div class="card mcard">${series.length ? PC.lineChart(series, {band: {min: it.min, max: it.max}, unit: it.unit || '', title: it.name, key: 'm_' + it.id}) : `<div class="tc-t"><b>${esc(it.name)}</b></div><p class="muted">${esc(t('noData'))}</p>`}</div>`; }).join('')}</div>
-        <div class="card pad0"><div class="card-h pad"><h3>${icon('list')}${esc(t('readings'))}</h3></div>${rows.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('block'))}</th>${items.map(i => `<th class="r">${esc(i.name)}</th>`).join('')}<th>${esc(t('by'))}</th></tr></thead><tbody>${rows.slice(0, 200).map(r => `<tr class="tap" data-r="${esc(r.id)}"><td class="num">${esc(fmt.date(r.date))}</td><td>${esc(App.blockName(r.block) || '—')}</td>${items.map(i => { const v = (r.values || {})[i.id]; return `<td class="r num ${out(i, v) ? 'bad' : ''}">${v == null || v === '' ? '—' : esc(v)}</td>`; }).join('')}<td>${esc(App.userName(r.by))}</td></tr>`).join('')}</tbody></table></div>` : empty('gauge', t('noReadings', {s: App.siteName(st.site)}))}</div>`;
+          return `<div class="card mcard">${series.length ? PC.lineChart(series, {band: {min: it.min, max: it.max}, unit: it.unit || '', title: DPLogic.measName(it), key: 'm_' + it.id}) : `<div class="tc-t"><b>${esc(DPLogic.measName(it))}</b></div><p class="muted">${esc(t('noData'))}</p>`}</div>`; }).join('')}</div>
+        <div class="card pad0"><div class="card-h pad"><h3>${icon('list')}${esc(t('readings'))}</h3></div>${rows.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('date'))}</th><th>${esc(t('block'))}</th>${items.map(i => `<th class="r">${esc(DPLogic.measName(i))}</th>`).join('')}<th>${esc(t('by'))}</th></tr></thead><tbody>${rows.slice(0, 200).map(r => `<tr class="tap" data-r="${esc(r.id)}"><td class="num">${esc(fmt.date(r.date))}</td><td>${esc(App.blockName(r.block) || '—')}</td>${items.map(i => { const v = (r.values || {})[i.id]; return `<td class="r num ${out(i, v) ? 'bad' : ''}">${v == null || v === '' ? '—' : esc(v)}</td>`; }).join('')}<td>${esc(App.userName(r.by))}</td></tr>`).join('')}</tbody></table></div>` : empty('gauge', t('noReadings', {s: App.siteName(st.site)}))}</div>`;
       $$('[data-r]', el).forEach(r => r.onclick = () => readingSheet(list.find(x => x.id === r.dataset.r), st.site));
     }
     load();
@@ -169,7 +169,7 @@
     const s = sheet({title: r ? t('editReading') : t('addReading'), sub: App.siteName(site), body: `<div class="grid2">
       <label class="field"><span>${esc(t('block'))}<em>*</em></span><select name="block">${App.blocksOf(site).map(b => `<option value="${esc(b.id)}"${b.id === (r ? r.block : block) ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>
       <label class="field"><span>${esc(t('date'))}</span><input type="date" name="date" value="${esc(r ? r.date : DP.today())}" max="${DP.today()}"></label>
-      ${items.map(i => `<label class="field"><span>${esc(i.name)}${i.unit ? ` (${esc(i.unit)})` : ''}</span><input type="number" step="any" inputmode="decimal" name="v_${esc(i.id)}" value="${esc(r && r.values && r.values[i.id] != null ? r.values[i.id] : '')}" placeholder="${i.min != null || i.max != null ? esc(`${i.min ?? '…'}–${i.max ?? '…'}`) : ''}"></label>`).join('')}</div>
+      ${items.map(i => `<label class="field"><span>${esc(DPLogic.measName(i))}${i.unit ? ` (${esc(i.unit)})` : ''}</span><input type="number" step="any" inputmode="decimal" name="v_${esc(i.id)}" value="${esc(r && r.values && r.values[i.id] != null ? r.values[i.id] : '')}" placeholder="${i.min != null || i.max != null ? esc(`${i.min ?? '…'}–${i.max ?? '…'}`) : ''}"></label>`).join('')}</div>
       <label class="field"><span>${esc(t('note'))}</span><input name="note" value="${esc(r ? r.note || '' : '')}"></label>`,
       foot: `${r ? `<button class="btn ghost danger" data-del>${icon('trash')}</button>` : ''}<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
     if (!App.blocksOf(site).length) { s.q('[data-ok]').disabled = true; s.q('.grid2').insertAdjacentHTML('beforebegin', `<div class="warnrow">${icon('alert')}<span>${esc(t('needBlocksFirst'))}</span></div>`); }

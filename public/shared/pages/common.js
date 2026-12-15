@@ -67,7 +67,7 @@
     return null;
   };
   C.treeTitle = tr => tr ? `${L.treeCode(tr.id)}` : '';
-  C.treeSub = tr => tr ? [App.siteName(tr.site), tr.block ? App.blockName(tr.block) : '', tr.variety || ''].filter(Boolean).join(' · ') : '';
+  C.treeSub = tr => tr ? [App.siteName(tr.site), tr.block ? App.blockName(tr.block) : '', L.varName(tr.variety) || ''].filter(Boolean).join(' · ') : '';
   C.age = planted => { const a = DPTrees.ageYears(planted); return a == null ? '' : a < 1 ? t('ageMonths', {n: Math.max(1, Math.round(a * 12))}) : t('ageYears', {n: Math.floor(a)}); };
 
   // ---------- seasons per garden (from the days that had tying or harvest) ----------

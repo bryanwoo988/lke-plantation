@@ -11,7 +11,7 @@ addPerson	เพิ่มคน
 addPersonHint	เขาจะเข้าสู่ระบบด้วยเบอร์โทรนี้
 addReading	เพิ่มค่าที่วัด
 addSite	เพิ่มสวน
-addTaskType	เพิ่มประเภทงาน
+addTaskType	เพิ่มแม่แบบงาน
 addTree	เพิ่มต้น
 addTreeLocHint	ยืนข้างต้นแล้วกดปุ่ม GPS หรือเว้นตำแหน่งไว้ก่อนแล้วค่อยใส่ทีหลัง
 addTreeRow	เพิ่มต้น
@@ -432,7 +432,7 @@ permd_audit	ดูว่าใครเปลี่ยนอะไรและ�
 permd_settings	เปลี่ยนการตั้งค่าแอป
 set_general	ทั่วไป
 set_sites	สวนและแปลง
-set_types	ประเภทงาน
+set_types	แม่แบบงาน
 set_varieties	พันธุ์
 set_problems	ประเภทปัญหา
 set_measure	รายการวัด

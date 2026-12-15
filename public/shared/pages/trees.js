@@ -165,7 +165,7 @@
     function blockSheet(b) {
       const n = trees.filter(x => x.block === b.id).length, bad = ctx.badBlocks && ctx.badBlocks[b.id];
       const s = sheet({title: b.name, sub: `${App.siteName(site)} · ${t('nTrees', {n})}`, body: `
-        ${bad ? `<div class="warnrow">${icon('alert')}<span>${bad.map(x => esc(`${x.item.name} ${x.v}${x.item.unit || ''} (${fmt.date(x.date)})`)).join('、')}</span></div>` : ''}
+        ${bad ? `<div class="warnrow">${icon('alert')}<span>${bad.map(x => esc(`${L.measName(x.item)} ${x.v}${x.item.unit || ''} (${fmt.date(x.date)})`)).join('、')}</span></div>` : ''}
         ${PC.kv([[t('area'), b.poly && b.poly.length > 2 ? `${(L.polyArea(b.poly) / 4046.86).toFixed(2)} ${esc(t('acre'))} · ${fmt.n(Math.round(L.polyArea(b.poly)))} m²` : esc(t('notDrawn'))]])}
         ${canEdit ? `<label class="field"><span>${esc(t('blockName'))}</span><input name="n" value="${esc(b.name)}"></label>` : ''}`,
         foot: canEdit ? `<button class="btn ghost danger" data-del>${icon('trash')}</button><button class="btn line" data-redraw>${icon('polygon')}${esc(t('redraw'))}</button><button class="btn line" data-list>${icon('list')}${esc(t('trees'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`
@@ -216,7 +216,7 @@
       $('[data-tbl]', el).innerHTML = !trees.length ? empty('tree', t('noTreesYet'), t('noTreesHint'), App.isMgmt() ? `<button class="btn primary" onclick="location.hash='#/import'">${icon('upload')}${esc(t('importExcel'))}</button>` : '')
         : !list.length ? empty('search', t('nothingFound')) : `<div class="tblwrap"><table class="tbl sel"><thead><tr><th class="ck"><input type="checkbox" data-all ${list.length && list.every(x => st.sel.has(x.id)) ? 'checked' : ''}></th><th>${esc(t('treeNo'))}</th><th>${esc(t('block'))}</th><th>${esc(t('variety'))}</th><th>${esc(t('planted'))}</th><th class="r">${esc(t('girthCm'))}</th><th>${esc(t('thisSeason'))}</th><th>${esc(t('status'))}</th></tr></thead>
           <tbody>${part.map(x => { const rs = L.redReasons(x, ctx), y = ctx.season[x.id]; return `<tr data-id="${esc(x.id)}" class="${st.sel.has(x.id) ? 'on' : ''}"><td class="ck"><input type="checkbox" data-ck ${st.sel.has(x.id) ? 'checked' : ''}></td>
-            <td><b>${esc(L.treeCode(x.id))}</b>${!hasLoc(x) ? ` <span class="pill amber sm" title="${esc(t('noLocation'))}">${icon('pin')}</span>` : ''}</td><td>${esc(App.blockName(x.block) || '—')}</td><td>${esc(x.variety || '—')}</td>
+            <td><b>${esc(L.treeCode(x.id))}</b>${!hasLoc(x) ? ` <span class="pill amber sm" title="${esc(t('noLocation'))}">${icon('pin')}</span>` : ''}</td><td>${esc(App.blockName(x.block) || '—')}</td><td>${esc(L.varName(x.variety) || '—')}</td>
             <td>${x.planted ? esc(fmt.date(x.planted)) + `<small class="muted"> · ${esc(PC.age(x.planted))}</small>` : '—'}</td><td class="r num">${x.girth ? esc(x.girth) : '—'}</td>
             <td class="num">${y ? `${icon('tie')}${y.tied} · ${icon('fruit')}${y.harvested}` : '—'}</td>
             <td>${rs.length ? `<span class="pill red" title="${esc(PC.reasonText(x, ctx).join('\n'))}"><i class="dot"></i>${esc(t('needsLook'))}</span>` : pill(t('ts_' + (x.status || 'normal')), STATUS_C[x.status || 'normal'])}</td></tr>`; }).join('')}</tbody></table></div>
@@ -241,7 +241,7 @@
     }
     load();
   }});
-  const varietyOpts = (cur, blank = true) => `${blank ? `<option value="">—</option>` : ''}${[...new Set([...(App.settings.varieties || []), ...(cur ? [cur] : [])])].map(v => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('')}`;
+  const varietyOpts = (cur, blank = true) => `${blank ? `<option value="">—</option>` : ''}${[...new Set([...(App.settings.varieties || []), ...(cur ? [cur] : [])])].map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(L.varName(v))}</option>`).join('')}`;
   const blockOpts = (site, cur) => `<option value="">${esc(t('noBlock'))}</option>${App.blocksOf(site).map(b => `<option value="${esc(b.id)}"${b.id === cur ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}`;
   const statusOpts = cur => ['normal', 'replant', 'dead'].map(k => `<option value="${k}"${k === (cur || 'normal') ? ' selected' : ''}>${esc(t('ts_' + k))}</option>`).join('');
   function batchEdit(what, ids, done) {
@@ -307,7 +307,7 @@
         <div class="row">${canEdit ? `<button class="btn line" data-edit>${icon('edit')}${esc(t('edit'))}</button>` : ''}<button class="btn soft" data-rep>${icon('bug')}${esc(t('report'))}</button></div></div>
       <div class="cols2">
         <div class="stack">
-          <div class="card">${PC.kv([[t('variety'), esc(tree.variety || '—')], [t('planted'), tree.planted ? esc(fmt.date(tree.planted)) + ' · ' + esc(PC.age(tree.planted)) : '—'], [t('girthCm'), tree.girth ? esc(tree.girth) + (tree.girthAt ? ` <small class="muted">${esc(fmt.date(tree.girthAt))}</small>` : '') : '—'],
+          <div class="card">${PC.kv([[t('variety'), esc(L.varName(tree.variety) || '—')], [t('planted'), tree.planted ? esc(fmt.date(tree.planted)) + ' · ' + esc(PC.age(tree.planted)) : '—'], [t('girthCm'), tree.girth ? esc(tree.girth) + (tree.girthAt ? ` <small class="muted">${esc(fmt.date(tree.girthAt))}</small>` : '') : '—'],
             [t('location'), hasLoc(tree) ? PC.gpsLink(tree) + (tree.alt != null ? `<small class="muted kv-sub">${esc(t('altM', {n: Math.round(tree.alt)}))}</small>` : '') : `<span class="pill amber">${icon('pin')}${esc(t('noLocation'))}</span>`], tree.note ? [t('note'), esc(tree.note)] : null])}
             ${!hasLoc(tree) || canEdit ? `<div class="row" style="margin-top:10px"><button class="btn sm line" data-gps>${icon('crosshair')}${esc(hasLoc(tree) ? t('updateLocGps') : t('fillLocGps'))}</button></div>` : ''}</div>
           ${hasLoc(tree) ? `<div class="card pad0"><div class="mapbox mini" data-mini></div></div>` : ''}

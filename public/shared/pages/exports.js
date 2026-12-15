@@ -225,6 +225,11 @@
       return body.length;
     }});
 
+  // what was filled in when the task was sent (built-in fields and the template's own fields), as one cell
+  const filled = tk => { const ty = App.typeOf(tk.type), v = tk.values || {}; if (!ty) return '';
+    const own = L.customOf(ty).filter(c => v[L.cfKey(c)] != null && v[L.cfKey(c)] !== '').map(c => L.cfName(ty, c) + ': ' + v[L.cfKey(c)]);
+    const std = (L.TASK_FIELDS[ty.kind] || []).filter(f => !['photo', 'percent'].includes(f) && v[f] != null && v[f] !== '').map(f => t('f_' + f) + ': ' + (f === 'weather' ? t('w_' + v[f]) : f === 'product' ? ((App.stockItems || []).find(i => i.id === v[f]) || {name: v[f]}).name : v[f]));
+    return [...std.filter(x => !x.startsWith(t('f_remark'))), ...own, ...std.filter(x => x.startsWith(t('f_remark')))].join('；'); };
   // ---------- work records (who did what, where, when) ----------
   X.work = (pre = {}) => X.open({title: t('x_work'), lead: t('x_workD'),
     body: field(t('sites'), '<div data-sites></div>') + field(t('x_dates'), '<div data-range></div>') +
@@ -234,7 +239,7 @@
       types: multi(s.q('[data-types]'), App.types.map(ty => ({v: ty.id, label: L.typeName(ty)})))}),
     async run(c, format) {
       const {from, to} = c.range.get(), who = c.who.value, types = c.types.get();
-      const head = [t('date'), t('kind'), t('site'), t('block'), t('x_people'), t('status'), t('start'), t('finish'), t('x_minutes'), t('trees'), t('x_count'), t('x_flags'), t('note')];
+      const head = [t('date'), t('kind'), t('site'), t('block'), t('x_people'), t('status'), t('start'), t('finish'), t('x_minutes'), t('trees'), t('x_count'), t('x_flags'), t('note'), t('x_filled')];
       const shead = [t('date'), t('kind'), t('site'), t('block'), t('person'), t('start'), t('finish'), t('x_minutes'), t('x_inBlock'), t('x_flags')];
       const rows = [head], srows = [shead], red = [], sred = [];
       const flagName = f => f === 'outside' ? t('notInBlock') : t('chk_' + f);
@@ -252,7 +257,7 @@
           const flags = L.taskFlags(tk).map(flagName).join('、');
           if (flags) red.push([rows.length, 11]);
           rows.push([tk.date || '', App.typeName(tk.type), App.siteName(site), App.blockName(tk.block), people.map(App.userName).join('、'), t('st_' + tk.status),
-            st0.length ? hm(Math.min(...st0)) : '', en0.length ? hm(Math.max(...en0)) : '', mins ? Math.round(mins) : '', new Set(ent.map(e => e.tree)).size || '', ent.reduce((a, e) => a + (+e.count || 0), 0) || '', flags, tk.remark || tk.note || '']);
+            st0.length ? hm(Math.min(...st0)) : '', en0.length ? hm(Math.max(...en0)) : '', mins ? Math.round(mins) : '', new Set(ent.map(e => e.tree)).size || '', ent.reduce((a, e) => a + (+e.count || 0), 0) || '', flags, tk.remark || tk.note || '', filled(tk)]);
           for (const s of ss.filter(mine)) {
             const sf = L.sessionFlags(tk, s).map(f => f === 'startNear' ? t('x_nearBlock') : t('notInBlock')).join('、');
             if (sf) sred.push([srows.length, 9]);
@@ -261,7 +266,7 @@
         }
       }
       if (rows.length < 2) return 0;
-      const sheets = [{name: t('x_tasksSheet'), rows, red, widths: [12, 12, 14, 12, 24, 10, 8, 8, 8, 8, 8, 18, 24]}];
+      const sheets = [{name: t('x_tasksSheet'), rows, red, widths: [12, 12, 14, 12, 24, 10, 8, 8, 8, 8, 8, 18, 24, 36]}];
       if (srows.length > 1) sheets.push({name: t('x_sessionsSheet'), rows: srows, red: sred, widths: [12, 12, 14, 12, 16, 8, 8, 8, 14, 18]});
       await X.save(format, t('x_work'), sheets, rows);
       return rows.length - 1;
