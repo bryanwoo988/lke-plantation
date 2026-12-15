@@ -11,10 +11,14 @@ for (const [app, w] of [['management', 390], ['workers', 390], ['management', 36
   p.on('pageerror', e => report.push(`${app}${w} pageerror ${e.message}`));
   await p.goto(`${BASE}/${app}/index.html`, {waitUntil: 'networkidle0'});
   await p.evaluate(() => localStorage.setItem('dp.lang', 'zh-Hans')); await p.reload({waitUntil: 'networkidle0'});
-  await new Promise(r => setTimeout(r, 1500));
+  try { await p.waitForSelector('.lform input[name=p]', {timeout: 20000}); }
+  catch (e) { await p.screenshot({path: `${OUT}/${app}-${w}-stuck.png`}); report.push(app + ' no login form: ' + (await p.evaluate(() => document.body.innerText.slice(0, 200)))); await p.close(); continue; }
+  await new Promise(r => setTimeout(r, 800));
   await p.screenshot({path: `${OUT}/${app}-${w}-login.png`});
-  await p.type('.lform input[name=p]', '123456789'); await p.click('.lform button.primary'); await new Promise(r => setTimeout(r, 1500));
-  await p.type('.otp input', '123456'); await new Promise(r => setTimeout(r, 3500));
+  await p.type('.lform input[name=p]', '123456789'); await p.click('.lform button.primary');
+  await p.waitForSelector('.otp input', {timeout: 15000});
+  await p.type('.otp input', '123456');
+  await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}); await new Promise(r => setTimeout(r, 1500));
   const ids = await p.evaluate(() => Object.keys(App.pages).filter(id => !App.pages[id].hidden));
   for (const id of ids) {
     await p.evaluate(id => { try { App.go(id); } catch (e) {} }, id); await new Promise(r => setTimeout(r, 900));
@@ -36,6 +40,6 @@ for (const [app, w] of [['management', 390], ['workers', 390], ['management', 36
   }
   await p.close();
 }
-await b.close();
+await b.close().catch(() => {});
 fs.writeFileSync(`${OUT}/report.txt`, report.join('\n') + '\n');
 console.log(report.join('\n') || 'no squeezed text found');
