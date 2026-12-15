@@ -1,7 +1,8 @@
 // Read-only: counts what is in the database (no personal data printed except role/active flags).
-const admin = require('firebase-admin');
-admin.initializeApp({projectId: 'lke-plantation'});
-const db = admin.firestore();
+const {initializeApp} = require('firebase-admin/app');
+const {getFirestore} = require('firebase-admin/firestore');
+initializeApp({projectId: 'lke-plantation'});
+const db = getFirestore();
 (async () => {
   for (const c of ['sites', 'trees', 'blocks', 'users', 'phones', 'settings', 'audit', 'logins']) {
     const n = (await db.collection(c).count().get()).data().count;
