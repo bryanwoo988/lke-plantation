@@ -1,0 +1,28 @@
+webkit management: ok photo viewer has the 标注 button
+webkit management: ok 3 marks in the list after circle, arrow and text (3)
+webkit management: ok saved: 3 marks, original kept, photo shows the marked copy ({"n":3,"hasOrig":true,"same":false})
+webkit management: ok the text mark keeps its words
+webkit management: ok marks are saved without a list inside a list (Firestore refuses those)
+webkit management: ok open again: the 3 marks come back (3)
+webkit management: ok delete, undo, redo: 2 marks (2)
+webkit management: ok changed marks saved (2)
+webkit management: ok clear all: no marks, the original photo is back ({"n":0,"same":true})
+webkit management: ok cancel after drawing asks, then leaves without saving
+webkit workers: ok picked photo has the pen button
+webkit workers: ok after marking, the pen shows the photo is marked
+webkit workers: ok sent report: its photo has the mark, the marked copy and the original ({"n":1,"orig":true,"diff":true})
+webkit: all ok
+chromium management: ok photo viewer has the 标注 button
+chromium management: ok 3 marks in the list after circle, arrow and text (3)
+chromium management: ok saved: 3 marks, original kept, photo shows the marked copy ({"n":3,"hasOrig":true,"same":false})
+chromium management: ok the text mark keeps its words
+chromium management: ok marks are saved without a list inside a list (Firestore refuses those)
+chromium management: ok open again: the 3 marks come back (3)
+chromium management: ok delete, undo, redo: 2 marks (2)
+chromium management: ok changed marks saved (2)
+chromium management: ok clear all: no marks, the original photo is back ({"n":0,"same":true})
+chromium management: ok cancel after drawing asks, then leaves without saving
+chromium workers: ok picked photo has the pen button
+chromium workers: ok after marking, the pen shows the photo is marked
+chromium workers: ok sent report: its photo has the mark, the marked copy and the original ({"n":1,"orig":true,"diff":true})
+chromium: all ok
