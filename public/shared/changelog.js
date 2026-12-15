@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.3', date: '2026-12-15', items: {
+    'zh-Hans': ['地图：打开「卫星图」选单时，上面的园区按钮会先让开，不会再盖住选单；点地图或选好后选单关上，园区按钮回来。长的名字不会被切掉。'],
+    'zh-Hant': ['地圖：打開「衛星圖」選單時，上面的園區按鈕會先讓開，不會再蓋住選單；點地圖或選好後選單關上，園區按鈕回來。長的名字不會被切掉。'],
+    en: ['Map: when the background list (Satellite) is open, the garden buttons step aside instead of covering it; they come back when you pick one or tap the map. Long names are no longer cut.'],
+    ms: ['Peta: apabila senarai latar (Satelit) dibuka, butang kebun beralih ke tepi dan tidak lagi menutupnya; ia kembali apabila anda memilih atau menekan peta. Nama panjang tidak lagi terpotong.'],
+  }},
   {v: '1.4.2', date: '2026-12-15', items: {
     'zh-Hans': ['首页上面多了一行上传状态：有几项在上传、照片传了几张（有进度条和动画），没有东西时写「没有资料要同步」。点它可以看还在等的项目，也可以按「再试一次」。', '一张照片传不上去不会再卡住其他照片；有网络、打开 app、回到 app 时和每 30 秒会自己再试。资料一直存在手机里，直到服务器收到为止。Android 手机关掉 app 后，有网络时照片也会在背景上传（iPhone 不支持，要打开 app 才会传）。', '没有网络时，每一页上面都会显示「离线：没有网络」，有网络后自动消失。', '总览地图：再按一次「总览」不会再整页重来，地图不会闪成 0 棵树；地图图块之间不会再出现细白线。'],
     'zh-Hant': ['首頁上面多了一行上傳狀態：有幾項在上傳、照片傳了幾張（有進度條和動畫），沒有東西時寫「沒有資料要同步」。點它可以看還在等的項目，也可以按「再試一次」。', '一張照片傳不上去不會再卡住其他照片；有網絡、打開 app、回到 app 時和每 30 秒會自己再試。資料一直存在手機裡，直到伺服器收到為止。Android 手機關掉 app 後，有網絡時照片也會在背景上傳（iPhone 不支援，要打開 app 才會傳）。', '沒有網絡時，每一頁上面都會顯示「離線：沒有網絡」，有網絡後自動消失。', '總覽地圖：再按一次「總覽」不會再整頁重來，地圖不會閃成 0 棵樹；地圖圖塊之間不會再出現細白線。'],

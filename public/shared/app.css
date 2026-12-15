@@ -1257,3 +1257,9 @@ html.wdragging .leaflet-container *{pointer-events:none}
 /* 1.4.2: no thin lines between map tiles when the phone scales the map (each tile's soft edge adds up with its neighbour's) */
 .leaflet-tile-container{isolation:isolate}
 .leaflet-tile-container img.leaflet-tile{mix-blend-mode:plus-lighter}
+/* 1.4.3: the background-map list sits above everything on the map: the garden chips step aside while it is open; long names stay whole */
+.mapwrap.layopen .mapfloat{opacity:0;pointer-events:none}
+.mapwrap .mapfloat{transition:opacity .15s}
+.maplay{z-index:950}
+.maplay .lay{max-width:calc(100vw - 40px)}
+.maplay .lay button{white-space:nowrap}

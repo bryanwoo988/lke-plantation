@@ -129,11 +129,15 @@
     const onNet = () => { if (navigator.onLine && tiles) { note.hidden = true; tiles.redraw(); } else if (!navigator.onLine) note.hidden = false; };
     addEventListener('online', onNet); addEventListener('offline', onNet);
     const list = lay.querySelector('.lay');
+    // while the list is open, the garden chips over the map step aside (they sit in the page above the map and would cover it)
+    const layOpen = on => { list.hidden = !on; el.classList.toggle('layopen', on); const w = el.closest('.mapwrap'); if (w) w.classList.toggle('layopen', on); };
     lay.onclick = e => {
-      if (e.target.closest('[data-laybtn]')) { list.hidden = !list.hidden; return; }
-      const b = e.target.closest('[data-l]'); if (b) { setLayer(b.dataset.l); list.hidden = true; }
+      if (e.target.closest('[data-laybtn]')) { layOpen(list.hidden); return; }
+      const b = e.target.closest('[data-l]'); if (b) { setLayer(b.dataset.l); layOpen(false); }
     };
-    map.on('click movestart', () => { list.hidden = true; });
+    map.on('click movestart', () => layOpen(false));
+    const outside = e => { if (!el.isConnected) return document.removeEventListener('pointerdown', outside, true); if (!list.hidden && !lay.contains(e.target)) layOpen(false); };
+    document.addEventListener('pointerdown', outside, true);
     const lockBtn = layers.querySelector('[data-lock]');
     const gx = gestures(map, el, {onLock: on => {
       lockBtn.innerHTML = icon(on ? 'lock' : 'hand'); lockBtn.classList.toggle('on', on); lockBtn.setAttribute('aria-pressed', on);

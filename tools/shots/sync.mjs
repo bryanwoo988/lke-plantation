@@ -64,6 +64,24 @@ for (const app of ['workers', 'management']) {
       const kept = await p.evaluate(() => { const f = document.querySelector('#content').firstElementChild; return !!(f && f.dataset.mark === '1'); });
       check(kept, `tab ${id}: tapping it again 3 times keeps the page (no rebuild)`);
     }
+    // map page: the background-map list is on top of the garden chips and nothing covers any of its rows, in every language
+    for (const lang of (app === 'workers' ? ['zh-Hant', 'en', 'ms', 'my', 'km', 'th', 'vi', 'id', 'bn', 'ne', 'zh-Hans'] : ['zh-Hant', 'en', 'ms', 'zh-Hans'])) {
+      await p.evaluate(l => { localStorage.setItem('dp.lang', l); location.hash = '#/map'; }, lang); await p.reload({waitUntil: 'networkidle0'});
+      await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-laybtn]'), {timeout: 30000}).catch(() => {});
+      await sleep(1500);
+      if (!await p.$('[data-laybtn]')) { check(false, `${lang}: map page has the background-map button`); continue; }
+      await p.click('[data-laybtn]'); await sleep(500);
+      const r = await p.evaluate(() => [...document.querySelectorAll('.maplay .lay button')].map(b => {
+        const q = b.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width * 0.25, q.top + q.height / 2);
+        return {t: b.textContent, onTop: !!(hit && b.contains(hit) || hit === b), whole: b.scrollWidth <= b.clientWidth + 1};
+      }));
+      check(r.length && r.every(x => x.onTop && x.whole), `${lang}: map list rows on top and whole: ${r.map(x => x.t + (x.onTop ? '' : ' COVERED') + (x.whole ? '' : ' CUT')).join(', ')}`);
+      if (lang === 'zh-Hant') await p.screenshot({path: `${OUT}/${app}-maplist.png`});
+      await p.mouse.click(200, 700); await sleep(400);
+      const closed = await p.evaluate(() => document.querySelector('.maplay .lay').hidden && !document.querySelector('.mapwrap.layopen'));
+      check(closed, `${lang}: tapping the map closes the list and the chips come back`);
+    }
+    await p.evaluate(() => { localStorage.setItem('dp.lang', 'zh-Hans'); location.hash = ''; }); await p.reload({waitUntil: 'networkidle0'}); await sleep(1500);
     if (app === 'management') {
       // dashboard map, every garden: never 0 trees / empty while coming back to it
       const sites = await p.evaluate(() => App.mySites());
