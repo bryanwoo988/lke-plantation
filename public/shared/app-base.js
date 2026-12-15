@@ -27,7 +27,9 @@
   App.mySites = () => {
     const all = App.sites.map(s => s.id);
     if (App.isMgmt()) return all;
-    const mine = (App.user.sites || []).filter(x => all.includes(x));
+    const own = App.user.sites || [];
+    if (!own.length) return all; // an empty list means all gardens (also gardens added later)
+    const mine = own.filter(x => all.includes(x));
     return mine.length ? mine : (App.isManager() ? all : []);
   };
   App.workersOf = site => App.users.filter(u => u.active !== false && (!site || !(u.sites || []).length || (u.sites || []).includes(site)));

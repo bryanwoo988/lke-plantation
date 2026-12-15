@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.2.5', date: '2026-12-15', items: {
+    'zh-Hans': ['新增或修改人员时，选「管理层」或「超级管理员」会自动勾选全部园地，需要的话还可以取消几个。', '园地选项多了「全部园地」按钮，一按全选，再按全不选；园地选项会换行，12 个都看得到。', '勾选全部园地的人，以后新加的园地也会自动包括。'],
+    'zh-Hant': ['新增或修改人員時，選「管理層」或「超級管理員」會自動勾選全部園地，需要的話還可以取消幾個。', '園地選項多了「全部園地」按鈕，一按全選，再按全不選；園地選項會換行，12 個都看得到。', '勾選全部園地的人，以後新加的園地也會自動包括。'],
+    en: ['When adding or editing a person, choosing Management or Super Admin ticks all sites; you can still untick some.', 'The sites list has an "All sites" button (tap again for none), and the sites wrap onto several lines so all 12 are visible.', 'People with all sites ticked also get any site added later.'],
+    ms: ['Semasa menambah atau mengubah orang, memilih Pengurusan atau Super Admin menanda semua tapak; anda masih boleh nyahtanda beberapa.', 'Senarai tapak ada butang "Semua tapak" (tekan lagi untuk kosongkan), dan tapak dipapar dalam beberapa baris supaya kesemua 12 kelihatan.', 'Orang yang ditanda semua tapak juga mendapat tapak baharu yang ditambah kemudian.'],
+  }},
   {v: '1.2.4', date: '2026-12-15', items: {
     'zh-Hans': ['「更多」分成 树、工作、报表、管理 几类，格子变小，手机上一页差不多看得完。没有权限的项目不会出现。'],
     'zh-Hant': ['「更多」分成 樹、工作、報表、管理 幾類，格子變小，手機上一頁差不多看得完。沒有權限的項目不會出現。'],

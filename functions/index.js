@@ -160,7 +160,9 @@ exports.saveUser = onCall(async req => {
   if (!LANGS.includes(lang)) fail('bad-lang');
   if (!Array.isArray(sites) || sites.length > 50 || sites.some(x => typeof x !== 'string' || x.length > 10)) fail('bad-sites');
   // a manager may only put workers on their own sites
-  if (me.role === 'manager' && sites.some(x => !(me.sites || []).includes(x))) throw new HttpsError('permission-denied', 'role');
+  // (an empty list means all sites; a manager who has only some sites can't give "all")
+  const mine = me.sites || [];
+  if (me.role === 'manager' && mine.length && (!sites.length || sites.some(x => !mine.includes(x)))) throw new HttpsError('permission-denied', 'role');
   if (uid === req.auth.uid) throw new HttpsError('permission-denied', 'self');
 
   const id = uid || db.collection('users').doc().id;

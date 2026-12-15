@@ -593,6 +593,7 @@ DP.words("zh-Hant", {
 "pickDate": "請選日期",
 "pickKindFirst": "請選是什麼問題",
 "pickPeopleFirst": "請選工人",
+"pickSites": "請至少選一個園地",
 "pickType": "選工作類型",
 "pin": "置頂",
 "pinTop": "置頂",

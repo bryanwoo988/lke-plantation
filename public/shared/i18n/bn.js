@@ -552,6 +552,7 @@ DP.words("bn", {
 "pickDate": "একটি তারিখ বেছে নিন",
 "pickKindFirst": "কী সমস্যা তা বেছে নিন",
 "pickPeopleFirst": "শ্রমিক বেছে নিন",
+"pickSites": "অন্তত একটি বাগান বেছে নিন",
 "pickType": "কাজ বেছে নিন",
 "pin": "পিন",
 "pinTop": "উপরে পিন করুন",

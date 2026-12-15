@@ -593,6 +593,7 @@ DP.words("ms", {
 "pickDate": "Sila pilih tarikh",
 "pickKindFirst": "Sila pilih jenis masalah",
 "pickPeopleFirst": "Sila pilih pekerja",
+"pickSites": "Sila pilih sekurang-kurangnya satu tapak",
 "pickType": "Pilih kerja",
 "pin": "Pin",
 "pinTop": "Pin di atas",

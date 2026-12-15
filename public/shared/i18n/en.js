@@ -593,6 +593,7 @@ DP.words("en", {
 "pickDate": "Please choose a date",
 "pickKindFirst": "Please choose what the problem is",
 "pickPeopleFirst": "Please choose the workers",
+"pickSites": "Please pick at least one site",
 "pickType": "Choose the work",
 "pin": "Pin",
 "pinTop": "Pin to the top",

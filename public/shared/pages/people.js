@@ -53,8 +53,11 @@
     const nameOk = !u || DP.isMgmt(me);
     let cc = '+60'; const ph = u ? u.phone : '';
     for (const [c] of DP.COUNTRIES) if (ph.startsWith(c)) { cc = c; break; }
-    const sel = new Set(u ? u.sites || [] : []);
     const role0 = u ? u.role : give[give.length - 1];
+    // gardens this sheet can hand out (a manager with only some gardens sees only those); an empty saved list means all
+    const pick = DP.isMgmt(me) || !(me.sites || []).length ? App.sites.map(x => x.id) : App.sites.map(x => x.id).filter(x => me.sites.includes(x));
+    const ALLR = ['management', 'superadmin'];
+    const sel = new Set(u ? ((u.sites || []).length ? u.sites.filter(x => pick.includes(x)) : pick) : (ALLR.includes(role0) ? pick : []));
     const custom = r => (App.settings.roles || []).filter(x => x.base === r);
     const s = sheet({title: u ? DP.uname(u.name) : t('addPerson'), sub: u ? L.roleLabel(u, App.settings) : t('addPersonHint'), wide: true, body: `
       ${u && !editable ? `<div class="warnrow">${icon('lock')}<span>${esc(u.id === me.uid ? t('cantEditSelf') : t('cantEditHigher'))}</span></div>` : ''}
@@ -65,7 +68,7 @@
         <label class="field" data-cr><span>${esc(t('customRole'))}</span><select name="roleId" ${editable ? '' : 'disabled'}></select></label>
         <label class="field"><span>${esc(t('language'))}</span><select name="lang" ${editable ? '' : 'disabled'}>${DP.LANGS.map(l => `<option value="${l.id}"${(u ? u.lang : 'zh-Hans') === l.id ? ' selected' : ''}>${esc(DP.langBoth(l.id))}</option>`).join('')}</select></label>
       </div>
-      <div class="field"><span>${esc(t('sites'))}</span><small>${esc(t('sitesHint'))}</small><div class="chips" data-sites>${App.sites.map(x => `<button type="button" class="chip ${sel.has(x.id) ? 'on' : ''}" data-s="${esc(x.id)}" ${editable ? '' : 'disabled'}>${esc(x.name)}</button>`).join('')}</div></div>
+      <div class="field"><span>${esc(t('sites'))}</span><small>${esc(t('sitesHint'))}</small><div class="chips wrap" data-sites><button type="button" class="chip" data-sall ${editable ? '' : 'disabled'}>${icon('check')} ${esc(t('allSites'))}</button>${App.sites.filter(x => pick.includes(x.id)).map(x => `<button type="button" class="chip ${sel.has(x.id) ? 'on' : ''}" data-s="${esc(x.id)}" ${editable ? '' : 'disabled'}>${esc(x.name)}</button>`).join('')}</div></div>
       ${u ? `<label class="switch"><input type="checkbox" name="active" ${u.active !== false ? 'checked' : ''} ${editable ? '' : 'disabled'}><span></span>${esc(t('activeAccount'))}</label><p class="muted sm">${esc(t('inactiveHint'))}</p>` : ''}
       <div data-po></div>
       ${u ? `<div data-hist></div>` : ''}`,
@@ -82,15 +85,23 @@
         return `<div class="fm"><span><b>${esc(t('perm_' + p))}</b><small class="muted block">${esc(t('permd_' + p))}</small></span><div class="seg sm" data-po="${p}">${[['def', t('po_default', {v: t(def ? 'po_on' : 'po_off')})], ['on', t('po_on')], ['off', t('po_off')]].map(([k, l]) => `<button type="button" data-m="${k}" class="${cur === k ? 'on' : ''}" ${poEdit ? '' : 'disabled'}>${esc(l)}</button>`).join('')}</div></div>`; }).join('')}</div>`;
       $$('[data-po]', box).forEach(sg => sg.onclick = e => { const b = e.target.closest('[data-m]'); if (!b || b.disabled) return; const p = sg.dataset.po; if (b.dataset.m === 'def') delete po[p]; else po[p] = b.dataset.m === 'on'; drawPO(); });
     };
-    fillCustom(); drawPO(); s.q('[name=role]').onchange = () => { fillCustom(); drawPO(); }; s.q('[name=roleId]').onchange = drawPO;
-    s.q('[data-sites]').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || b.disabled) return; sel.has(b.dataset.s) ? sel.delete(b.dataset.s) : sel.add(b.dataset.s); b.classList.toggle('on'); };
+    const allOn = () => pick.length && pick.every(x => sel.has(x));
+    const drawSites = () => { $$('[data-s]', s.q('[data-sites]')).forEach(b => b.classList.toggle('on', sel.has(b.dataset.s))); s.q('[data-sall]').classList.toggle('on', allOn()); };
+    // choosing Management or Super Admin ticks every garden (they can still untick some)
+    s.q('[name=role]').onchange = () => { fillCustom(); drawPO(); if (ALLR.includes(s.q('[name=role]').value)) { pick.forEach(x => sel.add(x)); drawSites(); } };
+    fillCustom(); drawPO(); s.q('[name=roleId]').onchange = drawPO;
+    s.q('[data-sites]').onclick = e => {
+      if (e.target.closest('[data-sall]')) { if (e.target.closest('[data-sall]').disabled) return; const on = allOn(); sel.clear(); if (!on) pick.forEach(x => sel.add(x)); return drawSites(); }
+      const b = e.target.closest('[data-s]'); if (!b || b.disabled) return; sel.has(b.dataset.s) ? sel.delete(b.dataset.s) : sel.add(b.dataset.s); drawSites(); };
+    drawSites();
     if (u) DPStore.list('logins', {where: [['uid', '==', u.id]], order: ['at', 'desc'], limit: 5}).then(l => { const h = s.q('[data-hist]'); if (h && l.length) h.innerHTML = `<div class="sec-h"><h4>${esc(t('recentLogins'))}</h4></div><div class="list">${l.map(x => `<div class="li"><span class="l-ic">${icon(x.app === 'workers' ? 'phone' : 'dash')}</span><span class="l-main"><b>${esc(fmt.dt(x.at))}</b><small>${esc(t('app_' + (x.app || 'workers')))}</small></span>${x.lat ? PC.gpsLink(x) : ''}</div>`).join('')}</div>`; }).catch(() => {});
     const ok = s.q('[data-ok]');
     if (ok) ok.onclick = async () => {
       const name = s.q('[name=name]').value.trim(), phone = DP.normPhone(s.q('[name=p]').value, s.q('[name=cc]').value);
       if (!name) return toast(t('badName'), true);
       if (!phone) return toast(t('badPhone'), true);
-      const d = {uid: u ? u.id : null, name, phone, role: s.q('[name=role]').value, roleId: s.q('[name=roleId]').value || null, lang: s.q('[name=lang]').value, sites: [...sel], active: u ? s.q('[name=active]').checked : true};
+      if (!sel.size) return toast(t('pickSites'), true);
+      const d = {uid: u ? u.id : null, name, phone, role: s.q('[name=role]').value, roleId: s.q('[name=roleId]').value || null, lang: s.q('[name=lang]').value, sites: allOn() && pick.length === App.sites.length ? [] : pick.filter(x => sel.has(x)), active: u ? s.q('[name=active]').checked : true};
       if (DP.isMgmt(me)) d.permOver = ['superadmin', 'worker'].includes(d.role) ? {} : po;
       const oldPO = JSON.stringify((u && u.permOver) || {}), permChanged = DP.isMgmt(me) && JSON.stringify(d.permOver || {}) !== oldPO;
       ok.disabled = true;

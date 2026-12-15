@@ -552,6 +552,7 @@ DP.words("id", {
 "pickDate": "Harap pilih tanggal",
 "pickKindFirst": "Pilih jenis masalahnya",
 "pickPeopleFirst": "Harap pilih pekerja",
+"pickSites": "Pilih minimal satu kebun",
 "pickType": "Pilih pekerjaan",
 "pin": "Sematkan",
 "pinTop": "Sematkan di atas",

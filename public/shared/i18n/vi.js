@@ -552,6 +552,7 @@ DP.words("vi", {
 "pickDate": "Hãy chọn ngày",
 "pickKindFirst": "Hãy chọn loại sự cố",
 "pickPeopleFirst": "Hãy chọn công nhân",
+"pickSites": "Hãy chọn ít nhất một vườn",
 "pickType": "Chọn loại việc",
 "pin": "Ghim",
 "pinTop": "Ghim lên đầu",

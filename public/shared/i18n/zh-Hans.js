@@ -593,6 +593,7 @@ DP.words("zh-Hans", {
 "pickDate": "请选日期",
 "pickKindFirst": "请选是什么问题",
 "pickPeopleFirst": "请选工人",
+"pickSites": "请至少选一个园地",
 "pickType": "选工作类型",
 "pin": "置顶",
 "pinTop": "置顶",
