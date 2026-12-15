@@ -2,14 +2,15 @@
 // put the map at whole and in-between zoom levels, and look for lines between the map tiles in two ways:
 //  1. geometry: the gap between each tile and its right / lower neighbour, in screen pixels (> 0 means a line shows through)
 //  2. picture: a row or column that is clearly brighter or darker than the rows around it across most of the map
-import {webkit} from 'playwright';
+import {webkit, chromium} from 'playwright';
 import {PNG} from 'pngjs';
 import fs from 'fs';
 const BASE = 'http://localhost:8080', OUT = 'shots-out';
 fs.mkdirSync(OUT, {recursive: true});
 const report = [], bad = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const b = await webkit.launch();
+const ENGINE = process.env.ENGINE || 'webkit';
+const b = await (ENGINE === 'chromium' ? chromium : webkit).launch();
 const HIDE = '.leaflet-control-container,.leaflet-overlay-pane,.leaflet-marker-pane,.leaflet-shadow-pane,.leaflet-tooltip-pane,.leaflet-popup-pane,.mapfloat,.mapbox>*:not(.leaflet-container),.maphint{visibility:hidden!important}';
 function lines(buf) {
   const png = PNG.sync.read(buf), {width: w, height: h, data} = png, L = (x, y) => { const i = (y * w + x) * 4; return 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]; };
@@ -25,8 +26,8 @@ for (const app of ['management', 'workers']) {
   const ctx = await b.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'});
   const p = await ctx.newPage();
-  const log = (...a) => report.push(`${app}: ` + a.join(' '));
-  const check = (ok, what) => { log(ok ? 'ok' : 'FAIL', what); if (!ok) bad.push(`${app}: ${what}`); };
+  const log = (...a) => report.push(`${ENGINE} ${app}: ` + a.join(' '));
+  const check = (ok, what) => { log(ok ? 'ok' : 'FAIL', what); if (!ok) bad.push(`${ENGINE} ${app}: ${what}`); };
   try {
     p.on('pageerror', e => log('pageerror', e.message));
     await p.goto(`${BASE}/${app}/index.html`, {waitUntil: 'networkidle'});
@@ -61,7 +62,7 @@ for (const app of ['management', 'workers']) {
         const shot = await p.locator(sel).first().screenshot();
         await p.evaluate(() => { const s = [...document.querySelectorAll('style')].pop(); s.remove(); });
         const ln = lines(shot);
-        const name = `${app}-${pg}-z${z.toFixed(2)}`;
+        const name = `${ENGINE}-${app}-${pg}-z${z.toFixed(2)}`;
         if (ln.rows.length || ln.cols.length || geo.worst > 0) fs.writeFileSync(`${OUT}/${name}.png`, shot);
         check(geo.worst <= 0 && !ln.rows.length && !ln.cols.length, `${pg} zoom ${z.toFixed(2)}: ${geo.n} tiles ${geo.size}px wide, biggest gap between tiles ${geo.worst} screen px; lines in picture rows [${ln.rows.join(',')}] columns [${ln.cols.join(',')}]`);
       }
@@ -70,6 +71,6 @@ for (const app of ['management', 'workers']) {
   await ctx.close();
 }
 await b.close();
-fs.writeFileSync(`${OUT}/report.txt`, report.join('\n') + `\n\n${bad.length ? 'PROBLEMS:\n' + bad.join('\n') : 'ALL OK'}\n`);
+fs.writeFileSync(`${OUT}/report-${ENGINE}.txt`, report.join('\n') + `\n\n${bad.length ? 'PROBLEMS:\n' + bad.join('\n') : 'ALL OK'}\n`);
 console.log(report.join('\n')); console.log(bad.length ? 'PROBLEMS:\n' + bad.join('\n') : 'ALL OK');
 process.exit(bad.length ? 1 : 0);

@@ -25,10 +25,12 @@ jobs:
         if: always()
         run: |
           npm i --no-save --no-audit --no-fund playwright@1 pngjs@7 http-server@14 >/dev/null
-          npx playwright install --with-deps webkit >/dev/null
+          npx playwright install --with-deps webkit chromium >/dev/null
           npx http-server /tmp/site -p 8080 -s &
           sleep 2
-          node tools/shots/seam.mjs
+          node tools/shots/seam.mjs; a=$?
+          ENGINE=chromium node tools/shots/seam.mjs; c=$?
+          exit $((a|c))
       - name: Keep pictures on branch seam-shots-${{ github.ref_name }}
         if: always()
         run: |
