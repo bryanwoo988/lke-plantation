@@ -1,0 +1,77 @@
+name: Press every button check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  press:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [iphone, small, ipad, desktop]
+        app: [management, workers]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Chinese font
+        run: sudo apt-get install -y -qq fonts-noto-cjk >/dev/null
+      - name: Demo copy (no Firebase)
+        run: |
+          cp -r public /tmp/site
+          echo 'window.FIREBASE_CONFIG = null;' >> /tmp/site/shared/config.js
+          find /tmp/site -name sw.js -delete
+      - name: Press
+        env:
+          SIZE: ${{ matrix.size }}
+          APP: ${{ matrix.app }}
+          SHOTS: ${{ (matrix.size == 'iphone' || matrix.size == 'desktop') && '1' || '0' }}
+        run: |
+          npm i --no-save --no-audit --no-fund puppeteer-core@23 http-server@14 >/dev/null
+          npx http-server /tmp/site -p 8080 -s &
+          sleep 2
+          node tools/shots/press.mjs
+      - name: Keep results on branch press-${{ github.ref_name }}-${{ matrix.app }}-${{ matrix.size }}
+        if: always()
+        run: |
+          cd shots-out
+          git init -q -b r
+          git -c user.name=ci -c user.email=ci@localhost add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "press $GITHUB_SHA" --allow-empty
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" r:press-${{ github.ref_name }}-${{ matrix.app }}-${{ matrix.size }}
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Farm-sized demo copy (no Firebase)
+        run: |
+          cp -r public /tmp/site
+          echo 'window.FIREBASE_CONFIG = null;' >> /tmp/site/shared/config.js
+          find /tmp/site -name sw.js -delete
+          # grow every demo garden 4x4 (about 4,300 trees, like the farm)
+          sed -i -E 's/cols: ([0-9]+), rows: ([0-9]+)/cols: \1*4, rows: \2*4/g' /tmp/site/shared/demo.js
+          grep -c 'cols: [0-9]*\*4' /tmp/site/shared/demo.js
+      - name: Speed
+        run: |
+          npm i --no-save --no-audit --no-fund puppeteer-core@23 http-server@14 >/dev/null
+          npx http-server /tmp/site -p 8080 -s &
+          sleep 2
+          node tools/shots/perf.mjs
+      - name: Keep results on branch perf-${{ github.ref_name }}
+        if: always()
+        run: |
+          cd shots-out
+          git init -q -b r
+          git -c user.name=ci -c user.email=ci@localhost add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "perf $GITHUB_SHA" --allow-empty
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" r:perf-${{ github.ref_name }}
