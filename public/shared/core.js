@@ -46,14 +46,31 @@
     langListeners.forEach(f => f(l));
   }
 
-  // ---------- theme: follows the phone unless chosen in settings ----------
+  // a language's name in the language now shown; pickers add the name in its own script so people find their own
+  const langLabel = id => { const l = LANGS.find(x => x.id === id); if (!l) return '—'; const v = t('ln_' + id); return v && v !== 'ln_' + id ? v : l.name; };
+  const langBoth = id => { const l = LANGS.find(x => x.id === id); if (!l) return '—'; const a = langLabel(id); return a === l.name || id === lang ? l.name : l.name + ' · ' + a; };
+
+  // ---------- theme: light / dark / follow the phone, plus a look for each side (like Bryan's Bible app) ----------
+  // 'lke' and 'lkedark' are the company look; the rest come from the Bible app. Saved on this phone and on the account.
+  const LOOKS = {light: ['lke', 'classic', 'paper', 'mint', 'lavender'], dark: ['lkedark', 'midnight', 'oled', 'slate', 'grape']};
+  const LOOK_COLOURS = {lke: ['#f2f5f3', '#ffffff', '#0a5440', '#013f30'], classic: ['#faf8f3', '#ffffff', '#8a5a2b', '#4a321c'], paper: ['#f6f1e7', '#fffdf8', '#a8571a', '#5a3416'],
+    mint: ['#eef7f3', '#ffffff', '#0b7f62', '#0b6650'], lavender: ['#f5f3fc', '#ffffff', '#5b45c4', '#43339f'], lkedark: ['#0b1310', '#141e1a', '#ffd600', '#06281f'],
+    midnight: ['#16171a', '#1f2024', '#d9a86c', '#1f2024'], oled: ['#000000', '#0d0d0d', '#d9a86c', '#0a0a0a'], slate: ['#23272f', '#2c313b', '#8cbcea', '#2c313b'], grape: ['#17121f', '#221a2e', '#b89dff', '#221a2e']};
   const themeOf = () => ls.get('dp.theme') || 'auto';
+  const lookOf = side => { const v = ls.get('dp.look.' + side); return LOOKS[side].includes(v) ? v : LOOKS[side][0]; };
+  const isDark = () => { const m = themeOf(); return m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); };
   const applyTheme = () => {
-    const m = themeOf(), dark = m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = dark ? '#0d1311' : '#f3f6f4';
+    const dark = isDark(), look = lookOf(dark ? 'dark' : 'light'), r = document.documentElement;
+    r.dataset.theme = dark ? 'dark' : 'light';
+    if (look === 'lke' || look === 'lkedark') delete r.dataset.palette; else r.dataset.palette = look;
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = LOOK_COLOURS[look][0];
   };
-  const setTheme = m => { ls.set('dp.theme', m); applyTheme(); };
+  const saveTheme = () => { if (cur.user && !cur.user.demoGuest && window.DPStore) DPStore.set('users', cur.user.uid, {theme: {mode: themeOf(), light: lookOf('light'), dark: lookOf('dark')}}).catch(() => {}); };
+  const setTheme = m => { ls.set('dp.theme', m); applyTheme(); saveTheme(); };
+  // picking a look also switches to its side, unless the app follows the phone
+  const setLook = (side, n) => { if (!LOOKS[side].includes(n)) return; ls.set('dp.look.' + side, n); if (themeOf() !== 'auto' && themeOf() !== side) ls.set('dp.theme', side); applyTheme(); saveTheme(); };
+  // the account's saved choice wins when it logs in on a new phone
+  const takeTheme = th => { if (!th || typeof th !== 'object') return; if (['auto', 'light', 'dark'].includes(th.mode)) ls.set('dp.theme', th.mode); if (LOOKS.light.includes(th.light)) ls.set('dp.look.light', th.light); if (LOOKS.dark.includes(th.dark)) ls.set('dp.look.dark', th.dark); };
   // Launch screen (#splash in index.html): shown at least ~0.8 s from page start, then fades out.
   const splashDone = () => {
     const sp = document.getElementById('splash'); if (!sp || sp.dataset.done) return; sp.dataset.done = 1;
@@ -61,6 +78,18 @@
     setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 450); }, Math.max(0, 800 - t0));
   };
   applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+
+  // ---------- lock page zoom (iPhone home-screen apps ignore user-scalable=no) ----------
+  // pinch and double-tap zoom stay on for the map only
+  const onMap = e => e.target && e.target.closest && e.target.closest('.leaflet-container');
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => { if (!onMap(e)) e.preventDefault(); }, {passive: false}));
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !onMap(e)) e.preventDefault(); }, {passive: false});
+  let lastTouch = 0;
+  document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastTouch < 300 && !onMap(e) && !(e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) e.preventDefault(); lastTouch = n; }, {passive: false});
+
+  // no long-press picture/link menus or dragging pictures, outside fields where people type
+  document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea,[contenteditable]'))) e.preventDefault(); });
+  document.addEventListener('dragstart', e => { if (e.target && (e.target.tagName === 'IMG' || e.target.tagName === 'A')) e.preventDefault(); });
 
   // ---------- phone numbers ----------
   const COUNTRIES = [['+60', 'MY'], ['+65', 'SG'], ['+62', 'ID'], ['+95', 'MM'], ['+84', 'VN'], ['+66', 'TH'], ['+855', 'KH'],
@@ -121,7 +150,7 @@
       if (code !== DEMO_CODE) throw Object.assign(new Error('x'), {code: 'bad-code'});
       const us = await demoUsers();
       let u = us.find(x => x.phone === phone && x.active !== false);
-      if (!u && !us.length) { u = {id: 'u_' + newId(), name: 'Super Admin', phone, role: 'superadmin', active: true, lang, sites: []}; await DPStore.set('users', u.id, u, false); }
+      if (!u && !us.length) { u = {id: 'u_' + newId(), name: t('superAdminName'), phone, role: 'superadmin', active: true, lang, sites: []}; await DPStore.set('users', u.id, u, false); }
       if (!u) throw Object.assign(new Error('x'), {code: 'not-registered'});
       ls.set('dp.demo.session', u.id); demoAuthChanged();
     },
@@ -131,7 +160,7 @@
 
   // Signed-in person's profile (users/{uid}), kept live; null when signed out.
   function onUser(cb) {
-    const emit = u => { cur.user = u; if (u && u.lang && u.lang !== lang) setLang(u.lang, false).then(() => cb(u)); else cb(u); };
+    const emit = u => { cur.user = u; if (u && u.theme) { takeTheme(u.theme); if (!document.querySelector('.login')) applyTheme(); } if (u && u.lang && u.lang !== lang) setLang(u.lang, false).then(() => cb(u)); else cb(u); };
     if (demo) {
       let unsub = null;
       const check = () => {
@@ -186,8 +215,8 @@
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded && !window.DP_BUSY) { reloaded = true; location.reload(); } });
   }
 
-  window.DP = {$, $$, esc, ls, t, words, LANGS, setLang, loadLang, onLang: f => langListeners.push(f), get lang() { return lang; },
-    setTheme, themeOf, applyTheme, splashDone, normPhone, showPhone, COUNTRIES, ROLES, LEVEL, levelOf, isMgmt, isManager,
+  window.DP = {$, $$, esc, ls, t, words, LANGS, langLabel, langBoth, setLang, loadLang, onLang: f => langListeners.push(f), get lang() { return lang; },
+    setTheme, themeOf, applyTheme, setLook, lookOf, LOOKS, LOOK_COLOURS, splashDone, normPhone, showPhone, COUNTRIES, ROLES, LEVEL, levelOf, isMgmt, isManager,
     demo, DEMO_CODE, get auth() { return auth; }, get db() { return db; }, get storage() { return storage; }, callFn, login, onUser, cur,
     readGps, logLogin, newId, ymd, today, addDays, toMs, BASE,
     ready: Promise.all([loadLang('en'), loadLang(lang)]).then(() => { document.documentElement.lang = lang; })};

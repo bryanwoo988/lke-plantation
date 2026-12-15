@@ -85,11 +85,13 @@
       for (let i = 0; i < items.length; i += CHUNK) {
         const b = DP.db.batch();
         for (const {id, data, merge = true} of items.slice(i, i + CHUNK)) b.set(ref(c).doc(id), stamp(data), {merge});
-        await b.commit();
+        // online: wait so progress bars are true; offline: Firestore keeps the batch and uploads it later
+        const p = track(b.commit());
+        if (navigator.onLine) await p; else p.catch(e => console.warn(e));
       }
     },
     async updateMany(c, ids, patch) { await fsStore.setMany(c, ids.map(id => ({id, data: patch}))); },
-    async remove(c, id) { await ref(c).doc(id).delete(); },
+    async remove(c, id) { const p = track(ref(c).doc(id).delete()); if (navigator.onLine) await p; else p.catch(e => console.warn(e)); },
     pending: () => pendingWrites,
     inc: n => firebase.firestore.FieldValue.increment(n), del: () => firebase.firestore.FieldValue.delete(),
     union: (...a) => firebase.firestore.FieldValue.arrayUnion(...a), unionOf: a => firebase.firestore.FieldValue.arrayUnion(...a), removeOf: a => firebase.firestore.FieldValue.arrayRemove(...a),

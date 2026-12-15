@@ -1,0 +1,507 @@
+# Bahasa Indonesia (part 2)
+app_mgmt	Manajemen
+app_management	Aplikasi manajemen
+acre	acre
+activeAccount	Akun aktif
+addItem	Tambah barang
+addMeasureItem	Tambah jenis pengukuran
+addNew	Tambah baru…
+addPastSeason	Tambah musim lalu
+addPerson	Tambah orang
+addPersonHint	Mereka masuk dengan nomor HP ini
+addReading	Tambah catatan
+addSite	Tambah kebun
+addTaskType	Tambah jenis tugas
+addTree	Tambah pohon
+addTreeLocHint	Berdiri di samping pohon lalu tekan tombol GPS, atau kosongkan lokasi dan isi nanti.
+addTreeRow	Tambah satu pohon
+allBlocks	Semua blok
+allLocated	Semua pohon sudah punya lokasi
+allLocatedHint	Semua {n} pohon sudah punya titik GPS.
+allSites	Semua kebun
+allTypes	Semua jenis
+alreadyThere	Sudah ada di daftar
+alt	Ketinggian
+altM	{n} m di atas permukaan laut
+amountPh	mis. 2 jam, 300 L
+app	Aplikasi
+applyN	Terapkan ke {n}
+approve	Setujui
+approvedToast	Disetujui
+area	Luas
+assignedN	{n} pohon sudah dimasukkan ke blok
+auditLead	Semua perubahan oleh manajemen dan mandor, yang terbaru di atas.
+autoAssign	Masukkan pohon ke blok
+autoAssignAsk	Masukkan setiap pohon yang berada di dalam blok ke blok itu?
+autoDeduct	Kurangi stok gudang otomatis
+autoDeductHint	Saat tugas pupuk atau semprot disetujui, jumlah yang dipakai dikurangi dari gudang.
+autoDeductOff	Stok hanya diubah manual.
+autoDeductOn	Tugas pupuk dan semprot yang disetujui mengurangi stok otomatis.
+avgPerTree	Rata-rata per pohon
+badLatLng	Tulis seperti ini: 3.8123, 101.8567
+badName	Harap isi nama
+balance	Sisa stok
+basedOn	Berdasarkan {r}
+basedOnLevel	Berdasarkan tingkat
+batchSet	Atur {f}
+blockN	Blok {n}
+blockName	Nama blok
+blocks	Blok
+blocksOutOfRange	Di luar batas normal: {b}
+by	Oleh
+cancelTask	Batalkan tugas
+cancelTaskAsk	Batalkan tugas ini? Pekerja tidak akan melihatnya lagi.
+cantEditHigher	Anda tidak bisa mengubah orang yang setingkat atau lebih tinggi.
+cantEditSelf	Anda tidak bisa mengubah jabatan sendiri di sini.
+check	Periksa
+checkLead	Periksa pekerjaan, lalu setujui atau kembalikan.
+checkLeadEarly	Belum dikirim. Anda bisa melihat kemajuannya sejauh ini.
+clear	Hapus
+code	Kode
+customRole	Jabatan khusus
+customRoleHint	Tidak wajib. Jabatan khusus mengubah apa yang bisa dilihat dan dilakukan orang ini.
+customRoles	Jabatan khusus
+customRolesHint	Buat jabatan seperti "Penjaga gudang" berdasarkan tingkat standar, lalu ubah izinnya.
+customize	Sesuaikan
+days	hari
+deleteBlockAsk	Hapus blok {b}? Pohonnya tetap ada tapi keluar dari blok.
+deleteItemAsk	Hapus {n}? Catatan lamanya tetap ada.
+deleteMeasureAsk	Hapus jenis pengukuran ini?
+deleteMoveAsk	Hapus catatan stok ini?
+deleteNewsAsk	Hapus pengumuman ini?
+deletePersonAsk	Hapus {n}? Orang ini tidak akan bisa masuk lagi.
+deleteReadingAsk	Hapus catatan ini?
+deleteRoleAsk	Hapus jabatan {r}?
+deleteRoleUsedAsk	{n} orang memakai jabatan ini. Mereka kembali ke tingkat standar. Hapus?
+deleteSiteAsk	Hapus kebun {s}?
+deleteTypeAsk	Hapus jenis tugas ini? Tugas lama tetap ada.
+deleted	Dihapus
+diff	Perubahan
+doneOfN	{d} dari {n} selesai
+drawHint	Ketuk peta untuk menambah sudut ({n} sejauh ini)
+dropExcel	Taruh file Excel di sini, atau ketuk untuk memilih
+dropExcelHint	Satu sheet per kebun. Nomor pohon, lintang, bujur.
+editReading	Ubah catatan
+editTask	Ubah tugas
+editTree	Ubah pohon {id}
+enterAField	Harap isi minimal satu nilai
+enterName	Harap isi nama
+enterQty	Harap isi jumlah
+enterTitle	Harap isi judul
+everyone	Semua orang
+excelFail	File ini tidak bisa dibaca
+exportExcel	Ekspor Excel
+farMetres	Jarak cek lokasi
+farMetresHint	Lokasi pohon baru yang sejauh ini dari lokasi lama harus diperiksa.
+featMap	Semua pohon di peta
+featTeam	Tim, tugas, dan pemeriksaan
+featYield	Hasil panen per musim, blok, dan pohon
+fillLocGps	Simpan lokasi di sini (GPS)
+fixKind	Ganti jenis masalah
+fixLogNote	Perubahan disimpan di riwayat tugas.
+fixValues	Perbaiki nilai
+flagged	Ditandai
+fromTask	dari tugas
+girthCm	Lingkar batang (cm)
+girthTrend	Lingkar batang dari waktu ke waktu
+handFilled	Diisi manual
+harvestVsTied	Dipanen vs diikat
+harvested	Dipanen
+harvestedThisMonth	Dipanen bulan ini
+hasRecipe	ada resep
+hereGps	Saya di dekat pohon
+hiddenCard	Disembunyikan. Ketuk ikon mata untuk menampilkan lagi.
+hide	Sembunyikan
+icon	Ikon
+import	Impor
+importAsk	Impor {n} pohon ke {s} kebun?
+importDone	{n} pohon sudah diimpor
+importExcel	Impor Excel
+importLead	Masukkan nomor pohon dan titik GPS dari file Excel. Pohon yang sudah ada akan diperbarui.
+importN	Impor {n} pohon
+inactive	Nonaktif
+inactiveHint	Akun nonaktif tidak bisa masuk. Catatannya tetap ada.
+issues	Masalah yang ditemukan
+item	Barang
+itemName	Nama barang
+itemNamePh	mis. NPK 15-15-15
+keepFilledFields	Pertahankan data yang sudah ada
+keepFilledHint	Pohon yang sudah punya lokasi, varietas, atau tanggal tanam tetap memakainya. Hanya data kosong yang diisi dari Excel.
+keepOld	Pakai yang lama
+kind	Jenis
+kpiPerDay	Target pohon per hari
+lastLogin	Terakhir masuk
+lat	Lintang
+layoutReset	Tata letak dikembalikan
+lng	Bujur
+locMissing	Belum ada lokasi
+locSaved	Lokasi tersimpan (±{a} m)
+locShared	Titik sama dengan {w}
+locationDiff	Lokasi baru {m} m dari yang lama
+locationsLead	Pohon tanpa titik GPS atau satu titik dengan pohon lain. Datangi tiap pohon dan simpan lokasinya.
+loginHeroMgmt	Kelola semua kebun dari satu layar
+loginTextMgmt	Pohon, tugas, hasil panen, dan tim Anda, semua di satu tempat.
+loginsLead	Siapa yang masuk, kapan, dari aplikasi mana, dan di mana.
+lowAlert	Beri tahu jika di bawah
+lowAt	Beri tahu saat {n} {u}
+lowStock	Sedikit
+makeTask	Buat tugas
+managersAdd	Mandor boleh menambah pekerja
+managersAddHint	Mati: hanya manajemen dan admin utama yang menambah orang.
+markSeen	Tandai sudah dilihat
+maxNormal	Batas atas normal
+measureLead	Pengukuran manual di tiap blok, seperti pH dan EC.
+minNormal	Batas bawah normal
+moveDown	Pindah ke bawah
+moveTreeAsk	Ini {d} m dari lokasi tersimpan (GPS ±{a} m). Simpan lokasi baru?
+moveUp	Pindah ke atas
+movements	Catatan
+multiBlockNote	Tiap blok menjadi tugas sendiri.
+nDoing	{n} sedang dikerjakan
+nNeedLoc	{n} pohon perlu lokasi
+nPeople	{n} orang
+nSelected	{n} dipilih
+nTasksNTrees	{a} tugas · {b} pohon
+nTreeReviews	{n} perubahan pohon perlu diperiksa
+nav_audit	Catatan perubahan
+nav_dash	Ringkasan
+nav_import	Impor pohon
+nav_locations	Lokasi belum ada
+nav_logins	Riwayat masuk
+nav_people	Orang
+nav_reviews	Pemeriksaan
+nav_roles	Jabatan
+nav_settings	Pengaturan
+nav_trees	Pohon
+needBlocksFirst	Gambar blok di peta dulu.
+newAnnouncement	Pengumuman baru
+newBlock	Blok baru
+newCustomRole	Jabatan khusus baru
+newItem	Barang baru
+newLoc	Baru
+newOnes	Baru
+newTask	Tugas baru
+noAudit	Belum ada perubahan
+noBlock	Tanpa blok
+noBlocks	Belum ada blok
+noBlocksYet	Kebun ini belum punya blok. Gambar di peta.
+noCustomRoles	Tidak ada jabatan khusus
+noDashMeasure	Tidak ada pengukuran di ringkasan
+noDashMeasureHint	Di Pengaturan, nyalakan "Tampilkan di ringkasan" untuk satu jenis.
+noData	Tidak ada data
+noHistory	Belum ada riwayat
+noLogins	Tidak ada yang masuk di periode ini
+noMeasureItems	Belum ada jenis pengukuran
+noMeasureItemsHint	Tambah jenis seperti pH atau EC di Pengaturan.
+noMoves	Belum ada catatan
+noProblems	Tidak ada masalah terbuka
+noReadings	Belum ada catatan untuk {s}
+noReviews	Tidak ada yang perlu diperiksa
+noSeasonHint	Musim muncul setelah ikat buah atau panen dicatat.
+noSeasonNow	Tidak ada musim berjalan
+noSeasonNowHint	Musim mulai dengan ikat buah pertama.
+noSeasonYet	Belum ada musim
+noSites	Belum ada kebun
+noStockItems	Belum ada barang di gudang
+noStockItemsHint	Tambah pupuk, pestisida, dan barang lain dulu.
+noTasks	Tidak ada tugas
+noTasksHint	Coba tanggal atau filter lain.
+noTasksToday	Tidak ada tugas hari ini
+noTreesHint	Impor file Excel pohon untuk mulai.
+noTreesYet	Belum ada pohon
+noWorkersHere	Belum ada pekerja di kebun ini.
+noYieldHint	Hasil panen muncul setelah tugas panen disetujui.
+noYieldYet	Belum ada hasil panen untuk {y}
+nobodyHere	Tidak ada orang ditemukan
+normalRange	Normal
+notDrawn	belum digambar
+noteForWorkers	Catatan untuk pekerja
+noteForWorkersPh	mis. Mulai dari sisi sungai
+nothingFound	Tidak ditemukan
+nothingToReview	Tidak ada yang menunggu diperiksa
+nothingYet	Belum ada
+oldLoc	Lama
+onMap	Di peta
+openProblems	Masalah terbuka
+openTask	Buka tugas
+openWorkerApp	Buka aplikasi pekerja
+overNTrees	dari {n} pohon
+pastSeasonHint	Untuk musim sebelum sistem ini. Ditandai diisi manual.
+peopleLead	Semua orang yang bisa masuk. Mereka masuk dengan nomor HP.
+perBlock	Per blok
+perTree	Per pohon
+permission	Izin
+person	Orang
+personAdded	{n} ditambahkan
+phoneUsed	Nomor HP ini sudah dipakai
+pickBlockFirst	Harap pilih blok
+pickBlocks	Blok
+pickBlocksOpt	Blok (tidak wajib)
+pickDate	Harap pilih tanggal
+pickPeopleFirst	Harap pilih pekerja
+pickType	Pilih pekerjaan
+pin	Sematkan
+pinTop	Sematkan di atas
+planAmountPh	mis. 2 karung
+planTreesNote	Kosongkan untuk seluruh kebun.
+planTreesPh	mis. 1-50, 72, 80
+problem	Masalah
+problemsLead	Masalah yang dilaporkan dari kebun. Pohon tetap merah sampai mandor menandainya selesai.
+prunePerDay	Pohon per hari
+quantity	Jumlah
+quickPick	Pilih cepat
+quickPickHint	Ketuk salah satu, atau tulis sendiri di bawah.
+reading	Membaca…
+readings	Catatan
+recentLogins	Masuk terakhir
+recipeHint	Ditampilkan ke pekerja di tugas jika dinyalakan di Pengaturan.
+recipePh	mis. 1 karung per 10 pohon, campur dengan 200 L air
+recordedPer	Dicatat per
+recordedPerHint	Per pohon: pekerja mengetik nomor pohon. Per blok: hanya Mulai dan Selesai.
+redraw	Gambar ulang
+removeAsk	Hapus "{v}"?
+removePhoto	Hapus foto
+reopen	Buka lagi
+reportedBy	Dilaporkan oleh
+resetLayout	Kembalikan tata letak
+resolve	Tandai selesai
+resolveNote	Apa yang sudah dilakukan?
+resolveNotePh	mis. Sudah disemprot dan batang dibersihkan
+resolvedToast	Ditandai selesai
+returnReason	Kenapa dikembalikan?
+returnReasonPh	mis. Tulis berapa karung yang dipakai
+returnTask	Kembalikan
+returned	Dikembalikan
+returnedToast	Dikembalikan ke pekerja
+reviewsLead	Perubahan data pohon dari lapangan yang perlu diputuskan.
+roleName	Nama jabatan
+roleNamePh	mis. Penjaga gudang
+rolesLead	Apa yang bisa dilihat dan dilakukan tiap tingkat. Admin utama selalu bisa semuanya.
+savedOutOfRange	Tersimpan. Beberapa nilai di luar batas normal.
+searchPerson	Cari nama atau nomor HP
+searchTree	Cari nomor pohon
+season	Musim
+seasonGap	Musim baru setelah
+seasonGapHint	Jeda selama ini tanpa ikat buah atau panen memulai musim baru.
+seasonLabel	{y} musim {n}
+seasonN	Musim {n}
+seasonRecord	Catatan musim
+send	Kirim
+sendTask	Kirim tugas
+sendTo	Kirim ke
+sent	Terkirim
+show	Tampilkan
+showMore	Tampilkan lagi
+showOnDash	Tampilkan di ringkasan
+showRecipe	Tampilkan resep ke pekerja
+showRecipeNote	Pekerja melihat resep barang di tugas pupuk dan semprot.
+showingNofM	Menampilkan {n} dari {m}
+siteCode	Kode kebun
+siteCodeBad	Pakai 1 sampai 4 huruf besar
+siteCodeHint	Huruf di depan nomor pohon, seperti AX
+siteCodeUsed	Kode ini sudah dipakai
+siteHasTrees	Kebun ini masih punya {n} pohon
+siteName	Nama kebun
+sitesHint	Kebun tempat orang ini bekerja
+standard	standar
+standardRoles	Tingkat standar
+status	Status
+stockIn	Barang masuk
+stockInNotePh	mis. Dibeli dari pemasok
+stockItems	Barang
+stockLead	Apa yang ada di gudang dan apa yang dipakai.
+stockOk	Stok cukup
+stockOut	Barang keluar
+stockOutNotePh	mis. Dipakai di Blok 3
+submittedAt	Dikirim
+superAlways	Admin utama selalu punya semua izin
+taskSent	{n} tugas terkirim
+tasksLead	Semua pekerjaan menurut tanggal, kebun, dan status.
+thisSeason	Musim ini
+tied	Diikat
+time	Waktu
+title	Judul
+todayProgress	Kemajuan hari ini
+todayTasks	Tugas hari ini
+total	Total
+tree	Pohon
+treeExists	{id} sudah ada
+treeNumber	Nomor pohon
+treeNumberBad	Pakai angka, seperti 25 atau 25A
+treeRows	Pohon
+treesLead	Semua pohon dengan blok, varietas, tanggal tanam, dan statusnya.
+typeLatLng	Ketik koordinat
+typeName	Nama
+typeNamePh	mis. Bungkus buah
+unassigned	Belum dibagi
+undo	Batalkan
+unit	Satuan
+unpin	Lepas sematan
+updateLocGps	Perbarui lokasi di sini (GPS)
+updatedN	{n} diperbarui
+useNew	Pakai yang baru
+varietyDiff	{a} → {b}
+waitingReview	Menunggu diperiksa
+whenWho	Kapan dan siapa
+where	Di mana
+who	Siapa
+wholeYear	Setahun penuh
+withLocation	Ada lokasi
+workerFills	Diisi pekerja
+year	Tahun
+yieldLead	Buah dipanen menurut tahun, musim, kebun, blok, dan pohon.
+xBadCode	{sheet} baris {row}: "{code}" tidak diawali {prefix}
+xBadLatLng	{code}: lokasi tampak salah, diimpor tanpa lokasi
+xDup	{code} muncul lebih dari sekali
+xNoHeader	Sheet {sheet}: baris judul tidak ditemukan
+g_team	Tim
+g_system	Sistem
+kind_tree	Per pohon
+kind_block	Per blok
+fm_off	Tidak dipakai
+fm_optional	Tidak wajib
+fm_required	Wajib
+flag_outside	Bekerja di luar blok yang ditentukan
+flag_startOutside	Mulai di luar blok
+flag_endOutside	Selesai di luar blok
+flag_startNear	Mulai di dekat blok, bukan di dalam
+flag_variety	Varietas beda dengan profil pohon
+flag_location	Lokasi beda dengan yang tersimpan
+flag_harvest	Dipanen lebih banyak dari yang diikat
+chk_variety	Perubahan varietas
+chk_location	Perubahan lokasi
+k_fertilizer	Pupuk
+k_pesticide	Pestisida
+k_other	Lainnya
+ps_open	Terbuka
+ps_seen	Sudah dilihat
+ps_resolved	Selesai
+r_today	Hari ini
+r_tomorrow	Besok
+r_week	Minggu ini
+r_month	Bulan ini
+r_quarter	3 bulan terakhir
+tf_all	Semua
+tf_red	Merah
+tf_noloc	Tanpa lokasi
+tf_novar	Tanpa varietas
+tf_noplant	Tanpa tanggal tanam
+tf_dead	Mati
+u_bag	karung
+u_kg	kg
+u_L	L
+u_bottle	botol
+u_pack	bungkus
+u_g	g
+u_ml	ml
+w_kpis	Angka penting
+w_today	Pekerjaan hari ini
+w_review	Menunggu diperiksa
+w_map	Peta
+w_season	Musim ini
+w_problems	Masalah terbuka
+w_rank	Pekerja terbaik bulan ini
+w_measure	Pengukuran
+w_stock	Stok sedikit
+w_news	Pengumuman
+nf_taskSubmitted	{who} mengirim {type}
+nf_review	{tree}: ada perubahan yang perlu diperiksa
+nf_measureOut	{s} {b}: {i} di luar batas normal
+nf_lowStock	Stok gudang hampir habis
+perm_people	Orang
+perm_roles	Jabatan
+perm_trees	Pohon dan blok
+perm_assign	Bagi tugas
+perm_review	Periksa tugas
+perm_problems	Tangani masalah
+perm_stock	Gudang
+perm_measure	Pengukuran
+perm_reports	Laporan
+perm_audit	Catatan perubahan dan riwayat masuk
+perm_settings	Pengaturan
+permd_people	Tambah, ubah, dan hapus orang
+permd_roles	Ubah apa yang bisa dilakukan tiap tingkat
+permd_trees	Ubah pohon, blok, dan kebun, impor Excel
+permd_assign	Buat dan ubah tugas
+permd_review	Setujui atau kembalikan pekerjaan
+permd_problems	Tandai masalah sudah dilihat atau selesai
+permd_stock	Catat barang masuk dan keluar
+permd_measure	Tambah catatan pengukuran
+permd_reports	Lihat hasil panen dan peringkat
+permd_audit	Lihat siapa mengubah apa dan siapa yang masuk
+permd_settings	Ubah pengaturan aplikasi
+set_general	Umum
+set_sites	Kebun dan blok
+set_types	Jenis tugas
+set_varieties	Varietas
+set_problems	Jenis masalah
+set_measure	Jenis pengukuran
+set_units	Satuan gudang
+setd_general	Musim, cek lokasi, dan aturan gudang.
+setd_sites	Kebun Anda dan bloknya.
+setd_types	Apa yang dicatat pekerja untuk tiap jenis pekerjaan.
+setd_varieties	Varietas durian yang bisa dipilih.
+setd_problems	Jenis masalah yang bisa dilaporkan pekerja.
+setd_measure	Pengukuran manual di tiap blok.
+setd_units	Satuan untuk barang gudang.
+a_announce	Membuat pengumuman
+a_autoAssign	Memasukkan pohon ke blok
+a_blockAdd	Menambah blok
+a_blockDelete	Menghapus blok
+a_blockEdit	Mengubah blok
+a_import	Mengimpor pohon
+a_measure	Menyimpan pengukuran
+a_pastSeason	Mengisi musim lalu {t}
+a_permEdit	Mengubah izin
+a_roleDelete	Menghapus jabatan
+a_roleSave	Menyimpan jabatan
+a_settings	Mengubah pengaturan
+a_siteAdd	Menambah kebun
+a_siteDelete	Menghapus kebun
+a_siteEdit	Mengubah kebun
+a_stock	Mencatat stok
+a_stockItemDelete	Menghapus barang gudang
+a_stockItemSave	Menyimpan barang gudang
+a_stockMoveDelete	Menghapus catatan stok
+a_taskApprove	Menyetujui tugas
+a_taskCancel	Membatalkan tugas
+a_taskEdit	Mengubah tugas
+a_taskReturn	Mengembalikan tugas
+a_treeAdd	Menambah pohon {t}
+a_treeBatch	Mengubah beberapa pohon
+a_treeEdit	Mengubah pohon {t}
+a_treeLocation	Menyimpan lokasi {t}
+a_userAdd	Menambah orang
+a_userEdit	Mengubah orang
+a_userDelete	Menghapus orang
+a_reviewApply	Menerima perubahan pohon
+a_reviewKeep	Memakai data pohon yang lama
+appearance	Tampilan
+themeAutoHint	"Ikuti HP" memakai tampilan terang saat HP terang dan tampilan gelap saat HP gelap.
+lightLooks	Tampilan terang
+darkLooks	Tampilan gelap
+look_lke	LKE
+look_classic	Klasik
+look_paper	Kertas
+look_mint	Mint
+look_lavender	Lavender
+look_lkedark	LKE gelap
+look_midnight	Tengah malam
+look_oled	Hitam OLED
+look_slate	Batu tulis
+look_grape	Anggur
+zoomIn	Perbesar
+zoomOut	Perkecil
+ln_zh-Hans	Mandarin Sederhana
+ln_zh-Hant	Mandarin Tradisional
+ln_en	Inggris
+ln_ms	Melayu
+ln_my	Myanmar
+ln_id	Indonesia
+ln_vi	Vietnam
+ln_th	Thai
+ln_km	Khmer
+ln_ne	Nepal
+ln_bn	Bengali
+superAdminName	Admin Utama
+mapTilesFail	Gambar peta tidak bisa dimuat (tidak ada sinyal?). Pohon dan GPS Anda tetap berfungsi.

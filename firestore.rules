@@ -22,7 +22,7 @@ service cloud.firestore {
     match /users/{id} {
       allow read: if signedIn();
       allow update: if signedIn() && (
-        (id == uid() && onlyChanges(['lang', 'photo', 'pushTokens'])) ||
+        (id == uid() && onlyChanges(['lang', 'theme', 'photo', 'pushTokens'])) ||
         (isMgmt() && onlyChanges(['photo'])));
     }
     match /prefs/{id} { allow read, write: if signedIn() && id == uid(); }

@@ -48,7 +48,7 @@ async function personFor(phone) {
   }
   if (phone === SUPERADMIN_PHONE.value().trim()) {
     const any = await db.collection('users').limit(1).get();
-    if (any.empty) return {uid: null, bootstrap: true, role: 'superadmin', name: 'Super Admin', phone};
+    if (any.empty) return {uid: null, bootstrap: true, role: 'superadmin', name: '超级管理员', phone};
   }
   return null;
 }

@@ -23,6 +23,7 @@
   function treeMap(el, opts = {}) {
     el.innerHTML = '';
     const box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0'; el.appendChild(box);
+    Object.assign(L.Control.Zoom.prototype.options, {zoomInTitle: t('zoomIn'), zoomOutTitle: t('zoomOut')});
     const map = L.map(box, {zoomControl: true, attributionControl: true, tap: true}).setView(opts.center || [3.9, 102.4], opts.zoom || 8);
     map.attributionControl.setPrefix(false);
     let key = DP.ls.get('dp.layer') || 'sat'; if (!LAYERS[key]) key = 'sat';
@@ -30,20 +31,37 @@
 
     const layers = document.createElement('div'); layers.className = 'maplayers';
     layers.innerHTML = `${opts.showLocate !== false ? `<button class="iconbtn" data-loc title="${esc(t('myLocation'))}">${icon('crosshair')}</button>` : ''}
-      <button class="iconbtn" data-fit title="${esc(t('fitAll'))}">${icon('grid')}</button>
-      <div class="lay">${Object.keys(LAYERS).map(k => `<button data-l="${k}">${esc(t(LAYERS[k].name))}</button>`).join('')}</div>`;
+      <button class="iconbtn" data-fit title="${esc(t('fitAll'))}">${icon('grid')}</button>`;
+    // layer switch: one clear button at the top left (satellite by default); tap to pick another background
+    const lay = document.createElement('div'); lay.className = 'maplay';
+    lay.innerHTML = `<button class="lay-btn" data-laybtn aria-haspopup="true">${icon('layers')}<span data-layname></span>${icon('chevD')}</button>
+      <div class="lay" hidden>${Object.keys(LAYERS).map(k => `<button data-l="${k}">${esc(t(LAYERS[k].name))}</button>`).join('')}</div>`;
+    // shown when the background pictures can't load (no signal): trees and GPS still work
+    const note = document.createElement('div'); note.className = 'mapnote'; note.hidden = true; note.textContent = t('mapTilesFail');
     const stat = document.createElement('div'); stat.className = 'mapstat';
-    el.append(layers, stat);
-    [layers, stat].forEach(x => { L.DomEvent.disableClickPropagation(x); L.DomEvent.disableScrollPropagation(x); });
+    el.append(layers, stat, lay, note);
+    [layers, stat, lay, note].forEach(x => { L.DomEvent.disableClickPropagation(x); L.DomEvent.disableScrollPropagation(x); });
     const setLayer = k => {
       key = k; DP.ls.set('dp.layer', k);
       if (tiles) tiles.remove();
       const L0 = LAYERS[k];
       tiles = L.tileLayer(L0.url, {maxZoom: 21, maxNativeZoom: L0.max, attribution: L0.attr}).addTo(map);
-      layers.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', b.dataset.l === k));
+      let ok = 0, bad = 0;
+      tiles.on('tileload', () => { ok++; note.hidden = true; });
+      tiles.on('tileerror', () => { bad++; if (!ok && bad >= 2) note.hidden = false; });
+      if (!navigator.onLine) note.hidden = false;
+      lay.querySelectorAll('[data-l]').forEach(b => b.classList.toggle('on', b.dataset.l === k));
+      lay.querySelector('[data-layname]').textContent = t(L0.name);
     };
+    const onNet = () => { if (navigator.onLine && tiles) { note.hidden = true; tiles.redraw(); } else if (!navigator.onLine) note.hidden = false; };
+    addEventListener('online', onNet); addEventListener('offline', onNet);
+    const list = lay.querySelector('.lay');
+    lay.onclick = e => {
+      if (e.target.closest('[data-laybtn]')) { list.hidden = !list.hidden; return; }
+      const b = e.target.closest('[data-l]'); if (b) { setLayer(b.dataset.l); list.hidden = true; }
+    };
+    map.on('click movestart', () => { list.hidden = true; });
     layers.onclick = e => {
-      const b = e.target.closest('[data-l]'); if (b) setLayer(b.dataset.l);
       if (e.target.closest('[data-fit]')) api.fit();
       if (e.target.closest('[data-loc]')) locate();
     };
@@ -139,7 +157,7 @@
       startDraw, stopDraw,
       get redIds() { return reds; },
       invalidate() { setTimeout(() => map.invalidateSize(), 50); },
-      destroy() { map.remove(); },
+      destroy() { removeEventListener('online', onNet); removeEventListener('offline', onNet); map.remove(); },
     };
     return api;
   }

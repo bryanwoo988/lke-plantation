@@ -1,0 +1,507 @@
+# Tiếng Việt (part 2)
+app_mgmt	Quản lý
+app_management	Ứng dụng quản lý
+acre	mẫu Anh
+activeAccount	Tài khoản đang dùng
+addItem	Thêm vật tư
+addMeasureItem	Thêm mục đo
+addNew	Thêm mới…
+addPastSeason	Thêm vụ cũ
+addPerson	Thêm người
+addPersonHint	Người này đăng nhập bằng số điện thoại này
+addReading	Thêm số đo
+addSite	Thêm vườn
+addTaskType	Thêm loại việc
+addTree	Thêm cây
+addTreeLocHint	Đứng cạnh cây và bấm nút GPS, hoặc để trống vị trí và điền sau.
+addTreeRow	Thêm một cây
+allBlocks	Tất cả lô
+allLocated	Cây nào cũng có vị trí
+allLocatedHint	Cả {n} cây đều có vị trí GPS.
+allSites	Tất cả vườn
+allTypes	Tất cả loại
+alreadyThere	Đã có trong danh sách
+alt	Độ cao
+altM	Cao {n} m so với mặt biển
+amountPh	vd. 2 giờ, 300 L
+app	Ứng dụng
+applyN	Áp dụng cho {n} cây
+approve	Duyệt
+approvedToast	Đã duyệt
+area	Diện tích
+assignedN	Đã xếp {n} cây vào lô
+auditLead	Mọi thay đổi của ban quản lý và quản lý, mới nhất ở trên.
+autoAssign	Xếp cây vào lô
+autoAssignAsk	Xếp mỗi cây nằm trong một lô vào lô đó?
+autoDeduct	Tự trừ hàng trong kho
+autoDeductHint	Khi việc bón phân hoặc phun thuốc được duyệt, lượng đã dùng sẽ được trừ khỏi kho.
+autoDeductOff	Kho chỉ thay đổi khi sửa bằng tay.
+autoDeductOn	Việc bón phân và phun thuốc đã duyệt sẽ tự trừ kho.
+avgPerTree	Trung bình mỗi cây
+badLatLng	Hãy nhập như sau: 3.8123, 101.8567
+badName	Hãy nhập tên
+balance	Tồn kho
+basedOn	Dựa trên {r}
+basedOnLevel	Dựa trên cấp
+batchSet	Đặt {f}
+blockN	Lô {n}
+blockName	Tên lô
+blocks	Lô
+blocksOutOfRange	Ngoài mức bình thường: {b}
+by	Người ghi
+cancelTask	Hủy việc
+cancelTaskAsk	Hủy việc này? Công nhân sẽ không thấy việc này nữa.
+cantEditHigher	Bạn không thể sửa người cùng cấp hoặc cấp cao hơn.
+cantEditSelf	Bạn không thể đổi chức vụ của chính mình ở đây.
+check	Kiểm tra
+checkLead	Kiểm tra công việc, rồi duyệt hoặc trả lại.
+checkLeadEarly	Chưa gửi. Bạn có thể xem tiến độ đến giờ.
+clear	Xóa
+code	Mã
+customRole	Chức vụ riêng
+customRoleHint	Không bắt buộc. Chức vụ riêng sẽ thay đổi những gì người này được xem và làm.
+customRoles	Chức vụ riêng
+customRolesHint	Tạo chức vụ như "Thủ kho" dựa trên một cấp chuẩn, rồi đổi quyền của nó.
+customize	Tùy chỉnh
+days	ngày
+deleteBlockAsk	Xóa lô {b}? Cây vẫn giữ nhưng không còn thuộc lô này.
+deleteItemAsk	Xóa {n}? Bản ghi cũ vẫn được giữ.
+deleteMeasureAsk	Xóa mục đo này?
+deleteMoveAsk	Xóa bản ghi kho này?
+deleteNewsAsk	Xóa thông báo này?
+deletePersonAsk	Xóa {n}? Người này sẽ không đăng nhập được nữa.
+deleteReadingAsk	Xóa số đo này?
+deleteRoleAsk	Xóa chức vụ {r}?
+deleteRoleUsedAsk	{n} người đang dùng chức vụ này. Họ sẽ trở về cấp chuẩn. Xóa?
+deleteSiteAsk	Xóa vườn {s}?
+deleteTypeAsk	Xóa loại việc này? Việc cũ vẫn được giữ.
+deleted	Đã xóa
+diff	Thay đổi
+doneOfN	Xong {d}/{n}
+drawHint	Chạm vào bản đồ để thêm góc lô (đã có {n})
+dropExcel	Thả tệp Excel vào đây, hoặc chạm để chọn
+dropExcelHint	Mỗi vườn một trang: số cây, vĩ độ, kinh độ.
+editReading	Sửa số đo
+editTask	Sửa việc
+editTree	Sửa cây {id}
+enterAField	Hãy điền ít nhất một mục
+enterName	Hãy nhập tên
+enterQty	Hãy nhập số lượng
+enterTitle	Hãy nhập tiêu đề
+everyone	Mọi người
+excelFail	Không đọc được tệp này
+exportExcel	Xuất Excel
+farMetres	Khoảng cách kiểm tra vị trí
+farMetresHint	Vị trí cây mới cách vị trí cũ xa như vậy sẽ phải chờ kiểm tra.
+featMap	Mọi cây trên bản đồ
+featTeam	Nhóm, công việc và kiểm tra
+featYield	Sản lượng theo vụ, lô và cây
+fillLocGps	Lưu vị trí tại đây (GPS)
+fixKind	Đổi loại sự cố
+fixLogNote	Thay đổi được lưu trong lịch sử việc.
+fixValues	Sửa số liệu
+flagged	Có cảnh báo
+fromTask	từ một việc
+girthCm	Vòng thân (cm)
+girthTrend	Vòng thân theo thời gian
+handFilled	Điền bằng tay
+harvestVsTied	Thu hoạch so với buộc trái
+harvested	Đã thu hoạch
+harvestedThisMonth	Thu hoạch tháng này
+hasRecipe	có công thức
+hereGps	Tôi đang ở cạnh cây
+hiddenCard	Đã ẩn. Chạm vào con mắt để hiện lại.
+hide	Ẩn
+icon	Biểu tượng
+import	Nhập
+importAsk	Nhập {n} cây vào {s} vườn?
+importDone	Đã nhập {n} cây
+importExcel	Nhập Excel
+importLead	Nhập số cây và vị trí GPS từ tệp Excel. Cây đã có trong hệ thống sẽ được cập nhật.
+importN	Nhập {n} cây
+inactive	Ngừng dùng
+inactiveHint	Tài khoản ngừng dùng không đăng nhập được. Bản ghi vẫn được giữ.
+issues	Lỗi tìm thấy
+item	Vật tư
+itemName	Tên vật tư
+itemNamePh	vd. NPK 15-15-15
+keepFilledFields	Giữ thông tin đã có trong hệ thống
+keepFilledHint	Cây đã có vị trí, giống hoặc ngày trồng sẽ giữ nguyên. Chỉ điền từ Excel những chỗ còn trống.
+keepOld	Giữ cũ
+kind	Loại
+kpiPerDay	Số cây mục tiêu mỗi ngày
+lastLogin	Lần đăng nhập cuối
+lat	Vĩ độ
+layoutReset	Đã đặt lại bố cục
+lng	Kinh độ
+locMissing	Chưa có vị trí
+locSaved	Đã lưu vị trí (±{a} m)
+locShared	Cùng vị trí với {w}
+locationDiff	Vị trí mới cách vị trí cũ {m} m
+locationsLead	Cây chưa có vị trí GPS hoặc trùng vị trí với cây khác. Đi đến từng cây và lưu vị trí.
+loginHeroMgmt	Quản lý mọi vườn trên một màn hình
+loginTextMgmt	Cây, công việc, sản lượng và nhóm của bạn, tất cả ở một nơi.
+loginsLead	Ai đã đăng nhập, lúc nào, bằng ứng dụng nào và ở đâu.
+lowAlert	Báo khi còn dưới
+lowAt	Báo khi còn {n} {u}
+lowStock	Sắp hết
+makeTask	Tạo việc
+managersAdd	Quản lý được thêm công nhân
+managersAddHint	Tắt: chỉ ban quản lý và quản trị chính được thêm người.
+markSeen	Đánh dấu đã xem
+maxNormal	Mức bình thường cao nhất
+measureLead	Số đo bằng tay ở từng lô, như pH và EC.
+minNormal	Mức bình thường thấp nhất
+moveDown	Chuyển xuống
+moveTreeAsk	Chỗ này cách vị trí đã lưu {d} m (GPS ±{a} m). Lưu vị trí mới?
+moveUp	Chuyển lên
+movements	Bản ghi
+multiBlockNote	Mỗi lô sẽ thành một việc riêng.
+nDoing	{n} đang làm
+nNeedLoc	{n} cây cần vị trí
+nPeople	{n} người
+nSelected	Đã chọn {n}
+nTasksNTrees	{a} việc · {b} cây
+nTreeReviews	{n} thay đổi về cây cần kiểm tra
+nav_audit	Nhật ký thay đổi
+nav_dash	Tổng quan
+nav_import	Nhập cây
+nav_locations	Cây thiếu vị trí
+nav_logins	Đăng nhập
+nav_people	Nhân sự
+nav_reviews	Kiểm tra
+nav_roles	Chức vụ
+nav_settings	Cài đặt
+nav_trees	Cây
+needBlocksFirst	Hãy vẽ lô trên bản đồ trước.
+newAnnouncement	Thông báo mới
+newBlock	Lô mới
+newCustomRole	Chức vụ riêng mới
+newItem	Mục mới
+newLoc	Mới
+newOnes	Mới
+newTask	Việc mới
+noAudit	Chưa có thay đổi nào
+noBlock	Không có lô
+noBlocks	Chưa có lô
+noBlocksYet	Vườn này chưa có lô. Hãy vẽ trên bản đồ.
+noCustomRoles	Không có chức vụ riêng
+noDashMeasure	Không có mục đo nào trên tổng quan
+noDashMeasureHint	Trong Cài đặt, bật "Hiện trên tổng quan" cho một mục.
+noData	Không có dữ liệu
+noHistory	Chưa có lịch sử
+noLogins	Không có lần đăng nhập nào trong thời gian này
+noMeasureItems	Chưa có mục đo
+noMeasureItemsHint	Thêm mục như pH hoặc EC trong Cài đặt.
+noMoves	Chưa có bản ghi
+noProblems	Không có sự cố chưa xử lý
+noReadings	Chưa có số đo cho {s}
+noReviews	Không có gì cần kiểm tra
+noSeasonHint	Vụ sẽ hiện khi có ghi buộc trái hoặc thu hoạch.
+noSeasonNow	Hiện không có vụ nào
+noSeasonNowHint	Vụ bắt đầu từ lần buộc trái đầu tiên.
+noSeasonYet	Chưa có vụ nào
+noSites	Chưa có vườn
+noStockItems	Kho chưa có vật tư
+noStockItemsHint	Hãy thêm phân bón, thuốc trừ sâu và vật tư khác trước.
+noTasks	Không có việc
+noTasksHint	Thử ngày khác hoặc bộ lọc khác.
+noTasksToday	Hôm nay không có việc
+noTreesHint	Nhập tệp Excel cây để bắt đầu.
+noTreesYet	Chưa có cây
+noWorkersHere	Vườn này chưa có công nhân.
+noYieldHint	Sản lượng sẽ hiện khi việc thu hoạch được duyệt.
+noYieldYet	Chưa có sản lượng năm {y}
+nobodyHere	Không tìm thấy ai
+normalRange	Bình thường
+notDrawn	chưa vẽ
+noteForWorkers	Ghi chú cho công nhân
+noteForWorkersPh	vd. Bắt đầu từ phía bờ sông
+nothingFound	Không tìm thấy
+nothingToReview	Không có gì chờ kiểm tra
+nothingYet	Chưa có gì
+oldLoc	Cũ
+onMap	Xem bản đồ
+openProblems	Sự cố chưa xử lý
+openTask	Mở việc
+openWorkerApp	Mở ứng dụng công nhân
+overNTrees	trên {n} cây
+pastSeasonHint	Cho các vụ trước khi có hệ thống này. Được đánh dấu là điền bằng tay.
+peopleLead	Mọi người có thể đăng nhập. Họ đăng nhập bằng số điện thoại.
+perBlock	Theo lô
+perTree	Theo từng cây
+permission	Quyền
+person	Người
+personAdded	Đã thêm {n}
+phoneUsed	Số điện thoại này đã có người dùng
+pickBlockFirst	Hãy chọn lô
+pickBlocks	Lô
+pickBlocksOpt	Lô (không bắt buộc)
+pickDate	Hãy chọn ngày
+pickPeopleFirst	Hãy chọn công nhân
+pickType	Chọn loại việc
+pin	Ghim
+pinTop	Ghim lên đầu
+planAmountPh	vd. 2 bao
+planTreesNote	Để trống nếu làm cả vườn.
+planTreesPh	vd. 1-50, 72, 80
+problem	Sự cố
+problemsLead	Sự cố báo từ các vườn. Cây vẫn đỏ cho đến khi quản lý đánh dấu đã xử lý.
+prunePerDay	Số cây mỗi ngày
+quantity	Số lượng
+quickPick	Chọn nhanh
+quickPickHint	Chạm một mục, hoặc tự viết bên dưới.
+reading	Đang đọc…
+readings	Số đo
+recentLogins	Đăng nhập gần đây
+recipeHint	Công nhân thấy trong việc nếu đã bật trong Cài đặt.
+recipePh	vd. 1 bao cho 10 cây, pha với 200 L nước
+recordedPer	Ghi theo
+recordedPerHint	Theo từng cây: công nhân nhập số cây. Theo lô: chỉ bấm Bắt đầu và Kết thúc.
+redraw	Vẽ lại
+removeAsk	Bỏ "{v}"?
+removePhoto	Bỏ ảnh
+reopen	Mở lại
+reportedBy	Người báo
+resetLayout	Đặt lại bố cục
+resolve	Đánh dấu đã xử lý
+resolveNote	Đã xử lý thế nào?
+resolveNotePh	vd. Đã phun thuốc và làm sạch thân cây
+resolvedToast	Đã đánh dấu xử lý xong
+returnReason	Vì sao trả lại?
+returnReasonPh	vd. Hãy ghi đã dùng bao nhiêu bao
+returnTask	Trả lại
+returned	Đã trả lại
+returnedToast	Đã trả lại cho công nhân
+reviewsLead	Thay đổi về thông tin cây từ ngoài vườn cần bạn quyết định.
+roleName	Tên chức vụ
+roleNamePh	vd. Thủ kho
+rolesLead	Mỗi cấp được xem và làm gì. Quản trị chính luôn làm được mọi thứ.
+savedOutOfRange	Đã lưu. Có số đo ngoài mức bình thường.
+searchPerson	Tìm tên hoặc số điện thoại
+searchTree	Tìm số cây
+season	Vụ
+seasonGap	Vụ mới sau
+seasonGapHint	Nếu chừng ấy ngày không có buộc trái hay thu hoạch thì bắt đầu vụ mới.
+seasonLabel	Năm {y} vụ {n}
+seasonN	Vụ {n}
+seasonRecord	Ghi chép vụ
+send	Gửi
+sendTask	Giao việc
+sendTo	Gửi cho
+sent	Đã gửi
+show	Hiện
+showMore	Xem thêm
+showOnDash	Hiện trên tổng quan
+showRecipe	Cho công nhân xem công thức
+showRecipeNote	Công nhân thấy công thức của vật tư trong việc bón phân và phun thuốc.
+showingNofM	Đang hiện {n}/{m}
+siteCode	Mã vườn
+siteCodeBad	Dùng 1 đến 4 chữ in hoa
+siteCodeHint	Các chữ trước số cây, như AX
+siteCodeUsed	Mã này đã có rồi
+siteHasTrees	Vườn này vẫn còn {n} cây
+siteName	Tên vườn
+sitesHint	Người này làm ở vườn nào
+standard	chuẩn
+standardRoles	Cấp chuẩn
+status	Trạng thái
+stockIn	Nhập kho
+stockInNotePh	vd. Mua từ nhà cung cấp
+stockItems	Vật tư
+stockLead	Trong kho có gì và đã dùng gì.
+stockOk	Kho đủ hàng
+stockOut	Xuất kho
+stockOutNotePh	vd. Dùng ở Lô 3
+submittedAt	Lúc gửi
+superAlways	Quản trị chính luôn có mọi quyền
+taskSent	Đã giao {n} việc
+tasksLead	Mọi công việc theo ngày, vườn và trạng thái.
+thisSeason	Vụ này
+tied	Đã buộc trái
+time	Giờ
+title	Tiêu đề
+todayProgress	Tiến độ hôm nay
+todayTasks	Việc hôm nay
+total	Tổng
+tree	Cây
+treeExists	{id} đã có rồi
+treeNumber	Số cây
+treeNumberBad	Hãy dùng số, như 25 hoặc 25A
+treeRows	Cây
+treesLead	Mọi cây cùng lô, giống, ngày trồng và trạng thái.
+typeLatLng	Nhập tọa độ
+typeName	Tên
+typeNamePh	vd. Bao trái
+unassigned	Chưa xếp
+undo	Hoàn tác
+unit	Đơn vị
+unpin	Bỏ ghim
+updateLocGps	Cập nhật vị trí tại đây (GPS)
+updatedN	Đã cập nhật {n}
+useNew	Dùng mới
+varietyDiff	{a} → {b}
+waitingReview	Chờ kiểm tra
+whenWho	Ngày và người làm
+where	Ở đâu
+who	Ai
+wholeYear	Cả năm
+withLocation	Có vị trí
+workerFills	Công nhân điền
+year	Năm
+yieldLead	Số trái thu hoạch theo năm, vụ, vườn, lô và cây.
+xBadCode	{sheet} dòng {row}: "{code}" không bắt đầu bằng {prefix}
+xBadLatLng	{code}: vị trí có vẻ sai, đã nhập mà không có vị trí
+xDup	{code} xuất hiện nhiều lần
+xNoHeader	Trang {sheet}: không tìm thấy dòng tiêu đề
+g_team	Nhóm
+g_system	Hệ thống
+kind_tree	Theo từng cây
+kind_block	Theo lô
+fm_off	Không dùng
+fm_optional	Không bắt buộc
+fm_required	Bắt buộc
+flag_outside	Làm ngoài lô được giao
+flag_startOutside	Bắt đầu ở ngoài lô
+flag_endOutside	Kết thúc ở ngoài lô
+flag_startNear	Bắt đầu gần lô, không ở trong lô
+flag_variety	Giống khác với hồ sơ cây
+flag_location	Vị trí khác với vị trí đã lưu
+flag_harvest	Thu hoạch nhiều hơn số đã buộc
+chk_variety	Đổi giống
+chk_location	Đổi vị trí
+k_fertilizer	Phân bón
+k_pesticide	Thuốc trừ sâu
+k_other	Khác
+ps_open	Chưa xử lý
+ps_seen	Đã xem
+ps_resolved	Đã xử lý
+r_today	Hôm nay
+r_tomorrow	Ngày mai
+r_week	Tuần này
+r_month	Tháng này
+r_quarter	3 tháng qua
+tf_all	Tất cả
+tf_red	Đỏ
+tf_noloc	Chưa có vị trí
+tf_novar	Chưa có giống
+tf_noplant	Chưa có ngày trồng
+tf_dead	Cây chết
+u_bag	bao
+u_kg	kg
+u_L	L
+u_bottle	chai
+u_pack	gói
+u_g	g
+u_ml	ml
+w_kpis	Số liệu chính
+w_today	Việc hôm nay
+w_review	Chờ kiểm tra
+w_map	Bản đồ
+w_season	Sản lượng vụ này
+w_problems	Sự cố chưa xử lý
+w_rank	Công nhân giỏi nhất tháng này
+w_measure	Đo đạc
+w_stock	Kho sắp hết
+w_news	Thông báo chung
+nf_taskSubmitted	{who} đã gửi {type}
+nf_review	{tree}: có thay đổi cần bạn kiểm tra
+nf_measureOut	{s} {b}: {i} ngoài mức bình thường
+nf_lowStock	Kho sắp hết hàng
+perm_people	Nhân sự
+perm_roles	Chức vụ
+perm_trees	Cây và lô
+perm_assign	Giao việc
+perm_review	Kiểm tra việc
+perm_problems	Xử lý sự cố
+perm_stock	Kho
+perm_measure	Đo đạc
+perm_reports	Báo cáo
+perm_audit	Nhật ký thay đổi và đăng nhập
+perm_settings	Cài đặt
+permd_people	Thêm, sửa và xóa người
+permd_roles	Đổi những gì mỗi cấp được làm
+permd_trees	Sửa cây, lô và vườn, nhập Excel
+permd_assign	Tạo và sửa việc
+permd_review	Duyệt hoặc trả lại công việc
+permd_problems	Đánh dấu sự cố đã xem hoặc đã xử lý
+permd_stock	Ghi nhập kho và xuất kho
+permd_measure	Thêm số đo
+permd_reports	Xem sản lượng và xếp hạng
+permd_audit	Xem ai đã sửa gì và ai đã đăng nhập
+permd_settings	Đổi cài đặt ứng dụng
+set_general	Chung
+set_sites	Vườn và lô
+set_types	Loại việc
+set_varieties	Giống
+set_problems	Loại sự cố
+set_measure	Mục đo
+set_units	Đơn vị kho
+setd_general	Vụ, kiểm tra vị trí và quy định kho.
+setd_sites	Các vườn của bạn và các lô.
+setd_types	Công nhân ghi gì cho mỗi loại việc.
+setd_varieties	Các giống sầu riêng để chọn.
+setd_problems	Các loại sự cố công nhân có thể báo.
+setd_measure	Số đo bằng tay ở từng lô.
+setd_units	Đơn vị cho vật tư trong kho.
+a_announce	Đã đăng thông báo
+a_autoAssign	Đã xếp cây vào lô
+a_blockAdd	Đã thêm lô
+a_blockDelete	Đã xóa lô
+a_blockEdit	Đã sửa lô
+a_import	Đã nhập cây
+a_measure	Đã lưu số đo
+a_pastSeason	Đã điền vụ cũ {t}
+a_permEdit	Đã đổi quyền
+a_roleDelete	Đã xóa chức vụ
+a_roleSave	Đã lưu chức vụ
+a_settings	Đã đổi cài đặt
+a_siteAdd	Đã thêm vườn
+a_siteDelete	Đã xóa vườn
+a_siteEdit	Đã sửa vườn
+a_stock	Đã ghi kho
+a_stockItemDelete	Đã xóa vật tư trong kho
+a_stockItemSave	Đã lưu vật tư trong kho
+a_stockMoveDelete	Đã xóa bản ghi kho
+a_taskApprove	Đã duyệt việc
+a_taskCancel	Đã hủy việc
+a_taskEdit	Đã sửa việc
+a_taskReturn	Đã trả lại việc
+a_treeAdd	Đã thêm cây {t}
+a_treeBatch	Đã sửa nhiều cây
+a_treeEdit	Đã sửa cây {t}
+a_treeLocation	Đã lưu vị trí của {t}
+a_userAdd	Đã thêm người
+a_userEdit	Đã sửa người
+a_userDelete	Đã xóa người
+a_reviewApply	Đã nhận thay đổi về cây
+a_reviewKeep	Đã giữ thông tin cây cũ
+appearance	Giao diện
+themeAutoHint	"Theo điện thoại" dùng giao diện sáng khi điện thoại sáng và giao diện tối khi điện thoại tối.
+lightLooks	Giao diện sáng
+darkLooks	Giao diện tối
+look_lke	LKE
+look_classic	Cổ điển
+look_paper	Giấy
+look_mint	Bạc hà
+look_lavender	Oải hương
+look_lkedark	LKE tối
+look_midnight	Nửa đêm
+look_oled	OLED đen
+look_slate	Đá xám
+look_grape	Nho
+zoomIn	Phóng to
+zoomOut	Thu nhỏ
+ln_zh-Hans	Tiếng Trung giản thể
+ln_zh-Hant	Tiếng Trung phồn thể
+ln_en	Tiếng Anh
+ln_ms	Tiếng Mã Lai
+ln_my	Tiếng Miến Điện
+ln_id	Tiếng Indonesia
+ln_vi	Tiếng Việt
+ln_th	Tiếng Thái
+ln_km	Tiếng Khmer
+ln_ne	Tiếng Nepal
+ln_bn	Tiếng Bengal
+superAdminName	Quản trị chính
+mapTilesFail	Không tải được ảnh bản đồ (mất sóng?). Cây và GPS của bạn vẫn dùng được.

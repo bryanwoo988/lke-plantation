@@ -121,7 +121,7 @@
   // ---------- dates ----------
   C.monthOf = d => (d || DP.today()).slice(0, 7);
   C.monthRange = m => { const [y, mo] = m.split('-').map(Number); const end = new Date(y, mo, 0).getDate(); return [`${m}-01`, `${m}-${String(end).padStart(2, '0')}`]; };
-  C.monthName = m => new Intl.DateTimeFormat({'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', ms: 'ms-MY'}[DP.lang] || 'en', {year: 'numeric', month: 'long'}).format(new Date(m + '-15T12:00:00'));
+  C.monthName = m => new Intl.DateTimeFormat(DP.locale(), {year: 'numeric', month: 'long'}).format(new Date(m + '-15T12:00:00'));
   C.monthSel = (cur, n = 18) => { const out = []; const d = new Date(); d.setDate(15); for (let i = 0; i < n; i++) { const m = DP.ymd(d).slice(0, 7); out.push(`<option value="${m}"${m === cur ? ' selected' : ''}>${esc(C.monthName(m))}</option>`); d.setMonth(d.getMonth() - 1); } return `<select data-month>${out.join('')}</select>`; };
   C.dayLabel = d => d === DP.today() ? t('today') : d === DP.addDays(DP.today(), 1) ? t('tomorrow') : d === DP.addDays(DP.today(), -1) ? t('yesterday') : fmt.day(d);
 

@@ -1,0 +1,507 @@
+# ไทย (part 2)
+app_mgmt	ฝ่ายบริหาร
+app_management	แอปฝ่ายบริหาร
+acre	เอเคอร์
+activeAccount	บัญชีใช้งานอยู่
+addItem	เพิ่มของ
+addMeasureItem	เพิ่มรายการวัด
+addNew	เพิ่มใหม่…
+addPastSeason	เพิ่มฤดูที่ผ่านมา
+addPerson	เพิ่มคน
+addPersonHint	เขาจะเข้าสู่ระบบด้วยเบอร์โทรนี้
+addReading	เพิ่มค่าที่วัด
+addSite	เพิ่มสวน
+addTaskType	เพิ่มประเภทงาน
+addTree	เพิ่มต้น
+addTreeLocHint	ยืนข้างต้นแล้วกดปุ่ม GPS หรือเว้นตำแหน่งไว้ก่อนแล้วค่อยใส่ทีหลัง
+addTreeRow	เพิ่มต้น
+allBlocks	ทุกแปลง
+allLocated	ทุกต้นมีตำแหน่งแล้ว
+allLocatedHint	ทั้ง {n} ต้นมีตำแหน่ง GPS แล้ว
+allSites	ทุกสวน
+allTypes	ทุกประเภท
+alreadyThere	มีในรายการแล้ว
+alt	ความสูง
+altM	สูงจากระดับน้ำทะเล {n} ม.
+amountPh	เช่น 2 ชั่วโมง, 300 ลิตร
+app	แอป
+applyN	ใช้กับ {n} ต้น
+approve	อนุมัติ
+approvedToast	อนุมัติแล้ว
+area	พื้นที่
+assignedN	จัด {n} ต้นเข้าแปลงแล้ว
+auditLead	ทุกการเปลี่ยนแปลงโดยฝ่ายบริหารและหัวหน้า ล่าสุดอยู่บน
+autoAssign	จัดต้นเข้าแปลง
+autoAssignAsk	จัดทุกต้นที่อยู่ในแปลงให้เข้าแปลงนั้น?
+autoDeduct	หักของในคลังอัตโนมัติ
+autoDeductHint	เมื่ออนุมัติงานใส่ปุ๋ยหรือฉีดยา ปริมาณที่ใช้จะถูกหักจากคลัง
+autoDeductOff	เปลี่ยนจำนวนในคลังได้ด้วยมือเท่านั้น
+autoDeductOn	งานใส่ปุ๋ยและฉีดยาที่อนุมัติแล้วจะหักคลังอัตโนมัติ
+avgPerTree	เฉลี่ยต่อต้น
+badLatLng	กรุณาพิมพ์แบบนี้ 3.8123, 101.8567
+badName	กรุณาใส่ชื่อ
+balance	คงเหลือ
+basedOn	ตาม {r}
+basedOnLevel	ระดับพื้นฐาน
+batchSet	ตั้ง {f}
+blockN	แปลง {n}
+blockName	ชื่อแปลง
+blocks	แปลง
+blocksOutOfRange	นอกค่าปกติ: {b}
+by	โดย
+cancelTask	ยกเลิกงาน
+cancelTaskAsk	ยกเลิกงานนี้? คนงานจะไม่เห็นงานนี้อีก
+cantEditHigher	คุณแก้ไขคนที่ระดับเท่ากันหรือสูงกว่าไม่ได้
+cantEditSelf	คุณเปลี่ยนตำแหน่งของตัวเองที่นี่ไม่ได้
+check	ตรวจ
+checkLead	ตรวจงาน แล้วอนุมัติหรือส่งกลับ
+checkLeadEarly	ยังไม่ได้ส่ง ดูความคืบหน้าตอนนี้ได้
+clear	ล้าง
+code	รหัส
+customRole	ตำแหน่งกำหนดเอง
+customRoleHint	ไม่บังคับ ตำแหน่งกำหนดเองจะเปลี่ยนสิ่งที่คนนี้เห็นและทำได้
+customRoles	ตำแหน่งกำหนดเอง
+customRolesHint	สร้างตำแหน่งเช่น "คนดูแลคลัง" จากระดับพื้นฐาน แล้วปรับสิทธิ์
+customize	ปรับแต่ง
+days	วัน
+deleteBlockAsk	ลบแปลง {b}? ต้นยังอยู่แต่ไม่อยู่ในแปลงนี้แล้ว
+deleteItemAsk	ลบ {n}? บันทึกเก่ายังอยู่
+deleteMeasureAsk	ลบรายการวัดนี้?
+deleteMoveAsk	ลบบันทึกคลังนี้?
+deleteNewsAsk	ลบประกาศนี้?
+deletePersonAsk	ลบ {n}? เขาจะเข้าสู่ระบบไม่ได้อีก
+deleteReadingAsk	ลบค่าที่วัดนี้?
+deleteRoleAsk	ลบตำแหน่ง {r}?
+deleteRoleUsedAsk	มี {n} คนใช้ตำแหน่งนี้ พวกเขาจะกลับไปเป็นระดับพื้นฐาน ลบเลยไหม?
+deleteSiteAsk	ลบสวน {s}?
+deleteTypeAsk	ลบประเภทงานนี้? งานเก่ายังอยู่
+deleted	ลบแล้ว
+diff	เปลี่ยน
+doneOfN	เสร็จ {d} จาก {n}
+drawHint	แตะแผนที่เพื่อเพิ่มมุม (แล้ว {n} มุม)
+dropExcel	วางไฟล์ Excel ที่นี่ หรือแตะเพื่อเลือก
+dropExcelHint	หนึ่งแผ่นงานต่อหนึ่งสวน: เลขต้น ละติจูด ลองจิจูด
+editReading	แก้ไขค่าที่วัด
+editTask	แก้ไขงาน
+editTree	แก้ไขต้น {id}
+enterAField	กรุณากรอกอย่างน้อยหนึ่งช่อง
+enterName	กรุณาใส่ชื่อ
+enterQty	กรุณาใส่จำนวน
+enterTitle	กรุณาใส่หัวข้อ
+everyone	ทุกคน
+excelFail	อ่านไฟล์นี้ไม่ได้
+exportExcel	ส่งออก Excel
+farMetres	ระยะตรวจตำแหน่ง
+farMetresHint	ถ้าตำแหน่งใหม่ห่างจากเดิมเท่านี้ หัวหน้าต้องตรวจ
+featMap	ทุกต้นอยู่บนแผนที่
+featTeam	ทีม งาน และการตรวจ
+featYield	ผลผลิตตามฤดู แปลง และต้น
+fillLocGps	บันทึกตำแหน่งตรงนี้ (GPS)
+fixKind	เปลี่ยนประเภทปัญหา
+fixLogNote	การแก้ไขจะเก็บไว้ในประวัติงาน
+fixValues	แก้ค่า
+flagged	มีเครื่องหมาย
+fromTask	จากงาน
+girthCm	รอบต้น (ซม.)
+girthTrend	รอบต้นตามเวลา
+handFilled	กรอกด้วยมือ
+harvestVsTied	เก็บ / ผูก
+harvested	เก็บแล้ว
+harvestedThisMonth	เก็บเดือนนี้
+hasRecipe	มีสูตร
+hereGps	ฉันอยู่ที่ต้น
+hiddenCard	ซ่อนแล้ว แตะรูปตาเพื่อแสดงอีกครั้ง
+hide	ซ่อน
+icon	ไอคอน
+import	นำเข้า
+importAsk	นำเข้า {n} ต้น ไปยัง {s} สวน?
+importDone	นำเข้า {n} ต้นแล้ว
+importExcel	นำเข้า Excel
+importLead	นำเข้าเลขต้นและตำแหน่ง GPS จากไฟล์ Excel ต้นที่มีในระบบแล้วจะถูกอัปเดต
+importN	นำเข้า {n} ต้น
+inactive	ปิดใช้งาน
+inactiveHint	บัญชีที่ปิดใช้งานเข้าสู่ระบบไม่ได้ บันทึกยังอยู่
+issues	ปัญหาที่พบ
+item	ของ
+itemName	ชื่อของ
+itemNamePh	เช่น NPK 15-15-15
+keepFilledFields	เก็บข้อมูลที่มีในระบบไว้
+keepFilledHint	ต้นที่มีตำแหน่ง พันธุ์ หรือวันที่ปลูกแล้วจะเก็บไว้ เติมจาก Excel เฉพาะช่องที่ว่าง
+keepOld	ใช้ของเดิม
+kind	ประเภท
+kpiPerDay	เป้าหมายต้นต่อวัน
+lastLogin	เข้าสู่ระบบล่าสุด
+lat	ละติจูด
+layoutReset	คืนค่าการจัดวางแล้ว
+lng	ลองจิจูด
+locMissing	ยังไม่มีตำแหน่ง
+locSaved	บันทึกตำแหน่งแล้ว (±{a} ม.)
+locShared	จุดเดียวกับ {w}
+locationDiff	ตำแหน่งใหม่ห่างจากเดิม {m} ม.
+locationsLead	ต้นที่ไม่มีตำแหน่ง GPS หรือใช้จุดเดียวกับต้นอื่น เดินไปที่แต่ละต้นแล้วบันทึกตำแหน่ง
+loginHeroMgmt	ดูแลทุกสวนจากหน้าจอเดียว
+loginTextMgmt	ต้น งาน ผลผลิต และทีมของคุณ อยู่ในที่เดียว
+loginsLead	ใครเข้าสู่ระบบ เมื่อไร จากแอปไหน และที่ไหน
+lowAlert	เตือนเมื่อต่ำกว่า
+lowAt	เตือนเมื่อเหลือ {n} {u}
+lowStock	เหลือน้อย
+makeTask	สร้างงาน
+managersAdd	หัวหน้าเพิ่มคนงานได้
+managersAddHint	ปิด: เฉพาะฝ่ายบริหารและผู้ดูแลสูงสุดเพิ่มคนได้
+markSeen	ทำเครื่องหมายว่าเห็นแล้ว
+maxNormal	ค่าปกติสูงสุด
+measureLead	ค่าที่วัดด้วยมือในแต่ละแปลง เช่น pH และ EC
+minNormal	ค่าปกติต่ำสุด
+moveDown	เลื่อนลง
+moveTreeAsk	ตรงนี้ห่างจากตำแหน่งที่บันทึกไว้ {d} ม. (GPS ±{a} ม.) บันทึกตำแหน่งใหม่ไหม?
+moveUp	เลื่อนขึ้น
+movements	บันทึกเข้าออก
+multiBlockNote	แต่ละแปลงจะเป็นงานแยก
+nDoing	กำลังทำ {n}
+nNeedLoc	{n} ต้นต้องมีตำแหน่ง
+nPeople	{n} คน
+nSelected	เลือก {n}
+nTasksNTrees	{a} งาน · {b} ต้น
+nTreeReviews	การเปลี่ยนข้อมูลต้นรอตรวจ {n} รายการ
+nav_audit	บันทึกการเปลี่ยนแปลง
+nav_dash	ภาพรวม
+nav_import	นำเข้าต้น
+nav_locations	ต้นที่ไม่มีตำแหน่ง
+nav_logins	การเข้าสู่ระบบ
+nav_people	คน
+nav_reviews	รอตรวจ
+nav_roles	ตำแหน่งและสิทธิ์
+nav_settings	ตั้งค่า
+nav_trees	ต้น
+needBlocksFirst	วาดแปลงบนแผนที่ก่อน
+newAnnouncement	ประกาศใหม่
+newBlock	แปลงใหม่
+newCustomRole	ตำแหน่งกำหนดเองใหม่
+newItem	รายการใหม่
+newLoc	ใหม่
+newOnes	ใหม่
+newTask	งานใหม่
+noAudit	ยังไม่มีการเปลี่ยนแปลง
+noBlock	ไม่มีแปลง
+noBlocks	ยังไม่มีแปลง
+noBlocksYet	สวนนี้ยังไม่มีแปลง วาดบนแผนที่
+noCustomRoles	ไม่มีตำแหน่งกำหนดเอง
+noDashMeasure	ไม่มีการวัดบนภาพรวม
+noDashMeasureHint	ในตั้งค่า เปิด "แสดงบนภาพรวม" ให้รายการวัด
+noData	ไม่มีข้อมูล
+noHistory	ยังไม่มีประวัติ
+noLogins	ไม่มีการเข้าสู่ระบบในช่วงนี้
+noMeasureItems	ยังไม่มีรายการวัด
+noMeasureItemsHint	เพิ่มรายการเช่น pH หรือ EC ในตั้งค่า
+noMoves	ยังไม่มีบันทึก
+noProblems	ไม่มีปัญหาค้าง
+noReadings	ยังไม่มีค่าที่วัดของ {s}
+noReviews	ไม่มีอะไรต้องตรวจ
+noSeasonHint	ฤดูจะขึ้นเมื่อมีบันทึกการผูกผลหรือเก็บเกี่ยว
+noSeasonNow	ตอนนี้ไม่มีฤดู
+noSeasonNowHint	ฤดูเริ่มเมื่อผูกผลครั้งแรก
+noSeasonYet	ยังไม่มีฤดู
+noSites	ยังไม่มีสวน
+noStockItems	ยังไม่มีของในคลัง
+noStockItemsHint	เพิ่มปุ๋ย ยาฆ่าแมลง และของอื่นก่อน
+noTasks	ไม่มีงาน
+noTasksHint	ลองวันอื่นหรือตัวกรองอื่น
+noTasksToday	วันนี้ไม่มีงาน
+noTreesHint	นำเข้าไฟล์ Excel ของต้นเพื่อเริ่ม
+noTreesYet	ยังไม่มีต้น
+noWorkersHere	สวนนี้ยังไม่มีคนงาน
+noYieldHint	ผลผลิตจะขึ้นเมื่องานเก็บเกี่ยวได้รับอนุมัติ
+noYieldYet	ยังไม่มีผลผลิตปี {y}
+nobodyHere	ไม่พบใคร
+normalRange	ค่าปกติ
+notDrawn	ยังไม่วาด
+noteForWorkers	หมายเหตุถึงคนงาน
+noteForWorkersPh	เช่น เริ่มจากฝั่งแม่น้ำ
+nothingFound	ไม่พบ
+nothingToReview	ไม่มีอะไรรอตรวจ
+nothingYet	ยังไม่มี
+oldLoc	เดิม
+onMap	บนแผนที่
+openProblems	ปัญหาค้าง
+openTask	เปิดงาน
+openWorkerApp	เปิดแอปคนงาน
+overNTrees	จาก {n} ต้น
+pastSeasonHint	สำหรับฤดูก่อนมีระบบนี้ จะมีเครื่องหมายว่ากรอกด้วยมือ
+peopleLead	ทุกคนที่เข้าสู่ระบบได้ เข้าด้วยเบอร์โทร
+perBlock	ตามแปลง
+perTree	ตามต้น
+permission	สิทธิ์
+person	คน
+personAdded	เพิ่ม {n} แล้ว
+phoneUsed	เบอร์นี้มีคนใช้แล้ว
+pickBlockFirst	กรุณาเลือกแปลง
+pickBlocks	แปลง
+pickBlocksOpt	แปลง (ไม่บังคับ)
+pickDate	กรุณาเลือกวันที่
+pickPeopleFirst	กรุณาเลือกคนงาน
+pickType	เลือกงาน
+pin	ปักหมุด
+pinTop	ปักหมุดไว้บนสุด
+planAmountPh	เช่น 2 กระสอบ
+planTreesNote	เว้นว่างถ้าทำทั้งสวน
+planTreesPh	เช่น 1-50, 72, 80
+problem	ปัญหา
+problemsLead	ปัญหาที่แจ้งมาจากสวน ต้นจะเป็นสีแดงจนกว่าหัวหน้าจะกดว่าแก้แล้ว
+prunePerDay	ต้นต่อวัน
+quantity	จำนวน
+quickPick	เลือกด่วน
+quickPickHint	แตะหนึ่งอัน หรือเขียนเองด้านล่าง
+reading	กำลังอ่าน…
+readings	ค่าที่วัด
+recentLogins	เข้าสู่ระบบล่าสุด
+recipeHint	คนงานจะเห็นในงาน ถ้าเปิดไว้ในตั้งค่า
+recipePh	เช่น 1 กระสอบต่อ 10 ต้น ผสมน้ำ 200 ลิตร
+recordedPer	บันทึกแบบ
+recordedPerHint	ตามต้น: คนงานพิมพ์เลขต้น ตามแปลง: กดเริ่มและเสร็จเท่านั้น
+redraw	วาดใหม่
+removeAsk	ลบ "{v}"?
+removePhoto	ลบรูป
+reopen	เปิดใหม่
+reportedBy	แจ้งโดย
+resetLayout	คืนค่าการจัดวาง
+resolve	แก้แล้ว
+resolveNote	ทำอะไรไปแล้ว?
+resolveNotePh	เช่น ฉีดยาและทำความสะอาดลำต้นแล้ว
+resolvedToast	ทำเครื่องหมายว่าแก้แล้ว
+returnReason	ทำไมส่งกลับ?
+returnReasonPh	เช่น กรุณาเขียนว่าใช้ไปกี่กระสอบ
+returnTask	ส่งกลับ
+returned	ส่งกลับแล้ว
+returnedToast	ส่งกลับให้คนงานแล้ว
+reviewsLead	การเปลี่ยนข้อมูลต้นจากสวนที่ต้องตัดสินใจ
+roleName	ชื่อตำแหน่ง
+roleNamePh	เช่น คนดูแลคลัง
+rolesLead	แต่ละระดับเห็นและทำอะไรได้ ผู้ดูแลสูงสุดทำได้ทุกอย่างเสมอ
+savedOutOfRange	บันทึกแล้ว มีบางค่านอกค่าปกติ
+searchPerson	ค้นหาชื่อหรือเบอร์โทร
+searchTree	ค้นหาเลขต้น
+season	ฤดู
+seasonGap	ฤดูใหม่หลังจาก
+seasonGapHint	ถ้าไม่มีการผูกผลหรือเก็บเกี่ยวนานเท่านี้ จะเริ่มฤดูใหม่
+seasonLabel	{y} ฤดูที่ {n}
+seasonN	ฤดูที่ {n}
+seasonRecord	บันทึกฤดู
+send	ส่ง
+sendTask	ส่งงาน
+sendTo	ส่งถึง
+sent	ส่งแล้ว
+show	แสดง
+showMore	แสดงเพิ่ม
+showOnDash	แสดงบนภาพรวม
+showRecipe	ให้คนงานเห็นสูตร
+showRecipeNote	คนงานจะเห็นสูตรของของในงานใส่ปุ๋ยและฉีดยา
+showingNofM	แสดง {n} จาก {m}
+siteCode	รหัสสวน
+siteCodeBad	ใช้ตัวพิมพ์ใหญ่ 1 ถึง 4 ตัว
+siteCodeHint	ตัวอักษรหน้าเลขต้น เช่น AX
+siteCodeUsed	รหัสนี้มีแล้ว
+siteHasTrees	สวนนี้ยังมี {n} ต้น
+siteName	ชื่อสวน
+sitesHint	คนนี้ทำงานที่สวนไหน
+standard	พื้นฐาน
+standardRoles	ระดับพื้นฐาน
+status	สถานะ
+stockIn	รับเข้า
+stockInNotePh	เช่น ซื้อจากผู้ขาย
+stockItems	ของ
+stockLead	ในคลังมีอะไร และใช้อะไรไปแล้ว
+stockOk	ของในคลังพอ
+stockOut	เบิกออก
+stockOutNotePh	เช่น ใช้ที่แปลง 3
+submittedAt	เวลาส่ง
+superAlways	ผู้ดูแลสูงสุดมีสิทธิ์ทุกอย่างเสมอ
+taskSent	ส่งงานแล้ว {n} งาน
+tasksLead	งานทั้งหมดตามวันที่ สวน และสถานะ
+thisSeason	ฤดูนี้
+tied	ผูกแล้ว
+time	เวลา
+title	หัวข้อ
+todayProgress	ความคืบหน้าวันนี้
+todayTasks	งานวันนี้
+total	รวม
+tree	ต้น
+treeExists	มี {id} แล้ว
+treeNumber	เลขต้น
+treeNumberBad	ใช้ตัวเลข เช่น 25 หรือ 25A
+treeRows	ต้น
+treesLead	ทุกต้นพร้อมแปลง พันธุ์ วันที่ปลูก และสถานะ
+typeLatLng	พิมพ์พิกัด
+typeName	ชื่อ
+typeNamePh	เช่น ห่อผล
+unassigned	ยังไม่ได้จัด
+undo	ย้อนกลับ
+unit	หน่วย
+unpin	เลิกปักหมุด
+updateLocGps	อัปเดตตำแหน่งตรงนี้ (GPS)
+updatedN	อัปเดต {n} แล้ว
+useNew	ใช้ของใหม่
+varietyDiff	{a} → {b}
+waitingReview	รอตรวจ
+whenWho	วันที่และคนงาน
+where	ที่ไหน
+who	ใคร
+wholeYear	ทั้งปี
+withLocation	มีตำแหน่ง
+workerFills	คนงานกรอก
+year	ปี
+yieldLead	ผลที่เก็บได้ตามปี ฤดู สวน แปลง และต้น
+xBadCode	{sheet} แถว {row}: "{code}" ไม่ได้ขึ้นต้นด้วย {prefix}
+xBadLatLng	{code}: ตำแหน่งดูไม่ถูก นำเข้าโดยไม่มีตำแหน่ง
+xDup	{code} มีมากกว่าหนึ่งครั้ง
+xNoHeader	แผ่นงาน {sheet}: ไม่พบแถวหัวตาราง
+g_team	ทีม
+g_system	ระบบ
+kind_tree	ตามต้น
+kind_block	ตามแปลง
+fm_off	ไม่ใช้
+fm_optional	ไม่บังคับ
+fm_required	บังคับ
+flag_outside	ทำงานนอกแปลงที่กำหนด
+flag_startOutside	เริ่มนอกแปลง
+flag_endOutside	เสร็จนอกแปลง
+flag_startNear	เริ่มใกล้แปลง ไม่ได้อยู่ในแปลง
+flag_variety	พันธุ์ไม่ตรงกับข้อมูลต้น
+flag_location	ตำแหน่งไม่ตรงกับที่บันทึกไว้
+flag_harvest	เก็บมากกว่าที่ผูก
+chk_variety	เปลี่ยนพันธุ์
+chk_location	เปลี่ยนตำแหน่ง
+k_fertilizer	ปุ๋ย
+k_pesticide	ยาฆ่าแมลง
+k_other	อื่น ๆ
+ps_open	ยังไม่แก้
+ps_seen	เห็นแล้ว
+ps_resolved	แก้แล้ว
+r_today	วันนี้
+r_tomorrow	พรุ่งนี้
+r_week	สัปดาห์นี้
+r_month	เดือนนี้
+r_quarter	3 เดือนล่าสุด
+tf_all	ทั้งหมด
+tf_red	สีแดง
+tf_noloc	ไม่มีตำแหน่ง
+tf_novar	ไม่มีพันธุ์
+tf_noplant	ไม่มีวันที่ปลูก
+tf_dead	ตาย
+u_bag	กระสอบ
+u_kg	กก.
+u_L	ลิตร
+u_bottle	ขวด
+u_pack	แพ็ค
+u_g	กรัม
+u_ml	มล.
+w_kpis	ตัวเลขสำคัญ
+w_today	งานวันนี้
+w_review	รอตรวจ
+w_map	แผนที่
+w_season	ผลผลิตฤดูนี้
+w_problems	ปัญหาค้าง
+w_rank	คนงานอันดับต้นเดือนนี้
+w_measure	การวัด
+w_stock	ของในคลังเหลือน้อย
+w_news	ประกาศ
+nf_taskSubmitted	{who} ส่ง {type}
+nf_review	{tree}: มีการเปลี่ยนแปลงรอคุณตรวจ
+nf_measureOut	{s} {b}: {i} นอกค่าปกติ
+nf_lowStock	ของในคลังใกล้หมด
+perm_people	คน
+perm_roles	ตำแหน่งและสิทธิ์
+perm_trees	ต้นและแปลง
+perm_assign	แจกงาน
+perm_review	ตรวจงาน
+perm_problems	แก้ปัญหา
+perm_stock	คลัง
+perm_measure	การวัด
+perm_reports	รายงาน
+perm_audit	บันทึกการเปลี่ยนแปลงและการเข้าสู่ระบบ
+perm_settings	ตั้งค่า
+permd_people	เพิ่ม แก้ไข และลบคน
+permd_roles	เปลี่ยนสิ่งที่แต่ละระดับทำได้
+permd_trees	แก้ไขต้น แปลง และสวน นำเข้า Excel
+permd_assign	สร้างและแก้ไขงาน
+permd_review	อนุมัติหรือส่งงานกลับ
+permd_problems	ทำเครื่องหมายปัญหาว่าเห็นแล้วหรือแก้แล้ว
+permd_stock	บันทึกของเข้าออกคลัง
+permd_measure	เพิ่มค่าที่วัด
+permd_reports	ดูผลผลิตและอันดับ
+permd_audit	ดูว่าใครเปลี่ยนอะไรและใครเข้าสู่ระบบ
+permd_settings	เปลี่ยนการตั้งค่าแอป
+set_general	ทั่วไป
+set_sites	สวนและแปลง
+set_types	ประเภทงาน
+set_varieties	พันธุ์
+set_problems	ประเภทปัญหา
+set_measure	รายการวัด
+set_units	หน่วยของในคลัง
+setd_general	ฤดู การตรวจตำแหน่ง และกฎของคลัง
+setd_sites	สวนของคุณและแปลงในสวน
+setd_types	คนงานต้องบันทึกอะไรในงานแต่ละประเภท
+setd_varieties	พันธุ์ทุเรียนให้เลือก
+setd_problems	ประเภทปัญหาที่คนงานแจ้งได้
+setd_measure	ค่าที่วัดด้วยมือในแต่ละแปลง
+setd_units	หน่วยสำหรับของในคลัง
+a_announce	โพสต์ประกาศ
+a_autoAssign	จัดต้นเข้าแปลง
+a_blockAdd	เพิ่มแปลง
+a_blockDelete	ลบแปลง
+a_blockEdit	แก้ไขแปลง
+a_import	นำเข้าต้น
+a_measure	บันทึกการวัด
+a_pastSeason	กรอกฤดูที่ผ่านมา {t}
+a_permEdit	เปลี่ยนสิทธิ์
+a_roleDelete	ลบตำแหน่ง
+a_roleSave	บันทึกตำแหน่ง
+a_settings	เปลี่ยนการตั้งค่า
+a_siteAdd	เพิ่มสวน
+a_siteDelete	ลบสวน
+a_siteEdit	แก้ไขสวน
+a_stock	บันทึกคลัง
+a_stockItemDelete	ลบของในคลัง
+a_stockItemSave	บันทึกของในคลัง
+a_stockMoveDelete	ลบบันทึกคลัง
+a_taskApprove	อนุมัติงาน
+a_taskCancel	ยกเลิกงาน
+a_taskEdit	แก้ไขงาน
+a_taskReturn	ส่งงานกลับ
+a_treeAdd	เพิ่มต้น {t}
+a_treeBatch	เปลี่ยนหลายต้น
+a_treeEdit	แก้ไขต้น {t}
+a_treeLocation	บันทึกตำแหน่งของ {t}
+a_userAdd	เพิ่มคน
+a_userEdit	แก้ไขคน
+a_userDelete	ลบคน
+a_reviewApply	ยอมรับการเปลี่ยนข้อมูลต้น
+a_reviewKeep	ใช้ข้อมูลต้นเดิม
+appearance	หน้าตา
+themeAutoHint	"ตามโทรศัพท์" จะใช้แบบสว่างเมื่อโทรศัพท์สว่าง และแบบมืดเมื่อโทรศัพท์มืด
+lightLooks	แบบสว่าง
+darkLooks	แบบมืด
+look_lke	LKE
+look_classic	คลาสสิก
+look_paper	กระดาษ
+look_mint	มินต์
+look_lavender	ลาเวนเดอร์
+look_lkedark	LKE มืด
+look_midnight	เที่ยงคืน
+look_oled	ดำสนิท OLED
+look_slate	หินชนวน
+look_grape	องุ่น
+zoomIn	ซูมเข้า
+zoomOut	ซูมออก
+ln_zh-Hans	ภาษาจีนตัวย่อ
+ln_zh-Hant	ภาษาจีนตัวเต็ม
+ln_en	ภาษาอังกฤษ
+ln_ms	ภาษามลายู
+ln_my	ภาษาพม่า
+ln_id	ภาษาอินโดนีเซีย
+ln_vi	ภาษาเวียดนาม
+ln_th	ภาษาไทย
+ln_km	ภาษาเขมร
+ln_ne	ภาษาเนปาล
+ln_bn	ภาษาเบงกาลี
+superAdminName	ผู้ดูแลสูงสุด
+mapTilesFail	โหลดภาพแผนที่ไม่ได้ (ไม่มีสัญญาณ?) ต้นไม้และ GPS ของคุณยังใช้ได้

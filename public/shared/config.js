@@ -1,8 +1,15 @@
 // Firebase settings for this app. Fill these in once the Firebase project exists
 // (Firebase console → Project settings → Your apps → Web app → firebaseConfig).
 // These values are not secret: every web app sends them to the browser.
-// While FIREBASE_CONFIG is null, both apps open in demo mode with sample trees and no login.
-window.FIREBASE_CONFIG = null;
+// Set FIREBASE_CONFIG to null to open both apps in demo mode (sample trees, code 123456), e.g. for a preview.
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCQ-BGqk-q1chHczQVev4zRQU8ZA541dms",
+  authDomain: "lke-plantation.firebaseapp.com",
+  projectId: "lke-plantation",
+  storageBucket: "lke-plantation.firebasestorage.app",
+  messagingSenderId: "1070618059973",
+  appId: "1:1070618059973:web:1b417ca8d5e2b7dac4bcac"
+};
 // window.FIREBASE_CONFIG = { apiKey: "...", authDomain: "xxx.firebaseapp.com", projectId: "xxx", storageBucket: "xxx.firebasestorage.app", appId: "..." };
 
 // Region of the Cloud Functions (login by SMS code). Must match functions/index.js.

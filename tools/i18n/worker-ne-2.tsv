@@ -1,0 +1,507 @@
+# नेपाली (part 2)
+app_mgmt	व्यवस्थापन
+app_management	व्यवस्थापन एप
+acre	एकड
+activeAccount	खाता चालु छ
+addItem	सामान थप्नुहोस्
+addMeasureItem	नाप्ने कुरा थप्नुहोस्
+addNew	नयाँ थप्नुहोस्…
+addPastSeason	पुरानो सिजन थप्नुहोस्
+addPerson	मान्छे थप्नुहोस्
+addPersonHint	उहाँ यही फोन नम्बरबाट लगइन गर्नुहुन्छ
+addReading	नाप थप्नुहोस्
+addSite	बगैंचा थप्नुहोस्
+addTaskType	कामको प्रकार थप्नुहोस्
+addTree	रूख थप्नुहोस्
+addTreeLocHint	रूखको छेउमा उभिएर GPS थिच्नुहोस्, वा स्थान खाली छोडेर पछि भर्नुहोस्।
+addTreeRow	एउटा रूख थप्नुहोस्
+allBlocks	सबै ब्लक
+allLocated	सबै रूखको स्थान छ
+allLocatedHint	सबै {n} रूखको GPS स्थान छ।
+allSites	सबै बगैंचा
+allTypes	सबै प्रकार
+alreadyThere	सूचीमा पहिले नै छ
+alt	उचाइ
+altM	समुद्र सतहबाट {n} मि.
+amountPh	जस्तै 2 घण्टा, 300 लिटर
+app	एप
+applyN	{n} मा लागू गर्नुहोस्
+approve	स्वीकृत गर्नुहोस्
+approvedToast	स्वीकृत भयो
+area	क्षेत्रफल
+assignedN	{n} रूख ब्लकमा राखियो
+auditLead	व्यवस्थापन र म्यानेजरले गरेका सबै परिवर्तन, नयाँ माथि।
+autoAssign	रूखलाई ब्लकमा राख्नुहोस्
+autoAssignAsk	ब्लकभित्र भएका सबै रूखलाई त्यही ब्लकमा राख्ने?
+autoDeduct	गोदामको स्टक आफैं घटाउने
+autoDeductHint	मल हाल्ने वा औषधि छर्ने काम स्वीकृत भएपछि प्रयोग भएको मात्रा गोदामबाट घट्छ।
+autoDeductOff	स्टक हातले मात्र बदलिन्छ।
+autoDeductOn	स्वीकृत मल र औषधिको कामले स्टक आफैं घटाउँछ।
+avgPerTree	हरेक रूखको औसत
+badLatLng	यसरी लेख्नुहोस्: 3.8123, 101.8567
+badName	नाम लेख्नुहोस्
+balance	बाँकी स्टक
+basedOn	{r} मा आधारित
+basedOnLevel	आधार तह
+batchSet	{f} एकैपटक राख्नुहोस्
+blockN	ब्लक {n}
+blockName	ब्लकको नाम
+blocks	ब्लक
+blocksOutOfRange	सामान्य सीमाभन्दा बाहिर: {b}
+by	लेख्ने
+cancelTask	काम रद्द गर्नुहोस्
+cancelTaskAsk	यो काम रद्द गर्ने? कामदारले यो देख्ने छैनन्।
+cantEditHigher	तपाईं आफ्नो तह वा माथिको मान्छे बदल्न सक्नुहुन्न।
+cantEditSelf	तपाईं यहाँ आफ्नै पद बदल्न सक्नुहुन्न।
+check	जाँच
+checkLead	काम जाँच गर्नुहोस्, अनि स्वीकृत गर्नुहोस् वा फिर्ता पठाउनुहोस्।
+checkLeadEarly	अझै पठाइएको छैन। अहिलेसम्मको प्रगति हेर्न सकिन्छ।
+clear	खाली गर्नुहोस्
+code	कोड
+customRole	आफ्नै पद
+customRoleHint	ऐच्छिक। आफ्नै पदले यो मान्छेले के देख्ने र गर्ने भन्ने बदल्छ।
+customRoles	आफ्नै पदहरू
+customRolesHint	सामान्य तहमा आधारित "गोदाम हेर्ने" जस्तो पद बनाउनुहोस्, अनि अनुमति बदल्नुहोस्।
+customize	मिलाउनुहोस्
+days	दिन
+deleteBlockAsk	ब्लक {b} मेटाउने? रूख रहन्छन् तर ब्लकमा हुँदैनन्।
+deleteItemAsk	{n} मेटाउने? पुराना रेकर्ड रहन्छन्।
+deleteMeasureAsk	यो नाप्ने कुरा मेटाउने?
+deleteMoveAsk	यो स्टक रेकर्ड मेटाउने?
+deleteNewsAsk	यो सूचना मेटाउने?
+deletePersonAsk	{n} मेटाउने? उहाँ फेरि लगइन गर्न सक्नुहुन्न।
+deleteReadingAsk	यो नाप मेटाउने?
+deleteRoleAsk	पद {r} मेटाउने?
+deleteRoleUsedAsk	{n} जनाले यो पद प्रयोग गर्छन्। उनीहरू सामान्य तहमा फर्कन्छन्। मेटाउने?
+deleteSiteAsk	बगैंचा {s} मेटाउने?
+deleteTypeAsk	यो कामको प्रकार मेटाउने? पुराना काम रहन्छन्।
+deleted	मेटाइयो
+diff	फरक
+doneOfN	{n} मध्ये {d} सकियो
+drawHint	ब्लकका कुना थप्न नक्सामा थिच्नुहोस् (अहिलेसम्म {n})
+dropExcel	Excel फाइल यहाँ राख्नुहोस्, वा छान्न थिच्नुहोस्
+dropExcelHint	हरेक बगैंचाको एउटा पाना। रूख कोड, अक्षांश, देशान्तर।
+editReading	नाप सम्पादन
+editTask	काम सम्पादन
+editTree	{id} सम्पादन
+enterAField	कम्तीमा एउटा कुरा भर्नुहोस्
+enterName	नाम लेख्नुहोस्
+enterQty	मात्रा लेख्नुहोस्
+enterTitle	शीर्षक लेख्नुहोस्
+everyone	सबैजना
+excelFail	यो फाइल पढ्न सकिएन
+exportExcel	Excel निकाल्नुहोस्
+farMetres	स्थान जाँचको दूरी
+farMetresHint	नयाँ स्थान पुरानोभन्दा यति टाढा भए जाँचमा जान्छ।
+featMap	नक्सामा सबै रूख
+featTeam	टोली, काम र जाँच
+featYield	सिजन, ब्लक र रूख अनुसार उत्पादन
+fillLocGps	यहाँ स्थान राख्नुहोस् (GPS)
+fixKind	समस्याको प्रकार बदल्नुहोस्
+fixLogNote	परिवर्तन कामको इतिहासमा रहन्छ।
+fixValues	अंक सच्याउनुहोस्
+flagged	चिन्ह लागेको
+fromTask	कामबाट
+girthCm	घेरा (से.मि.)
+girthTrend	समयसँगै घेरा
+handFilled	हातले भरेको
+harvestVsTied	टिपिएको र बाँधिएको
+harvested	टिपिएको
+harvestedThisMonth	यो महिना टिपिएको
+hasRecipe	विधि छ
+hereGps	म रूखको छेउमा छु
+hiddenCard	लुकाइयो। फेरि देखाउन आँखामा थिच्नुहोस्।
+hide	लुकाउनुहोस्
+icon	चिन्ह
+import	ल्याउनुहोस्
+importAsk	{n} रूख {s} बगैंचामा ल्याउने?
+importDone	{n} रूख ल्याइयो
+importExcel	Excel ल्याउनुहोस्
+importLead	Excel फाइलबाट रूख नम्बर र GPS स्थान ल्याउनुहोस्। पहिले नै भएका रूख अपडेट हुन्छन्।
+importN	{n} रूख ल्याउनुहोस्
+inactive	बन्द
+inactiveHint	बन्द खाताले लगइन गर्न सक्दैन। रेकर्ड रहन्छन्।
+issues	भेटिएका समस्या
+item	सामान
+itemName	सामानको नाम
+itemNamePh	जस्तै NPK 15-15-15
+keepFilledFields	सिस्टममा भएको कुरा राख्नुहोस्
+keepFilledHint	स्थान, जात वा रोपेको मिति भएका रूखमा त्यही रहन्छ। खाली कुरा मात्र Excel बाट भरिन्छ।
+keepOld	पुरानो राख्नुहोस्
+kind	प्रकार
+kpiPerDay	दिनको लक्ष्य रूख
+lastLogin	अन्तिम लगइन
+lat	अक्षांश
+layoutReset	रूप पहिलेजस्तै भयो
+lng	देशान्तर
+locMissing	अझै स्थान छैन
+locSaved	स्थान राखियो (±{a} मि.)
+locShared	{w} कै स्थान
+locationDiff	नयाँ स्थान पुरानोबाट {m} मि. टाढा
+locationsLead	GPS स्थान नभएका वा अर्को रूखसँग एउटै स्थान भएका रूख। हरेक रूखमा गएर स्थान राख्नुहोस्।
+loginHeroMgmt	सबै बगैंचा एउटै स्क्रिनबाट चलाउनुहोस्
+loginTextMgmt	रूख, काम, उत्पादन र टोली, सबै एकै ठाउँमा।
+loginsLead	कसले, कहिले, कुन एपबाट र कहाँबाट लगइन गर्‍यो।
+lowAlert	यति भन्दा कम भए सूचना
+lowAt	{n} {u} बाँकी हुँदा सूचना
+lowStock	कम
+makeTask	काम बनाउनुहोस्
+managersAdd	म्यानेजरले कामदार थप्न सक्छन्
+managersAddHint	बन्द: व्यवस्थापन र मुख्य एडमिनले मात्र मान्छे थप्छन्।
+markSeen	हेरियो भनी चिन्ह लगाउनुहोस्
+maxNormal	सामान्य बढीमा
+measureLead	हरेक ब्लकमा हातले लिइएको नाप, जस्तै pH र EC।
+minNormal	सामान्य कम्तीमा
+moveDown	तल सार्नुहोस्
+moveTreeAsk	यो राखिएको स्थानबाट {d} मि. टाढा छ (GPS ±{a} मि.)। नयाँ स्थान राख्ने?
+moveUp	माथि सार्नुहोस्
+movements	रेकर्ड
+multiBlockNote	हरेक ब्लक छुट्टै काम बन्छ।
+nDoing	{n} वटा गर्दै
+nNeedLoc	{n} रूखलाई स्थान चाहिन्छ
+nPeople	{n} जना
+nSelected	{n} छानियो
+nTasksNTrees	{a} काम · {b} रूख
+nTreeReviews	{n} रूखको परिवर्तन जाँच्न बाँकी
+nav_audit	परिवर्तनको रेकर्ड
+nav_dash	ड्यासबोर्ड
+nav_import	रूख ल्याउनुहोस्
+nav_locations	स्थान नभएका रूख
+nav_logins	लगइन
+nav_people	मान्छे
+nav_reviews	जाँच
+nav_roles	पद
+nav_settings	सेटिङ
+nav_trees	रूख
+needBlocksFirst	पहिले नक्सामा ब्लक बनाउनुहोस्।
+newAnnouncement	नयाँ सूचना
+newBlock	नयाँ ब्लक
+newCustomRole	नयाँ आफ्नै पद
+newItem	नयाँ सामान
+newLoc	नयाँ
+newOnes	नयाँ
+newTask	नयाँ काम
+noAudit	अझै कुनै परिवर्तन छैन
+noBlock	ब्लक छैन
+noBlocks	अझै ब्लक छैन
+noBlocksYet	यो बगैंचामा अझै ब्लक छैन। नक्सामा बनाउनुहोस्।
+noCustomRoles	आफ्नै पद छैन
+noDashMeasure	ड्यासबोर्डमा कुनै नाप छैन
+noDashMeasureHint	सेटिङमा कुनै कुराको "ड्यासबोर्डमा देखाउनुहोस्" खोल्नुहोस्।
+noData	डाटा छैन
+noHistory	अझै इतिहास छैन
+noLogins	यो समयमा कुनै लगइन छैन
+noMeasureItems	अझै नाप्ने कुरा छैन
+noMeasureItemsHint	सेटिङमा pH वा EC जस्ता कुरा थप्नुहोस्।
+noMoves	अझै रेकर्ड छैन
+noProblems	खुला समस्या छैन
+noReadings	{s} को अझै नाप छैन
+noReviews	जाँच्नुपर्ने केही छैन
+noSeasonHint	फल बाँधेको वा टिपेको लेखेपछि सिजन देखिन्छ।
+noSeasonNow	अहिले सिजन छैन
+noSeasonNowHint	पहिलो फल बाँध्दा सिजन सुरु हुन्छ।
+noSeasonYet	अझै सिजन छैन
+noSites	अझै बगैंचा छैन
+noStockItems	गोदाममा अझै सामान छैन
+noStockItemsHint	पहिले मल, औषधि र अन्य सामान थप्नुहोस्।
+noTasks	काम छैन
+noTasksHint	अर्को मिति वा फिल्टर हेर्नुहोस्।
+noTasksToday	आज काम छैन
+noTreesHint	सुरु गर्न रूखको Excel फाइल ल्याउनुहोस्।
+noTreesYet	अझै रूख छैन
+noWorkersHere	यो बगैंचामा अझै कामदार छैनन्।
+noYieldHint	फल टिप्ने काम स्वीकृत भएपछि उत्पादन देखिन्छ।
+noYieldYet	{y} को अझै उत्पादन छैन
+nobodyHere	कोही भेटिएन
+normalRange	सामान्य
+notDrawn	बनाइएको छैन
+noteForWorkers	कामदारलाई टिप्पणी
+noteForWorkersPh	जस्तै खोलातिरबाट सुरु गर्नुहोस्
+nothingFound	केही भेटिएन
+nothingToReview	जाँच्न बाँकी केही छैन
+nothingYet	अझै केही छैन
+oldLoc	पुरानो
+onMap	नक्सामा
+openProblems	खुला समस्या
+openTask	काम खोल्नुहोस्
+openWorkerApp	कामदार एप खोल्नुहोस्
+overNTrees	{n} रूखमा
+pastSeasonHint	यो सिस्टमभन्दा पहिलेका सिजनका लागि। हातले भरेको भनी चिन्ह लाग्छ।
+peopleLead	लगइन गर्न सक्ने सबैजना। उहाँहरू फोन नम्बरबाट लगइन गर्नुहुन्छ।
+perBlock	हरेक ब्लक
+perTree	हरेक रूख
+permission	अनुमति
+person	मान्छे
+personAdded	{n} थपियो
+phoneUsed	यो फोन नम्बर पहिले नै प्रयोगमा छ
+pickBlockFirst	ब्लक छान्नुहोस्
+pickBlocks	ब्लक
+pickBlocksOpt	ब्लक (ऐच्छिक)
+pickDate	मिति छान्नुहोस्
+pickPeopleFirst	कामदार छान्नुहोस्
+pickType	काम छान्नुहोस्
+pin	माथि राख्नुहोस्
+pinTop	सबैभन्दा माथि राख्नुहोस्
+planAmountPh	जस्तै 2 बोरा
+planTreesNote	पूरै बगैंचाका लागि खाली छोड्नुहोस्।
+planTreesPh	जस्तै 1-50, 72, 80
+problem	समस्या
+problemsLead	बगैंचाबाट जनाइएका समस्या। म्यानेजरले समाधान भयो नभनेसम्म रूख रातो रहन्छ।
+prunePerDay	दिनको रूख
+quantity	मात्रा
+quickPick	छिटो छान्नुहोस्
+quickPickHint	एउटा थिच्नुहोस्, वा तल आफैं लेख्नुहोस्।
+reading	पढ्दै…
+readings	नाप
+recentLogins	भर्खरका लगइन
+recipeHint	सेटिङमा खोलेको भए कामदारले काममा देख्छन्।
+recipePh	जस्तै 10 रूखमा 1 बोरा, 200 लिटर पानीमा मिसाउने
+recordedPer	कसरी लेख्ने
+recordedPerHint	हरेक रूख: कामदारले रूख नम्बर लेख्छन्। हरेक ब्लक: सुरु र सकियो मात्र।
+redraw	फेरि बनाउनुहोस्
+removeAsk	"{v}" हटाउने?
+removePhoto	फोटो हटाउनुहोस्
+reopen	फेरि खोल्नुहोस्
+reportedBy	जनाउने
+resetLayout	रूप पहिलेजस्तै गर्नुहोस्
+resolve	समाधान भयो
+resolveNote	के गरियो?
+resolveNotePh	जस्तै औषधि छरियो र काण्ड सफा गरियो
+resolvedToast	समाधान भयो भनी राखियो
+returnReason	किन फिर्ता पठाउँदै हुनुहुन्छ?
+returnReasonPh	जस्तै कति बोरा प्रयोग भयो लेख्नुहोस्
+returnTask	फिर्ता पठाउनुहोस्
+returned	फिर्ता पठाइयो
+returnedToast	कामदारलाई फिर्ता पठाइयो
+reviewsLead	बगैंचाबाट आएका रूखको विवरणका परिवर्तन, निर्णय चाहिन्छ।
+roleName	पदको नाम
+roleNamePh	जस्तै गोदाम हेर्ने
+rolesLead	हरेक तहले के देख्ने र गर्ने। मुख्य एडमिनले सधैं सबै गर्न सक्छ।
+savedOutOfRange	सुरक्षित भयो। केही अंक सामान्य सीमाभन्दा बाहिर छन्।
+searchPerson	नाम वा फोन खोज्नुहोस्
+searchTree	रूख नम्बर खोज्नुहोस्
+season	सिजन
+seasonGap	यति दिनपछि नयाँ सिजन
+seasonGapHint	यति लामो समय फल बाँध्ने वा टिप्ने नभए नयाँ सिजन सुरु हुन्छ।
+seasonLabel	{y} सिजन {n}
+seasonN	सिजन {n}
+seasonRecord	सिजनको रेकर्ड
+send	पठाउनुहोस्
+sendTask	काम पठाउनुहोस्
+sendTo	कसलाई पठाउने
+sent	पठाइयो
+show	देखाउनुहोस्
+showMore	थप देखाउनुहोस्
+showOnDash	ड्यासबोर्डमा देखाउनुहोस्
+showRecipe	कामदारलाई विधि देखाउनुहोस्
+showRecipeNote	मल हाल्ने र औषधि छर्ने काममा कामदारले सामानको विधि देख्छन्।
+showingNofM	{m} मध्ये {n} देखाउँदै
+siteCode	बगैंचाको कोड
+siteCodeBad	1 देखि 4 वटा ठूला अक्षर प्रयोग गर्नुहोस्
+siteCodeHint	रूख नम्बर अगाडिका अक्षर, जस्तै AX
+siteCodeUsed	यो कोड पहिले नै प्रयोगमा छ
+siteHasTrees	यो बगैंचामा अझै {n} रूख छन्
+siteName	बगैंचाको नाम
+sitesHint	यो मान्छे कुन बगैंचामा काम गर्छ
+standard	सामान्य
+standardRoles	सामान्य तह
+status	अवस्था
+stockIn	स्टक आयो
+stockInNotePh	जस्तै सप्लायरबाट किनेको
+stockItems	सामान
+stockLead	गोदाममा के छ र के प्रयोग भयो।
+stockOk	स्टक पुग्छ
+stockOut	स्टक गयो
+stockOutNotePh	जस्तै ब्लक 3 मा प्रयोग गरियो
+submittedAt	पठाएको समय
+superAlways	मुख्य एडमिनसँग सधैं सबै अनुमति हुन्छ
+taskSent	{n} काम पठाइयो
+tasksLead	मिति, बगैंचा र अवस्था अनुसार सबै काम।
+thisSeason	यो सिजन
+tied	बाँधिएको
+time	समय
+title	शीर्षक
+todayProgress	आजको प्रगति
+todayTasks	आजका काम
+total	जम्मा
+tree	रूख
+treeExists	{id} पहिले नै छ
+treeNumber	रूख नम्बर
+treeNumberBad	नम्बर प्रयोग गर्नुहोस्, जस्तै 25 वा 25A
+treeRows	रूख
+treesLead	हरेक रूखको ब्लक, जात, रोपेको मिति र अवस्था।
+typeLatLng	स्थानको अंक लेख्नुहोस्
+typeName	नाम
+typeNamePh	जस्तै झोला लगाउने
+unassigned	तोकिएको छैन
+undo	पहिलेजस्तै गर्नुहोस्
+unit	एकाइ
+unpin	माथिबाट हटाउनुहोस्
+updateLocGps	यहाँ स्थान अपडेट गर्नुहोस् (GPS)
+updatedN	{n} अपडेट भयो
+useNew	नयाँ प्रयोग गर्नुहोस्
+varietyDiff	{a} → {b}
+waitingReview	जाँचको पर्खाइमा
+whenWho	कहिले र को
+where	कहाँ
+who	को
+wholeYear	पूरै वर्ष
+withLocation	स्थान भएका
+workerFills	कामदारले भर्ने
+year	वर्ष
+yieldLead	वर्ष, सिजन, बगैंचा, ब्लक र रूख अनुसार टिपिएका फल।
+xBadCode	{sheet} पङ्क्ति {row}: "{code}" {prefix} बाट सुरु हुँदैन
+xBadLatLng	{code}: स्थान गलत देखिन्छ, स्थान बिना ल्याइयो
+xDup	{code} एकभन्दा बढी पटक छ
+xNoHeader	पाना {sheet}: शीर्षक पङ्क्ति भेटिएन
+g_team	टोली
+g_system	सिस्टम
+kind_tree	हरेक रूख
+kind_block	हरेक ब्लक
+fm_off	बन्द
+fm_optional	ऐच्छिक
+fm_required	अनिवार्य
+flag_outside	तोकिएको ब्लक बाहिर काम गर्‍यो
+flag_startOutside	ब्लक बाहिर सुरु गर्‍यो
+flag_endOutside	ब्लक बाहिर सक्यो
+flag_startNear	ब्लक नजिक सुरु गर्‍यो, भित्र होइन
+flag_variety	जात रूखको विवरणसँग मिल्दैन
+flag_location	स्थान राखिएकोसँग मिल्दैन
+flag_harvest	बाँधिएकोभन्दा बढी टिपियो
+chk_variety	जात परिवर्तन
+chk_location	स्थान परिवर्तन
+k_fertilizer	मल
+k_pesticide	औषधि
+k_other	अन्य
+ps_open	खुला
+ps_seen	हेरियो
+ps_resolved	समाधान भयो
+r_today	आज
+r_tomorrow	भोलि
+r_week	यो हप्ता
+r_month	यो महिना
+r_quarter	पछिल्लो 3 महिना
+tf_all	सबै
+tf_red	रातो
+tf_noloc	स्थान छैन
+tf_novar	जात छैन
+tf_noplant	रोपेको मिति छैन
+tf_dead	मरेको
+u_bag	बोरा
+u_kg	के.जी.
+u_L	लिटर
+u_bottle	बोतल
+u_pack	प्याकेट
+u_g	ग्राम
+u_ml	मि.लि.
+w_kpis	मुख्य अंक
+w_today	आजको काम
+w_review	जाँचको पर्खाइमा
+w_map	नक्सा
+w_season	यो सिजन
+w_problems	खुला समस्या
+w_rank	यो महिनाका उत्कृष्ट कामदार
+w_measure	नाप
+w_stock	कम स्टक
+w_news	सूचनाहरू
+nf_taskSubmitted	{who} ले {type} पठाउनुभयो
+nf_review	{tree}: एउटा परिवर्तन जाँच्नुपर्छ
+nf_measureOut	{s} {b}: {i} सामान्य सीमाभन्दा बाहिर
+nf_lowStock	गोदाममा स्टक कम हुँदैछ
+perm_people	मान्छे
+perm_roles	पद
+perm_trees	रूख र ब्लक
+perm_assign	काम दिने
+perm_review	काम जाँच्ने
+perm_problems	समस्या समाधान
+perm_stock	गोदाम
+perm_measure	नाप
+perm_reports	रिपोर्ट
+perm_audit	परिवर्तन र लगइनको रेकर्ड
+perm_settings	सेटिङ
+permd_people	मान्छे थप्ने, सम्पादन र हटाउने
+permd_roles	हरेक तहले के गर्न सक्छ बदल्ने
+permd_trees	रूख, ब्लक र बगैंचा सम्पादन, Excel ल्याउने
+permd_assign	काम बनाउने र बदल्ने
+permd_review	काम स्वीकृत गर्ने वा फिर्ता पठाउने
+permd_problems	समस्यालाई हेरियो वा समाधान भयो भनी चिन्ह लगाउने
+permd_stock	स्टक आयो र गयो लेख्ने
+permd_measure	नाप थप्ने
+permd_reports	उत्पादन र श्रेणी हेर्ने
+permd_audit	कसले के बदल्यो र कसले लगइन गर्‍यो हेर्ने
+permd_settings	एपको सेटिङ बदल्ने
+set_general	सामान्य
+set_sites	बगैंचा र ब्लक
+set_types	कामका प्रकार
+set_varieties	जातहरू
+set_problems	समस्याका प्रकार
+set_measure	नाप्ने कुराहरू
+set_units	गोदामका एकाइ
+setd_general	सिजन, स्थान जाँच र गोदामका नियम।
+setd_sites	तपाईंका बगैंचा र तिनका ब्लक।
+setd_types	हरेक कामका लागि कामदारले के लेख्ने।
+setd_varieties	छान्न मिल्ने डुरियनका जातहरू।
+setd_problems	कामदारले जनाउन सक्ने समस्याका प्रकार।
+setd_measure	हरेक ब्लकमा हातले लिइने नाप।
+setd_units	गोदामका सामानका एकाइ।
+a_announce	सूचना पोस्ट गर्नुभयो
+a_autoAssign	रूखलाई ब्लकमा राख्नुभयो
+a_blockAdd	ब्लक थप्नुभयो
+a_blockDelete	ब्लक मेटाउनुभयो
+a_blockEdit	ब्लक सम्पादन गर्नुभयो
+a_import	रूख ल्याउनुभयो
+a_measure	नाप सुरक्षित गर्नुभयो
+a_pastSeason	पुरानो सिजन {t} भर्नुभयो
+a_permEdit	अनुमति बदल्नुभयो
+a_roleDelete	पद मेटाउनुभयो
+a_roleSave	पद सुरक्षित गर्नुभयो
+a_settings	सेटिङ बदल्नुभयो
+a_siteAdd	बगैंचा थप्नुभयो
+a_siteDelete	बगैंचा मेटाउनुभयो
+a_siteEdit	बगैंचा सम्पादन गर्नुभयो
+a_stock	स्टक लेख्नुभयो
+a_stockItemDelete	गोदामको सामान मेटाउनुभयो
+a_stockItemSave	गोदामको सामान सुरक्षित गर्नुभयो
+a_stockMoveDelete	स्टक रेकर्ड मेटाउनुभयो
+a_taskApprove	काम स्वीकृत गर्नुभयो
+a_taskCancel	काम रद्द गर्नुभयो
+a_taskEdit	काम सम्पादन गर्नुभयो
+a_taskReturn	काम फिर्ता पठाउनुभयो
+a_treeAdd	रूख {t} थप्नुभयो
+a_treeBatch	धेरै रूख एकैपटक बदल्नुभयो
+a_treeEdit	रूख {t} सम्पादन गर्नुभयो
+a_treeLocation	{t} को स्थान राख्नुभयो
+a_userAdd	मान्छे थप्नुभयो
+a_userEdit	मान्छे सम्पादन गर्नुभयो
+a_userDelete	मान्छे मेटाउनुभयो
+a_reviewApply	रूखको परिवर्तन स्वीकार गर्नुभयो
+a_reviewKeep	रूखको पुरानो विवरण राख्नुभयो
+appearance	रूप
+themeAutoHint	"फोन अनुसार" मा फोन उज्यालो हुँदा उज्यालो रूप र अँध्यारो हुँदा अँध्यारो रूप आउँछ।
+lightLooks	उज्यालो रूप
+darkLooks	अँध्यारो रूप
+look_lke	LKE
+look_classic	क्लासिक
+look_paper	कागज
+look_mint	पुदिना
+look_lavender	ल्याभेन्डर
+look_lkedark	LKE अँध्यारो
+look_midnight	मध्यरात
+look_oled	OLED कालो
+look_slate	स्लेट
+look_grape	अंगुर
+zoomIn	ठूलो गर्नुहोस्
+zoomOut	सानो गर्नुहोस्
+ln_zh-Hans	सरल चिनियाँ
+ln_zh-Hant	परम्परागत चिनियाँ
+ln_en	अंग्रेजी
+ln_ms	मलय
+ln_my	बर्मेली
+ln_id	इन्डोनेसियाली
+ln_vi	भियतनामी
+ln_th	थाई
+ln_km	खमेर
+ln_ne	नेपाली
+ln_bn	बंगाली
+superAdminName	मुख्य एडमिन
+mapTilesFail	नक्साको तस्बिर लोड भएन (सिग्नल छैन?)। रूखहरू र तपाईंको GPS अझै चल्छ।

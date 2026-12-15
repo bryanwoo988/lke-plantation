@@ -1,0 +1,507 @@
+# বাংলা (part 2)
+app_mgmt	ব্যবস্থাপনা
+app_management	ব্যবস্থাপনা অ্যাপ
+acre	একর
+activeAccount	অ্যাকাউন্ট চালু
+addItem	জিনিস যোগ করুন
+addMeasureItem	মাপের বিষয় যোগ করুন
+addNew	নতুন যোগ করুন…
+addPastSeason	পুরোনো মৌসুম যোগ করুন
+addPerson	লোক যোগ করুন
+addPersonHint	তিনি এই ফোন নম্বর দিয়ে লগইন করবেন
+addReading	মাপ যোগ করুন
+addSite	বাগান যোগ করুন
+addTaskType	কাজের ধরন যোগ করুন
+addTree	গাছ যোগ করুন
+addTreeLocHint	গাছের পাশে দাঁড়িয়ে GPS বোতাম চাপুন, অথবা অবস্থান খালি রেখে পরে পূরণ করুন।
+addTreeRow	একটি গাছ যোগ করুন
+allBlocks	সব ব্লক
+allLocated	সব গাছের অবস্থান আছে
+allLocatedHint	সব {n}টি গাছের GPS অবস্থান আছে।
+allSites	সব বাগান
+allTypes	সব ধরন
+alreadyThere	আগেই তালিকায় আছে
+alt	উচ্চতা
+altM	সমুদ্রপৃষ্ঠ থেকে {n} মি. উঁচু
+amountPh	যেমন ২ ঘণ্টা, ৩০০ লিটার
+app	অ্যাপ
+applyN	{n}টিতে প্রয়োগ করুন
+approve	অনুমোদন
+approvedToast	অনুমোদিত হয়েছে
+area	আয়তন
+assignedN	{n}টি গাছ ব্লকে দেওয়া হয়েছে
+auditLead	ব্যবস্থাপনা ও ম্যানেজারদের সব পরিবর্তন, নতুনগুলো আগে।
+autoAssign	গাছগুলো ব্লকে দিন
+autoAssignAsk	যে গাছ কোনো ব্লকের ভেতরে আছে, সেটি কি সেই ব্লকে দেবেন?
+autoDeduct	গুদামের মাল নিজে থেকে কাটুন
+autoDeductHint	সার দেওয়া বা স্প্রের কাজ অনুমোদিত হলে ব্যবহৃত পরিমাণ গুদাম থেকে কাটা যাবে।
+autoDeductOff	মাল শুধু হাতে বদলানো যায়।
+autoDeductOn	অনুমোদিত সার ও স্প্রের কাজে মাল নিজে থেকে কাটা যায়।
+avgPerTree	গাছপ্রতি গড়
+badLatLng	এভাবে লিখুন: 3.8123, 101.8567
+badName	একটি নাম দিন
+balance	মজুদ
+basedOn	{r}-এর ভিত্তিতে
+basedOnLevel	মূল স্তর
+batchSet	{f} একসাথে ঠিক করুন
+blockN	ব্লক {n}
+blockName	ব্লকের নাম
+blocks	ব্লক
+blocksOutOfRange	স্বাভাবিক সীমার বাইরে: {b}
+by	লিখেছেন
+cancelTask	কাজ বাতিল
+cancelTaskAsk	এই কাজ বাতিল করবেন? শ্রমিকরা আর এটি দেখবেন না।
+cantEditHigher	আপনার সমান বা উপরের পদের কাউকে বদলাতে পারবেন না।
+cantEditSelf	এখানে নিজের পদ বদলাতে পারবেন না।
+check	যাচাই
+checkLead	কাজ দেখুন, তারপর অনুমোদন করুন বা ফেরত পাঠান।
+checkLeadEarly	এখনো পাঠানো হয়নি। এ পর্যন্ত কতটা হয়েছে দেখতে পারেন।
+clear	মুছে দিন
+code	কোড
+customRole	নিজস্ব পদ
+customRoleHint	ঐচ্ছিক। নিজস্ব পদ এই ব্যক্তি কী দেখতে ও করতে পারবেন তা বদলায়।
+customRoles	নিজস্ব পদ
+customRolesHint	মূল স্তরের ভিত্তিতে "গুদামরক্ষক" এর মতো পদ বানান, তারপর অনুমতি বদলান।
+customize	সাজান
+days	দিন
+deleteBlockAsk	ব্লক {b} মুছবেন? গাছগুলো থাকবে, তবে ব্লকে থাকবে না।
+deleteItemAsk	{n} মুছবেন? পুরোনো রেকর্ড থাকবে।
+deleteMeasureAsk	এই মাপের বিষয় মুছবেন?
+deleteMoveAsk	এই মজুদের রেকর্ড মুছবেন?
+deleteNewsAsk	এই ঘোষণা মুছবেন?
+deletePersonAsk	{n} মুছবেন? তিনি আর লগইন করতে পারবেন না।
+deleteReadingAsk	এই মাপ মুছবেন?
+deleteRoleAsk	পদ {r} মুছবেন?
+deleteRoleUsedAsk	{n} জন এই পদ ব্যবহার করেন। তারা মূল স্তরে ফিরে যাবেন। মুছবেন?
+deleteSiteAsk	বাগান {s} মুছবেন?
+deleteTypeAsk	এই কাজের ধরন মুছবেন? পুরোনো কাজ থাকবে।
+deleted	মুছে ফেলা হয়েছে
+diff	পরিবর্তন
+doneOfN	{n}টির মধ্যে {d}টি শেষ
+drawHint	মানচিত্রে চাপ দিয়ে কোণ যোগ করুন (এ পর্যন্ত {n}টি)
+dropExcel	Excel ফাইল এখানে ফেলুন, অথবা চাপ দিয়ে বেছে নিন
+dropExcelHint	প্রতি বাগানে একটি শিট। গাছের কোড, অক্ষাংশ, দ্রাঘিমাংশ।
+editReading	মাপ সম্পাদনা
+editTask	কাজ সম্পাদনা
+editTree	গাছ {id} সম্পাদনা
+enterAField	অন্তত একটি ঘর পূরণ করুন
+enterName	একটি নাম দিন
+enterQty	পরিমাণ দিন
+enterTitle	শিরোনাম দিন
+everyone	সবাই
+excelFail	এই ফাইল পড়া যায়নি
+exportExcel	Excel-এ নামান
+farMetres	অবস্থান যাচাইয়ের দূরত্ব
+farMetresHint	নতুন অবস্থান পুরোনোটি থেকে এতটা দূরে হলে যাচাইয়ে যাবে।
+featMap	মানচিত্রে প্রতিটি গাছ
+featTeam	দল, কাজ ও যাচাই
+featYield	মৌসুম, ব্লক ও গাছ অনুযায়ী ফলন
+fillLocGps	এখানে অবস্থান রাখুন (GPS)
+fixKind	সমস্যার ধরন বদলান
+fixLogNote	পরিবর্তনগুলো কাজের ইতিহাসে রাখা হয়।
+fixValues	মান ঠিক করুন
+flagged	চিহ্নিত
+fromTask	একটি কাজ থেকে
+girthCm	বেড় (সেমি)
+girthTrend	সময়ের সাথে বেড়
+handFilled	হাতে পূরণ করা
+harvestVsTied	তোলা বনাম বাঁধা
+harvested	তোলা
+harvestedThisMonth	এই মাসে তোলা
+hasRecipe	নিয়ম আছে
+hereGps	আমি গাছের কাছে আছি
+hiddenCard	লুকানো। আবার দেখাতে চোখে চাপ দিন।
+hide	লুকান
+icon	আইকন
+import	আনুন
+importAsk	{n}টি গাছ {s}টি বাগানে আনবেন?
+importDone	{n}টি গাছ আনা হয়েছে
+importExcel	Excel থেকে আনুন
+importLead	আপনার Excel ফাইল থেকে গাছের নম্বর ও GPS অবস্থান আনুন। যে গাছ আগেই আছে সেগুলো আপডেট হবে।
+importN	{n}টি গাছ আনুন
+inactive	বন্ধ
+inactiveHint	বন্ধ অ্যাকাউন্ট লগইন করতে পারে না। রেকর্ড থাকবে।
+issues	পাওয়া সমস্যা
+item	জিনিস
+itemName	জিনিসের নাম
+itemNamePh	যেমন NPK 15-15-15
+keepFilledFields	সিস্টেমে যা আছে তা রাখুন
+keepFilledHint	যে গাছের অবস্থান, জাত বা লাগানোর তারিখ আগেই আছে, তা থাকবে। শুধু খালি তথ্য Excel থেকে পূরণ হবে।
+keepOld	পুরোনোটি রাখুন
+kind	ধরন
+kpiPerDay	দিনে লক্ষ্য গাছ
+lastLogin	শেষ লগইন
+lat	অক্ষাংশ
+layoutReset	সাজানো আগের মতো করা হয়েছে
+lng	দ্রাঘিমাংশ
+locMissing	এখনো অবস্থান নেই
+locSaved	অবস্থান রাখা হয়েছে (±{a} মি.)
+locShared	{w}-এর একই অবস্থান
+locationDiff	নতুন অবস্থান পুরোনোটি থেকে {m} মি. দূরে
+locationsLead	যে গাছের GPS অবস্থান নেই বা অন্য গাছের সাথে একই অবস্থান। প্রতিটি গাছের কাছে গিয়ে অবস্থান রাখুন।
+loginHeroMgmt	এক পর্দা থেকে সব বাগান চালান
+loginTextMgmt	গাছ, কাজ, ফলন ও আপনার দল, সব এক জায়গায়।
+loginsLead	কে কখন, কোন অ্যাপ থেকে ও কোথা থেকে লগইন করেছেন।
+lowAlert	এর কম হলে সতর্ক করুন
+lowAt	{n} {u} হলে সতর্ক করুন
+lowStock	কম
+makeTask	কাজ বানান
+managersAdd	ম্যানেজাররা শ্রমিক যোগ করতে পারেন
+managersAddHint	বন্ধ থাকলে: শুধু ব্যবস্থাপনা ও প্রধান অ্যাডমিন লোক যোগ করেন।
+markSeen	দেখা হয়েছে চিহ্ন দিন
+maxNormal	স্বাভাবিক সর্বোচ্চ
+measureLead	প্রতি ব্লকে হাতে নেওয়া মাপ, যেমন pH ও EC।
+minNormal	স্বাভাবিক সর্বনিম্ন
+moveDown	নিচে সরান
+moveTreeAsk	এটি রাখা অবস্থান থেকে {d} মি. দূরে (GPS ±{a} মি.)। নতুন অবস্থান রাখবেন?
+moveUp	উপরে সরান
+movements	রেকর্ড
+multiBlockNote	প্রতিটি ব্লক আলাদা কাজ হবে।
+nDoing	{n}টি চলছে
+nNeedLoc	{n}টি গাছের অবস্থান দরকার
+nPeople	{n} জন
+nSelected	{n}টি বাছাই করা
+nTasksNTrees	{a}টি কাজ · {b}টি গাছ
+nTreeReviews	{n}টি গাছের পরিবর্তন যাচাই করতে হবে
+nav_audit	পরিবর্তনের তালিকা
+nav_dash	ড্যাশবোর্ড
+nav_import	গাছ আনুন
+nav_locations	অবস্থান নেই
+nav_logins	লগইন
+nav_people	লোকজন
+nav_reviews	যাচাই
+nav_roles	পদ
+nav_settings	সেটিংস
+nav_trees	গাছ
+needBlocksFirst	আগে মানচিত্রে ব্লক আঁকুন।
+newAnnouncement	নতুন ঘোষণা
+newBlock	নতুন ব্লক
+newCustomRole	নতুন নিজস্ব পদ
+newItem	নতুন জিনিস
+newLoc	নতুন
+newOnes	নতুন
+newTask	নতুন কাজ
+noAudit	এখনো কোনো পরিবর্তন নেই
+noBlock	ব্লক নেই
+noBlocks	এখনো কোনো ব্লক নেই
+noBlocksYet	এই বাগানে এখনো ব্লক নেই। মানচিত্রে আঁকুন।
+noCustomRoles	কোনো নিজস্ব পদ নেই
+noDashMeasure	ড্যাশবোর্ডে কোনো মাপ নেই
+noDashMeasureHint	সেটিংসে কোনো বিষয়ের "ড্যাশবোর্ডে দেখান" চালু করুন।
+noData	কোনো তথ্য নেই
+noHistory	এখনো কোনো ইতিহাস নেই
+noLogins	এই সময়ে কোনো লগইন নেই
+noMeasureItems	এখনো কোনো মাপের বিষয় নেই
+noMeasureItemsHint	সেটিংসে pH বা EC এর মতো বিষয় যোগ করুন।
+noMoves	এখনো কোনো রেকর্ড নেই
+noProblems	কোনো খোলা সমস্যা নেই
+noReadings	{s}-এর এখনো কোনো মাপ নেই
+noReviews	যাচাই করার কিছু নেই
+noSeasonHint	ফল বাঁধা বা তোলা লেখা হলে মৌসুম দেখাবে।
+noSeasonNow	এখন কোনো মৌসুম চলছে না
+noSeasonNowHint	প্রথম ফল বাঁধা থেকে মৌসুম শুরু হয়।
+noSeasonYet	এখনো কোনো মৌসুম নেই
+noSites	এখনো কোনো বাগান নেই
+noStockItems	গুদামে এখনো কোনো জিনিস নেই
+noStockItemsHint	আগে সার, কীটনাশক ও অন্যান্য জিনিস যোগ করুন।
+noTasks	কোনো কাজ নেই
+noTasksHint	অন্য তারিখ বা ফিল্টার দেখুন।
+noTasksToday	আজ কোনো কাজ নেই
+noTreesHint	শুরু করতে গাছের Excel ফাইল আনুন।
+noTreesYet	এখনো কোনো গাছ নেই
+noWorkersHere	এই বাগানে এখনো কোনো শ্রমিক নেই।
+noYieldHint	ফল তোলার কাজ অনুমোদিত হলে ফলন দেখাবে।
+noYieldYet	{y}-এর এখনো কোনো ফলন নেই
+nobodyHere	কাউকে পাওয়া যায়নি
+normalRange	স্বাভাবিক
+notDrawn	আঁকা হয়নি
+noteForWorkers	শ্রমিকদের জন্য নোট
+noteForWorkersPh	যেমন নদীর দিক থেকে শুরু করুন
+nothingFound	কিছু পাওয়া যায়নি
+nothingToReview	যাচাইয়ের অপেক্ষায় কিছু নেই
+nothingYet	এখনো কিছু নেই
+oldLoc	পুরোনো
+onMap	মানচিত্রে দেখুন
+openProblems	খোলা সমস্যা
+openTask	কাজ খুলুন
+openWorkerApp	শ্রমিক অ্যাপ খুলুন
+overNTrees	মোট {n}টি গাছ
+pastSeasonHint	এই সিস্টেমের আগের মৌসুমের জন্য। হাতে পূরণ করা হিসেবে চিহ্নিত হবে।
+peopleLead	যারা লগইন করতে পারেন সবাই। তারা ফোন নম্বর দিয়ে লগইন করেন।
+perBlock	ব্লক অনুযায়ী
+perTree	গাছ অনুযায়ী
+permission	অনুমতি
+person	ব্যক্তি
+personAdded	{n} যোগ হয়েছে
+phoneUsed	এই ফোন নম্বর আগেই ব্যবহার হয়েছে
+pickBlockFirst	একটি ব্লক বেছে নিন
+pickBlocks	ব্লক
+pickBlocksOpt	ব্লক (ঐচ্ছিক)
+pickDate	একটি তারিখ বেছে নিন
+pickPeopleFirst	শ্রমিক বেছে নিন
+pickType	কাজ বেছে নিন
+pin	পিন
+pinTop	উপরে পিন করুন
+planAmountPh	যেমন ২ বস্তা
+planTreesNote	পুরো বাগানের জন্য খালি রাখুন।
+planTreesPh	যেমন 1-50, 72, 80
+problem	সমস্যা
+problemsLead	বাগান থেকে জানানো সমস্যা। ম্যানেজার সমাধান চিহ্ন না দেওয়া পর্যন্ত গাছ লাল থাকে।
+prunePerDay	দিনে গাছ
+quantity	পরিমাণ
+quickPick	দ্রুত বাছাই
+quickPickHint	একটিতে চাপ দিন, বা নিচে নিজে লিখুন।
+reading	পড়া হচ্ছে…
+readings	মাপ
+recentLogins	সাম্প্রতিক লগইন
+recipeHint	সেটিংসে চালু থাকলে শ্রমিকরা কাজে এটি দেখবেন।
+recipePh	যেমন ১০টি গাছে ১ বস্তা, ২০০ লিটার পানিতে মেশান
+recordedPer	কীভাবে লেখা হয়
+recordedPerHint	গাছ অনুযায়ী: শ্রমিকরা গাছের নম্বর লেখেন। ব্লক অনুযায়ী: শুধু শুরু ও শেষ।
+redraw	আবার আঁকুন
+removeAsk	"{v}" সরাবেন?
+removePhoto	ছবি সরান
+reopen	আবার খুলুন
+reportedBy	জানিয়েছেন
+resetLayout	সাজানো আগের মতো করুন
+resolve	সমাধান হয়েছে
+resolveNote	কী করা হয়েছে?
+resolveNotePh	যেমন স্প্রে করা হয়েছে ও কাণ্ড পরিষ্কার করা হয়েছে
+resolvedToast	সমাধান চিহ্ন দেওয়া হয়েছে
+returnReason	কেন ফেরত পাঠাচ্ছেন?
+returnReasonPh	যেমন কত বস্তা ব্যবহার করেছেন লিখুন
+returnTask	ফেরত পাঠান
+returned	ফেরত পাঠানো হয়েছে
+returnedToast	শ্রমিকদের কাছে ফেরত পাঠানো হয়েছে
+reviewsLead	মাঠ থেকে গাছের তথ্যে পরিবর্তন, যেগুলোর সিদ্ধান্ত দরকার।
+roleName	পদের নাম
+roleNamePh	যেমন গুদামরক্ষক
+rolesLead	প্রতিটি স্তর কী দেখতে ও করতে পারে। প্রধান অ্যাডমিন সব সময় সব করতে পারেন।
+savedOutOfRange	সেভ হয়েছে। কিছু মান স্বাভাবিক সীমার বাইরে।
+searchPerson	নাম বা ফোন খুঁজুন
+searchTree	গাছের নম্বর খুঁজুন
+season	মৌসুম
+seasonGap	এত দিন পরে নতুন মৌসুম
+seasonGapHint	এত দিন ফল বাঁধা বা তোলা না হলে নতুন মৌসুম শুরু হয়।
+seasonLabel	{y} মৌসুম {n}
+seasonN	মৌসুম {n}
+seasonRecord	মৌসুমের রেকর্ড
+send	পাঠান
+sendTask	কাজ পাঠান
+sendTo	কাকে পাঠাবেন
+sent	পাঠানো হয়েছে
+show	দেখান
+showMore	আরও দেখান
+showOnDash	ড্যাশবোর্ডে দেখান
+showRecipe	শ্রমিকদের নিয়ম দেখান
+showRecipeNote	সার ও স্প্রের কাজে শ্রমিকরা জিনিসের নিয়ম দেখবেন।
+showingNofM	{m}টির মধ্যে {n}টি দেখানো হচ্ছে
+siteCode	বাগানের কোড
+siteCodeBad	১ থেকে ৪টি বড় হাতের অক্ষর দিন
+siteCodeHint	গাছের নম্বরের আগের অক্ষর, যেমন AX
+siteCodeUsed	এই কোড আগেই ব্যবহার হয়েছে
+siteHasTrees	এই বাগানে এখনো {n}টি গাছ আছে
+siteName	বাগানের নাম
+sitesHint	এই ব্যক্তি কোন কোন বাগানে কাজ করেন
+standard	মূল
+standardRoles	মূল স্তর
+status	অবস্থা
+stockIn	মাল এল
+stockInNotePh	যেমন সরবরাহকারীর কাছ থেকে কেনা
+stockItems	জিনিস
+stockLead	গুদামে কী আছে আর কী ব্যবহার হয়েছে।
+stockOk	মজুদ ঠিক আছে
+stockOut	মাল গেল
+stockOutNotePh	যেমন ব্লক ৩-এ ব্যবহার
+submittedAt	পাঠানোর সময়
+superAlways	প্রধান অ্যাডমিনের সব সময় সব অনুমতি থাকে
+taskSent	{n}টি কাজ পাঠানো হয়েছে
+tasksLead	তারিখ, বাগান ও অবস্থা অনুযায়ী সব কাজ।
+thisSeason	এই মৌসুম
+tied	বাঁধা
+time	সময়
+title	শিরোনাম
+todayProgress	আজকের অগ্রগতি
+todayTasks	আজকের কাজ
+total	মোট
+tree	গাছ
+treeExists	{id} আগেই আছে
+treeNumber	গাছের নম্বর
+treeNumberBad	নম্বর দিন, যেমন 25 বা 25A
+treeRows	গাছ
+treesLead	প্রতিটি গাছের ব্লক, জাত, লাগানোর তারিখ ও অবস্থা।
+typeLatLng	স্থানাঙ্ক লিখুন
+typeName	নাম
+typeNamePh	যেমন ব্যাগ পরানো
+unassigned	দেওয়া হয়নি
+undo	ফিরিয়ে নিন
+unit	একক
+unpin	পিন সরান
+updateLocGps	এখানে অবস্থান আপডেট করুন (GPS)
+updatedN	{n}টি আপডেট হয়েছে
+useNew	নতুনটি নিন
+varietyDiff	{a} → {b}
+waitingReview	যাচাইয়ের অপেক্ষায়
+whenWho	কখন ও কে
+where	কোথায়
+who	কে
+wholeYear	পুরো বছর
+withLocation	অবস্থান আছে
+workerFills	শ্রমিক যা পূরণ করবেন
+year	বছর
+yieldLead	বছর, মৌসুম, বাগান, ব্লক ও গাছ অনুযায়ী তোলা ফল।
+xBadCode	{sheet} সারি {row}: "{code}" {prefix} দিয়ে শুরু হয়নি
+xBadLatLng	{code}: অবস্থান ভুল মনে হচ্ছে, অবস্থান ছাড়া আনা হয়েছে
+xDup	{code} একাধিকবার আছে
+xNoHeader	শিট {sheet}: শিরোনামের সারি পাওয়া যায়নি
+g_team	দল
+g_system	সিস্টেম
+kind_tree	গাছ অনুযায়ী
+kind_block	ব্লক অনুযায়ী
+fm_off	বন্ধ
+fm_optional	ঐচ্ছিক
+fm_required	দরকারি
+flag_outside	দেওয়া ব্লকের বাইরে কাজ করেছেন
+flag_startOutside	ব্লকের বাইরে শুরু
+flag_endOutside	ব্লকের বাইরে শেষ
+flag_startNear	ব্লকের কাছে শুরু, ভেতরে নয়
+flag_variety	জাত গাছের তথ্যের সাথে মেলে না
+flag_location	অবস্থান রাখা অবস্থানের সাথে মেলে না
+flag_harvest	বাঁধার চেয়ে বেশি তোলা হয়েছে
+chk_variety	জাত পরিবর্তন
+chk_location	অবস্থান পরিবর্তন
+k_fertilizer	সার
+k_pesticide	কীটনাশক
+k_other	অন্যান্য
+ps_open	খোলা
+ps_seen	দেখা হয়েছে
+ps_resolved	সমাধান হয়েছে
+r_today	আজ
+r_tomorrow	আগামীকাল
+r_week	এই সপ্তাহ
+r_month	এই মাস
+r_quarter	গত ৩ মাস
+tf_all	সব
+tf_red	লাল
+tf_noloc	অবস্থান নেই
+tf_novar	জাত নেই
+tf_noplant	লাগানোর তারিখ নেই
+tf_dead	মৃত
+u_bag	বস্তা
+u_kg	কেজি
+u_L	লিটার
+u_bottle	বোতল
+u_pack	প্যাকেট
+u_g	গ্রাম
+u_ml	মি.লি.
+w_kpis	মূল সংখ্যা
+w_today	আজকের কাজ
+w_review	যাচাইয়ের অপেক্ষায়
+w_map	মানচিত্র
+w_season	এই মৌসুম
+w_problems	খোলা সমস্যা
+w_rank	এই মাসের সেরা শ্রমিক
+w_measure	মাপ
+w_stock	মজুদ কম
+w_news	ঘোষণা
+nf_taskSubmitted	{who} {type} পাঠিয়েছেন
+nf_review	{tree}: একটি পরিবর্তন যাচাই করতে হবে
+nf_measureOut	{s} {b}: {i} স্বাভাবিক সীমার বাইরে
+nf_lowStock	গুদামে মাল কমে যাচ্ছে
+perm_people	লোকজন
+perm_roles	পদ
+perm_trees	গাছ ও ব্লক
+perm_assign	কাজ দেওয়া
+perm_review	কাজ যাচাই
+perm_problems	সমস্যা সমাধান
+perm_stock	গুদাম
+perm_measure	মাপ
+perm_reports	রিপোর্ট
+perm_audit	পরিবর্তন ও লগইন তালিকা
+perm_settings	সেটিংস
+permd_people	লোক যোগ, সম্পাদনা ও মুছে ফেলা
+permd_roles	প্রতিটি স্তর কী করতে পারে তা বদলানো
+permd_trees	গাছ, ব্লক ও বাগান সম্পাদনা, Excel আনা
+permd_assign	কাজ বানানো ও বদলানো
+permd_review	কাজ অনুমোদন বা ফেরত পাঠানো
+permd_problems	সমস্যায় দেখা বা সমাধান চিহ্ন দেওয়া
+permd_stock	মাল আসা ও যাওয়া লেখা
+permd_measure	মাপ যোগ করা
+permd_reports	ফলন ও র‍্যাঙ্কিং দেখা
+permd_audit	কে কী বদলেছেন ও কে লগইন করেছেন দেখা
+permd_settings	অ্যাপের সেটিংস বদলানো
+set_general	সাধারণ
+set_sites	বাগান ও ব্লক
+set_types	কাজের ধরন
+set_varieties	জাত
+set_problems	সমস্যার ধরন
+set_measure	মাপের বিষয়
+set_units	গুদামের একক
+setd_general	মৌসুম, অবস্থান যাচাই ও গুদামের নিয়ম।
+setd_sites	আপনার বাগান ও সেগুলোর ব্লক।
+setd_types	প্রতিটি কাজে শ্রমিকরা কী লেখেন।
+setd_varieties	বেছে নেওয়ার জন্য ডুরিয়ানের জাত।
+setd_problems	শ্রমিকরা যে সমস্যাগুলো জানাতে পারেন।
+setd_measure	প্রতি ব্লকে হাতে নেওয়া মাপ।
+setd_units	গুদামের জিনিসের একক।
+a_announce	ঘোষণা দিয়েছেন
+a_autoAssign	গাছগুলো ব্লকে দিয়েছেন
+a_blockAdd	ব্লক যোগ করেছেন
+a_blockDelete	ব্লক মুছেছেন
+a_blockEdit	ব্লক সম্পাদনা করেছেন
+a_import	গাছ এনেছেন
+a_measure	মাপ সেভ করেছেন
+a_pastSeason	পুরোনো মৌসুম {t} পূরণ করেছেন
+a_permEdit	অনুমতি বদলেছেন
+a_roleDelete	পদ মুছেছেন
+a_roleSave	পদ সেভ করেছেন
+a_settings	সেটিংস বদলেছেন
+a_siteAdd	বাগান যোগ করেছেন
+a_siteDelete	বাগান মুছেছেন
+a_siteEdit	বাগান সম্পাদনা করেছেন
+a_stock	মজুদ লিখেছেন
+a_stockItemDelete	গুদামের জিনিস মুছেছেন
+a_stockItemSave	গুদামের জিনিস সেভ করেছেন
+a_stockMoveDelete	মজুদের রেকর্ড মুছেছেন
+a_taskApprove	কাজ অনুমোদন করেছেন
+a_taskCancel	কাজ বাতিল করেছেন
+a_taskEdit	কাজ সম্পাদনা করেছেন
+a_taskReturn	কাজ ফেরত পাঠিয়েছেন
+a_treeAdd	গাছ {t} যোগ করেছেন
+a_treeBatch	কয়েকটি গাছ বদলেছেন
+a_treeEdit	গাছ {t} সম্পাদনা করেছেন
+a_treeLocation	{t}-এর অবস্থান রেখেছেন
+a_userAdd	লোক যোগ করেছেন
+a_userEdit	লোকের তথ্য সম্পাদনা করেছেন
+a_userDelete	লোক মুছেছেন
+a_reviewApply	গাছের পরিবর্তন মেনে নিয়েছেন
+a_reviewKeep	গাছের পুরোনো তথ্য রেখেছেন
+appearance	চেহারা
+themeAutoHint	"ফোনের মতো" দিলে ফোন হালকা থাকলে হালকা চেহারা, গাঢ় থাকলে গাঢ় চেহারা দেখাবে।
+lightLooks	হালকা চেহারা
+darkLooks	গাঢ় চেহারা
+look_lke	LKE
+look_classic	ক্লাসিক
+look_paper	কাগজ
+look_mint	পুদিনা
+look_lavender	ল্যাভেন্ডার
+look_lkedark	LKE গাঢ়
+look_midnight	মাঝরাত
+look_oled	OLED কালো
+look_slate	স্লেট
+look_grape	আঙুর
+zoomIn	বড় করুন
+zoomOut	ছোট করুন
+ln_zh-Hans	সরল চীনা
+ln_zh-Hant	প্রচলিত চীনা
+ln_en	ইংরেজি
+ln_ms	মালয়
+ln_my	বর্মী
+ln_id	ইন্দোনেশীয়
+ln_vi	ভিয়েতনামী
+ln_th	থাই
+ln_km	খেমার
+ln_ne	নেপালি
+ln_bn	বাংলা
+superAdminName	প্রধান অ্যাডমিন
+mapTilesFail	মানচিত্রের ছবি লোড হচ্ছে না (সিগন্যাল নেই?)। গাছ আর আপনার GPS তবুও কাজ করবে।

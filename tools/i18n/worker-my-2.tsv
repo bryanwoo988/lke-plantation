@@ -1,0 +1,507 @@
+# မြန်မာ (part 2)
+app_mgmt	စီမံခန့်ခွဲမှု
+app_management	စီမံခန့်ခွဲမှု app
+acre	ဧက
+activeAccount	အကောင့် အသုံးပြုနေသည်
+addItem	ပစ္စည်းထည့်ရန်
+addMeasureItem	တိုင်းတာမည့်အရာ ထည့်ရန်
+addNew	အသစ်ထည့်ရန်…
+addPastSeason	ယခင်ရာသီ ထည့်ရန်
+addPerson	လူထည့်ရန်
+addPersonHint	ဒီဖုန်းနံပါတ်ဖြင့် ဝင်ရမည်
+addReading	မှတ်တမ်းထည့်ရန်
+addSite	ခြံထည့်ရန်
+addTaskType	အလုပ်အမျိုးအစား ထည့်ရန်
+addTree	အပင်ထည့်ရန်
+addTreeLocHint	အပင်နားတွင် ရပ်ပြီး GPS ခလုတ်ကို နှိပ်ပါ။ သို့မဟုတ် တည်နေရာကို ချန်ထားပြီး နောက်မှ ဖြည့်ပါ။
+addTreeRow	အပင်တစ်ပင် ထည့်ရန်
+allBlocks	ကွက်အားလုံး
+allLocated	အပင်တိုင်းတွင် တည်နေရာ ရှိပြီ
+allLocatedHint	အပင် {n} ပင်လုံးတွင် GPS တည်နေရာ ရှိသည်။
+allSites	ခြံအားလုံး
+allTypes	အမျိုးအစားအားလုံး
+alreadyThere	စာရင်းထဲတွင် ရှိပြီးသား
+alt	အမြင့်
+altM	ပင်လယ်ရေမျက်နှာပြင်အထက် {n} မီတာ
+amountPh	ဥပမာ 2 နာရီ၊ 300 လီတာ
+app	App
+applyN	{n} ပင်သို့ သုံးရန်
+approve	အတည်ပြုရန်
+approvedToast	အတည်ပြုပြီး
+area	ဧရိယာ
+assignedN	အပင် {n} ပင်ကို ကွက်များထဲ ထည့်ပြီး
+auditLead	စီမံခန့်ခွဲမှုနှင့် မန်နေဂျာများ၏ ပြောင်းလဲမှုတိုင်း၊ အသစ်ဆုံးက အပေါ်တွင်။
+autoAssign	အပင်များကို ကွက်ထဲ ထည့်ရန်
+autoAssignAsk	ကွက်တစ်ခုအတွင်း ရှိသော အပင်တိုင်းကို ထိုကွက်ထဲ ထည့်မလား။
+autoDeduct	ဂိုဒေါင်လက်ကျန်ကို အလိုအလျောက် နုတ်ရန်
+autoDeductHint	မြေဩဇာကျွေး သို့မဟုတ် ဆေးဖြန်း အလုပ် အတည်ပြုပြီးလျှင် သုံးသောပမာဏကို ဂိုဒေါင်မှ နုတ်မည်။
+autoDeductOff	လက်ကျန်ကို လက်ဖြင့်သာ ပြောင်းနိုင်သည်။
+autoDeductOn	အတည်ပြုပြီး မြေဩဇာကျွေးနှင့် ဆေးဖြန်း အလုပ်များက လက်ကျန်ကို အလိုအလျောက် နုတ်မည်။
+avgPerTree	တစ်ပင် ပျမ်းမျှ
+badLatLng	ဤပုံစံအတိုင်း ရိုက်ပါ- 3.8123, 101.8567
+badName	အမည် ထည့်ပါ
+balance	လက်ကျန်
+basedOn	{r} ကို အခြေခံသည်
+basedOnLevel	အခြေခံ အဆင့်
+batchSet	{f} ကို တစ်ပြိုင်နက် သတ်မှတ်ရန်
+blockN	ကွက် {n}
+blockName	ကွက်အမည်
+blocks	ကွက်များ
+blocksOutOfRange	ပုံမှန်အတိုင်းအတာ ကျော်နေသည်- {b}
+by	မှတ်သူ
+cancelTask	အလုပ် ပယ်ဖျက်ရန်
+cancelTaskAsk	ဒီအလုပ်ကို ပယ်ဖျက်မလား။ အလုပ်သမားများ မမြင်ရတော့ပါ။
+cantEditHigher	သင့်အဆင့် သို့မဟုတ် အထက်ရှိသူကို ပြင်၍မရပါ။
+cantEditSelf	ဒီမှာ ကိုယ့်ရာထူးကို ပြင်၍မရပါ။
+check	စစ်ဆေးရန်
+checkLead	အလုပ်ကို စစ်ဆေးပြီး အတည်ပြုပါ သို့မဟုတ် ပြန်ပို့ပါ။
+checkLeadEarly	မပို့ရသေးပါ။ ယခုအထိ လုပ်ပြီးသလောက်ကို ကြည့်နိုင်သည်။
+clear	ရှင်းရန်
+code	ကုဒ်
+customRole	စိတ်ကြိုက် ရာထူး
+customRoleHint	မဖြည့်လည်းရ။ စိတ်ကြိုက်ရာထူးက ဒီလူ မြင်နိုင်သည့်အရာနှင့် လုပ်နိုင်သည့်အရာကို ပြောင်းသည်။
+customRoles	စိတ်ကြိုက် ရာထူးများ
+customRolesHint	"ဂိုဒေါင်တာဝန်ခံ" ကဲ့သို့ ရာထူးကို စံအဆင့်တစ်ခုမှ ဖန်တီးပြီး ခွင့်ပြုချက်များကို ပြောင်းပါ။
+customize	စိတ်ကြိုက်ပြင်ရန်
+days	ရက်
+deleteBlockAsk	ကွက် {b} ကို ဖျက်မလား။ အပင်များ ကျန်မည်၊ သို့သော် ကွက်ထဲတွင် မရှိတော့ပါ။
+deleteItemAsk	{n} ကို ဖျက်မလား။ ယခင်မှတ်တမ်းများ ကျန်မည်။
+deleteMeasureAsk	ဒီတိုင်းတာမည့်အရာကို ဖျက်မလား။
+deleteMoveAsk	ဒီလက်ကျန်မှတ်တမ်းကို ဖျက်မလား။
+deleteNewsAsk	ဒီကြေညာချက်ကို ဖျက်မလား။
+deletePersonAsk	{n} ကို ဖျက်မလား။ နောက်ထပ် ဝင်၍ မရတော့ပါ။
+deleteReadingAsk	ဒီမှတ်တမ်းကို ဖျက်မလား။
+deleteRoleAsk	ရာထူး {r} ကို ဖျက်မလား။
+deleteRoleUsedAsk	လူ {n} ယောက် ဒီရာထူးကို သုံးနေသည်။ ၎င်းတို့ စံအဆင့်သို့ ပြန်သွားမည်။ ဖျက်မလား။
+deleteSiteAsk	ခြံ {s} ကို ဖျက်မလား။
+deleteTypeAsk	ဒီအလုပ်အမျိုးအစားကို ဖျက်မလား။ ယခင်အလုပ်များ ကျန်မည်။
+deleted	ဖျက်ပြီး
+diff	ပြောင်းလဲမှု
+doneOfN	{n} ခုတွင် {d} ခု ပြီး
+drawHint	ကွက်ထောင့်များ ထည့်ရန် မြေပုံပေါ် နှိပ်ပါ (ယခု {n} ခု)
+dropExcel	Excel ဖိုင်ကို ဒီမှာ ချပါ၊ သို့မဟုတ် နှိပ်ပြီး ရွေးပါ
+dropExcelHint	ခြံတစ်ခုလျှင် sheet တစ်ခု။ အပင်နံပါတ်၊ လတ္တီကျု၊ လောင်ဂျီကျု။
+editReading	မှတ်တမ်း ပြင်ရန်
+editTask	အလုပ် ပြင်ရန်
+editTree	အပင် {id} ပြင်ရန်
+enterAField	အနည်းဆုံး တစ်ခု ဖြည့်ပါ
+enterName	အမည် ထည့်ပါ
+enterQty	အရေအတွက် ထည့်ပါ
+enterTitle	ခေါင်းစဉ် ထည့်ပါ
+everyone	လူတိုင်း
+excelFail	ဒီဖိုင်ကို ဖတ်၍မရပါ
+exportExcel	Excel ထုတ်ရန်
+farMetres	တည်နေရာ စစ်ဆေးမည့် အကွာအဝေး
+farMetresHint	အပင်တည်နေရာအသစ်သည် အဟောင်းမှ ဤမျှ ဝေးလျှင် စစ်ဆေးရန် ပို့မည်။
+featMap	မြေပုံပေါ်တွင် အပင်တိုင်း
+featTeam	အဖွဲ့၊ အလုပ်နှင့် စစ်ဆေးမှု
+featYield	ရာသီ၊ ကွက်နှင့် အပင်အလိုက် အထွက်နှုန်း
+fillLocGps	ဒီနေရာကို တည်နေရာအဖြစ် သိမ်းရန် (GPS)
+fixKind	ပြဿနာ အမျိုးအစား ပြောင်းရန်
+fixLogNote	ပြောင်းလဲမှုများကို အလုပ်မှတ်တမ်းတွင် သိမ်းထားသည်။
+fixValues	တန်ဖိုး ပြင်ရန်
+flagged	အမှတ်အသားပါ
+fromTask	အလုပ်မှ
+girthCm	ပင်စည်လုံးပတ် (စင်တီမီတာ)
+girthTrend	လုံးပတ် ပြောင်းလဲမှု
+handFilled	လက်ဖြင့် ဖြည့်ထားသည်
+harvestVsTied	ခူးသော / ချည်ထားသော
+harvested	ခူးပြီး
+harvestedThisMonth	ဒီလ ခူးသော အသီး
+hasRecipe	ဖော်မြူလာ ပါသည်
+hereGps	အပင်နားတွင် ရှိနေသည်
+hiddenCard	ဖျောက်ထားသည်။ ပြန်ပြရန် မျက်လုံးကို နှိပ်ပါ။
+hide	ဖျောက်ရန်
+icon	သင်္ကေတ
+import	ထည့်သွင်းရန်
+importAsk	အပင် {n} ပင်ကို ခြံ {s} ခုထဲ ထည့်သွင်းမလား။
+importDone	အပင် {n} ပင် ထည့်သွင်းပြီး
+importExcel	Excel မှ ထည့်သွင်းရန်
+importLead	Excel ဖိုင်မှ အပင်နံပါတ်နှင့် GPS တည်နေရာ ထည့်သွင်းပါ။ စနစ်ထဲ ရှိပြီးသား အပင်များကို အပ်ဒိတ်လုပ်မည်။
+importN	အပင် {n} ပင် ထည့်သွင်းရန်
+inactive	ပိတ်ထား
+inactiveHint	ပိတ်ထားသော အကောင့်ဖြင့် ဝင်၍မရပါ။ မှတ်တမ်းများ ကျန်မည်။
+issues	တွေ့သော ပြဿနာများ
+item	ပစ္စည်း
+itemName	ပစ္စည်းအမည်
+itemNamePh	ဥပမာ NPK 15-15-15
+keepFilledFields	စနစ်ထဲ ရှိပြီးသားကို ထားရန်
+keepFilledHint	တည်နေရာ၊ မျိုး သို့မဟုတ် စိုက်သည့်ရက် ရှိပြီးသား အပင်များ မပြောင်းပါ။ အလွတ်များကိုသာ Excel မှ ဖြည့်မည်။
+keepOld	အဟောင်းထားရန်
+kind	အမျိုးအစား
+kpiPerDay	တစ်ရက် ပစ်မှတ် အပင်အရေအတွက်
+lastLogin	နောက်ဆုံးဝင်ချိန်
+lat	လတ္တီကျု
+layoutReset	မူလပုံစံ ပြန်ထားပြီး
+lng	လောင်ဂျီကျု
+locMissing	တည်နေရာ မရှိသေးပါ
+locSaved	တည်နေရာ သိမ်းပြီး (±{a} မီတာ)
+locShared	{w} နှင့် နေရာတူ
+locationDiff	တည်နေရာအသစ်သည် အဟောင်းမှ {m} မီတာ ဝေးသည်
+locationsLead	GPS တည်နေရာ မရှိသော သို့မဟုတ် အခြားအပင်နှင့် နေရာတူနေသော အပင်များ။ အပင်တိုင်းဆီ သွားပြီး တည်နေရာ သိမ်းပါ။
+loginHeroMgmt	ခြံအားလုံးကို မျက်နှာပြင်တစ်ခုတည်းမှ စီမံပါ
+loginTextMgmt	အပင်၊ အလုပ်၊ အထွက်နှုန်းနှင့် သင့်အဖွဲ့ အားလုံး တစ်နေရာတည်းတွင်။
+loginsLead	ဘယ်သူ၊ ဘယ်အချိန်၊ ဘယ် app ဖြင့်၊ ဘယ်နေရာမှ ဝင်သလဲ။
+lowAlert	ဤထက်နည်းလျှင် သတိပေးရန်
+lowAt	{n} {u} ကျန်လျှင် သတိပေးမည်
+lowStock	နည်းနေ
+makeTask	အလုပ်ဖန်တီးရန်
+managersAdd	မန်နေဂျာများ အလုပ်သမား ထည့်နိုင်သည်
+managersAddHint	ပိတ်ထားလျှင်- စီမံခန့်ခွဲမှုနှင့် အဓိက အက်ဒမင်သာ လူထည့်နိုင်သည်။
+markSeen	ကြည့်ပြီးဟု မှတ်ရန်
+maxNormal	ပုံမှန် အများဆုံး
+measureLead	ကွက်တိုင်းတွင် လက်ဖြင့် တိုင်းသော တန်ဖိုးများ၊ ဥပမာ pH နှင့် EC။
+minNormal	ပုံမှန် အနည်းဆုံး
+moveDown	အောက်သို့ ရွှေ့ရန်
+moveTreeAsk	သိမ်းထားသော တည်နေရာမှ {d} မီတာ ဝေးသည် (GPS ±{a} မီတာ)။ တည်နေရာအသစ်ကို သိမ်းမလား။
+moveUp	အပေါ်သို့ ရွှေ့ရန်
+movements	အဝင်အထွက် မှတ်တမ်း
+multiBlockNote	ကွက်တစ်ခုစီသည် သီးခြားအလုပ် တစ်ခု ဖြစ်မည်။
+nDoing	{n} ခု လုပ်နေဆဲ
+nNeedLoc	အပင် {n} ပင် တည်နေရာ လိုသည်
+nPeople	လူ {n} ယောက်
+nSelected	{n} ခု ရွေးထား
+nTasksNTrees	အလုပ် {a} ခု · အပင် {b} ပင်
+nTreeReviews	စစ်ဆေးရန် အပင်ပြောင်းလဲမှု {n} ခု
+nav_audit	ပြောင်းလဲမှု မှတ်တမ်း
+nav_dash	အကျဉ်းချုပ်
+nav_import	အပင် ထည့်သွင်းရန်
+nav_locations	တည်နေရာ မရှိသော အပင်
+nav_logins	ဝင်ရောက်မှု မှတ်တမ်း
+nav_people	လူများ
+nav_reviews	စစ်ဆေးရန်
+nav_roles	ရာထူးများ
+nav_settings	ဆက်တင်
+nav_trees	အပင်များ
+needBlocksFirst	မြေပုံပေါ်တွင် ကွက်များ အရင်ဆွဲပါ။
+newAnnouncement	ကြေညာချက်အသစ်
+newBlock	ကွက်အသစ်
+newCustomRole	စိတ်ကြိုက်ရာထူး အသစ်
+newItem	အရာအသစ်
+newLoc	အသစ်
+newOnes	အသစ်များ
+newTask	အလုပ်အသစ်
+noAudit	ပြောင်းလဲမှု မရှိသေးပါ
+noBlock	ကွက်မရှိ
+noBlocks	ကွက် မရှိသေးပါ
+noBlocksYet	ဒီခြံတွင် ကွက် မရှိသေးပါ။ မြေပုံပေါ်တွင် ဆွဲပါ။
+noCustomRoles	စိတ်ကြိုက်ရာထူး မရှိပါ
+noDashMeasure	အကျဉ်းချုပ်တွင် တိုင်းတာချက် မရှိပါ
+noDashMeasureHint	ဆက်တင်တွင် အရာတစ်ခုအတွက် "အကျဉ်းချုပ်တွင် ပြရန်" ကို ဖွင့်ပါ။
+noData	ဒေတာ မရှိပါ
+noHistory	မှတ်တမ်း မရှိသေးပါ
+noLogins	ဒီကာလအတွင်း ဝင်ရောက်မှု မရှိပါ
+noMeasureItems	တိုင်းတာမည့်အရာ မရှိသေးပါ
+noMeasureItemsHint	ဆက်တင်တွင် pH သို့မဟုတ် EC ကဲ့သို့ အရာများ ထည့်ပါ။
+noMoves	မှတ်တမ်း မရှိသေးပါ
+noProblems	မဖြေရှင်းရသေးသော ပြဿနာ မရှိပါ
+noReadings	{s} အတွက် မှတ်တမ်း မရှိသေးပါ
+noReviews	စစ်ဆေးရန် မရှိပါ
+noSeasonHint	အသီးချည် သို့မဟုတ် ရိတ်သိမ်း မှတ်ပြီးလျှင် ရာသီများ ပေါ်မည်။
+noSeasonNow	ယခု ရာသီ မရှိပါ
+noSeasonNowHint	ပထမဆုံး အသီးချည်ချိန်တွင် ရာသီ စမည်။
+noSeasonYet	ရာသီ မရှိသေးပါ
+noSites	ခြံ မရှိသေးပါ
+noStockItems	ဂိုဒေါင်တွင် ပစ္စည်း မရှိသေးပါ
+noStockItemsHint	မြေဩဇာ၊ ပိုးသတ်ဆေးနှင့် အခြားပစ္စည်းများ အရင်ထည့်ပါ။
+noTasks	အလုပ် မရှိပါ
+noTasksHint	အခြားရက် သို့မဟုတ် စစ်ထုတ်မှု စမ်းကြည့်ပါ။
+noTasksToday	ဒီနေ့ အလုပ်မရှိပါ
+noTreesHint	စတင်ရန် အပင် Excel ဖိုင်ကို ထည့်သွင်းပါ။
+noTreesYet	အပင် မရှိသေးပါ
+noWorkersHere	ဒီခြံတွင် အလုပ်သမား မရှိသေးပါ။
+noYieldHint	ရိတ်သိမ်းအလုပ်များ အတည်ပြုပြီးလျှင် အထွက်နှုန်း ပေါ်မည်။
+noYieldYet	{y} အတွက် အထွက်နှုန်း မရှိသေးပါ
+nobodyHere	ဘယ်သူမှ မတွေ့ပါ
+normalRange	ပုံမှန်
+notDrawn	မဆွဲရသေး
+noteForWorkers	အလုပ်သမားများအတွက် မှတ်ချက်
+noteForWorkersPh	ဥပမာ မြစ်ဘက်မှ စပါ
+nothingFound	ဘာမှ မတွေ့ပါ
+nothingToReview	စစ်ဆေးရန် စောင့်နေသည် မရှိပါ
+nothingYet	ဘာမှ မရှိသေးပါ
+oldLoc	အဟောင်း
+onMap	မြေပုံပေါ်တွင်
+openProblems	မဖြေရှင်းရသေးသော ပြဿနာ
+openTask	အလုပ် ဖွင့်ရန်
+openWorkerApp	အလုပ်သမား app ဖွင့်ရန်
+overNTrees	အပင် {n} ပင်တွင်
+pastSeasonHint	ဒီစနစ် မတိုင်မီ ရာသီများအတွက်။ လက်ဖြင့် ဖြည့်ထားသည်ဟု မှတ်မည်။
+peopleLead	ဝင်နိုင်သူ အားလုံး။ ဖုန်းနံပါတ်ဖြင့် ဝင်သည်။
+perBlock	ကွက်အလိုက်
+perTree	အပင်အလိုက်
+permission	ခွင့်ပြုချက်
+person	လူ
+personAdded	{n} ထည့်ပြီး
+phoneUsed	ဒီဖုန်းနံပါတ်ကို သုံးပြီးသား
+pickBlockFirst	ကွက် ရွေးပါ
+pickBlocks	ကွက်များ
+pickBlocksOpt	ကွက်များ (မဖြည့်လည်းရ)
+pickDate	ရက်စွဲ ရွေးပါ
+pickPeopleFirst	အလုပ်သမား ရွေးပါ
+pickType	အလုပ် ရွေးပါ
+pin	ထိပ်တွင်ထားရန်
+pinTop	အပေါ်ဆုံးတွင် ထားရန်
+planAmountPh	ဥပမာ 2 အိတ်
+planTreesNote	ခြံတစ်ခုလုံးအတွက်ဆိုလျှင် ချန်ထားပါ။
+planTreesPh	ဥပမာ 1-50, 72, 80
+problem	ပြဿနာ
+problemsLead	ခြံများမှ တင်ပြသော ပြဿနာများ။ မန်နေဂျာ ဖြေရှင်းပြီးဟု မမှတ်မချင်း အပင်သည် အနီရောင် ဖြစ်နေမည်။
+prunePerDay	တစ်ရက် အပင်အရေအတွက်
+quantity	အရေအတွက်
+quickPick	အမြန်ရွေး
+quickPickHint	တစ်ခု နှိပ်ပါ၊ သို့မဟုတ် အောက်တွင် ကိုယ်တိုင် ရေးပါ။
+reading	ဖတ်နေသည်…
+readings	မှတ်တမ်းများ
+recentLogins	မကြာသေးမီ ဝင်ရောက်မှု
+recipeHint	ဆက်တင်တွင် ဖွင့်ထားလျှင် အလုပ်သမားများ အလုပ်ထဲတွင် မြင်ရမည်။
+recipePh	ဥပမာ အပင် 10 ပင်လျှင် 1 အိတ်၊ ရေ 200 လီတာနှင့် ရောပါ
+recordedPer	မှတ်ပုံ
+recordedPerHint	အပင်အလိုက်- အလုပ်သမားများ အပင်နံပါတ် ရိုက်သည်။ ကွက်အလိုက်- စတင်နှင့် ပြီးဆုံး သာ။
+redraw	ပြန်ဆွဲရန်
+removeAsk	"{v}" ကို ဖယ်မလား။
+removePhoto	ဓာတ်ပုံ ဖယ်ရန်
+reopen	ပြန်ဖွင့်ရန်
+reportedBy	တင်ပြသူ
+resetLayout	မူလပုံစံ ပြန်ထားရန်
+resolve	ဖြေရှင်းပြီး
+resolveNote	ဘာလုပ်ခဲ့သလဲ။
+resolveNotePh	ဥပမာ ဆေးဖြန်းပြီး ပင်စည်ကို သန့်ရှင်းခဲ့သည်
+resolvedToast	ဖြေရှင်းပြီးဟု မှတ်ပြီး
+returnReason	ဘာကြောင့် ပြန်ပို့သလဲ။
+returnReasonPh	ဥပမာ ဘယ်နှစ်အိတ် သုံးသလဲ ရေးပါ
+returnTask	ပြန်ပို့ရန်
+returned	ပြန်ပို့ပြီး
+returnedToast	အလုပ်သမားများထံ ပြန်ပို့ပြီး
+reviewsLead	ခြံမှ အပင်အချက်အလက် ပြောင်းလဲမှုများ၊ ဆုံးဖြတ်ရန် လိုသည်။
+roleName	ရာထူးအမည်
+roleNamePh	ဥပမာ ဂိုဒေါင်တာဝန်ခံ
+rolesLead	အဆင့်တိုင်း မြင်နိုင်သည့်အရာနှင့် လုပ်နိုင်သည့်အရာ။ အဓိက အက်ဒမင်သည် အမြဲ အားလုံး လုပ်နိုင်သည်။
+savedOutOfRange	သိမ်းပြီး။ တန်ဖိုးအချို့ ပုံမှန်အတိုင်းအတာ ကျော်နေသည်။
+searchPerson	အမည် သို့မဟုတ် ဖုန်း ရှာရန်
+searchTree	အပင်နံပါတ် ရှာရန်
+season	ရာသီ
+seasonGap	ရာသီအသစ် စမည့် ရက်ခြား
+seasonGapHint	အသီးချည် သို့မဟုတ် ရိတ်သိမ်း မရှိဘဲ ဤမျှ ကြာလျှင် ရာသီအသစ် စမည်။
+seasonLabel	{y} ရာသီ {n}
+seasonN	ရာသီ {n}
+seasonRecord	ရာသီ မှတ်တမ်း
+send	ပို့ရန်
+sendTask	အလုပ် ပို့ရန်
+sendTo	ပို့မည့်သူ
+sent	ပို့ပြီး
+show	ပြရန်
+showMore	ထပ်ပြရန်
+showOnDash	အကျဉ်းချုပ်တွင် ပြရန်
+showRecipe	အလုပ်သမားများကို ဖော်မြူလာ ပြရန်
+showRecipeNote	မြေဩဇာကျွေးနှင့် ဆေးဖြန်း အလုပ်များတွင် အလုပ်သမားများ ပစ္စည်း၏ ဖော်မြူလာကို မြင်ရမည်။
+showingNofM	{m} ခုအနက် {n} ခု ပြနေသည်
+siteCode	ခြံကုဒ်
+siteCodeBad	စာလုံးကြီး ၁ မှ ၄ လုံး သုံးပါ
+siteCodeHint	အပင်နံပါတ်ရှေ့က စာလုံးများ၊ ဥပမာ AX
+siteCodeUsed	ဒီကုဒ်ကို သုံးပြီးသား
+siteHasTrees	ဒီခြံတွင် အပင် {n} ပင် ရှိနေသေးသည်
+siteName	ခြံအမည်
+sitesHint	ဒီလူ အလုပ်လုပ်သော ခြံများ
+standard	စံ
+standardRoles	စံ အဆင့်များ
+status	အခြေအနေ
+stockIn	အဝင်
+stockInNotePh	ဥပမာ ပေးသွင်းသူထံမှ ဝယ်သည်
+stockItems	ပစ္စည်းများ
+stockLead	ဂိုဒေါင်တွင် ဘာရှိသလဲ၊ ဘာသုံးပြီးသလဲ။
+stockOk	လက်ကျန် လုံလောက်သည်
+stockOut	အထွက်
+stockOutNotePh	ဥပမာ ကွက် 3 တွင် သုံးသည်
+submittedAt	ပို့ချိန်
+superAlways	အဓိက အက်ဒမင်တွင် ခွင့်ပြုချက်အားလုံး အမြဲရှိသည်
+taskSent	အလုပ် {n} ခု ပို့ပြီး
+tasksLead	ရက်စွဲ၊ ခြံနှင့် အခြေအနေအလိုက် အလုပ်အားလုံး။
+thisSeason	ဒီရာသီ
+tied	ချည်ပြီး
+time	အချိန်
+title	ခေါင်းစဉ်
+todayProgress	ဒီနေ့ တိုးတက်မှု
+todayTasks	ဒီနေ့ အလုပ်များ
+total	စုစုပေါင်း
+tree	အပင်
+treeExists	{id} ရှိပြီးသား
+treeNumber	အပင်နံပါတ်
+treeNumberBad	25 သို့မဟုတ် 25A ကဲ့သို့ နံပါတ် သုံးပါ
+treeRows	အပင်များ
+treesLead	အပင်တိုင်း၏ ကွက်၊ မျိုး၊ စိုက်သည့်ရက်နှင့် အခြေအနေ။
+typeLatLng	ကိုဩဒိနိတ် ရိုက်ရန်
+typeName	အမည်
+typeNamePh	ဥပမာ အိတ်စွပ်
+unassigned	မသတ်မှတ်ရသေး
+undo	နောက်ပြန်ရန်
+unit	ယူနစ်
+unpin	ထိပ်မှ ဖယ်ရန်
+updateLocGps	ဒီနေရာဖြင့် တည်နေရာ အပ်ဒိတ်လုပ်ရန် (GPS)
+updatedN	{n} ခု အပ်ဒိတ်လုပ်ပြီး
+useNew	အသစ်သုံးရန်
+varietyDiff	{a} → {b}
+waitingReview	စစ်ဆေးရန် စောင့်နေ
+whenWho	ရက်စွဲနှင့် အလုပ်သမား
+where	ဘယ်မှာ
+who	ဘယ်သူ
+wholeYear	တစ်နှစ်လုံး
+withLocation	တည်နေရာ ရှိ
+workerFills	အလုပ်သမား ဖြည့်ရမည်
+year	နှစ်
+yieldLead	နှစ်၊ ရာသီ၊ ခြံ၊ ကွက်နှင့် အပင်အလိုက် ခူးသော အသီးများ။
+xBadCode	{sheet} အတန်း {row}- "{code}" သည် {prefix} ဖြင့် မစပါ
+xBadLatLng	{code}- တည်နေရာ မှားပုံရသည်၊ တည်နေရာမပါဘဲ ထည့်သွင်းသည်
+xDup	{code} တစ်ကြိမ်ထက်ပို ပါနေသည်
+xNoHeader	Sheet {sheet}- ခေါင်းစဉ်အတန်း မတွေ့ပါ
+g_team	အဖွဲ့
+g_system	စနစ်
+kind_tree	အပင်အလိုက်
+kind_block	ကွက်အလိုက်
+fm_off	မသုံး
+fm_optional	မဖြည့်လည်းရ
+fm_required	ဖြည့်ရမည်
+flag_outside	သတ်မှတ်ကွက်ပြင်ပတွင် အလုပ်လုပ်သည်
+flag_startOutside	ကွက်ပြင်ပတွင် စတင်သည်
+flag_endOutside	ကွက်ပြင်ပတွင် ပြီးဆုံးသည်
+flag_startNear	ကွက်အနီးတွင် စတင်သည်၊ အတွင်းမဟုတ်
+flag_variety	မျိုးသည် အပင်အချက်အလက်နှင့် မတူ
+flag_location	တည်နေရာသည် သိမ်းထားသည်နှင့် မတူ
+flag_harvest	ချည်ထားသည်ထက် ပိုခူးသည်
+chk_variety	မျိုး ပြောင်းလဲမှု
+chk_location	တည်နေရာ ပြောင်းလဲမှု
+k_fertilizer	မြေဩဇာ
+k_pesticide	ပိုးသတ်ဆေး
+k_other	အခြား
+ps_open	မကိုင်တွယ်ရသေး
+ps_seen	ကြည့်ပြီး
+ps_resolved	ဖြေရှင်းပြီး
+r_today	ဒီနေ့
+r_tomorrow	မနက်ဖြန်
+r_week	ဒီအပတ်
+r_month	ဒီလ
+r_quarter	လွန်ခဲ့သော ၃ လ
+tf_all	အားလုံး
+tf_red	အနီ
+tf_noloc	တည်နေရာမရှိ
+tf_novar	မျိုးမရှိ
+tf_noplant	စိုက်ရက်မရှိ
+tf_dead	သေ
+u_bag	အိတ်
+u_kg	ကီလို
+u_L	လီတာ
+u_bottle	ပုလင်း
+u_pack	ဘူး
+u_g	ဂရမ်
+u_ml	မီလီလီတာ
+w_kpis	အဓိက ကိန်းဂဏန်းများ
+w_today	ဒီနေ့ အလုပ်
+w_review	စစ်ဆေးရန် စောင့်နေ
+w_map	မြေပုံ
+w_season	ဒီရာသီ အထွက်
+w_problems	မဖြေရှင်းရသေးသော ပြဿနာ
+w_rank	ဒီလ ထိပ်တန်း အလုပ်သမား
+w_measure	တိုင်းတာချက်
+w_stock	လက်ကျန်နည်း
+w_news	ကြေညာချက်များ
+nf_taskSubmitted	{who} သည် {type} ကို ပို့သည်
+nf_review	{tree}- ပြောင်းလဲမှုကို စစ်ဆေးရန် လိုသည်
+nf_measureOut	{s} {b}- {i} ပုံမှန်အတိုင်းအတာ ကျော်နေသည်
+nf_lowStock	ဂိုဒေါင် လက်ကျန် နည်းနေသည်
+perm_people	လူများ
+perm_roles	ရာထူးများ
+perm_trees	အပင်နှင့် ကွက်များ
+perm_assign	အလုပ်ပေးရန်
+perm_review	အလုပ်စစ်ဆေးရန်
+perm_problems	ပြဿနာ ဖြေရှင်းရန်
+perm_stock	ဂိုဒေါင်
+perm_measure	တိုင်းတာချက်
+perm_reports	အစီရင်ခံစာ
+perm_audit	ပြောင်းလဲမှုနှင့် ဝင်ရောက်မှု မှတ်တမ်း
+perm_settings	ဆက်တင်
+permd_people	လူ ထည့်၊ ပြင်၊ ဖျက်ရန်
+permd_roles	အဆင့်တိုင်း လုပ်နိုင်သည့်အရာ ပြောင်းရန်
+permd_trees	အပင်၊ ကွက်၊ ခြံ ပြင်ရန်၊ Excel ထည့်သွင်းရန်
+permd_assign	အလုပ် ဖန်တီး၊ ပြောင်းရန်
+permd_review	အလုပ်ကို အတည်ပြု သို့မဟုတ် ပြန်ပို့ရန်
+permd_problems	ပြဿနာကို ကြည့်ပြီး သို့မဟုတ် ဖြေရှင်းပြီးဟု မှတ်ရန်
+permd_stock	ဂိုဒေါင် အဝင်အထွက် မှတ်ရန်
+permd_measure	တိုင်းတာမှတ်တမ်း ထည့်ရန်
+permd_reports	အထွက်နှုန်းနှင့် အဆင့် ကြည့်ရန်
+permd_audit	ဘယ်သူ ဘာပြောင်းသလဲ၊ ဘယ်သူ ဝင်သလဲ ကြည့်ရန်
+permd_settings	app ဆက်တင် ပြောင်းရန်
+set_general	အထွေထွေ
+set_sites	ခြံနှင့် ကွက်များ
+set_types	အလုပ်အမျိုးအစားများ
+set_varieties	မျိုးများ
+set_problems	ပြဿနာ အမျိုးအစားများ
+set_measure	တိုင်းတာမည့်အရာများ
+set_units	ဂိုဒေါင် ယူနစ်များ
+setd_general	ရာသီ၊ တည်နေရာစစ်ဆေးမှုနှင့် ဂိုဒေါင် စည်းမျဉ်းများ။
+setd_sites	သင့်ခြံများနှင့် ကွက်များ။
+setd_types	အလုပ်အမျိုးအစားတိုင်းအတွက် အလုပ်သမား ဘာမှတ်ရမလဲ။
+setd_varieties	ရွေးနိုင်သော ဒူးရင်းမျိုးများ။
+setd_problems	အလုပ်သမားများ တင်ပြနိုင်သော ပြဿနာ အမျိုးအစားများ။
+setd_measure	ကွက်တိုင်းတွင် လက်ဖြင့် တိုင်းသော အရာများ။
+setd_units	ဂိုဒေါင်ပစ္စည်းများ၏ ယူနစ်။
+a_announce	ကြေညာချက် တင်သည်
+a_autoAssign	အပင်များကို ကွက်ထဲ ထည့်သည်
+a_blockAdd	ကွက် ထည့်သည်
+a_blockDelete	ကွက် ဖျက်သည်
+a_blockEdit	ကွက် ပြင်သည်
+a_import	အပင် ထည့်သွင်းသည်
+a_measure	တိုင်းတာချက် သိမ်းသည်
+a_pastSeason	ယခင်ရာသီ {t} ဖြည့်သည်
+a_permEdit	ခွင့်ပြုချက် ပြောင်းသည်
+a_roleDelete	ရာထူး ဖျက်သည်
+a_roleSave	ရာထူး သိမ်းသည်
+a_settings	ဆက်တင် ပြောင်းသည်
+a_siteAdd	ခြံ ထည့်သည်
+a_siteDelete	ခြံ ဖျက်သည်
+a_siteEdit	ခြံ ပြင်သည်
+a_stock	လက်ကျန် မှတ်သည်
+a_stockItemDelete	ဂိုဒေါင်ပစ္စည်း ဖျက်သည်
+a_stockItemSave	ဂိုဒေါင်ပစ္စည်း သိမ်းသည်
+a_stockMoveDelete	လက်ကျန်မှတ်တမ်း ဖျက်သည်
+a_taskApprove	အလုပ် အတည်ပြုသည်
+a_taskCancel	အလုပ် ပယ်ဖျက်သည်
+a_taskEdit	အလုပ် ပြင်သည်
+a_taskReturn	အလုပ် ပြန်ပို့သည်
+a_treeAdd	အပင် {t} ထည့်သည်
+a_treeBatch	အပင်အများ ပြောင်းသည်
+a_treeEdit	အပင် {t} ပြင်သည်
+a_treeLocation	{t} ၏ တည်နေရာ သိမ်းသည်
+a_userAdd	လူ ထည့်သည်
+a_userEdit	လူ ပြင်သည်
+a_userDelete	လူ ဖျက်သည်
+a_reviewApply	အပင်ပြောင်းလဲမှုကို လက်ခံသည်
+a_reviewKeep	အပင်အချက်အလက် အဟောင်းကို ထားသည်
+appearance	အသွင်အပြင်
+themeAutoHint	"ဖုန်းအတိုင်း" ဆိုလျှင် ဖုန်းအလင်းဖြစ်ချိန် အလင်းအသွင်၊ ဖုန်းအမှောင်ဖြစ်ချိန် အမှောင်အသွင် သုံးမည်။
+lightLooks	အလင်း အသွင်များ
+darkLooks	အမှောင် အသွင်များ
+look_lke	LKE
+look_classic	ဂန္ထဝင်
+look_paper	စက္ကူ
+look_mint	ပူစီနံ
+look_lavender	လာဗင်ဒါ
+look_lkedark	LKE အမှောင်
+look_midnight	သန်းခေါင်
+look_oled	OLED အနက်
+look_slate	ကျောက်သင်ပုန်း
+look_grape	စပျစ်
+zoomIn	ချဲ့ရန်
+zoomOut	ချုံ့ရန်
+ln_zh-Hans	တရုတ် (ရိုးရှင်း)
+ln_zh-Hant	တရုတ် (ရိုးရာ)
+ln_en	အင်္ဂလိပ်
+ln_ms	မလေး
+ln_my	မြန်မာ
+ln_id	အင်ဒိုနီးရှား
+ln_vi	ဗီယက်နမ်
+ln_th	ထိုင်း
+ln_km	ခမာ
+ln_ne	နီပေါ
+ln_bn	ဘင်္ဂါလီ
+superAdminName	အဓိက အက်ဒမင်
+mapTilesFail	မြေပုံပုံ မတင်နိုင်ပါ (လိုင်းမရှိလို့လား?)။ အပင်များနှင့် သင့် GPS ဆက်သုံးနိုင်ပါသည်။

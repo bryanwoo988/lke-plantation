@@ -202,3 +202,32 @@ layerSat	Satellite	卫星图	Satelit
 layerStd	Map	地图	Peta
 layerStreet	Streets	街道图	Jalan
 layerTopo	Terrain	地形图	Rupa bumi
+appearance	Appearance	外观	Rupa
+themeAutoHint	"Follow phone" uses the light look when the phone is light and the dark look when it is dark.	「跟随手机」时，手机是浅色就用浅色外观，深色就用深色外观。	"Ikut telefon" guna rupa cerah bila telefon cerah, dan rupa gelap bila telefon gelap.
+lightLooks	Light looks	浅色外观	Rupa cerah
+darkLooks	Dark looks	深色外观	Rupa gelap
+look_lke	LKE	LKE 公司	LKE
+look_classic	Classic	经典	Klasik
+look_paper	Paper	纸张	Kertas
+look_mint	Mint	薄荷	Pudina
+look_lavender	Lavender	薰衣草	Lavender
+look_lkedark	LKE dark	LKE 深色	LKE gelap
+look_midnight	Midnight	午夜	Tengah malam
+look_oled	OLED black	纯黑 OLED	Hitam OLED
+look_slate	Slate	石板	Batu loh
+look_grape	Grape	葡萄	Anggur
+zoomIn	Zoom in	放大	Zum masuk
+zoomOut	Zoom out	缩小	Zum keluar
+ln_zh-Hans	Simplified Chinese	简体中文	Bahasa Cina (Ringkas)
+ln_zh-Hant	Traditional Chinese	繁体中文	Bahasa Cina (Tradisional)
+ln_en	English	英文	Bahasa Inggeris
+ln_ms	Malay	马来文	Bahasa Melayu
+ln_my	Burmese	缅甸文	Bahasa Myanmar
+ln_id	Indonesian	印尼文	Bahasa Indonesia
+ln_vi	Vietnamese	越南文	Bahasa Vietnam
+ln_th	Thai	泰文	Bahasa Thai
+ln_km	Khmer	高棉文	Bahasa Khmer
+ln_ne	Nepali	尼泊尔文	Bahasa Nepal
+ln_bn	Bengali	孟加拉文	Bahasa Bengali
+superAdminName	Super Admin	超级管理员	Pentadbir Super
+mapTilesFail	The map picture can't load (no signal?). Trees and your GPS still work.	地图底图载入不到（可能没网络）。树和你的位置照样可以用。	Gambar peta tidak dapat dimuat (tiada isyarat?). Pokok dan GPS anda masih berfungsi.

@@ -80,6 +80,7 @@
   // ---------- small helpers ----------
   const INTL = {'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', en: 'en-MY', ms: 'ms-MY', my: 'my-MM', id: 'id-ID', vi: 'vi-VN', th: 'th-TH', km: 'km-KH', bn: 'bn-BD', ne: 'ne-NP'};
   const loc = () => INTL[DP.lang] || 'en';
+  DP.locale = loc;
   const asDate = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T12:00:00') : new Date(DP.toMs(v));
   const fmt = {
     date: v => v ? new Intl.DateTimeFormat(loc(), {year: 'numeric', month: 'short', day: 'numeric'}).format(asDate(v)) : '',
@@ -148,7 +149,7 @@
     return m;
   }
   function langMenu(anchor, langs) {
-    menu(anchor, DP.LANGS.filter(l => langs.includes(l.id)).map(l => ({id: l.id, label: l.name, on: l.id === DP.lang})), id => DP.setLang(id));
+    menu(anchor, DP.LANGS.filter(l => langs.includes(l.id)).map(l => ({id: l.id, label: DP.langBoth(l.id), on: l.id === DP.lang})), id => DP.setLang(id));
   }
   const langSeg = langs => `<div class="langsw" role="group" aria-label="${esc(t('language'))}">${DP.LANGS.filter(l => langs.includes(l.id)).map(l => `<button data-lang="${l.id}" class="${l.id === DP.lang ? 'on' : ''}" title="${esc(l.name)}">${esc(l.short)}</button>`).join('')}</div>`;
 
@@ -292,5 +293,23 @@
   // Mobile page title (desktop shows it in the top bar)
   const mtitle = (title, sub = '') => `<div class="mtitle"><h1>${esc(title)}</h1>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
 
-  window.DPUI = {icon, LOGO, fmt, av, roleName, pill, empty, toast, sheet, ask, menu, langMenu, loginScreen, shell, mtitle, hash};
+  // Appearance: light / dark / follow the phone, and a look for each side (company look first)
+  function themePicker() {
+    const looks = side => DP.LOOKS[side].map(n => { const [bg, sf, ac] = DP.LOOK_COLOURS[n], on = DP.lookOf(side) === n;
+      return `<button type="button" class="look${on ? ' on' : ''}" data-side="${side}" data-look="${n}" aria-pressed="${on}"><span class="look-prev" style="background:${bg}"><span class="look-card" style="background:${sf}"><i style="background:${ac}"></i><b></b></span></span><span class="look-name">${esc(t('look_' + n))}</span></button>`; }).join('');
+    return `<div class="stack" data-themepick><div class="seg full" data-mode>${['auto', 'light', 'dark'].map(k => `<button type="button" data-v="${k}" class="${DP.themeOf() === k ? 'on' : ''}">${esc(t('theme_' + k))}</button>`).join('')}</div>
+      <p class="muted sm">${esc(t('themeAutoHint'))}</p>
+      <div><div class="looks-l">${esc(t('lightLooks'))}</div><div class="looks">${looks('light')}</div></div>
+      <div><div class="looks-l">${esc(t('darkLooks'))}</div><div class="looks">${looks('dark')}</div></div></div>`;
+  }
+  function bindThemePicker(root, redraw) {
+    const box = $('[data-themepick]', root); if (!box) return;
+    box.onclick = e => {
+      const m = e.target.closest('[data-mode] [data-v]'); if (m) DP.setTheme(m.dataset.v);
+      const l = e.target.closest('[data-look]'); if (l) DP.setLook(l.dataset.side, l.dataset.look);
+      if (m || l) { if (redraw) redraw(); else { box.outerHTML = themePicker(); bindThemePicker(root); } }
+    };
+  }
+  function themeSheet() { const s = sheet({title: t('appearance'), body: themePicker()}); bindThemePicker(s.el); return s; }
+  window.DPUI = {themePicker, bindThemePicker, themeSheet, icon, LOGO, fmt, av, roleName, pill, empty, toast, sheet, ask, menu, langMenu, loginScreen, shell, mtitle, hash};
 })();

@@ -102,7 +102,7 @@
           const g = h => ({lat: (c[0][0] + c[2][0]) / 2 + (rnd() - .5) * .0003, lng: (c[0][1] + c[2][1]) / 2 + (rnd() - .5) * .0003, acc: ri(4, 15), at: at(d, h)});
           const out = rnd() < .06;
           tasks.push({id: id('tk'), data: {type, kind: 'block', site: s.id, block: b.id, date: d, assignees: [w], doneBy: [w], planTrees: [], note: '', plan: {}, entries: {}, treeIds: [],
-            values: type === 'fertilize' ? {product: 'NPK 15-15-15', amount: ri(4, 12)} : type === 'spray' ? {product: 'Fungicide', amount: ri(40, 120), weather: 'sunny'} : {percent: 100},
+            values: type === 'fertilize' ? {product: 'NPK 15-15-15', amount: ri(4, 12)} : type === 'spray' ? {product: '杀菌剂', amount: ri(40, 120), weather: 'sunny'} : {percent: 100},
             by: managerOf(s.id), status: 'approved', returnedCount: 0, createdAt: at(d, 7), review: {by: managerOf(s.id), at: at(d, 18), result: 'approved'},
             sessions: {[id('s')]: {by: w, startAt: at(d, 8), endAt: at(d, 11), startGps: g(8), endGps: g(11), startBlock: {block: out ? null : b.id, inside: !out, dist: out ? 140 : 0}, endBlock: {block: b.id, inside: true, dist: 0}}}}});
         }
@@ -111,9 +111,9 @@
     // ---- today and tomorrow ----
     const tA = USERS[3].id, tB = USERS[4].id;
     const todayTask = (type, site, b, who, status, extra = {}) => tasks.push({id: id('tk'), data: {type, kind: ['tie', 'harvest', 'prune', 'measure'].includes(type) ? 'tree' : 'block', site, block: b, date: extra.date || today, assignees: who, doneBy: [], planTrees: [], note: extra.note || '', plan: extra.plan || {}, values: {}, by: managerOf(site), byName: '', status, entries: extra.entries || {}, sessions: extra.sessions || {}, treeIds: extra.treeIds || [], returnedCount: extra.returnedCount || 0, createdAt: Date.now() - 864e5, review: extra.review || null}});
-    todayTask('prune', 'DA', 'DA_b1', [tA, tB], 'todo', {note: '先修下面的枝 / Prune the low branches first'});
+    todayTask('prune', 'DA', 'DA_b1', [tA, tB], 'todo', {note: '先修下面的枝'});
     todayTask('water', 'DA', 'DA_b2', [tA], 'todo');
-    todayTask('fertilize', 'DA', 'DA_b3', [tB], 'returned', {returnedCount: 1, review: {by: USERS[1].id, byName: USERS[1].name, at: Date.now() - 36e5, result: 'returned', reason: '请写用了几包 / Please write how many bags'}});
+    todayTask('fertilize', 'DA', 'DA_b3', [tB], 'returned', {returnedCount: 1, review: {by: USERS[1].id, byName: USERS[1].name, at: Date.now() - 36e5, result: 'returned', reason: '请写用了几包'}});
     todayTask('spray', 'DB', 'DB_b1', workersOf('DB'), 'todo', {date: add(today, 1)});
     todayTask('weed', 'DA', 'DA_b1', [tA], 'todo', {date: add(today, 1)});
     { // one waiting for checking, with a harvest count above tying
@@ -127,12 +127,12 @@
     await S().setMany('siteDays', Object.entries(days).map(([s, d]) => ({id: s, data: {days: d}})));
 
     // ---- problems ----
-    const probs = [['DA-23', 'pest', '树干有小洞，好像有虫 / Small holes in the trunk', 'open', 1], ['DA-57', 'disease', '叶子黄，一边干 / Leaves turning yellow', 'open', 3],
-      ['DB-40', 'trunkCrack', '', 'seen', 6], ['DC-12', 'waterlog', '下雨后积水 / Water stays after rain', 'resolved', 20], ['DB-61', 'fruitDrop', '', 'open', 0]];
+    const probs = [['DA-23', 'pest', '树干有小洞，好像有虫', 'open', 1], ['DA-57', 'disease', '叶子黄，一边干', 'open', 3],
+      ['DB-40', 'trunkCrack', '', 'seen', 6], ['DC-12', 'waterlog', '下雨后积水', 'resolved', 20], ['DB-61', 'fruitDrop', '', 'open', 0]];
     for (const [tr, kind, note, status, ago] of probs) {
       const x = trees.find(y => y.id === tr).data, w = workersOf(x.site)[0] || USERS[1].id;
       await S().add('problems', {site: x.site, tree: tr, block: x.block, kind, note, gps: x.lat ? {lat: x.lat, lng: x.lng, acc: 5} : null, by: w, byName: USERS.find(u => u.id === w).name,
-        at: Date.now() - ago * 864e5 - 3e6, status, ...(status === 'resolved' ? {resolvedAt: Date.now() - (ago - 3) * 864e5, resolvedBy: managerOf(x.site), resolveNote: '已开沟排水 / Drain dug'} : {})});
+        at: Date.now() - ago * 864e5 - 3e6, status, ...(status === 'resolved' ? {resolvedAt: Date.now() - (ago - 3) * 864e5, resolvedBy: managerOf(x.site), resolveNote: '已开沟排水'} : {})});
     }
     // a location to check (worker's GPS far from the map)
     { const x = trees.find(y => y.id === 'DA-88').data;
@@ -140,7 +140,7 @@
     { await S().add('reviews', {kind: 'variety', tree: 'DB-15', site: 'DB', from: trees.find(y => y.id === 'DB-15').data.variety || '', to: 'D24', by: USERS[5].id, byName: USERS[5].name, at: Date.now() - 5e7, status: 'open'}); }
 
     // ---- store ----
-    const items = [['NPK 15-15-15', 'fertilizer', 'bag', 10, '2 包 / 每区 · 2 bags per block'], ['Chicken manure', 'fertilizer', 'bag', 20, ''], ['Fungicide', 'pesticide', 'bottle', 6, '1 瓶 : 200 L 水 · 1 bottle to 200 L water'], ['Insecticide', 'pesticide', 'bottle', 4, '']];
+    const items = [['NPK 15-15-15', 'fertilizer', 'bag', 10, '每区 2 包'], ['鸡粪', 'fertilizer', 'bag', 20, ''], ['杀菌剂', 'pesticide', 'bottle', 6, '1 瓶兑 200 L 水'], ['杀虫剂', 'pesticide', 'bottle', 4, '']];
     const itemIds = [];
     for (const [name, kind, unit, low, recipe] of items) itemIds.push(await S().add('stockItems', {name, kind, unit, low, recipe}));
     for (const s of SITES) for (let k = 0; k < itemIds.length; k++) {
@@ -156,7 +156,7 @@
     await S().setMany('measurements', ms);
     // ---- announcements ----
     await S().add('announcements', {title: '', preset: 'safetyGear', text: '', sites: [], pin: true, by: me.uid, byName: me.name, at: Date.now() - 3 * 864e5});
-    await S().add('announcements', {title: '星期五开会 / Meeting on Friday', preset: '', text: '早上 8 点在示范园 A 办公室。 / 8 AM at the Garden A office.', sites: ['DA', 'DB'], pin: false, by: USERS[1].id, byName: USERS[1].name, at: Date.now() - 864e5});
+    await S().add('announcements', {title: '星期五开会', preset: '', text: '早上 8 点在示范园 A 办公室。', sites: ['DA', 'DB'], pin: false, by: USERS[1].id, byName: USERS[1].name, at: Date.now() - 864e5});
     // ---- login records ----
     for (const u of USERS) for (let k = 0; k < 4; k++) {
       const s = SITES.find(x => u.sites.includes(x.id)) || SITES[0];

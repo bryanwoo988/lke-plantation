@@ -40,7 +40,7 @@
       $('[data-list]', el).innerHTML = list.length ? `<div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('person'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('role'))}</th><th>${esc(t('sites'))}</th><th>${esc(t('language'))}</th><th>${esc(t('lastLogin'))}</th></tr></thead><tbody>
         ${list.map(u => `<tr class="tap" data-u="${esc(u.id)}"><td><span class="who">${av(u, 'sm')}<span><b>${esc(u.name)}</b>${u.id === App.user.uid ? `<small>${esc(t('you'))}</small>` : ''}</span></span></td><td class="num">${esc(DP.showPhone(u.phone))}</td>
           <td>${pill(L.roleLabel(u, App.settings), ROLE_C[u.role])}${u.active === false ? ' ' + pill(t('inactive'), 'grey') : ''}</td><td>${(u.sites || []).length ? esc(u.sites.map(App.siteName).join('、')) : `<span class="muted">${esc(t('allSites'))}</span>`}</td>
-          <td>${esc((DP.LANGS.find(l => l.id === u.lang) || {}).name || '—')}</td><td class="muted">${last[u.id] ? esc(fmt.ago(last[u.id])) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : `<div class="card">${empty('users', t('nobodyHere'))}</div>`;
+          <td>${esc(u.lang ? DP.langLabel(u.lang) : '—')}</td><td class="muted">${last[u.id] ? esc(fmt.ago(last[u.id])) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : `<div class="card">${empty('users', t('nobodyHere'))}</div>`;
     }
     $('[data-list]', el).onclick = e => { const r = e.target.closest('[data-u]'); if (r) editPerson(App.users.find(u => u.id === r.dataset.u)); };
   }});
@@ -61,7 +61,7 @@
         <label class="field"><span>${esc(t('phone'))}<em>*</em></span><div class="phone"><select name="cc" ${editable ? '' : 'disabled'}>${DP.COUNTRIES.map(([c, n]) => `<option value="${c}"${c === cc ? ' selected' : ''}>${n} ${c}</option>`).join('')}</select><input name="p" type="tel" inputmode="tel" value="${esc(ph.replace(cc, ''))}" ${editable ? '' : 'disabled'} placeholder="12-345 6789"></div></label>
         <label class="field"><span>${esc(t('role'))}</span><select name="role" ${editable ? '' : 'disabled'}>${(u && !give.includes(u.role) ? [u.role] : give).map(r => `<option value="${r}"${r === role0 ? ' selected' : ''}>${esc(t('role_' + r))}</option>`).join('')}</select></label>
         <label class="field" data-cr><span>${esc(t('customRole'))}</span><select name="roleId" ${editable ? '' : 'disabled'}></select></label>
-        <label class="field"><span>${esc(t('language'))}</span><select name="lang" ${editable ? '' : 'disabled'}>${DP.LANGS.map(l => `<option value="${l.id}"${(u ? u.lang : 'zh-Hans') === l.id ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
+        <label class="field"><span>${esc(t('language'))}</span><select name="lang" ${editable ? '' : 'disabled'}>${DP.LANGS.map(l => `<option value="${l.id}"${(u ? u.lang : 'zh-Hans') === l.id ? ' selected' : ''}>${esc(DP.langBoth(l.id))}</option>`).join('')}</select></label>
       </div>
       <div class="field"><span>${esc(t('sites'))}</span><small>${esc(t('sitesHint'))}</small><div class="chips" data-sites>${App.sites.map(x => `<button type="button" class="chip ${sel.has(x.id) ? 'on' : ''}" data-s="${esc(x.id)}" ${editable ? '' : 'disabled'}>${esc(x.name)}</button>`).join('')}</div></div>
       ${u ? `<label class="switch"><input type="checkbox" name="active" ${u.active !== false ? 'checked' : ''} ${editable ? '' : 'disabled'}><span></span>${esc(t('activeAccount'))}</label><p class="muted sm">${esc(t('inactiveHint'))}</p>` : ''}
@@ -146,7 +146,7 @@
       <div class="cols2 wide-l"><div class="card pad0" data-list></div><div class="card pad0"><div class="mapbox" style="height:420px" data-lm></div></div></div>`;
     let list = [], un = null, m = null;
     const lm = $('[data-lm]', el);
-    m = window.L.map(lm).setView([3.9, 102.4], 7); App.keep(() => m.remove());
+    Object.assign(window.L.Control.Zoom.prototype.options, {zoomInTitle: t('zoomIn'), zoomOutTitle: t('zoomOut')}); m = window.L.map(lm).setView([3.9, 102.4], 7); App.keep(() => m.remove());
     window.L.tileLayer(DPMap.LAYERS.std.url, {maxZoom: 19, attribution: DPMap.LAYERS.std.attr}).addTo(m);
     const g = window.L.featureGroup().addTo(m);
     $('[data-month]', el).onchange = e => { st.month = e.target.value; load(); };

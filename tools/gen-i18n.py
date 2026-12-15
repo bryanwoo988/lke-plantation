@@ -27,7 +27,7 @@ langs['zh-Hant'] = {k: cc.convert(v) for k, v in langs['zh-Hans'].items()}
 WL = ['my', 'id', 'vi', 'th', 'km', 'bn', 'ne']
 for l in WL:
     langs[l] = {}
-    for k, (v,) in rows(f'worker-{l}.tsv', 2).items():
+    for k, (v,) in rows(f'worker-{l}*.tsv', 2).items():
         if k not in master: sys.exit(f'worker-{l}: key {k} not in master')
         if v: langs[l][k] = v
 # placeholders must match English

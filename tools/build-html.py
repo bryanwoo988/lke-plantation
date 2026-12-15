@@ -27,7 +27,7 @@ for app, o in APPS.items():
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#013f30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -37,9 +37,7 @@ for app, o in APPS.items():
 <link rel="icon" type="image/png" sizes="32x32" href="../shared/favicon-32.png">
 <link rel="apple-touch-icon" href="../shared/apple-touch-icon.png">
 {SPLASH_LINKS}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../shared/vendor/fonts/fonts.css">
 <link rel="stylesheet" href="../shared/vendor/leaflet.css">
 <link rel="stylesheet" href="../shared/app.css">
 </head>
@@ -59,7 +57,8 @@ for app, o in APPS.items():
     open(os.path.join(ROOT, app, 'index.html'), 'w').write(html)
     files = ['./', 'index.html', 'app.js', 'manifest.webmanifest', '../shared/app.css', '../shared/icon-192.png', '../shared/icon-512.png',
              '../shared/favicon-32.png', '../shared/favicon-64.png', '../shared/apple-touch-icon.png', '../shared/brand/logo-tile.png',
-             '../shared/vendor/leaflet.css'] + ['../shared/' + f for f in shared + AFTER]
+             '../shared/vendor/leaflet.css', '../shared/vendor/fonts/fonts.css', '../shared/vendor/fonts/pjs-latin.woff2',
+             '../shared/vendor/fonts/pjs-latin-ext.woff2', '../shared/vendor/fonts/pjs-vietnamese.woff2'] + ['../shared/' + f for f in shared + AFTER]
     langs = ['zh-Hans', 'zh-Hant', 'en', 'ms'] + ([] if app == 'management' else ['my', 'id', 'vi', 'th', 'km', 'bn', 'ne'])
     files += ['../shared/i18n/%s.js' % l for l in langs]
     if app == 'management': files.append('../shared/vendor/exceljs.min.js')  # loaded only when Excel is used

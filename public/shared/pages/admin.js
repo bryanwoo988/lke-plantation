@@ -120,14 +120,14 @@
       el.innerHTML = DPUI.mtitle(t('myProfile')) + `<div class="card profile"><label class="pav">${av(u, 'xl')}<span class="pcam">${icon('camera')}</span><input type="file" accept="image/*" hidden></label>
         <div class="grow"><h2>${esc(u.name)}</h2><p class="muted">${esc(L.roleLabel(u, App.settings))} · ${esc(DP.showPhone(u.phone))}</p>${(u.sites || []).length ? `<div class="chips">${u.sites.map(s => `<span class="chip">${esc(App.siteName(s))}</span>`).join('')}</div>` : ''}</div></div>
         <div class="card stack">
-          <label class="fieldrow"><span><b>${esc(t('language'))}</b></span><select data-lang>${DP.LANGS.filter(l => App.cfg.langs.includes(l.id)).map(l => `<option value="${l.id}"${l.id === DP.lang ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
-          <label class="fieldrow"><span><b>${esc(t('theme'))}</b></span><div class="seg" data-theme>${['auto', 'light', 'dark'].map(k => `<button data-v="${k}" class="${DP.themeOf() === k ? 'on' : ''}">${esc(t('theme_' + k))}</button>`).join('')}</div></label>
+          <label class="fieldrow"><span><b>${esc(t('language'))}</b></span><select data-lang>${DP.LANGS.filter(l => App.cfg.langs.includes(l.id)).map(l => `<option value="${l.id}"${l.id === DP.lang ? ' selected' : ''}>${esc(DP.langBoth(l.id))}</option>`).join('')}</select></label>
+          <div class="fieldcol"><b>${esc(t('appearance'))}</b>${DPUI.themePicker()}</div>
           ${window.DPPush && DPPush.supported() ? `<label class="fieldrow"><span><b>${esc(t('phoneNotifs'))}</b><small>${esc(t(DPPush.state() === 'granted' ? 'pushOn' : DPPush.state() === 'denied' ? 'pushBlocked' : 'pushOffHint'))}</small></span>${DPPush.state() === 'granted' ? `<span class="pill green">${icon('check')}${esc(t('on'))}</span>` : DPPush.state() === 'denied' ? '' : `<button class="btn sm primary" data-push>${icon('bell')}${esc(t('turnOn'))}</button>`}</label>` : ''}
           ${u.photo ? `<div class="row end"><button class="btn sm ghost" data-rmphoto>${esc(t('removePhoto'))}</button></div>` : ''}
           <p class="muted sm">${esc(t('nameByMgmt'))}</p></div>
         <button class="btn line danger block" data-out>${icon('logout')}${esc(t('logout'))}</button>`;
       $('[data-lang]', el).onchange = e => DP.setLang(e.target.value);
-      $('[data-theme]', el).onclick = e => { const b = e.target.closest('[data-v]'); if (b) { DP.setTheme(b.dataset.v); draw(); } };
+      DPUI.bindThemePicker(el, draw);
       $('.pav input', el).onchange = async e => {
         const f = e.target.files[0]; if (!f) return;
         try { const blob = await DPPhotos.shrink(f, 320, 0.75); const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); await DPStore.set('users', u.uid, {photo: url}); toast(t('saved')); }

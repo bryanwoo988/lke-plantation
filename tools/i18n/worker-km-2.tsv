@@ -1,0 +1,507 @@
+# ខ្មែរ (part 2)
+app_mgmt	ការគ្រប់គ្រង
+app_management	កម្មវិធីគ្រប់គ្រង
+acre	អាក្រ
+activeAccount	គណនីកំពុងប្រើ
+addItem	បន្ថែមរបស់
+addMeasureItem	បន្ថែមមុខការវាស់
+addNew	បន្ថែមថ្មី…
+addPastSeason	បន្ថែមរដូវមុនៗ
+addPerson	បន្ថែមមនុស្ស
+addPersonHint	គាត់ចូលដោយលេខទូរស័ព្ទនេះ
+addReading	បន្ថែមការវាស់
+addSite	បន្ថែមចម្ការ
+addTaskType	បន្ថែមប្រភេទការងារ
+addTree	បន្ថែមដើម
+addTreeLocHint	ឈរក្បែរដើម ហើយចុចប៊ូតុង GPS ឬទុកទីតាំងទទេ ហើយបំពេញពេលក្រោយ។
+addTreeRow	បន្ថែមដើមមួយ
+allBlocks	ប្លុកទាំងអស់
+allLocated	គ្រប់ដើមមានទីតាំងហើយ
+allLocatedHint	ដើមទាំង {n} មានទីតាំង GPS ហើយ។
+allSites	ចម្ការទាំងអស់
+allTypes	គ្រប់ប្រភេទ
+alreadyThere	មានក្នុងបញ្ជីហើយ
+alt	រយៈកម្ពស់
+altM	{n} ម៉ែត្រពីនីវ៉ូទឹកសមុទ្រ
+amountPh	ឧ. 2 ម៉ោង, 300 លីត្រ
+app	កម្មវិធី
+applyN	ដាក់ឲ្យ {n} ដើម
+approve	អនុម័ត
+approvedToast	បានអនុម័ត
+area	ផ្ទៃដី
+assignedN	បានដាក់ {n} ដើមចូលប្លុក
+auditLead	រាល់ការផ្លាស់ប្តូរដោយគណៈគ្រប់គ្រង និងអ្នកគ្រប់គ្រង ថ្មីបំផុតនៅខាងលើ។
+autoAssign	ដាក់ដើមចូលប្លុក
+autoAssignAsk	ដាក់គ្រប់ដើមដែលនៅក្នុងប្លុក ចូលប្លុកនោះ?
+autoDeduct	កាត់ស្តុកឃ្លាំងដោយស្វ័យប្រវត្តិ
+autoDeductHint	ពេលការងារដាក់ជី ឬបាញ់ថ្នាំត្រូវបានអនុម័ត បរិមាណដែលប្រើនឹងកាត់ចេញពីឃ្លាំង។
+autoDeductOff	ស្តុកប្តូរបានតែដោយដៃ។
+autoDeductOn	ការងារដាក់ជី និងបាញ់ថ្នាំដែលបានអនុម័ត កាត់ស្តុកដោយស្វ័យប្រវត្តិ។
+avgPerTree	មធ្យមក្នុងមួយដើម
+badLatLng	សូមវាយតាមរបៀបនេះ 3.8123, 101.8567
+badName	សូមបញ្ចូលឈ្មោះ
+balance	នៅសល់
+basedOn	ផ្អែកលើ {r}
+basedOnLevel	ផ្អែកលើកម្រិត
+batchSet	កំណត់ {f} ច្រើនដើម
+blockN	ប្លុក {n}
+blockName	ឈ្មោះប្លុក
+blocks	ប្លុក
+blocksOutOfRange	ក្រៅកម្រិតធម្មតា៖ {b}
+by	កត់ត្រាដោយ
+cancelTask	បោះបង់ការងារ
+cancelTaskAsk	បោះបង់ការងារនេះ? កម្មករនឹងមិនឃើញវាទៀតទេ។
+cantEditHigher	អ្នកមិនអាចកែអ្នកដែលមានកម្រិតស្មើ ឬខ្ពស់ជាងអ្នកទេ។
+cantEditSelf	អ្នកមិនអាចប្តូរតួនាទីខ្លួនឯងនៅទីនេះទេ។
+check	ពិនិត្យ
+checkLead	ពិនិត្យការងារ រួចអនុម័ត ឬបញ្ជូនត្រឡប់។
+checkLeadEarly	មិនទាន់ផ្ញើទេ។ អ្នកអាចមើលវឌ្ឍនភាពបច្ចុប្បន្នបាន។
+clear	សម្អាត
+code	លេខកូដ
+customRole	តួនាទីផ្ទាល់ខ្លួន
+customRoleHint	មិនចាំបាច់។ តួនាទីផ្ទាល់ខ្លួនប្តូរអ្វីដែលមនុស្សនេះអាចមើល និងធ្វើបាន។
+customRoles	តួនាទីផ្ទាល់ខ្លួន
+customRolesHint	បង្កើតតួនាទីដូចជា "អ្នកថែឃ្លាំង" ផ្អែកលើកម្រិតស្តង់ដារ រួចប្តូរសិទ្ធិរបស់វា។
+customize	កែតាមចិត្ត
+days	ថ្ងៃ
+deleteBlockAsk	លុបប្លុក {b}? ដើមនៅដដែល ប៉ុន្តែចេញពីប្លុក។
+deleteItemAsk	លុប {n}? កំណត់ត្រាចាស់នៅដដែល។
+deleteMeasureAsk	លុបមុខការវាស់នេះ?
+deleteMoveAsk	លុបកំណត់ត្រាស្តុកនេះ?
+deleteNewsAsk	លុបសេចក្តីប្រកាសនេះ?
+deletePersonAsk	លុប {n}? គាត់នឹងមិនអាចចូលបានទៀតទេ។
+deleteReadingAsk	លុបការវាស់នេះ?
+deleteRoleAsk	លុបតួនាទី {r}?
+deleteRoleUsedAsk	មាន {n} នាក់ប្រើតួនាទីនេះ។ ពួកគេនឹងត្រឡប់ទៅកម្រិតស្តង់ដារវិញ។ លុប?
+deleteSiteAsk	លុបចម្ការ {s}?
+deleteTypeAsk	លុបប្រភេទការងារនេះ? ការងារចាស់នៅដដែល។
+deleted	បានលុប
+diff	ការផ្លាស់ប្តូរ
+doneOfN	រួច {d} ក្នុង {n}
+drawHint	ចុចលើផែនទីដើម្បីដាក់ជ្រុង (បាន {n} ហើយ)
+dropExcel	ទម្លាក់ឯកសារ Excel នៅទីនេះ ឬចុចដើម្បីជ្រើស
+dropExcelHint	មួយសន្លឹកសម្រាប់ចម្ការមួយ។ លេខដើម រយៈទទឹង រយៈបណ្តោយ។
+editReading	កែការវាស់
+editTask	កែការងារ
+editTree	កែដើម {id}
+enterAField	សូមបំពេញយ៉ាងហោចណាស់មួយ
+enterName	សូមបញ្ចូលឈ្មោះ
+enterQty	សូមបញ្ចូលបរិមាណ
+enterTitle	សូមបញ្ចូលចំណងជើង
+everyone	គ្រប់គ្នា
+excelFail	អានឯកសារនេះមិនបាន
+exportExcel	នាំចេញ Excel
+farMetres	ចម្ងាយពិនិត្យទីតាំង
+farMetresHint	ទីតាំងដើមថ្មីដែលឆ្ងាយពីទីតាំងចាស់ប៉ុណ្ណេះ ត្រូវឲ្យអ្នកគ្រប់គ្រងពិនិត្យ។
+featMap	គ្រប់ដើមនៅលើផែនទី
+featTeam	ក្រុម ការងារ និងការពិនិត្យ
+featYield	ទិន្នផលតាមរដូវ ប្លុក និងដើម
+fillLocGps	រក្សាទីតាំងនៅទីនេះ (GPS)
+fixKind	ប្តូរប្រភេទបញ្ហា
+fixLogNote	ការកែប្រែត្រូវកត់ទុកក្នុងប្រវត្តិការងារ។
+fixValues	កែតម្លៃ
+flagged	មានសញ្ញាសម្គាល់
+fromTask	ពីការងារ
+girthCm	បរិវេណ (សង់ទីម៉ែត្រ)
+girthTrend	បរិវេណតាមពេលវេលា
+handFilled	បំពេញដោយដៃ
+harvestVsTied	បេះ ធៀបនឹង ចង
+harvested	បានបេះ
+harvestedThisMonth	បេះបានខែនេះ
+hasRecipe	មានរូបមន្ត
+hereGps	ខ្ញុំនៅក្បែរដើម
+hiddenCard	បានលាក់។ ចុចរូបភ្នែកដើម្បីបង្ហាញវិញ។
+hide	លាក់
+icon	រូបតំណាង
+import	នាំចូល
+importAsk	នាំចូល {n} ដើម ទៅ {s} ចម្ការ?
+importDone	បាននាំចូល {n} ដើម
+importExcel	នាំចូល Excel
+importLead	ផ្ទុកលេខដើម និងទីតាំង GPS ពីឯកសារ Excel របស់អ្នក។ ដើមដែលមានក្នុងប្រព័ន្ធហើយ នឹងត្រូវធ្វើបច្ចុប្បន្នភាព។
+importN	នាំចូល {n} ដើម
+inactive	បានបិទ
+inactiveHint	គណនីដែលបានបិទ មិនអាចចូលបានទេ។ កំណត់ត្រានៅដដែល។
+issues	បញ្ហាដែលរកឃើញ
+item	របស់
+itemName	ឈ្មោះរបស់
+itemNamePh	ឧ. NPK 15-15-15
+keepFilledFields	ទុកអ្វីដែលមានក្នុងប្រព័ន្ធហើយ
+keepFilledHint	ដើមដែលមានទីតាំង ពូជ ឬថ្ងៃដាំហើយ នឹងទុកដដែល។ បំពេញពី Excel តែព័ត៌មានដែលទទេ។
+keepOld	ទុកចាស់
+kind	ប្រភេទ
+kpiPerDay	គោលដៅដើមក្នុងមួយថ្ងៃ
+lastLogin	ចូលចុងក្រោយ
+lat	រយៈទទឹង
+layoutReset	បានកំណត់ប្លង់ឡើងវិញ
+lng	រយៈបណ្តោយ
+locMissing	មិនទាន់មានទីតាំង
+locSaved	បានរក្សាទីតាំង (±{a} ម៉ែត្រ)
+locShared	ចំណុចដូច {w}
+locationDiff	ទីតាំងថ្មីឆ្ងាយពីចាស់ {m} ម៉ែត្រ
+locationsLead	ដើមដែលគ្មានទីតាំង GPS ឬមានទីតាំងដូចដើមផ្សេង។ ដើរទៅដើមនីមួយៗ ហើយរក្សាទីតាំងវា។
+loginHeroMgmt	គ្រប់គ្រងគ្រប់ចម្ការពីអេក្រង់តែមួយ
+loginTextMgmt	ដើម ការងារ ទិន្នផល និងក្រុមរបស់អ្នក នៅកន្លែងតែមួយ។
+loginsLead	អ្នកណាចូល ពេលណា ពីកម្មវិធីណា និងនៅទីណា។
+lowAlert	ជូនដំណឹងពេលតិចជាង
+lowAt	ជូនដំណឹងពេលនៅសល់ {n} {u}
+lowStock	តិច
+makeTask	បង្កើតការងារ
+managersAdd	អ្នកគ្រប់គ្រងអាចបន្ថែមកម្មករ
+managersAddHint	បិទ៖ មានតែគណៈគ្រប់គ្រង និងអ្នកគ្រប់គ្រងកំពូលទេ ដែលបន្ថែមមនុស្សបាន។
+markSeen	សម្គាល់ថាបានឃើញ
+maxNormal	អតិបរមាធម្មតា
+measureLead	ការវាស់ដោយដៃនៅប្លុកនីមួយៗ ដូចជា pH និង EC។
+minNormal	អប្បបរមាធម្មតា
+moveDown	ចុះក្រោម
+moveTreeAsk	ទីនេះឆ្ងាយ {d} ម៉ែត្រពីទីតាំងដែលបានរក្សា (GPS ±{a} ម៉ែត្រ)។ រក្សាទីតាំងថ្មី?
+moveUp	ឡើងលើ
+movements	កំណត់ត្រាចូលចេញ
+multiBlockNote	ប្លុកនីមួយៗក្លាយជាការងារមួយ។
+nDoing	{n} កំពុងធ្វើ
+nNeedLoc	{n} ដើមត្រូវការទីតាំង
+nPeople	{n} នាក់
+nSelected	បានជ្រើស {n}
+nTasksNTrees	{a} ការងារ · {b} ដើម
+nTreeReviews	ការផ្លាស់ប្តូរដើម {n} ត្រូវពិនិត្យ
+nav_audit	ប្រវត្តិការផ្លាស់ប្តូរ
+nav_dash	ផ្ទាំងសង្ខេប
+nav_import	នាំចូលដើម
+nav_locations	ដើមគ្មានទីតាំង
+nav_logins	ការចូល
+nav_people	មនុស្ស
+nav_reviews	ការពិនិត្យ
+nav_roles	តួនាទី
+nav_settings	ការកំណត់
+nav_trees	ដើម
+needBlocksFirst	សូមគូរប្លុកលើផែនទីជាមុន។
+newAnnouncement	សេចក្តីប្រកាសថ្មី
+newBlock	ប្លុកថ្មី
+newCustomRole	តួនាទីផ្ទាល់ខ្លួនថ្មី
+newItem	របស់ថ្មី
+newLoc	ថ្មី
+newOnes	ថ្មី
+newTask	ការងារថ្មី
+noAudit	មិនទាន់មានការផ្លាស់ប្តូរ
+noBlock	គ្មានប្លុក
+noBlocks	មិនទាន់មានប្លុក
+noBlocksYet	ចម្ការនេះមិនទាន់មានប្លុក។ សូមគូរវាលើផែនទី។
+noCustomRoles	គ្មានតួនាទីផ្ទាល់ខ្លួន
+noDashMeasure	គ្មានការវាស់លើផ្ទាំងសង្ខេប
+noDashMeasureHint	ក្នុងការកំណត់ សូមបើក "បង្ហាញលើផ្ទាំងសង្ខេប" សម្រាប់មុខណាមួយ។
+noData	គ្មានទិន្នន័យ
+noHistory	មិនទាន់មានប្រវត្តិ
+noLogins	គ្មានការចូលក្នុងរយៈពេលនេះ
+noMeasureItems	មិនទាន់មានមុខការវាស់
+noMeasureItemsHint	បន្ថែមមុខដូចជា pH ឬ EC ក្នុងការកំណត់។
+noMoves	មិនទាន់មានកំណត់ត្រាចូលចេញ
+noProblems	គ្មានបញ្ហាដែលមិនទាន់ដោះស្រាយ
+noReadings	មិនទាន់មានការវាស់សម្រាប់ {s}
+noReviews	គ្មានអ្វីត្រូវពិនិត្យ
+noSeasonHint	រដូវនឹងបង្ហាញ ពេលកត់ត្រាការចងផ្លែ ឬបេះផ្លែ។
+noSeasonNow	មិនមានរដូវកំពុងដំណើរការ
+noSeasonNowHint	រដូវចាប់ផ្តើមនៅពេលចងផ្លែលើកដំបូង។
+noSeasonYet	មិនទាន់មានរដូវ
+noSites	មិនទាន់មានចម្ការ
+noStockItems	មិនទាន់មានរបស់ក្នុងឃ្លាំង
+noStockItemsHint	សូមបន្ថែមជី ថ្នាំកសិកម្ម និងរបស់ផ្សេងៗជាមុន។
+noTasks	គ្មានការងារ
+noTasksHint	សាកថ្ងៃផ្សេង ឬតម្រងផ្សេង។
+noTasksToday	ថ្ងៃនេះគ្មានការងារ
+noTreesHint	នាំចូលឯកសារ Excel ដើមរបស់អ្នក ដើម្បីចាប់ផ្តើម។
+noTreesYet	មិនទាន់មានដើម
+noWorkersHere	ចម្ការនេះមិនទាន់មានកម្មករ។
+noYieldHint	ទិន្នផលនឹងបង្ហាញ ពេលការងារបេះផ្លែត្រូវបានអនុម័ត។
+noYieldYet	មិនទាន់មានទិន្នផលសម្រាប់ឆ្នាំ {y}
+nobodyHere	រកមិនឃើញនរណាម្នាក់
+normalRange	ធម្មតា
+notDrawn	មិនទាន់គូរ
+noteForWorkers	កំណត់ចំណាំសម្រាប់កម្មករ
+noteForWorkersPh	ឧ. ចាប់ផ្តើមពីខាងស្ទឹង
+nothingFound	រកមិនឃើញ
+nothingToReview	គ្មានអ្វីរង់ចាំពិនិត្យ
+nothingYet	មិនទាន់មាន
+oldLoc	ចាស់
+onMap	មើលលើផែនទី
+openProblems	បញ្ហាមិនទាន់ដោះស្រាយ
+openTask	បើកការងារ
+openWorkerApp	បើកកម្មវិធីកម្មករ
+overNTrees	សរុប {n} ដើម
+pastSeasonHint	សម្រាប់រដូវមុនពេលមានប្រព័ន្ធនេះ។ នឹងសម្គាល់ថាបំពេញដោយដៃ។
+peopleLead	អ្នកដែលអាចចូលបានទាំងអស់។ ពួកគេចូលដោយលេខទូរស័ព្ទ។
+perBlock	តាមប្លុក
+perTree	តាមដើម
+permission	សិទ្ធិ
+person	មនុស្ស
+personAdded	បានបន្ថែម {n}
+phoneUsed	លេខទូរស័ព្ទនេះមានគេប្រើហើយ
+pickBlockFirst	សូមជ្រើសប្លុក
+pickBlocks	ប្លុក
+pickBlocksOpt	ប្លុក (មិនចាំបាច់)
+pickDate	សូមជ្រើសកាលបរិច្ឆេទ
+pickPeopleFirst	សូមជ្រើសកម្មករ
+pickType	ជ្រើសការងារ
+pin	ខ្ទាស់
+pinTop	ខ្ទាស់នៅខាងលើ
+planAmountPh	ឧ. 2 បាវ
+planTreesNote	ទុកទទេ សម្រាប់ចម្ការទាំងមូល។
+planTreesPh	ឧ. 1-50, 72, 80
+problem	បញ្ហា
+problemsLead	បញ្ហាដែលរាយការណ៍ពីចម្ការ។ ដើមនៅតែពណ៌ក្រហម រហូតដល់អ្នកគ្រប់គ្រងសម្គាល់ថាបានដោះស្រាយ។
+prunePerDay	ដើមក្នុងមួយថ្ងៃ
+quantity	បរិមាណ
+quickPick	ជ្រើសរហ័ស
+quickPickHint	ចុចមួយ ឬសរសេរខ្លួនឯងខាងក្រោម។
+reading	កំពុងអាន…
+readings	ការវាស់
+recentLogins	ការចូលថ្មីៗ
+recipeHint	បង្ហាញឲ្យកម្មករក្នុងការងារ បើបើកក្នុងការកំណត់។
+recipePh	ឧ. 1 បាវក្នុង 10 ដើម លាយទឹក 200 លីត្រ
+recordedPer	កត់ត្រាតាម
+recordedPerHint	តាមដើម៖ កម្មករវាយលេខដើម។ តាមប្លុក៖ តែចាប់ផ្តើម និងបញ្ចប់។
+redraw	គូរឡើងវិញ
+removeAsk	ដកចេញ "{v}"?
+removePhoto	ដករូបថតចេញ
+reopen	បើកម្តងទៀត
+reportedBy	រាយការណ៍ដោយ
+resetLayout	កំណត់ប្លង់ឡើងវិញ
+resolve	សម្គាល់ថាបានដោះស្រាយ
+resolveNote	បានធ្វើអ្វីខ្លះ?
+resolveNotePh	ឧ. បាញ់ថ្នាំ និងសម្អាតដើម
+resolvedToast	បានសម្គាល់ថាដោះស្រាយហើយ
+returnReason	ហេតុអ្វីបញ្ជូនត្រឡប់?
+returnReasonPh	ឧ. សូមសរសេរថាប្រើប៉ុន្មានបាវ
+returnTask	បញ្ជូនត្រឡប់
+returned	បានបញ្ជូនត្រឡប់
+returnedToast	បានបញ្ជូនត្រឡប់ទៅកម្មករ
+reviewsLead	ការផ្លាស់ប្តូរព័ត៌មានដើមពីចម្ការ ដែលត្រូវការការសម្រេចចិត្ត។
+roleName	ឈ្មោះតួនាទី
+roleNamePh	ឧ. អ្នកថែឃ្លាំង
+rolesLead	អ្វីដែលកម្រិតនីមួយៗអាចមើល និងធ្វើបាន។ អ្នកគ្រប់គ្រងកំពូលធ្វើបានទាំងអស់ជានិច្ច។
+savedOutOfRange	បានរក្សាទុក។ តម្លៃខ្លះនៅក្រៅកម្រិតធម្មតា។
+searchPerson	ស្វែងរកឈ្មោះ ឬលេខទូរស័ព្ទ
+searchTree	ស្វែងរកលេខដើម
+season	រដូវ
+seasonGap	រដូវថ្មីក្រោយ
+seasonGapHint	បើគ្មានការចងផ្លែ ឬបេះផ្លែយូរប៉ុណ្ណេះ នឹងចាប់ផ្តើមរដូវថ្មី។
+seasonLabel	{y} រដូវទី {n}
+seasonN	រដូវទី {n}
+seasonRecord	កំណត់ត្រារដូវ
+send	ផ្ញើ
+sendTask	ផ្ញើការងារ
+sendTo	ផ្ញើទៅ
+sent	បានផ្ញើ
+show	បង្ហាញ
+showMore	បង្ហាញបន្ថែម
+showOnDash	បង្ហាញលើផ្ទាំងសង្ខេប
+showRecipe	បង្ហាញរូបមន្តឲ្យកម្មករ
+showRecipeNote	កម្មករឃើញរូបមន្តនៃផលិតផល ក្នុងការងារដាក់ជី និងបាញ់ថ្នាំ។
+showingNofM	បង្ហាញ {n} ក្នុង {m}
+siteCode	លេខកូដចម្ការ
+siteCodeBad	ប្រើអក្សរធំ 1 ដល់ 4 តួ
+siteCodeHint	អក្សរនៅមុខលេខដើម ដូចជា AX
+siteCodeUsed	លេខកូដនេះមានគេប្រើហើយ
+siteHasTrees	ចម្ការនេះនៅមាន {n} ដើម
+siteName	ឈ្មោះចម្ការ
+sitesHint	មនុស្សនេះធ្វើការនៅចម្ការណាខ្លះ
+standard	ស្តង់ដារ
+standardRoles	កម្រិតស្តង់ដារ
+status	ស្ថានភាព
+stockIn	ចូលឃ្លាំង
+stockInNotePh	ឧ. ទិញពីអ្នកផ្គត់ផ្គង់
+stockItems	របស់
+stockLead	អ្វីមាននៅក្នុងឃ្លាំង និងអ្វីដែលបានប្រើ។
+stockOk	ស្តុកគ្រប់គ្រាន់
+stockOut	ចេញពីឃ្លាំង
+stockOutNotePh	ឧ. ប្រើនៅប្លុក 3
+submittedAt	ពេលផ្ញើ
+superAlways	អ្នកគ្រប់គ្រងកំពូលមានសិទ្ធិទាំងអស់ជានិច្ច
+taskSent	បានផ្ញើ {n} ការងារ
+tasksLead	ការងារទាំងអស់ តាមថ្ងៃ ចម្ការ និងស្ថានភាព។
+thisSeason	រដូវនេះ
+tied	បានចង
+time	ម៉ោង
+title	ចំណងជើង
+todayProgress	វឌ្ឍនភាពថ្ងៃនេះ
+todayTasks	ការងារថ្ងៃនេះ
+total	សរុប
+tree	ដើម
+treeExists	{id} មានរួចហើយ
+treeNumber	លេខដើម
+treeNumberBad	សូមប្រើលេខ ដូចជា 25 ឬ 25A
+treeRows	ដើម
+treesLead	គ្រប់ដើម ជាមួយប្លុក ពូជ ថ្ងៃដាំ និងស្ថានភាព។
+typeLatLng	វាយកូអរដោនេ
+typeName	ឈ្មោះ
+typeNamePh	ឧ. ស្រោបថង់
+unassigned	មិនទាន់ចាត់
+undo	មិនធ្វើវិញ
+unit	ឯកតា
+unpin	ឈប់ខ្ទាស់
+updateLocGps	ធ្វើបច្ចុប្បន្នភាពទីតាំងនៅទីនេះ (GPS)
+updatedN	បានធ្វើបច្ចុប្បន្នភាព {n}
+useNew	ប្រើថ្មី
+varietyDiff	{a} → {b}
+waitingReview	រង់ចាំពិនិត្យ
+whenWho	ពេលណា និងអ្នកណា
+where	នៅទីណា
+who	អ្នកណា
+wholeYear	ពេញមួយឆ្នាំ
+withLocation	មានទីតាំង
+workerFills	កម្មករបំពេញ
+year	ឆ្នាំ
+yieldLead	ផ្លែដែលបានបេះ តាមឆ្នាំ រដូវ ចម្ការ ប្លុក និងដើម។
+xBadCode	{sheet} ជួរ {row}៖ "{code}" មិនចាប់ផ្តើមដោយ {prefix}
+xBadLatLng	{code}៖ ទីតាំងមើលទៅខុស បាននាំចូលដោយគ្មានទីតាំង
+xDup	{code} មានច្រើនដង
+xNoHeader	សន្លឹក {sheet}៖ រកមិនឃើញជួរចំណងជើង
+g_team	ក្រុម
+g_system	ប្រព័ន្ធ
+kind_tree	តាមដើម
+kind_block	តាមប្លុក
+fm_off	មិនប្រើ
+fm_optional	មិនចាំបាច់
+fm_required	ត្រូវតែបំពេញ
+flag_outside	ធ្វើការក្រៅប្លុកដែលបានចាត់
+flag_startOutside	ចាប់ផ្តើមក្រៅប្លុក
+flag_endOutside	បញ្ចប់ក្រៅប្លុក
+flag_startNear	ចាប់ផ្តើមជិតប្លុក មិនមែនក្នុងប្លុក
+flag_variety	ពូជខុសពីព័ត៌មានដើម
+flag_location	ទីតាំងខុសពីទីតាំងដែលបានរក្សា
+flag_harvest	បេះច្រើនជាងចង
+chk_variety	ការប្តូរពូជ
+chk_location	ការប្តូរទីតាំង
+k_fertilizer	ជី
+k_pesticide	ថ្នាំសម្លាប់សត្វល្អិត
+k_other	ផ្សេងៗ
+ps_open	មិនទាន់ដោះស្រាយ
+ps_seen	បានឃើញ
+ps_resolved	បានដោះស្រាយ
+r_today	ថ្ងៃនេះ
+r_tomorrow	ថ្ងៃស្អែក
+r_week	សប្តាហ៍នេះ
+r_month	ខែនេះ
+r_quarter	៣ ខែចុងក្រោយ
+tf_all	ទាំងអស់
+tf_red	ក្រហម
+tf_noloc	គ្មានទីតាំង
+tf_novar	គ្មានពូជ
+tf_noplant	គ្មានថ្ងៃដាំ
+tf_dead	ងាប់
+u_bag	បាវ
+u_kg	គីឡូ
+u_L	លីត្រ
+u_bottle	ដប
+u_pack	កញ្ចប់
+u_g	ក្រាម
+u_ml	មីលីលីត្រ
+w_kpis	លេខសំខាន់ៗ
+w_today	ការងារថ្ងៃនេះ
+w_review	រង់ចាំពិនិត្យ
+w_map	ផែនទី
+w_season	ទិន្នផលរដូវនេះ
+w_problems	បញ្ហាមិនទាន់ដោះស្រាយ
+w_rank	កម្មករល្អបំផុតខែនេះ
+w_measure	ការវាស់
+w_stock	ស្តុកតិច
+w_news	សេចក្តីប្រកាស
+nf_taskSubmitted	{who} បានផ្ញើ {type}
+nf_review	{tree}៖ មានការផ្លាស់ប្តូរត្រូវពិនិត្យ
+nf_measureOut	{s} {b}៖ {i} ក្រៅកម្រិតធម្មតា
+nf_lowStock	ស្តុកក្នុងឃ្លាំងជិតអស់
+perm_people	មនុស្ស
+perm_roles	តួនាទី
+perm_trees	ដើម និងប្លុក
+perm_assign	ចែកការងារ
+perm_review	ពិនិត្យការងារ
+perm_problems	ដោះស្រាយបញ្ហា
+perm_stock	ឃ្លាំង
+perm_measure	ការវាស់
+perm_reports	របាយការណ៍
+perm_audit	ប្រវត្តិការផ្លាស់ប្តូរ និងការចូល
+perm_settings	ការកំណត់
+permd_people	បន្ថែម កែ និងលុបមនុស្ស
+permd_roles	ប្តូរអ្វីដែលកម្រិតនីមួយៗធ្វើបាន
+permd_trees	កែដើម ប្លុក និងចម្ការ នាំចូល Excel
+permd_assign	បង្កើត និងកែការងារ
+permd_review	អនុម័ត ឬបញ្ជូនការងារត្រឡប់
+permd_problems	សម្គាល់បញ្ហាថាបានឃើញ ឬបានដោះស្រាយ
+permd_stock	កត់ត្រាចូល និងចេញពីឃ្លាំង
+permd_measure	បន្ថែមការវាស់
+permd_reports	មើលទិន្នផល និងចំណាត់ថ្នាក់
+permd_audit	មើលអ្នកណាកែអ្វី និងអ្នកណាចូល
+permd_settings	ប្តូរការកំណត់កម្មវិធី
+set_general	ទូទៅ
+set_sites	ចម្ការ និងប្លុក
+set_types	ប្រភេទការងារ
+set_varieties	ពូជ
+set_problems	ប្រភេទបញ្ហា
+set_measure	មុខការវាស់
+set_units	ឯកតាឃ្លាំង
+setd_general	រដូវ ការពិនិត្យទីតាំង និងច្បាប់ឃ្លាំង។
+setd_sites	ចម្ការរបស់អ្នក និងប្លុករបស់វា។
+setd_types	អ្វីដែលកម្មករកត់ត្រា សម្រាប់ការងារនីមួយៗ។
+setd_varieties	ពូជធូរេនសម្រាប់ជ្រើសរើស។
+setd_problems	ប្រភេទបញ្ហាដែលកម្មករអាចរាយការណ៍។
+setd_measure	ការវាស់ដោយដៃនៅប្លុកនីមួយៗ។
+setd_units	ឯកតាសម្រាប់របស់ក្នុងឃ្លាំង។
+a_announce	បានផ្សាយសេចក្តីប្រកាស
+a_autoAssign	បានដាក់ដើមចូលប្លុក
+a_blockAdd	បានបន្ថែមប្លុក
+a_blockDelete	បានលុបប្លុក
+a_blockEdit	បានកែប្លុក
+a_import	បាននាំចូលដើម
+a_measure	បានរក្សាទុកការវាស់
+a_pastSeason	បានបំពេញរដូវមុន {t}
+a_permEdit	បានប្តូរសិទ្ធិ
+a_roleDelete	បានលុបតួនាទី
+a_roleSave	បានរក្សាទុកតួនាទី
+a_settings	បានប្តូរការកំណត់
+a_siteAdd	បានបន្ថែមចម្ការ
+a_siteDelete	បានលុបចម្ការ
+a_siteEdit	បានកែចម្ការ
+a_stock	បានកត់ត្រាស្តុក
+a_stockItemDelete	បានលុបរបស់ក្នុងឃ្លាំង
+a_stockItemSave	បានរក្សាទុករបស់ក្នុងឃ្លាំង
+a_stockMoveDelete	បានលុបកំណត់ត្រាស្តុក
+a_taskApprove	បានអនុម័តការងារ
+a_taskCancel	បានបោះបង់ការងារ
+a_taskEdit	បានកែការងារ
+a_taskReturn	បានបញ្ជូនការងារត្រឡប់
+a_treeAdd	បានបន្ថែមដើម {t}
+a_treeBatch	បានកែដើមច្រើន
+a_treeEdit	បានកែដើម {t}
+a_treeLocation	បានរក្សាទីតាំង {t}
+a_userAdd	បានបន្ថែមមនុស្ស
+a_userEdit	បានកែព័ត៌មានមនុស្ស
+a_userDelete	បានលុបមនុស្ស
+a_reviewApply	បានទទួលយកការផ្លាស់ប្តូរដើម
+a_reviewKeep	បានទុកព័ត៌មានដើមចាស់
+appearance	រូបរាង
+themeAutoHint	"តាមទូរស័ព្ទ" ប្រើរូបរាងភ្លឺ ពេលទូរស័ព្ទភ្លឺ និងរូបរាងងងឹត ពេលទូរស័ព្ទងងឹត។
+lightLooks	រូបរាងភ្លឺ
+darkLooks	រូបរាងងងឹត
+look_lke	LKE
+look_classic	បុរាណ
+look_paper	ក្រដាស
+look_mint	ជីអង្កាម
+look_lavender	ឡាវេនឌ័រ
+look_lkedark	LKE ងងឹត
+look_midnight	កណ្តាលអធ្រាត្រ
+look_oled	ខ្មៅ OLED
+look_slate	ថ្មប្រផេះ
+look_grape	ទំពាំងបាយជូរ
+zoomIn	ពង្រីក
+zoomOut	បង្រួម
+ln_zh-Hans	ភាសាចិនអក្សរកាត់
+ln_zh-Hant	ភាសាចិនអក្សរពេញ
+ln_en	ភាសាអង់គ្លេស
+ln_ms	ភាសាម៉ាឡេ
+ln_my	ភាសាភូមា
+ln_id	ភាសាឥណ្ឌូណេស៊ី
+ln_vi	ភាសាវៀតណាម
+ln_th	ភាសាថៃ
+ln_km	ភាសាខ្មែរ
+ln_ne	ភាសានេប៉ាល់
+ln_bn	ភាសាបង់កាឡា
+superAdminName	អ្នកគ្រប់គ្រងកំពូល
+mapTilesFail	មិនអាចផ្ទុករូបផែនទីបានទេ (គ្មានសេវា?)។ ដើមឈើ និង GPS របស់អ្នកនៅតែប្រើបាន។
