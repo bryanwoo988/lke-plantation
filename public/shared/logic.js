@@ -136,6 +136,7 @@
     people:   ['superadmin', 'management'],
     roles:    ['superadmin'],
     trees:    ['superadmin', 'management'],
+    importTrees: ['superadmin', 'management'],
     assign:   ['superadmin', 'management', 'manager'],
     review:   ['superadmin', 'management', 'manager'],
     problems: ['superadmin', 'management', 'manager'],

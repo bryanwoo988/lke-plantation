@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.1.8', date: '2026-12-15', items: {
+    'zh-Hans': ['新权限「导入树资料」：可以在 人员 → 打开某个人 → 权限，单独决定谁可以整批导入树资料，不影响他编辑树。管理层默认可以。', '手机上：搜索框的放大镜不会再盖住字；人员名单改成一行一个人，角色完整显示。'],
+    'zh-Hant': ['新權限「導入樹資料」：可以在 人員 → 打開某個人 → 權限，單獨決定誰可以整批導入樹資料，不影響他編輯樹。管理層默認可以。', '手機上：搜索框的放大鏡不會再蓋住字；人員名單改成一行一個人，角色完整顯示。'],
+    en: ['New permission "Import tree list": in People → open a person → Permissions you can decide who may import the whole tree list, without changing tree editing. Management has it by default.', 'On phones: the search icon no longer covers the text; the people list shows one person per row with the full role.'],
+    ms: ['Kebenaran baharu "Import senarai pokok": di Orang → buka seseorang → Kebenaran, tetapkan siapa boleh import seluruh senarai pokok tanpa menjejaskan sunting pokok. Pengurusan ada secara lalai.', 'Di telefon: ikon carian tidak lagi menutup teks; senarai orang tunjuk seorang sebaris dengan peranan penuh.'],
+  }},
   {v: '1.1.7', date: '2026-12-15', items: {
     'zh-Hans': ['导入树资料：手机上园地名称会完整显示（代号和名称放在同一格）；读完 Excel 后会自动滑到黄色提示，不会被上面挡住。'],
     'zh-Hant': ['導入樹資料：手機上園地名稱會完整顯示（代號和名稱放在同一格）；讀完 Excel 後會自動滑到黃色提示，不會被上面擋住。'],

@@ -146,3 +146,5 @@ impNotYetHint	This is only a preview of the Excel file. Press the Import button 
 impNeedNet	Importing needs internet. Please connect and try again.	导入需要网络，请连上网络再试。	Import memerlukan internet. Sila sambung dan cuba lagi.
 impSaving	Saving…	正在存…	Sedang simpan…
 impFailed	Could not save all trees ({n} of {m} saved). Please press import again.	没有全部存进去（已存 {n} / {m} 棵）。请再按一次导入。	Tidak semua pokok disimpan ({n} daripada {m}). Sila tekan import sekali lagi.
+perm_importTrees	Import tree list	导入树资料	Import senarai pokok
+permd_importTrees	Import the whole tree list from Excel	用 Excel 整批导入树资料	Import seluruh senarai pokok dari Excel

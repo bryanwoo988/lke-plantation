@@ -139,7 +139,7 @@ perm_audit	Change log and logins	改动和登录记录	Log perubahan dan log mas
 perm_settings	Settings	设定	Tetapan
 permd_people	Add, edit and remove people	新增、编辑、删除人员	Tambah, sunting dan buang orang
 permd_roles	Change what each level can do	更改每个级别能做的事	Ubah apa yang setiap tahap boleh buat
-permd_trees	Edit trees, blocks and sites, import Excel	编辑树、区块、园地，导入 Excel	Sunting pokok, blok dan tapak, import Excel
+permd_trees	Edit trees, blocks and sites	编辑树、区块、园地	Sunting pokok, blok dan tapak
 permd_assign	Create and change tasks	建立和修改工作	Cipta dan ubah tugas
 permd_review	Approve or send back work	通过或退回工作	Lulus atau pulangkan kerja
 permd_problems	Mark problems as seen or solved	把问题标为已看或已解决	Tanda masalah dilihat atau selesai

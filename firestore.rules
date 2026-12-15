@@ -47,8 +47,10 @@ service cloud.firestore {
     // trees: staff edit; a worker's task may only fill in what the tree is missing
     match /trees/{d} {
       allow read: if signedIn();
-      allow create, delete: if staffPerm('trees');
-      allow update: if staffPerm('trees') || (signedIn() &&
+      // a whole-Excel import stamps impAt; only people with the import permission may do that
+      allow create: if staffPerm('trees') && (!request.resource.data.keys().hasAny(['impAt']) || perm('importTrees', ['superadmin', 'management']));
+      allow delete: if staffPerm('trees');
+      allow update: if (staffPerm('trees') && (!changes().hasAny(['impAt']) || perm('importTrees', ['superadmin', 'management']))) || (signedIn() &&
         onlyChanges(['variety', 'lat', 'lng', 'locBy', 'locAt', 'locAcc', 'girth', 'girthAt']) &&
         (!changes().hasAny(['variety']) || resource.data.get('variety', null) == null) &&
         (!changes().hasAny(['lat', 'lng']) || resource.data.get('lat', null) == null));

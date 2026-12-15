@@ -39,7 +39,7 @@
       const list = vis.filter(test[st.tab]).filter(u => !st.q || (u.name || '').toLowerCase().includes(st.q) || (u.phone || '').includes(st.q.replace(/\D/g, '') || '§'))
         .sort((a, b) => DP.levelOf(a) - DP.levelOf(b) || (a.name || '').localeCompare(b.name || ''));
       shown = list;
-      $('[data-list]', el).innerHTML = list.length ? `<div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('person'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('role'))}</th><th>${esc(t('sites'))}</th><th>${esc(t('language'))}</th><th>${esc(t('lastLogin'))}</th></tr></thead><tbody>
+      $('[data-list]', el).innerHTML = list.length ? `<div class="card pad0"><div class="tblwrap"><table class="tbl ptbl"><thead><tr><th>${esc(t('person'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('role'))}</th><th>${esc(t('sites'))}</th><th>${esc(t('language'))}</th><th>${esc(t('lastLogin'))}</th></tr></thead><tbody>
         ${list.map(u => `<tr class="tap" data-u="${esc(u.id)}"><td><span class="who">${av(u, 'sm')}<span><b>${esc(u.name)}</b>${u.id === App.user.uid ? `<small>${esc(t('you'))}</small>` : ''}</span></span></td><td class="num">${esc(DP.showPhone(u.phone))}</td>
           <td>${pill(L.roleLabel(u, App.settings), ROLE_C[u.role])}${u.active === false ? ' ' + pill(t('inactive'), 'grey') : ''}</td><td>${(u.sites || []).length ? esc(u.sites.map(App.siteName).join('、')) : `<span class="muted">${esc(t('allSites'))}</span>`}</td>
           <td>${esc(u.lang ? DP.langLabel(u.lang) : '—')}</td><td class="muted">${last[u.id] ? esc(fmt.ago(last[u.id])) : '—'}</td></tr>`).join('')}</tbody></table></div></div>` : `<div class="card">${empty('users', t('nobodyHere'))}</div>`;

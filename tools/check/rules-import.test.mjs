@@ -1,14 +1,30 @@
-// Runs in the Firestore emulator: can a Super Admin do what the tree import does?
-import {initializeTestEnvironment, assertSucceeds} from '@firebase/rules-unit-testing';
+// Runs in the Firestore emulator: who may do what the tree import does?
+import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
 import {readFileSync} from 'node:fs';
 const env = await initializeTestEnvironment({projectId: 'demo-lke', firestore: {rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080}});
-await env.withSecurityRulesDisabled(async c => { await c.firestore().doc('users/boss').set({role: 'superadmin', active: true, name: 'x', phone: '+60'}); });
+await env.withSecurityRulesDisabled(async c => {
+  const f = c.firestore();
+  await f.doc('users/boss').set({role: 'superadmin', active: true, name: 'x', phone: '+60'});
+  await f.doc('users/mg').set({role: 'management', active: true, name: 'm', phone: '+61'});
+  await f.doc('users/noimp').set({role: 'management', active: true, name: 'n', phone: '+62', permOver: {importTrees: false}});
+  await f.doc('users/mgr').set({role: 'manager', active: true, name: 'k', phone: '+63', permOver: {trees: true}});
+  await f.doc('trees/AX-old').set({site: 'AX', n: 1, status: 'normal', impAt: 1});
+});
+const stamp = (u, d) => ({...d, updatedAt: Date.now(), updatedBy: u});
+let bad = 0;
+const step = async (name, want, f) => { let ok; try { await f(); ok = true; } catch (e) { ok = false; } const pass = ok === want; if (!pass) bad++; console.log(pass ? 'OK  ' : 'FAIL', name, '->', ok ? 'allowed' : 'denied'); };
+const imp = (u, id) => env.authenticatedContext(u).firestore().doc(`trees/${id}`).set(stamp(u, {site: 'AX', n: 2, lat: 3.1, lng: 102.1, locBy: 'import', status: 'normal', impAt: Date.now()}), {merge: true});
+const edit = (u, id) => env.authenticatedContext(u).firestore().doc(`trees/${id}`).set(stamp(u, {variety: 'D24'}), {merge: true});
+await step('super admin site set', true, () => env.authenticatedContext('boss').firestore().doc('sites/AX').set(stamp('boss', {name: 'AppleX', order: 0}), {merge: true}));
 const db = env.authenticatedContext('boss').firestore();
-const stamp = d => ({...d, updatedAt: Date.now(), updatedBy: 'boss'});
-const step = async (name, f) => { try { await f(); console.log('OK  ', name); } catch (e) { console.log('FAIL', name, '-', e.code || '', String(e.message).slice(0, 200)); } };
-await step('site set', () => db.doc('sites/AX').set(stamp({name: 'AppleX', order: 0}), {merge: true}));
-for (const n of [1, 5, 10, 11, 20, 21, 50, 400]) {
-  await step('trees batch ' + n, async () => { const b = db.batch(); for (let i = 0; i < n; i++) b.set(db.doc(`trees/AX-${n}-${i}`), stamp({site: 'AX', n: i, lat: 3.1, lng: 102.1, alt: 50, locBy: 'import', status: 'normal'}), {merge: true}); await b.commit(); });
-}
-await step('audit add', () => db.collection('audit').add({action: 'import', target: 'AX', detail: {n: 1}, by: 'boss', byName: 'x', at: Date.now()}));
+for (const n of [1, 400]) await step('super admin trees batch ' + n, true, async () => { const b = db.batch(); for (let i = 0; i < n; i++) b.set(db.doc(`trees/AX-${n}-${i}`), stamp('boss', {site: 'AX', n: i, lat: 3.1, lng: 102.1, alt: 50, locBy: 'import', status: 'normal', impAt: Date.now()}), {merge: true}); await b.commit(); });
+await step('management imports (default on)', true, () => imp('mg', 'AX-m1'));
+await step('management re-imports a tree', true, () => imp('mg', 'AX-old'));
+await step('management with import off: import new tree', false, () => imp('noimp', 'AX-n1'));
+await step('management with import off: re-import old tree', false, () => imp('noimp', 'AX-old'));
+await step('management with import off: still edits a tree', true, () => edit('noimp', 'AX-old'));
+await step('manager with trees on, no import: edits a tree', true, () => edit('mgr', 'AX-old'));
+await step('manager with trees on, no import: import', false, () => imp('mgr', 'AX-k1'));
+await step('audit add', true, () => db.collection('audit').add({action: 'import', target: 'AX', detail: {n: 1}, by: 'boss', byName: 'x', at: Date.now()}));
 await env.cleanup();
+console.log(bad ? `${bad} FAILED` : 'ALL OK'); process.exit(bad ? 1 : 0);

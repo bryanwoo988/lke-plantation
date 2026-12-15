@@ -69,7 +69,7 @@
     m = DPMap.treeMap($('[data-map]', el), {popup: tr => PC.treePopup(tr, ctx), onBlock: b => blockSheet(b), remember: 'dp.mapView'});
     // no tree has a location yet (e.g. before the Excel import): say so in the middle of the map
     const emptyBox = document.createElement('div'); emptyBox.className = 'mapempty'; emptyBox.hidden = true;
-    emptyBox.innerHTML = `<span class="me-ic">${icon('tree')}</span><p>${esc(t('mapEmpty'))}</p>${App.isMgmt() && App.pages.import ? `<button class="btn primary" data-imp>${icon('upload')}${esc(t('nav_import'))}</button>` : ''}`;
+    emptyBox.innerHTML = `<span class="me-ic">${icon('tree')}</span><p>${esc(t('mapEmpty'))}</p>${App.isMgmt() && App.can('importTrees') && App.pages.import ? `<button class="btn primary" data-imp>${icon('upload')}${esc(t('nav_import'))}</button>` : ''}`;
     $("[data-map]", el).appendChild(emptyBox);
     emptyBox.onclick = e => { if (e.target.closest('[data-imp]')) App.go('import'); };
     let loaded = false;
@@ -165,7 +165,7 @@
     let trees = [], ctx = {};
     el.innerHTML = DPUI.mtitle(t('nav_trees')) + `<div class="pagehead"><p>${esc(t('treesLead'))}</p><div class="row">
         ${App.isMgmt() ? PC.xbtn() : `<button class="btn line" data-export>${icon('download')}${esc(t('exportExcel'))}</button>`}
-        ${App.isMgmt() ? `<button class="btn line" data-import>${icon('upload')}${esc(t('importExcel'))}</button>` : ''}
+        ${App.isMgmt() && App.can('importTrees') ? `<button class="btn line" data-import>${icon('upload')}${esc(t('importExcel'))}</button>` : ''}
         <button class="btn primary" data-add>${icon('plus')}${esc(t('addTree'))}</button></div></div>
       <div class="toolbar">${App.siteSel(st.site)}<select data-block></select>${PC.searchBox(t('searchTree'))}</div>
       <div class="chips" data-f>${['all', 'red', 'noloc', 'novar', 'noplant', 'dead'].map(k => `<button class="chip" data-k="${k}">${esc(t('tf_' + k))}<small data-c="${k}"></small></button>`).join('')}</div>
@@ -381,7 +381,7 @@
   }});
 
   // ---------- import trees from Excel ----------
-  App.page('import', {title: 'nav_import', icon: 'upload', perm: 'trees', show: u => DP.isMgmt(u), nav: 'trees', render(el) {
+  App.page('import', {title: 'nav_import', icon: 'upload', perm: 'importTrees', show: u => DP.isMgmt(u), nav: 'trees', render(el) {
     let res = null, m = null;
     el.innerHTML = DPUI.mtitle(t('nav_import')) + `<div class="pagehead"><p>${esc(t('importLead'))}</p>${PC.xbtn(t('x_trees'))}</div>
       <label class="drop" data-drop>${icon('upload')}<b>${esc(t('dropExcel'))}</b><small>${esc(t('dropExcelHint'))}</small><input type="file" accept=".xlsx" hidden></label><div data-res class="impwrap"></div>`;
@@ -429,7 +429,7 @@
         await DPStore.setMany('sites', sites.map(s => ({id: s.prefix, data: {name: $(`[data-name="${res.sites.indexOf(s)}"]`, el).value.trim() || s.name, order: s.siteNow ? s.siteNow.order : App.sites.length + res.sites.indexOf(s)}})));
         for (const s of sites) {
           const items = s.trees.map(x => {
-            const old = s.ex[x.id], d = {site: s.prefix, n: x.num};
+            const old = s.ex[x.id], d = {site: s.prefix, n: x.num, impAt: Date.now()};
             const put = (k, v) => { if (v == null || v === '') return; if (keep && old && old[k] != null && old[k] !== '') return; d[k] = v; };
             if (x.lat != null && !(keep && old && hasLoc(old))) { d.lat = x.lat; d.lng = x.lng; d.alt = x.alt; d.locBy = 'import'; }
             put('variety', x.variety); put('planted', x.planted);

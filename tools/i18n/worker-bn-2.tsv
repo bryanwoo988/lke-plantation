@@ -421,7 +421,7 @@ perm_audit	পরিবর্তন ও লগইন তালিকা
 perm_settings	সেটিংস
 permd_people	লোক যোগ, সম্পাদনা ও মুছে ফেলা
 permd_roles	প্রতিটি স্তর কী করতে পারে তা বদলানো
-permd_trees	গাছ, ব্লক ও বাগান সম্পাদনা, Excel আনা
+permd_trees	গাছ, ব্লক ও বাগান সম্পাদনা
 permd_assign	কাজ বানানো ও বদলানো
 permd_review	কাজ অনুমোদন বা ফেরত পাঠানো
 permd_problems	সমস্যায় দেখা বা সমাধান চিহ্ন দেওয়া

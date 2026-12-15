@@ -27,3 +27,5 @@ serverErr	Hệ thống gặp sự cố ({code}). Vui lòng thử lại; nếu v�
 smsErr	Không gửi được SMS. Vui lòng thử lại sau.
 offlineNow	Điện thoại đang không có mạng. Kiểm tra rồi thử lại.
 mapEmpty	Chưa có vị trí cây. Sau khi nhập danh sách cây, bản đồ sẽ tự chuyển đến vườn của bạn.
+perm_importTrees	Nhập danh sách cây
+permd_importTrees	Nhập toàn bộ danh sách cây từ Excel

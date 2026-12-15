@@ -421,7 +421,7 @@ perm_audit	Nhật ký thay đổi và đăng nhập
 perm_settings	Cài đặt
 permd_people	Thêm, sửa và xóa người
 permd_roles	Đổi những gì mỗi cấp được làm
-permd_trees	Sửa cây, lô và vườn, nhập Excel
+permd_trees	Sửa cây, lô và vườn
 permd_assign	Tạo và sửa việc
 permd_review	Duyệt hoặc trả lại công việc
 permd_problems	Đánh dấu sự cố đã xem hoặc đã xử lý

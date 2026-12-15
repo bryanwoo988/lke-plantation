@@ -421,7 +421,7 @@ perm_audit	บันทึกการเปลี่ยนแปลงและ
 perm_settings	ตั้งค่า
 permd_people	เพิ่ม แก้ไข และลบคน
 permd_roles	เปลี่ยนสิ่งที่แต่ละระดับทำได้
-permd_trees	แก้ไขต้น แปลง และสวน นำเข้า Excel
+permd_trees	แก้ไขต้น แปลง และสวน
 permd_assign	สร้างและแก้ไขงาน
 permd_review	อนุมัติหรือส่งงานกลับ
 permd_problems	ทำเครื่องหมายปัญหาว่าเห็นแล้วหรือแก้แล้ว

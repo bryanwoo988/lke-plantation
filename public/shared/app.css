@@ -106,7 +106,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-3)}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin:0;cursor:pointer}
 .inwrap{position:relative;display:flex;align-items:center}
 .inwrap>svg.i{position:absolute;left:13px;color:var(--ink-3);pointer-events:none}
-.inwrap>input{padding-left:42px}
+.inwrap>svg.i+input{padding-left:44px!important}.inwrap>.pre+input{padding-left:64px!important}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 @media (max-width:560px){.grid3{grid-template-columns:1fr 1fr}}
@@ -546,7 +546,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .inwrap.sm input{min-height:40px;padding-top:7px;padding-bottom:7px}
 .inwrap .post{position:absolute;right:14px;color:var(--ink-3);font-weight:700;font-size:13px;pointer-events:none}
 .inwrap .pre{position:absolute;left:14px;color:var(--ink-3);font-weight:700;font-size:13px;pointer-events:none}
-.inwrap:has(.post)>input{padding-right:56px}
+.inwrap:has(.post)>input{padding-right:56px!important}
 em.req{font-style:normal;color:var(--bad)}
 .instr{border-left:4px solid var(--accent)}
 .big-text{font-size:17px;font-weight:600;line-height:1.5;white-space:pre-wrap}
@@ -962,3 +962,14 @@ html.wdragging .leaflet-container *{pointer-events:none}
 
 .mapempty[hidden]{display:none}
 .mapsidebtn.on{background:var(--accent);color:var(--on-accent)}
+/* people list on phone: one card row per person (no sideways scrolling, role pill fully visible) */
+@media (max-width:600px){
+  .tbl.ptbl,.tbl.ptbl tbody{display:block}.tbl.ptbl thead{display:none}
+  .tbl.ptbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:3px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .tbl.ptbl tr:last-child{border-bottom:0}
+  .tbl.ptbl td{display:block;padding:0;border:0;white-space:normal;min-width:0}
+  .tbl.ptbl td:nth-child(1){grid-column:1;grid-row:1}
+  .tbl.ptbl td:nth-child(3){grid-column:2;grid-row:1 / span 2;align-self:center;text-align:right}
+  .tbl.ptbl td:nth-child(2),.tbl.ptbl td:nth-child(4){grid-column:1;padding-left:38px;font-size:13px;color:var(--ink-2)}
+  .tbl.ptbl td:nth-child(5),.tbl.ptbl td:nth-child(6){display:none}
+}

@@ -421,7 +421,7 @@ perm_audit	Catatan perubahan dan riwayat masuk
 perm_settings	Pengaturan
 permd_people	Tambah, ubah, dan hapus orang
 permd_roles	Ubah apa yang bisa dilakukan tiap tingkat
-permd_trees	Ubah pohon, blok, dan kebun, impor Excel
+permd_trees	Ubah pohon, blok, dan kebun
 permd_assign	Buat dan ubah tugas
 permd_review	Setujui atau kembalikan pekerjaan
 permd_problems	Tandai masalah sudah dilihat atau selesai
