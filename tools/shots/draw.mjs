@@ -66,6 +66,11 @@ for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390,
   check(s.filled && s.corners === 4 && s.drawing, `tap on the first corner closes the block (filled ${s.filled}, corners ${s.corners})`);
   check(s.mids === 4, `a + on each of the 4 edges (got ${s.mids})`);
   await p.screenshot({path: `${OUT}/${name}-2-closed.png`});
+  // the drawing bar's buttons are on screen and nothing covers them
+  const covered = await p.evaluate(() => [...document.querySelectorAll('.drawbar button')].filter(x => { const r = x.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.right > innerWidth || r.left < 0 || !e || !x.contains(e); }).map(x => x.textContent.trim() || x.title));
+  check(!covered.length, `drawing bar buttons all on screen and not covered (${covered.join(', ') || 'all fine'})`);
+  const squeezed = await p.evaluate(() => { const e = document.querySelector('.drawbar span'); return e.getBoundingClientRect().width; });
+  check(squeezed > 180, `drawing bar text has room (${Math.round(squeezed)}px wide)`);
   // 5) + on an edge adds a corner
   { const r = await p.evaluate(() => { const e = document.querySelector('.leaflet-dpPts-pane .dmid').getBoundingClientRect(); return {x: e.left + e.width / 2, y: e.top + e.height / 2}; }); await tap(r.x, r.y); }
   s = await state();

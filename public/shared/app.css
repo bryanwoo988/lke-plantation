@@ -490,7 +490,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .tpop .okline{margin-top:8px;color:var(--good);font-weight:700;font-size:13px}
 .tpop .btn{margin-top:10px;width:100%;min-height:38px}
 .blocklbl{background:none;border:0;color:#fff;font-weight:800;font-size:12.5px;text-shadow:0 1px 3px rgba(0,0,0,.75);white-space:nowrap;text-align:center}
-.drawbar{position:absolute;z-index:600;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;padding:8px 8px 8px 14px;font-weight:700;font-size:14px;max-width:calc(100% - 28px)}
+.drawbar{position:absolute;z-index:720;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;padding:8px 8px 8px 14px;font-weight:700;font-size:14px;max-width:calc(100% - 28px)}
 
 /* ---------- misc components ---------- */
 .photos{display:flex;gap:8px;flex-wrap:wrap}
@@ -866,6 +866,9 @@ dialog.viewer::backdrop{background:transparent}
 .mapbox.mini{height:220px;min-height:0;border-radius:0}
 .mapbox.dashmap{height:320px;min-height:0;margin-bottom:10px}
 .mapbox.drawing .leaflet-container{cursor:crosshair}
+/* while drawing: the drawing bar is the only thing at the top; on phones it takes the full width, text on top and buttons below */
+.mapbox.drawing~.mapfloat,.mapbox.drawing~.mapsidebtn,.mapbox.drawing .maplay{visibility:hidden}
+@media (max-width:700px){.drawbar{left:10px;right:10px;transform:none;max-width:none;flex-wrap:wrap;row-gap:8px;padding:10px 10px 10px 14px}.drawbar>span{flex:1 1 calc(100% - 40px);font-size:13.5px;line-height:1.35}.drawbar>[data-u]{margin-left:auto}}
 /* drawing a block: trees, sites and other blocks fade and let taps through, so a tap on a tree adds a corner there */
 .mapbox.drawing :is(.leaflet-marker-pane,.leaflet-overlay-pane,.leaflet-shadow-pane,.leaflet-tooltip-pane,.leaflet-popup-pane){opacity:.35}
 .mapbox.drawing :is(.leaflet-marker-pane,.leaflet-overlay-pane,.leaflet-shadow-pane,.leaflet-tooltip-pane,.leaflet-popup-pane),.mapbox.drawing :is(.leaflet-marker-pane,.leaflet-overlay-pane,.leaflet-shadow-pane,.leaflet-tooltip-pane,.leaflet-popup-pane) *{pointer-events:none!important}
