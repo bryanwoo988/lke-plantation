@@ -469,6 +469,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 /* phones, iPad portrait, folding phones: pinch to zoom, so the +/− buttons go and the layer button moves to the corner */
 @media (max-width:999px){.leaflet-control-zoom{display:none}.maplay{left:12px}}
 .mapstat{position:absolute;z-index:500;left:max(14px,env(safe-area-inset-left));bottom:18px;display:flex;gap:8px;flex-wrap:wrap;right:150px}
+.mapstat{pointer-events:none}.mapstat>*{pointer-events:auto}
 .mapstat .chip{cursor:default}
 .mapstat button.chip{cursor:pointer}
 .mapstat .chip.redon{background:var(--bad);color:#fff}
