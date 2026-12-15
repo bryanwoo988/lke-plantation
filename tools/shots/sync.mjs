@@ -33,6 +33,14 @@ for (const app of ['workers', 'management']) {
     check(/上传状态/.test(sh), `tapping it opens the upload sheet ("${sh.slice(0, 50)}")`);
     await p.screenshot({path: `${OUT}/${app}-sheet.png`});
     await p.keyboard.press('Escape'); await sleep(500);
+    // how the line looks while uploading and when a photo failed (the demo has no real queue, so the numbers are set by hand)
+    for (const [st, ph] of [['busy', {pending: 6, total: 10, done: 4, busy: true, error: '', items: []}], ['failed', {pending: 1, total: 10, done: 9, busy: false, error: 'unknown', items: [{id: 'x', col: 'problems', at: Date.now() - 6e4}]}], ['offline', {pending: 10, total: 10, done: 0, busy: false, error: '', items: []}]]) {
+      await p.evaluate((st, ph) => { const real = App.syncState; window.__realSS = window.__realSS || real; App.syncState = () => ({...window.__realSS(), n: ph.pending, ph, state: st}); App.drawSync(); }, st, ph); await sleep(700);
+      const t = await p.evaluate(() => document.querySelector('.content [data-syncline]').innerText.replace(/\s+/g, ' '));
+      check(t.length > 5, `line while ${st}: "${t}"`);
+      await p.screenshot({path: `${OUT}/${app}-line-${st}.png`, clip: {x: 0, y: 0, width: 390, height: 420}});
+    }
+    await p.evaluate(() => { App.syncState = window.__realSS; App.drawSync(); });
     // offline bar
     await p.setOfflineMode(true); await sleep(800);
     const off = await p.evaluate(() => { const e = document.querySelector('[data-offbar]'); return e && !e.hidden && e.offsetHeight ? e.innerText.replace(/\s+/g, ' ') : ''; });
