@@ -29,9 +29,10 @@
       <div class="row">${App.siteSel(site)}<button class="btn ghost" data-reset hidden title="${esc(t('resetLayout'))}" aria-label="${esc(t('resetLayout'))}">${icon('refresh')}<span>${esc(t('resetLayout'))}</span></button><button class="btn line" data-edit>${icon('grid')}<span>${esc(t('customize'))}</span></button></div></div><div class="dash" data-dash></div>`;
     const box = $('[data-dash]', el);
     if (App.smsWarn) App.smsWarn(el, box);
-    App.keep(DPStore.watchDoc('prefs', uid, d => { if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || [], lay: d.dash.lay || {}}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); } draw(); }));
+    let lastDash = null; // only a change to the dashboard layout redraws it (the map lock is saved in the same place)
+    App.keep(DPStore.watchDoc('prefs', uid, d => { const k = JSON.stringify((d && d.dash) || null); if (k === lastDash) return; lastDash = k; if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || [], lay: d.dash.lay || {}}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); } draw(); }));
     $('select[data-site]', el).onchange = e => { site = e.target.value; App.setSite(site); loadSite(); draw(); };
-    $('[data-edit]', el).onclick = () => { editing = !editing; $('[data-edit] span', el).textContent = editing ? t('done') : t('customize'); $('[data-edit]', el).classList.toggle('primary', editing); $('[data-edit]', el).classList.toggle('line', !editing); $('[data-reset]', el).hidden = !editing; draw(); };
+    $('[data-edit]', el).onclick = () => { if (endDrag) endDrag(true); editing = !editing; $('[data-edit] span', el).textContent = editing ? t('done') : t('customize'); $('[data-edit]', el).classList.toggle('primary', editing); $('[data-edit]', el).classList.toggle('line', !editing); $('[data-reset]', el).hidden = !editing; draw(); };
     const save = () => DPStore.set('prefs', uid, {dash: pref});
     // small layout by screen width, not by device: a folded foldable uses it, unfolded uses the big one
     const LK = () => window.innerWidth < 600 ? 'ph' : 'lg';
@@ -112,8 +113,11 @@
     const allowedW = w => ({review: App.can('review'), problems: App.can('problems'), rank: App.can('reports'), season: App.can('reports'), stock: App.can('stock'), measure: App.can('measure'), map: App.can('trees')}[w.id] ?? true);
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
     function draw0() {
+      if (dragOn) { redrawLater = true; return; } // new data while a card is being dragged: redraw after the drop
+      dropLeftovers();
       const ws = order().map(id => WIDGETS.find(w => w.id === id)).filter(w => w && allowedW(w) && (editing || !pref.hidden.includes(w.id)));
       box.classList.toggle('editing', editing);
+      const keepH = box.offsetHeight; if (keepH) box.style.minHeight = keepH + 'px'; // the page keeps its place while the cards are rebuilt
       box.innerHTML = ws.map(w => {
         const hid = pref.hidden.includes(w.id);
         const sz = sizes()[w.id] || {}, cw = Math.min(COLS, Math.max(MIN_W, sz.w || defW(w))), ch = sz.h ? Math.max(MIN_H, sz.h) : 0;
@@ -124,6 +128,7 @@
       }).join('') + (editing ? `<div class="wide wfoot row center" style="--cw:12;--cwm:12"><span class="muted sm">${esc(t(LK() === 'ph' ? 'dashEditHintP' : 'dashEditHint'))}</span></div>` : '');
       wire();
       fitRows();
+      requestAnimationFrame(() => requestAnimationFrame(() => { box.style.minHeight = ''; }));
       const mb = $('[data-dmap]', box);
       if (mb) {
         if (!D.host) { D.host = document.createElement('div'); D.host.className = 'mapbox dashmap'; }
@@ -145,7 +150,10 @@
     function afterResize() { fitRows(); if (mapApi) mapApi.invalidate(); }
     if (window.ResizeObserver) { const ro = new ResizeObserver(() => { clearTimeout(ro.t); ro.t = setTimeout(afterResize, 60); }); ro.observe(box); App.keep(() => ro.disconnect()); }
     const onWin = () => afterResize(); window.addEventListener('resize', onWin); App.keep(() => window.removeEventListener('resize', onWin));
-    let dragOn = false;
+    let dragOn = false, endDrag = null, redrawLater = false;
+    // nothing from a drag may stay on screen: stop it when the page is left
+    const dropLeftovers = () => { if (endDrag) endDrag(true); $$('.wghost').forEach(g => g.parentNode.removeChild(g)); document.documentElement.classList.remove('wdragging'); };
+    App.keep(dropLeftovers);
     const scrollParent = n => { for (let p = n.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p; } return document.scrollingElement || document.documentElement; };
     function wire() {
       $$('[data-go]', box).forEach(b => b.onclick = () => App.go(b.dataset.go, {site: b.dataset.site, tab: b.dataset.p}));
@@ -168,42 +176,56 @@
           const L1 = [];
           const on = (n, ev, f, o) => { n.addEventListener(ev, f, o); L1.push([n, ev, f, o]); };
           const offAll = () => { while (L1.length) { const [n, ev, f, o] = L1.pop(); n.removeEventListener(ev, f, o); } };
+          // before the drag starts, listen on the whole window (the card may lose the finger once it moves in the page)
+          const mine = ev => ev.pointerId === pid;
           if (onHead || !touch) {
             // start after a few pixels, so a plain click still works
-            e.preventDefault(); try { c.setPointerCapture(pid); } catch (_) {}
-            on(c, 'pointermove', ev => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 4) { offAll(); begin(x0, y0, ev); } });
-            on(c, 'pointerup', offAll); on(c, 'pointercancel', offAll);
+            e.preventDefault();
+            on(window, 'pointermove', ev => { if (mine(ev) && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 4) { offAll(); begin(x0, y0, ev); } }, true);
+            on(window, 'pointerup', ev => { if (mine(ev)) offAll(); }, true); on(window, 'pointercancel', ev => { if (mine(ev)) offAll(); }, true);
             return;
           }
           // touch on the card body: the page may scroll; a still finger for 350ms starts the drag
           let tm = setTimeout(() => { tm = 0; offAll(); if (navigator.vibrate) navigator.vibrate(12); begin(x0, y0); }, 350);
           const stop = () => { if (tm) { clearTimeout(tm); tm = 0; } offAll(); };
-          on(c, 'pointermove', ev => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) stop(); });
-          on(c, 'pointerup', stop); on(c, 'pointercancel', stop);
+          on(window, 'pointermove', ev => { if (mine(ev) && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) stop(); }, true);
+          on(window, 'pointerup', ev => { if (mine(ev)) stop(); }, true); on(window, 'pointercancel', ev => { if (mine(ev)) stop(); }, true);
 
           function begin(sx, sy, first) {
             dragOn = true;
-            try { c.setPointerCapture(pid); } catch (_) {}
             const r = c.getBoundingClientRect(), dx = sx - r.left, dy = sy - r.top;
-            const ghost = c.cloneNode(true); ghost.classList.add('wghost');
+            const ghost = c.cloneNode(true); ghost.classList.add('wghost'); ghost.removeAttribute('data-w');
             Object.assign(ghost.style, {width: r.width + 'px', height: r.height + 'px', left: '0px', top: '0px', transform: `translate3d(${r.left}px,${r.top}px,0)`});
             $$('[data-rs]', ghost).forEach(x => x.parentNode.removeChild(x));
             document.body.appendChild(ghost);
             c.classList.add('wph'); box.classList.add('moving'); document.documentElement.classList.add('wdragging');
             const tag = document.createElement('div'); tag.className = 'wph-tag'; tag.innerHTML = `${icon('grid')}<span>${esc(t('dropHere'))}</span>`; c.appendChild(tag);
-            let px = sx, py = sy, raf = 0;
-            const scroller = scrollParent(box);
+            let px = sx, py = sy, raf = 0, ended = false;
+            const scroller = scrollParent(box), winScroll = scroller === document.scrollingElement || scroller === document.documentElement;
+            // the area where the finger can be: below the top bar, above the bottom bar (phones)
+            const area = () => {
+              const sr = winScroll ? {top: 0, bottom: innerHeight} : scroller.getBoundingClientRect();
+              let top = Math.max(0, sr.top), bottom = Math.min(innerHeight, sr.bottom);
+              const dock = document.querySelector('.dock'); if (dock && dock.offsetHeight) bottom = Math.min(bottom, dock.getBoundingClientRect().top);
+              const head = document.querySelector('.topbar,.top'); if (winScroll && head && getComputedStyle(head).position === 'fixed') top = Math.max(top, head.getBoundingClientRect().bottom);
+              return {top, bottom};
+            };
             const frame = () => {
               raf = 0;
               ghost.style.transform = `translate3d(${px - dx}px,${py - dy}px,0) rotate(.6deg) scale(1.02)`;
-              // near the top or bottom edge the page scrolls by itself
-              const edge = 72, vh = window.innerHeight; let sp = 0;
-              if (py < edge) sp = -Math.ceil((edge - py) / 5); else if (py > vh - edge) sp = Math.ceil((py - (vh - edge)) / 5);
-              if (sp) { if (scroller === document.scrollingElement || scroller === document.documentElement) window.scrollBy(0, sp); else scroller.scrollTop += sp; }
+              // near the top or bottom edge the page scrolls by itself, faster the closer the finger is to the edge
+              const a = area(), edge = Math.min(110, (a.bottom - a.top) / 4); let sp = 0;
+              if (py < a.top + edge) sp = -Math.ceil(Math.min(1, (a.top + edge - py) / edge) * 22);
+              else if (py > a.bottom - edge) sp = Math.ceil(Math.min(1, (py - (a.bottom - edge)) / edge) * 22);
+              if (sp) {
+                const before = winScroll ? scrollY : scroller.scrollTop;
+                if (winScroll) window.scrollBy(0, sp); else scroller.scrollTop += sp;
+                if ((winScroll ? scrollY : scroller.scrollTop) === before) sp = 0; // at the end already
+              }
               place();
-              if (sp) raf = requestAnimationFrame(frame);
+              if (sp && !ended) raf = requestAnimationFrame(frame);
             };
-            const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+            const kick = () => { if (!raf && !ended) raf = requestAnimationFrame(frame); };
             function place() {
               const cards = $$('[data-w]', box).filter(x => x !== c);
               if (!cards.length) return;
@@ -231,23 +253,35 @@
                 requestAnimationFrame(() => { x.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; x.style.transform = ''; clearTimeout(x._ft); x._ft = setTimeout(() => { x.style.transition = ''; }, 260); });
               });
             }
-            const tmv = ev => { if (dragOn) ev.preventDefault(); }; // keep the page still under a dragging finger
-            on(document, 'touchmove', tmv, {passive: false});
-            on(c, 'pointermove', ev => { px = ev.clientX; py = ev.clientY; kick(); });
-            const up = () => {
-              offAll();
-              if (raf) cancelAnimationFrame(raf);
+            const clean = () => {
+              if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+              if (tag.parentNode) tag.parentNode.removeChild(tag);
+              c.classList.remove('wph'); box.classList.remove('moving'); document.documentElement.classList.remove('wdragging');
+              dragOn = false; if (endDrag === finish) endDrag = null;
+            };
+            // finish(true): stop at once (page left, Done pressed, data redrawn); finish(): drop with a short glide
+            function finish(now) {
+              if (ended) return; ended = true;
+              offAll(); if (raf) cancelAnimationFrame(raf); raf = 0;
+              const seen = $$('[data-w]', box).map(x => x.dataset.w); pref.order = [...seen, ...order().filter(x => !seen.includes(x))]; save();
+              if (now === true || !c.isConnected) { clean(); return; }
               const q = c.getBoundingClientRect();
               ghost.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s';
               ghost.style.transform = `translate3d(${q.left}px,${q.top}px,0)`; ghost.classList.add('settle');
-              setTimeout(() => {
-                if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
-                if (tag.parentNode) tag.parentNode.removeChild(tag);
-                c.classList.remove('wph'); box.classList.remove('moving'); document.documentElement.classList.remove('wdragging'); dragOn = false;
-                const seen = $$('[data-w]', box).map(x => x.dataset.w); pref.order = [...seen, ...order().filter(x => !seen.includes(x))]; save(); afterResize();
-              }, 210);
-            };
-            on(c, 'pointerup', up); on(c, 'pointercancel', up);
+              setTimeout(() => { clean(); afterResize(); if (redrawLater) { redrawLater = false; draw(); } }, 210);
+            }
+            endDrag = finish;
+            // follow the finger or mouse on the whole window: moving the card in the page can make the card itself lose it
+            const pos = (x, y) => { px = x; py = y; kick(); };
+            on(window, 'pointermove', ev => { if (mine(ev)) pos(ev.clientX, ev.clientY); }, true);
+            on(window, 'pointerup', ev => { if (mine(ev)) finish(); }, true);
+            // a touch pointer can be "cancelled" by the browser while the finger is still down; the touch events below decide then
+            on(window, 'pointercancel', ev => { if (mine(ev) && !touch) finish(); }, true);
+            on(document, 'touchmove', ev => { if (ev.cancelable) ev.preventDefault(); const tt = ev.touches[0]; if (tt) pos(tt.clientX, tt.clientY); }, {passive: false, capture: true});
+            on(document, 'touchend', ev => { if (!ev.touches.length) finish(); }, true);
+            on(document, 'touchcancel', () => finish(), true);
+            on(window, 'blur', () => finish());
+            on(document, 'visibilitychange', () => { if (document.hidden) finish(); });
             if (first) { px = first.clientX; py = first.clientY; }
             kick();
           }

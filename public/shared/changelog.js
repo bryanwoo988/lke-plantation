@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.2.3', date: '2026-12-15', items: {
+    'zh-Hans': ['总览自订：拖动卡片更顺，手指拉到画面上下边缘时页面会自己滚动；放开、按完成或离开页面后，不会再有卡片浮在画面上。', '总览的地图：按手掌（锁定）按钮时页面不会再跳回最上面。', '地图上的树不会再被「棵树」和「红色树」的标签盖住。'],
+    'zh-Hant': ['總覽自訂：拖動卡片更順，手指拉到畫面上下邊緣時頁面會自己滾動；放開、按完成或離開頁面後，不會再有卡片浮在畫面上。', '總覽的地圖：按手掌（鎖定）按鈕時頁面不會再跳回最上面。', '地圖上的樹不會再被「棵樹」和「紅色樹」的標籤蓋住。'],
+    en: ['Dashboard customise: dragging cards is smoother and the page scrolls by itself near the top or bottom edge; nothing stays floating after you let go, press Done or leave the page.', 'Dashboard map: the hand (lock) button no longer makes the page jump to the top.', 'Trees on the map are no longer hidden under the tree-count and red-tree labels.'],
+    ms: ['Ubah suai papan pemuka: seret kad lebih lancar dan halaman menatal sendiri dekat tepi atas atau bawah; tiada kad terapung selepas dilepaskan, tekan Selesai atau keluar halaman.', 'Peta papan pemuka: butang tangan (kunci) tidak lagi melompatkan halaman ke atas.', 'Pokok di peta tidak lagi tertutup oleh label bilangan pokok dan pokok merah.'],
+  }},
   {v: '1.2.2', date: '2026-12-15', items: {
     'zh-Hans': ['登录页：换上公司园地的空拍照片，第一张是 LKE GROUP 大楼，照片会慢慢轮换和淡入淡出。手机上 1 大 2 小，电脑和 iPad 上 1 大 4 小。工人 App 没有网络时照片也看得到。'],
     'zh-Hant': ['登錄頁：換上公司園地的空拍照片，第一張是 LKE GROUP 大樓，照片會慢慢輪換和淡入淡出。手機上 1 大 2 小，電腦和 iPad 上 1 大 4 小。工人 App 沒有網絡時照片也看得到。'],

@@ -1039,3 +1039,5 @@ html.wdragging .leaflet-container *{pointer-events:none}
   .hero-card>.row .btn{flex:1;justify-content:center}
   .hero-card .pill{white-space:nowrap;max-width:100%}
 }
+/* dashboard edit: a long press on a card never opens the text menu or selects text */
+.dash.editing .wcard{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
