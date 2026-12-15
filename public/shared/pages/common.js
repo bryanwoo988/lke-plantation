@@ -84,7 +84,7 @@
   C.photos = (obj, {add = false, del = false, col = '', id = ''} = {}) => {
     const ps = photoList(obj);
     return `<div class="photos" data-photos="${esc(col)}|${esc(id)}">${ps.map(p => `<span class="phw"><img loading="lazy" data-ph="${esc(p.id)}" src="${esc(C.photoSrc(p))}" alt="">${!p.url ? `<i class="up" title="${esc(t('notUploaded'))}">${icon('upload')}</i>` : ''}${del ? `<button class="phx" data-phx="${esc(p.id)}" aria-label="${esc(t('delete'))}">${icon('x')}</button>` : ''}</span>`).join('')}
-      ${add ? `<label class="add" title="${esc(t('addPhoto'))}">${icon('camera')}<input type="file" accept="image/*" capture="environment" multiple hidden></label>` : ''}</div>`;
+      ${add ? `<label class="add" title="${esc(t('addPhoto'))}">${icon('camera')}<input type="file" accept="image/*" multiple hidden></label>` : ''}</div>`;
   };
   // wire a photos block: viewing, adding, deleting
   C.wirePhotos = (root, obj, {col, id, onChange} = {}) => {
@@ -121,12 +121,30 @@
   // photos picked before the record exists (new problem report / post)
   C.photoPicker = () => {
     const files = [];
-    const html = () => `<div class="photos" data-pick>${files.map((f, i) => `<span class="phw"><img src="${f.url}" alt=""><button type="button" class="phx" data-rm="${i}">${icon('x')}</button></span>`).join('')}<label class="add">${icon('camera')}<input type="file" accept="image/*" capture="environment" multiple hidden></label></div>`;
+    const html = () => `<div class="photos" data-pick>${files.map((f, i) => `<span class="phw"><img src="${f.url}" alt=""><button type="button" class="phx" data-rm="${i}">${icon('x')}</button></span>`).join('')}<label class="add">${icon('camera')}<input type="file" accept="image/*" multiple hidden></label></div>`;
     return {files, html, wire(box, redraw) {
       box.onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { e.preventDefault(); URL.revokeObjectURL(files[+b.dataset.rm].url); files.splice(+b.dataset.rm, 1); redraw(); } };
       const inp = box.querySelector('input'); inp.onchange = () => { for (const f of inp.files) files.push({file: f, url: URL.createObjectURL(f)}); inp.value = ''; redraw(); };
     }, async save(col, id) { for (const f of files) { try { await DPPhotos.add(col, id, f.file); } catch (e) {} } }};
   };
+
+  // Adding photos: on iPhone/iPad the system menu already offers Take Photo or Photo Library. On Android and other
+  // touch phones we show our own two choices first, so the album is always reachable, not only the camera.
+  {
+    const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const coarse = () => window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    let passing = false;
+    addEventListener('click', e => {
+      if (passing || iOS || !coarse()) return;
+      const lab = e.target.closest && e.target.closest('.photos label.add'); if (!lab) return;
+      const inp = lab.querySelector('input[type=file]'); if (!inp) return;
+      e.preventDefault(); e.stopPropagation();
+      DPUI.menu(lab, [{id: 'cam', icon: 'camera', label: t('takePhoto')}, {id: 'lib', icon: 'image', label: t('fromAlbum')}], id => {
+        if (id === 'cam') inp.setAttribute('capture', 'environment'); else inp.removeAttribute('capture');
+        passing = true; try { inp.click(); } finally { passing = false; }
+      });
+    }, true);
+  }
 
   // ---------- GPS ----------
   C.gpsLink = g => g && typeof g.lat === 'number' ? `<a class="gps" href="https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lng}#map=19/${g.lat}/${g.lng}" target="_blank" rel="noopener">${icon('pin')}${g.lat.toFixed(6)}, ${g.lng.toFixed(6)}${g.acc ? ` <small>±${Math.round(g.acc)}m</small>` : ''}</a>` : `<span class="muted">${esc(t('noGps'))}</span>`;

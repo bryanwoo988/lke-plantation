@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.2.8', date: '2026-12-15', items: {
+    'zh-Hans': ['加照片时可以拍照，也可以从相簿选，一次可以选几张。两个 app 所有加照片的地方都一样。相簿的照片一样会缩小，没有网络时先存在手机里，有网络再上传。'],
+    'zh-Hant': ['加照片時可以拍照，也可以從相簿選，一次可以選幾張。兩個 app 所有加照片的地方都一樣。相簿的照片一樣會縮小，沒有網絡時先存在手機裡，有網絡再上傳。'],
+    en: ['When adding photos you can take a photo or choose from the album, several at once, everywhere in both apps. Album photos are shrunk too and, without internet, kept on the phone until they can upload.'],
+    ms: ['Semasa menambah gambar anda boleh ambil gambar atau pilih dari album, beberapa sekali gus, di semua tempat dalam kedua-dua app. Gambar album juga dikecilkan dan, tanpa internet, disimpan dalam telefon sehingga boleh dimuat naik.'],
+  }},
   {v: '1.2.7', date: '2026-12-15', items: {
     'zh-Hans': ['刷新按钮移到「你好」那一排的右边，顶部不再挤；页面最上面往下拉一样可以刷新。', '联络工人：人员页、工作详情、问题详情的工人旁边有绿色 WhatsApp 按钮和打电话按钮，一按就联络。', '工人 app 的主管多了「我的工人」页，列出自己园地的工人，可以直接 WhatsApp 或打电话。', '新权限「联络工人」：管理层、超级管理员、主管默认有，工人没有；可以按角色或按个人开关。'],
     'zh-Hant': ['刷新按鈕移到「你好」那一排的右邊，頂部不再擠；頁面最上面往下拉一樣可以刷新。', '聯絡工人：人員頁、工作詳情、問題詳情的工人旁邊有綠色 WhatsApp 按鈕和打電話按鈕，一按就聯絡。', '工人 app 的主管多了「我的工人」頁，列出自己園地的工人，可以直接 WhatsApp 或打電話。', '新權限「聯絡工人」：管理層、超級管理員、主管默認有，工人沒有；可以按角色或按個人開關。'],

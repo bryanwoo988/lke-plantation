@@ -57,6 +57,36 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
   const tid = await p.evaluate(async () => { const l = await DPStore.list('tasks'); const x = l.find(t => (t.assignees || []).some(u => PC.canContact(App.userOf(u)))); return x && x.id; });
   if (tid) { await p.evaluate(id => App.go('task', {id}), tid); await sleep(1200); if (!(await p.evaluate(() => document.querySelectorAll('#content .cbtns').length))) log('no WhatsApp next to task workers'); await p.screenshot({path: `${OUT}/${app}-${name}-task.png`}); }
   else log('no demo task with a contactable worker');
+  // adding photos: touch phones get "take photo / from album"; the album choice has no capture, takes several, and the photo shows
+  await p.evaluate(() => App.go('report')); await sleep(1200);
+  if (!fs.existsSync('/tmp/t.jpg')) { const d = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#2a7'; g.fillRect(0, 0, 400, 300); return c.toDataURL('image/jpeg', .8); }); fs.writeFileSync('/tmp/t.jpg', Buffer.from(d.split(',')[1], 'base64')); }
+  try {
+    if (touch) {
+      await p.tap('.photos label.add'); await sleep(500);
+      const items = await p.evaluate(() => [...document.querySelectorAll('.menu [data-id]')].map(x => x.dataset.id + ':' + x.textContent.trim()));
+      if (items.length !== 2) log('photo menu items', JSON.stringify(items));
+      else {
+        await p.screenshot({path: `${OUT}/${app}-${name}-photomenu.png`});
+        const [fc] = await Promise.all([p.waitForFileChooser({timeout: 5000}), p.click('.menu [data-id=lib]')]);
+        const cap = await p.evaluate(() => document.querySelector('.photos label.add input').getAttribute('capture'));
+        if (cap) log('album choice still has capture=' + cap);
+        if (!fc.isMultiple()) log('album choice not multiple');
+        await fc.accept(['/tmp/t.jpg', '/tmp/t.jpg']); await sleep(800);
+        const n = await p.evaluate(() => document.querySelectorAll('.photos .phw img').length);
+        if (n !== 2) log('album photos shown: ' + n);
+        await p.tap('.photos label.add'); await sleep(500);
+        const [fc2] = await Promise.all([p.waitForFileChooser({timeout: 5000}), p.click('.menu [data-id=cam]')]);
+        const cap2 = await p.evaluate(() => document.querySelector('.photos label.add input').getAttribute('capture'));
+        if (cap2 !== 'environment') log('camera choice capture=' + cap2);
+        await fc2.cancel(); await sleep(300);
+        await p.screenshot({path: `${OUT}/${app}-${name}-photos.png`});
+      }
+    } else {
+      const [fc] = await Promise.all([p.waitForFileChooser({timeout: 5000}), p.click('.photos label.add')]);
+      if (await p.evaluate(() => !!document.querySelector('.menu'))) log('desktop shows photo menu');
+      await fc.cancel();
+    }
+  } catch (e) { log('photo add failed', e.message); }
   await p.evaluate(() => App.go(App.cfg.home(App.user))); await sleep(1200);
   // the "new version" bar
   await p.evaluate(() => { DP.sw.ready = true; DP.sw.listeners.forEach(f => f()); }); await sleep(400);
@@ -113,6 +143,28 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
   await p.evaluate(() => document.querySelector('[data-refresh]').click());
   if (!(await nav2)) log('button did not reload');
   else { await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}).catch(() => {}); await sleep(1500); const tt = await toastTxt(); if (!/已刷新/.test(tt)) log('no refreshed note after button, toast=' + tt); }
+  await p.close();
+}
+// iPhone: no menu of ours, the system menu (take photo / photo library) opens straight away
+{
+  const p = await b.newPage();
+  await p.setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1');
+  await p.setViewport({width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true});
+  p.on('pageerror', e => report.push('iphone pageerror ' + e.message));
+  try {
+    await p.goto(`${BASE}/workers/index.html`, {waitUntil: 'networkidle0'});
+    await p.evaluate(() => { localStorage.setItem('dp.lang', 'zh-Hans'); localStorage.removeItem('dp.demo.session'); }); await p.reload({waitUntil: 'networkidle0'});
+    await p.waitForSelector('.lform input[name=p]', {timeout: 20000}); await sleep(800);
+    await p.type('.lform input[name=p]', '123456789'); await p.click('.lform button.primary');
+    await p.waitForSelector('.otp input', {timeout: 15000}); await p.type('.otp input', '123456');
+    await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}); await sleep(1500);
+    await p.evaluate(() => App.go('report')); await sleep(1200);
+    const [fc] = await Promise.all([p.waitForFileChooser({timeout: 5000}), p.tap('.photos label.add')]);
+    if (await p.evaluate(() => !!document.querySelector('.menu'))) report.push('iphone: our photo menu showed');
+    if (await p.evaluate(() => document.querySelector('.photos label.add input').hasAttribute('capture'))) report.push('iphone: input has capture');
+    if (!fc.isMultiple()) report.push('iphone: not multiple');
+    await fc.cancel();
+  } catch (e) { report.push('iphone photo check failed ' + e.message); }
   await p.close();
 }
 await b.close().catch(() => {});
