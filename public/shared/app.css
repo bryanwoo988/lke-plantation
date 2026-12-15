@@ -931,3 +931,22 @@ button.kpi:hover{box-shadow:var(--shadow)}button.kpi:active{transform:scale(.98)
 .row.wrap{flex-wrap:wrap}
 .card.tap{cursor:pointer;transition:box-shadow .15s,transform .12s}.card.tap:hover{box-shadow:var(--shadow)}.card.tap:active{transform:scale(.99)}
 .sub-h{font-size:14px;font-weight:800;color:var(--ink-2);margin:2px 4px 8px;letter-spacing:.01em}
+
+/* map gestures: hint + lock */
+.maphint{position:absolute;z-index:560;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);max-width:calc(100% - 40px);padding:10px 16px;border-radius:14px;background:rgba(15,20,18,.78);color:#fff;font-size:13.5px;font-weight:700;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.maphint.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.maplayers .iconbtn.on{background:var(--accent);color:var(--on-accent)}
+.leaflet-container.maplocked{touch-action:none!important}
+
+/* dashboard drag: card follows the finger, blue box where it will land */
+.dash.editing .wcard .wbody{pointer-events:none}
+.dash.editing .wcard{cursor:grab;-webkit-user-select:none;user-select:none}
+.dash.editing .wcard [data-move]{touch-action:none}
+.wcard.wph{outline:2.5px dashed #2a7cff!important;outline-offset:0;background:color-mix(in srgb,#2a7cff 9%,var(--surface))!important;box-shadow:none!important;border-color:transparent!important}
+.wcard.wph>*:not(.wph-tag){visibility:hidden}
+.wph-tag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#2a7cff;font-weight:800;font-size:14px;pointer-events:none}
+.wph-tag svg.i{width:18px;height:18px}
+.wghost{position:fixed!important;z-index:2000;margin:0!important;pointer-events:none;box-shadow:0 22px 50px rgba(0,0,0,.28)!important;outline:2px solid #2a7cff!important;outline-offset:0;opacity:.96;will-change:transform;transition:none}
+.wghost.settle{box-shadow:var(--shadow-sm)!important}
+html.wdragging,html.wdragging *{cursor:grabbing!important}
+html.wdragging .leaflet-container *{pointer-events:none}

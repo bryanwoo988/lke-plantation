@@ -110,6 +110,7 @@
     setTimeout(() => {
       const box = s.q('.mapbox');
       const map = window.L.map(box).setView([pts[0] ? pts[0].lat : 3.9, pts[0] ? pts[0].lng : 102.4], 17);
+      box.style.position = 'relative'; DPMap.gestures(map, box, {lock: false});
       window.L.tileLayer(DPMap.LAYERS.sat.url, {maxZoom: 21, maxNativeZoom: 19, attribution: DPMap.LAYERS.sat.attr}).addTo(map);
       const g = window.L.featureGroup().addTo(map);
       polys.forEach(p => p.poly && p.poly.length > 2 && window.L.polygon(p.poly, {color: '#fff', weight: 2, dashArray: '6 5', fillOpacity: .08}).bindTooltip(esc(p.name), {permanent: true, direction: 'center', className: 'blocklbl'}).addTo(g));

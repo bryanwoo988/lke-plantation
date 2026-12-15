@@ -70,6 +70,7 @@
     star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
     more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
     megaphone: '<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+    hand: '<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.01"/>',
   };
@@ -161,7 +162,7 @@
       const lname = (DP.LANGS.find(l => l.id === DP.lang) || {}).name || '';
       root.innerHTML = `<div class="login">
         <button class="wlang" data-langmenu aria-label="${esc(t('language'))}">${icon('globe')}<span>${esc(lname)}</span>${icon('chevD')}</button>
-        <section class="lhero"><div class="rings"><i></i><i></i><i></i><i></i></div>
+        <section class="lhero">
           <span class="llogo">${LOGO}</span>
           <div class="tt">${esc(t('brand'))}</div><div class="ss">${esc(o.sub)}</div>
           <div class="feats">${o.feats.map(([ic, s]) => `<span>${icon(ic)}${esc(s)}</span>`).join('')}</div>

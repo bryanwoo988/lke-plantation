@@ -15,3 +15,11 @@ enterDate	Pilih tanggal
 fillRequired	Mohon isi: {f}
 editRecord	Ubah catatan
 editedBy	diubah oleh {n}
+mapHintPc	Tahan Ctrl lalu gulir, atau cubit, untuk memperbesar peta
+mapHintMac	Cubit, atau tahan ⌘ lalu gulir, untuk memperbesar peta
+mapHintLocked	Peta terkunci: hanya bisa digeser. Ketuk gembok untuk membuka.
+mapLock	Kunci peta (hanya geser, tanpa zoom)
+mapUnlock	Buka kunci peta
+mapLockedNow	Peta terkunci: geser dengan tangan saja
+mapUnlockedNow	Peta terbuka: bisa dicubit untuk zoom
+dropHere	Taruh di sini

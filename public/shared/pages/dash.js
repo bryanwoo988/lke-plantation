@@ -144,6 +144,8 @@
     function afterResize() { fitRows(); if (mapApi) mapApi.invalidate(); }
     if (window.ResizeObserver) { const ro = new ResizeObserver(() => { clearTimeout(ro.t); ro.t = setTimeout(afterResize, 60); }); ro.observe(box); App.keep(() => ro.disconnect()); }
     const onWin = () => afterResize(); window.addEventListener('resize', onWin); App.keep(() => window.removeEventListener('resize', onWin));
+    let dragOn = false;
+    const scrollParent = n => { for (let p = n.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p; } return document.scrollingElement || document.documentElement; };
     function wire() {
       $$('[data-go]', box).forEach(b => b.onclick = () => App.go(b.dataset.go, {site: b.dataset.site, tab: b.dataset.p}));
       $$('[data-prob]', box).forEach(b => b.onclick = () => problemDetail(probs.find(x => x.id === b.dataset.prob)));
@@ -156,23 +158,98 @@
         c.querySelector('[data-up]').onclick = () => move(id, -1);
         c.querySelector('[data-down]').onclick = () => move(id, 1);
         c.querySelector('[data-hide]').onclick = () => { pref.hidden = pref.hidden.includes(id) ? pref.hidden.filter(x => x !== id) : [...pref.hidden, id]; save(); draw(); };
-        // move: hold the title bar and drag; other cards make room as you go (mouse and touch)
-        const h = c.querySelector('[data-move]');
-        h.onpointerdown = e => {
-          if (e.button > 0 || e.target.closest('button')) return;
-          e.preventDefault(); h.setPointerCapture(e.pointerId); c.classList.add('dragging'); box.classList.add('moving');
-          let last = 0;
-          h.onpointermove = ev => {
-            const now = Date.now(); if (now - last < 60) return; last = now;
-            c.style.pointerEvents = 'none'; const under = document.elementFromPoint(ev.clientX, ev.clientY); c.style.pointerEvents = '';
-            const tc = under && under.closest('[data-w]'); if (!tc || tc === c || !box.contains(tc)) return;
-            const r = tc.getBoundingClientRect(), before = ev.clientY < r.top + r.height / 2 && (ev.clientX < r.left + r.width / 2 || ev.clientY < r.top + r.height / 3);
-            box.insertBefore(c, before ? tc : tc.nextSibling); fitRows();
-          };
-          h.onpointerup = h.onpointercancel = () => {
-            h.onpointermove = h.onpointerup = h.onpointercancel = null; c.classList.remove('dragging'); box.classList.remove('moving');
-            const seen = $$('[data-w]', box).map(x => x.dataset.w); pref.order = [...seen, ...order().filter(x => !seen.includes(x))]; save(); afterResize();
-          };
+        // move: grab the title bar (or, with a mouse, anywhere on the card; on a touch screen hold the card a moment).
+        // The card follows the finger 1:1, a blue "drop here" box shows exactly where it will land, other cards slide out of the way.
+        c.onpointerdown = e => {
+          if (e.button > 0 || dragOn || e.target.closest('button,a,input,select,textarea,[data-rs]')) return;
+          const onHead = !!e.target.closest('[data-move]'), touch = e.pointerType === 'touch';
+          const x0 = e.clientX, y0 = e.clientY, pid = e.pointerId;
+          const L1 = [];
+          const on = (n, ev, f, o) => { n.addEventListener(ev, f, o); L1.push([n, ev, f, o]); };
+          const offAll = () => { while (L1.length) { const [n, ev, f, o] = L1.pop(); n.removeEventListener(ev, f, o); } };
+          if (onHead || !touch) {
+            // start after a few pixels, so a plain click still works
+            e.preventDefault(); try { c.setPointerCapture(pid); } catch (_) {}
+            on(c, 'pointermove', ev => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 4) { offAll(); begin(x0, y0, ev); } });
+            on(c, 'pointerup', offAll); on(c, 'pointercancel', offAll);
+            return;
+          }
+          // touch on the card body: the page may scroll; a still finger for 350ms starts the drag
+          let tm = setTimeout(() => { tm = 0; offAll(); if (navigator.vibrate) navigator.vibrate(12); begin(x0, y0); }, 350);
+          const stop = () => { if (tm) { clearTimeout(tm); tm = 0; } offAll(); };
+          on(c, 'pointermove', ev => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) stop(); });
+          on(c, 'pointerup', stop); on(c, 'pointercancel', stop);
+
+          function begin(sx, sy, first) {
+            dragOn = true;
+            try { c.setPointerCapture(pid); } catch (_) {}
+            const r = c.getBoundingClientRect(), dx = sx - r.left, dy = sy - r.top;
+            const ghost = c.cloneNode(true); ghost.classList.add('wghost');
+            Object.assign(ghost.style, {width: r.width + 'px', height: r.height + 'px', left: '0px', top: '0px', transform: `translate3d(${r.left}px,${r.top}px,0)`});
+            $$('[data-rs]', ghost).forEach(x => x.parentNode.removeChild(x));
+            document.body.appendChild(ghost);
+            c.classList.add('wph'); box.classList.add('moving'); document.documentElement.classList.add('wdragging');
+            const tag = document.createElement('div'); tag.className = 'wph-tag'; tag.innerHTML = `${icon('grid')}<span>${esc(t('dropHere'))}</span>`; c.appendChild(tag);
+            let px = sx, py = sy, raf = 0;
+            const scroller = scrollParent(box);
+            const frame = () => {
+              raf = 0;
+              ghost.style.transform = `translate3d(${px - dx}px,${py - dy}px,0) rotate(.6deg) scale(1.02)`;
+              // near the top or bottom edge the page scrolls by itself
+              const edge = 72, vh = window.innerHeight; let sp = 0;
+              if (py < edge) sp = -Math.ceil((edge - py) / 5); else if (py > vh - edge) sp = Math.ceil((py - (vh - edge)) / 5);
+              if (sp) { if (scroller === document.scrollingElement || scroller === document.documentElement) window.scrollBy(0, sp); else scroller.scrollTop += sp; }
+              place();
+              if (sp) raf = requestAnimationFrame(frame);
+            };
+            const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+            function place() {
+              const cards = $$('[data-w]', box).filter(x => x !== c);
+              if (!cards.length) return;
+              const bw = box.getBoundingClientRect().width;
+              let best = null, bd = Infinity;
+              for (const x of cards) {
+                const q = x.getBoundingClientRect();
+                const ddx = px < q.left ? q.left - px : px > q.right ? px - q.right : 0, ddy = py < q.top ? q.top - py : py > q.bottom ? py - q.bottom : 0;
+                const d = ddx * ddx + ddy * ddy; if (d < bd) { bd = d; best = {x, q}; }
+              }
+              const {x, q} = best, wide = q.width > bw * 0.6;
+              const before = py < q.top || (py <= q.bottom && (wide ? py < q.top + q.height / 2 : px < q.left + q.width / 2));
+              if (before ? x.previousElementSibling === c : x.nextElementSibling === c) return; // already there
+              flip(() => box.insertBefore(c, before ? x : x.nextSibling));
+            }
+            function flip(change) {
+              // the other cards glide to their new place, no jumping
+              const els = $$('[data-w]', box), r0 = new Map(els.map(x => [x, x.getBoundingClientRect()]));
+              change();
+              els.forEach(x => {
+                if (x === c) return;
+                const a = r0.get(x), b2 = x.getBoundingClientRect(), mx = a.left - b2.left, my = a.top - b2.top;
+                if (!mx && !my) return;
+                x.style.transition = 'none'; x.style.transform = `translate(${mx}px,${my}px)`;
+                requestAnimationFrame(() => { x.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; x.style.transform = ''; clearTimeout(x._ft); x._ft = setTimeout(() => { x.style.transition = ''; }, 260); });
+              });
+            }
+            const tmv = ev => { if (dragOn) ev.preventDefault(); }; // keep the page still under a dragging finger
+            on(document, 'touchmove', tmv, {passive: false});
+            on(c, 'pointermove', ev => { px = ev.clientX; py = ev.clientY; kick(); });
+            const up = () => {
+              offAll();
+              if (raf) cancelAnimationFrame(raf);
+              const q = c.getBoundingClientRect();
+              ghost.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s';
+              ghost.style.transform = `translate3d(${q.left}px,${q.top}px,0)`; ghost.classList.add('settle');
+              setTimeout(() => {
+                if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+                if (tag.parentNode) tag.parentNode.removeChild(tag);
+                c.classList.remove('wph'); box.classList.remove('moving'); document.documentElement.classList.remove('wdragging'); dragOn = false;
+                const seen = $$('[data-w]', box).map(x => x.dataset.w); pref.order = [...seen, ...order().filter(x => !seen.includes(x))]; save(); afterResize();
+              }, 210);
+            };
+            on(c, 'pointerup', up); on(c, 'pointercancel', up);
+            if (first) { px = first.clientX; py = first.clientY; }
+            kick();
+          }
         };
         // resize: right edge = width, bottom edge = height, corner = both. Double-click the corner for automatic height.
         $$('[data-rs]', c).forEach(g => {

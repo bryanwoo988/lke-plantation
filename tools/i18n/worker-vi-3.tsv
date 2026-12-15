@@ -15,3 +15,11 @@ enterDate	Chọn ngày
 fillRequired	Vui lòng điền: {f}
 editRecord	Sửa bản ghi
 editedBy	{n} đã sửa
+mapHintPc	Giữ Ctrl và cuộn, hoặc chụm hai ngón, để phóng to bản đồ
+mapHintMac	Chụm hai ngón, hoặc giữ ⌘ và cuộn, để phóng to bản đồ
+mapHintLocked	Bản đồ đã khóa: chỉ kéo được. Chạm ổ khóa để mở.
+mapLock	Khóa bản đồ (chỉ kéo, không phóng to)
+mapUnlock	Mở khóa bản đồ
+mapLockedNow	Đã khóa bản đồ: chỉ kéo bằng tay
+mapUnlockedNow	Đã mở khóa: có thể chụm để phóng to
+dropHere	Thả vào đây

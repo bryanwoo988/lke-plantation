@@ -125,6 +125,14 @@ po_default	Default ({v})	默认（{v}）	Lalai ({v})
 po_on	On	开	Hidup
 po_off	Off	关	Tutup
 dragResize	Drag to resize. Double-click for automatic height.	拖动改大小，双击恢复自动高度。	Seret untuk ubah saiz. Klik dua kali untuk tinggi automatik.
-dashEditHint	Drag a card by its title to move it. Drag its right edge, bottom edge or corner to resize.	按住卡片标题拖动可以换位置；拉右边、下边或角落可以改大小。	Seret tajuk kad untuk alih. Seret tepi kanan, tepi bawah atau bucu untuk ubah saiz.
-dashEditHintP	Drag a card by its title to move it. Drag the corner to change its height.	按住卡片标题拖动可以换位置；拉角落可以改高度。	Seret tajuk kad untuk alih. Seret bucu untuk ubah tinggi.
+dashEditHint	Drag a card (or its title) to move it; a blue box shows where it will go. Drag its right edge, bottom edge or corner to resize.	拖动卡片（或标题）就能换位置，蓝色框是放下去的位置；拉右边、下边或角落可以改大小。	Seret kad (atau tajuknya) untuk alih; kotak biru tunjuk tempatnya. Seret tepi kanan, tepi bawah atau bucu untuk ubah saiz.
+dashEditHintP	Drag a card by its title, or hold the card a moment and drag; a blue box shows where it will go. Drag the corner to change its height.	拖标题，或按住卡片一下再拖，就能换位置，蓝色框是放下去的位置；拉角落可以改高度。	Seret tajuk kad, atau tekan kad sebentar dan seret; kotak biru tunjuk tempatnya. Seret bucu untuk ubah tinggi.
 resetLayoutAsk	Reset the cards to the default order, show all cards and reset sizes for this screen size?	恢复默认：卡片顺序还原、全部显示，并还原这种屏幕上的大小？	Tetapkan semula susunan kad, tunjuk semua kad dan saiz asal untuk saiz skrin ini?
+mapHintPc	Hold Ctrl and scroll, or pinch, to zoom the map	按住 Ctrl 再滚动，或两指捏合，可以缩放地图	Tekan Ctrl dan skrol, atau cubit, untuk zum peta
+mapHintMac	Pinch, or hold ⌘ and scroll, to zoom the map	两指捏合，或按住 ⌘ 再滚动，可以缩放地图	Cubit, atau tekan ⌘ dan skrol, untuk zum peta
+mapHintLocked	Map is locked: drag only. Tap the lock to unlock.	地图已锁定，只能拖动。按锁头可以解锁。	Peta dikunci: seret sahaja. Tekan kunci untuk buka.
+mapLock	Lock map (drag only, no zoom)	锁定地图（只能拖动，不会缩放）	Kunci peta (seret sahaja, tiada zum)
+mapUnlock	Unlock map	解锁地图	Buka kunci peta
+mapLockedNow	Map locked: drag with your hand only	地图锁定了，只能用手拖动	Peta dikunci: seret dengan tangan sahaja
+mapUnlockedNow	Map unlocked: you can pinch to zoom	地图解锁了，可以捏合缩放	Peta dibuka: anda boleh cubit untuk zum
+dropHere	Drop here	放这里	Letak di sini

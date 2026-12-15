@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#013f30">
+<title>LKE 榴莲园（预览）</title>
+<meta name="claude:search" content="Preview of two plantation management web apps, one for the management office and one for field workers. A deep green start screen with a yellow logo opens either app, each with a phone-number login, a dashboard, a tree map and task pages. Runs on made-up sample data kept in the viewer's own browser.">
+<link rel="icon" type="image/png" href="shared/favicon-64.png">
+<link rel="apple-touch-icon" href="shared/apple-touch-icon.png">
+<link rel="stylesheet" href="shared/vendor/fonts/fonts.css">
+<style>
+:root{--card:#fff;--ink:#16221e;--ink2:#5d6b66;--soft:#e2efe9;--accent:#0a5440}
+@media (prefers-color-scheme:dark){:root{--card:#141e1a;--ink:#eef4f1;--ink2:#a9b8b1;--soft:#2e2a0c;--accent:#ffd600}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 80% at 50% 30%,#0c5a44 0%,#013f30 55%,#00281e 100%);color:#fff;font:16px/1.5 "Plus Jakarta Sans",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;padding:32px 20px;overflow-x:hidden}
+.wrap{position:relative;width:100%;max-width:560px}
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:32px}
+.logo{width:96px;height:96px;border-radius:26px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+h1{font-size:28px;margin:20px 0 0;font-weight:800;letter-spacing:.02em}
+.ss{margin-top:6px;font-size:12.5px;font-weight:700;letter-spacing:.32em;color:#ffd600}
+.grid{display:grid;gap:14px}@media (min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+a.card{display:block;text-decoration:none;color:var(--ink);background:var(--card);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25);transition:transform .15s}
+a.card:hover{transform:translateY(-3px)}
+.ic{width:46px;height:46px;border-radius:14px;background:#013f30;color:#ffd600;display:grid;place-items:center;margin-bottom:14px}
+.ic svg{width:24px;height:24px}b{display:block;font-size:17px}span.d{color:var(--ink2);font-size:14px}
+.foot{margin-top:26px;color:rgba(255,255,255,.6);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><img class="logo" src="shared/icon-512.png" alt="LKE GROUP"><h1>LKE 榴莲园</h1><div class="ss">DURIAN PLANTATION</div></div>
+  <div class="grid">
+    <a class="card" href="workers/index.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><b>工作 App</b><span class="d">工人和经理 · Workers &amp; managers</span></a>
+    <a class="card" href="management/index.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg></span><b>管理 App</b><span class="d">管理层 · Management</span></a>
+  </div>
+  <p class="foot">预览用示范资料，不是公司资料。第一次登录用你自己的号码，验证码 123456，你会是超级管理员。想看工人的画面，工作 App 用 12-000 0011 登录。地图底图在预览里看不到，上线后会有。</p>
+</div>
+</body>
+</html>

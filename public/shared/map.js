@@ -19,6 +19,65 @@
   const mk = (fill, ring) => L.divIcon({className: 'treemk', html: treeSvg(fill, ring), iconSize: [30, 34], iconAnchor: [15, 31], popupAnchor: [0, -26]});
   const ICONS = {green: mk('#2fae6f'), red: mk('#e5484d'), grey: mk('#9aa5a0'), selG: mk('#2fae6f', '#2a7cff'), selR: mk('#e5484d', '#2a7cff')};
 
+  // ---- gestures, same rules on every map ----
+  // Mouse wheel / two-finger trackpad scroll moves the PAGE, never the map zoom (laptop scrolling kept zooming by mistake).
+  // Zoom = pinch, Ctrl/⌘ + scroll (Mac trackpad pinch arrives as Ctrl + scroll; Safari sends gesture events) or the +/− buttons.
+  // Lock (hand only): drag to move, no pinch / scroll / double-tap zoom. The +/− buttons still work, they are never pressed by accident.
+  const lockSubs = new Set();
+  let lockOn = DP.ls.get('dp.mapLock') === '1', lockLoaded = false;
+  const uidNow = () => window.App && App.user && App.user.uid;
+  function loadLock() {
+    const uid = uidNow(); if (lockLoaded || !uid || !window.DPStore) return; lockLoaded = true;
+    DPStore.get('prefs', uid).then(d => { if (d && typeof d.mapLock === 'boolean' && d.mapLock !== lockOn) setLock(d.mapLock, false); }).catch(() => {});
+  }
+  function setLock(on, save = true) {
+    lockOn = !!on; DP.ls.set('dp.mapLock', lockOn ? '1' : '0');
+    const uid = uidNow(); if (save && uid && window.DPStore) DPStore.set('prefs', uid, {mapLock: lockOn});
+    lockSubs.forEach(f => f());
+  }
+  function gestures(map, el, o = {}) {
+    const box = map.getContainer();
+    map.options.zoomSnap = 0; map.options.zoomDelta = 1;
+    map.scrollWheelZoom.disable();
+    const hint = document.createElement('div'); hint.className = 'maphint'; hint.hidden = true;
+    el.appendChild(hint);
+    let ht = 0;
+    const say = txt => { hint.textContent = txt; hint.hidden = false; requestAnimationFrame(() => hint.classList.add('show')); clearTimeout(ht); ht = setTimeout(() => { hint.classList.remove('show'); setTimeout(() => { hint.hidden = true; }, 250); }, 1600); };
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+    const lockable = o.lock !== false, locked = () => lockable && lockOn;
+    // smooth zoom around the pointer, batched per frame
+    let want = null, at = null, raf = 0;
+    const zoomTo = (z, pt) => { want = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), z)); at = pt; if (!raf) raf = requestAnimationFrame(() => { raf = 0; map.setZoomAround(at, want, {animate: false}); }); };
+    const onWheel = e => {
+      if (e.target.closest && e.target.closest('.maplayers,.mapstat,.maplay,.drawbar,.leaflet-control,.leaflet-popup')) return;
+      if (!(e.ctrlKey || e.metaKey)) { say(t(locked() ? 'mapHintLocked' : (mac ? 'mapHintMac' : 'mapHintPc'))); return; } // page scrolls
+      e.preventDefault();
+      if (locked()) { say(t('mapHintLocked')); return; }
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+      const d = e.deltaY * unit, k = Math.abs(d) < 40 ? 0.012 : 0.006; // trackpad pinch gives small steps, a mouse wheel big ones
+      zoomTo((want != null && raf ? want : map.getZoom()) - Math.max(-1, Math.min(1, d * k)), map.mouseEventToContainerPoint(e));
+    };
+    box.addEventListener('wheel', onWheel, {passive: false});
+    // Safari on Mac: trackpad pinch = gesture events (not on touch screens, where Leaflet handles fingers itself)
+    let touching = 0, gz = null;
+    const tOn = e => { touching = e.touches.length; }, tMove = e => { if (locked() && e.touches.length > 1) e.preventDefault(); };
+    box.addEventListener('touchstart', tOn, {passive: true}); box.addEventListener('touchend', tOn, {passive: true}); box.addEventListener('touchcancel', tOn, {passive: true});
+    box.addEventListener('touchmove', tMove, {passive: false});
+    const gs = e => { if (touching) { if (locked()) e.preventDefault(); return; } e.preventDefault(); if (locked()) { say(t('mapHintLocked')); gz = null; return; } gz = {z: map.getZoom(), pt: map.mouseEventToContainerPoint(e)}; };
+    const gc = e => { if (touching) { if (locked()) e.preventDefault(); return; } e.preventDefault(); if (gz && e.scale > 0) zoomTo(gz.z + Math.log2(e.scale), gz.pt); };
+    const ge = e => { if (!touching) e.preventDefault(); gz = null; };
+    box.addEventListener('gesturestart', gs, {passive: false}); box.addEventListener('gesturechange', gc, {passive: false}); box.addEventListener('gestureend', ge, {passive: false});
+    const apply = () => {
+      const on = locked();
+      ['touchZoom', 'doubleClickZoom', 'boxZoom'].forEach(h => map[h] && (on ? map[h].disable() : map[h].enable()));
+      box.classList.toggle('maplocked', on); el.classList.toggle('is-locked', on);
+      if (o.onLock) o.onLock(on);
+    };
+    if (lockable) { lockSubs.add(apply); loadLock(); }
+    apply();
+    return {say, apply, off() { lockSubs.delete(apply); clearTimeout(ht); if (raf) cancelAnimationFrame(raf); }};
+  }
+
   // opts: {onTree(tree), popup(tree) -> html, statExtra, showLocate}
   function treeMap(el, opts = {}) {
     el.innerHTML = '';
@@ -30,7 +89,7 @@
     let tiles = null;
 
     const layers = document.createElement('div'); layers.className = 'maplayers';
-    layers.innerHTML = `${opts.showLocate !== false ? `<button class="iconbtn" data-loc title="${esc(t('myLocation'))}">${icon('crosshair')}</button>` : ''}
+    layers.innerHTML = `<button class="iconbtn" data-lock aria-pressed="false"></button>${opts.showLocate !== false ? `<button class="iconbtn" data-loc title="${esc(t('myLocation'))}">${icon('crosshair')}</button>` : ''}
       <button class="iconbtn" data-fit title="${esc(t('fitAll'))}">${icon('grid')}</button>`;
     // layer switch: one clear button at the top left (satellite by default); tap to pick another background
     const lay = document.createElement('div'); lay.className = 'maplay';
@@ -61,7 +120,13 @@
       const b = e.target.closest('[data-l]'); if (b) { setLayer(b.dataset.l); list.hidden = true; }
     };
     map.on('click movestart', () => { list.hidden = true; });
+    const lockBtn = layers.querySelector('[data-lock]');
+    const gx = gestures(map, el, {onLock: on => {
+      lockBtn.innerHTML = icon(on ? 'lock' : 'hand'); lockBtn.classList.toggle('on', on); lockBtn.setAttribute('aria-pressed', on);
+      lockBtn.title = t(on ? 'mapUnlock' : 'mapLock');
+    }});
     layers.onclick = e => {
+      if (e.target.closest('[data-lock]')) { setLock(!lockOn); gx.say(t(lockOn ? 'mapLockedNow' : 'mapUnlockedNow')); }
       if (e.target.closest('[data-fit]')) api.fit();
       if (e.target.closest('[data-loc]')) locate();
     };
@@ -157,10 +222,10 @@
       startDraw, stopDraw,
       get redIds() { return reds; },
       invalidate() { setTimeout(() => map.invalidateSize(), 50); },
-      destroy() { removeEventListener('online', onNet); removeEventListener('offline', onNet); map.remove(); },
+      destroy() { removeEventListener('online', onNet); removeEventListener('offline', onNet); gx.off(); map.remove(); },
     };
     return api;
   }
 
-  window.DPMap = {treeMap, LAYERS};
+  window.DPMap = {treeMap, LAYERS, gestures, setLock, get locked() { return lockOn; }};
 })();

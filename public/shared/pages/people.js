@@ -163,7 +163,7 @@
       <div class="cols2 wide-l"><div class="card pad0" data-list></div><div class="card pad0"><div class="mapbox" style="height:420px" data-lm></div></div></div>`;
     let list = [], un = null, m = null;
     const lm = $('[data-lm]', el);
-    Object.assign(window.L.Control.Zoom.prototype.options, {zoomInTitle: t('zoomIn'), zoomOutTitle: t('zoomOut')}); m = window.L.map(lm).setView([3.9, 102.4], 7); App.keep(() => m.remove());
+    Object.assign(window.L.Control.Zoom.prototype.options, {zoomInTitle: t('zoomIn'), zoomOutTitle: t('zoomOut')}); m = window.L.map(lm).setView([3.9, 102.4], 7); lm.style.position = 'relative'; const gx = DPMap.gestures(m, lm, {lock: false}); App.keep(() => { gx.off(); m.remove(); });
     window.L.tileLayer(DPMap.LAYERS.std.url, {maxZoom: 19, attribution: DPMap.LAYERS.std.attr}).addTo(m);
     const g = window.L.featureGroup().addTo(m);
     $('[data-month]', el).onchange = e => { st.month = e.target.value; load(); };
