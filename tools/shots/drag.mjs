@@ -14,9 +14,9 @@ for (const [name, w, h, touch] of sizes) {
   await p.setViewport({width: w, height: h, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch});
   p.on('pageerror', e => log('pageerror', e.message));
   await p.goto(`${BASE}/management/index.html`, {waitUntil: 'networkidle0'});
-  await p.evaluate(() => { localStorage.setItem('dp.lang', 'zh-Hant'); localStorage.removeItem('dp.demo.session'); localStorage.setItem('dp.mapLock', '0'); });
-  await p.reload({waitUntil: 'networkidle0'});
-  await p.waitForSelector('.lform input[name=p]', {timeout: 20000});
+  await p.evaluate(() => { localStorage.setItem('dp.lang', 'zh-Hant'); localStorage.setItem('dp.mapLock', '0'); }); await p.reload({waitUntil: 'networkidle0'});
+  await p.evaluate(() => { localStorage.removeItem('dp.demo.session'); }); await p.reload({waitUntil: 'networkidle0'});
+  await p.waitForSelector('.lform input[name=p]', {timeout: 20000}); await sleep(800);
   await p.type('.lform input[name=p]', '123456789'); await p.click('.lform button.primary');
   await p.waitForSelector('.otp input', {timeout: 15000}); await p.type('.otp input', '123456');
   await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}); await sleep(1200);
