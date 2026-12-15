@@ -234,7 +234,7 @@
     const MAX = 96, GO = 64;
     const scrolledUp = t => { for (let e = t; e && e !== document.body; e = e.parentElement) { if (e.scrollTop > 0 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) return true; } return false; };
     const blocked = t => !started || !shell || refreshing || window.DP_BUSY || document.querySelector('dialog[open]') || document.querySelector('.dash.editing') || document.body.classList.contains('wdragging')
-      || !(t instanceof Element) || !t.closest('.main') || t.closest('.leaflet-container,input,textarea,select,[data-nopull],.content.full') || scrolledUp(t);
+      || !(t instanceof Element) || !t.closest('.main') || t.closest('.leaflet-container,textarea,[data-nopull],.content.full') || scrolledUp(t);
     const draw = () => { el.style.setProperty('--p', d.toFixed(1)); el.classList.toggle('go', d >= GO); };
     const hide = () => { on = false; d = 0; el.classList.remove('show', 'go'); el.style.removeProperty('--p'); };
     addEventListener('touchstart', e => { y0 = null; if (held || e.touches.length !== 1 || scrollY > 0 || blocked(e.target)) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, {passive: true});
