@@ -61,6 +61,7 @@ for app, o in APPS.items():
              '../shared/vendor/fonts/pjs-latin-ext.woff2', '../shared/vendor/fonts/pjs-vietnamese.woff2'] + ['../shared/' + f for f in shared + AFTER]
     langs = ['zh-Hans', 'zh-Hant', 'en', 'ms'] + ([] if app == 'management' else ['my', 'id', 'vi', 'th', 'km', 'bn', 'ne'])
     files += ['../shared/i18n/%s.js' % l for l in langs]
+    files += ['../shared/login/p%d-800.webp' % i for i in range(1, 6)]  # login photos (phone size) work offline too
     if app == 'management': files.append('../shared/vendor/exceljs.min.js')  # loaded only when Excel is used
     sw = open(os.path.join(ROOT, 'shared/sw-template.js')).read()
     sw = sw.replace('__CACHE__', 'dp-%s-%s' % (app, VER)).replace('__PREFIX__', 'dp-%s-' % app).replace('__SHELL__', ',\n  '.join("'%s'" % f for f in files))

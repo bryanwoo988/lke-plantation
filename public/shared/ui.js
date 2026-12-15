@@ -165,21 +165,60 @@
   }
 
   // ---------- login screen ----------
+  // Bryan's farm photos (shared/login/p1..p5, p1 = the LKE GROUP building). The tiles show photos
+  // [lead, lead+1, ...] and every few seconds the row moves on by one, tile after tile, with a soft fade
+  // and a slow zoom. The green shows at once; each photo fades in when it has loaded.
+  const PHOTOS = ['p1', 'p2', 'p3', 'p4', 'p5'];
+  const PHOTO_DIR = new URL('login/', (document.currentScript && document.currentScript.src) || location.href).href;
+  let photoTimer = null, photoResize = null;
+  function loginPhotos(media) {
+    clearInterval(photoTimer); if (photoResize) removeEventListener('resize', photoResize);
+    if (!media) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lead = 0;
+    const tiles = () => [...media.querySelectorAll('.ph')].filter(x => x.offsetWidth > 0);
+    const put = (tile, k, big) => {
+      const want = PHOTO_DIR + PHOTOS[k] + (big && innerWidth >= 600 ? '-1400' : '-800') + '.webp';
+      if (tile.dataset.src === want) return;
+      tile.dataset.src = want;
+      const img = new Image(); img.alt = ''; img.decoding = 'async';
+      img.onload = () => {
+        if (tile.dataset.src !== want) return;
+        tile.appendChild(img);
+        requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('on')));
+        setTimeout(() => { const all = tile.querySelectorAll('img'); for (let i = 0; i < all.length - 1; i++) all[i].parentNode.removeChild(all[i]); }, 1800);
+      };
+      img.src = want;
+    };
+    const show = stagger => tiles().forEach((tile, i) => { const go = () => put(tile, (lead + i) % PHOTOS.length, i === 0); stagger ? setTimeout(go, i * 260) : go(); });
+    show(false);
+    let rt = null; photoResize = () => { clearTimeout(rt); rt = setTimeout(() => show(false), 250); };
+    addEventListener('resize', photoResize);
+    if (still) return;
+    photoTimer = setInterval(() => {
+      if (!document.body.contains(media)) { clearInterval(photoTimer); removeEventListener('resize', photoResize); return; }
+      if (document.hidden) return;
+      lead = (lead + 1) % PHOTOS.length; show(true);
+    }, 6500);
+  }
   function loginScreen(root, o) {
     const langs = o.langs;
     let phone = null, cc = DP.ls.get('dp.cc') || '+60', timer = null;
     const shell = () => {
       const lname = (DP.LANGS.find(l => l.id === DP.lang) || {}).name || '';
       root.innerHTML = `<div class="login">
+        <div class="lmedia" aria-hidden="true"><div class="lphotos">${[0, 1, 2, 3, 4].map(i => `<div class="ph ph${i}"></div>`).join('')}</div><div class="lshade"></div></div>
         <button class="wlang" data-langmenu aria-label="${esc(t('language'))}">${icon('globe')}<span>${esc(lname)}</span>${icon('chevD')}</button>
+        <div class="lside">
         <section class="lhero">
           <span class="llogo">${LOGO}</span>
           <div class="tt">${esc(t('brand'))}</div><div class="ss">${esc(o.sub)}</div>
           <div class="feats">${o.feats.map(([ic, s]) => `<span>${icon(ic)}${esc(s)}</span>`).join('')}</div>
         </section>
         <section class="wcard"><div class="lform"></div><p class="lfoot">${esc(t('loginHelp'))}</p></section>
-        <p class="copy">© ${new Date().getFullYear()} LKE GROUP · v${esc(window.APP_VERSION)}</p></div>`;
+        <p class="copy">© ${new Date().getFullYear()} LKE GROUP · v${esc(window.APP_VERSION)}</p></div></div>`;
       const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = '#013f30';
+      loginPhotos($('.lmedia', root));
       root.onclick = e => {
         const b = e.target.closest('[data-lang]'); if (b) DP.setLang(b.dataset.lang);
         const m = e.target.closest('[data-langmenu]'); if (m) langMenu(m, langs);

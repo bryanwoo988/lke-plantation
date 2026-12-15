@@ -1,5 +1,5 @@
 // Offline shell. Written by tools/build-html.py from shared/sw-template.js; edit the template, not this file.
-const CACHE = 'dp-management-1.2.1';
+const CACHE = 'dp-management-1.2.2';
 const SHELL = [
   './',
   'index.html',
@@ -54,6 +54,11 @@ const SHELL = [
   '../shared/i18n/zh-Hant.js',
   '../shared/i18n/en.js',
   '../shared/i18n/ms.js',
+  '../shared/login/p1-800.webp',
+  '../shared/login/p2-800.webp',
+  '../shared/login/p3-800.webp',
+  '../shared/login/p4-800.webp',
+  '../shared/login/p5-800.webp',
   '../shared/vendor/exceljs.min.js'
 ];
 self.addEventListener('install', e => {

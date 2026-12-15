@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.2.2', date: '2026-12-15', items: {
+    'zh-Hans': ['登录页：换上公司园地的空拍照片，第一张是 LKE GROUP 大楼，照片会慢慢轮换和淡入淡出。手机上 1 大 2 小，电脑和 iPad 上 1 大 4 小。工人 App 没有网络时照片也看得到。'],
+    'zh-Hant': ['登錄頁：換上公司園地的空拍照片，第一張是 LKE GROUP 大樓，照片會慢慢輪換和淡入淡出。手機上 1 大 2 小，電腦和 iPad 上 1 大 4 小。工人 App 沒有網絡時照片也看得到。'],
+    en: ['Login page: the company\'s drone photos, led by the LKE GROUP building, slowly change with a soft fade. Phones show 1 large and 2 small, computers and iPads 1 large and 4 small. In the workers app the photos also show offline.'],
+    ms: ['Halaman log masuk: foto dron syarikat, bermula dengan bangunan LKE GROUP, bertukar perlahan dengan pudaran lembut. Telefon papar 1 besar dan 2 kecil, komputer dan iPad 1 besar dan 4 kecil. Dalam aplikasi pekerja foto juga dipaparkan tanpa talian.'],
+  }},
   {v: '1.2.1', date: '2026-12-15', items: {
     'zh-Hans': ['地图：放远时每个园地变成一个圆圈，写着有几棵树，按一下就飞进那个园地；进了园地，远一点是小绿点（很顺），放近才变成小树图标。', '红色有问题的树：进了园地才看得到，下面有「红色树」可以打勾或取消，会记住你的选择。', '放到很近时卫星图不会再变灰，会用最近的一层放大。放远时区块名字会先收起来。', '上面的园地选项一排用到最右边，可以左右滑。', '位置离园地太远的树（例如 AppleX 1–16 号放在约 79 公里外同一个点）先不放上地图，会出现在「缺位置的树」名单，到现场用手机 GPS 补上就好。', '树资料页（手机）：树号和园地名不再挤成一字一行，编辑/报告按钮放到下一行；海拔放在坐标下面；小地图在没有更近卫星图的地方会自动放大上一层，不再变灰。', '总览自订：「完成」按钮不会再被挤出画面，「恢复默认」在手机上只显示图标；调大小的按钮在卡片里面。', '第一位超级管理员的默认名字会跟着语言显示（例如繁体显示「超級管理員」）。'],
     'zh-Hant': ['地圖：放遠時每個園地變成一個圓圈，寫著有幾棵樹，按一下就飛進那個園地；進了園地，遠一點是小綠點（很順），放近才變成小樹圖標。', '紅色有問題的樹：進了園地才看得到，下面有「紅色樹」可以打勾或取消，會記住你的選擇。', '放到很近時衛星圖不會再變灰，會用最近的一層放大。放遠時區塊名字會先收起來。', '上面的園地選項一排用到最右邊，可以左右滑。', '位置離園地太遠的樹（例如 AppleX 1–16 號放在約 79 公里外同一個點）先不放上地圖，會出現在「缺位置的樹」名單，到現場用手機 GPS 補上就好。', '樹資料頁（手機）：樹號和園地名不再擠成一字一行，編輯/報告按鈕放到下一行；海拔放在坐標下面；小地圖在沒有更近衛星圖的地方會自動放大上一層，不再變灰。', '總覽自訂：「完成」按鈕不會再被擠出畫面，「恢復默認」在手機上只顯示圖標；調大小的按鈕在卡片裡面。', '第一位超級管理員的默認名字會跟著語言顯示（例如繁體顯示「超級管理員」）。'],
