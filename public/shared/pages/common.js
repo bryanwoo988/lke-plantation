@@ -193,7 +193,9 @@
     }
     try { await navigator.clipboard.writeText(text); toast(t('shareCopied')); } catch (e) { toast(t('shareFail'), true); }
   };
-  C.mapsLink = g => g && typeof g.lat === 'number' ? `https://maps.google.com/?q=${g.lat.toFixed(6)},${g.lng.toFixed(6)}` : '';
+  // Google Maps directions from where the person is now to this point (opens the Google Maps app on a phone when it is installed)
+  C.dirUrl = g => g && typeof g.lat === 'number' && typeof g.lng === 'number' ? `https://www.google.com/maps/dir/?api=1&destination=${g.lat.toFixed(6)},${g.lng.toFixed(6)}` : '';
+  C.mapsLink = C.dirUrl;
 
   // ---- full-screen viewer (a modal dialog, so it sits above any open sheet) ----
   C.viewer = (list, startId, {del = false, col = '', id = '', title = ''} = {}) => {
@@ -304,7 +306,7 @@
   }
 
   // ---------- GPS ----------
-  C.gpsLink = g => g && typeof g.lat === 'number' ? `<a class="gps" href="https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lng}#map=19/${g.lat}/${g.lng}" target="_blank" rel="noopener">${icon('pin')}${g.lat.toFixed(6)}, ${g.lng.toFixed(6)}${g.acc ? ` <small>±${Math.round(g.acc)}m</small>` : ''}</a>` : `<span class="muted">${esc(t('noGps'))}</span>`;
+  C.gpsLink = g => g && typeof g.lat === 'number' ? `<a class="gps" href="${C.dirUrl(g)}" target="_blank" rel="noopener" title="${esc(t('goHere'))}">${icon('pin')}${g.lat.toFixed(6)}, ${g.lng.toFixed(6)}${g.acc ? ` <small>±${Math.round(g.acc)}m</small>` : ''}</a>` : `<span class="muted">${esc(t('noGps'))}</span>`;
   C.pointsMap = (title, pts, polys = []) => {
     const s = sheet({title, wide: true, body: '<div class="mapbox" style="height:min(60vh,480px)"></div>'});
     setTimeout(() => {

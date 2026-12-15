@@ -85,3 +85,6 @@ drawCrosses	রেখা একে অপরকে কেটেছে। কো�
 r_upcoming	আসন্ন
 laterWork	আসন্ন কাজ
 startsOn	{d} শুরু
+saveFailed	সেভ হয়নি। আবার চেষ্টা করুন।
+saveNoPerm	সেভ হয়নি: এটার অনুমতি আপনার নেই।
+goHere	এখানে যাওয়ার পথ (Google Maps)

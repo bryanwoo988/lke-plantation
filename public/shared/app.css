@@ -481,6 +481,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .leaflet-popup-tip{background:var(--surface)}
 .leaflet-popup-content{margin:14px 16px;font:14px/1.45 var(--font)}
 .tpop{min-width:200px}
+.tpop .tp-go{margin-top:8px;width:100%;justify-content:center}
 .tpop .tp-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .tpop .tp-h b{font-size:16px;flex:1}
 .tpop .tp-r{display:flex;justify-content:space-between;gap:10px;color:var(--ink-2);font-size:13px;padding:2px 0}

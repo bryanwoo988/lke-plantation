@@ -85,3 +85,6 @@ drawCrosses	မျဉ်းများ ဖြတ်နေသည်။ ထော
 r_upcoming	လာမည့်
 laterWork	လာမည့် အလုပ်
 startsOn	{d} စတင်
+saveFailed	မသိမ်းရသေးပါ။ ထပ်ကြိုးစားပါ။
+saveNoPerm	မသိမ်းရပါ - ဒီအတွက် ခွင့်ပြုချက် မရှိပါ။
+goHere	ဒီနေရာကို လမ်းညွှန် (Google Maps)

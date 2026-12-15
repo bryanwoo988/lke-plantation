@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.3.8', date: '2026-12-15', items: {
+    'zh-Hans': ['画好新区块后按「保存」没有反应的问题修好了。原因是区块的角点格式资料库不接受，以前保存失败也没有提示。现在可以正常保存，修改旧区块的形状也一样。', '以后任何资料没有保存成功，都会跳出红色提示（例如「没有保存成功，请再试一次」），不会再没反应。', '在地图上点一棵树，多了「导航去这里（Google 地图）」按钮；点经纬度（树的资料、工作的 GPS）也一样，会打开 Google 地图，从你现在的位置导航过去。'],
+    'zh-Hant': ['畫好新區塊後按「保存」沒有反應的問題修好了。原因是區塊的角點格式資料庫不接受，以前保存失敗也沒有提示。現在可以正常保存，修改舊區塊的形狀也一樣。', '以後任何資料沒有保存成功，都會跳出紅色提示（例如「沒有保存成功，請再試一次」），不會再沒反應。', '在地圖上點一棵樹，多了「導航去這裡（Google 地圖）」按鈕；點經緯度（樹的資料、工作的 GPS）也一樣，會打開 Google 地圖，從你現在的位置導航過去。'],
+    en: ['Fixed: pressing Save after drawing a new block did nothing. The database did not accept the way the corners were stored, and the failure was not shown. New blocks and redrawn blocks now save.', 'If anything ever fails to save, a red message now says so (for example "Not saved. Please try again.") instead of nothing happening.', 'Tap a tree on the map: a new Directions (Google Maps) button. Tapping any latitude/longitude (tree profile, task GPS) also opens Google Maps with directions from where you are now.'],
+    ms: ['Dibaiki: tekan Simpan selepas melukis blok baharu tidak berbuat apa-apa. Pangkalan data tidak menerima cara bucu disimpan, dan kegagalan itu tidak dipaparkan. Blok baharu dan blok yang dilukis semula kini disimpan.', 'Jika apa-apa gagal disimpan, mesej merah kini memberitahu (contohnya "Tidak disimpan. Sila cuba lagi.").', 'Tekan pokok di peta: butang baharu Arah ke sini (Google Maps). Menekan latitud/longitud (profil pokok, GPS tugas) juga membuka Google Maps dengan arah dari lokasi anda sekarang.'],
+  }},
   {v: '1.3.7', date: '2026-12-15', items: {
     'zh-Hans': ['开始日期在后天或更后面的工作，以前派发后在工作列表和工人的首页都看不到（工作其实有保存）。现在工作列表多了「接下来」，派发后会直接打开它；工人首页也多了「接下来的工作」，每张卡写着哪天开始。'],
     'zh-Hant': ['開始日期在後天或更後面的工作，以前派發後在工作列表和工人的首頁都看不到（工作其實有保存）。現在工作列表多了「接下來」，派發後會直接打開它；工人首頁也多了「接下來的工作」，每張卡寫著哪天開始。'],

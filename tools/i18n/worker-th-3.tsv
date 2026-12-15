@@ -85,3 +85,6 @@ drawCrosses	เส้นตัดกัน ลากมุมให้เส้�
 r_upcoming	ถัดไป
 laterWork	งานถัดไป
 startsOn	เริ่ม {d}
+saveFailed	บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง
+saveNoPerm	บันทึกไม่สำเร็จ: คุณไม่มีสิทธิ์ทำสิ่งนี้
+goHere	นำทางไปที่นี่ (Google Maps)

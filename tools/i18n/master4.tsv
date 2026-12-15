@@ -287,3 +287,6 @@ drawCrosses	The lines cross. Drag the corners so the lines don't cross	线交叉
 r_upcoming	Upcoming	接下来	Akan datang
 laterWork	Coming up	接下来的工作	Kerja akan datang
 startsOn	Starts {d}	{d} 开始	Mula {d}
+saveFailed	Not saved. Please try again.	没有保存成功，请再试一次。	Tidak disimpan. Sila cuba lagi.
+saveNoPerm	Not saved: you do not have permission for this.	没有保存成功：你没有这个权限。	Tidak disimpan: anda tiada kebenaran untuk ini.
+goHere	Directions (Google Maps)	导航去这里（Google 地图）	Arah ke sini (Google Maps)

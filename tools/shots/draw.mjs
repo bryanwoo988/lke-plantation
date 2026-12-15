@@ -105,12 +105,25 @@ for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390,
   s = await state();
   check(!s.drawing && s.sheet, `good outline + Done opens the new block sheet (drawing ${s.drawing}, sheet ${s.sheet})`);
   await p.screenshot({path: `${OUT}/${name}-4-done.png`});
+  // 9b) type a name and press Save: the sheet closes and the block is saved (outline kept in a form the database accepts)
+  const bname = 'T' + name.slice(0, 3).toUpperCase() + Date.now() % 1000;
+  await p.type('dialog.sheet[open] [name=n]', bname);
+  await p.click('dialog.sheet[open] [data-ok]'); await sleep(900);
+  const sv = await p.evaluate(n => { const all = JSON.parse(localStorage.getItem('dp.demo.v2') || '{}').blocks || {};
+    const b = Object.values(all).find(x => x.name === n); const t = document.querySelector('.toast');
+    return {found: !!b, pts: b && b.poly ? b.poly.length : 0, flat: !!(b && b.poly && b.poly.every(x => !Array.isArray(x))), toast: t ? t.textContent : '', bad: !!(t && t.classList.contains('bad')),
+      listed: [...document.querySelectorAll('.list .li b')].some(x => x.textContent === n)}; }, bname);
+  check(sv.found && sv.pts === 4 && sv.flat && !sv.bad, `Save stores the new block with its 4 corners, no list inside a list (found ${sv.found}, corners ${sv.pts}, flat ${sv.flat}, toast "${sv.toast}")`);
+  check(sv.listed, `the new block shows in the block list (${bname})`);
+  await p.screenshot({path: `${OUT}/${name}-5-saved.png`});
   // 10) after drawing, a tap on the tree opens its info again
   await p.keyboard.press('Escape'); await sleep(300);
   await p.evaluate(() => { const x = document.querySelector('.sheet [data-x]'); if (x) x.click(); }); await sleep(500);
   { const q = await at(0, 0); await tap(q.x, q.y); await sleep(400); }
   s = await state();
   check(s.popup, `after drawing, a tap on the tree opens its info again (popup ${s.popup})`);
+  const go = await p.evaluate(() => { const a = document.querySelector('.leaflet-popup a.tp-go'); return a ? a.getAttribute('href') : ''; });
+  check(/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+\.\d{6},-?\d+\.\d{6}$/.test(go), `tree info has a Google Maps directions button (${go})`);
   } catch (e) { report.push(`${name}: FAIL test stopped: ${e.message}`); bad.push(`${name}: test stopped: ${e.message}`); await p.screenshot({path: `${OUT}/${name}-stopped.png`}).catch(() => {}); }
   await p.close();
 }

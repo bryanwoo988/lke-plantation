@@ -45,19 +45,36 @@
   const now = () => Date.now();
   const who = () => (DP.cur.user && DP.cur.user.uid) || null;
 
+  // Firestore can't keep a list inside a list. Block outlines are [[lat, lng], ...] in the app,
+  // so they are saved as [{lat, lng}, ...] and turned back when read (old and new both read fine).
+  const polyOut = p => Array.isArray(p) ? p.map(x => Array.isArray(x) ? {lat: +x[0], lng: +x[1]} : x) : p;
+  const polyIn = p => Array.isArray(p) ? p.map(x => x && !Array.isArray(x) && typeof x === 'object' && 'lat' in x ? [x.lat, x.lng] : x) : p;
+  const fromDb = o => (o && Array.isArray(o.poly) ? {...o, poly: polyIn(o.poly)} : o);
+  const nested = (v, path) => { // name of the first field holding a list inside a list, or ''
+    if (Array.isArray(v)) { for (const x of v) { if (Array.isArray(x)) return path; const r = x && typeof x === 'object' ? nested(x, path) : ''; if (r) return r; } return ''; }
+    if (v && typeof v === 'object' && v.constructor === Object) for (const k of Object.keys(v)) { const r = nested(v[k], path ? path + '.' + k : k); if (r) return r; }
+    return '';
+  };
+  const toDb = d => { const o = d && 'poly' in d ? {...d, poly: polyOut(d.poly)} : d; const bad = nested(o, ''); if (bad) throw new Error('nested-array:' + bad); return o; };
+  // a write that fails (bad data, no permission) is shown to the user instead of vanishing
+  const failed = e => { console.warn(e); DPStore.onError && DPStore.onError(e); };
+  const chk = d => { try { return toDb(d); } catch (e) { failed(e); throw e; } };
+  // the demo copy keeps the same rule, so the automatic checks catch a list inside a list too
+  const inDemo = l => l.map(fromDb);
   const demoStore = {
-    watch(c, cb, q) { const x = {cb, q}; (listeners[c] = listeners[c] || []).push(x); setTimeout(() => cb(applyQ(listOf(c), q)), 0); return () => { listeners[c] = listeners[c].filter(y => y !== x); }; },
-    async list(c, q) { return applyQ(listOf(c), q); },
+    watch(c, cb, q) { const x = {cb: l => cb(inDemo(l)), q}; (listeners[c] = listeners[c] || []).push(x); setTimeout(() => x.cb(applyQ(listOf(c), q)), 0); return () => { listeners[c] = listeners[c].filter(y => y !== x); }; },
+    async list(c, q) { return inDemo(applyQ(listOf(c), q)); },
     watchDoc(c, id, cb) { return demoStore.watch(c, l => cb(l.find(x => x.id === id) || null)); },
-    async get(c, id) { const d = colOf(c)[id]; return d ? {id, ...d} : null; },
-    async set(c, id, data, merge = true) { const col = colOf(c); col[id] = clean(merge ? deep(col[id], {...data, updatedAt: now(), updatedBy: who()}) : {...strip(data), updatedAt: now(), updatedBy: who()}); save(); emit(c); },
+    async get(c, id) { const d = colOf(c)[id]; return d ? fromDb({id, ...d}) : null; },
+    async set(c, id, data, merge = true) { data = chk(data); const col = colOf(c); col[id] = clean(merge ? deep(col[id], {...data, updatedAt: now(), updatedBy: who()}) : {...strip(data), updatedAt: now(), updatedBy: who()}); save(); emit(c); },
     async add(c, data) { const id = newId(); await demoStore.set(c, id, {...data, createdAt: data.createdAt || now(), createdBy: data.createdBy || who()}, false); return id; },
-    async setMany(c, items) { const col = colOf(c); for (const {id, data, merge = true} of items) col[id] = clean(merge ? deep(col[id], {...data, updatedAt: now(), updatedBy: who()}) : {...strip(data), updatedAt: now(), updatedBy: who()}); save(); emit(c); },
-    async updateMany(c, ids, patch) { const col = colOf(c); for (const id of ids) if (col[id]) col[id] = clean(deep(col[id], {...patch, updatedAt: now(), updatedBy: who()})); save(); emit(c); },
+    async setMany(c, items) { items = items.map(x => ({...x, data: chk(x.data)})); const col = colOf(c); for (const {id, data, merge = true} of items) col[id] = clean(merge ? deep(col[id], {...data, updatedAt: now(), updatedBy: who()}) : {...strip(data), updatedAt: now(), updatedBy: who()}); save(); emit(c); },
+    async updateMany(c, ids, patch) { patch = chk(patch); const col = colOf(c); for (const id of ids) if (col[id]) col[id] = clean(deep(col[id], {...patch, updatedAt: now(), updatedBy: who()})); save(); emit(c); },
     inc: n => ({__inc: n}), del: () => ({__del: 1}), union: (...a) => ({__union: a}), unionOf: a => ({__union: a}), removeOf: a => ({__remove: a}),
     async remove(c, id) { delete colOf(c)[id]; save(); emit(c); },
     async clearDemo() { mem = {}; try { localStorage.removeItem(KEY); } catch (e) {} Object.keys(listeners).forEach(emit); },
     pending: () => 0,
+    _test: {toDb, fromDb, nested},
   };
 
   // ---------- Firebase: Firestore ----------
@@ -69,30 +86,32 @@
     if (q && q.limit) r = r.limit(q.limit);
     return r;
   };
-  const docs = s => s.docs.map(d => ({id: d.id, ...d.data()}));
-  const stamp = d => ({...d, updatedAt: Date.now(), updatedBy: who()});
+  const docs = s => s.docs.map(d => fromDb({id: d.id, ...d.data()}));
+  const stamp = d => toDb({...d, updatedAt: Date.now(), updatedBy: who()});
   let pendingWrites = 0;
   const track = p => { pendingWrites++; DPStore.onPending && DPStore.onPending(); return p.finally(() => { pendingWrites--; DPStore.onPending && DPStore.onPending(); }); };
   const fsStore = {
     watch(c, cb, q, onErr) { return build(c, q).onSnapshot({includeMetadataChanges: false}, s => cb(docs(s)), e => { console.warn(c, e); if (onErr) onErr(e); }); },
     async list(c, q) { return docs(await build(c, q).get()); },
-    watchDoc(c, id, cb) { return ref(c).doc(id).onSnapshot(s => cb(s.exists ? {id: s.id, ...s.data()} : null), e => { console.warn(c, e); cb(null); }); },
-    async get(c, id) { const s = await ref(c).doc(id).get(); return s.exists ? {id, ...s.data()} : null; },
+    watchDoc(c, id, cb) { return ref(c).doc(id).onSnapshot(s => cb(s.exists ? fromDb({id: s.id, ...s.data()}) : null), e => { console.warn(c, e); cb(null); }); },
+    async get(c, id) { const s = await ref(c).doc(id).get(); return s.exists ? fromDb({id, ...s.data()}) : null; },
     // writes resolve right away when offline (Firestore queues them); the promise only tracks the upload
-    async set(c, id, data, merge = true) { track(ref(c).doc(id).set(stamp(data), {merge})).catch(e => console.warn(e)); },
-    async add(c, data) { const r = ref(c).doc(); track(r.set(stamp({...data, createdAt: data.createdAt || Date.now(), createdBy: data.createdBy || who()}))).catch(e => console.warn(e)); return r.id; },
+    // a bad-data error comes back to the caller right away (and is shown); an upload error is shown when it happens
+    async set(c, id, data, merge = true) { let w; try { w = ref(c).doc(id).set(stamp(data), {merge}); } catch (e) { failed(e); throw e; } track(w).catch(failed); },
+    async add(c, data) { const r = ref(c).doc(); let w; try { w = r.set(stamp({...data, createdAt: data.createdAt || Date.now(), createdBy: data.createdBy || who()})); } catch (e) { failed(e); throw e; } track(w).catch(failed); return r.id; },
     async setMany(c, items) {
       for (let i = 0; i < items.length; i += CHUNK) {
         const b = DP.db.batch();
-        for (const {id, data, merge = true} of items.slice(i, i + CHUNK)) b.set(ref(c).doc(id), stamp(data), {merge});
+        try { for (const {id, data, merge = true} of items.slice(i, i + CHUNK)) b.set(ref(c).doc(id), stamp(data), {merge}); } catch (e) { failed(e); throw e; }
         // online: wait so progress bars are true; offline: Firestore keeps the batch and uploads it later
         const p = track(b.commit());
-        if (navigator.onLine) await p; else p.catch(e => console.warn(e));
+        if (navigator.onLine) await p; else p.catch(failed);
       }
     },
     async updateMany(c, ids, patch) { await fsStore.setMany(c, ids.map(id => ({id, data: patch}))); },
-    async remove(c, id) { const p = track(ref(c).doc(id).delete()); if (navigator.onLine) await p; else p.catch(e => console.warn(e)); },
+    async remove(c, id) { const p = track(ref(c).doc(id).delete()); if (navigator.onLine) await p; else p.catch(failed); },
     pending: () => pendingWrites,
+    _test: {toDb, fromDb, nested},
     inc: n => firebase.firestore.FieldValue.increment(n), del: () => firebase.firestore.FieldValue.delete(),
     union: (...a) => firebase.firestore.FieldValue.arrayUnion(...a), unionOf: a => firebase.firestore.FieldValue.arrayUnion(...a), removeOf: a => firebase.firestore.FieldValue.arrayRemove(...a),
   };

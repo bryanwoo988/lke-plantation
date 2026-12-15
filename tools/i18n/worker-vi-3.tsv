@@ -85,3 +85,6 @@ drawCrosses	Các đường cắt nhau. Kéo góc để đường không cắt nh
 r_upcoming	Sắp tới
 laterWork	Việc sắp tới
 startsOn	Bắt đầu {d}
+saveFailed	Chưa lưu được. Vui lòng thử lại.
+saveNoPerm	Chưa lưu được: bạn không có quyền làm việc này.
+goHere	Chỉ đường đến đây (Google Maps)

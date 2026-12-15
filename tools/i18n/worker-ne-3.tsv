@@ -85,3 +85,6 @@ drawCrosses	रेखाहरू काटिए। कुना ताने�
 r_upcoming	आउँदै
 laterWork	आउँदै गरेको काम
 startsOn	{d} सुरु
+saveFailed	सेभ भएन। फेरि प्रयास गर्नुहोस्।
+saveNoPerm	सेभ भएन: तपाईंलाई यसको अनुमति छैन।
+goHere	यहाँ जाने बाटो (Google Maps)

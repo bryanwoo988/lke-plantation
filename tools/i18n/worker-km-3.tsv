@@ -85,3 +85,6 @@ drawCrosses	ខ្សែកាត់គ្នា។ អូសជ្រុងក�
 r_upcoming	ខាងមុខ
 laterWork	ការងារខាងមុខ
 startsOn	ចាប់ផ្តើម {d}
+saveFailed	មិនបានរក្សាទុកទេ។ សូមព្យាយាមម្តងទៀត។
+saveNoPerm	មិនបានរក្សាទុកទេ៖ អ្នកគ្មានសិទ្ធិធ្វើរឿងនេះទេ។
+goHere	ផ្លូវទៅទីនេះ (Google Maps)

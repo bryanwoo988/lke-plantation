@@ -224,6 +224,9 @@
     Object.entries(badges).forEach(([k, n]) => shell.badge(k, n));
     const sync = () => shell.sync(DPStore.pending() + (DPPhotos.pending || 0));
     DPStore.onPending = sync; DPPhotos.onPending = sync;
+    // a save that did not go through always says so (before, it only went to the console)
+    DPStore.onError = e => { const c = String((e && e.code) || (e && e.message) || '').split(':')[0].replace(/^firestore\//, '').slice(0, 30);
+      toast(t(c === 'permission-denied' ? 'saveNoPerm' : 'saveFailed') + (c ? ' ' + t('errCode', {c}) : ''), true); };
     addEventListener('online', sync); addEventListener('offline', sync); sync();
   }
   App.rebuild = () => { buildShell(); render(); };

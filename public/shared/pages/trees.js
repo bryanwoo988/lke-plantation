@@ -56,7 +56,8 @@
       <small>${esc(PC.treeSub(tr) || App.siteName(tr.site))}${tr.planted ? ' · ' + esc(PC.age(tr.planted)) : ''}</small>
       ${y ? `<div class="tp-y"><span>${icon('tie')}${fmt.n(y.tied)}</span><span>${icon('fruit')}${fmt.n(y.harvested)}</span></div>` : ''}
       ${rs.length ? `<ul class="tp-r">${rs.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
-      <div class="row"><a class="btn sm primary" href="#/tree?id=${esc(tr.id)}">${icon('file')}${esc(t('treeProfile'))}</a><a class="btn sm line" href="#/report?site=${esc(tr.site)}&tree=${esc(tr.id)}">${icon('bug')}${esc(t('report'))}</a></div></div>`;
+      <div class="row"><a class="btn sm primary" href="#/tree?id=${esc(tr.id)}">${icon('file')}${esc(t('treeProfile'))}</a><a class="btn sm line" href="#/report?site=${esc(tr.site)}&tree=${esc(tr.id)}">${icon('bug')}${esc(t('report'))}</a></div>
+      ${PC.dirUrl(tr) ? `<a class="btn sm line block tp-go" href="${PC.dirUrl(tr)}" target="_blank" rel="noopener">${icon('nav')}${esc(t('goHere'))}</a>` : ''}</div>`;
   };
 
   // ---------- map ----------
@@ -146,9 +147,9 @@
     function drawBlock(bl) {
       if (innerWidth < 1100) setPanel(false);
       m.startDraw(bl ? bl.poly || [] : [], async poly => {
-        if (bl) { await DPStore.set('blocks', bl.id, {poly}); App.audit('blockEdit', bl.id); toast(t('saved')); return askAssign(); }
+        if (bl) { try { await DPStore.set('blocks', bl.id, {poly}); } catch (e) { return; } App.audit('blockEdit', bl.id); toast(t('saved')); return askAssign(); }
         const s = sheet({title: t('newBlock'), body: `<label class="field"><span>${esc(t('blockName'))}</span><input name="n" value="${esc(t('blockN', {n: App.blocksOf(site).length + 1}))}"></label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
-        s.q('[data-ok]').onclick = async () => { const n = s.q('[name=n]').value.trim(); if (!n) return; const id = await DPStore.add('blocks', {site, name: n, poly}); App.audit('blockAdd', id, {name: n}); s.close(); toast(t('saved')); askAssign(); };
+        s.q('[data-ok]').onclick = async () => { const n = s.q('[name=n]').value.trim(); if (!n) return; let id; try { id = await DPStore.add('blocks', {site, name: n, poly}); } catch (e) { return; } App.audit('blockAdd', id, {name: n}); s.close(); toast(t('saved')); askAssign(); };
       });
     }
     async function askAssign() { if (await ask(t('autoAssignAsk'), {ok: t('autoAssign')})) autoAssign(); }
