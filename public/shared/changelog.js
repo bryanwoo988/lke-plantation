@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.2.6', date: '2026-12-15', items: {
+    'zh-Hans': ['右上角新增刷新按钮；在页面最上面往下拉也可以刷新。有新版本就直接更新，不用关掉 app 再开。', '有新版本时，顶部会出现「有新版本，按这里更新」。正在打字、开着窗口或正在保存时不会自己跳掉，等你按了才更新。', '刷新时如果还有资料在上传或没有网络，只刷新这一页，手机里还没送出的资料不会丢。', 'app 从背景回来时会自己检查有没有新版本。'],
+    'zh-Hant': ['右上角新增刷新按鈕；在頁面最上面往下拉也可以刷新。有新版本就直接更新，不用關掉 app 再開。', '有新版本時，頂部會出現「有新版本，按這裡更新」。正在打字、開著視窗或正在保存時不會自己跳掉，等你按了才更新。', '刷新時如果還有資料在上傳或沒有網絡，只刷新這一頁，手機裡還沒送出的資料不會丟。', 'app 從背景回來時會自己檢查有沒有新版本。'],
+    en: ['New refresh button at the top right; you can also pull down at the top of a page. A new version is installed right away, no need to close and reopen the app.', 'When a new version is ready, a bar at the top says so. The app no longer reloads by itself while you are typing, have a window open or are saving; it waits for your tap.', 'If something is still uploading or there is no internet, only the page is refreshed, so work waiting on the phone is kept.', 'The app checks for a new version when you come back to it.'],
+    ms: ['Butang muat semula baharu di kanan atas; anda juga boleh tarik ke bawah di atas halaman. Versi baharu dipasang terus, tak perlu tutup dan buka semula app.', 'Apabila versi baharu sedia, satu bar di atas memberitahu. App tidak lagi muat semula sendiri semasa anda menaip, membuka tetingkap atau menyimpan; ia menunggu anda tekan.', 'Jika masih ada data dimuat naik atau tiada internet, hanya halaman dimuat semula, jadi kerja yang menunggu dalam telefon tidak hilang.', 'App menyemak versi baharu apabila anda kembali kepadanya.'],
+  }},
   {v: '1.2.5', date: '2026-12-15', items: {
     'zh-Hans': ['新增或修改人员时，选「管理层」或「超级管理员」会自动勾选全部园地，需要的话还可以取消几个。', '园地选项多了「全部园地」按钮，一按全选，再按全不选；园地选项会换行，12 个都看得到。', '勾选全部园地的人，以后新加的园地也会自动包括。'],
     'zh-Hant': ['新增或修改人員時，選「管理層」或「超級管理員」會自動勾選全部園地，需要的話還可以取消幾個。', '園地選項多了「全部園地」按鈕，一按全選，再按全不選；園地選項會換行，12 個都看得到。', '勾選全部園地的人，以後新加的園地也會自動包括。'],

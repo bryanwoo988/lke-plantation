@@ -184,3 +184,9 @@ showRedTrees	Red trees	红色树	Pokok merah
 locFar	{km} km from the garden, kept off the map until fixed	离园地 {km} 公里，位置可能不对，地图上先不显示	{km} km dari kebun, tidak dipaparkan di peta sehingga dibetulkan
 g_manage	Manage	管理	Urus
 pickSites	Please pick at least one site	请至少选一个园地	Sila pilih sekurang-kurangnya satu tapak
+refresh	Refresh	刷新	Muat semula
+updateReady	New version ready. Tap here to update	有新版本，按这里更新	Versi baharu sedia. Tekan di sini untuk kemas kini
+refreshBusy	Saving now. Refresh again when it finishes	正在保存，存好后再刷新	Sedang menyimpan. Muat semula selepas selesai
+refreshOffline	No internet. Showing what is saved on this phone	没有网络，先显示手机里存的资料	Tiada internet. Memaparkan data yang disimpan dalam telefon ini
+refreshUploading	{n} item(s) still uploading, so only this page was refreshed	还有 {n} 个资料在上传，先只刷新这一页	{n} item masih dimuat naik, jadi hanya halaman ini dimuat semula
+refreshedV	Refreshed · version {v}	已刷新，版本 {v}	Dimuat semula · versi {v}

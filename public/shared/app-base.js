@@ -189,13 +189,69 @@
     App.cfg.dock = dock;
     shell = DPUI.shell(root, {sub: t(App.cfg.sub), nav: [...nav, {id: 'more', icon: 'grid', label: t('nav_more'), hideSide: true}],
       dock, fab: App.cfg.fab ? {...App.cfg.fab(App.user), label: t('add')} : null, langs: App.cfg.langs, user: App.user, alias: App.cfg.alias || {},
-      onNav: id => App.go(id), onMe: meMenu, onBell: bellMenu});
+      onNav: id => App.go(id), onMe: meMenu, onBell: bellMenu, onRefresh: () => App.refreshAll()});
+    shell.updateBar(DP.sw.ready);
+    if (sessionStorage.getItem('dp.refreshed')) { sessionStorage.removeItem('dp.refreshed'); setTimeout(() => toast(t('refreshedV', {v: window.APP_VERSION})), 700); }
     Object.entries(badges).forEach(([k, n]) => shell.badge(k, n));
     const sync = () => shell.sync(DPStore.pending() + (DPPhotos.pending || 0));
     DPStore.onPending = sync; DPPhotos.onPending = sync;
     addEventListener('online', sync); addEventListener('offline', sync); sync();
   }
   App.rebuild = () => { buildShell(); render(); };
+
+  // ---------- refresh: the header button, the "new version" bar and pulling the page down ----------
+  // a new version: switch to it and reload. No new version: reload for the newest data, but never while something is saving
+  // (then only the page is drawn again, and work waiting on this phone stays safe).
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let refreshing = false;
+  const hardReload = () => { sessionStorage.setItem('dp.refreshed', '1'); location.reload(); };
+  App.refreshAll = async () => {
+    if (refreshing) return;
+    if (window.DP_BUSY) return toast(t('refreshBusy'));
+    refreshing = true; if (shell) shell.spinning(true); pull.spin(true);
+    const sw = DP.sw;
+    try {
+      if (navigator.onLine && sw.reg) {
+        sw.wanted = true;
+        if (!sw.ready) await Promise.race([sw.reg.update().catch(() => {}), wait(6000)]);
+        if (sw.ready) return hardReload();
+        if (sw.reg.installing || sw.reg.waiting) {
+          await Promise.race([new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, {once: true})), wait(12000)]);
+          return hardReload();
+        }
+      }
+      const up = DPStore.pending() + (DPPhotos.pending || 0);
+      if (!navigator.onLine || up) { await wait(400); render(); toast(!navigator.onLine ? t('refreshOffline') : t('refreshUploading', {n: up})); }
+      else return hardReload();
+    } finally { sw.wanted = false; refreshing = false; if (shell) shell.spinning(false); pull.spin(false); }
+  };
+  DP.sw.onReady(() => { if (shell) shell.updateBar(true); });
+
+  // pull down at the top of a page: only on the page itself, not on the map, a dialog, a scrolled list or while arranging the dashboard
+  const pull = (() => {
+    const el = document.createElement('div'); el.className = 'ptr'; el.innerHTML = `<span>${icon('refresh')}</span>`;
+    let y0 = null, x0 = 0, on = false, d = 0, held = false;
+    const MAX = 96, GO = 64;
+    const scrolledUp = t => { for (let e = t; e && e !== document.body; e = e.parentElement) { if (e.scrollTop > 0 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) return true; } return false; };
+    const blocked = t => !started || !shell || refreshing || window.DP_BUSY || document.querySelector('dialog[open]') || document.querySelector('.dash.editing') || document.body.classList.contains('wdragging')
+      || !(t instanceof Element) || !t.closest('.main') || t.closest('.leaflet-container,input,textarea,select,[data-nopull],.content.full') || scrolledUp(t);
+    const draw = () => { el.style.setProperty('--p', d.toFixed(1)); el.classList.toggle('go', d >= GO); };
+    const hide = () => { on = false; d = 0; el.classList.remove('show', 'go'); el.style.removeProperty('--p'); };
+    addEventListener('touchstart', e => { y0 = null; if (held || e.touches.length !== 1 || scrollY > 0 || blocked(e.target)) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, {passive: true});
+    addEventListener('touchmove', e => {
+      if (y0 == null) return;
+      const p = e.touches[0], dy = p.clientY - y0, dx = p.clientX - x0;
+      if (!on) {
+        if (scrollY > 0 || dy < -6 || Math.abs(dx) > 12 && Math.abs(dx) > dy) { y0 = null; return; }
+        if (dy < 10) return;
+        on = true; if (!el.isConnected) document.body.appendChild(el); el.classList.add('show');
+      }
+      d = Math.min(MAX, Math.max(0, dy - 10) * 0.55); draw();
+    }, {passive: true});
+    const end = () => { if (y0 == null) return; y0 = null; if (!on) return; if (d >= GO) { held = true; d = GO; draw(); App.refreshAll(); } else hide(); };
+    addEventListener('touchend', end, {passive: true}); addEventListener('touchcancel', () => { y0 = null; if (!held) hide(); }, {passive: true});
+    return {spin(v) { if (v) { if (held) el.classList.add('spin'); } else { el.classList.remove('spin'); held = false; hide(); } }};
+  })();
 
   DP.onLang(() => { if (started) App.rebuild(); else if (loginUi) loginUi.redraw(); });
 

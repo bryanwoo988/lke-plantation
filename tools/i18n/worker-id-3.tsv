@@ -37,3 +37,9 @@ showRedTrees	Pohon merah
 locFar	{km} km dari kebun, tidak ditampilkan di peta sampai diperbaiki
 g_manage	Kelola
 pickSites	Pilih minimal satu kebun
+refresh	Muat ulang
+updateReady	Ada versi baru. Ketuk di sini untuk memperbarui
+refreshBusy	Sedang menyimpan. Muat ulang setelah selesai
+refreshOffline	Tidak ada internet. Menampilkan data yang tersimpan di ponsel ini
+refreshUploading	{n} data masih diunggah, jadi hanya halaman ini yang dimuat ulang
+refreshedV	Dimuat ulang · versi {v}

@@ -302,11 +302,13 @@
           <div class="t-title"><h1 data-title></h1><small data-subtitle></small></div>
           <div class="top-act">
             <span class="sync m" data-sync></span>
+            <button class="iconbtn" data-refresh title="${esc(t('refresh'))}" aria-label="${esc(t('refresh'))}">${icon('refresh')}</button>
             <button class="iconbtn langbtn" data-langmenu title="${esc(t('language'))}" aria-label="${esc(t('language'))}">${icon('globe')}</button>
             <button class="iconbtn" data-bell title="${esc(t('notifications'))}">${icon('bell')}<b class="badge" data-badge="bell"></b></button>
             <button class="me" data-me>${av(u)}<span class="nm">${esc(DP.uname(u.name))}<small>${esc(roleName(u.role))}</small></span></button>
           </div>
         </header>
+        <button class="upbar" data-upbar hidden>${icon('refresh')}<span>${esc(t('updateReady'))}</span></button>
         ${DP.demo ? `<div class="demo-strip">${icon('info')}<span>${esc(t('demoStrip'))}</span></div>` : ''}
         <div class="content" id="content"></div>
       </div>
@@ -320,6 +322,7 @@
       const lm = e.target.closest('[data-langmenu]'); if (lm) return langMenu(lm, o.langs);
       const me = e.target.closest('[data-me]'); if (me) return o.onMe(me);
       const bell = e.target.closest('[data-bell]'); if (bell) return o.onBell && o.onBell(bell);
+      if (e.target.closest('[data-refresh],[data-upbar]')) return o.onRefresh && o.onRefresh();
     };
     const top = $('.top', root);
     addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 4), {passive: true});
@@ -338,6 +341,8 @@
         });
       },
       full(on) { content.classList.toggle('full', !!on); },
+      updateBar(on) { $('[data-upbar]', root).hidden = !on; },
+      spinning(on) { $$('[data-refresh],[data-upbar]', root).forEach(b => b.classList.toggle('spin', !!on)); },
     };
     return api;
   }

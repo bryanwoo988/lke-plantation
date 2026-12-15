@@ -211,15 +211,26 @@
       lat: g ? g.lat : null, lng: g ? g.lng : null, acc: g ? Math.round(g.acc) : null, ua: navigator.userAgent.slice(0, 160)}).catch(() => {});
   }
 
-  // service worker: auto-update; the app decides when to reload (not in the middle of unsent work)
-  const swState = {waiting: false};
+  // service worker: auto-update. A new version reloads the app by itself only when nothing is being typed or saved;
+  // otherwise the app shows a small "new version" bar (DP.sw.onReady) and the person taps it or Refresh.
+  const sw = {reg: null, ready: false, listeners: [], onReady: f => sw.listeners.push(f)};
+  const busyNow = () => !!(window.DP_BUSY || document.querySelector('dialog[open]') || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) || document.querySelector('.dash.editing'));
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claudeusercontent|claude\.ai/.test(location.host)) {
     navigator.serviceWorker.register('sw.js').then(r => {
+      sw.reg = r;
       setInterval(() => r.update().catch(() => {}), 30 * 60e3);
+      // phone apps come back from the background without reloading: look for a new version then too
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
     }).catch(() => {});
     let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded && !window.DP_BUSY) { reloaded = true; location.reload(); } });
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloaded || !hadController) return;   // the very first install is not an update
+      if (!busyNow() || sw.wanted) { reloaded = true; sessionStorage.setItem('dp.refreshed', '1'); location.reload(); return; }
+      sw.ready = true; sw.listeners.forEach(f => f());
+    });
   }
+  sw.busyNow = busyNow;
 
   // the first person's stand-in name ("Super Admin" in any language) is shown in the language in use
   const DEF_NAMES = new Set(['超级管理员', '超級管理員', 'Super Admin', 'Pentadbir Super', 'প্রধান অ্যাডমিন', 'Admin Utama', 'អ្នកគ្រប់គ្រងកំពូល', 'အဓိက အက်ဒမင်', 'मुख्य एडमिन', 'ผู้ดูแลสูงสุด', 'Quản trị chính']);
@@ -228,6 +239,6 @@
   window.DP = {$, $$, esc, uname, firstName, ls, t, words, LANGS, langLabel, langBoth, setLang, loadLang, onLang: f => langListeners.push(f), get lang() { return lang; },
     setTheme, themeOf, applyTheme, setLook, lookOf, LOOKS, LOOK_COLOURS, splashDone, normPhone, showPhone, COUNTRIES, ROLES, LEVEL, levelOf, isMgmt, isManager,
     demo, DEMO_CODE, get auth() { return auth; }, get db() { return db; }, get storage() { return storage; }, callFn, login, onUser, cur,
-    readGps, logLogin, newId, ymd, today, addDays, toMs, BASE,
+    readGps, logLogin, newId, ymd, today, addDays, toMs, BASE, sw,
     ready: Promise.all([loadLang('en'), loadLang(lang)]).then(() => { document.documentElement.lang = lang; })};
 })();
