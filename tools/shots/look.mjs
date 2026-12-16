@@ -20,9 +20,10 @@ await p.evaluate(() => App.go('people')); await sleep(1500); await p.screenshot(
 await p.evaluate(() => App.go('dash')); await sleep(2000);
 const shotCard = async n => { const e = await p.$('[data-w="stock"]'); await e.evaluate(x => x.scrollIntoView({block: 'start'})); await sleep(300); await e.screenshot({path: `shots-out/${n}.png`}); };
 await shotCard('u-bar');
-await p.click('[data-ucfg]'); await sleep(300); await shotCard('u-cfg');
-await p.click('[data-ut="ring"]'); await sleep(300); await p.click('[data-ucfg]'); await sleep(300); await shotCard('u-ring');
-await p.click('[data-ucfg]'); await sleep(200); await p.click('[data-ut="day"]'); await sleep(200); await p.click('[data-uc="multi"]'); await sleep(200); await p.click('[data-ucfg]'); await sleep(300); await shotCard('u-day');
+const tap = async sel => { await p.waitForSelector(sel, {timeout: 8000}); await p.$eval(sel, e => e.click()); };
+await tap('[data-ucfg]'); await sleep(300); await shotCard('u-cfg');
+await tap('[data-ut="ring"]'); await sleep(300); await tap('[data-ucfg]'); await sleep(300); await shotCard('u-ring');
+await tap('[data-ucfg]'); await sleep(200); await tap('[data-ut="day"]'); await sleep(200); await tap('[data-uc="multi"]'); await sleep(200); await tap('[data-ucfg]'); await sleep(300); await shotCard('u-day');
 await p.evaluate(() => App.go('newtask')); await sleep(1200); await p.click('[data-ty="water"]'); await sleep(800);
 const s3 = await p.$('[data-step="3"]'); await s3.evaluate(x => x.scrollIntoView({block: 'start'})); await sleep(300); await s3.screenshot({path: 'shots-out/step3.png'});
 await p.evaluate(() => App.go('tasks', {range: 'week'})); await sleep(1500); await p.screenshot({path: 'shots-out/tasks.png'});
