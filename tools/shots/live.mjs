@@ -2,11 +2,13 @@
 // Bryan's report 12-16: after a task with 用料, tapping the 用量记录 chart and/or pulling down to refresh, the dashboard
 // showed the default layout and no usage until the app was opened again. This walks those paths and prints what shows.
 import puppeteer from 'puppeteer-core';
-import admin from 'firebase-admin';
+import {initializeApp} from 'firebase-admin/app';
+import {getFirestore} from 'firebase-admin/firestore';
+import {getAuth} from 'firebase-admin/auth';
 process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
-admin.initializeApp({projectId: 'demo-lke'});
-const db = admin.firestore();
+initializeApp({projectId: 'demo-lke'});
+const db = getFirestore();
 const BASE = 'http://localhost:5050';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ymd = d => d.toISOString().slice(0, 10);
@@ -22,7 +24,7 @@ for (const [id, kind, unit] of [['i1', 'pesticide', 'L'], ['i2', 'pesticide', 'b
 await db.doc('prefs/' + UID).set({dash: {order: ORDER, hidden: [], lay: {lg: {size: {map: {w: 12, h: 544}}}, ph: {size: {map: {w: 6, h: 472}}}}}, mapLock: true, updatedAt: Date.now()});
 
 const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
-const token = await admin.auth().createCustomToken(UID);
+const token = await getAuth().createCustomToken(UID);
 async function openApp(tag, size) {
   const p = await b.newPage();
   const [w, h, touch] = size;
