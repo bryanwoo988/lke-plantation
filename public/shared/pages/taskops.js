@@ -37,23 +37,37 @@
 
   // GPS for start / finish / submit. Returns null when the phone gives none (the task gets a flag).
   async function gps() { try { return await DP.readGps(12000); } catch (e) { return null; } }
+  // why the phone gave no location: denied (location not allowed), timeout (no fix in time), unavailable (location off / no signal)
+  const gpsWhy = e => !e ? 'nogps' : e.code === 1 ? 'denied' : e.code === 3 ? 'timeout' : e.code === 2 ? 'unavailable' : 'nogps';
+  async function gpsTry(ms = 12000) { try { return {g: slim(await DP.readGps(ms))}; } catch (e) { return {g: null, err: gpsWhy(e)}; } }
+  // no location when pressing start / finish: try again in the background (3 times, about a minute in all) and save it when it comes
+  // (inside or outside a block, drawn or not: the location is always kept)
+  const gpsLater = async (tk, sid, k) => {
+    let g = null;
+    for (let i = 0; i < 3 && !g; i++) { await new Promise(r => setTimeout(r, 5000)); ({g} = await gpsTry(15000)); }   // 3 more tries, a little apart
+    if (!g) return;
+    const p = {[k + 'Gps']: g, [k + 'Block']: L.blockAt(g, App.blocksOfTask(tk)), [k + 'GpsLate']: true, [k + 'GpsErr']: null};
+    return S().set('tasks', tk.id, {sessions: {[sid]: p}}).catch(() => {});
+  };
   const slim = g => g ? {lat: +g.lat.toFixed(7), lng: +g.lng.toFixed(7), acc: Math.round(g.acc || 0), at: g.at || Date.now()} : null;
 
   async function start(tk) {
-    const g = slim(await gps());
+    const {g, err} = await gpsTry();
     const sid = newId();
     const where = g ? L.blockAt(g, App.blocksOfTask(tk)) : null;
     await S().set('tasks', tk.id, {status: tk.status === 'todo' || tk.status === 'returned' ? 'doing' : tk.status,
-      sessions: {[sid]: {by: me(), startAt: Date.now(), startGps: g, startBlock: where}}, doneBy: S().union(me())});
-    return {sid, gps: g, where};
+      sessions: {[sid]: {by: me(), startAt: Date.now(), startGps: g, startBlock: where, ...(g ? {} : {startGpsErr: err})}}, doneBy: S().union(me())});
+    if (!g && err !== 'denied') gpsLater(tk, sid, 'start');
+    return {sid, gps: g, where, err};
   }
   async function finish(tk, sid, {percent} = {}) {
-    const g = slim(await gps());
+    const {g, err} = await gpsTry();
     const where = g ? L.blockAt(g, App.blocksOfTask(tk)) : null;
-    const patch = {endAt: Date.now(), endGps: g, endBlock: where};
+    const patch = {endAt: Date.now(), endGps: g, endBlock: where, ...(g ? {} : {endGpsErr: err})};
     if (percent != null && percent !== '') patch.percent = Number(percent);
     await S().set('tasks', tk.id, {sessions: {[sid]: patch}});
-    return {gps: g, where};
+    if (!g && err !== 'denied') gpsLater(tk, sid, 'end');
+    return {gps: g, where, err};
   }
   const openSession = tk => L.sessionList(tk).find(s => s.by === me() && !s.endAt);
 

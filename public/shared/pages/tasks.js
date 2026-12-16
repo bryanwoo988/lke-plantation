@@ -241,10 +241,12 @@
   };
   function sessionHtml(tk, s) {
     const f = L.sessionFlags(tk, s);
-    const where = w => w ? (w.inside ? esc(App.blockName(w.block)) : esc(t('nearBlock', {b: App.blockName(w.block), m: w.dist}))) : esc(t('noGps'));
+    // the place: the block it was in or near; with a location but no block outline nearby, the location itself; else why there is none
+    const why = e => e && e !== 'nogps' ? ' (' + esc(t('gpsWhy_' + e)) + ')' : '';
+    const where = (w, g, e) => w ? (w.inside ? esc(App.blockName(w.block)) : esc(t('nearBlock', {b: App.blockName(w.block), m: w.dist}))) : g ? PC.gpsLink(g) : esc(t('noGps')) + why(e);
     return `<div class="tl"><span class="tl-ic">${icon('play')}</span><div class="tl-b"><b>${esc(App.userName(s.by))}</b>
-      <small>${esc(t('start'))} ${esc(fmt.dt(s.startAt))} · <span class="${f.includes('startOutside') ? 'bad' : ''}">${where(s.startBlock)}</span></small>
-      ${s.endAt ? `<small>${esc(t('finish'))} ${esc(fmt.dt(s.endAt))} · <span class="${f.includes('endOutside') ? 'bad' : ''}">${where(s.endBlock)}</span>${s.percent != null ? ` · ${esc(String(s.percent))}%` : ''}</small>` : `<small class="warn">${esc(t('stillWorking'))}</small>`}
+      <small>${esc(t('start'))} ${esc(fmt.dt(s.startAt))} · <span class="${f.includes('startOutside') ? 'bad' : ''}">${where(s.startBlock, s.startGps, s.startGpsErr)}</span></small>
+      ${s.endAt ? `<small>${esc(t('finish'))} ${esc(fmt.dt(s.endAt))} · <span class="${f.includes('endOutside') ? 'bad' : ''}">${where(s.endBlock, s.endGps, s.endGpsErr)}</span>${s.percent != null ? ` · ${esc(String(s.percent))}%` : ''}</small>` : `<small class="warn">${esc(t('stillWorking'))}</small>`}
       ${f.filter(x => x !== 'startNear').length ? `<small class="bad">${icon('flag')} ${esc(t('outsideNote'))}</small>` : ''}</div></div>`;
   }
   function historyHtml(tk, edits) {

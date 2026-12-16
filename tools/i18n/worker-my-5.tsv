@@ -11,3 +11,7 @@ finishTask	ပြီးပါပြီ
 needTreePhoto	ဒီအပင်ကို အရင်ဓာတ်ပုံရိုက်ပါ
 mgrFinishes	အပင်တစ်ပင်ပြီးတိုင်း ပို့ပါ။ မန်နေဂျာက စစ်ပြီးမှ ပြီးပါပြီ ကိုနှိပ်ပါမယ်။
 workSiteNow	ယခု ဘယ်ခြံမှာ ရှိနေလဲ?
+gpsWhy_denied	တည်နေရာ ခွင့်မပြုထား
+gpsWhy_timeout	အချိန်မီ signal မရ
+gpsWhy_unavailable	တည်နေရာ ပိတ်ထား
+gpsDeniedHelp	ဤဖုန်းက app ကို တည်နေရာ သုံးခွင့်မပေးပါ။ ဖုန်း setting တွင် Location ဖွင့်ပြီး browser နှင့် ဤ site ကို ခွင့်ပြုပါ။ အချိန်ကို မှတ်ထားပါသည်။

@@ -11,3 +11,7 @@ finishTask	Selesai
 needTreePhoto	Ambil foto pohon ini dulu
 mgrFinishes	Kirim setiap pohon setelah selesai. Manajer akan menekan Selesai setelah memeriksa.
 workSiteNow	Sekarang Anda di kebun mana?
+gpsWhy_denied	lokasi tidak diizinkan
+gpsWhy_timeout	sinyal tidak didapat tepat waktu
+gpsWhy_unavailable	lokasi mati
+gpsDeniedHelp	Ponsel ini tidak mengizinkan app memakai lokasi. Nyalakan Lokasi di pengaturan ponsel dan izinkan untuk browser dan situs ini. Waktunya tetap dicatat.

@@ -253,3 +253,8 @@ sitesManyNote	One work in all the gardens picked. Each tree is counted in its ow
 sitesOneLeft	Keep at least one garden	至少要留一个园地	Simpan sekurang-kurangnya satu tapak
 sitesEditNote	Add a garden if someone is sent to another place. Usage is recorded under the first garden.	有人被叫去别的地方，就加那个园地。用料记在第一个园地。	Tambah tapak jika seseorang dihantar ke tempat lain. Penggunaan direkod di tapak pertama.
 workSiteNow	Which garden are you in now?	你现在在哪个园地？	Anda di tapak mana sekarang?
+# 1.4.11: why a start / finish has no location, and how to allow it
+gpsWhy_denied	location not allowed	手机不允许用位置	lokasi tidak dibenarkan
+gpsWhy_timeout	no signal in time	太久没收到位置	tiada isyarat tepat pada masanya
+gpsWhy_unavailable	location is off	手机定位没开	lokasi dimatikan
+gpsDeniedHelp	This phone does not let the app use its location. Turn on Location in the phone's settings and allow it for the browser and this site. The time is still recorded.	这部手机不让 app 用位置。请到手机设定打开「位置/定位」，并允许浏览器和这个网站用位置。时间照样有记录。	Telefon ini tidak membenarkan app menggunakan lokasi. Hidupkan Lokasi dalam tetapan telefon dan benarkan untuk pelayar dan laman ini. Masa tetap direkodkan.

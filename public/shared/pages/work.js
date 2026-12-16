@@ -51,17 +51,18 @@
       restoreForm();
       if (mineOpen) { const tick = () => { const x = $('[data-elapsed]', el); if (x) x.textContent = dur(Date.now() - mineOpen.startAt); }; tick(); tickT = setInterval(tick, 1000); }
     }
-    const dur = ms => { const m = Math.floor(ms / 60000); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+    // hours:minutes:seconds, so the worker sees it running
+    const dur = ms => { const x = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); return `${Math.floor(x / 3600)}:${p(Math.floor(x / 60) % 60)}:${p(x % 60)}`; };
 
     function blockPart(tk, ty, open, editable) {
       const ss = L.sessionList(tk);
       return `<div class="card">
-        ${editable ? (open ? `<div class="bigact running"><div><small>${esc(t('workingSince', {t: fmt.time(open.startAt)}))}</small><b data-elapsed>0:00</b></div>
+        ${editable ? (open ? `<div class="bigact running"><div><small>${esc(t('workingSince', {t: fmt.time(open.startAt)}))}</small><b data-elapsed>0:00:00</b></div>
             ${L.mode(ty, 'percent') !== 'off' ? `<div class="field"><span>${esc(t('howMuchDone'))}</span><div class="seg full" data-pct2>${[25, 50, 75, 100].map(n => `<button type="button" data-v="${n}">${n}%</button>`).join('')}</div></div>` : ''}
             <button class="btn danger lg block" data-finish>${icon('flag')}${esc(t('finish'))}</button></div>`
           : `<button class="btn primary lg block bigbtn" data-start>${icon('play')}<span>${esc(t(ss.length ? 'startAgain' : 'start'))}<small>${esc(t('gpsNote'))}</small></span></button>`) : ''}
         ${ss.length ? `<div class="timeline" style="margin-top:14px">${ss.map(s => `<div class="tl"><span class="tl-ic">${icon(s.endAt ? 'check' : 'clock')}</span><div class="tl-b"><b>${esc(fmt.time(s.startAt))} – ${s.endAt ? esc(fmt.time(s.endAt)) : '…'}</b>
-          <small>${esc(App.userName(s.by))}${s.percent != null ? ' · ' + s.percent + '%' : ''}${L.isOutside(tk, s.startBlock) ? ' · ' + esc(t('notInBlock')) : ''}${!s.startGps ? ' · ' + esc(t('noGps')) : ''}</small></div></div>`).join('')}</div>` : ''}
+          <small>${esc(App.userName(s.by))}${s.percent != null ? ' · ' + s.percent + '%' : ''}${L.isOutside(tk, s.startBlock) ? ' · ' + esc(t('notInBlock')) : ''}${!s.startGps ? ' · ' + esc(t('noGps')) + (s.startGpsErr && s.startGpsErr !== 'nogps' ? ' (' + esc(t('gpsWhy_' + s.startGpsErr)) + ')' : '') : ''}</small></div></div>`).join('')}</div>` : ''}
       </div>`;
     }
     function treePart(tk, ty, entries, editable) {
@@ -112,7 +113,8 @@
       on('[data-start]', async e => {
         busy = true; e.currentTarget.disabled = true; e.currentTarget.querySelector('span').firstChild.textContent = t('readingGps');
         const r = await TaskOps.start(tk); busy = false; draw();
-        toast(!r.gps ? t('startedNoGps') : L.isOutside(tk, r.where) ? t('startedOutside') : t('started'), !r.gps || L.isOutside(tk, r.where));
+        if (!r.gps && r.err === 'denied') DPUI.ask(t('gpsDeniedHelp'), {ok: t('ok'), title: t('noGps')});
+        else toast(!r.gps ? t('startedNoGps') : L.isOutside(tk, r.where) ? t('startedOutside') : t('started'), !r.gps || L.isOutside(tk, r.where));
       });
       let pct = null;
       $$('[data-pct2] [data-v]', el).forEach(b => b.onclick = () => { pct = b.dataset.v; $$('[data-pct2] button', el).forEach(x => x.classList.toggle('on', x === b)); });
@@ -120,7 +122,8 @@
         const s = TaskOps.openSession(tk); if (!s) return;
         busy = true; e.currentTarget.disabled = true; e.currentTarget.lastChild.textContent = t('readingGps');
         const r = await TaskOps.finish(tk, s.id, {percent: pct}); busy = false; draw();
-        toast(!r.gps ? t('finishedNoGps') : t('finished'), !r.gps);
+        if (!r.gps && r.err === 'denied') DPUI.ask(t('gpsDeniedHelp'), {ok: t('ok'), title: t('noGps')});
+        else toast(!r.gps ? t('finishedNoGps') : t('finished'), !r.gps);
       });
       PC.wireRowPhotos(el, tk, {title: eid => { const e = L.entryList(tk).find(x => x.id === eid); return e ? L.treeCode(e.tree) : ''; }});
       const rpin = $('[data-rpin]', el);

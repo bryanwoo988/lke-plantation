@@ -11,3 +11,7 @@ finishTask	Hoàn thành
 needTreePhoto	Hãy chụp ảnh cây này trước
 mgrFinishes	Làm xong cây nào thì gửi cây đó. Quản lý sẽ bấm Hoàn thành sau khi kiểm tra.
 workSiteNow	Bây giờ bạn đang ở vườn nào?
+gpsWhy_denied	không cho phép vị trí
+gpsWhy_timeout	không có tín hiệu kịp
+gpsWhy_unavailable	vị trí đang tắt
+gpsDeniedHelp	Điện thoại này không cho ứng dụng dùng vị trí. Hãy bật Vị trí trong cài đặt điện thoại và cho phép trình duyệt và trang này. Thời gian vẫn được ghi lại.
