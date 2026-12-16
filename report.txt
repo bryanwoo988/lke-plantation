@@ -1,0 +1,2 @@
+workers ipad zh-Hans: 227 buttons pressed
+#newtask covered: "1" covered by .sendbar | "2" covered by .sendbar | "3" covered by .sendbar | "4" covered by .sendbar | "5" covered by .sendbar | "6" covered by .sendbar | "7" covered by .row | "8" covered by .btn
