@@ -1,0 +1,561 @@
+#problems [总览]: opens #/dash
+#problems [工作]: opens #/tasks
+#problems [问题]: no visible change
+#problems [审核]: opens #/reviews
+#problems [地图]: opens #/map
+#problems [树]: opens #/trees
+#problems [缺位置的树]: opens #/locations
+#problems [测量]: opens #/measure
+#problems [用量记录]: opens #/stock
+#problems [产量]: opens #/yield
+#problems [绑果对收成]: opens #/tievs
+#problems [排名]: opens #/rank
+#problems [导出资料]: opens #/exports
+#problems [公告]: opens #/news
+#problems [人员]: opens #/people
+#problems [角色权限]: opens #/roles
+#problems [登录记录]: opens #/logins
+#problems [登录问题]: opens #/loginIssues
+#problems [改动记录]: opens #/audit
+#problems [导入树资料]: opens #/import
+#problems [任务模板]: opens #/settings?tab=types
+#problems [用语与翻译]: opens #/settings?tab=words
+#problems [设定]: opens #/settings
+#problems [语言]: no visible change
+#problems [通知]: no visible change
+#problems [超级管理员 超级管理员]: no visible change
+#problems [导出] > [全部]: dialog "问题树"
+#problems [导出] > [示范园 A]: dialog "问题树"
+#problems [导出] > [示范园 B]: dialog "问题树"
+#problems [导出] > [示范园 C]: dialog "问题树"
+#problems [导出] > [未解决]: dialog "问题树"
+#problems [导出] > [全部]: dialog "问题树"
+#problems [导出] > [Excel (.xlsx)]: dialog "问题树"
+#problems [导出]: dialog "问题树"
+#problems [报告问题]: opens #/report
+#problems [未处理 #]: no visible change
+#problems [已看 #]: no visible change
+#problems [已解决]: no visible change
+#problems [落果 未处理 DB # · 示范园 B Nguyen Van] > [分享报告]: dialog "落果
+DB 61 · 示范园 B · 12月16日 12:2" toast "报告文字已复制，可以贴到 WhatsApp"
+#problems [落果 未处理 DB # · 示范园 B Nguyen Van] > [标为已看]: closed
+#problems [落果 未处理 DB # · 示范园 B Nguyen Van]: dialog "落果
+DB 61 · 示范园 B · 12月16日 12:2"
+#problems [虫害 未处理 DA # · 示范园 A 树干有小洞，好像有虫] > [分享报告]: dialog "虫害
+DA 23 · 示范园 A · 12月15日 12:2" toast "报告文字已复制，可以贴到 WhatsApp"
+#problems [虫害 未处理 DA # · 示范园 A 树干有小洞，好像有虫] > [标为已看]: closed
+#problems [虫害 未处理 DA # · 示范园 A 树干有小洞，好像有虫]: dialog "虫害
+DA 23 · 示范园 A · 12月15日 12:2"
+#problems [病害 未处理 DA # · 示范园 A 叶子黄，一边干 Au] > [分享报告]: dialog "病害
+DA 57 · 示范园 A · 12月13日 12:2" toast "报告文字已复制，可以贴到 WhatsApp"
+#problems [病害 未处理 DA # · 示范园 A 叶子黄，一边干 Au] > [标为已看]: closed
+#problems [病害 未处理 DA # · 示范园 A 叶子黄，一边干 Au]: dialog "病害
+DA 57 · 示范园 A · 12月13日 12:2"
+#trees [总览]: opens #/dash
+#trees [工作]: opens #/tasks
+#trees [问题]: opens #/problems
+#trees [审核]: opens #/reviews
+#trees [地图]: opens #/map
+#trees [树]: no visible change
+#trees [缺位置的树]: opens #/locations
+#trees [测量]: opens #/measure
+#trees [用量记录]: opens #/stock
+#trees [产量]: opens #/yield
+#trees [绑果对收成]: opens #/tievs
+#trees [排名]: opens #/rank
+#trees [导出资料]: opens #/exports
+#trees [公告]: opens #/news
+#trees [人员]: opens #/people
+#trees [角色权限]: opens #/roles
+#trees [登录记录]: opens #/logins
+#trees [登录问题]: opens #/loginIssues
+#trees [改动记录]: opens #/audit
+#trees [导入树资料]: opens #/import
+#trees [任务模板]: opens #/settings?tab=types
+#trees [用语与翻译]: opens #/settings?tab=words
+#trees [设定]: opens #/settings
+#trees [语言]: no visible change
+#trees [通知]: no visible change
+#trees [超级管理员 超级管理员]: no visible change
+#trees [导出] > [全部]: dialog "树资料"
+#trees [导出] > [示范园 A]: dialog "树资料"
+#trees [导出] > [示范园 B]: dialog "树资料"
+#trees [导出] > [示范园 C]: dialog "树资料"
+#trees [导出] > [A 区]: dialog "树资料"
+#trees [导出] > [B 区]: dialog "树资料"
+#trees [导出] > [C 区]: dialog "树资料"
+#trees [导出]: dialog "树资料"
+#trees [批量更新树资料] > [全部]: dialog "批量更新树资料"
+#trees [批量更新树资料] > [示范园 A]: dialog "批量更新树资料"
+#trees [批量更新树资料] > [示范园 B]: dialog "批量更新树资料"
+#trees [批量更新树资料] > [示范园 C]: dialog "批量更新树资料"
+#trees [批量更新树资料] > [树资料模板 (Excel)]: dialog "批量更新树资料" toast "已导出 120 行"
+#trees [批量更新树资料]: dialog "批量更新树资料" · toast "已导出 120 行"
+#trees [导入 Excel]: opens #/import · toast "已导出 120 行"
+#trees [新增树] > [保存]: dialog "新增树
+示范园 A · DA" toast "请用数字，例如 25 或 25A"
+#trees [新增树]: dialog "新增树
+示范园 A · DA" · toast "请用数字，例如 25 或 25A"
+#trees [全部 #]: toast "请用数字，例如 25 或 25A"
+#trees [红色 #]: no visible change
+#trees [没位置]: no visible change
+#trees [没品种 #]: no visible change
+#trees [没种植日期 #]: no visible change
+#trees [死树 #]: no visible change
+#import [总览]: opens #/dash
+#import [工作]: opens #/tasks
+#import [问题]: opens #/problems
+#import [审核]: opens #/reviews
+#import [地图]: opens #/map
+#import [树]: opens #/trees
+#import [缺位置的树]: opens #/locations
+#import [测量]: opens #/measure
+#import [用量记录]: opens #/stock
+#import [产量]: opens #/yield
+#import [绑果对收成]: opens #/tievs
+#import [排名]: opens #/rank
+#import [导出资料]: opens #/exports
+#import [公告]: opens #/news
+#import [人员]: opens #/people
+#import [角色权限]: opens #/roles
+#import [登录记录]: opens #/logins
+#import [登录问题]: opens #/loginIssues
+#import [改动记录]: opens #/audit
+#import [导入树资料]: no visible change
+#import [任务模板]: opens #/settings?tab=types
+#import [用语与翻译]: opens #/settings?tab=words
+#import [设定]: opens #/settings
+#import [语言]: no visible change
+#import [通知]: no visible change
+#import [超级管理员 超级管理员]: no visible change
+#import [树资料] > [全部]: dialog "树资料"
+#import [树资料] > [示范园 A]: dialog "树资料"
+#import [树资料] > [示范园 B]: dialog "树资料"
+#import [树资料] > [示范园 C]: dialog "树资料"
+#import [树资料] > [Excel (.xlsx)]: dialog "树资料"
+#import [树资料] > [CSV]: dialog "树资料"
+#import [树资料]: dialog "树资料"
+#newtask [总览]: opens #/dash
+#newtask [工作]: opens #/tasks
+#newtask [问题]: opens #/problems
+#newtask [审核]: opens #/reviews
+#newtask [地图]: opens #/map
+#newtask [树]: opens #/trees
+#newtask [缺位置的树]: opens #/locations
+#newtask [测量]: opens #/measure
+#newtask [用量记录]: opens #/stock
+#newtask [产量]: opens #/yield
+#newtask [绑果对收成]: opens #/tievs
+#newtask [排名]: opens #/rank
+#newtask [导出资料]: opens #/exports
+#newtask [公告]: opens #/news
+#newtask [人员]: opens #/people
+#newtask [角色权限]: opens #/roles
+#newtask [登录记录]: opens #/logins
+#newtask [登录问题]: opens #/loginIssues
+#newtask [改动记录]: opens #/audit
+#newtask [导入树资料]: opens #/import
+#newtask [任务模板]: opens #/settings?tab=types
+#newtask [用语与翻译]: opens #/settings?tab=words
+#newtask [设定]: opens #/settings
+#newtask [语言]: no visible change
+#newtask [通知]: no visible change
+#newtask [超级管理员 超级管理员]: no visible change
+#newtask [绑果 按每棵树]: no visible change
+#newtask [收成 按每棵树]: no visible change
+#newtask [修枝 按每棵树]: no visible change
+#newtask [量树 按每棵树]: no visible change
+#newtask [浇水 按区块]: no visible change
+#newtask [除草 按区块]: no visible change
+#newtask [施肥 按区块]: no visible change
+#newtask [喷药 按区块]: no visible change
+#newtask [示范园 A]: toast "至少要留一个园地"
+#newtask [示范园 B]: toast "至少要留一个园地"
+#newtask [示范园 C]: no visible change
+#newtask [开始日期 #月#日周三]: no visible change
+#newtask [结束日期 不填就是一天]: no visible change
+#newtask [上个月]: no visible change
+#newtask [下个月]: no visible change
+#newtask [#]: no visible change
+#newtask [超级管理员 超级管理员]: no visible change
+#newtask [LL Lim Mei Ling 管理层]: no visible change
+#newtask [AH Ali Hassan 经理]: no visible change
+#tievs [总览]: opens #/dash
+#tievs [工作]: opens #/tasks
+#tievs [问题]: opens #/problems
+#tievs [审核]: opens #/reviews
+#tievs [地图]: opens #/map
+#tievs [树]: opens #/trees
+#tievs [缺位置的树]: opens #/locations
+#tievs [测量]: opens #/measure
+#tievs [用量记录]: opens #/stock
+#tievs [产量]: opens #/yield
+#tievs [绑果对收成]: no visible change
+#tievs [排名]: opens #/rank
+#tievs [导出资料]: opens #/exports
+#tievs [公告]: opens #/news
+#tievs [人员]: opens #/people
+#tievs [角色权限]: opens #/roles
+#tievs [登录记录]: opens #/logins
+#tievs [登录问题]: opens #/loginIssues
+#tievs [改动记录]: opens #/audit
+#tievs [导入树资料]: opens #/import
+#tievs [任务模板]: opens #/settings?tab=types
+#tievs [用语与翻译]: opens #/settings?tab=words
+#tievs [设定]: opens #/settings
+#tievs [语言]: no visible change
+#tievs [通知]: no visible change
+#tievs [超级管理员 超级管理员]: no visible change
+#tievs [导出 Excel]: no visible change
+#tievs [收成比绑果多的树 # # 棵有绑果、还没收成]: no visible change
+#tievs [#/#]: no visible change
+#tievs [园地]: no visible change
+#tievs [区块]: no visible change
+#tievs [树]: no visible change
+#tievs [记录人]: no visible change
+#people [总览]: opens #/dash
+#people [工作]: opens #/tasks
+#people [问题]: opens #/problems
+#people [审核]: opens #/reviews
+#people [地图]: opens #/map
+#people [树]: opens #/trees
+#people [缺位置的树]: opens #/locations
+#people [测量]: opens #/measure
+#people [用量记录]: opens #/stock
+#people [产量]: opens #/yield
+#people [绑果对收成]: opens #/tievs
+#people [排名]: opens #/rank
+#people [导出资料]: opens #/exports
+#people [公告]: opens #/news
+#people [人员]: no visible change
+#people [角色权限]: opens #/roles
+#people [登录记录]: opens #/logins
+#people [登录问题]: opens #/loginIssues
+#people [改动记录]: opens #/audit
+#people [导入树资料]: opens #/import
+#people [任务模板]: opens #/settings?tab=types
+#people [用语与翻译]: opens #/settings?tab=words
+#people [设定]: opens #/settings
+#people [语言]: no visible change
+#people [通知]: no visible change
+#people [超级管理员 超级管理员]: no visible change
+#people [导出] > [Excel (.xlsx)]: dialog "人员名单
+10 人（按页面上的筛选）"
+#people [导出] > [CSV]: dialog "人员名单
+10 人（按页面上的筛选）"
+#people [导出] > [导出]: closed toast "已导出 10 行"
+#people [导出]: dialog "人员名单
+10 人（按页面上的筛选）" · toast "已导出 10 行"
+#people [新增人员] > [全部园地]: dialog "新增人员
+对方用这个电话号码登录"
+#people [新增人员] > [示范园 A]: dialog "新增人员
+对方用这个电话号码登录"
+#people [新增人员] > [示范园 B]: dialog "新增人员
+对方用这个电话号码登录"
+#people [新增人员] > [示范园 C]: dialog "新增人员
+对方用这个电话号码登录"
+#people [新增人员] > [保存]: dialog "新增人员
+对方用这个电话号码登录" toast "请输入名字"
+#people [新增人员]: dialog "新增人员
+对方用这个电话号码登录" · toast "请输入名字"
+#people [全部 #]: toast "请输入名字"
+#people [管理层 #]: no visible change
+#people [经理 #]: no visible change
+#people [工人 #]: no visible change
+#people [已停用]: no visible change
+#audit [总览]: opens #/dash
+#audit [工作]: opens #/tasks
+#audit [问题]: opens #/problems
+#audit [审核]: opens #/reviews
+#audit [地图]: opens #/map
+#audit [树]: opens #/trees
+#audit [缺位置的树]: opens #/locations
+#audit [测量]: opens #/measure
+#audit [用量记录]: opens #/stock
+#audit [产量]: opens #/yield
+#audit [绑果对收成]: opens #/tievs
+#audit [排名]: opens #/rank
+#audit [导出资料]: opens #/exports
+#audit [公告]: opens #/news
+#audit [人员]: opens #/people
+#audit [角色权限]: opens #/roles
+#audit [登录记录]: opens #/logins
+#audit [登录问题]: opens #/loginIssues
+#audit [改动记录]: no visible change
+#audit [导入树资料]: opens #/import
+#audit [任务模板]: opens #/settings?tab=types
+#audit [用语与翻译]: opens #/settings?tab=words
+#audit [设定]: opens #/settings
+#audit [语言]: no visible change
+#audit [通知]: no visible change
+#audit [超级管理员 超级管理员]: no visible change
+#stock [总览]: opens #/dash
+#stock [工作]: opens #/tasks
+#stock [问题]: opens #/problems
+#stock [审核]: opens #/reviews
+#stock [地图]: opens #/map
+#stock [树]: opens #/trees
+#stock [缺位置的树]: opens #/locations
+#stock [测量]: opens #/measure
+#stock [用量记录]: no visible change
+#stock [产量]: opens #/yield
+#stock [绑果对收成]: opens #/tievs
+#stock [排名]: opens #/rank
+#stock [导出资料]: opens #/exports
+#stock [公告]: opens #/news
+#stock [人员]: opens #/people
+#stock [角色权限]: opens #/roles
+#stock [登录记录]: opens #/logins
+#stock [登录问题]: opens #/loginIssues
+#stock [改动记录]: opens #/audit
+#stock [导入树资料]: opens #/import
+#stock [任务模板]: opens #/settings?tab=types
+#stock [用语与翻译]: opens #/settings?tab=words
+#stock [设定]: opens #/settings
+#stock [语言]: no visible change
+#stock [通知]: no visible change
+#stock [超级管理员 超级管理员]: no visible change
+#stock [导出] > [全部]: dialog "用量记录"
+#stock [导出] > [示范园 A]: dialog "用量记录"
+#stock [导出] > [示范园 B]: dialog "用量记录"
+#stock [导出] > [示范园 C]: dialog "用量记录"
+#stock [导出] > [#天]: dialog "用量记录"
+#stock [导出] > [今年]: dialog "用量记录"
+#stock [导出] > [去年]: dialog "用量记录"
+#stock [导出]: dialog "用量记录"
+#stock [物品] > [NPK #-#-# 肥料 · 包 · 有配方]: dialog "NPK 15-15-15"
+#stock [物品] > [杀菌剂 农药 · 瓶 · 有配方]: dialog "杀菌剂"
+#stock [物品] > [杀虫剂 农药 · 瓶]: dialog "杀虫剂"
+#stock [物品] > [鸡粪 肥料 · 包]: dialog "鸡粪"
+#stock [物品] > [新增物品]: dialog "新增物品"
+#stock [物品]: dialog "物品"
+#stock [新增用量] > [保存]: dialog "新增用量" toast "请输入数量"
+#stock [新增用量]: dialog "新增用量" · toast "请输入数量"
+#stock [记录]: toast "请输入数量"
+#stock [每月合计]: no visible change
+#stock [全部]: no visible change
+#stock [肥料]: no visible change
+#stock [农药]: no visible change
+#stock [其他]: no visible change
+#stock [复制] > [保存]: closed toast "已保存"
+#stock [复制]: dialog "新增用量" · toast "已保存"
+#settings [总览]: opens #/dash
+#settings [工作]: opens #/tasks
+#settings [问题]: opens #/problems
+#settings [审核]: opens #/reviews
+#settings [地图]: opens #/map
+#settings [树]: opens #/trees
+#settings [缺位置的树]: opens #/locations
+#settings [测量]: opens #/measure
+#settings [用量记录]: opens #/stock
+#settings [产量]: opens #/yield
+#settings [绑果对收成]: opens #/tievs
+#settings [排名]: opens #/rank
+#settings [导出资料]: opens #/exports
+#settings [公告]: opens #/news
+#settings [人员]: opens #/people
+#settings [角色权限]: opens #/roles
+#settings [登录记录]: opens #/logins
+#settings [登录问题]: opens #/loginIssues
+#settings [改动记录]: opens #/audit
+#settings [导入树资料]: opens #/import
+#settings [任务模板]: opens #/settings?tab=types
+#settings [用语与翻译]: opens #/settings?tab=words
+#settings [设定]: no visible change
+#settings [语言]: no visible change
+#settings [通知]: no visible change
+#settings [超级管理员 超级管理员]: no visible change
+#settings [一般]: no visible change
+#settings [园地和区块]: opens #/settings?tab=sites
+#settings [任务模板]: opens #/settings?tab=types
+#settings [品种]: opens #/settings?tab=varieties
+#settings [问题类型]: opens #/settings?tab=problems
+#settings [测量项目]: opens #/settings?tab=measure
+#settings [仓库设定]: opens #/settings?tab=units
+#settings [用语与翻译]: opens #/settings?tab=words
+#settings [保存]: toast "已保存"
+#version [总览]: opens #/dash
+#version [工作]: opens #/tasks
+#version [问题]: opens #/problems
+#version [审核]: opens #/reviews
+#version [地图]: opens #/map
+#version [树]: opens #/trees
+#version [缺位置的树]: opens #/locations
+#version [测量]: opens #/measure
+#version [用量记录]: opens #/stock
+#version [产量]: opens #/yield
+#version [绑果对收成]: opens #/tievs
+#version [排名]: opens #/rank
+#version [导出资料]: opens #/exports
+#version [公告]: opens #/news
+#version [人员]: opens #/people
+#version [角色权限]: opens #/roles
+#version [登录记录]: opens #/logins
+#version [登录问题]: opens #/loginIssues
+#version [改动记录]: opens #/audit
+#version [导入树资料]: opens #/import
+#version [任务模板]: opens #/settings?tab=types
+#version [用语与翻译]: opens #/settings?tab=words
+#version [设定]: opens #/settings
+#version [语言]: no visible change
+#version [通知]: no visible change
+#version [超级管理员 超级管理员]: no visible change
+#version [检查更新]: toast "已是最新版本"
+#mine [总览]: opens #/dash
+#mine [工作]: opens #/tasks
+#mine [问题]: opens #/problems
+#mine [审核]: opens #/reviews
+#mine [地图]: opens #/map
+#mine [树]: opens #/trees
+#mine [缺位置的树]: opens #/locations
+#mine [测量]: opens #/measure
+#mine [用量记录]: opens #/stock
+#mine [产量]: opens #/yield
+#mine [绑果对收成]: opens #/tievs
+#mine [排名]: opens #/rank
+#mine [导出资料]: opens #/exports
+#mine [公告]: opens #/news
+#mine [人员]: opens #/people
+#mine [角色权限]: opens #/roles
+#mine [登录记录]: opens #/logins
+#mine [登录问题]: opens #/loginIssues
+#mine [改动记录]: opens #/audit
+#mine [导入树资料]: opens #/import
+#mine [任务模板]: opens #/settings?tab=types
+#mine [用语与翻译]: opens #/settings?tab=words
+#mine [设定]: opens #/settings
+#mine [语言]: no visible change
+#mine [通知]: no visible change
+#mine [超级管理员 超级管理员]: no visible change
+#task [总览]: opens #/dash
+#task [工作]: opens #/tasks
+#task [问题]: opens #/problems
+#task [审核]: opens #/reviews
+#task [地图]: opens #/map
+#task [树]: opens #/trees
+#task [缺位置的树]: opens #/locations
+#task [测量]: opens #/measure
+#task [用量记录]: opens #/stock
+#task [产量]: opens #/yield
+#task [绑果对收成]: opens #/tievs
+#task [排名]: opens #/rank
+#task [导出资料]: opens #/exports
+#task [公告]: opens #/news
+#task [人员]: opens #/people
+#task [角色权限]: opens #/roles
+#task [登录记录]: opens #/logins
+#task [登录问题]: opens #/loginIssues
+#task [改动记录]: opens #/audit
+#task [导入树资料]: opens #/import
+#task [任务模板]: opens #/settings?tab=types
+#task [用语与翻译]: opens #/settings?tab=words
+#task [设定]: opens #/settings
+#task [语言]: no visible change
+#task [通知]: no visible change
+#task [超级管理员 超级管理员]: no visible change
+#task [返回]: opens #/settings
+#task [复制]: opens #/newtask?copy=tk_demo_14
+#task [DA #]: opens #/tree?id=DA-26
+#task [修改] > [保存]: closed toast "已保存"
+#task [修改]: dialog "修改这笔记录
+DA 26" · toast "已保存"
+#task [退回]: dialog "退回
+绑果"
+#settings-measure [总览]: opens #/dash
+#settings-measure [工作]: opens #/tasks
+#settings-measure [问题]: opens #/problems
+#settings-measure [审核]: opens #/reviews
+#settings-measure [地图]: opens #/map
+#settings-measure [树]: opens #/trees
+#settings-measure [缺位置的树]: opens #/locations
+#settings-measure [测量]: opens #/measure
+#settings-measure [用量记录]: opens #/stock
+#settings-measure [产量]: opens #/yield
+#settings-measure [绑果对收成]: opens #/tievs
+#settings-measure [排名]: opens #/rank
+#settings-measure [导出资料]: opens #/exports
+#settings-measure [公告]: opens #/news
+#settings-measure [人员]: opens #/people
+#settings-measure [角色权限]: opens #/roles
+#settings-measure [登录记录]: opens #/logins
+#settings-measure [登录问题]: opens #/loginIssues
+#settings-measure [改动记录]: opens #/audit
+#settings-measure [导入树资料]: opens #/import
+#settings-measure [任务模板]: opens #/settings?tab=types
+#settings-measure [用语与翻译]: opens #/settings?tab=words
+#settings-measure [设定]: opens #/settings
+#settings-measure [语言]: no visible change
+#settings-measure [通知]: no visible change
+#settings-measure [超级管理员 超级管理员]: no visible change
+#settings-measure [一般]: opens #/settings?tab=general
+#settings-measure [园地和区块]: opens #/settings?tab=sites
+#settings-measure [任务模板]: opens #/settings?tab=types
+#settings-measure [品种]: opens #/settings?tab=varieties
+#settings-measure [问题类型]: opens #/settings?tab=problems
+#settings-measure [测量项目]: no visible change
+#settings-measure [仓库设定]: opens #/settings?tab=units
+#settings-measure [用语与翻译]: opens #/settings?tab=words
+#settings-measure [新增测量项目]: toast "已保存"
+#settings-measure [各语言名称] > [还原]: dialog "各语言名称"
+#settings-measure [各语言名称] > [全部还原]: dialog "各语言名称"
+#settings-measure [各语言名称] > [保存]: closed
+#settings-measure [各语言名称]: dialog "各语言名称"
+#settings-measure [删除]: dialog "删除这个测量项目？"
+#settings-measure [保存]: toast "已保存"
+#settings-problems [总览]: opens #/dash
+#settings-problems [工作]: opens #/tasks
+#settings-problems [问题]: opens #/problems
+#settings-problems [审核]: opens #/reviews
+#settings-problems [地图]: opens #/map
+#settings-problems [树]: opens #/trees
+#settings-problems [缺位置的树]: opens #/locations
+#settings-problems [测量]: opens #/measure
+#settings-problems [用量记录]: opens #/stock
+#settings-problems [产量]: opens #/yield
+#settings-problems [绑果对收成]: opens #/tievs
+#settings-problems [排名]: opens #/rank
+#settings-problems [导出资料]: opens #/exports
+#settings-problems [公告]: opens #/news
+#settings-problems [人员]: opens #/people
+#settings-problems [角色权限]: opens #/roles
+#settings-problems [登录记录]: opens #/logins
+#settings-problems [登录问题]: opens #/loginIssues
+#settings-problems [改动记录]: opens #/audit
+#settings-problems [导入树资料]: opens #/import
+#settings-problems [任务模板]: opens #/settings?tab=types
+#settings-problems [用语与翻译]: opens #/settings?tab=words
+#settings-problems [设定]: opens #/settings
+#settings-problems [语言]: no visible change
+#settings-problems [通知]: no visible change
+#settings-problems [超级管理员 超级管理员]: no visible change
+#settings-problems [一般]: opens #/settings?tab=general
+#settings-problems [园地和区块]: opens #/settings?tab=sites
+#settings-problems [任务模板]: opens #/settings?tab=types
+#settings-problems [品种]: opens #/settings?tab=varieties
+#settings-problems [问题类型]: no visible change
+#settings-problems [测量项目]: opens #/settings?tab=measure
+#settings-problems [仓库设定]: opens #/settings?tab=units
+#settings-problems [用语与翻译]: opens #/settings?tab=words
+#settings-problems [新增]: no visible change
+#settings-problems [虫害]: no visible change
+#settings-problems [虫害] > [还原]: dialog "各语言名称"
+#settings-problems [虫害] > [全部还原]: dialog "各语言名称"
+#settings-problems [虫害] > [保存]: closed
+#settings-problems [虫害]: dialog "各语言名称"
+#settings-problems [删除]: dialog "删除"虫害"？"
+#settings-problems [病害]: no visible change
+#settings-problems [病害] > [还原]: dialog "各语言名称"
+#settings-problems [病害] > [全部还原]: dialog "各语言名称"
+#settings-problems [病害] > [保存]: closed
+#settings-problems [病害]: dialog "各语言名称"
+#settings-problems [树干裂开]: no visible change
+#settings-problems [树干裂开] > [还原]: dialog "各语言名称"
+#settings-problems [树干裂开] > [全部还原]: dialog "各语言名称"
+#settings-problems [树干裂开] > [保存]: closed
+#settings-problems [树干裂开]: dialog "各语言名称"
+#settings-problems [积水]: no visible change
+#settings-problems [积水] > [还原]: dialog "各语言名称"
+#settings-problems [积水] > [全部还原]: dialog "各语言名称"
+#settings-problems [积水] > [保存]: closed
+#settings-problems [积水]: dialog "各语言名称"
+#settings-problems [落果]: no visible change
