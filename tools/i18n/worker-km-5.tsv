@@ -44,3 +44,11 @@ sortOldFirst	ចាស់បំផុតមុន
 endDate	ថ្ងៃបញ្ចប់
 endDateEmpty	ទុកទទេ បើធ្វើតែមួយថ្ងៃ
 endDateClear	លុបថ្ងៃបញ្ចប់
+r_half	៦ ខែចុងក្រោយ
+r_year	ឆ្នាំនេះ
+r_all	គ្រប់កាលបរិច្ឆេទ
+r_custom	ជ្រើសរើសកាលបរិច្ឆេទ
+rangeFrom	ពីថ្ងៃ
+rangeTo	ដល់ថ្ងៃ
+rangeShow	បង្ហាញ
+rangeNeedBoth	ជ្រើសរើសថ្ងៃទាំងពីរ

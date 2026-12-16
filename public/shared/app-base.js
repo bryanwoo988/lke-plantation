@@ -344,6 +344,21 @@
     DP.callFn('clientLog', {what, code: String((e && e.code) || ''), msg: String((e && e.message) || e || '').slice(0, 300), page: App.cur && App.cur.id || '', v: window.APP_VERSION, ua: navigator.userAgent.slice(0, 160), ...(extra || {})}).catch(() => {});
   };
   App.logErr = logErr;
+  // Changes waiting to upload while the phone says it is online, and none has gone up for 45 seconds: the link to the
+  // database is stuck (Bryan 12-16 19:56: 23 changes waited until he switched airplane mode on and off). The app then
+  // closes and opens the link itself, like 「再试一次」, at most once a minute. Nothing waiting on the phone is dropped.
+  let pendLast = 0, pendSince = 0, kickAt = 0;
+  if (!DP.demo) setInterval(async () => {
+    const n = DPStore.pending ? DPStore.pending() : 0, now = Date.now();
+    if (!n || !navigator.onLine || !DP.db || document.visibilityState !== 'visible') { pendSince = 0; pendLast = n; return; }
+    if (!pendSince || n < pendLast) pendSince = now;
+    pendLast = n;
+    if (now - pendSince < 45000 || now - kickAt < 60000) return;
+    kickAt = now; pendSince = now;
+    logErr('stuck', {code: 'stuck', message: 'writes waiting ' + n});
+    try { await Promise.race([DP.db.disableNetwork().then(() => DP.db.enableNetwork()), wait(4000)]); } catch (e) {}
+    DPPhotos.upload && DPPhotos.upload();
+  }, 15000);
   // a read that failed with nobody waiting for it: logged; when it says the phone's database itself broke, the app reopens too
   window.addEventListener('unhandledrejection', ev => { const r = ev && ev.reason; if (!r || r.name !== 'FirebaseError') return;
     if (/indexeddb|terminated|internal assertion/i.test(String(r.message || ''))) DPStore.onWatchErr(r, 'read'); else logErr('read', r); });

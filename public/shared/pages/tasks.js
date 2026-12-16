@@ -9,7 +9,14 @@
     // 本周 = Monday to Sunday of this week, 本月 = the 1st to the last day of this month (future days included)
     week: () => { const d = DP.today(), wd = (new Date(d + 'T12:00:00').getDay() + 6) % 7, a = DP.addDays(d, -wd); return [a, DP.addDays(a, 6)]; },
     month: () => { const d = DP.today(), a = d.slice(0, 8) + '01', n = new Date(+d.slice(0, 4), +d.slice(5, 7), 0).getDate(); return [a, d.slice(0, 8) + String(n).padStart(2, '0')]; },
-    quarter: () => [DP.addDays(DP.today(), -92), DP.addDays(DP.today(), 7)]};
+    quarter: () => [DP.addDays(DP.today(), -92), DP.addDays(DP.today(), 7)],
+    // longer looks back (Bryan 12-16: back-filled August and September work could not be seen with 近 3 个月 at most)
+    half: () => [DP.addDays(DP.today(), -183), DP.addDays(DP.today(), 7)],
+    year: () => { const y = DP.today().slice(0, 4); return [y + '-01-01', y + '-12-31']; },
+    all: () => ['2000-01-01', DP.addDays(DP.today(), 366)],
+    // 自选日期: the two days picked last on this phone
+    custom: () => { try { const v = JSON.parse(DP.ls.get('dp.trc') || 'null'); if (Array.isArray(v) && v[0] && v[1]) return v; } catch (e) {} return [DP.addDays(DP.today(), -30), DP.today()]; }};
+  const LONG = ['quarter', 'half', 'year', 'all', 'custom'];   // these lists start with the newest unless the person flipped it
   const TABS = ['all', 'overdue', 'todo', 'doing', 'submitted', 'returned', 'approved', 'flagged'];
 
   // ---------------- list ----------------
@@ -43,7 +50,16 @@
     PC.wireX(el, () => PX.work({site: st.site}));
     q('[data-view]').onclick = e => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== st.view) { st.view = b.dataset.v; DP.ls.set('dp.tview', st.view); load(); } };
     // the time choice is one button (e.g. 本周) that opens the list of choices
-    q('[data-timebtn]').onclick = e => DPUI.menu(e.currentTarget, Object.keys(RANGES).map(k => ({id: k, label: t('r_' + k), on: k === st.range})), k => { if (!k || !RANGES[k]) return; st.range = k; DP.ls.set('dp.tr', st.range); load(); });
+    const setRange = k => { st.range = k; DP.ls.set('dp.tr', st.range); load(); };
+    // 自选日期: a small sheet with the first and last day
+    const pickDays = () => {
+      const [a0, b0] = RANGES.custom();
+      const s = sheet({title: t('r_custom'), body: `<div class="grid2"><label class="field"><span>${esc(t('rangeFrom'))}</span><input type="date" name="a" value="${esc(a0)}"></label><label class="field"><span>${esc(t('rangeTo'))}</span><input type="date" name="b" value="${esc(b0)}"></label></div>`,
+        foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('rangeShow'))}</button>`});
+      s.q('[data-ok]').onclick = () => { let a = s.q('[name=a]').value, b = s.q('[name=b]').value; if (!a || !b) return toast(t('rangeNeedBoth'), true); if (b < a) [a, b] = [b, a];
+        DP.ls.set('dp.trc', JSON.stringify([a, b])); s.close(); setRange('custom'); };
+    };
+    q('[data-timebtn]').onclick = e => DPUI.menu(e.currentTarget, Object.keys(RANGES).map(k => ({id: k, label: t('r_' + k), on: k === st.range})), k => { if (!k || !RANGES[k]) return; if (k === 'custom') return pickDays(); setRange(k); });
     q('[data-tsite]').onchange = e => { st.site = e.target.value; DP.ls.set('dp.tsite', st.site); draw(); };
     q('[data-type]').onchange = e => { st.type = e.target.value; draw(); };
     q('[data-who]').onchange = e => { st.who = e.target.value; draw(); };
@@ -51,7 +67,7 @@
       const b = e.target.closest('[data-tab]'); if (b) { st.tab = b.dataset.tab; draw(); return; }
       const m = e.target.closest('[data-moretabs]'); if (m) DPUI.menu(m, TABS.filter(k => !TOP_TABS.includes(k)).map(k => ({id: k, label: tabName(k) + ' · ' + count(k), on: k === st.tab})), k => { if (k && TABS.includes(k)) { st.tab = k; draw(); } });
     };
-    q('[data-list]').onclick = e => { if (e.target.closest('[data-tsort]')) { const nw = st.sort ? st.sort === 'new' : st.range === 'quarter'; st.sort = nw ? 'old' : 'new'; DP.ls.set('dp.tsort', st.sort); draw(); return; } const b = e.target.closest('[data-task]'); if (b) App.go('task', {id: b.dataset.task}); };
+    q('[data-list]').onclick = e => { if (e.target.closest('[data-tsort]')) { const nw = st.sort ? st.sort === 'new' : LONG.includes(st.range); st.sort = nw ? 'old' : 'new'; DP.ls.set('dp.tsort', st.sort); draw(); return; } const b = e.target.closest('[data-task]'); if (b) App.go('task', {id: b.dataset.task}); };
     // tasks that start after this range: a line "N more coming up" that opens Upcoming, so they are never thought lost
     let un = null, unUp = null, later = [], rangeEnd = '';
     q('[data-up]').onclick = e => { if (e.target.closest('[data-goup]')) { st.range = 'upcoming'; DP.ls.set('dp.tr', st.range); load(); } };
@@ -65,7 +81,8 @@
     function load() {
       $$('[data-v]', el).forEach(b => b.classList.toggle('on', b.dataset.v === st.view));
       const tb = q('[data-timebtn]'); tb.hidden = st.view === 'cal'; tb.dataset.r = st.range; tb.classList.add('on');
-      tb.innerHTML = `${icon('cal')}<span>${esc(t('r_' + st.range))}</span>${icon('chevD')}`;
+      const cr = st.range === 'custom' ? RANGES.custom() : null;
+      tb.innerHTML = `${icon('cal')}<span>${esc(cr ? fmt.date(cr[0]) + ' – ' + fmt.date(cr[1]) : t('r_' + st.range))}</span>${icon('chevD')}`;
       q('[data-lv]').hidden = st.view === 'cal'; q('[data-cv]').hidden = st.view !== 'cal';
       if (un) { un(); un = null; } if (unUp) { unUp(); unUp = null; } later = [];
       if (st.view === 'cal') {
@@ -91,7 +108,7 @@
         + `<button class="chip ${hid ? 'on' : ''}" data-moretabs aria-haspopup="menu">${esc(hid ? tabName(st.tab) : t('moreTabs'))}${hid ? `<small>${count(st.tab)}</small>` : ''}${icon('chevD')}</button>`;
       const nUp = later.filter(fit).length;
       q('[data-up]').innerHTML = nUp && st.range !== 'upcoming' ? `<button class="upline" data-goup>${icon('cal')}<span>${esc(t('upcomingMore', {n: nUp}))}</span>${icon('chevR')}</button>` : '';
-      const newest = st.sort ? st.sort === 'new' : st.range === 'quarter';
+      const newest = st.sort ? st.sort === 'new' : LONG.includes(st.range);
       const list = base.filter(x => isTab(x, st.tab)).sort((a, b) => (newest ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) || (b.createdAt || 0) - (a.createdAt || 0)); // Bryan 12-16: a small button flips newest / oldest first
       if (!list.length) { q('[data-list]').innerHTML = `<div class="card">${empty('tasks', t('noTasks'), t('noTasksHint'), `<button class="btn primary" data-new2>${icon('plus')}${esc(t('newTask'))}</button>`)}</div>`; const n = q('[data-new2]'); if (n) n.onclick = () => App.go('newtask'); return; }
       const days = [...new Set(list.map(x => x.date))];

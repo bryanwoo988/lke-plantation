@@ -44,3 +44,11 @@ sortOldFirst	เก่าสุดก่อน
 endDate	วันที่สิ้นสุด
 endDateEmpty	เว้นว่างไว้ถ้าทำวันเดียว
 endDateClear	ลบวันที่สิ้นสุด
+r_half	6 เดือนล่าสุด
+r_year	ปีนี้
+r_all	ทุกวันที่
+r_custom	เลือกวันที่
+rangeFrom	ตั้งแต่
+rangeTo	ถึง
+rangeShow	แสดง
+rangeNeedBoth	เลือกทั้งสองวัน

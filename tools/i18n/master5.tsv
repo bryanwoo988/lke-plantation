@@ -288,3 +288,11 @@ sortOldFirst	Oldest first	旧到新	Terlama dahulu
 endDate	End date	结束日期	Tarikh tamat
 endDateEmpty	Leave empty for one day	不填就是一天	Kosongkan untuk satu hari
 endDateClear	Clear the end date	清除结束日期	Kosongkan tarikh tamat
+r_half	Last 6 months	近 6 个月	6 bulan lepas
+r_year	This year	今年	Tahun ini
+r_all	All dates	全部日期	Semua tarikh
+r_custom	Choose dates	自选日期	Pilih tarikh
+rangeFrom	From	从哪天	Dari
+rangeTo	To	到哪天	Hingga
+rangeShow	Show	显示	Tunjuk
+rangeNeedBoth	Pick both days	两个日期都要选	Pilih kedua-dua tarikh

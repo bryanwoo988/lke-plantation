@@ -44,3 +44,11 @@ sortOldFirst	पुरानो पहिले
 endDate	अन्त्य मिति
 endDateEmpty	एक दिन मात्र भए खाली छोड्नुहोस्
 endDateClear	अन्त्य मिति हटाउनुहोस्
+r_half	पछिल्लो 6 महिना
+r_year	यो वर्ष
+r_all	सबै मिति
+r_custom	मिति छान्नुहोस्
+rangeFrom	देखि
+rangeTo	सम्म
+rangeShow	देखाउनुहोस्
+rangeNeedBoth	दुवै मिति छान्नुहोस्

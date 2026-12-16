@@ -44,3 +44,11 @@ sortOldFirst	အဟောင်းဆုံး အရင်
 endDate	ပြီးဆုံးရက်
 endDateEmpty	တစ်ရက်တည်းဆိုလျှင် ဗလာထားပါ
 endDateClear	ပြီးဆုံးရက် ဖျက်ရန်
+r_half	လွန်ခဲ့သော ၆ လ
+r_year	ဒီနှစ်
+r_all	ရက်စွဲအားလုံး
+r_custom	ရက်စွဲ ရွေးရန်
+rangeFrom	မှ
+rangeTo	အထိ
+rangeShow	ပြရန်
+rangeNeedBoth	ရက်စွဲ နှစ်ခုလုံး ရွေးပါ

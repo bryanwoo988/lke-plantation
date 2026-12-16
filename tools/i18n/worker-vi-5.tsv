@@ -44,3 +44,11 @@ sortOldFirst	Cũ nhất trước
 endDate	Ngày kết thúc
 endDateEmpty	Để trống nếu chỉ làm một ngày
 endDateClear	Xóa ngày kết thúc
+r_half	6 tháng qua
+r_year	Năm nay
+r_all	Tất cả các ngày
+r_custom	Chọn ngày
+rangeFrom	Từ ngày
+rangeTo	Đến ngày
+rangeShow	Hiển thị
+rangeNeedBoth	Chọn cả hai ngày

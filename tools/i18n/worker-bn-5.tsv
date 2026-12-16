@@ -44,3 +44,11 @@ sortOldFirst	পুরনোগুলো আগে
 endDate	শেষের তারিখ
 endDateEmpty	এক দিনের কাজ হলে খালি রাখুন
 endDateClear	শেষের তারিখ মুছুন
+r_half	গত ৬ মাস
+r_year	এই বছর
+r_all	সব তারিখ
+r_custom	তারিখ বাছুন
+rangeFrom	থেকে
+rangeTo	পর্যন্ত
+rangeShow	দেখান
+rangeNeedBoth	দুটো তারিখই বাছুন

@@ -44,3 +44,11 @@ sortOldFirst	Terlama dulu
 endDate	Tanggal selesai
 endDateEmpty	Kosongkan untuk satu hari
 endDateClear	Hapus tanggal selesai
+r_half	6 bulan terakhir
+r_year	Tahun ini
+r_all	Semua tanggal
+r_custom	Pilih tanggal
+rangeFrom	Dari
+rangeTo	Sampai
+rangeShow	Tampilkan
+rangeNeedBoth	Pilih kedua tanggal
