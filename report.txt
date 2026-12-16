@@ -1,0 +1,91 @@
+workers: ok upload line shows "没有资料要同步 全部都已经传上去了" (syncline done), 208px from the top
+workers: ok tapping it opens the upload sheet ("上传状态 没有资料要同步 全部都已经传上去了 所有资料都安全地存在这部手机里，有网络又打开 app ")
+workers: ok line while busy: "正在上传 6 项… 上传完之前请不要关掉 app 照片 4/10"
+workers: ok line while failed: "1 项还没传上去 还存在手机里，会自己再试；点这里看或再试。 照片 9/10"
+workers: ok line while offline: "10 项等着上传 已经存在这部手机里，有网络时会自己传上去。 照片 0/10"
+workers: ok no internet: offline bar shows ("离线：没有网络 可以继续用。资料会存在手机里，有网络后自己上传。")
+workers: ok upload line knows there is no internet (syncline offnone)
+workers: ok offline bar also on another page
+workers: ok internet back: offline bar gone
+workers: ok tab home: tapping it again 3 times keeps the page (no rebuild)
+workers: ok tab tasks: tapping it again 3 times keeps the page (no rebuild)
+workers: ok tab problems: tapping it again 3 times keeps the page (no rebuild)
+workers: ok tab more: tapping it again 3 times keeps the page (no rebuild)
+workers: ok language change on more: page #/more (was #/more), place 500 (was 500), tab "" (was "")
+workers: ok zh-Hant: map list rows on top and whole: 衛星圖, 地圖, 街道圖, 地形圖
+workers: ok zh-Hant: tapping the map closes the list and the chips come back
+workers: ok en: map list rows on top and whole: Satellite, Map, Streets, Terrain
+workers: ok en: tapping the map closes the list and the chips come back
+workers: ok ms: map list rows on top and whole: Satelit, Peta, Jalan, Rupa bumi
+workers: ok ms: tapping the map closes the list and the chips come back
+workers: ok my: map list rows on top and whole: ဂြိုဟ်တုဓာတ်ပုံ, မြေပုံ, လမ်း, မြေမျက်နှာသွင်ပြင်
+workers: ok my: tapping the map closes the list and the chips come back
+workers: ok km: map list rows on top and whole: ផ្កាយរណប, ផែនទី, ផ្លូវ, ភូមិសាស្ត្រ
+workers: ok km: tapping the map closes the list and the chips come back
+workers: ok th: map list rows on top and whole: ดาวเทียม, แผนที่, ถนน, ภูมิประเทศ
+workers: ok th: tapping the map closes the list and the chips come back
+workers: ok vi: map list rows on top and whole: Vệ tinh, Bản đồ, Đường phố, Địa hình
+workers: ok vi: tapping the map closes the list and the chips come back
+workers: ok id: map list rows on top and whole: Satelit, Peta, Jalan, Medan
+workers: ok id: tapping the map closes the list and the chips come back
+workers: ok bn: map list rows on top and whole: স্যাটেলাইট, মানচিত্র, রাস্তা, ভূপ্রকৃতি
+workers: ok bn: tapping the map closes the list and the chips come back
+workers: ok ne: map list rows on top and whole: स्याटेलाइट, नक्सा, सडक, भू-बनोट
+workers: ok ne: tapping the map closes the list and the chips come back
+workers: ok zh-Hans: map list rows on top and whole: 卫星图, 地图, 街道图, 地形图
+workers: ok zh-Hans: tapping the map closes the list and the chips come back
+management: ok upload line shows "没有资料要同步 全部都已经传上去了" (syncline done), 253px from the top
+management: ok tapping it opens the upload sheet ("上传状态 没有资料要同步 全部都已经传上去了 所有资料都安全地存在这部手机里，有网络又打开 app ")
+management: ok line while busy: "正在上传 6 项… 上传完之前请不要关掉 app 照片 4/10"
+management: ok line while failed: "1 项还没传上去 还存在手机里，会自己再试；点这里看或再试。 照片 9/10"
+management: ok line while offline: "10 项等着上传 已经存在这部手机里，有网络时会自己传上去。 照片 0/10"
+management: ok no internet: offline bar shows ("离线：没有网络 可以继续用。资料会存在手机里，有网络后自己上传。")
+management: ok upload line knows there is no internet (syncline offnone)
+management: ok offline bar also on another page
+management: ok internet back: offline bar gone
+management: ok tab dash: tapping it again 3 times keeps the page (no rebuild)
+management: ok tab tasks: tapping it again 3 times keeps the page (no rebuild)
+management: ok tab map: tapping it again 3 times keeps the page (no rebuild)
+management: ok tab more: tapping it again 3 times keeps the page (no rebuild)
+management: ok language change on tasks: page #/tasks?range=quarter (was #/tasks?range=quarter), place 500 (was 500), tab "doing" (was "doing")
+management: ok zh-Hant: map list rows on top and whole: 衛星圖, 地圖, 街道圖, 地形圖
+management: ok zh-Hant: tapping the map closes the list and the chips come back
+management: ok en: map list rows on top and whole: Satellite, Map, Streets, Terrain
+management: ok en: tapping the map closes the list and the chips come back
+management: ok ms: map list rows on top and whole: Satelit, Peta, Jalan, Rupa bumi
+management: ok ms: tapping the map closes the list and the chips come back
+management: ok zh-Hans: map list rows on top and whole: 卫星图, 地图, 街道图, 地形图
+management: ok zh-Hans: tapping the map closes the list and the chips come back
+management: ok zh-Hans: "新增任务模板" is 28px under the title, above the templates, green, full width
+management: ok zh-Hans: Save in 8 template cards is full width with a line above it: 绑果 gap 35px width 100%, 收成 gap 35px width 100%, 修枝 gap 35px width 100%, 量树 gap 35px width 100%, 浇水 gap 35px width 100%, 除草 gap 35px width 100%, 施肥 gap 35px width 100%, 喷药 gap 35px width 100%
+management: ok zh-Hans: sites has its add at the top, right under the title
+management: ok zh-Hans: varieties has its add at the top, right under the title
+management: ok zh-Hans: problems has its add at the top, right under the title
+management: ok zh-Hans: measure has its add at the top, right under the title
+management: ok zh-Hans: units has its add at the top, right under the title
+management: ok zh-Hant: "新增任務模板" is 28px under the title, above the templates, green, full width
+management: ok zh-Hant: Save in 8 template cards is full width with a line above it: 綁果 gap 35px width 100%, 收成 gap 35px width 100%, 修枝 gap 35px width 100%, 量樹 gap 35px width 100%, 澆水 gap 35px width 100%, 除草 gap 35px width 100%, 施肥 gap 35px width 100%, 噴藥 gap 35px width 100%
+management: ok zh-Hant: sites has its add at the top, right under the title
+management: ok zh-Hant: varieties has its add at the top, right under the title
+management: ok zh-Hant: problems has its add at the top, right under the title
+management: ok zh-Hant: measure has its add at the top, right under the title
+management: ok zh-Hant: units has its add at the top, right under the title
+management: ok en: "Add task template" is 28px under the title, above the templates, green, full width
+management: ok en: Save in 8 template cards is full width with a line above it: Pre-harvest gap 35px width 100%, Post-harvest gap 35px width 100%, Pruning gap 35px width 100%, Measure trees gap 35px width 100%, Watering gap 35px width 100%, Weeding gap 35px width 100%, Fertilizing gap 35px width 100%, Spraying gap 35px width 100%
+management: ok en: sites has its add at the top, right under the title
+management: ok en: varieties has its add at the top, right under the title
+management: ok en: problems has its add at the top, right under the title
+management: ok en: measure has its add at the top, right under the title
+management: ok en: units has its add at the top, right under the title
+management: ok ms: "Tambah templat tugas" is 28px under the title, above the templates, green, full width
+management: ok ms: Save in 8 template cards is full width with a line above it: Ikat buah gap 35px width 100%, Tuai gap 35px width 100%, Cantas gap 35px width 100%, Ukur pokok gap 35px width 100%, Siram gap 35px width 100%, Merumput gap 35px width 100%, Membaja gap 35px width 100%, Meracun gap 35px width 100%
+management: ok ms: sites has its add at the top, right under the title
+management: ok ms: varieties has its add at the top, right under the title
+management: ok ms: problems has its add at the top, right under the title
+management: ok ms: measure has its add at the top, right under the title
+management: ok ms: units has its add at the top, right under the title
+management: ok garden DA: dashboard map count while coming back and re-tapping: 120 (0 shown 0 times)
+management: ok garden DB: dashboard map count while coming back and re-tapping: 88 (0 shown 0 times)
+management: ok garden DC: dashboard map count while coming back and re-tapping: 72 (0 shown 0 times)
+
+ALL OK
