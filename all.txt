@@ -1,0 +1,24 @@
+phone: ok saved, starts 2026-12-19
+phone: ok after saving, the task list shows it (#/tasks?range=upcoming)
+phone: ok Today shows the coming-up line ("接下来还有 3 项（开始日期在以后）")
+phone: ok tapping it opens Upcoming with the task
+phone: ok range today 2026-12-16..2026-12-16: shows 5 of 5 tasks in it, order ok true
+phone: ok range tomorrow 2026-12-17..2026-12-17: shows 2 of 2 tasks in it, order ok true
+phone: ok range upcoming 2026-12-17..2027-04-15: shows 3 of 3 tasks in it, order ok true
+phone: ok range week 2026-12-14..2026-12-20: shows 14 of 14 tasks in it, order ok true
+phone: ok range month 2026-12-01..2026-12-31: shows 47 of 47 tasks in it, order ok true
+phone: ok range quarter 2026-09-15..2026-12-23: shows 110 of 110 tasks in it, order ok true
+phone: ok calendar view: bars 49, tapping its first day lists it true, time button hidden true, fits the screen true
+phone: ok home of the person it was given to shows it under 接下来的工作 ({"sec":true,"card":true})
+desktop: ok saved, starts 2026-12-19
+desktop: ok after saving, the task list shows it (#/tasks?range=upcoming)
+desktop: ok Today shows the coming-up line ("接下来还有 4 项（开始日期在以后）")
+desktop: ok tapping it opens Upcoming with the task
+desktop: ok range today 2026-12-16..2026-12-16: shows 5 of 5 tasks in it, order ok true
+desktop: ok range tomorrow 2026-12-17..2026-12-17: shows 2 of 2 tasks in it, order ok true
+desktop: ok range upcoming 2026-12-17..2027-04-15: shows 4 of 4 tasks in it, order ok true
+desktop: ok range week 2026-12-14..2026-12-20: shows 15 of 15 tasks in it, order ok true
+desktop: ok range month 2026-12-01..2026-12-31: shows 48 of 48 tasks in it, order ok true
+desktop: ok range quarter 2026-09-15..2026-12-23: shows 111 of 111 tasks in it, order ok true
+desktop: ok calendar view: bars 51, tapping its first day lists it true, time button hidden true, fits the screen true
+desktop: ok home of the person it was given to shows it under 接下来的工作 ({"sec":true,"card":true})
