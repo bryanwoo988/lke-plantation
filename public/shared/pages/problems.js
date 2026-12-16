@@ -30,8 +30,8 @@
     $('[data-kinds]', el).onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; kind = b.dataset.k; $$('[data-k]', el).forEach(x => x.classList.toggle('on', x === b)); };
     f.onsubmit = async e => {
       e.preventDefault();
-      if (!kind) return toast(t('pickKindFirst'), true);
-      if (f.elements.tree.value.trim()) { await ti.check(); tree = ti.get(); if (!tree) return toast(t('treeNotFound', {id: f.elements.tree.value}), true); }
+      if (!kind) return DPUI.miss($('[data-kinds]', el), t('pickKindFirst'));
+      if (f.elements.tree.value.trim()) { await ti.check(); tree = ti.get(); if (!tree) return DPUI.miss(f.elements.tree, t('treeNotFound', {id: f.elements.tree.value})); }
       const btn = $('button.primary', f); btn.disabled = true; btn.lastChild.textContent = t('sending');
       const g = TaskOps.slim(await TaskOps.gps());
       const id = await DPStore.add('problems', {site: tree ? tree.site : site, tree: tree ? tree.id : null, block: tree ? tree.block || null : (g ? (L.blockAt(g, App.blocksOf(site)) || {}).block || null : null),

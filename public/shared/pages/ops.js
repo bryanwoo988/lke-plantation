@@ -191,21 +191,21 @@
     if (multi) { ['date', 'date2', 'qty', 'item', 'nunit'].forEach(n => { const e = s.q(`[name=${n}]`); if (e) e.addEventListener('input', showDays), e.addEventListener('change', showDays); }); showDays(); }
     const cp = s.q('[data-cp]'); if (cp) cp.onclick = () => { s.close(); moveSheet(dir, m.site, null, m); };
     s.q('[data-ok]').onclick = async () => {
-      const qty = +s.q('[name=qty]').value; if (!(qty > 0)) return toast(t('enterQty'), true);
-      const date = s.q('[name=date]').value; if (!date) return toast(t('enterDate'), true);
-      const days = dayList(); if (typeof days === 'string') return toast(days, true);
+      const qty = +s.q('[name=qty]').value; if (!(qty > 0)) return DPUI.miss(s.q('[name=qty]'), t('enterQty'));
+      const date = s.q('[name=date]').value; if (!date) return DPUI.miss(s.q('[name=date]'), t('enterDate'));
+      const days = dayList(); if (typeof days === 'string') return DPUI.miss(s.q('[name=date2]'), days);
       let item = s.q('[name=item]').value, newItem = null;
       if (item === '__new') {
-        const name = s.q('[name=nname]').value.trim(); if (!name) return toast(t('enterName'), true);
+        const name = s.q('[name=nname]').value.trim(); if (!name) return DPUI.miss(s.q('[name=nname]'), t('enterName'));
         const same = App.stockItems.find(x => String(x.name).trim().toLowerCase() === name.toLowerCase());
         if (same) item = same.id;
         else newItem = {name, kind: s.q('[name=nkind]').value, unit: s.q('[name=nunit]').value, low: null, recipe: ''};   // made only once the form is complete
       }
       const d = {item, dir, qty, date: date > DP.today() ? DP.today() : date};
-      for (const f of SF) { if (f === 'supplier' && dir !== 'in') continue; if (!show(f)) continue; const x = val(f); if (req(f) && !x) return toast(t('fillRequired', {f: t(f === 'person' ? (dir === 'in' ? 'receivedBy' : 'takenBy') : f)}), true); d[f] = x; }
+      for (const f of SF) { if (f === 'supplier' && dir !== 'in') continue; if (!show(f)) continue; const x = val(f); if (req(f) && !x) return DPUI.miss(s.q(`[name=${f}]`), t('fillRequired', {f: t(f === 'person' ? (dir === 'in' ? 'receivedBy' : 'takenBy') : f)}), true); d[f] = x; }
       if (!show('site') && !m) d.site = site || App.site();
       const extra = {...(v.extra || {})};
-      for (const c of custom) { const x = s.q(`[data-cx="${c.id}"]`).value.trim(); if (c.mode === 'required' && !x) return toast(t('fillRequired', {f: c.name}), true); if (x) extra[c.id] = x; else if (m && (m.extra || {})[c.id] != null) extra[c.id] = DPStore.del(); else delete extra[c.id]; }
+      for (const c of custom) { const x = s.q(`[data-cx="${c.id}"]`).value.trim(); if (c.mode === 'required' && !x) return DPUI.miss(s.q(`[data-cx="${c.id}"]`), t('fillRequired', {f: c.name})); if (x) extra[c.id] = x; else if (m && (m.extra || {})[c.id] != null) extra[c.id] = DPStore.del(); else delete extra[c.id]; }
       if (Object.keys(extra).length || v.extra) d.extra = extra;
       if (newItem) { d.item = await DPStore.add('stockItems', newItem); App.audit('stockItemSave', d.item, {name: newItem.name}); }
       if (m) {
@@ -241,7 +241,7 @@
       <label class="field"><span>${esc(t('recipe'))}</span><textarea name="recipe" placeholder="${esc(t('recipePh'))}">${esc(i ? i.recipe || '' : '')}</textarea><small>${esc(t('recipeHint'))}</small></label>`,
       foot: `${i ? `<button class="btn ghost danger" data-del>${icon('trash')}</button>` : ''}<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
     s.q('[data-ok]').onclick = async () => {
-      const name = s.q('[name=name]').value.trim(); if (!name) return toast(t('enterName'), true);
+      const name = s.q('[name=name]').value.trim(); if (!name) return DPUI.miss(s.q('[name=name]'), t('enterName'));
       const lowEl = s.q('[name=low]'), lowV = lowEl ? lowEl.value : (i && i.low != null ? String(i.low) : '');
       const d = {name, kind: s.q('[name=kind]').value, unit: s.q('[name=unit]').value, low: lowV === '' ? null : +lowV, recipe: s.q('[name=recipe]').value.trim(), alias: s.q('[name=alias]').value.trim()};
       const id = i ? i.id : await DPStore.add('stockItems', d); if (i) await DPStore.set('stockItems', i.id, d);

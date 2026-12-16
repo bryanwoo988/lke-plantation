@@ -94,7 +94,7 @@
         <div class="cols" style="margin-top:16px">
           <div class="stack">
             <div class="card"><div class="card-h"><h3>${esc(t('details'))}</h3></div>
-              ${PC.kv([[t('site'), esc(App.siteLabel(tk.site))], [t('block'), esc(App.blockName(tk.block) || '—')], [t('date'), esc(L.multiDay(tk) ? fmt.date(tk.date) + ' → ' + fmt.date(L.dueOf(tk)) : fmt.date(tk.date)) + ' ' + PC.timePill(tk, true)],
+              ${PC.kv([[t('site'), esc(App.siteLabel(tk.site))], [t('block'), esc(App.blockName(tk.block) || (tk.kind === 'block' ? t('wholeSite') : '—')) + (tk.kind === 'block' && !L.hasOutline(tk, App.blocksOf(tk.site)) ? `<small class="muted block">${esc(t('noOutlineNote'))}</small>` : '')], [t('date'), esc(L.multiDay(tk) ? fmt.date(tk.date) + ' → ' + fmt.date(L.dueOf(tk)) : fmt.date(tk.date)) + ' ' + PC.timePill(tk, true)],
                 [t('assignees'), (tk.assignees || []).length ? `<span class="plines">${tk.assignees.map(PC.personLine).join('')}</span>` : '—'], [t('createdBy'), esc(DP.uname(tk.byName) || App.userName(tk.by))],
                 (tk.planTrees || []).length ? [t('planTrees'), esc(tk.planTrees.map(L.treeCode).join(', '))] : null,
                 tk.plan && tk.plan.amount ? [t('planAmount'), esc(tk.plan.amount)] : null, tk.plan && tk.plan.product ? [t('f_product'), esc(stockName(tk.plan.product))] : null,
@@ -244,9 +244,9 @@
           <div class="typegrid">${App.types.filter(x => x.active !== false).map(x => `<button type="button" class="typebtn ${x.id === st.type ? 'on' : ''}" data-ty="${x.id}"><span class="t-ic">${icon(x.icon || 'tasks')}</span><b>${esc(L.typeName(x))}</b><small>${esc(t('kind_' + x.kind))}</small></button>`).join('')}</div></div>
         <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">2</span><h3>${esc(t('where'))}</h3></div>
           <div class="stack"><label class="field"><span>${esc(t('site'))}</span>${App.siteSel(st.site)}</label>
-          ${ty ? `<div class="field"><span>${esc(t(ty.kind === 'block' ? 'pickBlocks' : 'pickBlocksOpt'))}${ty.kind === 'block' ? '<em>*</em>' : ''}</span>
-            ${blocks.length ? `<div class="chips wrap" data-blocks>${blocks.map(b => `<button type="button" class="chip ${st.blocks.has(b.id) ? 'on' : ''}" data-b="${b.id}">${esc(b.name)}</button>`).join('')}</div>${ty.kind === 'block' ? `<small>${esc(t('multiBlockNote'))}</small>` : ''}`
-              : `<div class="note">${icon('info')}<span>${esc(t('noBlocksYet'))}</span></div>`}</div>
+          ${ty ? `<div class="field"><span>${esc(t('pickBlocksOpt'))}</span>
+            ${blocks.length ? `<div class="chips wrap" data-blocks>${blocks.map(b => `<button type="button" class="chip ${st.blocks.has(b.id) ? 'on' : ''}" data-b="${b.id}">${esc(b.name)}</button>`).join('')}</div>${ty.kind === 'block' ? `<small data-blocknote>${esc(t(st.blocks.size ? 'multiBlockNote' : 'wholeSiteNote'))}</small>` : ''}`
+              : ty.kind === 'block' ? `<small>${esc(t('wholeSiteNote'))}</small>` : `<div class="note">${icon('info')}<span>${esc(t('noBlocksYet'))}</span></div>`}</div>
           ${ty.kind === 'tree' ? `<label class="field"><span>${esc(t('planTrees'))}</span><input name="trees" value="${esc(st.trees)}" placeholder="${esc(t('planTreesPh'))}"><small>${esc(t('planTreesNote'))}</small></label>` : ''}` : ''}</div></div>
         <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">3</span><h3>${esc(t('whenWho'))}</h3></div>
           <div class="stack"><div class="field"><span>${esc(t('startDate'))}</span><div class="row"><div class="seg" data-day><button type="button" data-d="${DP.today()}">${esc(t('today'))}</button><button type="button" data-d="${DP.addDays(DP.today(), 1)}">${esc(t('tomorrow'))}</button></div><input type="date" name="date" value="${esc(st.date)}" style="max-width:190px"></div></div>
@@ -287,7 +287,7 @@
       f.onclick = e => {
         const nb = e.target.closest('[data-n]'); if (nb) { setDays(nb.dataset.n); return; }
         const ty2 = e.target.closest('[data-ty]'); if (ty2) { save(); st.type = ty2.dataset.ty; draw(); return; }
-        const b = e.target.closest('[data-b]'); if (b) { st.blocks.has(b.dataset.b) ? st.blocks.delete(b.dataset.b) : st.blocks.add(b.dataset.b); b.classList.toggle('on'); follow(); return; }
+        const b = e.target.closest('[data-b]'); if (b) { st.blocks.has(b.dataset.b) ? st.blocks.delete(b.dataset.b) : st.blocks.add(b.dataset.b); b.classList.toggle('on'); const bn = $('[data-blocknote]', el); if (bn) bn.textContent = t(st.blocks.size ? 'multiBlockNote' : 'wholeSiteNote'); follow(); return; }
         const u = e.target.closest('[data-u]'); if (u) { st.who.has(u.dataset.u) ? st.who.delete(u.dataset.u) : st.who.add(u.dataset.u); u.classList.toggle('on'); return; }
         const d = e.target.closest('[data-d]'); if (d) { st.date = d.dataset.d; f.elements.date.value = st.date; $$('[data-d]', el).forEach(x => x.classList.toggle('on', x === d)); if (f.elements.days) showDur(); else follow(); }
         if (e.target.closest('[data-cancel]')) App.back('tasks');
@@ -298,11 +298,10 @@
       f.onsubmit = async e => {
         e.preventDefault(); save();
         if (!ty) return;
-        if (ty.kind === 'block' && !st.blocks.size) return toast(t('pickBlockFirst'), true);
-        if (!st.who.size) return toast(t('pickPeopleFirst'), true);
-        if (med && med.half()) return toast(t('matHalf'), true);
+        if (!st.who.size) return DPUI.miss($('[data-who]', el) || $('button.primary', f), t('pickPeopleFirst'));
+        if (med && med.half()) return DPUI.miss($('[data-matsed]', el), t('matHalf'));
         const mats = med ? med.get() : {mats: []}, done = pastDone();
-        if (med && L.mode(ty, 'mats') === 'required' && done && !mats.mats.length) return toast(t('needField', {f: t('f_mats')}), true);
+        if (med && L.mode(ty, 'mats') === 'required' && done && !mats.mats.length) return DPUI.miss($('[data-matsed]', el), t('needField', {f: t('f_mats')}));
         if (mats.mats.length) TaskMats.remember(ty.id, mats.mats, mats.each);
         const planTrees = (st.trees || '').split(/[,，;\s]+/).filter(Boolean).map(x => L.treeKey(x, st.site));
         const plan = {}; if (f.elements.amount && f.elements.amount.value) plan.amount = f.elements.amount.value; if (f.elements.product && f.elements.product.value) plan.product = f.elements.product.value;

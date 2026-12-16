@@ -50,7 +50,7 @@
     s.q('[data-pre]').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; preset = preset === b.dataset.k ? '' : b.dataset.k; $$('[data-k]', s.el).forEach(x => x.classList.toggle('on', x.dataset.k === preset)); title.value = preset ? t('np_' + preset) : ''; title.disabled = !!preset; };
     s.q('[data-sites]').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; if (!b.dataset.s) sel.clear(); else if (sel.has(b.dataset.s)) sel.delete(b.dataset.s); else sel.add(b.dataset.s); $$('[data-s]', s.el).forEach(x => x.classList.toggle('on', x.dataset.s ? sel.has(x.dataset.s) : !sel.size)); };
     s.q('[data-ok]').onclick = async () => {
-      const tt = title.value.trim(); if (!preset && !tt) return toast(t('enterTitle'), true);
+      const tt = title.value.trim(); if (!preset && !tt) return DPUI.miss(title, t('enterTitle'));
       const sites = !sel.size && !App.isMgmt() ? App.mySites() : [...sel];
       const d = {title: preset ? '' : tt, preset: preset || null, text: s.q('[name=text]').value.trim(), sites, pin: s.q('[name=pin]').checked, by: App.user.uid, byName: App.user.name, at: Date.now()};
       const id = await DPStore.add('announcements', d);

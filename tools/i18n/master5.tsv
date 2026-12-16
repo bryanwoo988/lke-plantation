@@ -193,3 +193,11 @@ usageDaysLine	{n} days × {q} {u} = {n} records, {total} {u} in all	{n} 天 × {
 usageSavedN	Saved {n} records	已存 {n} 笔	{n} rekod disimpan
 a_stockIn	Recorded stock in	记录入库	Rekod stok masuk
 a_stockOut	Recorded usage or stock out	记录用量或出库	Rekod penggunaan atau stok keluar
+wholeSite	Whole site	整个园地	Seluruh tapak
+wholeSiteNote	None picked = the whole site (one task). Pick blocks to make one task per block.	不选就是整个园地（一个工作）。选了区块，每个区块一个工作。	Tiada dipilih = seluruh tapak (satu tugas). Pilih blok untuk satu tugas setiap blok.
+noOutlineNote	No block outlines drawn here yet, so the app can't check whether work started outside the block.	这里还没画区块范围，所以没办法查是不是在区块外开工。	Garis blok belum dilukis di sini, jadi aplikasi tidak dapat semak sama ada kerja bermula di luar blok.
+dragToOrder	Hold and drag to change the order; the first one is picked by default.	按住拖动可以改排列，排第一的会自动预选。	Tekan lama dan seret untuk ubah susunan; yang pertama dipilih secara lalai.
+orderUnsaved	The new order is not saved yet.	新的排列还没保存。	Susunan baharu belum disimpan.
+orderSave	Save order	保存排列	Simpan susunan
+orderLeaveAsk	The new order is not saved. Leave without saving?	新的排列还没保存，不保存就离开吗？	Susunan baharu belum disimpan. Keluar tanpa simpan?
+orderDrop	Leave without saving	不保存，离开	Keluar tanpa simpan

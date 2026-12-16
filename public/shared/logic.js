@@ -214,11 +214,15 @@
   const treeCount = tk => new Set(entryList(tk).map(e => e.tree)).size;
   const sessionList = tk => Object.entries(tk.sessions || {}).map(([id, s]) => ({id, ...s})).sort((a, b) => (a.startAt || 0) - (b.startAt || 0));
   // a block task gets a red flag when a start or finish GPS is outside its block (reference only)
+  // a task with no block is for the whole site: a GPS point counts as outside only when it is more than 50 m from every block outline
+  const isOutside = (tk, w) => !!w && (tk.block ? w.block !== tk.block : !w.inside && w.dist > 50);
+  // can the 区块外 check run at all? (needs the task's block, or for a whole-site task any block, to have an outline)
+  const hasOutline = (tk, blocks) => (blocks || []).some(b => (!tk.block || b.id === tk.block) && b.poly && b.poly.length > 2);
   const sessionFlags = (tk, s) => {
     const f = [];
-    if (s.startBlock && s.startBlock.block !== tk.block) f.push('startOutside');
-    if (s.endBlock && s.endBlock.block !== tk.block) f.push('endOutside');
-    if (s.startBlock && !s.startBlock.inside && s.startBlock.block === tk.block && s.startBlock.dist > 50) f.push('startNear');
+    if (isOutside(tk, s.startBlock)) f.push('startOutside');
+    if (isOutside(tk, s.endBlock)) f.push('endOutside');
+    if (tk.block && s.startBlock && !s.startBlock.inside && s.startBlock.block === tk.block && s.startBlock.dist > 50) f.push('startNear');
     return f;
   };
   const flagMemo = new WeakMap();   // a task object from a snapshot never changes, so its flags are worked out once
@@ -278,7 +282,7 @@
   };
 
   window.DPLogic = {MAX_DAYS, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
-    seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, centroid, polyArea,
+    seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, isOutside, hasOutline, centroid, polyArea,
     PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, DEFAULT_SETTINGS};
 })();

@@ -9,6 +9,11 @@
   const UNIT_BUILTIN = ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'], STOCK_BUILTIN = ['fertilizer', 'pesticide', 'other'];
   const BUILTIN_KINDS = ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other'];
   const WS = {q: '', lang: DP.lang, changed: false, shown: 80, ready: false, focus: null};
+  // 类别 and 单位 can be put in order by dragging; the new order is only kept here until 保存排列 is pressed
+  const ORD = {}, SORTABLE = ['stockKinds', 'units'];
+  const savedList = k => k === 'stockKinds' ? (App.settings.stockKinds || L.DEFAULT_SETTINGS.stockKinds) : (App.settings[k] || []);
+  const curList = k => ORD[k] || savedList(k);
+  const ordPending = () => SORTABLE.some(k => ORD[k]);
   let JUMP = null;   // a template just added: scroll to its card once it shows
 
   App.page('settings', {title: 'nav_settings', icon: 'settings', perm: 'settings', render(el, p) {
@@ -16,7 +21,11 @@
     App.keepState(() => ({tab}));
     const ws = WS;   // kept across re-renders, so saving a word keeps the search, the list length and the place
     el.innerHTML = DPUI.mtitle(t('nav_settings')) + `<div class="settings"><nav class="snav">${TABS.map(([k, ic]) => `<button data-t="${k}">${icon(ic)}<span>${esc(t('set_' + k))}</span></button>`).join('')}</nav><div class="sbody" data-body></div></div>`;
-    $('.snav', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; history.replaceState(null, '', '#/settings?tab=' + tab); draw(); } };
+    $('.snav', el).onclick = async e => { const b = e.target.closest('[data-t]'); if (!b || b.dataset.t === tab) return;
+      if (ordPending()) { if (!(await ask(t('orderLeaveAsk'), {ok: t('orderDrop')}))) return; SORTABLE.forEach(k => delete ORD[k]); }
+      tab = b.dataset.t; history.replaceState(null, '', '#/settings?tab=' + tab); draw(); };
+    App.leaveGuard = () => ordPending() ? t('orderLeaveAsk') : '';
+    App.onLeave = () => SORTABLE.forEach(k => delete ORD[k]);
     App.onData(() => { if (!document.activeElement || !el.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') draw(); });
     function draw() {
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === tab));
@@ -41,8 +50,9 @@
           const sf = {...L.DEFAULT_SETTINGS.stockFields, ...(S.stockFields || {})}, seg = (k, m) => `<div class="seg sm" data-sfm="${esc(k)}">${['off', 'optional', 'required'].map(x => `<button data-m="${x}" class="${m === x ? 'on' : ''}">${esc(t('fm_' + x))}</button>`).join('')}</div>`;
           const um = (S.stockMode || 'usage') !== 'stock';
           return `<div class="stack"><div class="card"><div class="card-h"><h3>${esc(t('storeMode'))}</h3></div><div class="seg block2" data-smode><button data-m="usage" class="${um ? 'on' : ''}">${esc(t('modeUsage'))}</button><button data-m="stock" class="${um ? '' : 'on'}">${esc(t('modeStock'))}</button></div><p class="muted sm" style="margin-top:10px">${esc(t(um ? 'modeUsageHint' : 'modeStockHint'))}</p></div>
-          <div><h3 class="sub-h">${esc(t('stockKinds'))}</h3>${listEditor('stockKinds', S.stockKinds || L.DEFAULT_SETTINGS.stockKinds, k => window.stockKindName ? stockKindName(k) : k)}</div>
-          <div><h3 class="sub-h">${esc(t('set_unitsOnly'))}</h3>${listEditor('units', S.units || [], u => window.unitName ? unitName(u) : u)}</div>
+          <div><h3 class="sub-h">${esc(t('stockKinds'))}</h3>${listEditor('stockKinds', curList('stockKinds'), k => window.stockKindName ? stockKindName(k) : k)}</div>
+          <div><h3 class="sub-h">${esc(t('set_unitsOnly'))}</h3>${listEditor('units', curList('units'), u => window.unitName ? unitName(u) : u)}</div>
+          <div class="savebar orderbar" data-orderbar${ordPending() ? '' : ' hidden'}><p class="sm">${esc(t('orderUnsaved'))}</p><div class="row nowrap"><button class="btn ghost" data-ordx>${esc(t('cancel'))}</button><button class="btn primary grow" data-ordok>${icon('check')}${esc(t('orderSave'))}</button></div></div>
           <div class="card"><div class="card-h"><h3>${esc(t('stockForm'))}</h3></div><p class="muted sm">${esc(t('stockFormHint'))}</p>
             <div class="fmodes"><div class="fm"><span>${esc(t('item'))} · ${esc(t('quantity'))} · ${esc(t('date'))}</span>${pill(t('fm_required'), 'green')}</div>
             ${['supplier', 'site', 'block', 'person', 'note'].map(f => `<div class="fm"><span>${esc(t(f === 'person' ? 'sf_person' : f === 'supplier' ? 'sf_supplier' : f))}</span>${seg(f, sf[f])}</div>`).join('')}
@@ -55,7 +65,7 @@
     }
     function listEditor(key, list, label) {
       return `<div class="card"><form class="row addtop" data-addf="${key}"><div class="inwrap grow"><input name="v" placeholder="${esc(t('addNew'))}"></div><button class="btn primary">${icon('plus')}${esc(t('add'))}</button></form><div class="chips edit" data-list="${key}">${list.map((v, i) => `<span class="chip on"><button type="button" class="ctr" data-tr="${i}" title="${esc(t('namesPerLang'))}">${esc(label(v))}${icon('globe')}</button><button class="x" data-rm="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('') || `<span class="muted">${esc(t('nothingYet'))}</span>`}</div>
-        ${list.length ? `<p class="muted sm" style="margin-top:10px">${esc(t('tapToTranslate'))}</p>` : ''}</div>`;
+        ${list.length ? `<p class="muted sm" style="margin-top:10px">${esc(t('tapToTranslate'))}${SORTABLE.includes(key) && list.length > 1 ? ' ' + esc(t('dragToOrder')) : ''}</p>` : ''}</div>`;
     }
     function typeCard(ty) {
       const fields = L.fieldsOfKind(ty.kind);
@@ -86,9 +96,16 @@
       on('[data-up]', b => reorder(+b.dataset.up, -1)); on('[data-down]', b => reorder(+b.dataset.down, 1));
       on('[data-dels]', async b => { const id = b.dataset.dels, n = (await PC.trees(id)).length; if (n) return toast(t('siteHasTrees', {n}), true); if (await ask(t('deleteSiteAsk', {s: App.siteName(id)}), {danger: true, ok: t('delete')})) { await DPStore.set('sites', id, {deleted: true}); App.audit('siteDelete', id); } });
       on('[data-adds]', async () => { const code = $('[name=code]', body).value.trim().toUpperCase(), name = $('[name=name]', body).value.trim(); if (!/^[A-Z]{1,4}$/.test(code)) return toast(t('siteCodeBad'), true); if (!name) return toast(t('enterName'), true); const old = await DPStore.get('sites', code); if (old && !old.deleted) return toast(t('siteCodeUsed'), true); await DPStore.set('sites', code, {name, order: App.sites.length, deleted: false}); App.audit('siteAdd', code, {name}); toast(t('saved')); });
+      // 类别 / 单位 order: drag, then 保存排列 (取消 puts the saved order back)
+      SORTABLE.forEach(k => { const box = $(`[data-list="${k}"]`, body); if (box) DPUI.sortChips(box, order => {
+        const base = curList(k), l = order.map(i => base[i]), same = l.join('\u0001') === savedList(k).join('\u0001');
+        if (same) delete ORD[k]; else ORD[k] = l; draw(); }); });
+      on('[data-ordx]', () => { SORTABLE.forEach(k => delete ORD[k]); draw(); });
+      on('[data-ordok]', async () => { const patch = {}; SORTABLE.forEach(k => { if (ORD[k]) patch[k] = ORD[k]; }); if (!Object.keys(patch).length) return;
+        await saveS(patch, 'order'); SORTABLE.forEach(k => delete ORD[k]); draw(); });
       // simple lists
-      $$('[data-addf]', body).forEach(f => f.onsubmit = e => { e.preventDefault(); const k = f.dataset.addf, v = f.elements.v.value.trim(); if (!v) return; const l = S[k] || []; if (l.includes(v)) return toast(t('alreadyThere'), true); saveS({[k]: [...l, v]}, k); });
-      on('[data-rm]', async b => { const k = b.closest('[data-list]').dataset.list, l = (S[k] || []).slice(); const v = l[+b.dataset.rm]; if (await ask(t('removeAsk', {v: k === 'problemKinds' && BUILTIN_KINDS.includes(v) ? t('pk_' + v) : k === 'stockKinds' && window.stockKindName ? stockKindName(v) : v}), {ok: t('delete'), danger: true})) { l.splice(+b.dataset.rm, 1); saveS({[k]: l}, k); } });
+      $$('[data-addf]', body).forEach(f => f.onsubmit = e => { e.preventDefault(); const k = f.dataset.addf, v = f.elements.v.value.trim(); if (!v) return; const l = SORTABLE.includes(k) ? curList(k) : S[k] || []; if (l.includes(v)) return toast(t('alreadyThere'), true); delete ORD[k]; saveS({[k]: [...l, v]}, k); });
+      on('[data-rm]', async b => { const k = b.closest('[data-list]').dataset.list, l = (SORTABLE.includes(k) ? curList(k) : S[k] || []).slice(); const v = l[+b.dataset.rm]; if (await ask(t('removeAsk', {v: k === 'problemKinds' && BUILTIN_KINDS.includes(v) ? t('pk_' + v) : k === 'stockKinds' && window.stockKindName ? stockKindName(v) : v}), {ok: t('delete'), danger: true})) { l.splice(+b.dataset.rm, 1); saveS({[k]: l}, k); } });
       // measurement items
       const readM = () => $$('[data-mi]', body).map(c => { const g = f => c.querySelector(`[data-f="${f}"]`); const old = (S.measureItems || [])[+c.dataset.mi] || {}; return {id: old.id || 'm' + DP.newId().slice(-6), name: g('name').value.trim(), unit: g('unit').value.trim(), min: g('min').value === '' ? null : +g('min').value, max: g('max').value === '' ? null : +g('max').value, onDash: g('onDash').checked}; });
       on('[data-addm]', () => saveS({measureItems: [...readM(), {id: 'm' + DP.newId().slice(-6), name: t('newItem'), unit: '', min: null, max: null, onDash: false}]}, 'measureItems'));
@@ -127,7 +144,7 @@
       });
       // names per language: tap a variety / problem type / unit / stock kind chip, or a measurement item's button
       const CAT = {varieties: 'var', problemKinds: 'pk', units: 'unit', stockKinds: 'sk'};
-      on('[data-tr]', b => { const k = b.closest('[data-list]').dataset.list, v = (k === 'stockKinds' ? (S.stockKinds || L.DEFAULT_SETTINGS.stockKinds) : (S[k] || []))[+b.dataset.tr]; if (v != null) nameSheet(specOf(CAT[k], v)); });
+      on('[data-tr]', b => { const k = b.closest('[data-list]').dataset.list, v = (SORTABLE.includes(k) ? curList(k) : (S[k] || []))[+b.dataset.tr]; if (v != null) nameSheet(specOf(CAT[k], v)); });
       on('[data-trm]', b => { const m = (S.measureItems || [])[+b.dataset.trm]; if (m && m.id) nameSheet(specOf('meas', m)); });
       if (tab === 'words') wireWords(body);
     }
@@ -157,7 +174,7 @@
       s.q('[data-k]').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; kind = b.dataset.v; $$('[data-v]', s.el).forEach(x => x.classList.toggle('on', x === b)); };
       s.q('[data-ic]').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; ic = b.dataset.i; $$('[data-i]', s.el).forEach(x => x.classList.toggle('on', x === b)); };
       s.q('[data-ok]').onclick = () => {
-        const name = s.q('[name=n]').value.trim(); if (!name) return toast(t('enterName'), true);
+        const name = s.q('[name=n]').value.trim(); if (!name) return DPUI.miss(s.q('[name=n]'), t('enterName'));
         const fields = Object.fromEntries(L.fieldsOfKind(kind).map(f => [f, f === 'remark' || f === 'photo' ? 'optional' : 'off']));
         const ty = {id: 'c' + DP.newId().slice(0, 8), name, kind, icon: ic, order: 20 + App.types.length, fields};
         JUMP = ty.id; saveS({taskTypes: [...(App.settings.taskTypes || []), ty]}, 'taskTypes'); s.close();

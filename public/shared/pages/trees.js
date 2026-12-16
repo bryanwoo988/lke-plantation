@@ -264,7 +264,7 @@
     const input = {variety: `<select name="v">${varietyOpts('', false)}</select>`, planted: `<input type="date" name="v" max="${DP.today()}">`, block: `<select name="v">${blockOpts(site, '')}</select>`, status: `<select name="v">${statusOpts()}</select>`}[what];
     const s = sheet({title: t('batchSet', {f: t(what === 'status' ? 'status' : what)}), sub: t('nSelected', {n: ids.length}), body: `<label class="field"><span>${esc(t(what))}</span>${input}</label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('applyN', {n: ids.length}))}</button>`});
     s.q('[data-ok]').onclick = async () => {
-      const v = s.q('[name=v]').value; if (what === 'planted' && !v) return toast(t('pickDate'), true);
+      const v = s.q('[name=v]').value; if (what === 'planted' && !v) return DPUI.miss(s.q('[name=v]'), t('pickDate'));
       await DPStore.updateMany('trees', ids, {[what]: v || null, ...(what === 'planted' ? {plantedPrec: null} : {})});
       App.audit('treeBatch', site, {field: what, value: v, n: ids.length}); s.close(); toast(t('updatedN', {n: ids.length})); done();
     };

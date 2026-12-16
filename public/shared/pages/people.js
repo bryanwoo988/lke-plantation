@@ -100,9 +100,9 @@
     const ok = s.q('[data-ok]');
     if (ok) ok.onclick = async () => {
       const name = s.q('[name=name]').value.trim(), phone = DP.normPhone(s.q('[name=p]').value, s.q('[name=cc]').value);
-      if (!name) return toast(t('badName'), true);
-      if (!phone) return toast(t('badPhone'), true);
-      if (!sel.size) return toast(t('pickSites'), true);
+      if (!name) return DPUI.miss(s.q('[name=name]'), t('badName'));
+      if (!phone) return DPUI.miss(s.q('[name=p]'), t('badPhone'));
+      if (!sel.size) return DPUI.miss(s.q('[data-sites]'), t('pickSites'));
       const d = {uid: u ? u.id : null, name, phone, role: s.q('[name=role]').value, roleId: s.q('[name=roleId]').value || null, lang: s.q('[name=lang]').value, sites: allOn() && pick.length === App.sites.length ? [] : pick.filter(x => sel.has(x)), active: u ? s.q('[name=active]').checked : true};
       if (DP.isMgmt(me)) d.permOver = ['superadmin', 'worker'].includes(d.role) ? {} : po;
       const oldPO = JSON.stringify((u && u.permOver) || {}), permChanged = DP.isMgmt(me) && JSON.stringify(d.permOver || {}) !== oldPO;
@@ -155,7 +155,7 @@
         s.q('[data-perms]').innerHTML = Object.keys(L.PERMS).filter(p => p !== 'roles' && p !== 'settings').map(p => { const def = ((App.settings.perms || {})[p] || L.PERMS[p]).includes(b); return `<label class="li"><span class="l-main"><b>${esc(t('perm_' + p))}</b><small>${esc(t('permd_' + p))}</small></span><span class="switch"><input type="checkbox" data-pp="${p}" ${(p in pp ? pp[p] : def) ? 'checked' : ''}><span></span></span></label>`; }).join(''); };
       fill(); s.q('[name=b]').onchange = fill;
       s.q('[data-ok]').onclick = async () => {
-        const name = s.q('[name=n]').value.trim(); if (!name) return toast(t('enterName'), true);
+        const name = s.q('[name=n]').value.trim(); if (!name) return DPUI.miss(s.q('[name=n]'), t('enterName'));
         const r = {id: c ? c.id : 'r' + DP.newId().slice(0, 8), name, base: s.q('[name=b]').value, perms: Object.fromEntries($$('[data-pp]', s.el).map(x => [x.dataset.pp, x.checked]))};
         const roles = (App.settings.roles || []).filter(x => x.id !== r.id).concat(r);
         await DPStore.set('settings', 'app', {roles}); App.audit('roleSave', r.id, {name}); s.close(); toast(t('saved'));

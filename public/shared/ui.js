@@ -132,6 +132,60 @@
     document.body.appendChild(d); setTimeout(() => d.remove(), msg.length > 40 ? 3200 : 2600);
   }
 
+  // A required field left empty: short red toast, the field scrolled into view, outlined red with the message under it, and the cursor put in it.
+  // target = the input/select/box (or a selector); returns undefined so callers can `return miss(...)`.
+  function miss(target, msg) {
+    toast(msg, true);
+    const el = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!el || !el.isConnected) return;
+    const f = el.closest('.field, .fieldrow, .matsbox') || el;
+    $$('.miss').forEach(x => { x.classList.remove('miss'); const m = x.querySelector(':scope > .misstext'); if (m) m.remove(); });
+    f.classList.add('miss');
+    const m = document.createElement('small'); m.className = 'misstext'; m.textContent = msg; f.appendChild(m);
+    try { f.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e) { f.scrollIntoView(); }
+    const inp = el.matches('input,select,textarea') ? el : f.querySelector('input:not([type=hidden]):not([type=checkbox]),textarea,select');
+    if (inp) setTimeout(() => { try { inp.focus({preventScroll: true}); } catch (e) { /* old browsers */ } }, 380);
+    const clear = () => { f.classList.remove('miss'); m.remove(); f.removeEventListener('input', clear); f.removeEventListener('change', clear); f.removeEventListener('click', clear); };
+    f.addEventListener('input', clear); f.addEventListener('change', clear); setTimeout(() => f.addEventListener('click', clear), 450);
+  }
+
+  // Chips that can be put in order: hold a chip (finger) or press and move it (mouse), then drag it to its new place.
+  // done(order) gets the chips' data-tr numbers in their new order; nothing is saved here.
+  function sortChips(box, done) {
+    const chips = () => [...box.children].filter(c => c.classList.contains('chip'));
+    if (chips().length < 2) return;
+    box.classList.add('sortable');
+    const num = c => +((c.querySelector('[data-tr]') || {dataset: {}}).dataset.tr);
+    let drag = null, cand = null, timer = null, sx = 0, sy = 0, moved = false, swallow = false, pid = null;
+    const start = c => { drag = c; cand = null; c.classList.add('dragging'); box.classList.add('sorting'); try { box.setPointerCapture(pid); } catch (e) { /* not captured: moves still come while over the list */ } try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* no vibration */ } };
+    const stop = () => { clearTimeout(timer); timer = null; cand = null; if (!drag) return; const c = drag; drag = null;
+      c.classList.remove('dragging'); box.classList.remove('sorting'); swallow = true; setTimeout(() => { swallow = false; }, 400);
+      if (moved) { moved = false; done(chips().map(num)); } };
+    box.addEventListener('pointerdown', e => {
+      const c = e.target.closest('.chip'); if (!c || c.parentNode !== box || e.target.closest('.x') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      sx = e.clientX; sy = e.clientY; moved = false; cand = c; pid = e.pointerId; clearTimeout(timer);
+      if (e.pointerType !== 'mouse') timer = setTimeout(() => { if (cand === c) start(c); }, 350);
+    });
+    box.addEventListener('pointermove', e => {
+      if (!drag) {
+        if (!cand || Math.hypot(e.clientX - sx, e.clientY - sy) < 7) return;
+        if (e.pointerType === 'mouse') start(cand); else { clearTimeout(timer); cand = null; return; }   // a finger that moves before the hold is a scroll
+      }
+      e.preventDefault();
+      const over = document.elementFromPoint ? document.elementFromPoint(e.clientX, e.clientY) : null, tg = over && over.closest('.chip');
+      if (!tg || tg === drag || tg.parentNode !== box) return;
+      const l = chips(), a = l.indexOf(drag), b = l.indexOf(tg);
+      // swap only once the pointer is past the middle of the other chip (on the same line), so chips of different widths don't jump back and forth
+      const r = tg.getBoundingClientRect(), rd = drag.getBoundingClientRect();
+      if (r.width && Math.abs(r.top - rd.top) < r.height / 2 && (a < b ? e.clientX < r.left + r.width / 2 : e.clientX > r.left + r.width / 2)) return;
+      box.insertBefore(drag, a < b ? tg.nextSibling : tg); moved = true;
+    });
+    box.addEventListener('pointerup', stop); box.addEventListener('pointercancel', stop);
+    box.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, {passive: false});
+    box.addEventListener('contextmenu', e => { if (drag || timer) e.preventDefault(); });
+    box.addEventListener('click', e => { if (swallow || drag) { e.preventDefault(); e.stopPropagation(); } }, true);
+  }
+
   // Bottom sheet on phones, centred dialog on larger screens. Returns {el, close, q}.
   function sheet({title, sub = '', body = '', foot = '', wide = false, onClose}) {
     const d = document.createElement('dialog'); d.className = 'sheet' + (wide ? ' wide' : '');
@@ -414,5 +468,5 @@
     };
   }
   function themeSheet() { const s = sheet({title: t('appearance'), body: themePicker()}); bindThemePicker(s.el); return s; }
-  window.DPUI = {themePicker, bindThemePicker, themeSheet, icon, LOGO, fmt, av, roleName, pill, empty, toast, sheet, ask, menu, langMenu, loginScreen, shell, mtitle, refreshBtn, hash};
+  window.DPUI = {themePicker, bindThemePicker, themeSheet, icon, LOGO, fmt, av, roleName, pill, empty, toast, miss, sortChips, sheet, ask, menu, langMenu, loginScreen, shell, mtitle, refreshBtn, hash};
 })();

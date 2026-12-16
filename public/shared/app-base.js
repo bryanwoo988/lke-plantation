@@ -78,6 +78,7 @@
   };
   App.back = fallback => { if (history.length > 1) history.back(); else App.go(fallback || App.cfg.home(App.user)); };
   let shell = null;
+  let shownHash = location.hash, asking = false;
   function allowed(p) { return p && (!p.perm || App.can(p.perm)) && (!p.show || p.show(App.user)); }
   function render(keep) {
     if (!shell) return;
@@ -86,6 +87,8 @@
     if (keep && typeof keep === 'object') params = {...params, ...Object.fromEntries(Object.entries(keep).filter(([, v]) => v != null && v !== ''))};
     let p = App.pages[id];
     if (!allowed(p)) { id = App.cfg.home(App.user); p = App.pages[id]; params = {}; }
+    if (App.onLeave && (!App.cur || App.cur.id !== id)) try { App.onLeave(); } catch (e) { console.error(e); }
+    App.leaveGuard = null; App.onLeave = null; shownHash = location.hash;
     App.cur = {id, params};
     if (!keep) window.scrollTo(0, 0);
     const title = typeof p.title === 'function' ? p.title(params) : t(p.title);
@@ -104,7 +107,18 @@
     const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if (!typing && !document.querySelector('.sh-b')) render({});   // {} keeps the place on the page
   });
-  addEventListener('hashchange', () => render());   // never pass the event on: render(keep) takes an object of choices to keep
+  // a page with unsaved changes sets App.leaveGuard = () => question; leaving then asks first (and the browser asks when the tab is closed)
+  addEventListener('hashchange', async () => {   // never pass the event on: render(keep) takes an object of choices to keep
+    const q = !asking && App.leaveGuard && App.leaveGuard();
+    if (q) {
+      const to = location.hash; asking = true; history.replaceState(null, '', shownHash);
+      const ok = await DPUI.ask(q, {ok: t('orderDrop')}); asking = false;
+      if (!ok) return;
+      history.replaceState(null, '', to);
+    }
+    render();
+  });
+  addEventListener('beforeunload', e => { if (App.leaveGuard && App.leaveGuard()) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---------- the "more" page for phones ----------
   App.page('more', {title: 'nav_more', icon: 'grid', render(el) {

@@ -28,7 +28,7 @@
         <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>${PC.timePill(tk, true)}${PC.statusPill(tk.status)}</div>
         <div class="hero-card big">
           <span class="h-ic">${icon(ty.icon || 'tasks')}</span>
-          <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : ''} · ${esc(PC.daysText(tk))}</p></div>
+          <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : tk.kind === 'block' ? ' · ' + esc(t('wholeSite')) : ''} · ${esc(PC.daysText(tk))}</p></div>
         </div>
         ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
         ${tk.status === 'submitted' ? `<div class="note info">${icon('send')}<span>${esc(t('waitingCheck'))}</span></div>` : ''}
@@ -54,7 +54,7 @@
             <button class="btn danger lg block" data-finish>${icon('flag')}${esc(t('finish'))}</button></div>`
           : `<button class="btn primary lg block bigbtn" data-start>${icon('play')}<span>${esc(t(ss.length ? 'startAgain' : 'start'))}<small>${esc(t('gpsNote'))}</small></span></button>`) : ''}
         ${ss.length ? `<div class="timeline" style="margin-top:14px">${ss.map(s => `<div class="tl"><span class="tl-ic">${icon(s.endAt ? 'check' : 'clock')}</span><div class="tl-b"><b>${esc(fmt.time(s.startAt))} – ${s.endAt ? esc(fmt.time(s.endAt)) : '…'}</b>
-          <small>${esc(App.userName(s.by))}${s.percent != null ? ' · ' + s.percent + '%' : ''}${s.startBlock && s.startBlock.block !== tk.block ? ' · ' + esc(t('notInBlock')) : ''}${!s.startGps ? ' · ' + esc(t('noGps')) : ''}</small></div></div>`).join('')}</div>` : ''}
+          <small>${esc(App.userName(s.by))}${s.percent != null ? ' · ' + s.percent + '%' : ''}${L.isOutside(tk, s.startBlock) ? ' · ' + esc(t('notInBlock')) : ''}${!s.startGps ? ' · ' + esc(t('noGps')) : ''}</small></div></div>`).join('')}</div>` : ''}
       </div>`;
     }
     function treePart(tk, ty, entries, editable) {
@@ -97,7 +97,7 @@
       on('[data-start]', async e => {
         busy = true; e.currentTarget.disabled = true; e.currentTarget.querySelector('span').firstChild.textContent = t('readingGps');
         const r = await TaskOps.start(tk); busy = false; draw();
-        toast(!r.gps ? t('startedNoGps') : r.where && r.where.block !== tk.block ? t('startedOutside') : t('started'), !r.gps || (r.where && r.where.block !== tk.block));
+        toast(!r.gps ? t('startedNoGps') : L.isOutside(tk, r.where) ? t('startedOutside') : t('started'), !r.gps || L.isOutside(tk, r.where));
       });
       let pct = null;
       $$('[data-pct2] [data-v]', el).forEach(b => b.onclick = () => { pct = b.dataset.v; $$('[data-pct2] button', el).forEach(x => x.classList.toggle('on', x === b)); });
@@ -126,10 +126,10 @@
         ef.onsubmit = async e => {
           e.preventDefault();
           await ti.check(); tree = ti.get();
-          if (!tree) return toast(t('treeFirst'), true);
+          if (!tree) return DPUI.miss(ef.elements.tree || $('[name=tree]', ef), t('treeFirst'));
           const f = k => L.mode(ty, k), row = {tree: tree.id};
           for (const k of ['count', 'girth', 'variety', 'eremark']) if (ef.elements[k]) row[k] = ef.elements[k].value;
-          for (const k of ['count', 'girth', 'variety', 'eremark']) if (f(k) === 'required' && (row[k] == null || row[k] === '')) return toast(t('needField', {f: t('f_' + k)}), true);
+          for (const k of ['count', 'girth', 'variety', 'eremark']) if (f(k) === 'required' && (row[k] == null || row[k] === '')) return DPUI.miss(ef.elements[k], t('needField', {f: t('f_' + k)}));
           if (f('gps') === 'required' && !gps) return toast(t('needField', {f: t('f_gps')}), true);
           if (gps) row.gps = gps;
           const dup = L.entryList(tk).find(x => x.tree === tree.id && x.date === DP.today() && x.by === App.user.uid);
@@ -161,8 +161,10 @@
           const vals = {}; $$('[name]', sf).forEach(x => { vals[x.name] = x.type === 'number' && x.value !== '' ? Number(x.value) : x.value; });
           const pctLast = L.sessionList(tk).filter(s => s.percent != null).pop();
           if (pctLast) vals.percent = pctLast.percent;
-          if (med && med.half()) return toast(t('matHalf'), true);
+          if (med && med.half()) return DPUI.miss($('.matsbox', sf), t('matHalf'));
           const miss = TaskOps.missing(tk, vals, med ? med.get().mats : undefined);
+          // also take the page to the first required field still empty, so nobody has to scroll up to find it
+          if (miss.length) { const first = $$('.field', sf).find(x => x.querySelector('em') && [...x.querySelectorAll('input,select,textarea')].some(i => i.type !== 'checkbox' && !String(i.value).trim())) || (med && !med.get().mats.length ? $('.matsbox', sf) : null); if (first) DPUI.miss(first, miss[0]); }
           if (miss.length) return sheet({title: t('notYet'), body: `<ul class="misslist">${miss.map(m => `<li>${icon('alert')}${esc(m)}</li>`).join('')}</ul>`, foot: `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
           if (!(await DPUI.ask(t('submitAsk'), {ok: t('submit')}))) return;
           busy = true; $('[data-submit]', sf).disabled = true;

@@ -10,7 +10,7 @@
     const ty = App.typeOf(tk.type), n = L.treeCount(tk), ret = tk.status === 'returned';
     return `<button class="taskcard ${ret ? 'ret' : ''} st-${tk.status}" data-work="${esc(tk.id)}">
       <span class="tc-ic">${icon(ty.icon || 'tasks')}</span>
-      <span class="tc-b"><b>${esc(App.typeName(tk.type))}</b><small>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : ''}</small>
+      <span class="tc-b"><b>${esc(App.typeName(tk.type))}</b><small>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : tk.kind === 'block' ? ' · ' + esc(t('wholeSite')) : ''}</small>
         ${ret && tk.review && tk.review.reason ? `<span class="tc-note">${icon('undo')}${esc(tk.review.reason)}</span>` : tk.note ? `<span class="tc-note">${esc(tk.note)}</span>` : ''}
         <span class="tc-m">${tk.date > DP.today() ? `<span class="pill blue">${icon('cal')}${esc(t('startsOn', {d: PC.dayLabel(tk.date)}))}</span>` : ''}${PC.timePill(tk)}${PC.statusPill(tk.status)}${L.multiDay(tk) && !['submitted', 'approved'].includes(tk.status) ? `<span class="pill">${icon('cal')}${esc(t('dueOn', {d: PC.dayLabel(L.dueOf(tk))}))}</span>` : ''}${ty.kind === 'tree' && n ? `<span class="pill">${icon('tree')}${n}</span>` : ''}${(tk.assignees || []).length > 1 ? PC.people(tk.assignees) : ''}</span></span>
       <span class="tc-go">${esc(t(ACT[tk.status] || 'viewWork'))}${icon('chevR')}</span></button>`;

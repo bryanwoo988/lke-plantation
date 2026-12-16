@@ -366,7 +366,7 @@
   // ---------- task bits ----------
   C.typeIcon = id => App.typeOf(id).icon || 'tasks';
   C.statusPill = s => DPUI.pill(t('st_' + s), L.statusPill(s));
-  C.taskWhere = tk => [App.siteName(tk.site), tk.block ? App.blockName(tk.block) : '', tk.kind !== 'block' && L.treeCount(tk) ? t('nTrees', {n: L.treeCount(tk)}) : ''].filter(Boolean).join(' · ');
+  C.taskWhere = tk => [App.siteName(tk.site), tk.block ? App.blockName(tk.block) : tk.kind === 'block' ? t('wholeSite') : '', tk.kind !== 'block' && L.treeCount(tk) ? t('nTrees', {n: L.treeCount(tk)}) : ''].filter(Boolean).join(' · ');
   C.people = uids => `<span class="avs">${(uids || []).slice(0, 4).map(u => DPUI.av(App.userOf(u) || {name: '?', id: u}, 'sm')).join('')}${(uids || []).length > 4 ? `<span class="av sm more">+${uids.length - 4}</span>` : ''}</span>`;
   // start → due: "今天", or "12月15日 → 12月21日" for a task over several days
   C.daysText = tk => L.multiDay(tk) ? C.dayLabel(tk.date) + ' → ' + C.dayLabel(L.dueOf(tk)) : C.dayLabel(tk.date);
