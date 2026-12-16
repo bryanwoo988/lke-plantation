@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.18', date: '2026-12-16', items: {
+    'zh-Hans': ["用量记录的条形图换了新样式：每样东西一行，名字、用量和占多少百分比在上面，下面一条长条；多的排前面，每样东西颜色不同，每个单位有总数。手机、平板、电脑都排得整齐。"],
+    'zh-Hant': ["用量記錄的條形圖換了新樣式：每樣東西一行，名字、用量和佔多少百分比在上面，下面一條長條；多的排前面，每樣東西顏色不同，每個單位有總數。手機、平板、電腦都排得整齊。"],
+    en: ["The 用量记录 bar chart has a new look: one row per item with its name, amount and share on top and a long bar below; the biggest comes first, each item has its own colour, and each unit shows its total. It lines up well on phones, tablets and computers."],
+    ms: ["Carta bar 用量记录 ada rupa baru: satu baris bagi setiap barang dengan nama, jumlah dan peratus di atas serta bar panjang di bawah; yang paling banyak di atas, setiap barang ada warna sendiri, dan setiap unit ada jumlah keseluruhan. Kemas di telefon, tablet dan komputer."],
+  }},
   {v: '1.4.17', date: '2026-12-16', items: {
     'zh-Hans': ["手机里的资料库如果卡住不回应（列表变空、一项一直在上传），app 会在 20 秒内发现，自己重新打开，不用再关掉 app。有自己还没传上去的更改或正在打字时，会先提醒，不会自己重开。", "上传状态不再把「正在跟服务器确认」算成一个更改，会写清楚这不是新的更改。"],
     'zh-Hant': ["手機裏的資料庫如果卡住不回應（列表變空、一項一直在上傳），app 會在 20 秒內發現，自己重新打開，不用再關掉 app。有自己還沒傳上去的更改或正在打字時，會先提醒，不會自己重開。", "上傳狀態不再把「正在跟服務器確認」算成一個更改，會寫清楚這不是新的更改。"],
