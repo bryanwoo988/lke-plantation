@@ -218,6 +218,32 @@
       lead = (lead + 1) % PHOTOS.length; show(true);
     }, 6500);
   }
+  // Phone and upright iPad: the photos grow down to the logo, and the logo and name sit right on top of
+  // the sign-in card, so the middle of the screen has no empty green (Bryan 12-16). The height is kept
+  // while the keyboard is open, so the photos don't jump.
+  let fitOff = null;
+  function loginFit(L) {
+    if (fitOff) fitOff();
+    let w = 0, h = 0, ro = null;
+    const fit = () => {
+      if (!document.body.contains(L)) return fitOff && fitOff();
+      const media = L.querySelector('.lmedia'), hero = L.querySelector('.lhero'), card = L.querySelector('.wcard'), copy = L.querySelector('.copy');
+      L.style.removeProperty('--ph');
+      const ms = getComputedStyle(media);
+      if (ms.position !== 'absolute' || +ms.opacity < 1) return;
+      const H = innerWidth === w ? Math.max(h, innerHeight) : innerHeight; w = innerWidth; h = H;
+      const ph0 = media.offsetHeight, pt = parseFloat(getComputedStyle(hero).paddingTop) || 0;
+      const copyH = copy && copy.offsetHeight ? copy.offsetHeight + (parseFloat(getComputedStyle(copy).marginTop) || 0) : 0;
+      const room = H - (parseFloat(getComputedStyle(L).paddingBottom) || 0) - card.offsetHeight - copyH - (hero.offsetHeight - pt);
+      const ph = Math.round(Math.min(Math.max(room + (ph0 - pt), ph0), H * 0.74));
+      if (ph > ph0) L.style.setProperty('--ph', ph + 'px');
+    };
+    let tm = null; const later = () => { clearTimeout(tm); tm = setTimeout(fit, 60); };
+    addEventListener('resize', later);
+    if (window.ResizeObserver) { ro = new ResizeObserver(later); ro.observe(L.querySelector('.wcard')); }
+    fitOff = () => { removeEventListener('resize', later); if (ro) ro.disconnect(); clearTimeout(tm); fitOff = null; };
+    fit();
+  }
   function loginScreen(root, o) {
     const langs = o.langs;
     let phone = null, cc = DP.ls.get('dp.cc') || '+60', timer = null;
@@ -236,6 +262,7 @@
         <p class="copy">© ${new Date().getFullYear()} LKE GROUP · v${esc(window.APP_VERSION)}</p></div></div>`;
       const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = '#013f30';
       loginPhotos($('.lmedia', root));
+      loginFit($('.login', root));
       root.onclick = e => {
         const b = e.target.closest('[data-lang]'); if (b) DP.setLang(b.dataset.lang);
         const m = e.target.closest('[data-langmenu]'); if (m) langMenu(m, langs);

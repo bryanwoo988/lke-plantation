@@ -5,7 +5,7 @@ const BASE = 'http://localhost:8080', OUT = 'shots-out';
 fs.mkdirSync(OUT, {recursive: true});
 const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
 const sizes = [
-  ['phone', 390, 844, true], ['phone-s', 360, 780, true], ['phone-se', 375, 667, true],
+  ['android-dark', 412, 915, true], ['iphone-max', 430, 932, true], ['phone', 390, 844, true], ['phone-s', 360, 780, true], ['phone-se', 375, 667, true],
   ['sideways', 844, 390, true], ['fold', 673, 841, true],
   ['ipad', 820, 1180, true], ['ipad-land', 1180, 820, true], ['desktop', 1440, 900, false],
 ];
@@ -13,6 +13,7 @@ const report = [];
 for (const app of ['workers', 'management']) for (const [name, w, h, mob] of sizes) {
   const p = await b.newPage();
   await p.setViewport({width: w, height: h, deviceScaleFactor: 2, isMobile: mob, hasTouch: mob});
+  if (name.endsWith('-dark')) await p.emulateMediaFeatures([{name: 'prefers-color-scheme', value: 'dark'}]);
   p.on('pageerror', e => report.push(`${app}-${name} pageerror ${e.message}`));
   await p.goto(`${BASE}/${app}/index.html`, {waitUntil: 'networkidle0'});
   await p.evaluate(() => { localStorage.setItem('dp.lang', 'zh-Hans'); localStorage.removeItem('dp.demo.session'); });
