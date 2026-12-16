@@ -1,0 +1,203 @@
+// 用料 on a task: the fertiliser / sprays used (several items, each with an amount). Optional per template
+// (任务模板 > 用料). It can be set when the task is made (the plan) and added or changed after the work.
+// Once the task is done the 用料 is written to 用量记录 as stock-out records (so it counts in both store modes),
+// one record per day per item for every day of the task. The amount is either one day's amount (每天的量,
+// Bryan's boss writes it that way) or the total for the whole task (整段总量, split evenly over the days).
+// The records are linked to the task and rewritten together whenever the 用料 changes, so nothing counts twice.
+(function () {
+  const {$, $$, esc, t} = DP;
+  const {icon, fmt} = DPUI;
+  const L = DPLogic;
+  const S = () => DPStore;
+  const me = () => App.user.uid;
+  const itemOf = id => App.stockItems.find(x => x.id === id);
+  const unitOf = id => { const i = itemOf(id); return i && i.unit ? (window.unitName ? unitName(i.unit) : i.unit) : ''; };
+  const EACH_KEY = 'dp.matsEach';
+  const lastEach = () => DP.ls.get(EACH_KEY) === 'total' ? 'total' : 'day';
+
+  // the last day counted: the day the work was done (if before the due date), else the due date
+  const endOf = tk => { const due = L.dueOf(tk), done = tk.doneDate || ''; const e = done && done < due ? done : due; return e < tk.date ? tk.date : e; };
+  const daysOf = (from, to) => { const out = []; for (let d = from; d <= to && out.length < L.MAX_DAYS; d = DP.addDays(d, 1)) out.push(d); return out; };
+  const clean = mats => (mats || []).filter(m => m && m.item && Number(m.qty) > 0).map(m => ({item: m.item, qty: Number(m.qty)}));
+  const r3 = n => Math.round(n * 1000) / 1000;
+  // the records for a task: per day, per item; a total is split evenly and the last day takes what rounding left
+  function rowsOf(tk, mats, each) {
+    const ds = daysOf(tk.date, endOf(tk)), n = ds.length;
+    return ds.flatMap((d, i) => clean(mats).map(m => {
+      if (each !== 'total') return {item: m.item, qty: m.qty, date: d};
+      const per = Math.floor(m.qty / n * 1000) / 1000;   // rounded down, so the last day (which takes the rest) is never below the others
+      return {item: m.item, qty: i === n - 1 ? r3(m.qty - per * (n - 1)) : per, date: d};
+    })).filter(r => r.qty > 0);
+  }
+  const isDone = tk => ['submitted', 'approved'].includes(tk.status);
+  const text = (mats, each) => clean(mats).map(m => `${L.itemName(itemOf(m.item) || {name: '?'})} ${fmt.n(m.qty, 3)} ${unitOf(m.item)}`.trim()).join('、') + (clean(mats).length ? ` (${t(each === 'total' ? 'matEach_total' : 'matEach_day')})` : '');
+
+  // take the task's old records out of 用量记录 (kept as deleted, like any removed record)
+  async function unwrite(tk) {
+    await Promise.all((tk.matMoves || []).map(id => S().set('stockMoves', id, {deleted: true}).catch(() => {})));
+  }
+  async function write(tk, mats, each) {
+    await unwrite(tk);
+    const note = App.typeName(tk.type), at = Date.now();
+    return Promise.all(rowsOf(tk, mats, each).map(r => S().add('stockMoves', {item: r.item, dir: 'out', qty: r.qty, site: tk.site, block: tk.block || null, date: r.date, task: tk.id, note, src: 'task', by: me(), at})));
+  }
+  // save the 用料 on the task; when the task is done, 用量记录 follows. log = keep the change in the task's history
+  async function save(tk, mats, each, {log = false, extra = {}} = {}) {
+    const m = clean(mats), e = each === 'total' ? 'total' : 'day';
+    remember(tk.type, m, e);
+    const patch = {mats: m, matsEach: e, ...extra};
+    const done = isDone({...tk, ...extra});
+    if (done) patch.matMoves = m.length ? await write({...tk, ...extra}, m, e) : (await unwrite(tk), []);
+    // the single amount taken out when the task was approved (自动扣库存) is replaced by the 用料 records, so it doesn't count twice
+    if (done && m.length && tk.stockMove) { await S().set('stockMoves', tk.stockMove, {deleted: true}).catch(() => {}); patch.stockMove = S().del(); }
+    if (log) {
+      const from = text(tk.mats, tk.matsEach), to = text(m, e);
+      if (from !== to) patch.edits = {[DP.newId()]: {by: me(), byName: App.user.name, at: Date.now(), from: {mats: from || null}, to: {mats: to || '—'}}};
+    }
+    await S().set('tasks', tk.id, patch);
+    return patch;
+  }
+
+  // recently used items (this phone) come first in the suggestions; the last 用料 per template can be copied
+  const REC_KEY = 'dp.matsRecent', LAST_KEY = 'dp.matsLast', QTY_KEY = 'dp.matsQty';
+  const lastQty = () => { try { return JSON.parse(DP.ls.get(QTY_KEY) || '{}'); } catch (e) { return {}; } };
+  const recent = () => { try { return JSON.parse(DP.ls.get(REC_KEY) || '[]'); } catch (e) { return []; } };
+  const lastOf = () => { try { return JSON.parse(DP.ls.get(LAST_KEY) || '{}'); } catch (e) { return {}; } };
+  function remember(type, mats, each) {
+    const m = clean(mats); if (!m.length) return;
+    DP.ls.set(REC_KEY, JSON.stringify([...new Set([...m.map(x => x.item), ...recent()])].slice(0, 40)));
+    const l = lastOf(); l[type || '_'] = {mats: m, each}; l._any = {mats: m, each}; DP.ls.set(LAST_KEY, JSON.stringify(l));
+    const lq = lastQty(); for (const x of m) lq[x.item] = {qty: x.qty, each}; DP.ls.set(QTY_KEY, JSON.stringify(lq));
+  }
+  // typed text → items: names that start with it, then contain it, then have its letters in order; recent ones first
+  const norm = x => String(x || '').toLowerCase().replace(/\s+/g, '');
+  function suggest(q) {
+    const rc = recent(), rank = id => { const i = rc.indexOf(id); return i < 0 ? 99 : i; };
+    const names = (App.settings.names || {}).si || {};
+    const all = App.stockItems.map(i => ({i, n: [L.itemName(i), i.name, i.alias, ...Object.values(names[i.id] || {})].filter(x => typeof x === 'string' && x.trim()).map(norm).join('|')}));
+    q = norm(q);
+    if (!q) return all.filter(x => rank(x.i.id) < 99).sort((a, b) => rank(a.i.id) - rank(b.i.id)).slice(0, 6).map(x => x.i);
+    const sub = (n, q2) => { let k = 0; for (const c of n) if (c === q2[k]) k++; return k === q2.length; };
+    return all.map(x => ({i: x.i, s: x.n.split('|').some(n => n.startsWith(q)) ? 0 : x.n.includes(q) ? 1 : sub(x.n, q) ? 2 : 9}))
+      .filter(x => x.s < 9).sort((a, b) => a.s - b.s || rank(a.i.id) - rank(b.i.id) || L.itemName(a.i).localeCompare(L.itemName(b.i))).slice(0, 6).map(x => x.i);
+  }
+  const kindFor = type => type === 'spray' ? 'pesticide' : type === 'fertilize' ? 'fertilizer' : 'other';
+  // a new item typed here: name filled in, pick its kind and unit, saved to the store's item list
+  function newItemSheet(name, type) {
+    return new Promise(res => {
+      const kinds = App.settings.stockKinds || ['fertilizer', 'pesticide', 'other'], units = App.settings.units || [];
+      let kind = kinds.includes(kindFor(type)) ? kindFor(type) : kinds[0], unit = units[0] || '';
+      const s = DPUI.sheet({title: t('addItem'), body: `<label class="field"><span>${esc(t('itemName'))}<em>*</em></span><input name="n" value="${esc(name)}" autocomplete="off"></label>
+        <label class="field"><span>${esc(t('itemAlias'))}</span><input name="a" autocomplete="off" placeholder="${esc(t('itemAliasPh'))}"></label>
+        <div class="field"><span>${esc(t('kind'))}</span><div class="chips wrap" data-k>${kinds.map(k => `<button type="button" class="chip ${k === kind ? 'on' : ''}" data-v="${esc(k)}">${esc(window.stockKindName ? stockKindName(k) : k)}</button>`).join('')}</div></div>
+        <div class="field"><span>${esc(t('unit'))}</span><div class="chips wrap" data-u>${units.map(u => `<button type="button" class="chip ${u === unit ? 'on' : ''}" data-v="${esc(u)}">${esc(window.unitName ? unitName(u) : u)}</button>`).join('')}</div></div>`,
+        foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`, onClose: () => res(null)});
+      const pick = (sel, set) => s.q(sel).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; set(b.dataset.v); $$('[data-v]', s.q(sel)).forEach(x => x.classList.toggle('on', x === b)); };
+      pick('[data-k]', v => { kind = v; }); pick('[data-u]', v => { unit = v; });
+      s.q('[data-save]').onclick = async e => {
+        const n = s.q('[name=n]').value.trim(); if (!n) return DPUI.toast(t('enterName'), true);
+        const same = App.stockItems.find(x => norm(x.name) === norm(n)); if (same) { res(same.id); return s.close(); }
+        const btn = e.currentTarget; btn.disabled = true;
+        try { const alias = s.q('[name=a]').value.trim(); const id = await S().add('stockItems', {name: n, kind, unit, low: null, recipe: '', ...(alias ? {alias} : {})}); App.audit('stockItemSave', id, {name: n});
+          App.stockItems = [...App.stockItems, {id, name: n, kind, unit}]; res(id); s.close(); }
+        catch (er) { btn.disabled = false; DPUI.toast(t('saveFail'), true); }
+      };
+    });
+  }
+
+  // the 用料 box: rows of item + amount (type a few letters and pick), the 每天的量 / 整段总量 switch, a line per item
+  // that shows the sum, and 复制上次配方. ctx() gives {days, blocks} so the lines follow the dates and blocks on the form.
+  function editor(box, init = {}, ctx = () => ({days: 1, blocks: 1})) {
+    const st = {mats: (init.mats || []).map(m => ({...m})), each: init.each || lastEach()};
+    if (!st.mats.length) st.mats.push({item: '', qty: ''});
+    const canAdd = App.can('stock');
+    const nameOf = id => { const i = itemOf(id); return i ? L.itemName(i) : ''; };
+    const last = () => { const l = lastOf(); return l[init.type || '_'] || l._any || null; };
+    const draw = () => {
+      const {days} = ctx(), lp = last();
+      box.innerHTML = `<div class="field matsbox"><span>${esc(t('f_mats'))}${init.req ? '<em>*</em>' : ` <small class="muted">${esc(t('optional'))}</small>`}</span>
+        ${App.stockItems.length || canAdd ? `${days > 1 ? `<div class="seg full" data-each><button type="button" data-e="day" class="${st.each === 'day' ? 'on' : ''}">${esc(t('matEach_day'))}</button><button type="button" data-e="total" class="${st.each === 'total' ? 'on' : ''}">${esc(t('matEach_total'))}</button></div>` : ''}
+          <div class="stack sm mrows">${st.mats.map((m, i) => `<div class="mrow" data-i="${i}"><div class="row nowrap"><span class="mname"><input data-mn value="${esc(m.item ? nameOf(m.item) : m.text || '')}" placeholder="${esc(t('matNamePh'))}" autocomplete="off" aria-label="${esc(t('item'))}"><span class="msug" hidden></span></span>
+            <span class="inwrap mqty"><input data-mq type="number" inputmode="decimal" step="any" min="0" value="${esc(m.qty ?? '')}" placeholder="${esc(t(days > 1 && st.each === 'day' ? 'matPerDay' : 'quantity'))}" aria-label="${esc(t('quantity'))}"><b class="post">${esc(unitOf(m.item))}</b></span>
+            <button type="button" class="iconbtn sm" data-mrm aria-label="${esc(t('delete'))}">${icon('x')}</button></div><small class="muted" data-mline></small></div>`).join('')}</div>
+          <div class="row"><button type="button" class="btn sm line" data-madd>${icon('plus')}${esc(t('matsAdd'))}</button>${lp ? `<button type="button" class="btn sm soft" data-mcopy>${icon('copy')}${esc(t('matsCopy'))}</button>` : ''}</div>
+          <small class="muted" data-mprev></small>`
+        : `<div class="note">${icon('info')}<span>${esc(t('matNoItems'))}</span></div>`}</div>`;
+      lines();
+    };
+    // "每天 2 升 × 6 天 = 12 升" or "共 12 升 ÷ 6 天 = 每天 2 升"; then how many records will be made
+    const lines = () => {
+      const {days, blocks} = ctx();
+      $$('.mrow', box).forEach(r => {
+        const m = st.mats[+r.dataset.i], q = Number(m.qty), u = unitOf(m.item), out = $('[data-mline]', r);
+        const lq = m.item && !(q > 0) ? lastQty()[m.item] : null;
+        out.innerHTML = lq ? `<button type="button" class="linkbtn" data-mlast="${esc(String(lq.qty))}">${esc(t(lq.each === 'total' ? 'matLastTotal' : 'matLastDay', {q: fmt.n(lq.qty, 3), u}))}</button>`
+          : esc(m.item && q > 0 && days > 1 ? t(st.each === 'total' ? 'matLineTotal' : 'matLineDay', {q: fmt.n(q, 3), d: days, s: fmt.n(st.each === 'total' ? r3(q / days) : r3(q * days), 3), u}) : '');
+      });
+      const k = clean(st.mats).length, pv = $('[data-mprev]', box);
+      if (pv) pv.textContent = k ? t('matPrev', {d: days, k, n: days * k * Math.max(1, blocks)}) + (blocks > 1 ? ' ' + t('matPrevBlocks', {b: blocks}) : '') : '';
+    };
+    const setItem = (r, id) => { const m = st.mats[+r.dataset.i]; m.item = id; m.text = ''; $('[data-mn]', r).value = nameOf(id); $('.post', r).textContent = unitOf(id); hideSug(r); lines(); const q = $('[data-mq]', r); if (q && !q.value) q.focus(); };
+    const hideSug = r => { const g = $('.msug', r); if (g) { g.hidden = true; g.innerHTML = ''; } };
+    const showSug = r => {
+      const inp = $('[data-mn]', r), q = inp.value.trim(), g = $('.msug', r), l = suggest(q);
+      const exact = App.stockItems.some(i => norm(L.itemName(i)) === norm(q) || norm(i.name) === norm(q));
+      g.innerHTML = l.map(i => `<button type="button" data-pick="${esc(i.id)}">${esc(L.itemName(i))}<small>${esc(unitOf(i.id))}</small></button>`).join('')
+        + (q && !exact && canAdd ? `<button type="button" data-newi>${icon('plus')}${esc(t('matNewItem', {n: q}))}</button>` : '')
+        + (q && !l.length && !canAdd ? `<span class="muted">${esc(t('matNoMatch'))}</span>` : '');
+      g.hidden = !g.innerHTML;
+    };
+    box.addEventListener('input', e => {
+      const r = e.target.closest('.mrow'); if (!r) return;
+      const m = st.mats[+r.dataset.i];
+      if (e.target.matches('[data-mq]')) { m.qty = e.target.value; lines(); }
+      if (e.target.matches('[data-mn]')) {
+        const v = e.target.value.trim(), hit = App.stockItems.find(i => norm(L.itemName(i)) === norm(v) || norm(i.name) === norm(v));
+        m.item = hit ? hit.id : ''; m.text = hit ? '' : v; $('.post', r).textContent = unitOf(m.item); showSug(r); lines();
+      }
+    });
+    box.addEventListener('focusin', e => { const r = e.target.closest('.mrow'); if (r && e.target.matches('[data-mn]')) showSug(r); });
+    box.addEventListener('focusout', e => { const r = e.target.closest('.mrow'); if (r && e.target.matches('[data-mn]')) setTimeout(() => { if (!r.contains(document.activeElement)) hideSug(r); }, 180); });
+    box.addEventListener('mousedown', e => { if (e.target.closest('.msug')) e.preventDefault(); });   // keep the box open while picking
+    box.onclick = async e => {
+      const pk = e.target.closest('[data-pick]'); if (pk) return setItem(pk.closest('.mrow'), pk.dataset.pick);
+      const ml = e.target.closest('[data-mlast]'); if (ml) { const r = ml.closest('.mrow'), q = $('[data-mq]', r); q.value = ml.dataset.mlast; st.mats[+r.dataset.i].qty = ml.dataset.mlast; lines(); return; }
+      const ni = e.target.closest('[data-newi]');
+      if (ni) { const r = ni.closest('.mrow'), id = await newItemSheet($('[data-mn]', r).value.trim(), init.type); if (id) { draw(); setItem($$('.mrow', box)[+r.dataset.i], id); } return; }
+      const b = e.target.closest('[data-e]'); if (b) { st.each = b.dataset.e; DP.ls.set(EACH_KEY, st.each); draw(); return; }
+      if (e.target.closest('[data-madd]')) { st.mats.push({item: '', qty: ''}); draw(); const s2 = $$('[data-mn]', box).pop(); if (s2) s2.focus(); return; }
+      if (e.target.closest('[data-mcopy]')) { const lp = last(); if (!lp) return; st.mats = lp.mats.filter(m => itemOf(m.item)).map(m => ({...m})); if (!st.mats.length) st.mats.push({item: '', qty: ''}); st.each = lp.each === 'total' ? 'total' : 'day'; draw(); DPUI.toast(t('matsCopied')); return; }
+      const rm = e.target.closest('[data-mrm]'); if (rm) { st.mats.splice(+rm.closest('.mrow').dataset.i, 1); if (!st.mats.length) st.mats.push({item: '', qty: ''}); draw(); }
+    };
+    draw();
+    return {get: () => ({mats: clean(st.mats), each: st.each}), raw: () => ({mats: st.mats.map(m => ({...m})), each: st.each}), refresh: draw, update: lines,
+      half: () => st.mats.some(m => (m.item && !(Number(m.qty) > 0)) || (!m.item && (Number(m.qty) > 0 || m.text)))};
+  }
+
+  // the 用料 card on a task page (management): what was used and whether it is in 用量记录 yet
+  function card(tk, canEdit) {
+    const ty = App.typeOf(tk.type), m = clean(tk.mats);
+    if (L.mode(ty, 'mats') === 'off' && !m.length) return '';
+    const days = daysOf(tk.date, endOf(tk)).length, total = tk.matsEach === 'total';
+    return `<div class="card"><div class="card-h"><h3>${esc(t('f_mats'))}</h3>${canEdit ? `<button class="btn sm soft" data-matedit>${icon('edit')}${esc(t(m.length ? 'edit' : 'matsAdd'))}</button>` : ''}</div>
+      ${m.length ? `<div class="list">${m.map(x => { const i = itemOf(x.item) || {name: '?'}, u = unitOf(x.item);
+        return `<div class="li"><span class="l-ic ${i.kind === 'pesticide' ? 'amber' : 'green'}">${icon(i.kind === 'pesticide' ? 'spray' : i.kind === 'fertilizer' ? 'leaf' : 'box')}</span><span class="l-main"><b>${esc(L.itemName(i))} · ${fmt.n(x.qty, 3)} ${esc(u)}</b>
+          <small>${esc(days > 1 ? t(total ? 'matLineTotal' : 'matLineDay', {q: fmt.n(x.qty, 3), d: days, s: fmt.n(total ? r3(x.qty / days) : r3(x.qty * days), 3), u}) : t('matEach_' + (total ? 'total' : 'day')))}</small></span></div>`; }).join('')}</div>
+        <p class="muted sm">${esc(isDone(tk) ? t('matsWritten', {n: (tk.matMoves || []).length}) : t('matsLater'))}</p>`
+      : `<p class="muted">${esc(t('matsNone'))}</p>`}</div>`;
+  }
+  function editSheet(tk) {
+    const days = daysOf(tk.date, endOf(tk)).length;
+    const s = DPUI.sheet({title: t('f_mats'), sub: App.typeName(tk.type), body: `<div data-med></div><p class="muted">${esc(t(isDone(tk) ? 'matsEditDone' : 'matsLater'))}</p>`,
+      foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
+    const ed = editor(s.q('[data-med]'), {type: tk.type, req: L.mode(App.typeOf(tk.type), 'mats') === 'required', mats: tk.mats, each: tk.matsEach || (days > 1 ? lastEach() : 'day')}, () => ({days, blocks: 1}));
+    s.q('[data-save]').onclick = async e => {
+      if (ed.half()) return DPUI.toast(t('matHalf'), true);
+      const btn = e.currentTarget; btn.disabled = true;
+      try { const v = ed.get(); await save(tk, v.mats, v.each, {log: true}); App.audit('taskEdit', tk.id, {mats: text(v.mats, v.each)}); s.close(); DPUI.toast(t('saved')); }
+      catch (er) { btn.disabled = false; DPUI.toast(t('saveFail'), true); }
+    };
+  }
+
+  window.TaskMats = {editor, remember, save, write, unwrite, rowsOf, card, editSheet, clean, isDone, text, endOf};
+})();

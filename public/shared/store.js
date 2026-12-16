@@ -124,5 +124,85 @@
     union: (...a) => firebase.firestore.FieldValue.arrayUnion(...a), unionOf: a => firebase.firestore.FieldValue.arrayUnion(...a), removeOf: a => firebase.firestore.FieldValue.arrayRemove(...a),
   };
 
-  window.DPStore = demo ? demoStore : fsStore;
+  // ---------- a task's tree rows live in their own records (taskEntries), one record per row ----------
+  // A task used to keep every row inside itself; a big task could grow past what one record can hold.
+  // Rows are now kept one by one. Rows still inside an older task are read too, so nothing goes missing:
+  // a row copied out is marked "moved" inside the task (the old copy stays as it was) and its own record is used.
+  // Every screen still sees task.entries as before.
+  const base = demo ? demoStore : fsStore, ENT = 'taskEntries', IN = 30;
+  const eKey = (task, eid) => `${task}_${eid}`;
+  const needs = tk => tk && tk.entSub === true;
+  const mergeRows = (tk, rows) => {
+    if (!tk) return tk;
+    const out = {};
+    for (const [k, e] of Object.entries(tk.entries || {})) if (e && !e.moved) out[k] = e;
+    for (const r of rows || []) { if (!r || !r.eid) continue; const {id, task, eid, site, type, ...e} = r; out[eid] = e; }
+    const res = {...tk, entries: out};
+    // which rows still have their older copy inside the task (so an edit can mark that copy as moved)
+    Object.defineProperty(res, '_emb', {value: Object.keys(tk.entries || {}).filter(k => tk.entries[k] && !tk.entries[k].moved), enumerable: false});
+    return res;
+  };
+  const byTask = rows => { const m = {}; for (const r of rows) (m[r.task] = m[r.task] || []).push(r); return m; };
+  const chunks = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
+  const plainQ = q => { if (!q || !q.noRows) return q; const {noRows, ...r} = q; return r; };
+  const rowsFor = async ids => {
+    const all = await Promise.all(chunks(ids, IN).map(c => base.list(ENT, {where: [['task', 'in', c]]}).catch(e => { failed(e); return []; })));
+    return byTask(all.flat());
+  };
+  const store = Object.assign({}, base, {
+    async list(c, q) {
+      const l = await base.list(c, plainQ(q));
+      if (c !== 'tasks' || (q && q.noRows)) return l;
+      const ids = l.filter(needs).map(x => x.id);
+      if (!ids.length) return l;
+      const m = await rowsFor(ids);
+      return l.map(tk => needs(tk) ? mergeRows(tk, m[tk.id]) : tk);
+    },
+    async get(c, id) {
+      const d = await base.get(c, id);
+      if (c !== 'tasks' || !d) return d;
+      return mergeRows(d, (await rowsFor([id]))[id]);
+    },
+    watchDoc(c, id, cb) {
+      if (c !== 'tasks') return base.watchDoc(c, id, cb);
+      let tk, got = false, rows = null;
+      const emit = () => { if (got && rows) cb(tk ? mergeRows(tk, rows) : null); };
+      const a = base.watchDoc(c, id, d => { tk = d; got = true; emit(); });
+      const b = base.watch(ENT, l => { rows = l; emit(); }, {where: [['task', '==', id]]}, e => { failed(e); rows = rows || []; emit(); });
+      return () => { a(); b(); };
+    },
+    watch(c, cb, q, onErr) {
+      if (c !== 'tasks' || (q && q.noRows)) return base.watch(c, cb, plainQ(q), onErr);
+      // rows are watched in groups of up to 30 tasks; a group is kept while any of its tasks is still shown
+      let tasks = null, dead = false;
+      const groups = [], seen = new Set();
+      const emit = () => {
+        if (dead || !tasks || groups.some(g => !g.ready)) return;
+        const m = {}; for (const g of groups) for (const [k, v] of Object.entries(g.rows)) m[k] = v;
+        cb(tasks.map(tk => needs(tk) ? mergeRows(tk, m[tk.id] || []) : tk));
+      };
+      const un = base.watch(c, l => {
+        tasks = l;
+        const ids = l.filter(needs).map(x => x.id), now = new Set(ids);
+        for (let i = groups.length - 1; i >= 0; i--) if (!groups[i].ids.some(x => now.has(x))) { groups[i].un(); groups[i].ids.forEach(x => seen.delete(x)); groups.splice(i, 1); }
+        for (const part of chunks(ids.filter(x => !seen.has(x)), IN)) {
+          const g = {ids: part, ready: false, rows: {}};
+          part.forEach(x => seen.add(x));
+          g.un = base.watch(ENT, rl => { g.ready = true; g.rows = byTask(rl); emit(); }, {where: [['task', 'in', part]]}, e => { failed(e); g.ready = true; emit(); });
+          groups.push(g);
+        }
+        emit();
+      }, plainQ(q), onErr);
+      return () => { dead = true; un(); groups.forEach(g => g.un()); };
+    },
+    // one tree row: saved in its own record; the copy inside an older task (if any) is marked moved, never removed here
+    async setRow(tk, eid, e) {
+      await base.set(ENT, eKey(tk.id, eid), {...e, task: tk.id, eid, site: tk.site || null, type: tk.type || null}, false);
+    },
+    async delRow(tk, eid) { await base.remove(ENT, eKey(tk.id, eid)); },
+    rowKey: eKey,
+    _rows: {mergeRows},
+  });
+
+  window.DPStore = store;
 })();

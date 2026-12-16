@@ -155,3 +155,31 @@ a_yieldImport	Imported past yield	导入历史产量	Import hasil lalu
 a_treeUpdate	Updated tree details from Excel	从 Excel 更新树资料	Kemas kini butiran pokok dari Excel
 a_stockMoveEdit	Edited a usage or stock record	修改用量或库存记录	Sunting rekod penggunaan atau stok
 a_permChange	Changed a person's permissions	修改个人权限	Ubah kebenaran seseorang
+# 1.4.8: task 用料 (materials used), back-filling past tasks
+f_mats	Materials used	用料	Bahan digunakan
+matsAdd	Add an item	加一种	Tambah bahan
+matsCopy	Copy last recipe	复制上次配方	Salin resipi terakhir
+matsCopied	Last recipe copied. You can still change it.	已复制上次配方，可以再改	Resipi terakhir disalin. Anda masih boleh mengubahnya.
+matEach_day	Amount per day	每天的量	Jumlah sehari
+matEach_total	Total for all days	整段总量	Jumlah semua hari
+matPerDay	Per day	每天用量	Sehari
+matLineDay	{q} {u} a day × {d} days = {s} {u}	每天 {q} {u} × {d} 天 = {s} {u}	{q} {u} sehari × {d} hari = {s} {u}
+matLineTotal	{q} {u} in all ÷ {d} days = {s} {u} a day	共 {q} {u} ÷ {d} 天 = 每天 {s} {u}	Jumlah {q} {u} ÷ {d} hari = {s} {u} sehari
+matPrev	{d} days × {k} items = {n} records	共 {d} 天 × {k} 种 = {n} 笔	{d} hari × {k} bahan = {n} rekod
+matPrevBlocks	(recorded once for each of the {b} blocks)	（{b} 个区块，每个区块各记一次）	(direkod sekali untuk setiap {b} blok)
+matNoItems	No items yet. Add them in Usage Records first.	还没有物品，请先在用量记录里新增	Belum ada bahan. Tambah dahulu dalam Rekod Penggunaan.
+matNamePh	Type to find an item	打字找物品	Taip untuk cari bahan
+matNewItem	Add new item “{n}”	新增物品「{n}」	Tambah bahan baru “{n}”
+matNoMatch	No item found	找不到这个物品	Bahan tidak dijumpai
+matLastDay	Last time: {q} {u} a day. Tap to use it.	上次：每天 {q} {u}，点一下填入	Kali lepas: {q} {u} sehari. Tekan untuk guna.
+matLastTotal	Last time: {q} {u} in all. Tap to use it.	上次：共 {q} {u}，点一下填入	Kali lepas: jumlah {q} {u}. Tekan untuk guna.
+matHalf	One row is not finished: fill in both the item and the amount.	有一行没填完：物品和用量都要填	Satu baris belum lengkap: isi bahan dan jumlah.
+matsWritten	Saved in Usage Records ({n} records)	已记进用量记录（{n} 笔）	Disimpan dalam Rekod Penggunaan ({n} rekod)
+matsLater	Saved in Usage Records when the task is done	做完后会记进用量记录	Disimpan dalam Rekod Penggunaan apabila tugas selesai
+matsEditDone	Usage Records change with it, with no double counting.	用量记录会跟着改，不会重复计算	Rekod Penggunaan ikut berubah, tanpa dikira dua kali.
+matsNone	No materials filled in	没有填用料	Tiada bahan diisi
+itemAlias	Other name or English name	别名或英文名	Nama lain atau nama Inggeris
+itemAliasPh	e.g. Alanda (optional)	例如 Alanda（可不填）	cth. Alanda (pilihan)
+backfillDone	Already done (record a past task)	已经做完了（补录）	Sudah siap (rekod tugas lalu)
+backfillDoneNote	Saved as finished on these past dates, by the people chosen. The materials go into Usage Records on those days.	会直接记成已完成，日期就是上面的日子，做的人就是选的人；用料会记在那几天的用量记录	Disimpan sebagai siap pada tarikh lalu ini, oleh pekerja yang dipilih. Bahan masuk ke Rekod Penggunaan pada hari-hari itu.
+backfillSaved	{n} task(s) recorded. You can enter the next one.	已补录 {n} 个任务，可以接着填下一笔	{n} tugas direkod. Anda boleh isi yang seterusnya.

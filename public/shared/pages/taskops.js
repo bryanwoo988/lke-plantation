@@ -18,8 +18,18 @@
     const ty = App.typeOf(d.type);
     const doc = {type: d.type, kind: ty.kind, site: d.site, block: d.block || null, date: d.date, ...(d.due && d.due > d.date ? {due: d.due} : {}), assignees: d.assignees || [],
       planTrees: d.planTrees || [], note: d.note || '', plan: d.plan || {}, showRecipe: !!d.showRecipe, by: me(), byName: App.user.name,
-      status: 'todo', entries: {}, sessions: {}, values: {}, treeIds: [], doneBy: [], returnedCount: 0, createdAt: Date.now()};
+      status: 'todo', entries: {}, sessions: {}, values: {}, treeIds: [], doneBy: [], returnedCount: 0, createdAt: Date.now(), ...(ty.kind === 'tree' ? {entSub: true} : {})};
+    const mats = TaskMats.clean(d.mats);
+    if (mats.length) { doc.mats = mats; doc.matsEach = d.matsEach === 'total' ? 'total' : 'day'; }
+    // 补录: work done before (Bryan fills in this year's old records) is saved as done and checked, with no notices
+    if (d.done) {
+      const end = [doc.due || doc.date, DP.today()].sort()[0], noon = new Date(end + 'T17:00:00').getTime();
+      Object.assign(doc, {status: 'approved', backfill: true, doneDate: end, submittedAt: Math.min(noon, Date.now()), submittedBy: doc.assignees[0] || me(), doneBy: doc.assignees.slice(),
+        review: {by: me(), byName: App.user.name, at: Date.now(), result: 'approved'}});
+    }
     const id = await S().add('tasks', doc);
+    if (d.done && mats.length) { const ids = await TaskMats.write({...doc, id}, mats, doc.matsEach); await S().set('tasks', id, {matMoves: ids}); }
+    if (d.done) return id;
     App.notify(doc.assignees, 'taskNew', {type: App.typeName(d.type), date: d.due && d.due > d.date ? d.date + ' → ' + d.due : d.date, page: 'work', params: {id}});
     return id;
   }
@@ -55,7 +65,8 @@
     if (row.eremark) e.eremark = row.eremark;
     if (row.gps) e.gps = slim(row.gps);
     e.checks = L.entryChecks(e, tree, App.settings);
-    await S().set('tasks', tk.id, {entries: {[eid]: e}, treeIds: S().union(row.tree), doneBy: S().union(me()),
+    await S().setRow(tk, eid, e);
+    await S().set('tasks', tk.id, {entSub: true, treeIds: S().union(row.tree), doneBy: S().union(me()),
       status: tk.status === 'todo' || tk.status === 'returned' ? 'doing' : tk.status});
     // fill what the tree profile is missing; anything that differs goes to management for review
     if (tree) {
@@ -70,10 +81,14 @@
     if (['tie', 'harvest'].includes(tk.type)) { const days = {}; days[today] = S().inc(1); S().set('siteDays', tk.site, {days}); }
     return eid;
   }
-  async function removeEntry(tk, eid) { await S().set('tasks', tk.id, {entries: {[eid]: S().del()}}); }
+  async function removeEntry(tk, eid) {
+    // a row still kept only inside the task (written by an older app) is removed there; any other row is its own record
+    if ((tk._emb || []).includes(eid)) await S().set('tasks', tk.id, {entries: {[eid]: S().del()}});
+    else await S().delRow(tk, eid);
+  }
 
   // what's missing before the task can be sent for checking
-  function missing(tk, values = {}) {
+  function missing(tk, values = {}, mats) {
     const ty = App.typeOf(tk.type), out = [];
     if (ty.kind === 'tree' && !L.entryList(tk).length) out.push(t('needOneTree'));
     if (ty.kind === 'block') {
@@ -83,13 +98,22 @@
     }
     if (L.mode(ty, 'photo') === 'required' && !Object.keys(tk.photos || {}).length) out.push(t('needPhoto'));
     for (const f of L.TASK_FIELDS[ty.kind] || []) if (f !== 'photo' && L.mode(ty, f) === 'required' && (values[f] == null || values[f] === '') && (tk.values || {})[f] == null) out.push(t('needField', {f: t('f_' + f)}));
+    if (L.mode(ty, 'mats') === 'required' && !TaskMats.clean(mats || tk.mats).length) out.push(t('needField', {f: t('f_mats')}));
     for (const c of L.customOf(ty)) { const k = L.cfKey(c); if (c.mode === 'required' && (values[k] == null || values[k] === '') && (tk.values || {})[k] == null) out.push(t('needField', {f: L.cfName(ty, c)})); }
     return out;
   }
-  async function submit(tk, values = {}) {
+  async function submit(tk, values = {}, mats) {
     const g = slim(await gps());
     const clean = {}; for (const k in values) if (values[k] !== '' && values[k] != null) clean[k] = values[k];
-    await S().set('tasks', tk.id, {status: 'submitted', values: clean, submittedAt: Date.now(), submittedBy: me(), submitGps: g, doneBy: S().union(me())});
+    // the 用料 goes into 用量记录 now that the work is done (written first: once sent, the task is closed to the field)
+    const mp = {};
+    if (mats) {
+      const m = TaskMats.clean(mats.mats), each = mats.each === 'total' ? 'total' : 'day';
+      Object.assign(mp, {mats: m, matsEach: each});
+      if (m.length || (tk.matMoves || []).length) mp.matMoves = m.length ? await TaskMats.write({...tk, doneDate: DP.today()}, m, each) : (await TaskMats.unwrite(tk), []);
+      TaskMats.remember(tk.type, m, each);
+    }
+    await S().set('tasks', tk.id, {status: 'submitted', values: clean, submittedAt: Date.now(), submittedBy: me(), submitGps: g, doneBy: S().union(me()), doneDate: DP.today(), ...mp});
     App.notify([tk.by, ...App.managersOf(tk.site)], 'taskSubmitted', {type: App.typeName(tk.type), page: 'task', params: {id: tk.id}});
   }
   const approving = new Set();   // a quick second tap must not approve (and take stock out) twice
@@ -100,13 +124,15 @@
     App.notify(tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees, 'taskApproved', {type: App.typeName(tk.type), page: 'work', params: {id: tk.id}});
     // take fertilizer / spray out of the store when this is switched on in settings
     const v = tk.values || {}, item = v.product || (tk.plan || {}).product;
-    if (App.settings.autoDeduct && item && Number(v.amount) > 0 && !tk.stockMove) {
+    if (App.settings.autoDeduct && item && Number(v.amount) > 0 && !tk.stockMove && !TaskMats.clean(tk.mats).length) {
       const mid = await S().add('stockMoves', {item, dir: 'out', qty: Number(v.amount), site: tk.site, date: tk.date, task: tk.id, note: App.typeName(tk.type), by: me(), at: Date.now()});
       S().set('tasks', tk.id, {stockMove: mid});
     }
     App.audit('taskApprove', tk.id, {type: tk.type});
   }
   async function ret(tk, reason) {
+    // sent back to redo: the 用料 comes out of 用量记录 until it is sent again
+    if ((tk.matMoves || []).length) { await TaskMats.unwrite(tk); S().set('tasks', tk.id, {matMoves: []}).catch(() => {}); }
     await S().set('tasks', tk.id, {status: 'returned', returnedCount: S().inc(1), review: {by: me(), byName: App.user.name, at: Date.now(), result: 'returned', reason}});
     App.notify(tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees, 'taskReturned', {type: App.typeName(tk.type), reason, page: 'work', params: {id: tk.id}});
     App.audit('taskReturn', tk.id, {type: tk.type});
@@ -115,6 +141,7 @@
     await S().set('tasks', tk.id, {status: 'cancelled', cancelledBy: me(), cancelledAt: Date.now(), ...(tk.stockMove ? {stockMove: S().del()} : {})});
     // what approving took out of the store goes back
     if (tk.stockMove) S().set('stockMoves', tk.stockMove, {deleted: true}).catch(() => {});
+    if ((tk.matMoves || []).length) { TaskMats.unwrite(tk); S().set('tasks', tk.id, {matMoves: []}).catch(() => {}); }
     App.audit('taskCancel', tk.id, {type: tk.type});
   }
   // checker fixes a row; the old value is kept in the task's log
@@ -125,7 +152,10 @@
     const e = {...patch}; if (patch.tree) {
       const tr = await PC.findTree(patch.tree); e.checks = L.entryChecks({...old, ...patch}, tr, App.settings);
     }
-    await S().set('tasks', tk.id, {entries: {[eid]: e}, ...(patch.tree ? {treeIds: S().union(patch.tree)} : {}), edits: {[DP.newId()]: {by: me(), byName: App.user.name, at: Date.now(), entry: eid, from, to}}});
+    const full = {...old, ...e}; delete full.id;
+    await S().setRow(tk, eid, full);
+    await S().set('tasks', tk.id, {entSub: true, ...((tk._emb || []).includes(eid) ? {entries: {[eid]: {moved: true}}} : {}),
+      ...(patch.tree ? {treeIds: S().union(patch.tree)} : {}), edits: {[DP.newId()]: {by: me(), byName: App.user.name, at: Date.now(), entry: eid, from, to}}});
     App.audit('taskEdit', tk.id, {entry: eid, from, to});
   }
   async function editValues(tk, patch) {

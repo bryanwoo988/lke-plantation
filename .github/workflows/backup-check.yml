@@ -1,0 +1,34 @@
+name: Backup check (read-only)
+# Only looks: whether the database has any backup or point-in-time recovery turned on, and how much is stored.
+# Turns nothing on and changes nothing.
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Backups and recovery settings
+        continue-on-error: true
+        run: |
+          echo "--- database settings (point-in-time recovery, delete protection)"
+          gcloud firestore databases describe --database='(default)' --project lke-plantation --format='yaml(name,locationId,pointInTimeRecoveryEnablement,versionRetentionPeriod,deleteProtectionState,earliestVersionTime)'
+          echo "--- backup schedules"
+          gcloud firestore backups schedules list --database='(default)' --project lke-plantation || true
+          echo "--- backups kept"
+          gcloud firestore backups list --project lke-plantation --format='table(name.basename(),database,state,snapshotTime,expireTime)' || true
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: How many records
+        continue-on-error: true
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          cd functions && npm install --silent && cd ..
+          NODE_PATH=functions/node_modules node tools/check/db-count.js
+          shred -u "$RUNNER_TEMP/sa.json"

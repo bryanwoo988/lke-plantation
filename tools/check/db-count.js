@@ -4,7 +4,7 @@ const {getFirestore} = require('firebase-admin/firestore');
 initializeApp({projectId: 'lke-plantation'});
 const db = getFirestore();
 (async () => {
-  for (const c of ['sites', 'trees', 'blocks', 'users', 'phones', 'contacts', 'settings', 'audit', 'logins']) {
+  for (const c of ['sites', 'trees', 'blocks', 'users', 'phones', 'contacts', 'settings', 'audit', 'logins', 'tasks', 'taskEntries', 'stockMoves', 'stockItems', 'problems']) {
     const n = (await db.collection(c).count().get()).data().count;
     console.log(c, n);
   }

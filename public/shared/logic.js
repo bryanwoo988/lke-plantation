@@ -18,7 +18,8 @@
   // Each field: 'off' | 'optional' | 'required'. Per-tree fields are filled for every tree row.
   const ENTRY_FIELDS = ['count', 'variety', 'girth', 'gps', 'eremark'];
   const TASK_FIELDS = {tree: ['photo', 'remark'], block: ['percent', 'amount', 'product', 'dose', 'ratio', 'weather', 'photo', 'remark']};
-  const fieldsOfKind = k => k === 'tree' ? [...ENTRY_FIELDS, ...TASK_FIELDS.tree] : TASK_FIELDS.block;
+  // mats (用料: several items + amounts, written to 用量记录) is set apart from the single-value fields
+  const fieldsOfKind = k => [...(k === 'tree' ? [...ENTRY_FIELDS, ...TASK_FIELDS.tree] : TASK_FIELDS.block), 'mats'];
   const DEFAULT_TYPES = [
     {id: 'tie', builtin: 'tie', kind: 'tree', icon: 'tie', order: 1, fields: {count: 'required', variety: 'off', girth: 'off', gps: 'off', eremark: 'optional', photo: 'off', remark: 'optional'}},
     {id: 'harvest', builtin: 'harvest', kind: 'tree', icon: 'fruit', order: 2, fields: {count: 'required', variety: 'optional', girth: 'off', gps: 'off', eremark: 'optional', photo: 'off', remark: 'optional'}},
@@ -26,8 +27,8 @@
     {id: 'measure', builtin: 'measure', kind: 'tree', icon: 'gauge', order: 4, fields: {count: 'off', variety: 'off', girth: 'required', gps: 'optional', eremark: 'optional', photo: 'off', remark: 'optional'}},
     {id: 'water', builtin: 'water', kind: 'block', icon: 'drop', order: 5, fields: {percent: 'optional', amount: 'optional', product: 'off', dose: 'off', ratio: 'off', weather: 'off', photo: 'optional', remark: 'optional'}},
     {id: 'weed', builtin: 'weed', kind: 'block', icon: 'sprout', order: 6, fields: {percent: 'optional', amount: 'off', product: 'off', dose: 'off', ratio: 'off', weather: 'off', photo: 'optional', remark: 'optional'}},
-    {id: 'fertilize', builtin: 'fertilize', kind: 'block', icon: 'leaf', order: 7, fields: {percent: 'optional', amount: 'optional', product: 'optional', dose: 'off', ratio: 'off', weather: 'off', photo: 'optional', remark: 'optional'}},
-    {id: 'spray', builtin: 'spray', kind: 'block', icon: 'spray', order: 8, fields: {percent: 'optional', amount: 'optional', product: 'optional', dose: 'optional', ratio: 'optional', weather: 'optional', photo: 'optional', remark: 'optional'}},
+    {id: 'fertilize', builtin: 'fertilize', kind: 'block', icon: 'leaf', order: 7, fields: {mats: 'optional', percent: 'optional', amount: 'optional', product: 'optional', dose: 'off', ratio: 'off', weather: 'off', photo: 'optional', remark: 'optional'}},
+    {id: 'spray', builtin: 'spray', kind: 'block', icon: 'spray', order: 8, fields: {mats: 'optional', percent: 'optional', amount: 'optional', product: 'optional', dose: 'optional', ratio: 'optional', weather: 'optional', photo: 'optional', remark: 'optional'}},
   ];
   // stored types override the defaults (same id), custom ones are added
   function mergeTypes(stored) {

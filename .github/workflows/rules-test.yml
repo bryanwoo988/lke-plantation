@@ -10,9 +10,10 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '21'}
       - run: |
-          mkdir -p /tmp/rt && cd /tmp/rt && npm init -y >/dev/null && npm i --silent @firebase/rules-unit-testing firebase
+          mkdir -p /tmp/rt && cd /tmp/rt && npm init -y >/dev/null && npm i --silent @firebase/rules-unit-testing firebase firebase-admin
           cp "$GITHUB_WORKSPACE/tools/check/rules-import.test.mjs" /tmp/rt/t.mjs
           cp "$GITHUB_WORKSPACE/tools/check/rules-contacts.test.mjs" /tmp/rt/c.mjs
           cp "$GITHUB_WORKSPACE/tools/check/rules-review.test.mjs" /tmp/rt/r.mjs
+          export NODE_PATH=/tmp/rt/node_modules
           cd "$GITHUB_WORKSPACE"
-          npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-lke "node /tmp/rt/t.mjs && node /tmp/rt/c.mjs && node /tmp/rt/r.mjs"
+          npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-lke "node /tmp/rt/t.mjs && node /tmp/rt/c.mjs && node /tmp/rt/r.mjs && node tools/check/move-entries.test.js"

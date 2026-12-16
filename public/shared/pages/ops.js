@@ -209,12 +209,13 @@
       <label class="field"><span>${esc(t('kind'))}</span><select name="kind">${[...new Set([...(App.settings.stockKinds || STOCK_BUILTIN), ...(i && i.kind ? [i.kind] : [])])].map(k => `<option value="${esc(k)}"${(i ? i.kind : (App.settings.stockKinds || STOCK_BUILTIN)[0]) === k ? ' selected' : ''}>${esc(stockKindName(k))}</option>`).join('')}</select></label>
       <label class="field"><span>${esc(t('unit'))}</span><select name="unit">${[...new Set([...units, ...(i && i.unit ? [i.unit] : [])])].map(u => `<option value="${esc(u)}"${i && i.unit === u ? ' selected' : ''}>${esc(unitName(u))}</option>`).join('')}</select></label>
       ${App.usageMode() ? '' : `<label class="field"><span>${esc(t('lowAlert'))}</span><input name="low" type="number" min="0" step="any" value="${esc(i && i.low != null ? i.low : '')}" placeholder="${esc(t('optional'))}"></label>`}</div>
+      <label class="field"><span>${esc(t('itemAlias'))}</span><input name="alias" value="${esc(i ? i.alias || '' : '')}" placeholder="${esc(t('itemAliasPh'))}" autocomplete="off"></label>
       <label class="field"><span>${esc(t('recipe'))}</span><textarea name="recipe" placeholder="${esc(t('recipePh'))}">${esc(i ? i.recipe || '' : '')}</textarea><small>${esc(t('recipeHint'))}</small></label>`,
       foot: `${i ? `<button class="btn ghost danger" data-del>${icon('trash')}</button>` : ''}<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
     s.q('[data-ok]').onclick = async () => {
       const name = s.q('[name=name]').value.trim(); if (!name) return toast(t('enterName'), true);
       const lowEl = s.q('[name=low]'), lowV = lowEl ? lowEl.value : (i && i.low != null ? String(i.low) : '');
-      const d = {name, kind: s.q('[name=kind]').value, unit: s.q('[name=unit]').value, low: lowV === '' ? null : +lowV, recipe: s.q('[name=recipe]').value.trim()};
+      const d = {name, kind: s.q('[name=kind]').value, unit: s.q('[name=unit]').value, low: lowV === '' ? null : +lowV, recipe: s.q('[name=recipe]').value.trim(), alias: s.q('[name=alias]').value.trim()};
       const id = i ? i.id : await DPStore.add('stockItems', d); if (i) await DPStore.set('stockItems', i.id, d);
       App.audit('stockItemSave', id, {name}); s.close(); toast(t('saved'));
     };

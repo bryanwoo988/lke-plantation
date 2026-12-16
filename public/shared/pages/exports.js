@@ -546,6 +546,7 @@
       } catch (e) { console.warn('yield check', e); }
       for (const x of ok) if (inApp.has(`${x.site}|${x.date}|${x.kind}|${x.tree}`)) x.inApp = true;
     }
+    out.oldTasks = old;   // earlier imports, so a number imported again replaces the older copy
     return out;
   };
   X.yieldImport = (o = {}) => {
@@ -589,17 +590,26 @@
       if (!navigator.onLine) return toast(t('impNeedNet'), true);
       if (!await ask(t('x_yieldAsk', {n: fmt.n(ok.length)}), {ok: t('import')})) return;
       go.disabled = true; window.DP_BUSY = true;
-      const docs = {}, now = Date.now();
+      const docs = {}, now = Date.now(), old = checked.oldTasks || {};
       for (const x of ok) {
         const id = `imp-${x.site}-${x.date}-${x.kind}`;
         const d = docs[id] || (docs[id] = {type: x.kind, kind: 'tree', site: x.site, block: null, date: x.date, assignees: [], planTrees: [], note: '', status: 'approved', imported: true,
-          by: App.user.uid, byName: App.user.name, approvedBy: App.user.uid, approvedAt: now, impAt: now, entries: {}, trees: []});
-        d.entries[x.tree] = {tree: x.tree, count: x.count, date: x.date, by: App.user.uid, at: now, imp: true, ...(x.note ? {eremark: x.note} : {})};
+          by: App.user.uid, byName: App.user.name, approvedBy: App.user.uid, approvedAt: now, impAt: now, entSub: true, trees: [], rows: []});
+        // each tree's number is its own record; the same tree and day imported again replaces it
+        d.rows.push({id: DPStore.rowKey(id, x.tree), data: {tree: x.tree, count: x.count, date: x.date, by: App.user.uid, at: now, imp: true, ...(x.note ? {eremark: x.note} : {}),
+          task: id, eid: x.tree, site: x.site, type: x.kind}, merge: false});
         d.trees.push(x.tree);
       }
       try {
-        const items = Object.entries(docs).map(([id, d]) => { const {trees, ...rest} = d; return {id, data: {...rest, treeIds: DPStore.unionOf([...new Set(trees)])}}; });
+        const rows = [];
+        const items = Object.entries(docs).map(([id, d]) => {
+          const {trees, rows: r, ...rest} = d, o = old[id], emb = (o && o._emb) || [], moved = {};
+          rows.push(...r);
+          for (const x of r) if (emb.includes(x.data.eid)) moved[x.data.eid] = {moved: true};
+          return {id, data: {...rest, ...(Object.keys(moved).length ? {entries: moved} : {}), treeIds: DPStore.unionOf([...new Set(trees)])}};
+        });
         for (let i = 0; i < items.length; i += 200) await DPStore.setMany('tasks', items.slice(i, i + 200));
+        for (let i = 0; i < rows.length; i += 400) await DPStore.setMany('taskEntries', rows.slice(i, i + 400));
         // the days with tying or harvest make the seasons, like work done in the app
         const bySite = {}; for (const x of ok.filter(x => x.count > 0)) (bySite[x.site] = bySite[x.site] || new Set()).add(x.date);
         for (const [site, ds] of Object.entries(bySite)) { const days = {}; for (const d of ds) days[d] = DPStore.inc(0); await DPStore.set('siteDays', site, {days}); }

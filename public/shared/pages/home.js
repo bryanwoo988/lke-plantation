@@ -25,7 +25,7 @@
     App.watch('tasks', {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 120)]]}, l => { mine = l.filter(x => x.status !== 'cancelled'); draw(); });
     if (mgr) {
       App.watch('tasks', TaskOps.query(DP.addDays(today, -L.MAX_DAYS), tmr), l => { all = l.filter(x => x.status !== 'cancelled'); draw(); });
-      App.watch('tasks', {where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.siteIn()]])]}, l => { reviews = l.length; App.badge('tasks', l.length); draw(); });
+      App.watch('tasks', {noRows: true, where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.siteIn()]])]}, l => { reviews = l.length; App.badge('tasks', l.length); draw(); });
       App.watch('problems', {where: [['status', '==', 'open']]}, l => { const my = App.mySites(); probs = l.filter(x => my.includes(x.site)); App.badge('problems', probs.length); draw(); });   // open ones only (resolved ones pile up over the years)
     }
     App.watch('announcements', {order: ['at', 'desc'], limit: 10}, l => { news = mineNews(l).filter(n => n.pin || Date.now() - n.at < 7 * 864e5); draw(); });
@@ -53,7 +53,8 @@
       h += `<div class="tiles quick"><button class="tile" data-go="report"><span class="t-ic red">${icon('bug')}</span><span>${esc(t('reportProblem'))}</span></button>
         <button class="tile" data-go="mine"><span class="t-ic">${icon('history')}</span><span>${esc(t('nav_mine'))}</span></button>
         ${mgr ? `<button class="tile" data-go="map"><span class="t-ic">${icon('map')}</span><span>${esc(t('nav_map'))}</span></button><button class="tile" data-go="measure"><span class="t-ic">${icon('gauge')}</span><span>${esc(t('nav_measure'))}</span></button>` : `<button class="tile" data-go="news"><span class="t-ic">${icon('megaphone')}</span><span>${esc(t('nav_news'))}</span></button>`}</div>`;
-      $('[data-body]', el).innerHTML = h;
+      const body = $('[data-body]', el); if (!body) return;   // the page was left before this draw ran
+      body.innerHTML = h;
       $$('[data-work]', el).forEach(b => b.onclick = () => App.go('work', {id: b.dataset.work}));
       $$('[data-go]', el).forEach(b => b.onclick = () => App.go(b.dataset.go));
       App.badge('home', open.filter(x => x.date <= today).length);

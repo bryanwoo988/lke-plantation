@@ -87,6 +87,10 @@ jobs:
       - name: Keep phone numbers apart from the people list
         run: NODE_PATH=functions/node_modules node tools/check/move-phones.js
 
+      # Each task's tree rows get their own records; nothing is removed, rows are only marked once copied and checked
+      - name: Give task rows their own records
+        run: NODE_PATH=functions/node_modules node tools/check/move-entries.js
+
       - name: Remove key
         if: always()
         run: shred -u "$RUNNER_TEMP/sa.json" || true

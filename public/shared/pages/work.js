@@ -7,6 +7,7 @@
   App.page('work', {title: 'doTask', icon: 'tasks', nav: 'home', render(el, p) {
     let tk, tickT = null, busy = false;
     const keepForm = {};
+    let keepMats = null;
     App.keep(() => clearInterval(tickT));
     App.keep(DPStore.watchDoc('tasks', p.id, d => { tk = d; if (!busy) draw(); }));
     PC.trees(App.site()); // warm the tree list for this garden
@@ -80,6 +81,7 @@
       const fs = (L.TASK_FIELDS[ty.kind] || []).filter(f => !['photo', 'percent'].includes(f) && L.mode(ty, f) !== 'off');
       return `<form class="card stack submitform" novalidate><div class="card-h"><h3>${icon('send')} ${esc(t('sendForCheck'))}</h3></div>
         ${TaskInputs(ty, fs, L.customOf(ty).filter(c => c.mode !== 'off'), {...v, product: v.product ?? (tk.plan || {}).product ?? ''}, f => L.mode(ty, f) === 'required')}
+        ${L.mode(ty, 'mats') !== 'off' ? '<div data-wmats></div>' : ''}
         <p class="muted">${esc(t('submitNote'))}</p>
         <button class="btn primary lg block" data-submit>${icon('send')}${esc(t('submit'))}</button></form>`;
     }
@@ -146,18 +148,25 @@
         };
       }
       const sf = $('.submitform', el);
+      let med = null;
       if (sf) {
         wirePct(sf);
+        // 用料: starts from what the task asked for; kept while the screen redraws
+        const mb = $('[data-wmats]', sf), days = DPLogic.multiDay(tk) ? Math.round((Date.parse(TaskMats.endOf({...tk, doneDate: DP.today()}) + 'T12:00:00') - Date.parse(tk.date + 'T12:00:00')) / 864e5) + 1 : 1;
+        if (mb) { med = TaskMats.editor(mb, keepMats || {type: tk.type, req: L.mode(ty, 'mats') === 'required', mats: tk.mats, each: tk.matsEach}, () => ({days, blocks: 1})); }
+        const keepM = () => setTimeout(() => { if (med) keepMats = {type: tk.type, req: L.mode(ty, 'mats') === 'required', ...med.raw()}; }, 0);
+        ['input', 'change', 'click'].forEach(ev => sf.addEventListener(ev, keepM));
         sf.onsubmit = async e => {
           e.preventDefault();
           const vals = {}; $$('[name]', sf).forEach(x => { vals[x.name] = x.type === 'number' && x.value !== '' ? Number(x.value) : x.value; });
           const pctLast = L.sessionList(tk).filter(s => s.percent != null).pop();
           if (pctLast) vals.percent = pctLast.percent;
-          const miss = TaskOps.missing(tk, vals);
+          if (med && med.half()) return toast(t('matHalf'), true);
+          const miss = TaskOps.missing(tk, vals, med ? med.get().mats : undefined);
           if (miss.length) return sheet({title: t('notYet'), body: `<ul class="misslist">${miss.map(m => `<li>${icon('alert')}${esc(m)}</li>`).join('')}</ul>`, foot: `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
           if (!(await DPUI.ask(t('submitAsk'), {ok: t('submit')}))) return;
           busy = true; $('[data-submit]', sf).disabled = true;
-          await TaskOps.submit(tk, vals); busy = false;
+          await TaskOps.submit(tk, vals, med ? med.get() : undefined); busy = false;
           toast(t('submitted')); App.go(App.cfg.home(App.user));
         };
       }

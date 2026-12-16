@@ -101,7 +101,8 @@
                 tk.note ? [t('instructions'), esc(tk.note)] : null, ...valueRows,
                 tk.submittedAt ? [t('submittedAt'), esc(fmt.dt(tk.submittedAt)) + '<br>' + PC.gpsLink(tk.submitGps)] : null])}
             </div>
-            ${ty.kind === 'block' ? `<div class="card"><div class="card-h"><h3>${esc(t('startFinish'))}</h3>${sessions.some(s => s.startGps || s.endGps) ? `<button class="btn sm soft" data-smap>${icon('map')}${esc(t('onMap'))}</button>` : ''}</div>
+            ${TaskMats.card(tk, tk.status !== 'cancelled' && (App.can('assign') || canReview))}
+            ${ty.kind === 'block' && !tk.backfill ? `<div class="card"><div class="card-h"><h3>${esc(t('startFinish'))}</h3>${sessions.some(s => s.startGps || s.endGps) ? `<button class="btn sm soft" data-smap>${icon('map')}${esc(t('onMap'))}</button>` : ''}</div>
               ${sessions.length ? `<div class="timeline">${sessions.map(s => sessionHtml(tk, s)).join('')}</div>` : `<p class="muted">${esc(t('notStarted'))}</p>`}</div>` : ''}
             ${ty.kind === 'tree' ? `<div class="card pad0"><div class="card-h"><h3>${esc(t('treeRows'))}</h3><span class="pill">${entries.length}</span>${sumLine(tk, entries)}</div>
               ${entries.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('tree'))}</th>${entryCols(ty).map(f => `<th class="${['count', 'girth'].includes(f) ? 'r' : ''}">${esc(t('f_' + f))}</th>`).join('')}<th>${esc(t('who'))}</th><th>${esc(t('time'))}</th>${canReview ? '<th></th>' : ''}</tr></thead>
@@ -130,6 +131,7 @@
       on('[data-cancel]', async () => { if (await DPUI.ask(t('cancelTaskAsk'), {danger: true, ok: t('cancelTask')})) { await TaskOps.cancel(tk); App.back('tasks'); } });
       on('[data-edit]', () => editTaskSheet(tk));
       on('[data-vedit]', () => valuesSheet(tk));
+      on('[data-matedit]', () => TaskMats.editSheet(tk));
       on('[data-smap]', () => PC.pointsMap(L.typeName(ty), sessions.flatMap(s => [s.startGps && {...s.startGps, label: t('start') + ' ' + fmt.time(s.startAt), color: '#2fae6f'}, s.endGps && {...s.endGps, label: t('finish') + ' ' + fmt.time(s.endAt), color: '#e0393e'}]).filter(Boolean), App.blocksOf(tk.site)));
       $$('[data-eedit]', el).forEach(b => b.onclick = () => entrySheet(tk, b.dataset.eedit));
       $$('[data-epin]', el).forEach(b => b.onclick = () => { const e = tk.entries[b.dataset.epin]; PC.pointsMap(L.treeCode(e.tree), [{...e.gps, label: L.treeCode(e.tree)}]); });
@@ -230,7 +232,10 @@
 
   // ---------------- new task ----------------
   App.page('newtask', {title: 'newTask', icon: 'plus', nav: 'tasks', perm: 'assign', render(el, p) {
-    const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || ''};
+    const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null};
+    let med = null;
+    // a task that ended before today is 补录 (back-filling old records) unless switched off
+    const pastDone = () => App.typeOf(st.type).kind === 'block' && st.date < DP.today() && (st.done != null ? st.done : DP.addDays(st.date, st.days - 1) < DP.today());
     const draw = () => {
       const ty = st.type ? App.typeOf(st.type) : null, blocks = App.blocksOf(st.site);
       const ws = App.workersOf(st.site).filter(u => u.active !== false && (App.isMgmt() || DP.levelOf(u) > DP.levelOf(App.user) || u.id === App.user.uid));
@@ -248,50 +253,66 @@
           <div class="field"><span>${esc(t('howLong'))}</span><div class="chips wrap" data-dur>${[1, 3, 5, 7, 30, 60].map(n => `<button type="button" class="chip" data-n="${n}">${esc(n === 1 ? t('durOneDay') : n === 30 ? t('durMonth') : n === 60 ? t('durTwoMonths') : t('durNDays', {n}))}</button>`).join('')}</div>
             <div class="row duerow"><span class="inwrap sm"><input type="number" name="days" min="1" max="${L.MAX_DAYS}" inputmode="numeric" value="${st.days}"><b class="post">${esc(t('days'))}</b></span><span class="muted">→ ${esc(t('dueDate'))}</span><input type="date" name="due" value="${esc(DP.addDays(st.date, st.days - 1))}" min="${esc(st.date)}" style="max-width:190px"></div>
             <small>${esc(t('dueHint'))}</small></div>
+          <div data-pastbox></div>
           <div class="field"><span>${esc(t('assignees'))}<em>*</em></span>${ws.length ? `<div class="people-pick" data-who>${ws.map(u => `<button type="button" class="pp ${st.who.has(u.id) ? 'on' : ''}" data-u="${u.id}">${av(u, 'sm')}<span>${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>${icon('check')}</button>`).join('')}</div>` : `<div class="note">${icon('info')}<span>${esc(t('noWorkersHere'))}</span></div>`}</div></div></div>
         <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">4</span><h3>${esc(t('instructions'))}</h3></div>
           <div class="stack">${ty && ty.kind === 'block' && L.mode(ty, 'amount') !== 'off' ? `<label class="field"><span>${esc(t('planAmount'))}</span><input name="amount" placeholder="${esc(t('planAmountPh'))}"></label>` : ''}
           ${ty && L.mode(ty, 'product') !== 'off' ? `<label class="field"><span>${esc(t('f_product'))}</span><select name="product"><option value=""></option>${App.stockItems.map(i => `<option value="${i.id}">${esc(DPLogic.itemName(i))}</option>`).join('')}</select></label>
             <label class="fieldrow"><span><b>${esc(t('showRecipe'))}</b><br><small class="muted">${esc(t('showRecipeNote'))}</small></span><span class="switch"><input type="checkbox" name="recipe"><i></i></span></label>` : ''}
+          ${ty && L.mode(ty, 'mats') !== 'off' ? '<div data-matsed></div>' : ''}
           <label class="field"><span>${esc(t('noteForWorkers'))}</span><textarea name="note" placeholder="${esc(t('noteForWorkersPh'))}">${esc(st.note)}</textarea></label>
           ${ty ? `<div class="note info">${icon('info')}<span>${esc(fieldSummary(ty))}</span></div>` : ''}</div></div>
         <div class="row end"><button type="button" class="btn ghost" data-cancel>${esc(t('cancel'))}</button><button class="btn primary lg" ${ty ? '' : 'disabled'}>${icon('send')}${esc(t('sendTask'))}</button></div>
       </form>`;
       const f = $('form', el);
       $$('[data-d]', el).forEach(b => b.classList.toggle('on', b.dataset.d === st.date));
+      // 补录 switch (only for a start date before today) and the 用料 box, which follows the days and blocks picked
+      const pastBox = () => { const pb = $('[data-pastbox]', el); if (!pb) return; pb.innerHTML = st.date < DP.today() && App.typeOf(st.type).kind === 'block' ? `<label class="fieldrow"><span><b>${esc(t('backfillDone'))}</b><br><small class="muted">${esc(t('backfillDoneNote'))}</small></span><span class="switch"><input type="checkbox" data-pastdone${pastDone() ? ' checked' : ''}><i></i></span></label>` : '';
+        const c = $('[data-pastdone]', pb); if (c) c.onchange = () => { st.done = c.checked; }; };
+      pastBox();
+      const mb = $('[data-matsed]', el);
+      med = mb ? TaskMats.editor(mb, {type: ty.id, req: L.mode(ty, 'mats') === 'required', mats: st.mats && st.mats.mats, each: st.mats ? st.mats.each : undefined}, () => ({days: st.days, blocks: ty.kind === 'block' ? Math.max(1, st.blocks.size) : 1})) : null;
+      let lastDays = st.days;
+      const follow = () => { pastBox(); if (med && (st.days > 1) !== (lastDays > 1)) { st.mats = med.get(); med.refresh(); } else if (med) med.update(); lastDays = st.days; };
       // days ↔ due date: type how many days and the due date fills in, or pick the due date and the days follow
       const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
-      const showDur = () => { f.elements.days.value = st.days; f.elements.due.value = DP.addDays(st.date, st.days - 1); f.elements.due.min = st.date; $$('[data-n]', el).forEach(x => x.classList.toggle('on', +x.dataset.n === st.days)); };
+      const showDur = () => { f.elements.days.value = st.days; f.elements.due.value = DP.addDays(st.date, st.days - 1); f.elements.due.min = st.date; $$('[data-n]', el).forEach(x => x.classList.toggle('on', +x.dataset.n === st.days)); follow(); };
       const setDays = n => { st.days = Math.max(1, Math.min(L.MAX_DAYS, Math.round(+n) || 1)); showDur(); };
       if (f.elements.days) {
         showDur();
-        f.elements.days.oninput = () => { const n = +f.elements.days.value; if (n >= 1) { st.days = Math.min(L.MAX_DAYS, Math.round(n)); f.elements.due.value = DP.addDays(st.date, st.days - 1); $$('[data-n]', el).forEach(x => x.classList.toggle('on', +x.dataset.n === st.days)); } };
+        f.elements.days.oninput = () => { const n = +f.elements.days.value; if (n >= 1) { st.days = Math.min(L.MAX_DAYS, Math.round(n)); f.elements.due.value = DP.addDays(st.date, st.days - 1); $$('[data-n]', el).forEach(x => x.classList.toggle('on', +x.dataset.n === st.days)); follow(); } };
         f.elements.days.onchange = () => setDays(f.elements.days.value);
         f.elements.due.onchange = () => { const v = f.elements.due.value; if (!v) return showDur(); const n = dayDiff(st.date, v) + 1; if (n < 1) { toast(t('dueBeforeStart'), true); return showDur(); } if (n > L.MAX_DAYS) toast(t('dueTooLong', {n: L.MAX_DAYS}), true); setDays(n); };
       }
       f.onclick = e => {
         const nb = e.target.closest('[data-n]'); if (nb) { setDays(nb.dataset.n); return; }
         const ty2 = e.target.closest('[data-ty]'); if (ty2) { save(); st.type = ty2.dataset.ty; draw(); return; }
-        const b = e.target.closest('[data-b]'); if (b) { st.blocks.has(b.dataset.b) ? st.blocks.delete(b.dataset.b) : st.blocks.add(b.dataset.b); b.classList.toggle('on'); return; }
+        const b = e.target.closest('[data-b]'); if (b) { st.blocks.has(b.dataset.b) ? st.blocks.delete(b.dataset.b) : st.blocks.add(b.dataset.b); b.classList.toggle('on'); follow(); return; }
         const u = e.target.closest('[data-u]'); if (u) { st.who.has(u.dataset.u) ? st.who.delete(u.dataset.u) : st.who.add(u.dataset.u); u.classList.toggle('on'); return; }
-        const d = e.target.closest('[data-d]'); if (d) { st.date = d.dataset.d; f.elements.date.value = st.date; $$('[data-d]', el).forEach(x => x.classList.toggle('on', x === d)); if (f.elements.days) showDur(); }
+        const d = e.target.closest('[data-d]'); if (d) { st.date = d.dataset.d; f.elements.date.value = st.date; $$('[data-d]', el).forEach(x => x.classList.toggle('on', x === d)); if (f.elements.days) showDur(); else follow(); }
         if (e.target.closest('[data-cancel]')) App.back('tasks');
       };
       const ss = $('select[data-site]', el); ss.onchange = () => { save(); st.site = ss.value; App.setSite(st.site); st.blocks.clear(); st.who.clear(); draw(); };
-      f.elements.date.onchange = () => { st.date = f.elements.date.value || DP.today(); $$('[data-d]', el).forEach(x => x.classList.toggle('on', x.dataset.d === st.date)); if (f.elements.days) showDur(); };
-      function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; }
+      f.elements.date.onchange = () => { st.date = f.elements.date.value || DP.today(); $$('[data-d]', el).forEach(x => x.classList.toggle('on', x.dataset.d === st.date)); if (f.elements.days) showDur(); else follow(); };
+      function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; if (med) st.mats = med.get(); }
       f.onsubmit = async e => {
         e.preventDefault(); save();
         if (!ty) return;
         if (ty.kind === 'block' && !st.blocks.size) return toast(t('pickBlockFirst'), true);
         if (!st.who.size) return toast(t('pickPeopleFirst'), true);
+        if (med && med.half()) return toast(t('matHalf'), true);
+        const mats = med ? med.get() : {mats: []}, done = pastDone();
+        if (med && L.mode(ty, 'mats') === 'required' && done && !mats.mats.length) return toast(t('needField', {f: t('f_mats')}), true);
+        if (mats.mats.length) TaskMats.remember(ty.id, mats.mats, mats.each);
         const planTrees = (st.trees || '').split(/[,，;\s]+/).filter(Boolean).map(x => L.treeKey(x, st.site));
         const plan = {}; if (f.elements.amount && f.elements.amount.value) plan.amount = f.elements.amount.value; if (f.elements.product && f.elements.product.value) plan.product = f.elements.product.value;
         const blocks = st.blocks.size ? [...st.blocks] : [null];
         const btn = $('button.primary', f); btn.disabled = true;
         let last = null;
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
-          last = await TaskOps.create({type: ty.id, site: st.site, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked)});
+          last = await TaskOps.create({type: ty.id, site: st.site, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, done});
+        // 补录 many in a row: stay here with the same template, garden, people and 用料, starting the day after
+        if (done) { toast(t('backfillSaved', {n: ty.kind === 'block' ? blocks.length : 1})); const nx = DP.addDays(st.date, st.days); st.done = nx < DP.today() ? null : false; st.date = nx < DP.today() ? nx : st.date; st.mats = mats; st.note = ''; draw(); el.scrollIntoView && window.scrollTo(0, 0); return; }
         toast(t('taskSent', {n: ty.kind === 'block' ? blocks.length : 1}));
         App.go('tasks', {range: st.date <= DP.today() ? 'today' : st.date === DP.addDays(DP.today(), 1) ? 'tomorrow' : 'upcoming'}); // show the list the new task is in
       };
