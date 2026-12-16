@@ -1,0 +1,325 @@
+#problems [语言]: no visible change
+#problems [通知]: no visible change
+#problems [BUTTON|me|]: no visible change
+#problems [导出] > [全部]: dialog "问题树"
+#problems [导出] > [示范园 A]: dialog "问题树"
+#problems [导出] > [示范园 B]: dialog "问题树"
+#problems [导出] > [示范园 C]: dialog "问题树"
+#problems [导出] > [未解决]: dialog "问题树"
+#problems [导出] > [全部]: dialog "问题树"
+#problems [导出] > [Excel (.xlsx)]: dialog "问题树"
+#problems [导出]: dialog "问题树"
+#problems [报告问题]: opens #/report
+#problems [未处理 #]: no visible change
+#problems [已看 #]: no visible change
+#problems [已解决]: no visible change
+#problems [落果 未处理 DB # · 示范园 B Nguyen Van] > [分享报告]: dialog "落果
+DB 61 · 示范园 B · 12月16日 12:1" toast "报告文字已复制，可以贴到 WhatsApp"
+#problems [落果 未处理 DB # · 示范园 B Nguyen Van] > [标为已看]: closed
+#problems [落果 未处理 DB # · 示范园 B Nguyen Van]: dialog "落果
+DB 61 · 示范园 B · 12月16日 12:1"
+#problems [虫害 未处理 DA # · 示范园 A 树干有小洞，好像有虫] > [分享报告]: dialog "虫害
+DA 23 · 示范园 A · 12月15日 12:1" toast "报告文字已复制，可以贴到 WhatsApp"
+#problems [虫害 未处理 DA # · 示范园 A 树干有小洞，好像有虫] > [标为已看]: closed
+#problems [虫害 未处理 DA # · 示范园 A 树干有小洞，好像有虫]: dialog "虫害
+DA 23 · 示范园 A · 12月15日 12:1"
+#problems [病害 未处理 DA # · 示范园 A 叶子黄，一边干 Au] > [分享报告]: dialog "病害
+DA 57 · 示范园 A · 12月13日 12:1" toast "报告文字已复制，可以贴到 WhatsApp"
+#problems [病害 未处理 DA # · 示范园 A 叶子黄，一边干 Au] > [标为已看]: closed
+#problems [病害 未处理 DA # · 示范园 A 叶子黄，一边干 Au]: dialog "病害
+DA 57 · 示范园 A · 12月13日 12:1"
+#problems [首页]: opens #/home
+#problems [工作 #]: opens #/tasks
+#problems [新增]: opens #/report
+#problems [问题 #] not found after reload
+#problems [更多]: opens #/more
+#trees [语言]: no visible change
+#trees [通知]: no visible change
+#trees [BUTTON|me|]: no visible change
+#trees [导出] > [全部]: dialog "树资料"
+#trees [导出] > [示范园 A]: dialog "树资料"
+#trees [导出] > [示范园 B]: dialog "树资料"
+#trees [导出] > [示范园 C]: dialog "树资料"
+#trees [导出] > [A 区]: dialog "树资料"
+#trees [导出] > [B 区]: dialog "树资料"
+#trees [导出] > [C 区]: dialog "树资料"
+#trees [导出]: dialog "树资料"
+#trees [批量更新树资料] > [全部]: dialog "批量更新树资料"
+#trees [批量更新树资料] > [示范园 A]: dialog "批量更新树资料"
+#trees [批量更新树资料] > [示范园 B]: dialog "批量更新树资料"
+#trees [批量更新树资料] > [示范园 C]: dialog "批量更新树资料"
+#trees [批量更新树资料] > [树资料模板 (Excel)]: dialog "批量更新树资料" toast "已导出 120 行"
+#trees [批量更新树资料]: dialog "批量更新树资料" · toast "已导出 120 行"
+#trees [导入 Excel]: opens #/import · toast "已导出 120 行"
+#trees [新增树] > [保存]: dialog "新增树
+示范园 A · DA" toast "请用数字，例如 25 或 25A"
+#trees [新增树]: dialog "新增树
+示范园 A · DA" · toast "请用数字，例如 25 或 25A"
+#trees [全部 #]: toast "请用数字，例如 25 或 25A"
+#trees [红色 #]: no visible change
+#trees [没位置]: no visible change
+#trees [没品种 #]: no visible change
+#trees [没种植日期 #]: no visible change
+#trees [死树 #]: no visible change
+#trees [首页]: opens #/home
+#trees [工作 #]: opens #/tasks
+#trees [新增]: opens #/report
+#trees [问题]: opens #/problems
+#trees [更多]: opens #/more
+#import [语言]: no visible change
+#import [通知]: no visible change
+#import [BUTTON|me|]: no visible change
+#import [树资料] > [全部]: dialog "树资料"
+#import [树资料] > [示范园 A]: dialog "树资料"
+#import [树资料] > [示范园 B]: dialog "树资料"
+#import [树资料] > [示范园 C]: dialog "树资料"
+#import [树资料] > [Excel (.xlsx)]: dialog "树资料"
+#import [树资料] > [CSV]: dialog "树资料"
+#import [树资料]: dialog "树资料"
+#import [首页]: opens #/home
+#import [工作 #]: opens #/tasks
+#import [新增]: opens #/report
+#import [问题]: opens #/problems
+#import [更多]: opens #/more
+#newtask [语言]: no visible change
+#newtask [通知]: no visible change
+#newtask [BUTTON|me|]: no visible change
+#newtask [绑果 按每棵树]: no visible change
+#newtask [收成 按每棵树]: no visible change
+#newtask [修枝 按每棵树]: no visible change
+#newtask [量树 按每棵树]: no visible change
+#newtask [浇水 按区块]: no visible change
+#newtask [除草 按区块]: no visible change
+#newtask [施肥 按区块]: no visible change
+#newtask [喷药 按区块]: no visible change
+#newtask [示范园 A]: toast "至少要留一个园地"
+#newtask [示范园 B]: toast "至少要留一个园地"
+#newtask [示范园 C]: no visible change
+#newtask [开始日期 #月#日周三]: no visible change
+#newtask [结束日期 不填就是一天]: no visible change
+#newtask [上个月]: no visible change
+#newtask [下个月]: no visible change
+#newtask [#]: no visible change
+#newtask [超级管理员 超级管理员]: no visible change
+#newtask [LL Lim Mei Ling 管理层]: no visible change
+#newtask [AH Ali Hassan 经理]: no visible change
+#newtask [AK Aung Ko 工人]: no visible change
+#newtask [BS Budi Santoso 工人]: no visible change
+#newtask [BG Bishal Gurung 工人]: no visible change
+#newtask [取消]: opens #/more
+#newtask [派工作]: toast "选工作"
+#newtask [首页]: opens #/home · toast "选工作"
+#newtask [工作 #]: opens #/tasks
+#newtask [新增]: opens #/report
+#newtask [问题]: opens #/problems
+#newtask [更多]: opens #/more
+#tievs [语言]: no visible change
+#tievs [通知]: no visible change
+#tievs [BUTTON|me|]: no visible change
+#tievs [导出 Excel]: no visible change
+#tievs [收成比绑果多的树 # # 棵有绑果、还没收成]: no visible change
+#tievs [#/#]: no visible change
+#tievs [园地]: no visible change
+#tievs [区块]: no visible change
+#tievs [树]: no visible change
+#tievs [记录人]: no visible change
+#tievs [首页]: opens #/home
+#tievs [工作 #]: opens #/tasks
+#tievs [新增]: opens #/report
+#tievs [问题]: opens #/problems
+#tievs [更多]: opens #/more
+#people [语言]: no visible change
+#people [通知]: no visible change
+#people [BUTTON|me|]: no visible change
+#people [导出] > [Excel (.xlsx)]: dialog "人员名单
+10 人（按页面上的筛选）"
+#people [导出] > [CSV]: dialog "人员名单
+10 人（按页面上的筛选）"
+#people [导出] > [导出]: closed toast "已导出 10 行"
+#people [导出]: dialog "人员名单
+10 人（按页面上的筛选）" · toast "已导出 10 行"
+#people [新增人员] > [全部园地]: dialog "新增人员
+对方用这个电话号码登录"
+#people [新增人员] > [示范园 A]: dialog "新增人员
+对方用这个电话号码登录"
+#people [新增人员] > [示范园 B]: dialog "新增人员
+对方用这个电话号码登录"
+#people [新增人员] > [示范园 C]: dialog "新增人员
+对方用这个电话号码登录"
+#people [新增人员] > [保存]: dialog "新增人员
+对方用这个电话号码登录" toast "请输入名字"
+#people [新增人员]: dialog "新增人员
+对方用这个电话号码登录" · toast "请输入名字"
+#people [全部 #]: toast "请输入名字"
+#people [管理层 #]: no visible change
+#people [经理 #]: no visible change
+#people [工人 #]: no visible change
+#people [已停用]: no visible change
+#people [首页]: opens #/home
+#people [工作 #]: opens #/tasks
+#people [新增]: opens #/report
+#people [问题]: opens #/problems
+#people [更多]: opens #/more
+#audit [语言]: no visible change
+#audit [通知]: no visible change
+#audit [BUTTON|me|]: no visible change
+#audit [首页]: opens #/home
+#audit [工作 #]: opens #/tasks
+#audit [新增]: opens #/report
+#audit [问题]: opens #/problems
+#audit [更多]: opens #/more
+#stock [语言]: no visible change
+#stock [通知]: no visible change
+#stock [BUTTON|me|]: no visible change
+#stock [导出] > [全部]: dialog "用量记录"
+#stock [导出] > [示范园 A]: dialog "用量记录"
+#stock [导出] > [示范园 B]: dialog "用量记录"
+#stock [导出] > [示范园 C]: dialog "用量记录"
+#stock [导出] > [#天]: dialog "用量记录"
+#stock [导出] > [今年]: dialog "用量记录"
+#stock [导出] > [去年]: dialog "用量记录"
+#stock [导出]: dialog "用量记录"
+#stock [物品] > [NPK #-#-# 肥料 · 包 · 有配方]: dialog "NPK 15-15-15"
+#stock [物品] > [杀菌剂 农药 · 瓶 · 有配方]: dialog "杀菌剂"
+#stock [物品] > [杀虫剂 农药 · 瓶]: dialog "杀虫剂"
+#stock [物品] > [鸡粪 肥料 · 包]: dialog "鸡粪"
+#stock [物品] > [新增物品]: dialog "新增物品"
+#stock [物品]: dialog "物品"
+#stock [新增用量] > [保存]: dialog "新增用量" toast "请输入数量"
+#stock [新增用量]: dialog "新增用量" · toast "请输入数量"
+#stock [记录]: toast "请输入数量"
+#stock [每月合计]: no visible change
+#stock [全部]: no visible change
+#stock [肥料]: no visible change
+#stock [农药]: no visible change
+#stock [其他]: no visible change
+#stock [复制] > [保存]: closed toast "已保存"
+#stock [复制]: dialog "新增用量" · toast "已保存"
+#stock [首页]: opens #/home · toast "已保存"
+#stock [工作 #]: opens #/tasks
+#stock [新增]: opens #/report
+#stock [问题]: opens #/problems
+#stock [更多]: opens #/more
+#settings [语言]: no visible change
+#settings [通知]: no visible change
+#settings [BUTTON|me|]: no visible change
+#settings [一般]: no visible change
+#settings [园地和区块]: opens #/settings?tab=sites
+#settings [任务模板]: opens #/settings?tab=types
+#settings [品种]: opens #/settings?tab=varieties
+#settings [问题类型]: opens #/settings?tab=problems
+#settings [测量项目]: opens #/settings?tab=measure
+#settings [仓库设定]: opens #/settings?tab=units
+#settings [用语与翻译]: opens #/settings?tab=words
+#settings [保存]: toast "已保存"
+#settings [首页]: opens #/home · toast "已保存"
+#settings [工作 #]: opens #/tasks
+#settings [新增]: opens #/report
+#settings [问题]: opens #/problems
+#settings [更多]: opens #/more
+#version [语言]: no visible change
+#version [通知]: no visible change
+#version [BUTTON|me|]: no visible change
+#version [检查更新]: toast "已是最新版本"
+#version [首页]: opens #/home · toast "已是最新版本"
+#version [工作 #]: opens #/tasks
+#version [新增]: opens #/report
+#version [问题]: opens #/problems
+#version [更多]: opens #/more
+#mine [语言]: no visible change
+#mine [通知]: no visible change
+#mine [BUTTON|me|]: no visible change
+#mine [首页]: opens #/home
+#mine [工作 #]: opens #/tasks
+#mine [新增]: opens #/report
+#mine [问题]: opens #/problems
+#mine [更多]: opens #/more
+#task small tap targets: "DA 26" 39x18 | "DA 34" 40x18 | "DA 1" 28x18 | "DA 18" 37x18 | "DA 9" 31x18 | "DA 2" 31x18 | "DA 35" 40x18 | "DA 27" 39x18 | "DA 19" 36x18 | "DA 10" 38x18 | "DA 28" 40x18 | "DA 20" 41x18
+#task [语言]: no visible change
+#task [通知]: no visible change
+#task [BUTTON|me|]: no visible change
+#task [返回]: opens #/more
+#task [复制]: opens #/newtask?copy=tk_demo_14
+#task [DA #]: opens #/tree?id=DA-26
+#task [修改] > [保存]: closed toast "已保存"
+#task [修改]: dialog "修改这笔记录
+DA 26" · toast "已保存"
+#task [退回]: dialog "退回
+绑果" · toast "已保存"
+#task [首页]: opens #/home
+#task [工作 #]: opens #/tasks
+#task [新增]: opens #/report
+#task [问题]: opens #/problems
+#task [更多]: opens #/more
+#settings-measure [语言]: no visible change
+#settings-measure [通知]: no visible change
+#settings-measure [BUTTON|me|]: no visible change
+#settings-measure [一般]: opens #/settings?tab=general
+#settings-measure [园地和区块]: opens #/settings?tab=sites
+#settings-measure [任务模板]: opens #/settings?tab=types
+#settings-measure [品种]: opens #/settings?tab=varieties
+#settings-measure [问题类型]: opens #/settings?tab=problems
+#settings-measure [测量项目]: no visible change
+#settings-measure [仓库设定]: opens #/settings?tab=units
+#settings-measure [用语与翻译]: opens #/settings?tab=words
+#settings-measure [新增测量项目]: toast "已保存"
+#settings-measure [各语言名称] > [还原]: dialog "各语言名称"
+#settings-measure [各语言名称] > [全部还原]: dialog "各语言名称"
+#settings-measure [各语言名称] > [保存]: closed
+#settings-measure [各语言名称]: dialog "各语言名称"
+#settings-measure [删除]: dialog "删除这个测量项目？"
+#settings-measure [保存]: toast "已保存"
+#settings-measure [首页]: opens #/home · toast "已保存"
+#settings-measure [工作 #]: opens #/tasks
+#settings-measure [新增]: opens #/report
+#settings-measure [问题]: opens #/problems
+#settings-measure [更多]: opens #/more
+#settings-problems small tap targets: "虫害" 50x21 | "删除" 22x22 | "病害" 50x21 | "树干裂开" 78x21 | "积水" 50x21 | "落果" 50x21 | "其他" 50x21
+#settings-problems [语言]: no visible change
+#settings-problems [通知]: no visible change
+#settings-problems [BUTTON|me|]: no visible change
+#settings-problems [一般]: opens #/settings?tab=general
+#settings-problems [园地和区块]: opens #/settings?tab=sites
+#settings-problems [任务模板]: opens #/settings?tab=types
+#settings-problems [品种]: opens #/settings?tab=varieties
+#settings-problems [问题类型]: no visible change
+#settings-problems [测量项目]: opens #/settings?tab=measure
+#settings-problems [仓库设定]: opens #/settings?tab=units
+#settings-problems [用语与翻译]: opens #/settings?tab=words
+#settings-problems [新增]: no visible change
+#settings-problems [虫害]: no visible change
+#settings-problems [虫害] > [还原]: dialog "各语言名称"
+#settings-problems [虫害] > [全部还原]: dialog "各语言名称"
+#settings-problems [虫害] > [保存]: closed
+#settings-problems [虫害]: dialog "各语言名称"
+#settings-problems [删除]: dialog "删除"虫害"？"
+#settings-problems [病害]: no visible change
+#settings-problems [病害] > [还原]: dialog "各语言名称"
+#settings-problems [病害] > [全部还原]: dialog "各语言名称"
+#settings-problems [病害] > [保存]: closed
+#settings-problems [病害]: dialog "各语言名称"
+#settings-problems [树干裂开]: no visible change
+#settings-problems [树干裂开] > [还原]: dialog "各语言名称"
+#settings-problems [树干裂开] > [全部还原]: dialog "各语言名称"
+#settings-problems [树干裂开] > [保存]: closed
+#settings-problems [树干裂开]: dialog "各语言名称"
+#settings-problems [积水]: no visible change
+#settings-problems [积水] > [还原]: dialog "各语言名称"
+#settings-problems [积水] > [全部还原]: dialog "各语言名称"
+#settings-problems [积水] > [保存]: closed
+#settings-problems [积水]: dialog "各语言名称"
+#settings-problems [落果]: no visible change
+#settings-problems [落果] > [还原]: dialog "各语言名称"
+#settings-problems [落果] > [全部还原]: dialog "各语言名称"
+#settings-problems [落果] > [保存]: closed
+#settings-problems [落果]: dialog "各语言名称"
+#settings-problems [其他]: no visible change
+#settings-problems [其他] > [还原]: dialog "各语言名称"
+#settings-problems [其他] > [全部还原]: dialog "各语言名称"
+#settings-problems [其他] > [保存]: closed
+#settings-problems [其他]: dialog "各语言名称"
+#settings-problems [首页]: opens #/home
+#settings-problems [工作 #]: opens #/tasks
+#settings-problems [新增]: opens #/report
+#settings-problems [问题]: opens #/problems
+#settings-problems [更多]: opens #/more
