@@ -29,7 +29,8 @@ async function openApp(tag, size) {
   const p = await b.newPage();
   const [w, h, touch] = size;
   await p.setViewport({width: w, height: h, isMobile: touch, hasTouch: touch});
-  p.on('pageerror', e => bad.push(`${tag} pageerror ${e.message}`));
+  p.on('pageerror', e => { console.log(`  [${tag} PAGEERROR] ${e.message}`); bad.push(`${tag} pageerror ${e.message}`); });
+  p.on('framenavigated', fr => { if (fr === p.mainFrame()) console.log(`  [${tag} navigated] ${fr.url()}`); });
   p.on('console', m => { if (['warning', 'error'].includes(m.type())) console.log(`  [${tag} console ${m.type()}] ${m.text().slice(0, 300)}`); });
   await p.goto(`${BASE}/management/index.html#/dash`, {waitUntil: 'domcontentloaded'});
   await p.waitForFunction(() => window.firebase && firebase.apps.length, {timeout: 20000});
@@ -77,11 +78,13 @@ for (const [name, size] of [['phone', [390, 844, true]], ['computer', [1440, 900
   await p.evaluate(() => App.go('stock')); await sleep(1200);
   await p.evaluate(() => firebase.firestore().terminate());
   await p.evaluate(() => App.go('dash')); await sleep(300);
-  const s0 = await look(p).catch(() => ({order: []}));
+  const s0 = await look(p).catch(e => { console.log('  look failed: ' + e.message); return {order: []}; });
   console.log(`${s0.order[0] === 'map' ? 'OK ' : 'BAD'} ${name} link stopped: layout kept right away (first card ${s0.order[0]})`);
   if (s0.order[0] !== 'map') bad.push(name + ' link stopped: layout fell back to ' + s0.order.join(','));
   await sleep(6000);
-  await p.waitForFunction(() => window.App && App.user && App.cur, {timeout: 30000});
+  await p.waitForFunction(() => window.App && App.user && App.cur, {timeout: 30000}).catch(async e => {
+    const st = await p.evaluate(() => ({url: location.href, user: !!(window.App && App.user), cur: window.App && App.cur && App.cur.id, txt: document.body.innerText.slice(0, 300)})).catch(x => ({err: x.message}));
+    console.log('  stuck after link stopped: ' + JSON.stringify(st)); throw e; });
   const again = await p.evaluate(() => !!sessionStorage.getItem('dp.dbReopen'));
   console.log(`${again ? 'OK ' : 'BAD'} ${name} link stopped: app opened itself again`);
   if (!again) bad.push(name + ' link stopped: app did not open again');

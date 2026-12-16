@@ -196,8 +196,13 @@
       // the own phone number is kept in contacts/{uid} (only a few people may read others' numbers)
       let prof, phone = '';
       const out = () => emit(prof ? {...prof, phone: phone || prof.phone || ''} : null);
-      unsub = db.collection('users').doc(u.uid).onSnapshot(s => { prof = s.exists && s.data().active !== false ? {uid: u.uid, ...s.data()} : null; out(); }, () => emit(null));
-      unsubC = db.collection('contacts').doc(u.uid).onSnapshot(s => { const p = s.exists ? s.data().phone || '' : ''; if (p === phone) return; phone = p; if (prof) out(); }, () => {});
+      // a read that fails because access was taken away signs out; any other failure (the phone's database link
+      // stopped) keeps the person signed in and lets the app open itself again
+      const lost = e => { const c = (e && e.code) || ''; if (!prof || c === 'permission-denied' || c === 'unauthenticated') return emit(null); try { window.DPStore && DPStore.onWatchErr && DPStore.onWatchErr(e, 'users'); } catch (x) {} };
+      try {
+        unsub = db.collection('users').doc(u.uid).onSnapshot(s => { prof = s.exists && s.data().active !== false ? {uid: u.uid, ...s.data()} : null; out(); }, lost);
+        unsubC = db.collection('contacts').doc(u.uid).onSnapshot(s => { const p = s.exists ? s.data().phone || '' : ''; if (p === phone) return; phone = p; if (prof) out(); }, () => {});
+      } catch (e) { lost(e); }
     });
   }
 
