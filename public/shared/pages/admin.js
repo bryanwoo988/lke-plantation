@@ -12,7 +12,7 @@
   // 类别 and 单位 can be put in order by dragging; the new order is only kept here until 保存排列 is pressed
   const ORD = {}, SORTABLE = ['stockKinds', 'units'];
   const savedList = k => k === 'stockKinds' ? (App.settings.stockKinds || L.DEFAULT_SETTINGS.stockKinds) : (App.settings[k] || []);
-  const curList = k => ORD[k] || savedList(k);
+  const curList = k => { const s = savedList(k); if (!ORD[k]) return s; return ORD[k].filter(x => s.includes(x)).concat(s.filter(x => !ORD[k].includes(x))); };
   const ordPending = () => SORTABLE.some(k => ORD[k]);
   let JUMP = null;   // a template just added: scroll to its card once it shows
 
@@ -23,10 +23,10 @@
     el.innerHTML = DPUI.mtitle(t('nav_settings')) + `<div class="settings"><nav class="snav">${TABS.map(([k, ic]) => `<button data-t="${k}">${icon(ic)}<span>${esc(t('set_' + k))}</span></button>`).join('')}</nav><div class="sbody" data-body></div></div>`;
     $('.snav', el).onclick = async e => { const b = e.target.closest('[data-t]'); if (!b || b.dataset.t === tab) return;
       if (ordPending()) { if (!(await ask(t('orderLeaveAsk'), {ok: t('orderDrop')}))) return; SORTABLE.forEach(k => delete ORD[k]); }
-      tab = b.dataset.t; history.replaceState(null, '', '#/settings?tab=' + tab); draw(); };
+      tab = b.dataset.t; history.replaceState(history.state, '', '#/settings?tab=' + tab); draw(); };
     App.leaveGuard = () => ordPending() ? t('orderLeaveAsk') : '';
     App.onLeave = () => SORTABLE.forEach(k => delete ORD[k]);
-    App.onData(() => { if (!document.activeElement || !el.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') draw(); });
+    App.onData(() => { if ($('.chips.sorting', el)) return; if (!document.activeElement || !el.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') draw(); });
     function draw() {
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === tab));
       const body = $('[data-body]', el); const S = App.settings;
@@ -101,11 +101,11 @@
         const base = curList(k), l = order.map(i => base[i]), same = l.join('\u0001') === savedList(k).join('\u0001');
         if (same) delete ORD[k]; else ORD[k] = l; draw(); }); });
       on('[data-ordx]', () => { SORTABLE.forEach(k => delete ORD[k]); draw(); });
-      on('[data-ordok]', async () => { const patch = {}; SORTABLE.forEach(k => { if (ORD[k]) patch[k] = ORD[k]; }); if (!Object.keys(patch).length) return;
+      on('[data-ordok]', async () => { const patch = {}; SORTABLE.forEach(k => { if (ORD[k]) patch[k] = curList(k); }); if (!Object.keys(patch).length) return;
         await saveS(patch, 'order'); SORTABLE.forEach(k => delete ORD[k]); draw(); });
       // simple lists
       $$('[data-addf]', body).forEach(f => f.onsubmit = e => { e.preventDefault(); const k = f.dataset.addf, v = f.elements.v.value.trim(); if (!v) return; const l = SORTABLE.includes(k) ? curList(k) : S[k] || []; if (l.includes(v)) return toast(t('alreadyThere'), true); delete ORD[k]; saveS({[k]: [...l, v]}, k); });
-      on('[data-rm]', async b => { const k = b.closest('[data-list]').dataset.list, l = (SORTABLE.includes(k) ? curList(k) : S[k] || []).slice(); const v = l[+b.dataset.rm]; if (await ask(t('removeAsk', {v: k === 'problemKinds' && BUILTIN_KINDS.includes(v) ? t('pk_' + v) : k === 'stockKinds' && window.stockKindName ? stockKindName(v) : v}), {ok: t('delete'), danger: true})) { l.splice(+b.dataset.rm, 1); saveS({[k]: l}, k); } });
+      on('[data-rm]', async b => { const k = b.closest('[data-list]').dataset.list, l = (SORTABLE.includes(k) ? curList(k) : S[k] || []).slice(); const v = l[+b.dataset.rm]; if (await ask(t('removeAsk', {v: k === 'problemKinds' && BUILTIN_KINDS.includes(v) ? t('pk_' + v) : k === 'stockKinds' && window.stockKindName ? stockKindName(v) : v}), {ok: t('delete'), danger: true})) { l.splice(+b.dataset.rm, 1); delete ORD[k]; saveS({[k]: l}, k); } });
       // measurement items
       const readM = () => $$('[data-mi]', body).map(c => { const g = f => c.querySelector(`[data-f="${f}"]`); const old = (S.measureItems || [])[+c.dataset.mi] || {}; return {id: old.id || 'm' + DP.newId().slice(-6), name: g('name').value.trim(), unit: g('unit').value.trim(), min: g('min').value === '' ? null : +g('min').value, max: g('max').value === '' ? null : +g('max').value, onDash: g('onDash').checked}; });
       on('[data-addm]', () => saveS({measureItems: [...readM(), {id: 'm' + DP.newId().slice(-6), name: t('newItem'), unit: '', min: null, max: null, onDash: false}]}, 'measureItems'));

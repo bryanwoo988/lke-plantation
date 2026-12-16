@@ -73,12 +73,13 @@
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== '')).toString();
     const h = '#/' + id + (qs ? '?' + qs : '');
     if (location.hash === h) return render();
-    replace ? history.replaceState(null, '', h) : (location.hash = h);
+    replace ? history.replaceState(history.state, '', h) : (location.hash = h);
     if (replace) render();
   };
   App.back = fallback => { if (history.length > 1) history.back(); else App.go(fallback || App.cfg.home(App.user)); };
   let shell = null;
-  let shownHash = location.hash, asking = false;
+  // every history entry gets a number, so a leave that is called off can step back to the page it left (Back button or link alike)
+  let histAt = history.state && history.state.i != null ? history.state.i : 0, asking = false, undoing = false;
   function allowed(p) { return p && (!p.perm || App.can(p.perm)) && (!p.show || p.show(App.user)); }
   function render(keep) {
     if (!shell) return;
@@ -88,7 +89,8 @@
     let p = App.pages[id];
     if (!allowed(p)) { id = App.cfg.home(App.user); p = App.pages[id]; params = {}; }
     if (App.onLeave && (!App.cur || App.cur.id !== id)) try { App.onLeave(); } catch (e) { console.error(e); }
-    App.leaveGuard = null; App.onLeave = null; shownHash = location.hash;
+    App.leaveGuard = null; App.onLeave = null;
+    if (history.state && history.state.i != null) histAt = history.state.i; else { histAt += 1; history.replaceState({i: histAt}, ''); }
     App.cur = {id, params};
     if (!keep) window.scrollTo(0, 0);
     const title = typeof p.title === 'function' ? p.title(params) : t(p.title);
@@ -109,12 +111,13 @@
   });
   // a page with unsaved changes sets App.leaveGuard = () => question; leaving then asks first (and the browser asks when the tab is closed)
   addEventListener('hashchange', async () => {   // never pass the event on: render(keep) takes an object of choices to keep
-    const q = !asking && App.leaveGuard && App.leaveGuard();
+    if (undoing) { undoing = false; return; }   // the step back after a called-off leave: the page is still on screen
+    if (asking) return;
+    const q = App.leaveGuard && App.leaveGuard();
     if (q) {
-      const to = location.hash; asking = true; history.replaceState(null, '', shownHash);
-      const ok = await DPUI.ask(q, {ok: t('orderDrop')}); asking = false;
-      if (!ok) return;
-      history.replaceState(null, '', to);
+      const at = history.state && history.state.i != null ? history.state.i : null;
+      asking = true; const ok = await DPUI.ask(q, {ok: t('orderDrop')}); asking = false;
+      if (!ok) { const d = at == null ? -1 : histAt - at; if (d) { undoing = true; history.go(d); } return; }
     }
     render();
   });

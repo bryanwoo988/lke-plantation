@@ -164,7 +164,10 @@
           if (med && med.half()) return DPUI.miss($('.matsbox', sf), t('matHalf'));
           const miss = TaskOps.missing(tk, vals, med ? med.get().mats : undefined);
           // also take the page to the first required field still empty, so nobody has to scroll up to find it
-          if (miss.length) { const first = $$('.field', sf).find(x => x.querySelector('em') && [...x.querySelectorAll('input,select,textarea')].some(i => i.type !== 'checkbox' && !String(i.value).trim())) || (med && !med.get().mats.length ? $('.matsbox', sf) : null); if (first) DPUI.miss(first, miss[0]); }
+          if (miss.length) { const first = $$('.field', sf).find(x => x.querySelector('em') && [...x.querySelectorAll('input,select,textarea')].some(i => i.type !== 'checkbox' && !String(i.value).trim()));
+            const lab = first && first.querySelector('span'), name = lab ? lab.textContent.replace('*', '').trim() : '';
+            if (first) DPUI.miss(first, t('needField', {f: name}));
+            else if (med && L.mode(ty, 'mats') === 'required' && !med.get().mats.length) DPUI.miss($('.matsbox', sf), t('needField', {f: t('f_mats')})); }
           if (miss.length) return sheet({title: t('notYet'), body: `<ul class="misslist">${miss.map(m => `<li>${icon('alert')}${esc(m)}</li>`).join('')}</ul>`, foot: `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
           if (!(await DPUI.ask(t('submitAsk'), {ok: t('submit')}))) return;
           busy = true; $('[data-submit]', sf).disabled = true;

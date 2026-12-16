@@ -254,7 +254,7 @@
             <div class="row duerow"><span class="inwrap sm"><input type="number" name="days" min="1" max="${L.MAX_DAYS}" inputmode="numeric" value="${st.days}"><b class="post">${esc(t('days'))}</b></span><span class="muted">→ ${esc(t('dueDate'))}</span><input type="date" name="due" value="${esc(DP.addDays(st.date, st.days - 1))}" min="${esc(st.date)}" style="max-width:190px"></div>
             <small>${esc(t('dueHint'))}</small></div>
           <div data-pastbox></div>
-          <div class="field"><span>${esc(t('assignees'))}<em>*</em></span>${ws.length ? `<div class="people-pick" data-who>${ws.map(u => `<button type="button" class="pp ${st.who.has(u.id) ? 'on' : ''}" data-u="${u.id}">${av(u, 'sm')}<span>${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>${icon('check')}</button>`).join('')}</div>` : `<div class="note">${icon('info')}<span>${esc(t('noWorkersHere'))}</span></div>`}</div></div></div>
+          <div class="field" data-whofield><span>${esc(t('assignees'))}<em>*</em></span>${ws.length ? `<div class="people-pick" data-who>${ws.map(u => `<button type="button" class="pp ${st.who.has(u.id) ? 'on' : ''}" data-u="${u.id}">${av(u, 'sm')}<span>${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>${icon('check')}</button>`).join('')}</div>` : `<div class="note">${icon('info')}<span>${esc(t('noWorkersHere'))}</span></div>`}</div></div></div>
         <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">4</span><h3>${esc(t('instructions'))}</h3></div>
           <div class="stack">${ty && ty.kind === 'block' && L.mode(ty, 'amount') !== 'off' ? `<label class="field"><span>${esc(t('planAmount'))}</span><input name="amount" placeholder="${esc(t('planAmountPh'))}"></label>` : ''}
           ${ty && L.mode(ty, 'product') !== 'off' ? `<label class="field"><span>${esc(t('f_product'))}</span><select name="product"><option value=""></option>${App.stockItems.map(i => `<option value="${i.id}">${esc(DPLogic.itemName(i))}</option>`).join('')}</select></label>
@@ -298,7 +298,7 @@
       f.onsubmit = async e => {
         e.preventDefault(); save();
         if (!ty) return;
-        if (!st.who.size) return DPUI.miss($('[data-who]', el) || $('button.primary', f), t('pickPeopleFirst'));
+        if (!st.who.size) return DPUI.miss($('[data-who]', el) || $('[data-whofield]', el), t('pickPeopleFirst'));
         if (med && med.half()) return DPUI.miss($('[data-matsed]', el), t('matHalf'));
         const mats = med ? med.get() : {mats: []}, done = pastDone();
         if (med && L.mode(ty, 'mats') === 'required' && done && !mats.mats.length) return DPUI.miss($('[data-matsed]', el), t('needField', {f: t('f_mats')}));

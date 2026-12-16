@@ -138,7 +138,8 @@
     toast(msg, true);
     const el = typeof target === 'string' ? document.querySelector(target) : target;
     if (!el || !el.isConnected) return;
-    const f = el.closest('.field, .fieldrow, .matsbox') || el;
+    const f = el.closest('.field, .fieldrow, .matsbox') || (el.matches('button,input,select,textarea') ? null : el);
+    if (!f) return;
     $$('.miss').forEach(x => { x.classList.remove('miss'); const m = x.querySelector(':scope > .misstext'); if (m) m.remove(); });
     f.classList.add('miss');
     const m = document.createElement('small'); m.className = 'misstext'; m.textContent = msg; f.appendChild(m);
