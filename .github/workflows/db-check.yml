@@ -15,4 +15,5 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           cd functions && npm install --silent && cd ..
           NODE_PATH=functions/node_modules node tools/check/db-count.js
+          NODE_PATH=functions/node_modules node tools/check/db-dash.js
           shred -u "$RUNNER_TEMP/sa.json"
