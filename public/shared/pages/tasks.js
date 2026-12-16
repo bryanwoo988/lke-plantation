@@ -169,8 +169,7 @@
       el.innerHTML = `
         <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>
           <button class="btn line sm" data-copy>${icon('copy')}${esc(t('copyTask'))}</button>
-          ${['todo', 'doing', 'returned'].includes(tk.status) ? `<button class="btn line sm" data-edit>${icon('edit')}${esc(t('editTask'))}</button>` : ''}
-          ${tk.status !== 'approved' ? `<button class="btn danger sm" data-cancel>${icon('trash')}${esc(t('cancelTask'))}</button>` : ''}</div>
+          ${['todo', 'doing', 'returned'].includes(tk.status) ? `<button class="btn line sm" data-edit>${icon('edit')}${esc(t('editTask'))}</button>` : ''}</div>
         <div class="hero-card">
           <span class="h-ic">${icon(ty.icon || 'tasks')}</span>
           <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(PC.taskWhere(tk))} · ${esc(PC.daysText(tk))}</p></div>
@@ -209,7 +208,8 @@
             </div>` : ''}
             <div class="card"><div class="card-h"><h3>${esc(t('history'))}</h3></div><div class="timeline">${historyHtml(tk, edits)}</div></div>
           </div>
-        </div>`;
+        </div>
+        ${tk.status !== 'approved' ? `<div class="cancelrow"><button class="btn danger" data-cancel>${icon('trash')}${esc(t('cancelTask'))}</button></div>` : ''}`;
       PC.wirePhotos(el, tk, {col: 'tasks', id: tk.id});
       PC.wireRowPhotos(el, tk, {title: eid => { const e = entries.find(x => x.id === eid); return e ? L.treeCode(e.tree) : ''; }});
       const on = (s, f) => { const b = $(s, el); if (b) b.onclick = f; };

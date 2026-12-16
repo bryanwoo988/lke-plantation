@@ -1486,3 +1486,6 @@ dialog.mk::backdrop{background:#000}
 .smkey .k.dot{background:#5b6b63;box-shadow:0 0 0 2px #fff,0 0 0 3px #c9d3ce}
 .smkey .k.out{border:2px solid #e0393e;width:16px;height:16px}
 .leaflet-tooltip.smtip{padding:2px 7px;font-size:12px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+
+.cancelrow{display:flex;justify-content:center;margin:28px 0 8px}
+.cancelrow .btn{min-width:200px}
