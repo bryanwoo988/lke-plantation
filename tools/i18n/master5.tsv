@@ -182,7 +182,7 @@ itemAlias	Other name or English name	别名或英文名	Nama lain atau nama Ingg
 itemAliasPh	For example: Alanda (optional)	例如 Alanda（可不填）	Contoh: Alanda (pilihan)
 backfillDone	Already done (record a past task)	已经做完了（补录）	Sudah siap (rekod tugas lalu)
 backfillDoneNote	Saved as finished on these past dates, by the people chosen. The materials go into Usage Records on those days.	会直接记成已完成，日期就是上面的日子，做的人就是选的人；用料会记在那几天的用量记录	Disimpan sebagai siap pada tarikh lalu ini, oleh pekerja yang dipilih. Bahan masuk ke Rekod Penggunaan pada hari-hari itu.
-backfillSaved	{n} task(s) recorded. You can enter the next one.	已补录 {n} 个任务，可以接着填下一笔	{n} tugas direkod. Anda boleh isi yang seterusnya.
+backfillSaved	{n} task(s) recorded. The form is cleared for the next one.	已补录 {n} 个任务。表格已清空，可以填下一笔	{n} tugas direkod. Borang sudah dikosongkan untuk yang seterusnya.
 # 1.4.9: copy a usage record, one usage record over several days
 copyRecord	Copy	复制	Salin
 dateTo	To date	到哪天	Hingga tarikh

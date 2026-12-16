@@ -102,7 +102,7 @@ DP.words("en", {
 "backfillDone": "Already done (record a past task)",
 "backfillDoneNote": "Saved as finished on these past dates, by the people chosen. The materials go into Usage Records on those days.",
 "backfillHint": "Past dates are fine for old records.",
-"backfillSaved": "{n} task(s) recorded. You can enter the next one.",
+"backfillSaved": "{n} task(s) recorded. The form is cleared for the next one.",
 "badCode": "Wrong code. Please try again.",
 "badLatLng": "Please type it like 3.8123, 101.8567",
 "badName": "Please enter a name",

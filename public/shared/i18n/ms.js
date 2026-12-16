@@ -102,7 +102,7 @@ DP.words("ms", {
 "backfillDone": "Sudah siap (rekod tugas lalu)",
 "backfillDoneNote": "Disimpan sebagai siap pada tarikh lalu ini, oleh pekerja yang dipilih. Bahan masuk ke Rekod Penggunaan pada hari-hari itu.",
 "backfillHint": "Tarikh lepas boleh untuk rekod lama.",
-"backfillSaved": "{n} tugas direkod. Anda boleh isi yang seterusnya.",
+"backfillSaved": "{n} tugas direkod. Borang sudah dikosongkan untuk yang seterusnya.",
 "badCode": "Kod salah. Sila cuba lagi.",
 "badLatLng": "Sila taip seperti 3.8123, 101.8567",
 "badName": "Sila masukkan nama",

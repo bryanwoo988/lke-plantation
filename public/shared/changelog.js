@@ -1,5 +1,10 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.16', date: '2026-12-16', items: {
+    'zh-Hans': ["补录旧工作：按「派出」后表格会清空，不会再留着上一笔的园地、人和用料。要用上一笔的用料，可以按「复制上次配方」。", "首页「用量记录」：设定按钮移到标题那一排，园地名字有位置完整显示。卡片设了高度时，类别那一排不再被压扁，右边也不再有灰色直线。", "工作列表：「新到旧」按钮放在第一天（例如「今天」）那一行的右边，不再自己占一排。"],
+    'zh-Hant': ["補錄舊工作：按「派出」後表格會清空，不會再留着上一筆的園地、人和用料。要用上一筆的用料，可以按「複製上次配方」。", "首頁「用量記錄」：設定按鈕移到標題那一排，園地名字有位置完整顯示。卡片設了高度時，類別那一排不再被壓扁，右邊也不再有灰色直線。", "工作列表：「新到舊」按鈕放在第一天（例如「今天」）那一行的右邊，不再自己佔一排。"],
+    en: ["Back-filling old work: after you press Send the form is cleared, so the last record's site, people and materials no longer stay. To reuse the last materials, press \"Copy last recipe\".", "Dashboard Usage Records: the settings button moved to the title row, so the site name has room. When the card has a set height, the type row is no longer squashed and the grey line on the right is gone.", "Task list: the \"Newest first\" button sits at the right of the first day's row (for example \"Today\"), not on a row of its own."],
+    ms: ["Rekod kerja lama: selepas tekan Hantar, borang dikosongkan, jadi tapak, orang dan bahan rekod sebelumnya tidak lagi kekal. Untuk guna semula bahan terakhir, tekan \"Salin resipi terakhir\".", "Rekod Penggunaan di papan utama: butang tetapan dipindah ke baris tajuk, jadi nama tapak muat. Bila kad ada ketinggian tetap, baris jenis tidak lagi terhimpit dan garis kelabu di kanan sudah tiada.", "Senarai kerja: butang \"Terbaru dahulu\" di kanan baris hari pertama (contohnya \"Hari ini\"), bukan di barisnya sendiri."]}},
   {v: '1.4.15', date: '2026-12-16', items: {
     'zh-Hans': ["工作里的「用料」：在手机上，物品栏占整行，数量栏放在下一行，提示字不会再被切掉。", "选物品的清单现在放在物品栏下面，会把按钮往下推，不再盖住「复制上次配方」。按物品栏时它会移到上面，清单不会被键盘挡住。", "物品按字母排序。还没打字时列出全部物品，打字后找得到的放前面，同样按字母排。"],
     'zh-Hant': ["工作裏的「用料」：在手機上，物品欄佔整行，數量欄放在下一行，提示字不會再被切掉。", "選物品的清單現在放在物品欄下面，會把按鈕往下推，不再蓋住「複製上次配方」。按物品欄時它會移到上面，清單不會被鍵盤擋住。", "物品按字母排序。還沒打字時列出全部物品，打字後找得到的放前面，同樣按字母排。"],

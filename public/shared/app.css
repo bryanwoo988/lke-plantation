@@ -904,6 +904,8 @@ dialog.viewer::backdrop{background:transparent}
 .wcard.fixed .wbody{flex:1 1 auto;min-height:0;overflow:auto;overflow-x:hidden;display:flex;flex-direction:column}
 /* a card with a set height scrolls inside; its rows keep their own height (iPhone squashed the chips row to a sliver) */
 .wcard.fixed .wbody>*{flex-shrink:0}
+/* no grey scroll line down the card's right edge (Bryan 12-16); the card still scrolls with a finger */
+.wcard.fixed .wbody{scrollbar-width:none}.wcard.fixed .wbody::-webkit-scrollbar{display:none}
 .wcard.fixed .mapbox.dashmap{flex:1 1 auto;height:auto;min-height:160px}
 .wcard .card-h .row{gap:6px}
 .dash.editing .wcard{outline-color:var(--line-2)}
@@ -1319,7 +1321,7 @@ html.wdragging .leaflet-container *{pointer-events:none}
 .uday-ax{stroke:var(--line);stroke-width:1}
 .uday-t{font-size:9.5px;fill:var(--ink-3);font-weight:600}
 .uday-hit{fill:transparent;cursor:pointer}
-.ubar-k{margin-bottom:6px}
+.ubar-k{margin:0 0 6px;padding-left:0;padding-right:0}
 .ubar-k .chip{height:32px;padding:0 12px;font-size:13px}
 .ubars{display:flex;flex-direction:column}
 .ubar{display:grid;grid-template-columns:minmax(70px,34%) 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 6px;border-radius:10px;font-size:14px;transition:background .15s}

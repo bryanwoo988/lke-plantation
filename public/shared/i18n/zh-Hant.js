@@ -102,7 +102,7 @@ DP.words("zh-Hant", {
 "backfillDone": "已經做完了（補錄）",
 "backfillDoneNote": "會直接記成已完成，日期就是上面的日子，做的人就是選的人；用料會記在那幾天的用量記錄",
 "backfillHint": "舊記錄可以選過去的日期。",
-"backfillSaved": "已補錄 {n} 個任務，可以接着填下一筆",
+"backfillSaved": "已補錄 {n} 個任務。表格已清空，可以填下一筆",
 "badCode": "驗證碼錯誤，請再試一次。",
 "badLatLng": "請照這個格式輸入：3.8123, 101.8567",
 "badName": "請輸入名字",

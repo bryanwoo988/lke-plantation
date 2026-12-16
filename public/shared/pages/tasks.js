@@ -499,8 +499,9 @@
         let last = null;
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
           last = await TaskOps.create({type: ty.id, site: ty.kind === 'block' && b ? (App.blocks.find(x => x.id === b) || {}).site || st.site : st.site, sites: ty.kind === 'block' && b ? null : st.sites, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, done, workerFinish: !!st.wfin});
-        // 补录 many in a row: stay here with the same template, garden, people and 用料, starting the day after
-        if (done) { toast(t('backfillSaved', {n: ty.kind === 'block' ? blocks.length : 1})); const nx = DP.addDays(st.date, st.days); st.done = nx < DP.today() ? null : false; st.date = nx < DP.today() ? nx : st.date; calMon = st.date.slice(0, 7); pick = 'start'; st.mats = mats; st.note = ''; st.from = null; draw(); el.scrollIntoView && window.scrollTo(0, 0); return; }
+        // 补录 many in a row: stay on this page with a clean form (Bryan 12-16: the old choices staying made him afraid of
+        // entering something wrong). 「复制上次配方」 in 用料 still brings back the last materials when he wants them.
+        if (done) { toast(t('backfillSaved', {n: ty.kind === 'block' ? blocks.length : 1})); Object.assign(st, {type: '', site: App.site(), sites: [App.site()].filter(Boolean), blocks: new Set(), date: DP.today(), days: 1, who: new Set(), trees: '', note: '', done: null, mats: null, plan: {}, recipe: false, from: null, wfin: false}); med = null; calMon = st.date.slice(0, 7); pick = 'start'; draw(); window.scrollTo(0, 0); return; }
         toast(t('taskSent', {n: ty.kind === 'block' ? blocks.length : 1}));
         App.go('tasks', {range: st.date <= DP.today() ? 'today' : st.date === DP.addDays(DP.today(), 1) ? 'tomorrow' : 'upcoming'}); // show the list the new task is in
       };
