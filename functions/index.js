@@ -277,6 +277,15 @@ exports.smsHealth = onCall({secrets: twilioSecrets}, async req => {
   } catch (e) { return {ok: false, status: 0, cat: 'down'}; }
 });
 
+// A phone reports a database list that stopped working (code and message only, no data), so the cause can be read
+// in the function log (logs.yml). Signed-in people only; short fields; nothing is stored.
+exports.clientLog = onCall({memory: '128MiB', maxInstances: 2}, async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'login');
+  const d = req.data || {}, s = (x, n) => String(x == null ? '' : x).slice(0, n);
+  console.warn('clientLog', JSON.stringify({u: s(req.auth.uid, 6), what: s(d.what, 20), c: s(d.c, 30), code: s(d.code, 60), msg: s(d.msg, 300), page: s(d.page, 30), v: s(d.v, 12), ua: s(d.ua, 160)}));
+  return {ok: true};
+});
+
 // When Super Admin changes or removes a custom role, everyone who has it gets the new permissions.
 exports.syncRolePerms = onDocumentWritten('settings/app', async ev => {
   const before = (ev.data.before && ev.data.before.data()) || {}, after = (ev.data.after && ev.data.after.data()) || {};

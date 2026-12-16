@@ -72,7 +72,21 @@ for (const [name, size] of [['phone', [390, 844, true]], ['computer', [1440, 900
   await p2.evaluate(() => App.refreshAll()); await check(p2, name + ' second copy after refresh', true, 3000);
   await p.bringToFront(); await check(p, name + ' first copy after the second refreshed', true, 1500);
   await p.evaluate(() => App.refreshAll()); await check(p, name + ' first copy refresh with two open', true, 3000);
-  await p2.close(); await p.close();
+  await p2.close();
+  // the phone's database link stops answering (as on Bryan's iPhone): stopped here on purpose, then the dashboard is opened
+  await p.evaluate(() => App.go('stock')); await sleep(1200);
+  await p.evaluate(() => firebase.firestore().terminate());
+  await p.evaluate(() => App.go('dash')); await sleep(300);
+  const s0 = await look(p).catch(() => ({order: []}));
+  console.log(`${s0.order[0] === 'map' ? 'OK ' : 'BAD'} ${name} link stopped: layout kept right away (first card ${s0.order[0]})`);
+  if (s0.order[0] !== 'map') bad.push(name + ' link stopped: layout fell back to ' + s0.order.join(','));
+  await sleep(6000);
+  await p.waitForFunction(() => window.App && App.user && App.cur, {timeout: 30000});
+  const again = await p.evaluate(() => !!sessionStorage.getItem('dp.dbReopen'));
+  console.log(`${again ? 'OK ' : 'BAD'} ${name} link stopped: app opened itself again`);
+  if (!again) bad.push(name + ' link stopped: app did not open again');
+  await check(p, name + ' after opening again by itself', true, 3000);
+  await p.close();
   await db.collection('tasks').get().then(s => Promise.all(s.docs.map(d => d.ref.delete())));
   await db.collection('stockMoves').get().then(s => Promise.all(s.docs.map(d => d.ref.delete())));
 }

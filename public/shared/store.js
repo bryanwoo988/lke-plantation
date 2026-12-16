@@ -64,7 +64,7 @@
   const demoStore = {
     watch(c, cb, q) { const x = {cb: l => cb(inDemo(l)), q}; (listeners[c] = listeners[c] || []).push(x); setTimeout(() => x.cb(applyQ(listOf(c), q)), 0); return () => { listeners[c] = listeners[c].filter(y => y !== x); }; },
     async list(c, q) { return inDemo(applyQ(listOf(c), q)); },
-    watchDoc(c, id, cb) { return demoStore.watch(c, l => cb(l.find(x => x.id === id) || null)); },
+    watchDoc(c, id, cb) { return demoStore.watch(c, l => cb(l.find(x => x.id === id) || null)); },   // (no errors in demo)
     async get(c, id) { const d = colOf(c)[id]; return d ? fromDb({id, ...d}) : null; },
     async set(c, id, data, merge = true) { data = chk(data); const col = colOf(c); col[id] = clean(merge ? deep(col[id], {...data, updatedAt: now(), updatedBy: who()}) : {...strip(data), updatedAt: now(), updatedBy: who()}); save(); emit(c); },
     async add(c, data) { const id = newId(); await demoStore.set(c, id, {...data, createdAt: data.createdAt || now(), createdBy: data.createdBy || who()}, false); return id; },
@@ -98,9 +98,17 @@
   if (!demo && typeof document !== 'undefined') { setTimeout(checkLeft, 2500); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkLeft(); }); }
   const track = p => { pendingWrites++; DPStore.onPending && DPStore.onPending(); return p.finally(() => { pendingWrites--; DPStore.onPending && DPStore.onPending(); }); };
   const fsStore = {
-    watch(c, cb, q, onErr) { return build(c, q).onSnapshot({includeMetadataChanges: false}, s => cb(docs(s)), e => { console.warn(c, e); if (onErr) onErr(e); }); },
+    // a list that stops (or cannot start) tells the app (DPStore.onWatchErr), so it can open the database link again
+    watch(c, cb, q, onErr) {
+      const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); };
+      try { return build(c, q).onSnapshot({includeMetadataChanges: false}, s => cb(docs(s)), fail); } catch (e) { fail(e); return () => {}; }
+    },
     async list(c, q) { return docs(await build(c, q).get()); },
-    watchDoc(c, id, cb) { return ref(c).doc(id).onSnapshot(s => cb(s.exists ? fromDb({id: s.id, ...s.data()}) : null), e => { console.warn(c, e); cb(null); }); },
+    // onErr given: a failed read is not passed on as "no such record" (the dashboard layout must not fall back to default)
+    watchDoc(c, id, cb, onErr) {
+      const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); else cb(null); };
+      try { return ref(c).doc(id).onSnapshot(s => cb(s.exists ? fromDb({id: s.id, ...s.data()}) : null), fail); } catch (e) { fail(e); return () => {}; }
+    },
     async get(c, id) { const s = await ref(c).doc(id).get(); return s.exists ? fromDb({id, ...s.data()}) : null; },
     // writes resolve right away when offline (Firestore queues them); the promise only tracks the upload
     // a bad-data error comes back to the caller right away (and is shown); an upload error is shown when it happens
@@ -163,8 +171,8 @@
       if (c !== 'tasks' || !d) return d;
       return mergeRows(d, (await rowsFor([id]))[id]);
     },
-    watchDoc(c, id, cb) {
-      if (c !== 'tasks') return base.watchDoc(c, id, cb);
+    watchDoc(c, id, cb, onErr) {
+      if (c !== 'tasks') return base.watchDoc(c, id, cb, onErr);
       let tk, got = false, rows = null;
       const emit = () => { if (got && rows) cb(tk ? mergeRows(tk, rows) : null); };
       const a = base.watchDoc(c, id, d => { tk = d; got = true; emit(); });

@@ -201,3 +201,7 @@ orderUnsaved	The new order is not saved yet.	新的排列还没保存。	Susunan
 orderSave	Save order	保存排列	Simpan susunan
 orderLeaveAsk	The new order is not saved. Leave without saving?	新的排列还没保存，不保存就离开吗？	Susunan baharu belum disimpan. Keluar tanpa simpan?
 orderDrop	Leave without saving	不保存，离开	Keluar tanpa simpan
+# 1.4.10: the phone's database link stops answering → open the app again by itself
+dbReconnect	The connection to this phone's data stopped. Opening the app again…	手机里的数据连接断了，正在重新打开 app…	Sambungan data telefon terputus. Membuka semula app…
+dbReopenAsk	The connection to this phone's data stopped. When uploading is done, please close the app and open it again	手机里的数据连接断了。等上传完，请关掉 app 再打开	Sambungan data telefon terputus. Selepas muat naik selesai, sila tutup app dan buka semula
+usageLoadFail	Usage can't be read right now. Reconnecting…	用量暂时读取不到，正在重新连接…	Penggunaan tidak dapat dibaca sekarang. Menyambung semula…

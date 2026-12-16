@@ -24,7 +24,9 @@
   const MEMO = {};
   App.page('dash', {title: 'nav_dash', icon: 'dash', render(el) {
     const uid = App.user.uid;
-    let pref = {order: WIDGETS.map(w => w.id), hidden: [], lay: {}}, editing = false, site = App.site();
+    const LAY_KEY = 'dp.dash.' + uid, layNow = () => { try { const d = JSON.parse(DP.ls.get(LAY_KEY) || 'null'); return d && Array.isArray(d.order) ? d : null; } catch (e) { return null; } };
+    let pref = {order: WIDGETS.map(w => w.id), hidden: [], lay: {}, ...(layNow() || {})}, editing = false, site = App.site();
+    WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); });
     let tasks = [], probs = [], reviews = [], meas = [], moves = [], news = [], seasons = {}, mapApi = null;
     const D = {};
     el.innerHTML = `<div class="dash-h"><div><h1>${esc(t('helloName', {n: DP.firstName(App.user.name)}))}</h1><p class="muted">${esc(fmt.day(DP.today()))}</p></div>${DPUI.refreshBtn()}
@@ -32,10 +34,10 @@
     const box = $('[data-dash]', el);
     if (App.smsWarn) App.smsWarn(el, box);
     let lastDash = null; // only a change to the dashboard layout redraws it (the map lock is saved in the same place)
-    App.keep(DPStore.watchDoc('prefs', uid, d => { const k = JSON.stringify((d && d.dash) || null); if (k === lastDash) return; lastDash = k; if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || [], lay: d.dash.lay || {}}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); } draw(); }));
+    App.keep(DPStore.watchDoc('prefs', uid, d => { const k = JSON.stringify((d && d.dash) || null); if (k === lastDash) return; lastDash = k; if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || [], lay: d.dash.lay || {}}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); DP.ls.set(LAY_KEY, JSON.stringify(pref)); } draw(); }, () => {}));
     $('select[data-site]', el).onchange = e => { site = e.target.value; App.setSite(site); loadSite(); draw(); };
     $('[data-edit]', el).onclick = () => { if (endDrag) endDrag(true); editing = !editing; $('[data-edit] span', el).textContent = editing ? t('done') : t('customize'); $('[data-edit]', el).classList.toggle('primary', editing); $('[data-edit]', el).classList.toggle('line', !editing); $('[data-reset]', el).hidden = !editing; draw(); };
-    const save = () => DPStore.set('prefs', uid, {dash: pref});
+    const save = () => { DP.ls.set(LAY_KEY, JSON.stringify(pref)); return DPStore.set('prefs', uid, {dash: pref}); };
     // small layout by screen width, not by device: a folded foldable uses it, unfolded uses the big one
     const LK = () => window.innerWidth < 600 ? 'ph' : 'lg';
     const lay = () => { const k = LK(); if (!pref.lay[k]) pref.lay = {...pref.lay, [k]: {size: {}}}; return pref.lay[k]; };
@@ -48,8 +50,8 @@
     if (App.can('trees')) App.watch('reviews', {where: [['status', '==', 'open']]}, l => { reviews = App.isMgmt() ? l : l.filter(x => App.mySites().includes(x.site)); draw(); });
     App.watch('announcements', {order: ['at', 'desc'], limit: 5}, l => { news = l; draw(); });
     // stock in/out needs every move for the balances; 用量记录 only needs the months shown (more are read when going back)
-    let movesUn = null, movesFrom = '';
-    const watchMoves = from => { if (movesUn) movesUn(); movesFrom = from; movesUn = App.watch('stockMoves', from ? {where: [['date', '>=', from + '-01']]} : {}, l => { moves = l; draw(); }); };
+    let movesUn = null, movesFrom = '', movesBad = false;
+    const watchMoves = from => { if (movesUn) movesUn(); movesFrom = from; movesUn = App.watch('stockMoves', from ? {where: [['date', '>=', from + '-01']]} : {}, l => { moves = l; movesBad = false; draw(); }, () => { movesBad = true; draw(); }); };
     if (App.can('stock')) { const d0 = new Date(); d0.setDate(1); d0.setMonth(d0.getMonth() - 2); watchMoves(App.usageMode() ? DP.ymd(d0).slice(0, 7) : ''); }
     let measUn = null;
     function loadSite() { if (measUn) measUn(); measUn = App.watch('measurements', {where: [['site', '==', site]], order: ['date', 'desc'], limit: 200}, l => { meas = l.filter(x => !x.deleted); draw(); }); }
@@ -132,6 +134,7 @@
       const head = `<div class="ubar-h"><div class="row nowrap"><button class="iconbtn sm" data-um="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b class="ubar-m">${esc(fmt.month(U.month))}</b><button class="iconbtn sm" data-um="1" aria-label="${esc(t('nextMonth'))}" ${U.month >= PC.monthOf() ? 'disabled' : ''}>${icon('chevR')}</button></div>
         <select class="sm" data-us><option value="">${esc(t('allSites'))}</option>${App.mySites().map(s => `<option value="${esc(s)}" ${U.site === s ? 'selected' : ''}>${esc(App.siteName(s))}</option>`).join('')}</select></div>
         <div class="chips scroll ubar-k"><button class="chip ${U.kind ? '' : 'on'}" data-uk="">${esc(t('all'))}</button>${kinds.map(k => `<button class="chip ${U.kind === k ? 'on' : ''}" data-uk="${esc(k)}">${esc(kn(k))}</button>`).join('')}</div>`;
+      if (!rows.length && movesBad) return head + empty('alert', t('usageLoadFail'));
       if (!rows.length) return head + empty('box', t('usageNoneMonth'), '', App.can('stock') ? `<button class="btn sm primary" data-go="stock">${icon('plus')}${esc(t('usageAdd'))}</button>` : '');
       return head + `<div class="ubars">${rows.map(r => {
         const pct = maxU[r.it.unit || ''] ? Math.max(3, r.qty / maxU[r.it.unit || ''] * 100) : 0, open = U.open === r.id;
@@ -356,7 +359,7 @@
         });
       });
     }
-    $('[data-reset]', el).onclick = async () => { if (!await DPUI.ask(t('resetLayoutAsk'), {ok: t('resetLayout')})) return; const k = LK(); pref.lay = {...pref.lay, [k]: {size: {}}}; pref.hidden = []; pref.order = WIDGETS.map(w => w.id); DPStore.set('prefs', uid, {dash: {...pref, lay: {[k]: DPStore.del()}}}); draw(); toast(t('layoutReset')); };
+    $('[data-reset]', el).onclick = async () => { if (!await DPUI.ask(t('resetLayoutAsk'), {ok: t('resetLayout')})) return; const k = LK(); pref.lay = {...pref.lay, [k]: {size: {}}}; pref.hidden = []; pref.order = WIDGETS.map(w => w.id); DP.ls.set(LAY_KEY, JSON.stringify(pref)); DPStore.set('prefs', uid, {dash: {...pref, lay: {[k]: DPStore.del()}}}); draw(); toast(t('layoutReset')); };
     // crossing between phone and big-screen width switches to that layout
     let lk0 = LK(); const onBp = () => { if (LK() !== lk0) { lk0 = LK(); draw(); } }; window.addEventListener('resize', onBp); App.keep(() => window.removeEventListener('resize', onBp));
     draw();

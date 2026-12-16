@@ -55,7 +55,7 @@
 
   // ---------- page life: watches end when the page changes ----------
   let pageSubs = [], dataSubs = [];
-  App.watch = (c, q, cb) => { const un = DPStore.watch(c, cb, q); pageSubs.push(un); return un; };
+  App.watch = (c, q, cb, onErr) => { const un = DPStore.watch(c, cb, q, onErr); pageSubs.push(un); return un; };
   // runs cb now (once the page is on screen) and again whenever people / sites / settings / store change
   App.onData = cb => { dataSubs.push(cb); setTimeout(() => { if (dataSubs.includes(cb)) try { cb(); } catch (e) { console.error(e); } }, 0); };
   const endPage = () => { pageSubs.forEach(f => { try { f(); } catch (e) {} }); pageSubs = []; dataSubs = []; keepFn = null; $$('.batchbar').forEach(x => x.remove()); };
@@ -325,6 +325,28 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let refreshing = false;
   const hardReload = () => { sessionStorage.setItem('dp.refreshed', '1'); location.reload(); };
+  // The phone's own copy of the database can stop answering while the app keeps running (lists opened after that
+  // never fill: the dashboard then showed its default layout and no 用量). Closing and opening the app fixed it, so the
+  // app now does that by itself, at most once a minute and never while something is still waiting to upload.
+  // What went wrong is sent to the server log (code and message only), so the real cause can be read later.
+  let logged = 0, reopenAt = 0;
+  const logErr = (what, e, extra) => {
+    if (DP.demo || logged >= 5 || !App.user) return; logged++;
+    DP.callFn('clientLog', {what, code: String((e && e.code) || ''), msg: String((e && e.message) || e || '').slice(0, 300), page: App.cur && App.cur.id || '', v: window.APP_VERSION, ua: navigator.userAgent.slice(0, 160), ...(extra || {})}).catch(() => {});
+  };
+  App.logErr = logErr;
+  DPStore.onWatchErr = (e, c) => {
+    const code = (e && e.code) || '';
+    if (!App.user || code === 'permission-denied' || code === 'unauthenticated') return;   // a rule said no: opening again would not help
+    App.dbBroken = true;
+    logErr('watch', e, {c});
+    if (reopenAt) return; reopenAt = Date.now();
+    setTimeout(() => {
+      const last = +sessionStorage.getItem('dp.dbReopen') || 0;
+      if (DPStore.pending() || (DPPhotos.pending || 0) || window.DP_BUSY || Date.now() - last < 60000) { reopenAt = 0; return toast(t('dbReopenAsk'), 'warn'); }
+      sessionStorage.setItem('dp.dbReopen', String(Date.now())); toast(t('dbReconnect'), 'warn'); setTimeout(hardReload, 900);
+    }, 700);
+  };
   App.refreshAll = async () => {
     if (refreshing) return;
     if (window.DP_BUSY) return toast(t('refreshBusy'));
@@ -345,6 +367,7 @@
       // no new version: stay on the page (no reload, so no blank screen), reconnect for the newest data and draw the page again
       const up = DPStore.pending() + (DPPhotos.pending || 0);
       if (!navigator.onLine || up) { await wait(400); render(); toast(!navigator.onLine ? t('refreshOffline') : t('refreshUploading', {n: up}), 'warn'); return; }
+      if (App.dbBroken) return hardReload();
       const t0 = Date.now();
       if (DP.db) { try { await Promise.race([DP.db.disableNetwork().then(() => DP.db.enableNetwork()), wait(4000)]); } catch (e) {} }
       DPPhotos.upload && DPPhotos.upload();
