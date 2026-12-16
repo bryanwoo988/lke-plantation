@@ -1,0 +1,6 @@
+management #tasks-ms: sticks out "Minggu ini" 24px
+workers #tasks-ms: sticks out "Minggu ini" 24px
+workers #newtask-my: sticks out "အလုပ် ပို့ရန်" 23px
+workers #tasks-km: sticks out "សប្តាហ៍នេះ" 14px
+workers #tasks-th: sticks out "สัปดาห์นี้" 14px
+workers #tasks-bn: sticks out "এই সপ্তাহ" 5px
