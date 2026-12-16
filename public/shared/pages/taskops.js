@@ -107,10 +107,21 @@
     if (['tie', 'harvest'].includes(tk.type)) { const days = {}; days[today] = S().inc(1); S().set('siteDays', (tree && tree.site) || tk.site, {days}); }
     return eid;
   }
+  // the task's tree list and who-did-it list follow the rows: a tree (or person) with no row left comes off them
+  const leftAfter = (tk, eid, row) => {
+    const rest = L.entryList(tk).filter(e => e.id !== eid), patch = {};
+    if (row.tree && !rest.some(e => e.tree === row.tree)) patch.treeIds = S().removeOf([row.tree]);
+    if (row.by && !rest.some(e => e.by === row.by) && !L.sessionList(tk).some(x => x.by === row.by)) patch.doneBy = S().removeOf([row.by]);
+    return patch;
+  };
   async function removeEntry(tk, eid) {
+    const row = L.entryList(tk).find(e => e.id === eid) || {}, patch = leftAfter(tk, eid, row);
     // a row still kept only inside the task (written by an older app) is removed there; any other row is its own record
-    if ((tk._emb || []).includes(eid)) await S().set('tasks', tk.id, {entries: {[eid]: S().del()}});
-    else await S().delRow(tk, eid);
+    if ((tk._emb || []).includes(eid)) await S().set('tasks', tk.id, {entries: {[eid]: S().del()}, ...patch});
+    else { await S().delRow(tk, eid); if (Object.keys(patch).length) await S().set('tasks', tk.id, patch); }
+    // that tree's photo goes with its record, so the task doesn't keep a photo of a tree it no longer counts
+    for (const ph of PC.rowPhotos(tk, eid)) await DPPhotos.remove('tasks', tk.id, ph.id).catch(() => {});
+    App.audit('rowDelete', row.tree || '', {task: tk.id});
   }
 
   // what's missing before the task can be sent for checking
@@ -189,6 +200,8 @@
     await S().setRow(tk, eid, full);
     await S().set('tasks', tk.id, {entSub: true, ...((tk._emb || []).includes(eid) ? {entries: {[eid]: {moved: true}}} : {}),
       ...(patch.tree ? {treeIds: S().union(patch.tree)} : {}), edits: {[DP.newId()]: {by: me(), byName: App.user.name, at: Date.now(), entry: eid, from, to}}});
+    if (patch.tree && old.tree && old.tree !== patch.tree && !L.entryList(tk).some(e => e.id !== eid && e.tree === old.tree))
+      await S().set('tasks', tk.id, {treeIds: S().removeOf([old.tree])});
     App.audit('taskEdit', tk.id, {entry: eid, from, to});
   }
   async function editValues(tk, patch) {

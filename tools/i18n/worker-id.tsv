@@ -146,7 +146,7 @@ gpsFail	Lokasi tidak didapat. Nyalakan GPS lalu coba lagi.
 readingGps	Mencari lokasi…
 lowAccAsk	GPS kurang akurat sekarang (±{a} m). Tetap simpan?
 profileVariety	Di profil pohon: {v}
-deleteRowAsk	Hapus catatan pohon ini?
+deleteRowAsk	Hapus catatan pohon ini dan fotonya?
 fix	Perbaiki
 fixRow	Perbaiki catatan ini
 photos	Foto

@@ -108,7 +108,7 @@ deletePostAsk	Delete this post?	删除这个帖子？	Padam hantaran ini?
 deleteReadingAsk	Delete this reading?	删除这笔记录？	Padam bacaan ini?
 deleteRoleAsk	Delete the role {r}?	删除角色 {r}？	Padam peranan {r}?
 deleteRoleUsedAsk	{n} people use this role. They go back to their standard level. Delete it?	{n} 个人在用这个角色，删除后会回到标准级别。确定删除？	{n} orang guna peranan ini. Mereka akan kembali ke tahap standard. Padam?
-deleteRowAsk	Delete this tree record?	删除这棵树的记录？	Padam rekod pokok ini?
+deleteRowAsk	Delete this tree record and its photo?	删除这棵树的记录和它的照片？	Padam rekod pokok ini dan fotonya?
 deleteSiteAsk	Delete the site {s}?	删除园地 {s}？	Padam tapak {s}?
 deleteTypeAsk	Delete this task type? Past tasks stay.	删除这个工作类型？旧工作会保留。	Padam jenis tugas ini? Tugas lama kekal.
 deleted	Deleted	已删除	Dipadam

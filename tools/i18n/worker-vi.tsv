@@ -146,7 +146,7 @@ gpsFail	Không lấy được vị trí. Hãy bật GPS rồi thử lại.
 readingGps	Đang lấy vị trí…
 lowAccAsk	GPS lúc này chưa chính xác (±{a} m). Vẫn lưu?
 profileVariety	Hồ sơ cây ghi: {v}
-deleteRowAsk	Xóa bản ghi cây này?
+deleteRowAsk	Xóa ghi chép cây này và ảnh của nó?
 fix	Sửa
 fixRow	Sửa bản ghi này
 photos	Ảnh

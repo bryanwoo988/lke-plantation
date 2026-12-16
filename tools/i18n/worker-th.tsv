@@ -146,7 +146,7 @@ gpsFail	หาตำแหน่งไม่ได้ เปิด GPS แล้
 readingGps	กำลังหาตำแหน่ง…
 lowAccAsk	GPS ยังไม่แม่น (±{a} ม.) บันทึกเลยไหม?
 profileVariety	ในข้อมูลต้นเป็น {v}
-deleteRowAsk	ลบบันทึกต้นนี้?
+deleteRowAsk	ลบบันทึกต้นนี้และรูปของมันไหม?
 fix	แก้
 fixRow	แก้บันทึกนี้
 photos	รูป

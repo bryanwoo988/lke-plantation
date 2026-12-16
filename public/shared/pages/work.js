@@ -67,7 +67,8 @@
     }
     function treePart(tk, ty, entries, editable) {
       const f = k => L.mode(ty, k);
-      const mine = entries.filter(e => e.by === App.user.uid || App.isManager());
+      const canDel = App.can('assign') || App.can('review');   // Bryan: workers don't delete tree records, only managers (the database says the same)
+      const mine = entries, myN = entries.filter(e => e.by === App.user.uid).length, others = entries.some(e => e.by !== App.user.uid);   // everyone on the task sees every tree row; only your own can be deleted
       const total = mine.reduce((a, e) => a + (Number(e.count) || 0), 0);
       return `${editable ? `<form class="card stack entryform" novalidate>
           <div class="card-h"><h3>${icon('tree')} ${esc(t('addTreeRow'))}</h3></div>
@@ -87,10 +88,10 @@
         ${(() => { const fl = TaskOps.failedRows(tk.id); return fl.length ? `<div class="card"><div class="note red">${icon('warn')}<span>${esc(t('rowsRefusedNote'))}</span></div>
           <div class="list">${fl.map(x => `<div class="li"><span class="l-ic red">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(x.row.tree))}</b><small>${esc(fmt.time(x.at))}${x.code ? ' · ' + esc(t('errCode', {c: x.code})) : ''}</small></span>
             <button class="btn sm primary" data-rretry="${esc(x.eid)}">${esc(t('sendAgain'))}</button><button class="btn ghost sm ico" data-rdrop="${esc(x.eid)}" aria-label="${esc(t('delete'))}">${icon('trash')}</button></div>`).join('')}</div></div>` : ''; })()}
-        <div class="card pad0"><div class="card-h"><h3>${esc(t('rowsDone'))}</h3><span class="pill">${mine.length}</span>${mine.some(e => e.date === DP.today()) ? `<span class="pill green">${esc(t('treesToday', {n: mine.filter(e => e.date === DP.today()).length}))}</span>` : ''}${f('count') !== 'off' ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(total)}))}</span>` : ''}</div>
+        <div class="card pad0"><div class="card-h"><h3>${esc(t('rowsDone'))}</h3><span class="pill">${mine.length}</span>${others && myN ? `<span class="pill">${esc(t('myTreesN', {n: myN}))}</span>` : ''}${mine.some(e => e.date === DP.today()) ? `<span class="pill green">${esc(t('treesToday', {n: mine.filter(e => e.date === DP.today()).length}))}</span>` : ''}${f('count') !== 'off' ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(total)}))}</span>` : ''}</div>
           ${mine.length ? `<div class="list">${mine.slice().reverse().slice(0, showAll ? undefined : 50).map(e => `<div class="li"><span class="l-ic ${(e.checks || []).length ? 'amber' : 'green'}">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(e.tree))}${e.count != null ? ` · ${esc(t('nFruits', {n: e.count}))}` : ''}${e.girth != null ? ` · ${esc(String(e.girth))} cm` : ''}</b>${e._pend ? ` <span class="pill amber sm">${esc(t('rowWaiting'))}</span>` : ''}
-            <small>${esc(fmt.time(e.at))}${e.variety ? ' · ' + esc(L.varName(e.variety)) : ''}${e.gps ? ' · ' + esc(t('gpsSaved')) : ''}${(e.checks || []).length ? ' · ' + esc(t('sentForReview')) : ''}${App.isManager() && e.by !== App.user.uid ? ' · ' + esc(App.userName(e.by)) : ''}</small></span>
-            ${PC.rowPhoto(tk, e.id)}${editable && e.by === App.user.uid ? `<button class="btn ghost sm ico" data-rm="${e.id}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>${!showAll && mine.length > 50 ? `<div class="row hist-more" style="padding:0 14px 12px"><span class="muted sm">${esc(t('histShown', {n: 50, m: fmt.n(mine.length)}))}</span><button class="btn sm line" data-showall>${esc(t('showAll'))}</button></div>` : ''}` : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}
+            <small>${esc(fmt.time(e.at))}${e.variety ? ' · ' + esc(L.varName(e.variety)) : ''}${e.gps ? ' · ' + esc(t('gpsSaved')) : ''}${(e.checks || []).length ? ' · ' + esc(t('sentForReview')) : ''}${e.by !== App.user.uid ? ' · ' + esc(App.userName(e.by)) : ''}</small></span>
+            ${PC.rowPhoto(tk, e.id)}${editable && canDel ? `<button class="btn ghost sm ico" data-rm="${e.id}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>${!showAll && mine.length > 50 ? `<div class="row hist-more" style="padding:0 14px 12px"><span class="muted sm">${esc(t('histShown', {n: 50, m: fmt.n(mine.length)}))}</span><button class="btn sm line" data-showall>${esc(t('showAll'))}</button></div>` : ''}` : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}
         </div>`;
     }
     // a per-tree task is finished by a manager (after looking at the trees and photos) unless the task lets the worker finish it

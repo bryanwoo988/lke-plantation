@@ -146,7 +146,7 @@ gpsFail	स्थान पाइएन। GPS खोलेर फेरि प�
 readingGps	स्थान खोज्दै…
 lowAccAsk	GPS अहिले त्यति सही छैन (±{a} मि.)। सुरक्षित गर्ने?
 profileVariety	रूखको विवरणमा {v} छ
-deleteRowAsk	यो रूखको रेकर्ड मेटाउने?
+deleteRowAsk	यो रूखको रेकर्ड र यसको फोटो मेटाउने?
 fix	सच्याउनुहोस्
 fixRow	यो रेकर्ड सच्याउनुहोस्
 photos	फोटो

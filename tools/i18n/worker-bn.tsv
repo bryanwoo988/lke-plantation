@@ -146,7 +146,7 @@ gpsFail	অবস্থান পাওয়া যায়নি। GPS চ�
 readingGps	অবস্থান খোঁজা হচ্ছে…
 lowAccAsk	GPS এখন ঠিক নিখুঁত নয় (±{a} মি.)। তবুও সেভ করবেন?
 profileVariety	গাছের তথ্যে আছে {v}
-deleteRowAsk	এই গাছের রেকর্ড মুছবেন?
+deleteRowAsk	এই গাছের রেকর্ড ও তার ছবি মুছবেন?
 fix	ঠিক করুন
 fixRow	এই রেকর্ড ঠিক করুন
 photos	ছবি

@@ -231,3 +231,4 @@ ln_ne	Nepali	尼泊尔文	Bahasa Nepal
 ln_bn	Bengali	孟加拉文	Bahasa Bengali
 superAdminName	Super Admin	超级管理员	Pentadbir Super
 mapTilesFail	The map picture can't load (no signal?). Trees and your GPS still work.	地图底图载入不到（可能没网络）。树和你的位置照样可以用。	Gambar peta tidak dapat dimuat (tiada isyarat?). Pokok dan GPS anda masih berfungsi.
+a_rowDelete	Deleted a tree record	删除树的记录	Padam rekod pokok

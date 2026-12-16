@@ -146,7 +146,7 @@ gpsFail	រកទីតាំងមិនបាន។ បើក GPS ហើយព
 readingGps	កំពុងរកទីតាំង…
 lowAccAsk	GPS មិនសូវច្បាស់ (±{a} ម៉ែត្រ)។ រក្សាទុកដដែល?
 profileVariety	ព័ត៌មានដើម៖ {v}
-deleteRowAsk	លុបកំណត់ត្រាដើមនេះ?
+deleteRowAsk	លុបកំណត់ត្រាដើមឈើនេះ និងរូបថតរបស់វា?
 fix	កែ
 fixRow	កែកំណត់ត្រានេះ
 photos	រូបថត

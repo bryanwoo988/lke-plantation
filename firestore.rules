@@ -110,7 +110,7 @@ service cloud.firestore {
         (staffPerm('assign') || staffPerm('review') || (request.resource.data.by == uid() && openTask(request.resource.data.task)));
       allow update: if signedIn() && request.resource.data.task == resource.data.task && request.resource.data.eid == resource.data.eid &&
         (staffPerm('assign') || staffPerm('review') || (resource.data.by == uid() && request.resource.data.by == uid() && openTask(resource.data.task)));
-      allow delete: if staffPerm('assign') || staffPerm('review') || (signedIn() && resource.data.by == uid() && openTask(resource.data.task));
+      allow delete: if staffPerm('assign') || staffPerm('review');   // workers don't delete tree records (Bryan 12-16)
     }
     match /siteDays/{d} {
       allow read: if signedIn();
