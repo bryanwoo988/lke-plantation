@@ -101,13 +101,13 @@
     // a list that stops (or cannot start) tells the app (DPStore.onWatchErr), so it can open the database link again
     watch(c, cb, q, onErr) {
       const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); };
-      try { return build(c, q).onSnapshot({includeMetadataChanges: false}, s => cb(docs(s)), fail); } catch (e) { fail(e); return () => {}; }
+      try { return build(c, q).onSnapshot({includeMetadataChanges: false}, s => cb(docs(s)), fail); } catch (e) { setTimeout(() => fail(e), 0); return () => {}; }   // later, so a page still being drawn is not called back half-made
     },
     async list(c, q) { return docs(await build(c, q).get()); },
     // onErr given: a failed read is not passed on as "no such record" (the dashboard layout must not fall back to default)
     watchDoc(c, id, cb, onErr) {
       const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); else cb(null); };
-      try { return ref(c).doc(id).onSnapshot(s => cb(s.exists ? fromDb({id: s.id, ...s.data()}) : null), fail); } catch (e) { fail(e); return () => {}; }
+      try { return ref(c).doc(id).onSnapshot(s => cb(s.exists ? fromDb({id: s.id, ...s.data()}) : null), fail); } catch (e) { setTimeout(() => fail(e), 0); return () => {}; }
     },
     async get(c, id) { const s = await ref(c).doc(id).get(); return s.exists ? fromDb({id, ...s.data()}) : null; },
     // writes resolve right away when offline (Firestore queues them); the promise only tracks the upload

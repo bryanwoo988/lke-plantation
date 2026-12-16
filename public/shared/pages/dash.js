@@ -51,7 +51,7 @@
     App.watch('announcements', {order: ['at', 'desc'], limit: 5}, l => { news = l; draw(); });
     // stock in/out needs every move for the balances; 用量记录 only needs the months shown (more are read when going back)
     let movesUn = null, movesFrom = '', movesBad = false;
-    const watchMoves = from => { if (movesUn) movesUn(); movesFrom = from; movesUn = App.watch('stockMoves', from ? {where: [['date', '>=', from + '-01']]} : {}, l => { moves = l; movesBad = false; draw(); }, () => { movesBad = true; draw(); }); };
+    const watchMoves = from => { if (movesUn) movesUn(); movesFrom = from; movesUn = App.watch('stockMoves', from ? {where: [['date', '>=', from + '-01']]} : {}, l => { moves = l; movesBad = false; draw(); }, () => { movesBad = true; setTimeout(draw, 0); }); };
     if (App.can('stock')) { const d0 = new Date(); d0.setDate(1); d0.setMonth(d0.getMonth() - 2); watchMoves(App.usageMode() ? DP.ymd(d0).slice(0, 7) : ''); }
     let measUn = null;
     function loadSite() { if (measUn) measUn(); measUn = App.watch('measurements', {where: [['site', '==', site]], order: ['date', 'desc'], limit: 200}, l => { meas = l.filter(x => !x.deleted); draw(); }); }
