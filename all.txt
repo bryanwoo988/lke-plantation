@@ -1,0 +1,380 @@
+#more [语言]: no visible change
+#more [通知]: no visible change
+#more [BUTTON|me|]: no visible change
+#more [树]: opens #/trees
+#more [缺位置的树]: opens #/locations
+#more [导入树资料]: opens #/import
+#more [任务模板]: opens #/settings?tab=types
+#more [问题]: opens #/problems
+#more [审核]: opens #/reviews
+#more [测量]: opens #/measure
+#more [产量]: opens #/yield
+#more [绑果对收成]: opens #/tievs
+#more [排名]: opens #/rank
+#more [导出资料]: opens #/exports
+#more [用量记录]: opens #/stock
+#more [公告]: opens #/news
+#more [人员]: opens #/people
+#more [角色权限]: opens #/roles
+#more [登录记录]: opens #/logins
+#more [登录问题]: opens #/loginIssues
+#more [改动记录]: opens #/audit
+#more [用语与翻译]: opens #/settings?tab=words
+#more [设定]: opens #/settings
+#more [总览]: opens #/dash
+#more [工作]: opens #/tasks
+#more [新增]: opens #/newtask
+#more [地图]: opens #/map
+#more [更多]: no visible change
+#reviews [语言]: no visible change
+#reviews [通知]: no visible change
+#reviews [BUTTON|me|]: no visible change
+#reviews [在地图看]: dialog "DA 88"
+#reviews [保留旧的]: toast "已保存"
+#reviews [用新的]: toast "已保存"
+#reviews [总览]: opens #/dash · toast "已保存"
+#reviews [工作]: opens #/tasks
+#reviews [新增]: opens #/newtask
+#reviews [地图]: opens #/map
+#reviews [更多]: opens #/more
+#tree [语言]: no visible change
+#tree [通知]: no visible change
+#tree [BUTTON|me|]: no visible change
+#tree [返回]: opens #/more
+#tree [总览]: opens #/dash
+#tree [工作]: opens #/tasks
+#tree [新增]: opens #/newtask
+#tree [地图]: opens #/map
+#tree [更多]: opens #/more
+#tasks [语言]: no visible change
+#tasks [通知]: no visible change
+#tasks [BUTTON|me|]: no visible change
+#tasks [导出] > [全部]: dialog "工作记录"
+#tasks [导出] > [示范园 A]: dialog "工作记录"
+#tasks [导出] > [示范园 B]: dialog "工作记录"
+#tasks [导出] > [示范园 C]: dialog "工作记录"
+#tasks [导出] > [#天]: dialog "工作记录"
+#tasks [导出] > [今年]: dialog "工作记录"
+#tasks [导出] > [去年]: dialog "工作记录"
+#tasks [导出]: dialog "工作记录"
+#tasks [新工作]: opens #/newtask
+#tasks [列表]: no visible change
+#tasks [日历]: no visible change
+#tasks [本周] not found after reload
+#tasks [全部 #] not found after reload
+#tasks [进行中 #] not found after reload
+#tasks [待审核 #] not found after reload
+#tasks [更多] not found after reload
+#tasks [旧到新] not found after reload
+#tasks [施肥 示范园 C · C 区 · Somchai Dee 已] not found after reload
+#tasks [喷药 示范园 A · B 区 · Bishal Gurung] not found after reload
+#tasks [施肥 示范园 B · B 区 · Rahim Uddin 已] not found after reload
+#tasks [喷药 示范园 A · A 区 · Aung Ko 已通过] not found after reload
+#tasks [施肥 示范园 B · C 区 · Rahim Uddin 已] not found after reload
+#tasks [浇水 示范园 C · A 区 · Bishal Gurung] not found after reload
+#tasks [量树 示范园 B · B 区 · # 棵树 · Nguyen]: opens #/task?id=tk_demo_24a
+#tasks [浇水 示范园 C · B 区 · Somchai Dee 进]: opens #/task?id=tk_demo_24c
+#tasks [浇水 示范园 A · B 区 · Aung Ko 待做]: opens #/task?id=tk_demo_23u
+#tasks [施肥 示范园 A · C 区 · Budi Santoso ]: opens #/task?id=tk_demo_23v
+#tasks [修枝 示范园 A · A 区 · Aung Ko、Budi ]: opens #/task?id=tk_demo_23t
+#tasks [喷药 示范园 B · A 区 · Nguyen Van Mi] not found after reload
+#tasks [除草 示范园 A · A 区 · Aung Ko 待做] not found after reload
+#tasks [总览]: opens #/dash
+#tasks [工作]: no visible change
+#tasks [新增]: opens #/newtask
+#tasks [地图]: opens #/map
+#tasks [更多]: opens #/more
+#work [语言]: no visible change
+#work [通知]: no visible change
+#work [BUTTON|me|]: no visible change
+#work [总览]: opens #/dash
+#work [工作]: opens #/tasks
+#work [新增]: opens #/newtask
+#work [地图]: opens #/map
+#work [更多]: opens #/more
+#rank [语言]: no visible change
+#rank [通知]: no visible change
+#rank [BUTTON|me|]: no visible change
+#rank [总览]: opens #/dash
+#rank [工作]: opens #/tasks
+#rank [新增]: opens #/newtask
+#rank [地图]: opens #/map
+#rank [更多]: opens #/more
+#roles [语言]: no visible change
+#roles [通知]: no visible change
+#roles [BUTTON|me|]: no visible change
+#roles [新自定义角色] > [保存]: dialog "新自定义角色" toast "请输入名称"
+#roles [新自定义角色]: dialog "新自定义角色" · toast "请输入名称"
+#roles [总览]: opens #/dash · toast "请输入名称"
+#roles [工作]: opens #/tasks
+#roles [新增]: opens #/newtask
+#roles [地图]: opens #/map
+#roles [更多]: opens #/more
+#loginIssues [语言]: no visible change
+#loginIssues [通知]: no visible change
+#loginIssues [BUTTON|me|]: no visible change
+#loginIssues [BUTTON|re|]: no visible change
+#loginIssues [总览]: opens #/dash
+#loginIssues [工作]: opens #/tasks
+#loginIssues [新增]: opens #/newtask
+#loginIssues [地图]: opens #/map
+#loginIssues [更多]: opens #/more
+#measure [语言]: no visible change
+#measure [通知]: no visible change
+#measure [BUTTON|me|]: no visible change
+#measure [导出] > [全部]: dialog "测量记录"
+#measure [导出] > [示范园 A]: dialog "测量记录"
+#measure [导出] > [示范园 B]: dialog "测量记录"
+#measure [导出] > [示范园 C]: dialog "测量记录"
+#measure [导出] > [pH]: dialog "测量记录"
+#measure [导出] > [EC (mS/cm)]: dialog "测量记录"
+#measure [导出] > [#天]: dialog "测量记录"
+#measure [导出]: dialog "测量记录"
+#measure [新增记录] > [保存]: dialog "新增记录
+示范园 A" toast "请至少填一项"
+#measure [新增记录]: dialog "新增记录
+示范园 A" · toast "请至少填一项"
+#measure [#天]: toast "请至少填一项"
+#measure [#年]: no visible change
+#measure [全部]: no visible change
+#measure [全部]: no visible change
+#measure [A 区]: no visible change
+#measure [B 区]: no visible change
+#measure [C 区]: no visible change
+#measure [总览]: opens #/dash
+#measure [工作]: opens #/tasks
+#measure [新增]: opens #/newtask
+#measure [地图]: opens #/map
+#measure [更多]: opens #/more
+#templates [语言]: no visible change
+#templates [通知]: no visible change
+#templates [BUTTON|me|]: no visible change
+#templates [一般]: opens #/settings?tab=general
+#templates [园地和区块]: opens #/settings?tab=sites
+#templates [任务模板]: no visible change
+#templates [品种]: opens #/settings?tab=varieties
+#templates [问题类型]: opens #/settings?tab=problems
+#templates [测量项目]: opens #/settings?tab=measure
+#templates [仓库设定]: opens #/settings?tab=units
+#templates [用语与翻译]: opens #/settings?tab=words
+#templates [新增任务模板] > [按每棵树]: dialog "新增任务模板"
+#templates [新增任务模板] > [按区块]: dialog "新增任务模板"
+#templates [新增任务模板] > []: dialog "新增任务模板"
+#templates [新增任务模板] > [新增]: dialog "新增任务模板" toast "请输入名称"
+#templates [新增任务模板]: dialog "新增任务模板" · toast "请输入名称"
+#templates [各语言名称] > [还原]: dialog "各语言名称"
+#templates [各语言名称] > [全部还原]: dialog "各语言名称"
+#templates [各语言名称] > [保存]: closed
+#templates [各语言名称]: dialog "各语言名称"
+#templates [不用]: no visible change
+#templates [可选填]: no visible change
+#templates [必填]: no visible change
+#templates [加栏位]: no visible change
+#templates [保存]: toast "已保存"
+#templates [总览]: opens #/dash · toast "已保存"
+#templates [工作]: opens #/tasks
+#templates [新增]: opens #/newtask
+#templates [地图]: opens #/map
+#templates [更多]: opens #/more
+#profile [语言]: no visible change
+#profile [通知]: no visible change
+#profile [BUTTON|me|]: no visible change
+#profile [跟随手机]: no visible change
+#profile [浅色]: no visible change
+#profile [深色]: no visible change
+#profile [LKE 公司]: no visible change
+#profile [经典]: no visible change
+#profile [纸张]: no visible change
+#profile [薄荷]: no visible change
+#profile [薰衣草]: no visible change
+#profile [LKE 深色]: no visible change
+#profile [午夜]: no visible change
+#profile [纯黑 OLED]: no visible change
+#profile [石板]: no visible change
+#profile [葡萄]: no visible change
+#profile [改名字] > [保存]: closed toast "已保存"
+#profile [改名字]: dialog "改名字" · toast "已保存"
+#profile [总览]: opens #/dash · toast "已保存"
+#profile [工作]: opens #/tasks
+#profile [新增]: opens #/newtask
+#profile [地图]: opens #/map
+#profile [更多]: opens #/more
+#exports [语言]: no visible change
+#exports [通知]: no visible change
+#exports [BUTTON|me|]: no visible change
+#exports [测量记录 按园区、参数和日期导出 pH、EC 等数值。] > [全部]: dialog "测量记录"
+#exports [测量记录 按园区、参数和日期导出 pH、EC 等数值。] > [示范园 A]: dialog "测量记录"
+#exports [测量记录 按园区、参数和日期导出 pH、EC 等数值。] > [示范园 B]: dialog "测量记录"
+#exports [测量记录 按园区、参数和日期导出 pH、EC 等数值。] > [示范园 C]: dialog "测量记录"
+#exports [测量记录 按园区、参数和日期导出 pH、EC 等数值。] > [pH]: dialog "测量记录"
+#exports [测量记录 按园区、参数和日期导出 pH、EC 等数值。] > [EC (mS/cm)]: dialog "测量记录"
+#exports [测量记录 按园区、参数和日期导出 pH、EC 等数值。] > [#天]: dialog "测量记录"
+#exports [测量记录 按园区、参数和日期导出 pH、EC 等数值。]: dialog "测量记录"
+#exports [树资料 所有树的位置、品种和每季收成，可以再导入回来。] > [全部]: dialog "树资料"
+#exports [树资料 所有树的位置、品种和每季收成，可以再导入回来。] > [示范园 A]: dialog "树资料"
+#exports [树资料 所有树的位置、品种和每季收成，可以再导入回来。] > [示范园 B]: dialog "树资料"
+#exports [树资料 所有树的位置、品种和每季收成，可以再导入回来。] > [示范园 C]: dialog "树资料"
+#exports [树资料 所有树的位置、品种和每季收成，可以再导入回来。] > [Excel (.xlsx)]: dialog "树资料"
+#exports [树资料 所有树的位置、品种和每季收成，可以再导入回来。] > [CSV]: dialog "树资料"
+#exports [树资料 所有树的位置、品种和每季收成，可以再导入回来。]: dialog "树资料"
+#exports [收成记录 每一笔绑果和收成：树号、数量、人员、红旗。] > [全部]: dialog "收成记录"
+#exports [收成记录 每一笔绑果和收成：树号、数量、人员、红旗。] > [示范园 A]: dialog "收成记录"
+#exports [收成记录 每一笔绑果和收成：树号、数量、人员、红旗。] > [示范园 B]: dialog "收成记录"
+#exports [收成记录 每一笔绑果和收成：树号、数量、人员、红旗。] > [示范园 C]: dialog "收成记录"
+#exports [收成记录 每一笔绑果和收成：树号、数量、人员、红旗。] > [#天]: dialog "收成记录"
+#exports [收成记录 每一笔绑果和收成：树号、数量、人员、红旗。] > [今年]: dialog "收成记录"
+#exports [收成记录 每一笔绑果和收成：树号、数量、人员、红旗。] > [去年]: dialog "收成记录"
+#exports [收成记录 每一笔绑果和收成：树号、数量、人员、红旗。]: dialog "收成记录"
+#exports [工作记录 谁在哪里做了什么、日期、开始和完成时间、红旗。] > [全部]: dialog "工作记录"
+#exports [工作记录 谁在哪里做了什么、日期、开始和完成时间、红旗。] > [示范园 A]: dialog "工作记录"
+#exports [工作记录 谁在哪里做了什么、日期、开始和完成时间、红旗。] > [示范园 B]: dialog "工作记录"
+#exports [工作记录 谁在哪里做了什么、日期、开始和完成时间、红旗。] > [示范园 C]: dialog "工作记录"
+#exports [工作记录 谁在哪里做了什么、日期、开始和完成时间、红旗。] > [#天]: dialog "工作记录"
+#exports [工作记录 谁在哪里做了什么、日期、开始和完成时间、红旗。] > [今年]: dialog "工作记录"
+#exports [工作记录 谁在哪里做了什么、日期、开始和完成时间、红旗。] > [去年]: dialog "工作记录"
+#exports [工作记录 谁在哪里做了什么、日期、开始和完成时间、红旗。]: dialog "工作记录"
+#exports [问题树 回报的问题、开了多少天、谁解决的。] > [全部]: dialog "问题树"
+#exports [问题树 回报的问题、开了多少天、谁解决的。] > [示范园 A]: dialog "问题树"
+#exports [问题树 回报的问题、开了多少天、谁解决的。] > [示范园 B]: dialog "问题树"
+#exports [问题树 回报的问题、开了多少天、谁解决的。] > [示范园 C]: dialog "问题树"
+#exports [问题树 回报的问题、开了多少天、谁解决的。] > [未解决]: dialog "问题树"
+#exports [问题树 回报的问题、开了多少天、谁解决的。] > [全部]: dialog "问题树"
+#exports [问题树 回报的问题、开了多少天、谁解决的。] > [Excel (.xlsx)]: dialog "问题树"
+#exports [问题树 回报的问题、开了多少天、谁解决的。]: dialog "问题树"
+#exports [缺位置的树 没有 GPS 或和别棵树同一个点的树。] > [全部]: dialog "缺位置的树"
+#exports [缺位置的树 没有 GPS 或和别棵树同一个点的树。] > [示范园 A]: dialog "缺位置的树"
+#exports [缺位置的树 没有 GPS 或和别棵树同一个点的树。] > [示范园 B]: dialog "缺位置的树"
+#exports [缺位置的树 没有 GPS 或和别棵树同一个点的树。] > [示范园 C]: dialog "缺位置的树"
+#exports [缺位置的树 没有 GPS 或和别棵树同一个点的树。] > [Excel (.xlsx)]: dialog "缺位置的树"
+#exports [缺位置的树 没有 GPS 或和别棵树同一个点的树。] > [CSV]: dialog "缺位置的树"
+#exports [缺位置的树 没有 GPS 或和别棵树同一个点的树。]: dialog "缺位置的树"
+#exports [用量记录 每一笔用量、每个物品每个园地的每月合计、各区块合计] > [全部]: dialog "用量记录"
+#exports [用量记录 每一笔用量、每个物品每个园地的每月合计、各区块合计] > [示范园 A]: dialog "用量记录"
+#exports [用量记录 每一笔用量、每个物品每个园地的每月合计、各区块合计] > [示范园 B]: dialog "用量记录"
+#exports [用量记录 每一笔用量、每个物品每个园地的每月合计、各区块合计] > [示范园 C]: dialog "用量记录"
+#exports [用量记录 每一笔用量、每个物品每个园地的每月合计、各区块合计] > [#天]: dialog "用量记录"
+#exports [用量记录 每一笔用量、每个物品每个园地的每月合计、各区块合计] > [今年]: dialog "用量记录"
+#exports [用量记录 每一笔用量、每个物品每个园地的每月合计、各区块合计] > [去年]: dialog "用量记录"
+#exports [用量记录 每一笔用量、每个物品每个园地的每月合计、各区块合计]: dialog "用量记录"
+#exports [人员名单 所有人的电话、角色、园区和最后登录。]: opens #/people
+#exports [导入历史产量 从 Excel 或 CSV 导入以前每棵树的绑] > [历史产量模板 (Excel)]: dialog "导入历史产量"
+#exports [导入历史产量 从 Excel 或 CSV 导入以前每棵树的绑] > [CSV]: dialog "导入历史产量"
+#exports [导入历史产量 从 Excel 或 CSV 导入以前每棵树的绑]: dialog "导入历史产量"
+#exports [总览]: opens #/dash
+#exports [工作]: opens #/tasks
+#exports [新增]: opens #/newtask
+#exports [地图]: opens #/map
+#exports [更多]: opens #/more
+#settings-types [语言]: no visible change
+#settings-types [通知]: no visible change
+#settings-types [BUTTON|me|]: no visible change
+#settings-types [一般]: opens #/settings?tab=general
+#settings-types [园地和区块]: opens #/settings?tab=sites
+#settings-types [任务模板]: no visible change
+#settings-types [品种]: opens #/settings?tab=varieties
+#settings-types [问题类型]: opens #/settings?tab=problems
+#settings-types [测量项目]: opens #/settings?tab=measure
+#settings-types [仓库设定]: opens #/settings?tab=units
+#settings-types [用语与翻译]: opens #/settings?tab=words
+#settings-types [新增任务模板] > [按每棵树]: dialog "新增任务模板"
+#settings-types [新增任务模板] > [按区块]: dialog "新增任务模板"
+#settings-types [新增任务模板] > []: dialog "新增任务模板"
+#settings-types [新增任务模板] > [新增]: dialog "新增任务模板" toast "请输入名称"
+#settings-types [新增任务模板]: dialog "新增任务模板" · toast "请输入名称"
+#settings-types [各语言名称] > [还原]: dialog "各语言名称"
+#settings-types [各语言名称] > [全部还原]: dialog "各语言名称"
+#settings-types [各语言名称] > [保存]: closed
+#settings-types [各语言名称]: dialog "各语言名称"
+#settings-types [不用]: no visible change
+#settings-types [可选填]: no visible change
+#settings-types [必填]: no visible change
+#settings-types [加栏位]: no visible change
+#settings-types [保存]: toast "已保存"
+#settings-types [总览]: opens #/dash · toast "已保存"
+#settings-types [工作]: opens #/tasks
+#settings-types [新增]: opens #/newtask
+#settings-types [地图]: opens #/map
+#settings-types [更多]: opens #/more
+#settings-units small tap targets: "肥料" 50x21 | "删除" 22x22 | "农药" 50x21 | "其他" 50x21 | "包" 36x21 | "公斤" 50x21 | "升" 36x21 | "瓶" 36x21 | "盒" 36x21
+#settings-units [语言]: no visible change
+#settings-units [通知]: no visible change
+#settings-units [BUTTON|me|]: no visible change
+#settings-units [一般]: opens #/settings?tab=general
+#settings-units [园地和区块]: opens #/settings?tab=sites
+#settings-units [任务模板]: opens #/settings?tab=types
+#settings-units [品种]: opens #/settings?tab=varieties
+#settings-units [问题类型]: opens #/settings?tab=problems
+#settings-units [测量项目]: opens #/settings?tab=measure
+#settings-units [仓库设定]: no visible change
+#settings-units [用语与翻译]: opens #/settings?tab=words
+#settings-units [用量记录]: no visible change
+#settings-units [入库 + 出库]: toast "已保存"
+#settings-units [新增]: toast "已保存"
+#settings-units [肥料]: no visible change
+#settings-units [肥料] > [还原]: dialog "各语言名称"
+#settings-units [肥料] > [全部还原]: dialog "各语言名称"
+#settings-units [肥料] > [保存]: closed
+#settings-units [肥料]: dialog "各语言名称"
+#settings-units [删除]: dialog "删除"肥料"？"
+#settings-units [农药]: no visible change
+#settings-units [农药] > [还原]: dialog "各语言名称"
+#settings-units [农药] > [全部还原]: dialog "各语言名称"
+#settings-units [农药] > [保存]: closed
+#settings-units [农药]: dialog "各语言名称"
+#settings-units [其他]: no visible change
+#settings-units [其他] > [还原]: dialog "各语言名称"
+#settings-units [其他] > [全部还原]: dialog "各语言名称"
+#settings-units [其他] > [保存]: closed
+#settings-units [其他]: dialog "各语言名称"
+#settings-units [包]: no visible change
+#settings-units [包] > [还原]: dialog "各语言名称"
+#settings-units [包] > [全部还原]: dialog "各语言名称"
+#settings-units [包] > [保存]: closed
+#settings-units [包]: dialog "各语言名称"
+#settings-units [公斤]: no visible change
+#settings-units [公斤] > [还原]: dialog "各语言名称"
+#settings-units [公斤] > [全部还原]: dialog "各语言名称"
+#settings-units [公斤] > [保存]: closed
+#settings-units [公斤]: dialog "各语言名称"
+#settings-units [升]: no visible change
+#settings-units [升] > [还原]: dialog "各语言名称"
+#settings-units [升] > [全部还原]: dialog "各语言名称"
+#settings-units [升] > [保存]: closed
+#settings-units [升]: dialog "各语言名称"
+#settings-units [瓶]: no visible change
+#settings-units [瓶] > [还原]: dialog "各语言名称"
+#settings-units [瓶] > [全部还原]: dialog "各语言名称"
+#settings-units [瓶] > [保存]: closed
+#settings-units [瓶]: dialog "各语言名称"
+#settings-units [盒]: no visible change
+#settings-units [盒] > [还原]: dialog "各语言名称"
+#settings-units [盒] > [全部还原]: dialog "各语言名称"
+#settings-units [盒] > [保存]: closed
+#settings-units [盒]: dialog "各语言名称"
+#settings-units [不用]: no visible change
+#settings-units [可选填]: no visible change
+#settings-units [必填]: no visible change
+#settings-units [加栏位]: toast "已保存"
+#settings-units [保存]: toast "已保存"
+#settings-units [总览]: opens #/dash · toast "已保存"
+#settings-units [工作]: opens #/tasks
+#settings-units [新增]: opens #/newtask
+#settings-units [地图]: opens #/map
+#settings-units [更多]: opens #/more
+#settings-general [语言]: no visible change
+#settings-general [通知]: no visible change
+#settings-general [BUTTON|me|]: no visible change
+#settings-general [一般]: no visible change
+#settings-general [园地和区块]: opens #/settings?tab=sites
+#settings-general [任务模板]: opens #/settings?tab=types
+#settings-general [品种]: opens #/settings?tab=varieties
+#settings-general [问题类型]: opens #/settings?tab=problems
+#settings-general [测量项目]: opens #/settings?tab=measure
+#settings-general [仓库设定]: opens #/settings?tab=units
+#settings-general [用语与翻译]: opens #/settings?tab=words
+#settings-general [保存]: toast "已保存"
+#settings-general [总览]: opens #/dash · toast "已保存"
+#settings-general [工作]: opens #/tasks
+#settings-general [新增]: opens #/newtask
+#settings-general [地图]: opens #/map
+#settings-general [更多]: opens #/more
