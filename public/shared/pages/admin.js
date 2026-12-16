@@ -43,7 +43,7 @@
         varieties: () => listEditor('varieties', S.varieties || [], x => L.varName(x)),
         problems: () => listEditor('problemKinds', S.problemKinds || [], k => window.problemKindName ? problemKindName(k) : k),
         words: () => wordsTab(),
-        measure: () => `<button class="btn primary block addtop" data-addm>${icon('plus')}${esc(t('addMeasureItem'))}</button><div class="stack">${(S.measureItems || []).map((m, i) => `<div class="card mitem" data-mi="${i}"><div class="grid4"><label class="field"><span>${esc(t('itemName'))}</span><input data-f="name" value="${esc(m.name)}"></label><label class="field"><span>${esc(t('unit'))}</span><input data-f="unit" value="${esc(m.unit || '')}"></label><label class="field"><span>${esc(t('minNormal'))}</span><input data-f="min" type="number" step="any" value="${esc(m.min ?? '')}"></label><label class="field"><span>${esc(t('maxNormal'))}</span><input data-f="max" type="number" step="any" value="${esc(m.max ?? '')}"></label></div>
+        measure: () => `<button class="btn primary block addtop" data-addm>${icon('plus')}${esc(t('addMeasureItem'))}</button><div class="stack">${(S.measureItems || []).map((m, i, all) => `<div class="card mitem" data-mi="${i}"><div class="mi-ord"><span class="mi-no num" data-mino>${i + 1}</span><button type="button" class="iconbtn sm" data-mup title="${esc(t('moveUp'))}" aria-label="${esc(t('moveUp'))}" ${i ? '' : 'disabled'}>${icon('chevU')}</button><button type="button" class="iconbtn sm" data-mdn title="${esc(t('moveDown'))}" aria-label="${esc(t('moveDown'))}" ${i < all.length - 1 ? '' : 'disabled'}>${icon('chevD')}</button></div><div class="grid4"><label class="field"><span>${esc(t('itemName'))}</span><input data-f="name" value="${esc(m.name)}"></label><label class="field"><span>${esc(t('unit'))}</span><input data-f="unit" value="${esc(m.unit || '')}"></label><label class="field"><span>${esc(t('minNormal'))}</span><input data-f="min" type="number" step="any" value="${esc(m.min ?? '')}"></label><label class="field"><span>${esc(t('maxNormal'))}</span><input data-f="max" type="number" step="any" value="${esc(m.max ?? '')}"></label></div>
             <div class="row sp"><label class="switch"><input type="checkbox" data-f="onDash" ${m.onDash ? 'checked' : ''}><span></span>${esc(t('showOnDash'))}</label><span class="row">${m.id ? `<button class="btn sm ghost" data-trm="${i}">${icon('globe')}${esc(t('namesPerLang'))}</button>` : ''}<button class="btn sm ghost danger" data-delm="${i}">${icon('trash')}${esc(t('delete'))}</button></span></div></div>`).join('')}
             ${(S.measureItems || []).length ? `<div class="sendbar savebar" data-msbar><span class="sb-msg ok" data-msmsg>${esc(t('mi_allSaved'))}</span><button class="btn primary" data-savem disabled>${icon('check')}${esc(t('save'))}</button></div>` : ''}</div>`,
         units: () => {
@@ -114,6 +114,21 @@
       // the save button stays in view at the bottom of the screen and lights up as soon as something is changed (Bryan 12-16: at the end of a long list it was hard to find)
       const msBar = $('[data-msbar]', body), msDirty = on => { if (!msBar) return; msBar.classList.toggle('ready', on); $('[data-savem]', msBar).disabled = !on; const m = $('[data-msmsg]', msBar); m.textContent = t(on ? 'mi_unsaved' : 'mi_allSaved'); m.classList.toggle('ok', !on); };
       if (msBar) $$('[data-mi] [data-f]', body).forEach(x => { x.addEventListener('input', () => msDirty(true)); x.addEventListener('change', () => msDirty(true)); });
+      // order: the list here is the order of the rows on the dashboard's 测量 card. A card moves at once on screen;
+      // 保存 keeps the new order (Bryan 12-16)
+      const msNumber = () => $$('[data-mi]', body).forEach((c, k, l) => { c.querySelector('[data-mino]').textContent = k + 1; c.querySelector('[data-mup]').disabled = !k; c.querySelector('[data-mdn]').disabled = k === l.length - 1; });
+      const msMove = (btn, d) => {
+        const c = btn.closest('[data-mi]'), to = d < 0 ? c.previousElementSibling : c.nextElementSibling;
+        if (!to || !to.matches('[data-mi]')) return;
+        const y = c.getBoundingClientRect().top;
+        if (d < 0) to.before(c); else to.after(c);
+        msNumber(); msDirty(true);
+        window.scrollBy(0, c.getBoundingClientRect().top - y);   // the moved card stays under the finger, so it can be pressed again
+        c.classList.remove('moved'); void c.offsetWidth; c.classList.add('moved');
+        btn.focus({preventScroll: true});
+      };
+      $$('[data-mup]', body).forEach(x => x.onclick = () => msMove(x, -1));
+      $$('[data-mdn]', body).forEach(x => x.onclick = () => msMove(x, 1));
       on('[data-savem]', () => { const l = readM(); if (l.some(x => !x.name)) return toast(t('enterName'), true); saveS({measureItems: l}, 'measureItems').then(() => msDirty(false)); });
       on('[data-delm]', async b => { if (await ask(t('deleteMeasureAsk'), {danger: true, ok: t('delete')})) { const l = readM(); l.splice(+b.dataset.delm, 1); saveS({measureItems: l}, 'measureItems'); } });
       // store form fields

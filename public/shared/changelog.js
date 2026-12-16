@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.22', date: '2026-12-16', items: {
+    'zh-Hans': ["设定 > 测量项目：每个项目右上角有「上移」「下移」，左上角是它的排位号码。排好后按「保存」，总览「测量」卡片的顺序就会跟着改。"],
+    'zh-Hant': ["設定 > 測量項目：每個項目右上角有「上移」「下移」，左上角是它的排位號碼。排好後按「保存」，總覽「測量」卡片的順序就會跟着改。"],
+    en: ["Settings > Measurement items: each item has Move up and Move down at the top right, and its place number at the top left. Press Save and the dashboard Measurements card follows the new order."],
+    ms: ["Tetapan > Item ukuran: setiap item ada butang Alih ke atas dan Alih ke bawah di kanan atas, dan nombor kedudukannya di kiri atas. Tekan Simpan dan kad Ukuran di papan pemuka mengikut susunan baharu."],
+  }},
   {v: '1.4.21', date: '2026-12-16', items: {
     'zh-Hans': ["设定 > 测量项目：「保存」按钮一直留在画面下方，不用拉到最底。一改动就会写「有更改还没保存」，保存后写「全部已保存」。"],
     'zh-Hant': ["設定 > 測量項目：「保存」按鈕一直留在畫面下方，不用拉到最底。一改動就會寫「有更改還沒保存」，保存後寫「全部已保存」。"],

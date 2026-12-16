@@ -980,6 +980,9 @@ dialog.viewer::backdrop{background:transparent}
 .chips.edit .x{margin-left:2px}
 .chip.ico{width:38px;padding:0;justify-content:center}
 .mitem{padding:16px}
+.mitem{position:relative}.mi-ord{display:flex;align-items:center;gap:4px;justify-content:flex-end;margin:-6px -6px 4px 0}
+.mi-no{margin-right:auto;min-width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);color:var(--ink-2);font-size:12.5px;font-weight:800}
+.mitem.moved{animation:pop .3s ease-out}
 
 /* profile / news / feed */
 .profile{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:16px}
