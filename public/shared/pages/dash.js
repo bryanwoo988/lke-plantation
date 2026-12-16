@@ -162,8 +162,8 @@
           ${days.map(m => `<div class="ubar-row"><span class="num">${esc(fmt.date(m.date))}</span><span class="grow">${esc(place(m))}</span><b class="num">${esc(fmt.n(+m.qty || 0, 3))} ${esc(un(r.it.unit || ''))}</b></div>`).join('')}</div>`; };
       const sum = `<p class="usum muted">${esc(t('usageSummary', {n: list.length, m: rows.length}))}</p>`;
       const body = groups.map(g => {
-        const gh = showUnit ? `<div class="ugrp">${esc(un(g.u) || t('usageNoUnit'))}</div>` : '';
         const n = g.rows.length, top = g.rows[0].qty || 1, total = g.rows.reduce((a, r) => a + r.qty, 0);
+        const gh = showUnit || (UV.nums && UV.type === 'bar') ? `<div class="ugrp"><span>${esc(showUnit ? (un(g.u) || t('usageNoUnit')) : '')}</span>${UV.nums && UV.type === 'bar' ? `<b class="num">${esc(t('total'))} ${uqty(total, un(g.u))}</b>` : ''}</div>` : '';
         if (UV.type === 'ring') {
           const R = 52, C = 2 * Math.PI * R; let at = 0;
           const segs = g.rows.map((r, i) => { const len = total ? r.qty / total * C : 0, s = `<circle class="useg ${U.open && U.open !== r.id ? 'dim' : ''}" data-ui="${esc(r.id)}" cx="66" cy="66" r="${R}" fill="none" stroke="${ucol(i, n)}" stroke-width="22" stroke-dasharray="${Math.max(0, len - (n > 1 ? 1.5 : 0)).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}" transform="rotate(-90 66 66)"><title>${esc(L.itemName(r.it))}</title></circle>`; at += len; return s; }).join('');
@@ -186,8 +186,9 @@
           const leg = n > 1 ? `<div class="uleg row wrap">${g.rows.map((r, i) => `<span class="uleg-k"><i style="background:${ucol(i, n)}"></i>${esc(L.itemName(r.it))}</span>`).join('')}</div>` : `<div class="uleg row wrap"><span class="uleg-k"><i style="background:${ucol(0, 1)}"></i>${esc(L.itemName(g.rows[0].it))}</span></div>`;
           return gh + svg + leg;
         }
-        return gh + `<div class="ubars">${g.rows.map((r, i) => { const open = U.open === r.id, pct = Math.max(3, r.qty / top * 100);
-          return `<button class="ubar ${open ? 'on' : ''} ${UV.nums ? '' : 'nonum'}" data-ui="${esc(r.id)}" aria-expanded="${open}"><span class="ub-l">${esc(L.itemName(r.it))}</span><span class="ub-t"><i style="width:${pct}%;background:${ucol(UV.color === 'multi' ? i : 0, UV.color === 'multi' ? n : 1)}"></i></span>${UV.nums ? `<b class="num">${uqty(r.qty, un(r.it.unit || ''))}</b>` : ''}</button>${open ? detail(r) : ''}`; }).join('')}</div>`;
+        // bars: each item on two lines (colour mark, name, amount and share; then a wide bar), biggest first, one colour each
+        return gh + `<div class="ubars">${g.rows.map((r, i) => { const open = U.open === r.id, pct = Math.max(2, r.qty / top * 100), c = ucol(i, n);
+          return `<button class="ubar ${open ? 'on' : ''}" data-ui="${esc(r.id)}" aria-expanded="${open}"><span class="ub-top"><i class="ub-dot" style="background:${c}"></i><span class="ub-l">${esc(L.itemName(r.it))}</span>${UV.nums ? `<b class="num">${uqty(r.qty, un(r.it.unit || ''))}</b><small class="upc">${Math.round(total ? r.qty / total * 100 : 0)}%</small>` : ''}</span><span class="ub-t"><i style="width:${pct.toFixed(1)}%;background-color:${c}"></i></span></button>${open ? detail(r) : ''}`; }).join('')}</div>`;
       }).join('');
       // by day: the records of the day tapped
       let dayBox = '';

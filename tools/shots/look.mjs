@@ -38,4 +38,13 @@ await p.evaluate(async () => { for (const n of ['Alika', 'Carbit C', 'Boroplus',
 await sleep(800); await p.click('[data-mn]'); await sleep(900); await p.screenshot({path: 'shots-out/mats-open.png'});
 await p.type('[data-mn]', 'al'); await sleep(500); await p.screenshot({path: 'shots-out/mats-typed.png'});
 await p.click('.msug [data-pick]'); await sleep(500); await p.screenshot({path: 'shots-out/mats-picked.png'});
+// 用量记录 bars (Bryan 20:43: must look good on every device): purple like his phone, numbers on and off, phone / tablet / desktop
+await p.keyboard.press('Escape'); await sleep(300);
+await p.evaluate(async () => { await DP.setLang('zh-Hans'); const k = 'dp.usageView.' + App.user.uid; const v = {type: 'bar', color: 'purple', nums: true}; localStorage.setItem(k, JSON.stringify(v)); await DPStore.set('prefs', App.user.uid, {usageView: v}); });
+for (const [w, h, n] of [[375, 812, 'ub-phone'], [820, 1180, 'ub-tablet'], [1366, 900, 'ub-desk']]) {
+  await p.setViewport({width: w, height: h, deviceScaleFactor: 2, isMobile: w < 1000, hasTouch: w < 1000});
+  await p.evaluate(() => App.go('dash')); await sleep(1800); await shotCard(n);
+}
+await p.setViewport({width: 375, height: 812, deviceScaleFactor: 2, isMobile: true, hasTouch: true});
+await p.evaluate(async () => { const k = 'dp.usageView.' + App.user.uid, v = {type: 'bar', color: 'multi', nums: false}; localStorage.setItem(k, JSON.stringify(v)); await DPStore.set('prefs', App.user.uid, {usageView: v}); App.go('dash'); }); await sleep(1800); await shotCard('ub-nonum');
 await b.close();
