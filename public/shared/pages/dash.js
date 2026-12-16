@@ -176,7 +176,7 @@
           const [y, mo] = U.month.split('-').map(Number), N = new Date(y, mo, 0).getDate(), W = 320, H = 132, P = {l: 4, r: 4, t: UV.nums ? 16 : 6, b: 18};
           const per = [...Array(N)].map((_, d) => { const ds = U.month + '-' + String(d + 1).padStart(2, '0'); return {ds, by: g.rows.map(r => list.filter(m => m.item === r.id && m.date === ds).reduce((a, m) => a + (+m.qty || 0), 0))}; });
           const mx = Math.max(...per.map(p => p.by.reduce((a, v) => a + v, 0)), 0) || 1, cw = (W - P.l - P.r) / N, bw = Math.max(2, cw * 0.68);
-          let svg = `<svg class="uday" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(un(g.u))}"><line class="uday-ax" x1="${P.l}" x2="${W - P.r}" y1="${H - P.b}" y2="${H - P.b}"/>`;
+          let svg = `<svg class="uday" style="aspect-ratio:${W}/${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(un(g.u))}"><line class="uday-ax" x1="${P.l}" x2="${W - P.r}" y1="${H - P.b}" y2="${H - P.b}"/>`;
           per.forEach((p, d) => { let yy = H - P.b; const x = P.l + d * cw + (cw - bw) / 2, dim = U.day && U.day !== p.ds;
             p.by.forEach((v, i) => { if (!v) return; const h = v / mx * (H - P.t - P.b); yy -= h; svg += `<rect x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="1.5" fill="${ucol(i, n)}" ${dim ? 'opacity=".3"' : ''}/>`; });
             svg += `<rect class="uday-hit" data-ud="${p.ds}" x="${(P.l + d * cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}"><title>${esc(fmt.date(p.ds))}</title></rect>`; });
