@@ -27,6 +27,10 @@
     const LAY_KEY = 'dp.dash.' + uid, layNow = () => { try { const d = JSON.parse(DP.ls.get(LAY_KEY) || 'null'); return d && Array.isArray(d.order) ? d : null; } catch (e) { return null; } };
     let pref = {order: WIDGETS.map(w => w.id), hidden: [], lay: {}, ...(layNow() || {})}, editing = false, site = App.site();
     WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); });
+    // 用量记录 chart look (type, colour, numbers shown) is kept per person: on this phone at once, and on the account for other phones
+    const UV_KEY = 'dp.usageView.' + uid, UV_DEF = {type: 'bar', color: 'green', nums: true};
+    let UV = (() => { try { return {...UV_DEF, ...(JSON.parse(DP.ls.get(UV_KEY) || 'null') || {})}; } catch (e) { return {...UV_DEF}; } })(), lastUV = null;
+    const saveUV = () => { DP.ls.set(UV_KEY, JSON.stringify(UV)); lastUV = JSON.stringify(UV); return DPStore.set('prefs', uid, {usageView: UV}).catch(() => {}); };
     let tasks = [], probs = [], reviews = [], meas = [], moves = [], news = [], seasons = {}, mapApi = null;
     const D = {};
     el.innerHTML = `<div class="dash-h"><div><h1>${esc(t('helloName', {n: DP.firstName(App.user.name)}))}</h1><p class="muted">${esc(fmt.day(DP.today()))}</p></div>${DPUI.refreshBtn()}
@@ -34,7 +38,7 @@
     const box = $('[data-dash]', el);
     if (App.smsWarn) App.smsWarn(el, box);
     let lastDash = null; // only a change to the dashboard layout redraws it (the map lock is saved in the same place)
-    App.keep(DPStore.watchDoc('prefs', uid, d => { const k = JSON.stringify((d && d.dash) || null); if (k === lastDash) return; lastDash = k; if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || [], lay: d.dash.lay || {}}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); DP.ls.set(LAY_KEY, JSON.stringify(pref)); } draw(); }, () => {}));
+    App.keep(DPStore.watchDoc('prefs', uid, d => { if (d && d.usageView) { const v = JSON.stringify(d.usageView); if (v !== lastUV) { lastUV = v; UV = {...UV_DEF, ...d.usageView}; DP.ls.set(UV_KEY, v); if (JSON.stringify((d && d.dash) || null) === lastDash) return draw(); } } const k = JSON.stringify((d && d.dash) || null); if (k === lastDash) return; lastDash = k; if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || [], lay: d.dash.lay || {}}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); DP.ls.set(LAY_KEY, JSON.stringify(pref)); } draw(); }, () => {}));
     $('select[data-site]', el).onchange = e => { site = e.target.value; App.setSite(site); loadSite(); draw(); };
     $('[data-edit]', el).onclick = () => { if (endDrag) endDrag(true); editing = !editing; $('[data-edit] span', el).textContent = editing ? t('done') : t('customize'); $('[data-edit]', el).classList.toggle('primary', editing); $('[data-edit]', el).classList.toggle('line', !editing); $('[data-reset]', el).hidden = !editing; draw(); };
     const save = () => { DP.ls.set(LAY_KEY, JSON.stringify(pref)); return DPStore.set('prefs', uid, {dash: pref}); };
@@ -120,37 +124,91 @@
       },
       news() { return news.length ? `<div class="list">${news.slice(0, 3).map(n => `<div class="li"><span class="l-ic brand">${icon('megaphone')}</span><span class="l-main"><b>${esc(n.title || '')}</b><small>${esc(n.text || '').slice(0, 90)} · ${esc(fmt.ago(n.at))}</small></span></div>`).join('')}</div>` : empty('megaphone', t('noNews'), '', App.can('people') ? `<button class="btn sm line" data-go="news">${esc(t('nav_news'))}</button>` : ''); },
     };
-    // ---- 用量记录 card: this month's usage per item as bars; pick the month, a garden and a category; tap a bar for the days ----
-    const U = {month: PC.monthOf(), site: '', kind: '', open: null};
+    // ---- 用量记录 card: what was used this month, per item, kept apart by unit (kg is never measured against litres).
+    // Month, garden and a settings button sit on one row; the person picks the chart (bars / circle / by day), the colour,
+    // and whether numbers show. Tap a bar, a circle part or a day for the records behind it.
+    const U = {month: PC.monthOf(), site: '', kind: '', open: null, day: null, cfg: false};
     const addMonth = (m, d) => { const [y, mo] = m.split('-').map(Number), x = new Date(y, mo - 1 + d, 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); };
     const itemById = id => (App.stockItems || []).find(i => i.id === id);
+    const UCOL = {green: 152, blue: 212, amber: 32, purple: 268, red: 352};
+    const UCOLS = ['green', 'blue', 'amber', 'purple', 'red', 'multi'];
+    // one colour: shades of it, darkest for the biggest; many colours: a different colour per item
+    const ucol = (i, n) => UV.color === 'multi' ? PC.PAL[i % PC.PAL.length] : `hsl(${UCOL[UV.color] ?? 152}, 58%, ${Math.round(36 + (n > 1 ? i / (n - 1) : 0) * 30)}%)`;
+    const swatch = c => c === 'multi' ? 'conic-gradient(' + PC.PAL.slice(0, 6).map((x, i) => `${x} ${i * 60}deg ${(i + 1) * 60}deg`).join(',') + ')' : `hsl(${UCOL[c]}, 58%, 42%)`;
+    const uqty = (v, u) => `${esc(fmt.n(v, 3))}<small>${esc(u)}</small>`;
     function usageChart() {
       const kinds = App.settings.stockKinds || L.DEFAULT_SETTINGS.stockKinds || [];
       const list = moves.filter(m => !m.deleted && m.dir === 'out' && (m.date || '').startsWith(U.month) && (!U.site || m.site === U.site) && (!U.kind || ((itemById(m.item) || {}).kind || 'other') === U.kind));
       const by = {}; for (const m of list) { const r = by[m.item] || (by[m.item] = {id: m.item, qty: 0, n: 0}); r.qty += +m.qty || 0; r.n++; }
       const rows = Object.values(by).map(r => ({...r, it: itemById(r.id) || {name: '?', unit: ''}})).sort((a, b) => b.qty - a.qty);
-      const maxU = {}; rows.forEach(r => { const u = r.it.unit || ''; maxU[u] = Math.max(maxU[u] || 0, r.qty); });
       const un = u => window.unitName ? unitName(u) : u, kn = k => window.stockKindName ? stockKindName(k) : k;
-      const head = `<div class="ubar-h"><div class="row nowrap"><button class="iconbtn sm" data-um="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b class="ubar-m">${esc(fmt.month(U.month))}</b><button class="iconbtn sm" data-um="1" aria-label="${esc(t('nextMonth'))}" ${U.month >= PC.monthOf() ? 'disabled' : ''}>${icon('chevR')}</button></div>
-        <select class="sm" data-us><option value="">${esc(t('allSites'))}</option>${App.mySites().map(s => `<option value="${esc(s)}" ${U.site === s ? 'selected' : ''}>${esc(App.siteName(s))}</option>`).join('')}</select></div>
+      // one row: month · garden · chart settings
+      const head = `<div class="ubar-h"><div class="ubar-mn"><button class="iconbtn sm" data-um="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b class="ubar-m">${esc(fmt.month(U.month))}</b><button class="iconbtn sm" data-um="1" aria-label="${esc(t('nextMonth'))}" ${U.month >= PC.monthOf() ? 'disabled' : ''}>${icon('chevR')}</button></div>
+        <select class="sm" data-us aria-label="${esc(t('allSites'))}"><option value="">${esc(t('allSites'))}</option>${App.mySites().map(s => `<option value="${esc(s)}" ${U.site === s ? 'selected' : ''}>${esc(App.siteName(s))}</option>`).join('')}</select>
+        <button class="iconbtn sm ${U.cfg ? 'on' : ''}" data-ucfg aria-expanded="${U.cfg}" title="${esc(t('usageLook'))}" aria-label="${esc(t('usageLook'))}">${icon('settings')}</button></div>
+        ${U.cfg ? `<div class="ucfg">
+          <div class="ucfg-r"><span>${esc(t('usageChartKind'))}</span><div class="seg sm" role="group">${[['bar', 'uv_bar', 'list'], ['ring', 'uv_ring', 'chart'], ['day', 'uv_day', 'cal']].map(([k, w, ic]) => `<button type="button" data-ut="${k}" class="${UV.type === k ? 'on' : ''}" aria-pressed="${UV.type === k}">${icon(ic)}${esc(t(w))}</button>`).join('')}</div></div>
+          <div class="ucfg-r"><span>${esc(t('usageColour'))}</span><div class="uswatch" role="group">${UCOLS.map(c => `<button type="button" data-uc="${c}" class="${UV.color === c ? 'on' : ''}" aria-pressed="${UV.color === c}" title="${esc(t('col_' + c))}" aria-label="${esc(t('col_' + c))}" style="background:${swatch(c)}"></button>`).join('')}</div></div>
+          <div class="ucfg-r"><span>${esc(t('usageShowNums'))}</span><label class="switch sm"><input type="checkbox" data-unum ${UV.nums ? 'checked' : ''} aria-label="${esc(t('usageShowNums'))}"><span></span></label></div></div>` : ''}
         <div class="chips scroll ubar-k"><button class="chip ${U.kind ? '' : 'on'}" data-uk="">${esc(t('all'))}</button>${kinds.map(k => `<button class="chip ${U.kind === k ? 'on' : ''}" data-uk="${esc(k)}">${esc(kn(k))}</button>`).join('')}</div>`;
       if (!rows.length && movesBad) return head + empty('alert', t('usageLoadFail'));
       if (!rows.length) return head + empty('box', t('usageNoneMonth'), '', App.can('stock') ? `<button class="btn sm primary" data-go="stock">${icon('plus')}${esc(t('usageAdd'))}</button>` : '');
-      return head + `<div class="ubars">${rows.map(r => {
-        const pct = maxU[r.it.unit || ''] ? Math.max(3, r.qty / maxU[r.it.unit || ''] * 100) : 0, open = U.open === r.id;
-        const days = open ? list.filter(m => m.item === r.id).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.at || 0) - (a.at || 0)) : [];
-        return `<button class="ubar ${open ? 'on' : ''}" data-ui="${esc(r.id)}" aria-expanded="${open}"><span class="ub-l">${esc(L.itemName(r.it))}</span><span class="ub-t"><i style="width:${pct}%"></i></span><b class="num">${esc(fmt.n(r.qty, 3))}<small>${esc(un(r.it.unit || ''))}</small></b></button>
-          ${open ? `<div class="ubar-d"><div class="row sp"><small class="muted">${esc(kn(r.it.kind || 'other'))} · ${esc(t('usageCount', {n: r.n}))}</small><button class="btn sm ghost" data-go="stock">${esc(t('usageAll'))}${icon('chevR')}</button></div>
-            ${days.map(m => `<div class="ubar-row"><span class="num">${esc(fmt.date(m.date))}</span><span class="grow">${esc([m.site ? App.siteName(m.site) : '', m.block ? App.blockName(m.block) : ''].filter(Boolean).join(' · ') || t('noSite'))}</span><b class="num">${esc(fmt.n(+m.qty || 0, 3))} ${esc(un(r.it.unit || ''))}</b></div>`).join('')}</div>` : ''}`;
-      }).join('')}</div>`;
+      // keep different units apart: each unit has its own group and its own scale
+      const units = [...new Set(rows.map(r => r.it.unit || ''))], groups = units.map(u => ({u, rows: rows.filter(r => (r.it.unit || '') === u)}));
+      const showUnit = units.length > 1 || units[0];
+      const place = m => [m.site ? App.siteName(m.site) : '', m.block ? App.blockName(m.block) : ''].filter(Boolean).join(' · ') || t('noSite');
+      const detail = r => { const days = list.filter(m => m.item === r.id).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.at || 0) - (a.at || 0));
+        return `<div class="ubar-d"><div class="row sp"><small class="muted">${esc(kn(r.it.kind || 'other'))} · ${esc(t('usageCount', {n: r.n}))}</small><button class="btn sm ghost" data-go="stock">${esc(t('usageAll'))}${icon('chevR')}</button></div>
+          ${days.map(m => `<div class="ubar-row"><span class="num">${esc(fmt.date(m.date))}</span><span class="grow">${esc(place(m))}</span><b class="num">${esc(fmt.n(+m.qty || 0, 3))} ${esc(un(r.it.unit || ''))}</b></div>`).join('')}</div>`; };
+      const sum = `<p class="usum muted">${esc(t('usageSummary', {n: list.length, m: rows.length}))}</p>`;
+      const body = groups.map(g => {
+        const gh = showUnit ? `<div class="ugrp">${esc(un(g.u) || t('usageNoUnit'))}</div>` : '';
+        const n = g.rows.length, top = g.rows[0].qty || 1, total = g.rows.reduce((a, r) => a + r.qty, 0);
+        if (UV.type === 'ring') {
+          const R = 52, C = 2 * Math.PI * R; let at = 0;
+          const segs = g.rows.map((r, i) => { const len = total ? r.qty / total * C : 0, s = `<circle class="useg ${U.open && U.open !== r.id ? 'dim' : ''}" data-ui="${esc(r.id)}" cx="66" cy="66" r="${R}" fill="none" stroke="${ucol(i, n)}" stroke-width="22" stroke-dasharray="${Math.max(0, len - (n > 1 ? 1.5 : 0)).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}" transform="rotate(-90 66 66)"><title>${esc(L.itemName(r.it))}</title></circle>`; at += len; return s; }).join('');
+          const mid = UV.nums ? `<text x="66" y="66" text-anchor="middle" class="uring-v">${esc(fmt.n(total, 1))}</text><text x="66" y="84" text-anchor="middle" class="uring-u">${esc(un(g.u))}</text>` : `<text x="66" y="71" text-anchor="middle" class="uring-u">${esc(un(g.u))}</text>`;
+          return gh + `<div class="uring"><svg viewBox="0 0 132 132" width="132" height="132" role="img" aria-label="${esc(un(g.u))}">${segs}${mid}</svg>
+            <div class="uleg">${g.rows.map((r, i) => `<button class="uleg-i ${U.open === r.id ? 'on' : ''}" data-ui="${esc(r.id)}" aria-expanded="${U.open === r.id}"><i style="background:${ucol(i, n)}"></i><span class="ub-l">${esc(L.itemName(r.it))}</span>${UV.nums ? `<b class="num">${uqty(r.qty, un(g.u))}<small class="upc">${Math.round(total ? r.qty / total * 100 : 0)}%</small></b>` : ''}</button>`).join('')}</div></div>
+            ${g.rows.filter(r => r.id === U.open).map(detail).join('')}`;
+        }
+        if (UV.type === 'day') {
+          const [y, mo] = U.month.split('-').map(Number), N = new Date(y, mo, 0).getDate(), W = 320, H = 132, P = {l: 4, r: 4, t: UV.nums ? 16 : 6, b: 18};
+          const per = [...Array(N)].map((_, d) => { const ds = U.month + '-' + String(d + 1).padStart(2, '0'); return {ds, by: g.rows.map(r => list.filter(m => m.item === r.id && m.date === ds).reduce((a, m) => a + (+m.qty || 0), 0))}; });
+          const mx = Math.max(...per.map(p => p.by.reduce((a, v) => a + v, 0)), 0) || 1, cw = (W - P.l - P.r) / N, bw = Math.max(2, cw * 0.68);
+          let svg = `<svg class="uday" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(un(g.u))}"><line class="uday-ax" x1="${P.l}" x2="${W - P.r}" y1="${H - P.b}" y2="${H - P.b}"/>`;
+          per.forEach((p, d) => { let yy = H - P.b; const x = P.l + d * cw + (cw - bw) / 2, dim = U.day && U.day !== p.ds;
+            p.by.forEach((v, i) => { if (!v) return; const h = v / mx * (H - P.t - P.b); yy -= h; svg += `<rect x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, h).toFixed(1)}" rx="1.5" fill="${ucol(i, n)}" ${dim ? 'opacity=".3"' : ''}/>`; });
+            svg += `<rect class="uday-hit" data-ud="${p.ds}" x="${(P.l + d * cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}"><title>${esc(fmt.date(p.ds))}</title></rect>`; });
+          [1, 10, 20, N].forEach(d => { svg += `<text class="uday-t" x="${(P.l + (d - 0.5) * cw).toFixed(1)}" y="${H - 4}" text-anchor="middle">${d}</text>`; });
+          if (UV.nums) svg += `<text class="uday-t" x="${P.l}" y="10">${esc(fmt.n(mx, 1))} ${esc(un(g.u))}</text>`;
+          svg += '</svg>';
+          const leg = n > 1 ? `<div class="uleg row wrap">${g.rows.map((r, i) => `<span class="uleg-k"><i style="background:${ucol(i, n)}"></i>${esc(L.itemName(r.it))}</span>`).join('')}</div>` : `<div class="uleg row wrap"><span class="uleg-k"><i style="background:${ucol(0, 1)}"></i>${esc(L.itemName(g.rows[0].it))}</span></div>`;
+          return gh + svg + leg;
+        }
+        return gh + `<div class="ubars">${g.rows.map((r, i) => { const open = U.open === r.id, pct = Math.max(3, r.qty / top * 100);
+          return `<button class="ubar ${open ? 'on' : ''} ${UV.nums ? '' : 'nonum'}" data-ui="${esc(r.id)}" aria-expanded="${open}"><span class="ub-l">${esc(L.itemName(r.it))}</span><span class="ub-t"><i style="width:${pct}%;background:${ucol(UV.color === 'multi' ? i : 0, UV.color === 'multi' ? n : 1)}"></i></span>${UV.nums ? `<b class="num">${uqty(r.qty, un(r.it.unit || ''))}</b>` : ''}</button>${open ? detail(r) : ''}`; }).join('')}</div>`;
+      }).join('');
+      // by day: the records of the day tapped
+      let dayBox = '';
+      if (UV.type === 'day' && U.day) { const dl = list.filter(m => m.date === U.day);
+        dayBox = `<div class="ubar-d"><div class="row sp"><b>${esc(fmt.day(U.day))}</b><button class="iconbtn sm" data-udx aria-label="${esc(t('close'))}">${icon('x')}</button></div>
+          ${dl.length ? dl.map(m => { const it = itemById(m.item) || {name: '?', unit: ''}; return `<div class="ubar-row"><span class="grow"><b>${esc(L.itemName(it))}</b> · ${esc(place(m))}</span><b class="num">${esc(fmt.n(+m.qty || 0, 3))} ${esc(un(it.unit || ''))}</b></div>`; }).join('') : `<p class="muted sm">${esc(t('usageNoneDay'))}</p>`}</div>`; }
+      return head + sum + body + dayBox;
     }
     function wireUsage(b) {
       if (!b || !App.usageMode()) return;
       const again = () => { b.innerHTML = usageChart(); wireUsage(b); $$('[data-go]', b).forEach(x => x.onclick = () => App.go(x.dataset.go, {site: x.dataset.site})); fitRows(); };
-      $$('[data-um]', b).forEach(x => x.onclick = () => { U.month = addMonth(U.month, +x.dataset.um); U.open = null; if (movesFrom && U.month < movesFrom) watchMoves(U.month); again(); });
-      const sel = $('[data-us]', b); if (sel) sel.onchange = () => { U.site = sel.value; U.open = null; again(); };
-      $$('[data-uk]', b).forEach(x => x.onclick = () => { U.kind = x.dataset.uk; U.open = null; again(); });
+      $$('[data-um]', b).forEach(x => x.onclick = () => { U.month = addMonth(U.month, +x.dataset.um); U.open = null; U.day = null; if (movesFrom && U.month < movesFrom) watchMoves(U.month); again(); });
+      const sel = $('[data-us]', b); if (sel) sel.onchange = () => { U.site = sel.value; U.open = null; U.day = null; again(); };
+      $$('[data-uk]', b).forEach(x => x.onclick = () => { U.kind = x.dataset.uk; U.open = null; U.day = null; again(); });
       $$('[data-ui]', b).forEach(x => x.onclick = () => { U.open = U.open === x.dataset.ui ? null : x.dataset.ui; again(); });
+      $$('[data-ud]', b).forEach(x => x.onclick = () => { U.day = U.day === x.dataset.ud ? null : x.dataset.ud; again(); });
+      const dx = $('[data-udx]', b); if (dx) dx.onclick = () => { U.day = null; again(); };
+      const cf = $('[data-ucfg]', b); if (cf) cf.onclick = () => { U.cfg = !U.cfg; again(); };
+      $$('[data-ut]', b).forEach(x => x.onclick = () => { UV = {...UV, type: x.dataset.ut}; U.open = null; U.day = null; saveUV(); again(); });
+      $$('[data-uc]', b).forEach(x => x.onclick = () => { UV = {...UV, color: x.dataset.uc}; saveUV(); again(); });
+      const nm = $('[data-unum]', b); if (nm) nm.onchange = () => { UV = {...UV, nums: nm.checked}; saveUV(); again(); };
     }
     const allowedW = w => ({review: App.can('review'), problems: App.can('problems'), rank: App.can('reports'), season: App.can('reports'), stock: App.can('stock'), measure: App.can('measure'), map: App.can('trees')}[w.id] ?? true);
     let RO = null, dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }

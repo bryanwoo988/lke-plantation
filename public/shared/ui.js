@@ -70,6 +70,8 @@
     ellipse: '<ellipse cx="12" cy="12" rx="9" ry="6.5"/>',
     square: '<rect x="4" y="5" width="16" height="14" rx="1.5"/>',
     arrow: '<path d="M5 19 19 5"/><path d="M10 5h9v9"/>',
+    sortD: '<path d="M7 4v16M3 16l4 4 4-4"/><path d="M14 6h7M14 11h5M14 16h3"/>',
+    sortU: '<path d="M7 20V4M3 8l4-4 4 4"/><path d="M14 6h3M14 11h5M14 16h7"/>',
     text: '<path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/>',
     move: '<path d="M12 3v18M3 12h18"/><path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
     copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',

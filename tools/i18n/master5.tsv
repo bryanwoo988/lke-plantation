@@ -266,3 +266,25 @@ rowWaiting	Not uploaded yet	还没上传	Belum dimuat naik
 mgrFinishesBlock	Press Start and Finish as usual. The manager finishes the whole work after checking.	照常按开始和结束。整个工作由经理检查后按完成。	Tekan Mula dan Siap seperti biasa. Pengurus akan tekan Siap untuk seluruh kerja selepas menyemak.
 
 myTreesN	Mine: {n}	我的：{n} 棵	Saya: {n} pokok
+usageLook	Chart settings	图表设定	Tetapan carta
+usageChartKind	Chart	图表	Carta
+uv_bar	Bars	长条	Bar
+uv_ring	Circle	圆形	Bulatan
+uv_day	By day	每天	Ikut hari
+usageColour	Colour	颜色	Warna
+col_green	Green	绿色	Hijau
+col_blue	Blue	蓝色	Biru
+col_amber	Orange	橙色	Oren
+col_purple	Purple	紫色	Ungu
+col_red	Red	红色	Merah
+col_multi	Many colours	多种颜色	Pelbagai warna
+usageShowNums	Show numbers	显示数字	Tunjuk nombor
+usageSummary	{n} records · {m} items	{n} 笔记录 · {m} 样东西	{n} rekod · {m} barang
+usageNoUnit	No unit	没有单位	Tiada unit
+usageNoneDay	Nothing used on this day	这天没有用量	Tiada apa digunakan pada hari itu
+sortFlip	Change the order	换排序	Tukar susunan
+sortNewFirst	Newest first	新到旧	Terbaru dahulu
+sortOldFirst	Oldest first	旧到新	Terlama dahulu
+endDate	End date	结束日期	Tarikh tamat
+endDateEmpty	Leave empty for one day	不填就是一天	Kosongkan untuk satu hari
+endDateClear	Clear the end date	清除结束日期	Kosongkan tarikh tamat

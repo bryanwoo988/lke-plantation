@@ -22,7 +22,7 @@
   const isDone = x => x.status === 'submitted' || x.status === 'approved';
   App.page('tasks', {title: 'nav_tasks', icon: 'tasks', perm: 'assign', render(el, p) {
     const st = {view: p.view || DP.ls.get('dp.tview') || 'list', range: p.range || DP.ls.get('dp.tr') || 'week', tab: p.tab || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: '',
-      mon: p.mon || DP.today().slice(0, 7), day: p.day || ''};
+      mon: p.mon || DP.today().slice(0, 7), day: p.day || '', sort: DP.ls.get('dp.tsort') || ''};   // sort: '' = as before (近3个月 newest first, others earliest first), 'new' / 'old' = the person's pick, kept on this phone
     if (!RANGES[st.range]) st.range = 'week';
     if (st.view !== 'cal') st.view = 'list';
     App.keepState(() => ({view: st.view, range: st.range, tab: st.tab, site: st.site, type: st.type, who: st.who, mon: st.mon, day: st.day}));
@@ -51,7 +51,7 @@
       const b = e.target.closest('[data-tab]'); if (b) { st.tab = b.dataset.tab; draw(); return; }
       const m = e.target.closest('[data-moretabs]'); if (m) DPUI.menu(m, TABS.filter(k => !TOP_TABS.includes(k)).map(k => ({id: k, label: tabName(k) + ' · ' + count(k), on: k === st.tab})), k => { if (k && TABS.includes(k)) { st.tab = k; draw(); } });
     };
-    q('[data-list]').onclick = e => { const b = e.target.closest('[data-task]'); if (b) App.go('task', {id: b.dataset.task}); };
+    q('[data-list]').onclick = e => { if (e.target.closest('[data-tsort]')) { const nw = st.sort ? st.sort === 'new' : st.range === 'quarter'; st.sort = nw ? 'old' : 'new'; DP.ls.set('dp.tsort', st.sort); draw(); return; } const b = e.target.closest('[data-task]'); if (b) App.go('task', {id: b.dataset.task}); };
     // tasks that start after this range: a line "N more coming up" that opens Upcoming, so they are never thought lost
     let un = null, unUp = null, later = [], rangeEnd = '';
     q('[data-up]').onclick = e => { if (e.target.closest('[data-goup]')) { st.range = 'upcoming'; DP.ls.set('dp.tr', st.range); load(); } };
@@ -91,10 +91,12 @@
         + `<button class="chip ${hid ? 'on' : ''}" data-moretabs aria-haspopup="menu">${esc(hid ? tabName(st.tab) : t('moreTabs'))}${hid ? `<small>${count(st.tab)}</small>` : ''}${icon('chevD')}</button>`;
       const nUp = later.filter(fit).length;
       q('[data-up]').innerHTML = nUp && st.range !== 'upcoming' ? `<button class="upline" data-goup>${icon('cal')}<span>${esc(t('upcomingMore', {n: nUp}))}</span>${icon('chevR')}</button>` : '';
-      const list = base.filter(x => isTab(x, st.tab)).sort((a, b) => (st.range === 'quarter' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) || (b.createdAt || 0) - (a.createdAt || 0)); // earliest day first; 近3个月 (mostly past) newest first
+      const newest = st.sort ? st.sort === 'new' : st.range === 'quarter';
+      const list = base.filter(x => isTab(x, st.tab)).sort((a, b) => (newest ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) || (b.createdAt || 0) - (a.createdAt || 0)); // Bryan 12-16: a small button flips newest / oldest first
       if (!list.length) { q('[data-list]').innerHTML = `<div class="card">${empty('tasks', t('noTasks'), t('noTasksHint'), `<button class="btn primary" data-new2>${icon('plus')}${esc(t('newTask'))}</button>`)}</div>`; const n = q('[data-new2]'); if (n) n.onclick = () => App.go('newtask'); return; }
       const days = [...new Set(list.map(x => x.date))];
-      q('[data-list]').innerHTML = days.map(d => `<div class="sec-h"><h2>${esc(PC.dayLabel(d))}${PC.dayLabel(d) !== fmt.day(d) ? ` <small class="muted">${esc(fmt.day(d))}</small>` : ''}</h2><span class="pill sm">${list.filter(x => x.date === d).length}</span></div>
+      const sortBtn = `<div class="tsort"><button class="btn sm ghost" data-tsort title="${esc(t('sortFlip'))}" aria-label="${esc(t('sortFlip'))}">${icon(newest ? 'sortD' : 'sortU')}<span>${esc(t(newest ? 'sortNewFirst' : 'sortOldFirst'))}</span></button></div>`;
+      q('[data-list]').innerHTML = sortBtn + days.map(d => `<div class="sec-h"><h2>${esc(PC.dayLabel(d))}${PC.dayLabel(d) !== fmt.day(d) ? ` <small class="muted">${esc(fmt.day(d))}</small>` : ''}</h2><span class="pill sm">${list.filter(x => x.date === d).length}</span></div>
         <div class="card pad0 list">${list.filter(x => x.date === d).map(PC.taskRow).join('')}</div>`).join('');
     }
     // 日历: one bar per task from its start to its due day, coloured by work type; overdue red, done grey.
@@ -393,7 +395,7 @@
           ${ty ? `<button type="button" class="btn soft nextbtn" data-next="3">${esc(t('nextStep'))}${icon('chevD')}</button>` : ''}</div></div>
         <div class="card ${ty ? '' : 'dim'}" data-step="3"><div class="card-h"><span class="stepn">3</span><h3>${esc(t('whenWho'))}</h3></div>
           <div class="stack"><div class="field"><span>${esc(t('workDates'))}</span>
-            <div class="calhead"><b data-calsum></b><div class="seg sm" data-day><button type="button" data-d="${DP.today()}">${esc(t('today'))}</button><button type="button" data-d="${DP.addDays(DP.today(), 1)}">${esc(t('tomorrow'))}</button></div></div>
+            <div class="dbx2" data-dbx></div>
             <div class="rcal" data-cal></div><small data-calhint></small></div>
           ${chips ? `<div class="field"><span>${esc(t('howLong'))}</span><div class="chips wrap" data-dur>${[1, 3, 5, 7, 30, 60].map(n => `<button type="button" class="chip" data-n="${n}">${esc(n === 1 ? t('durOneDay') : n === 30 ? t('durMonth') : n === 60 ? t('durTwoMonths') : t('durNDays', {n}))}</button>`).join('')}</div>
             <div class="row duerow"><span class="inwrap sm"><input type="number" name="days" min="1" max="${L.MAX_DAYS}" inputmode="numeric" value="${st.days}"><b class="post">${esc(t('days'))}</b></span><span class="muted">→ ${esc(t('dueDate'))}</span><input type="date" name="due" value="${esc(DP.addDays(st.date, st.days - 1))}" min="${esc(st.date)}" style="max-width:190px"></div>
@@ -437,12 +439,17 @@
           cells += `<button type="button" class="d ${c}" data-cd="${v}">${d}</button>`; }
         box.innerHTML = `<div class="rc-h"><button type="button" class="iconbtn sm" data-cm="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b>${esc(fmt.month(calMon))}</b><button type="button" class="iconbtn sm" data-cm="1" aria-label="${esc(t('nextMonth'))}">${icon('chevR')}</button></div>
           <div class="rc-g">${wd.map(x => `<i>${esc(x)}</i>`).join('')}${cells}</div>`;
-        $('[data-calsum]', el).textContent = fmt.day(st.date) + (st.days > 1 ? ' → ' + fmt.day(end) : '') + ' · ' + (st.days === 1 ? t('durOneDay') : t('durNDays', {n: st.days}));
+        // two boxes above the calendar (Bryan 12-16): 开始日期 and 结束日期; the box being filled is marked, an empty end = one day
+        $('[data-dbx]', el).innerHTML = `<button type="button" class="dbx ${pick === 'start' ? 'on' : ''}" data-pk="start"><small>${esc(t('startDate'))}</small><b>${esc(fmt.day(st.date))}</b></button>
+          <span class="dbx-a">${icon('chevR')}</span>
+          <div class="dbx ${pick === 'end' ? 'on' : ''} ${st.days > 1 ? '' : 'empty'}"><button type="button" class="dbx-b" data-pk="end"><small>${esc(t('endDate'))}</small><b>${esc(st.days > 1 ? fmt.day(end) : t('endDateEmpty'))}</b></button>${st.days > 1 ? `<button type="button" class="dbx-x" data-endclr aria-label="${esc(t('endDateClear'))}" title="${esc(t('endDateClear'))}">${icon('x')}</button>` : ''}</div>
+          <small class="dbx-n muted">${esc(st.days === 1 ? t('durOneDay') : t('durNDays', {n: st.days}))}</small>`;
         $('[data-calhint]', el).textContent = t(pick === 'end' ? 'calTapEnd' : 'calTapStart');
-        $$('[data-d]', el).forEach(x => x.classList.toggle('on', x.dataset.d === st.date));
       };
       const tapDay = v => {
-        if (pick === 'start' || v < st.date) { st.date = v; st.days = 1; pick = 'end'; }
+        // a new start keeps the end day when the end is still after it; otherwise it is one day again
+        if (pick === 'start') { const end = DP.addDays(st.date, st.days - 1); st.date = v; st.days = st.days > 1 && end > v && dayDiff(v, end) + 1 <= L.MAX_DAYS ? dayDiff(v, end) + 1 : 1; pick = 'end'; }
+        else if (v < st.date) { st.date = v; st.days = 1; pick = 'end'; }
         else { const n = dayDiff(st.date, v) + 1; if (n > L.MAX_DAYS) return toast(t('dueTooLong', {n: L.MAX_DAYS}), true); st.days = n; pick = 'start'; if (!st.who.size) guideTo = '[data-whofield]'; }
         dated();
         if (guideTo) { const g = guideTo; guideTo = null; setTimeout(() => goStep(g), 120); }
@@ -460,6 +467,8 @@
       } else cal();
       f.onclick = e => {
         const nb = e.target.closest('[data-n]'); if (nb) { setDays(nb.dataset.n); pick = 'start'; cal(); return; }
+        if (e.target.closest('[data-endclr]')) { st.days = 1; pick = 'end'; dated(); return; }
+        const pk = e.target.closest('[data-pk]'); if (pk) { pick = pk.dataset.pk; const v = pick === 'end' && st.days > 1 ? DP.addDays(st.date, st.days - 1) : st.date; calMon = v.slice(0, 7); cal(); return; }
         const cd = e.target.closest('[data-cd]'); if (cd) { tapDay(cd.dataset.cd); return; }
         const cm = e.target.closest('[data-cm]'); if (cm) { const [y, m] = calMon.split('-').map(Number), dt = new Date(y, m - 1 + +cm.dataset.cm, 1); calMon = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'); cal(); return; }
         const nx = e.target.closest('[data-next]'); if (nx) { goStep(`[data-step="${nx.dataset.next}"]`); return; }

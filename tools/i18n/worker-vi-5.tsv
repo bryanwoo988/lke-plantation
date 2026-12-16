@@ -22,3 +22,25 @@ sendAgain	Gửi lại
 rowWaiting	Chưa tải lên
 mgrFinishesBlock	Bấm Bắt đầu và Kết thúc như thường lệ. Quản lý sẽ bấm Hoàn thành cả công việc sau khi kiểm tra.
 myTreesN	Của tôi: {n} cây
+usageLook	Cài đặt biểu đồ
+usageChartKind	Biểu đồ
+uv_bar	Thanh
+uv_ring	Hình tròn
+uv_day	Theo ngày
+usageColour	Màu
+col_green	Xanh lá
+col_blue	Xanh dương
+col_amber	Cam
+col_purple	Tím
+col_red	Đỏ
+col_multi	Nhiều màu
+usageShowNums	Hiện số
+usageSummary	{n} bản ghi · {m} vật tư
+usageNoUnit	Không có đơn vị
+usageNoneDay	Không dùng gì vào ngày này
+sortFlip	Đổi thứ tự
+sortNewFirst	Mới nhất trước
+sortOldFirst	Cũ nhất trước
+endDate	Ngày kết thúc
+endDateEmpty	Để trống nếu chỉ làm một ngày
+endDateClear	Xóa ngày kết thúc

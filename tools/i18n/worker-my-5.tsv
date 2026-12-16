@@ -22,3 +22,25 @@ sendAgain	ပြန်ပို့ရန်
 rowWaiting	မတင်ရသေးပါ
 mgrFinishesBlock	စတင်ခြင်းနှင့် ပြီးဆုံးခြင်းကို ပုံမှန်အတိုင်း နှိပ်ပါ။ မန်နေဂျာက စစ်ပြီးမှ အလုပ်တစ်ခုလုံး ပြီးပါပြီ ကိုနှိပ်ပါမယ်။
 myTreesN	ကျွန်ုပ်: {n} ပင်
+usageLook	ဇယား ဆက်တင်
+usageChartKind	ဇယား
+uv_bar	ဘားဇယား
+uv_ring	စက်ဝိုင်း
+uv_day	နေ့အလိုက်
+usageColour	အရောင်
+col_green	အစိမ်း
+col_blue	အပြာ
+col_amber	လိမ္မော်
+col_purple	ခရမ်း
+col_red	အနီ
+col_multi	အရောင်စုံ
+usageShowNums	ဂဏန်းများ ပြရန်
+usageSummary	မှတ်တမ်း {n} ခု · {m} မျိုး
+usageNoUnit	ယူနစ် မရှိ
+usageNoneDay	ထိုနေ့တွင် ဘာမှ အသုံးမပြုပါ
+sortFlip	အစီအစဉ် ပြောင်းရန်
+sortNewFirst	အသစ်ဆုံး အရင်
+sortOldFirst	အဟောင်းဆုံး အရင်
+endDate	ပြီးဆုံးရက်
+endDateEmpty	တစ်ရက်တည်းဆိုလျှင် ဗလာထားပါ
+endDateClear	ပြီးဆုံးရက် ဖျက်ရန်

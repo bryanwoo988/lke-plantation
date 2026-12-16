@@ -22,3 +22,25 @@ sendAgain	Kirim lagi
 rowWaiting	Belum terunggah
 mgrFinishesBlock	Tekan Mulai dan Selesai seperti biasa. Manajer akan menekan Selesai untuk seluruh pekerjaan setelah memeriksa.
 myTreesN	Punya saya: {n} pohon
+usageLook	Pengaturan grafik
+usageChartKind	Grafik
+uv_bar	Batang
+uv_ring	Lingkaran
+uv_day	Per hari
+usageColour	Warna
+col_green	Hijau
+col_blue	Biru
+col_amber	Oranye
+col_purple	Ungu
+col_red	Merah
+col_multi	Banyak warna
+usageShowNums	Tampilkan angka
+usageSummary	{n} catatan · {m} barang
+usageNoUnit	Tanpa satuan
+usageNoneDay	Tidak ada pemakaian hari itu
+sortFlip	Ubah urutan
+sortNewFirst	Terbaru dulu
+sortOldFirst	Terlama dulu
+endDate	Tanggal selesai
+endDateEmpty	Kosongkan untuk satu hari
+endDateClear	Hapus tanggal selesai

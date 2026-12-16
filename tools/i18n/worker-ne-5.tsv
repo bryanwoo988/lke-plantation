@@ -22,3 +22,25 @@ sendAgain	फेरि पठाउनुहोस्
 rowWaiting	अझै अपलोड भएको छैन
 mgrFinishesBlock	सधैं जस्तै सुरु र सकियो थिच्नुहोस्। म्यानेजरले जाँचेर पूरा काम सकियो थिच्नुहुन्छ।
 myTreesN	मेरो: {n} रूख
+usageLook	चार्ट सेटिङ
+usageChartKind	चार्ट
+uv_bar	बार
+uv_ring	गोलो
+uv_day	दिन अनुसार
+usageColour	रङ
+col_green	हरियो
+col_blue	निलो
+col_amber	सुन्तला
+col_purple	बैजनी
+col_red	रातो
+col_multi	धेरै रङ
+usageShowNums	अंक देखाउनुहोस्
+usageSummary	{n} रेकर्ड · {m} सामान
+usageNoUnit	एकाइ छैन
+usageNoneDay	त्यो दिन केही प्रयोग भएन
+sortFlip	क्रम बदल्नुहोस्
+sortNewFirst	नयाँ पहिले
+sortOldFirst	पुरानो पहिले
+endDate	अन्त्य मिति
+endDateEmpty	एक दिन मात्र भए खाली छोड्नुहोस्
+endDateClear	अन्त्य मिति हटाउनुहोस्

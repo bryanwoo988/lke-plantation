@@ -22,3 +22,25 @@ sendAgain	আবার পাঠান
 rowWaiting	এখনো আপলোড হয়নি
 mgrFinishesBlock	যথারীতি শুরু ও শেষ চাপুন। ম্যানেজার দেখে পুরো কাজ শেষ চাপবেন।
 myTreesN	আমার: {n}টি গাছ
+usageLook	চার্ট সেটিং
+usageChartKind	চার্ট
+uv_bar	বার
+uv_ring	বৃত্ত
+uv_day	দিন অনুযায়ী
+usageColour	রং
+col_green	সবুজ
+col_blue	নীল
+col_amber	কমলা
+col_purple	বেগুনি
+col_red	লাল
+col_multi	অনেক রং
+usageShowNums	সংখ্যা দেখান
+usageSummary	{n}টি রেকর্ড · {m}টি জিনিস
+usageNoUnit	কোনো একক নেই
+usageNoneDay	সেদিন কিছু ব্যবহার হয়নি
+sortFlip	ক্রম বদলান
+sortNewFirst	নতুনগুলো আগে
+sortOldFirst	পুরনোগুলো আগে
+endDate	শেষের তারিখ
+endDateEmpty	এক দিনের কাজ হলে খালি রাখুন
+endDateClear	শেষের তারিখ মুছুন
