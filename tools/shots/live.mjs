@@ -29,7 +29,7 @@ async function openApp(tag, size) {
   const p = await b.newPage();
   const [w, h, touch] = size;
   await p.setViewport({width: w, height: h, isMobile: touch, hasTouch: touch});
-  p.on('pageerror', e => { console.log(`  [${tag} PAGEERROR] ${e.message}`); bad.push(`${tag} pageerror ${e.message}`); });
+  p.on('pageerror', e => { console.log(`  [${tag} PAGEERROR] ${(e.stack || e.message).replace(/\s+/g, ' ').slice(0, 700)}`); bad.push(`${tag} pageerror ${e.message}`); });
   p.on('framenavigated', fr => { if (fr === p.mainFrame()) console.log(`  [${tag} navigated] ${fr.url()}`); });
   p.on('console', async m => { if (!['warning', 'error'].includes(m.type())) return; let txt = m.text();
     if (/JSHandle@/.test(txt)) txt = (await Promise.all(m.args().map(a => a.evaluate(x => x && x.stack ? x.stack : String(x)).catch(() => '?')))).join(' | ');
