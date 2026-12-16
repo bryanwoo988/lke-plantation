@@ -241,8 +241,8 @@ finishTask	Finish	完成	Siap
 needTreePhoto	Take this tree's photo first	这棵树要拍照片	Ambil gambar pokok ini dulu
 mgrFinishes	Submit each tree when it's done. The manager finishes the whole work after checking.	每棵树做完就提交。整个工作由经理检查后按完成。	Hantar setiap pokok bila siap. Pengurus akan tekan Siap selepas semak.
 workerFinish	Workers can finish it themselves	工人可以自己按完成	Pekerja boleh tekan Siap sendiri
-workerFinishOff	Off: only a manager presses Finish, after checking the tree numbers and photos.	关：只有经理看过树号和照片后按完成。	Tutup: hanya pengurus tekan Siap selepas semak nombor pokok dan gambar.
-workerFinishOn	On: workers can also press Finish when all trees are done.	开：全部树做完后，工人也可以自己按完成。	Buka: pekerja juga boleh tekan Siap bila semua pokok siap.
+workerFinishOff	Off: only a manager presses Finish, after checking the work.	关：只有经理检查过后才按完成。	Tutup: hanya pengurus tekan Siap selepas menyemak kerja.
+workerFinishOn	On: workers can also press Finish when the work is done.	开：做完后，工人也可以自己按完成。	Buka: pekerja juga boleh tekan Siap bila kerja siap.
 finishLeadTree	Look at the tree numbers and photos, then press Finish when all is done.	看过树号和照片，全部做完就按完成。	Semak nombor pokok dan gambar, kemudian tekan Siap bila semua siap.
 finishAsk	Finish this work now? After this no more records can be added.	现在完成这个工作？完成后不能再加记录。	Siapkan kerja ini sekarang? Selepas ini rekod tidak boleh ditambah lagi.
 finishedToast	Finished	已完成	Siap
@@ -259,3 +259,9 @@ gpsWhy_timeout	no signal in time	太久没收到位置	tiada isyarat tepat pada 
 gpsWhy_unavailable	location is off	手机定位没开	lokasi dimatikan
 gpsDeniedHelp	This phone does not let the app use its location. Turn on Location in the phone's settings and allow it for the browser and this site. The time is still recorded.	这部手机不让 app 用位置。请到手机设定打开「位置/定位」，并允许浏览器和这个网站用位置。时间照样有记录。	Telefon ini tidak membenarkan app menggunakan lokasi. Hidupkan Lokasi dalam tetapan telefon dan benarkan untuk pelayar dan laman ini. Masa tetap direkodkan.
 pinSeeMap	See the place on the map	在地图上看位置	Lihat tempat di peta
+rowRefused	{id} was not saved: the database refused it. It is kept on this phone; tap Send again.	{id} 没有保存到：资料库不接受。已留在这部手机，请按「再送一次」。	{id} tidak disimpan: pangkalan data menolaknya. Ia disimpan di telefon ini; tekan Hantar semula.
+rowsRefusedNote	These trees did not reach the office. They are kept on this phone until you send them again.	这些树没有送到办公室，会留在这部手机，等你再送一次。	Pokok ini belum sampai ke pejabat. Ia disimpan di telefon ini sehingga anda hantar semula.
+sendAgain	Send again	再送一次	Hantar semula
+rowWaiting	Not uploaded yet	还没上传	Belum dimuat naik
+mgrFinishesBlock	Press Start and Finish as usual. The manager finishes the whole work after checking.	照常按开始和结束。整个工作由经理检查后按完成。	Tekan Mula dan Siap seperti biasa. Pengurus akan tekan Siap untuk seluruh kerja selepas menyemak.
+

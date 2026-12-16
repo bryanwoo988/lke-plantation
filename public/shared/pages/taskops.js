@@ -18,7 +18,7 @@
     const ty = App.typeOf(d.type);
     const sites = [...new Set([d.site, ...(d.sites || [])].filter(Boolean))];
     const doc = {type: d.type, kind: ty.kind, site: d.site, sites, block: d.block || null, date: d.date, ...(d.due && d.due > d.date ? {due: d.due} : {}), assignees: d.assignees || [],
-      planTrees: d.planTrees || [], note: d.note || '', plan: d.plan || {}, showRecipe: !!d.showRecipe, ...(d.workerFinish ? {workerFinish: true} : {}), by: me(), byName: App.user.name,
+      planTrees: d.planTrees || [], note: d.note || '', plan: d.plan || {}, showRecipe: !!d.showRecipe, workerFinish: !!d.workerFinish, by: me(), byName: App.user.name,
       status: 'todo', entries: {}, sessions: {}, values: {}, treeIds: [], doneBy: [], returnedCount: 0, createdAt: Date.now(), ...(ty.kind === 'tree' ? {entSub: true} : {})};
     const mats = TaskMats.clean(d.mats);
     if (mats.length) { doc.mats = mats; doc.matsEach = d.matsEach === 'total' ? 'total' : 'day'; }
@@ -72,17 +72,28 @@
   const openSession = tk => L.sessionList(tk).find(s => s.by === me() && !s.endAt);
 
   // one tree row: {tree, count, variety, girth, gps, eremark}
-  async function addEntry(tk, row, tree) {
-    const eid = newId(), today = DP.today();
+  // a tree the database refused stays on this phone (with its own id, so its photo still matches) until it is sent again
+  const FAILKEY = 'dp.rowfail';
+  const failList = () => { try { return JSON.parse(localStorage.getItem(FAILKEY)) || []; } catch (e) { return []; } };
+  const failSave = l => { try { localStorage.setItem(FAILKEY, JSON.stringify(l)); } catch (e) {} };
+  const failedRows = tkId => failList().filter(x => x.task === tkId && x.by === me());
+  const dropFailed = eid => failSave(failList().filter(x => x.eid !== eid));
+  async function addEntry(tk, row, tree, again) {
+    const eid = again || newId(), today = DP.today();
     const e = {tree: row.tree, by: me(), at: Date.now(), date: today};
     for (const k of ['count', 'girth']) if (row[k] !== '' && row[k] != null) e[k] = Number(row[k]);
     if (row.variety) e.variety = row.variety;
     if (row.eremark) e.eremark = row.eremark;
     if (row.gps) e.gps = slim(row.gps);
     e.checks = L.entryChecks(e, tree, App.settings);
-    await S().setRow(tk, eid, e);
-    await S().set('tasks', tk.id, {entSub: true, treeIds: S().union(row.tree), doneBy: S().union(me()),
-      status: tk.status === 'todo' || tk.status === 'returned' ? 'doing' : tk.status});
+    // the row and the task's tree count go in one step: both reach the server or neither does
+    const {done: sent} = await S().batch([S().rowDoc(tk, eid, e), {c: 'tasks', id: tk.id, data: {entSub: true, treeIds: S().union(row.tree), doneBy: S().union(me()),
+      status: tk.status === 'todo' || tk.status === 'returned' ? 'doing' : tk.status}}]);
+    if (again) dropFailed(eid);
+    Promise.resolve(sent).catch(er => {
+      failSave([...failList().filter(x => x.eid !== eid), {task: tk.id, eid, by: me(), row, at: Date.now(), code: String((er && er.code) || '').replace(/^firestore\//, '').slice(0, 30)}]);
+      DPUI.toast(t('rowRefused', {id: L.treeCode(row.tree)}), true); App.emit && App.emit();
+    });
     // fill what the tree profile is missing; anything that differs goes to management for review
     if (tree) {
       const fill = {};
@@ -194,5 +205,5 @@
     if (added.length) App.notify(added, 'taskNew', {type: App.typeName(tk.type), date: patch.date || tk.date, page: 'work', params: {id: tk.id}});
   }
 
-  window.TaskOps = {query, create, start, finish, openSession, addEntry, removeEntry, missing, submit, approve, ret, cancel, editEntry, editValues, editTask, gps, slim};
+  window.TaskOps = {query, create, start, finish, openSession, addEntry, failedRows, dropFailed, removeEntry, missing, submit, approve, ret, cancel, editEntry, editValues, editTask, gps, slim};
 })();

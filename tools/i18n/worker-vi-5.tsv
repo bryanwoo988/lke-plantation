@@ -16,3 +16,8 @@ gpsWhy_timeout	không có tín hiệu kịp
 gpsWhy_unavailable	vị trí đang tắt
 gpsDeniedHelp	Điện thoại này không cho ứng dụng dùng vị trí. Hãy bật Vị trí trong cài đặt điện thoại và cho phép trình duyệt và trang này. Thời gian vẫn được ghi lại.
 pinSeeMap	Xem vị trí trên bản đồ
+rowRefused	{id} chưa được lưu: cơ sở dữ liệu từ chối. Đã giữ trên điện thoại này; bấm Gửi lại.
+rowsRefusedNote	Những cây này chưa đến văn phòng. Chúng được giữ trên điện thoại này đến khi bạn gửi lại.
+sendAgain	Gửi lại
+rowWaiting	Chưa tải lên
+mgrFinishesBlock	Bấm Bắt đầu và Kết thúc như thường lệ. Quản lý sẽ bấm Hoàn thành cả công việc sau khi kiểm tra.

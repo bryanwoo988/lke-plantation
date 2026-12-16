@@ -393,5 +393,17 @@
     return window.L.polygon(b.poly, {color: col, weight: w, dashArray: dash, fillColor: bad ? '#ff4d52' : col === '#ffffff' || col === '#111111' ? '#2fae6f' : col, fillOpacity: .08, interactive: !!o.interactive})
       .bindTooltip(esc(b.name || '') + (bad ? ' ⚠' : ''), {permanent: true, direction: 'center', className: 'blocklbl'}).addTo(layer);
   }
-  window.DPMap = {treeMap, LAYERS, addBlock, BLOCK_COLORS, blockColor, gestures, setLock, last: null, get locked() { return lockOn; }};
+  // a small map (task sheet, tree point): satellite photos that stay when zoomed in. Where Esri has no closer
+  // photo for a spot it answers 404 (a grey square); then the level below is shown bigger, like the main map does
+  function satTiles(map) {
+    const L0 = LAYERS.sat, tl = window.L.tileLayer(L0.url, {maxZoom: 21, maxNativeZoom: L0.max, attribution: L0.attr}).addTo(map);
+    let rt = 0;
+    tl.on('tileerror', e => {
+      const z = e.coords && e.coords.z;
+      if (navigator.onLine && z > 15 && tl.options.maxNativeZoom >= z) { tl.options.maxNativeZoom = z - 1; clearTimeout(rt); rt = setTimeout(() => map._loaded && tl.redraw(), 150); }
+    });
+    map.on('zoomend', () => { if (map.getZoom() < 15) tl.options.maxNativeZoom = L0.max; });
+    return tl;
+  }
+  window.DPMap = {treeMap, LAYERS, addBlock, satTiles, BLOCK_COLORS, blockColor, gestures, setLock, last: null, get locked() { return lockOn; }};
 })();

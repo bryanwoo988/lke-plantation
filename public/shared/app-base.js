@@ -225,6 +225,7 @@
     let once = {};
     const first = k => { if (!once[k]) { once[k] = 1; ok(); } };
     const emit = () => { dataSubs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); };
+    App.emit = emit;
     unsubs.push(DPStore.watch('settings', l => {
       const s = l.find(x => x.id === 'app') || {};
       const namesBefore = JSON.stringify((App.settings || {}).names || {}), modeBefore = (App.settings || {}).stockMode;

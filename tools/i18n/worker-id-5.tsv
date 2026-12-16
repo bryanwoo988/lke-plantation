@@ -16,3 +16,8 @@ gpsWhy_timeout	sinyal tidak didapat tepat waktu
 gpsWhy_unavailable	lokasi mati
 gpsDeniedHelp	Ponsel ini tidak mengizinkan app memakai lokasi. Nyalakan Lokasi di pengaturan ponsel dan izinkan untuk browser dan situs ini. Waktunya tetap dicatat.
 pinSeeMap	Lihat tempat di peta
+rowRefused	{id} tidak tersimpan: database menolaknya. Disimpan di HP ini; ketuk Kirim lagi.
+rowsRefusedNote	Pohon ini belum sampai ke kantor. Disimpan di HP ini sampai Anda kirim lagi.
+sendAgain	Kirim lagi
+rowWaiting	Belum terunggah
+mgrFinishesBlock	Tekan Mulai dan Selesai seperti biasa. Manajer akan menekan Selesai untuk seluruh pekerjaan setelah memeriksa.

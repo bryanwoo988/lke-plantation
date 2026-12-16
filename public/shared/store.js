@@ -72,6 +72,7 @@
     async updateMany(c, ids, patch) { patch = chk(patch); const col = colOf(c); for (const id of ids) if (col[id]) col[id] = clean(deep(col[id], {...patch, updatedAt: now(), updatedBy: who()})); save(); emit(c); },
     inc: n => ({__inc: n}), del: () => ({__del: 1}), union: (...a) => ({__union: a}), unionOf: a => ({__union: a}), removeOf: a => ({__remove: a}),
     async remove(c, id) { delete colOf(c)[id]; save(); emit(c); },
+    async batch(items) { for (const {c, id, data, merge = true} of items) await demoStore.set(c, id, data, merge); return {done: Promise.resolve()}; },
     async clearDemo() { mem = {}; try { localStorage.removeItem(KEY); } catch (e) {} Object.keys(listeners).forEach(emit); },
     pending: () => 0,
     _test: {toDb, fromDb, nested},
@@ -86,7 +87,7 @@
     if (q && q.limit) r = r.limit(q.limit);
     return r;
   };
-  const docs = s => s.docs.map(d => fromDb({id: d.id, ...d.data()}));
+  const docs = s => s.docs.map(d => { const o = fromDb({id: d.id, ...d.data()}); if (d.metadata && d.metadata.hasPendingWrites) Object.defineProperty(o, '_pend', {value: true}); return o; });
   const stamp = d => toDb({...d, updatedAt: Date.now(), updatedBy: who()});
   let pendingWrites = 0, leftover = 0, checking = false;
   const checkLeft = () => {
@@ -101,7 +102,7 @@
     // a list that stops (or cannot start) tells the app (DPStore.onWatchErr), so it can open the database link again
     watch(c, cb, q, onErr) {
       const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); };
-      try { return build(c, q).onSnapshot({includeMetadataChanges: false}, s => cb(docs(s)), fail); } catch (e) { setTimeout(() => fail(e), 0); return () => {}; }   // later, so a page still being drawn is not called back half-made
+      try { return build(c, q).onSnapshot({includeMetadataChanges: c === 'taskEntries'}, s => cb(docs(s)), fail); } catch (e) { setTimeout(() => fail(e), 0); return () => {}; }   // later, so a page still being drawn is not called back half-made
     },
     async list(c, q) { return docs(await build(c, q).get()); },
     // onErr given: a failed read is not passed on as "no such record" (the dashboard layout must not fall back to default)
@@ -123,6 +124,8 @@
         if (navigator.onLine) await p; else p.catch(failed);
       }
     },
+    // several records that must land together (a tree row and the task's count): all go, or none, and the caller hears if the server refuses
+    async batch(items) { const b = DP.db.batch(); try { for (const {c, id, data, merge = true} of items) b.set(ref(c).doc(id), stamp(data), {merge}); } catch (e) { failed(e); throw e; } const p = track(b.commit()); p.catch(failed); return {done: p}; },
     async updateMany(c, ids, patch) { await fsStore.setMany(c, ids.map(id => ({id, data: patch}))); },
     async remove(c, id) { const p = track(ref(c).doc(id).delete()); if (navigator.onLine) await p; else p.catch(failed); },
     // changes saved on this phone before the app was closed (Firestore keeps them on the phone) count as one waiting item
@@ -144,7 +147,7 @@
     if (!tk) return tk;
     const out = {};
     for (const [k, e] of Object.entries(tk.entries || {})) if (e && !e.moved) out[k] = e;
-    for (const r of rows || []) { if (!r || !r.eid) continue; const {id, task, eid, site, type, ...e} = r; out[eid] = e; }
+    for (const r of rows || []) { if (!r || !r.eid) continue; const {id, task, eid, site, type, ...e} = r; if (r._pend) Object.defineProperty(e, '_pend', {value: true}); out[eid] = e; }
     const res = {...tk, entries: out};
     // which rows still have their older copy inside the task (so an edit can mark that copy as moved)
     Object.defineProperty(res, '_emb', {value: Object.keys(tk.entries || {}).filter(k => tk.entries[k] && !tk.entries[k].moved), enumerable: false});
@@ -204,6 +207,7 @@
       return () => { dead = true; un(); groups.forEach(g => g.un()); };
     },
     // one tree row: saved in its own record; the copy inside an older task (if any) is marked moved, never removed here
+    rowDoc: (tk, eid, e) => ({c: ENT, id: eKey(tk.id, eid), merge: false, data: {...e, task: tk.id, eid, site: (e.tree && String(e.tree).split('-')[0]) || tk.site || null, type: tk.type || null}}),
     async setRow(tk, eid, e) {
       await base.set(ENT, eKey(tk.id, eid), {...e, task: tk.id, eid, site: (e.tree && String(e.tree).split('-')[0]) || tk.site || null, type: tk.type || null}, false);   // the tree's own garden (a task can cover several)
     },

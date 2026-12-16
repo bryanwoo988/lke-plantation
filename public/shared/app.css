@@ -1473,3 +1473,16 @@ dialog.mk::backdrop{background:#000}
 .tl .spinbtn.out{color:#e0393e;background:rgba(224,57,62,.12)}
 .tl .spinbtn.none{color:var(--ink-3);cursor:default}
 .tl .spinbtn.none::after{content:"";position:absolute;width:26px;height:2.5px;background:currentColor;border-radius:2px;transform:rotate(-45deg)}
+/* work-session map: who is which colour; start = ring, finish = dot, red ring = outside the work area */
+.smlegend{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.smrow{display:flex;align-items:center;gap:8px;text-align:left;background:none;border:0;padding:7px 4px;border-radius:10px;font:inherit;color:inherit;cursor:pointer}
+.smrow:active{background:var(--bg-soft,#eef3f0)}
+.smrow i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.12)}
+.smrow b{flex:none}
+.smrow span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smkey{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 4px 0}
+.smkey .k{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:6px}
+.smkey .k.ring{border:3px solid #5b6b63;background:#fff}
+.smkey .k.dot{background:#5b6b63;box-shadow:0 0 0 2px #fff,0 0 0 3px #c9d3ce}
+.smkey .k.out{border:2px solid #e0393e;width:16px;height:16px}
+.leaflet-tooltip.smtip{padding:2px 7px;font-size:12px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25)}

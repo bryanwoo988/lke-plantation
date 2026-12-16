@@ -362,21 +362,61 @@
   };
   C.wireSessPins = (root, tk) => root.querySelectorAll('[data-spin]').forEach(b => b.onclick = () => {
     const s = L.sessionList(tk).find(x => x.id === b.dataset.spin); if (!s) return;
-    const pts = [s.startGps && {...s.startGps, label: t('start') + ' ' + fmt.time(s.startAt), color: '#2a7cff'}, s.endGps && {...s.endGps, label: t('finish') + ' ' + fmt.time(s.endAt), color: '#e0393e'}].filter(Boolean);
-    if (pts.length) C.pointsMap(App.userName(s.by) + ' · ' + fmt.time(s.startAt) + (s.endAt ? ' – ' + fmt.time(s.endAt) : ''), pts, App.blocksOfTask(tk));
+    C.sessMap(App.userName(s.by) + ' · ' + fmt.time(s.startAt) + (s.endAt ? ' – ' + fmt.time(s.endAt) : ''), tk, [s]);
   });
-  C.pointsMap = (title, pts, polys = []) => {
-    const s = sheet({title, wide: true, body: '<div class="mapbox" style="height:min(60vh,480px)"></div>'});
+  // a small satellite map in a sheet. Waits until the sheet has its size, so it opens at the right place and zoom
+  const mapSheet = (title, extra, build) => {
+    const s = sheet({title, wide: true, body: `<div class="mapbox" style="height:min(60vh,480px)"></div>${extra || ''}`});
     setTimeout(() => {
-      const box = s.q('.mapbox');
-      const map = window.L.map(box).setView([pts[0] ? pts[0].lat : 3.9, pts[0] ? pts[0].lng : 102.4], 17);
+      const box = s.q('.mapbox'); if (!box || !box.isConnected) return;
+      const map = window.L.map(box, {maxZoom: 21}).setView([3.9, 102.4], 17);
       box.style.position = 'relative'; DPMap.gestures(map, box, {lock: false});
-      window.L.tileLayer(DPMap.LAYERS.sat.url, {maxZoom: 21, maxNativeZoom: 19, attribution: DPMap.LAYERS.sat.attr}).addTo(map);
-      const g = window.L.featureGroup().addTo(map);
-      polys.forEach(p => p.poly && p.poly.length > 2 && DPMap.addBlock(g, p));
-      pts.forEach(p => window.L.circleMarker([p.lat, p.lng], {radius: 9, color: '#fff', weight: 3, fillColor: p.color || '#2a7cff', fillOpacity: 1}).bindTooltip(esc(p.label || ''), {permanent: !!p.label, direction: 'top', offset: [0, -8]}).addTo(g));
-      if (g.getBounds().isValid()) map.fitBounds(g.getBounds().pad(0.3), {maxZoom: 19});
+      DPMap.satTiles(map);
+      const fit = build(map, s);
+      if (fit) { fit(); setTimeout(() => { if (box.isConnected) { map.invalidateSize(); fit(); } }, 320); }
     }, 60);
+    return s;
+  };
+  C.pointsMap = (title, pts, polys = []) => mapSheet(title, '', map => {
+    const g = window.L.featureGroup().addTo(map);
+    polys.forEach(p => p.poly && p.poly.length > 2 && DPMap.addBlock(g, p));
+    pts.forEach(p => window.L.circleMarker([p.lat, p.lng], {radius: 9, color: '#fff', weight: 3, fillColor: p.color || '#2a7cff', fillOpacity: 1}).bindTooltip(esc(p.label || ''), {permanent: !!p.label, direction: 'top', offset: [0, -8]}).addTo(g));
+    return () => g.getBounds().isValid() && map.fitBounds(g.getBounds().pad(0.3), {maxZoom: 19});
+  });
+  // where people started and finished: one colour per worker, start (ring) joined to finish (dot) by a line,
+  // each point named with who and when; a red ring = outside the work area (red means that everywhere)
+  const SESS_COLORS = ['#2a7cff', '#8b5cf6', '#f59e0b', '#0ea5a4', '#ec4899', '#65a30d', '#a16207', '#4f46e5'];
+  C.sessMap = (title, tk, sessions) => {
+    const people = [...new Set(sessions.filter(s => s.startGps || s.endGps).map(s => s.by))];
+    const col = u => SESS_COLORS[people.indexOf(u) % SESS_COLORS.length];
+    const nPts = sessions.reduce((a, s) => a + (s.startGps ? 1 : 0) + (s.endGps ? 1 : 0), 0);
+    const legend = `<div class="smlegend">${people.map(u => `<button type="button" class="smrow" data-smu="${esc(u)}"><i style="background:${col(u)}"></i><b>${esc(App.userName(u))}</b><span class="muted">${esc(sessions.filter(s => s.by === u && (s.startGps || s.endGps)).map(s => fmt.time(s.startAt) + (s.endAt ? '–' + fmt.time(s.endAt) : '')).join(', '))}</span></button>`).join('')}
+      <p class="muted sm smkey"><span class="k ring"></span>${esc(t('start'))} <span class="k dot"></span>${esc(t('finish'))} <span class="k out"></span>${esc(t('notInBlock'))}</p></div>`;
+    return mapSheet(title, legend, (map, sh) => {
+      const g = window.L.featureGroup().addTo(map), byU = {}, all = [];
+      const ptOf = (s, k) => s[k + 'Gps'] && {lat: s[k + 'Gps'].lat, lng: s[k + 'Gps'].lng};
+      for (const s of sessions) {
+        const c = col(s.by), fl = L.sessionFlags(tk, s), a = ptOf(s, 'start'), z = ptOf(s, 'end'), who = App.userName(s.by);
+        if (a && z) window.L.polyline([[a.lat, a.lng], [z.lat, z.lng]], {color: c, weight: 3, opacity: .9, dashArray: '5 6', interactive: false}).addTo(g);
+        for (const [p, k] of [[a, 'start'], [z, 'end']]) {
+          if (!p) continue;
+          const ll = [p.lat, p.lng]; all.push(ll); (byU[s.by] = byU[s.by] || []).push(ll);
+          if (fl.includes(k + 'Outside')) window.L.circleMarker(ll, {radius: 14, color: '#e0393e', weight: 2.5, fill: false, interactive: false}).addTo(g);
+          const at = k === 'start' ? s.startAt : s.endAt;
+          window.L.circleMarker(ll, k === 'start' ? {radius: 8, color: c, weight: 4, fillColor: '#fff', fillOpacity: 1} : {radius: 8, color: '#fff', weight: 3, fillColor: c, fillOpacity: 1})
+            .bindTooltip(`<b>${esc(who)}</b> ${esc(fmt.time(at))} ${esc(t(k === 'start' ? 'start' : 'finish'))}`, {permanent: nPts <= 8, direction: k === 'start' ? 'left' : 'right', offset: [k === 'start' ? -8 : 8, 0], className: 'smtip'}).addTo(g);
+        }
+      }
+      // the outlines: those of the task's gardens that are near the points (so a far block does not zoom the map out)
+      const near = all.length ? window.L.latLngBounds(all).pad(2) : null;
+      const blocks = App.blocksOfTask(tk).filter(b => b.poly && b.poly.length > 2);
+      const lay = window.L.featureGroup().addTo(map); lay.bringToBack && lay.bringToBack();
+      let fitB = all.length ? window.L.latLngBounds(all) : null;
+      for (const b of blocks) { const bb = window.L.latLngBounds(b.poly); DPMap.addBlock(lay, b); if (near && near.intersects(bb) && (!tk.block || tk.block === b.id)) fitB.extend(bb); else if (tk.block === b.id && fitB) fitB.extend(bb); }
+      lay.eachLayer(x => x.bringToBack && x.bringToBack());
+      sh.q('.smlegend') && sh.q('.smlegend').querySelectorAll('[data-smu]').forEach(btn => btn.onclick = () => { const l = byU[btn.dataset.smu]; if (l && l.length) map.fitBounds(window.L.latLngBounds(l).pad(0.6), {maxZoom: 19}); });
+      return () => fitB && map.fitBounds(fitB.pad(0.15), {maxZoom: 19});
+    });
   };
 
   // ---------- dates ----------

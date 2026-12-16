@@ -226,6 +226,8 @@
   const isOutside = (tk, w) => !!w && (tk.block ? w.block !== tk.block : !w.inside && w.dist > 50);
   // can the 区块外 check run at all? (needs the task's block, or for a whole-site task any block, to have an outline)
   const hasOutline = (tk, blocks) => (blocks || []).some(b => (!tk.block || b.id === tk.block) && b.poly && b.poly.length > 2);
+  // (per-tree work: only a manager; other work: the workers send it themselves)
+  const workerCanFinish = (tk, ty) => tk && tk.workerFinish != null ? !!tk.workerFinish : !(ty && ty.kind === 'tree');
   const sessionFlags = (tk, s) => {
     const f = [];
     if (isOutside(tk, s.startBlock)) f.push('startOutside');
@@ -289,7 +291,7 @@
     points: {}, managersCanAddWorkers: false, roles: [], perms: null,
   };
 
-  window.DPLogic = {MAX_DAYS, siteOfTree, taskSites, onSite, onSites, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
+  window.DPLogic = {MAX_DAYS, workerCanFinish, siteOfTree, taskSites, onSite, onSites, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
     seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, isOutside, hasOutline, centroid, polyArea,
     PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, DEFAULT_SETTINGS};

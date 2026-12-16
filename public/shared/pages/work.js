@@ -46,7 +46,7 @@
         ${ty.kind === 'block' ? blockPart(tk, ty, mineOpen, editable) : treePart(tk, ty, entries, editable)}
         ${L.mode(ty, 'photo') !== 'off' && ty.kind !== 'tree' ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('photos'))}${L.mode(ty, 'photo') === 'required' ? ' <em class="req">*</em>' : ''}</h3></div>${PC.photos(tk, {add: editable, del: editable, col: 'tasks', id: tk.id})}</div>` : ''}
         ${ty.kind === 'tree' && PC.photoList(tk).some(x => !x.entry) ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('otherPhotos'))}</h3></div>${PC.photos(tk, {del: editable, col: 'tasks', id: tk.id, only: 'loose'})}</div>` : ''}
-        ${editable ? (ty.kind !== 'tree' || canFinish(tk) ? finishPart(tk, ty, v) : `<div class="note info">${icon('info')}<span>${esc(t('mgrFinishes'))}</span></div>`) : ''}`;
+        ${editable ? (canFinish(tk, ty) ? finishPart(tk, ty, v) : `<div class="note info">${icon('info')}<span>${esc(t(ty.kind === 'tree' ? 'mgrFinishes' : 'mgrFinishesBlock'))}</span></div>`) : ''}`;
       wire(ty, editable);
       restoreForm();
       if (mineOpen) { const tick = () => { const x = $('[data-elapsed]', el); if (x) x.textContent = dur(Date.now() - mineOpen.startAt); }; tick(); tickT = setInterval(tick, 1000); }
@@ -84,14 +84,17 @@
           <button class="btn primary lg block" data-rowsave>${icon('send')}${esc(t('treeSubmit'))}</button>
           <p class="muted sm center-t" style="padding:2px 0 0">${esc(t('treeSubmitNote'))}</p>
         </form>` : ''}
+        ${(() => { const fl = TaskOps.failedRows(tk.id); return fl.length ? `<div class="card"><div class="note red">${icon('warn')}<span>${esc(t('rowsRefusedNote'))}</span></div>
+          <div class="list">${fl.map(x => `<div class="li"><span class="l-ic red">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(x.row.tree))}</b><small>${esc(fmt.time(x.at))}${x.code ? ' · ' + esc(t('errCode', {c: x.code})) : ''}</small></span>
+            <button class="btn sm primary" data-rretry="${esc(x.eid)}">${esc(t('sendAgain'))}</button><button class="btn ghost sm ico" data-rdrop="${esc(x.eid)}" aria-label="${esc(t('delete'))}">${icon('trash')}</button></div>`).join('')}</div></div>` : ''; })()}
         <div class="card pad0"><div class="card-h"><h3>${esc(t('rowsDone'))}</h3><span class="pill">${mine.length}</span>${mine.some(e => e.date === DP.today()) ? `<span class="pill green">${esc(t('treesToday', {n: mine.filter(e => e.date === DP.today()).length}))}</span>` : ''}${f('count') !== 'off' ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(total)}))}</span>` : ''}</div>
-          ${mine.length ? `<div class="list">${mine.slice().reverse().slice(0, showAll ? undefined : 50).map(e => `<div class="li"><span class="l-ic ${(e.checks || []).length ? 'amber' : 'green'}">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(e.tree))}${e.count != null ? ` · ${esc(t('nFruits', {n: e.count}))}` : ''}${e.girth != null ? ` · ${esc(String(e.girth))} cm` : ''}</b>
+          ${mine.length ? `<div class="list">${mine.slice().reverse().slice(0, showAll ? undefined : 50).map(e => `<div class="li"><span class="l-ic ${(e.checks || []).length ? 'amber' : 'green'}">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(e.tree))}${e.count != null ? ` · ${esc(t('nFruits', {n: e.count}))}` : ''}${e.girth != null ? ` · ${esc(String(e.girth))} cm` : ''}</b>${e._pend ? ` <span class="pill amber sm">${esc(t('rowWaiting'))}</span>` : ''}
             <small>${esc(fmt.time(e.at))}${e.variety ? ' · ' + esc(L.varName(e.variety)) : ''}${e.gps ? ' · ' + esc(t('gpsSaved')) : ''}${(e.checks || []).length ? ' · ' + esc(t('sentForReview')) : ''}${App.isManager() && e.by !== App.user.uid ? ' · ' + esc(App.userName(e.by)) : ''}</small></span>
             ${PC.rowPhoto(tk, e.id)}${editable && e.by === App.user.uid ? `<button class="btn ghost sm ico" data-rm="${e.id}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>${!showAll && mine.length > 50 ? `<div class="row hist-more" style="padding:0 14px 12px"><span class="muted sm">${esc(t('histShown', {n: 50, m: fmt.n(mine.length)}))}</span><button class="btn sm line" data-showall>${esc(t('showAll'))}</button></div>` : ''}` : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}
         </div>`;
     }
     // a per-tree task is finished by a manager (after looking at the trees and photos) unless the task lets the worker finish it
-    function canFinish(tk) { return !!tk.workerFinish || App.isManager(); }
+    function canFinish(tk, ty) { return L.workerCanFinish(tk, ty) || App.isManager(); }
     function finishPart(tk, ty, v) {
       const fs = (L.TASK_FIELDS[ty.kind] || []).filter(f => !['photo', 'percent'].includes(f) && L.mode(ty, f) !== 'off');
       const tree = ty.kind === 'tree';
@@ -130,6 +133,14 @@
       const rpin = $('[data-rpin]', el);
       if (rpin) rpin.onchange = () => { const fl = rpin.files && rpin.files[0]; rpin.value = ''; if (!fl) return; dropRowFile(); rowFile = fl; try { rowUrl = URL.createObjectURL(fl); } catch (e) { rowUrl = ''; } saveForm(); draw(); };
       on('[data-rpx]', () => { dropRowFile(); saveForm(); draw(); const i = $('[data-rpin]', el); if (i) i.click(); });
+      // a tree the database refused: send it again (same id, so its photo still belongs to it) or drop it
+      $$('[data-rretry]', el).forEach(b => b.onclick = async () => {
+        const x = TaskOps.failedRows(tk.id).find(r => r.eid === b.dataset.rretry); if (!x) return;
+        b.disabled = true; const tr = await PC.findTree(x.row.tree, String(x.row.tree).split('-')[0]).catch(() => null);
+        try { await TaskOps.addEntry(tk, x.row, tr, x.eid); toast(t('rowSaved', {id: L.treeCode(x.row.tree)})); } catch (er) { toast(t('saveFail'), true); }
+        draw();
+      });
+      $$('[data-rdrop]', el).forEach(b => b.onclick = async () => { if (await DPUI.ask(t('deleteRowAsk'), {danger: true, ok: t('delete')})) { TaskOps.dropFailed(b.dataset.rdrop); draw(); } });
       $$('[data-rm]', el).forEach(b => b.onclick = async () => { if (await DPUI.ask(t('deleteRowAsk'), {danger: true, ok: t('delete')})) TaskOps.removeEntry(tk, b.dataset.rm); });
       const ef = $('.entryform', el);
       if (ef) {
