@@ -41,12 +41,14 @@ async function openApp(tag, size) {
   await p.waitForFunction(() => window.App && App.user && App.cur, {timeout: 30000});
   return p;
 }
-const look = (p) => p.evaluate(() => ({page: App.cur && App.cur.id, order: [...document.querySelectorAll('[data-w]')].map(x => x.dataset.w), bars: document.querySelectorAll('.ubar').length}));
+const look = (p) => p.evaluate(() => { const cs = [...document.querySelectorAll('[data-w]')], r = cs.map(x => x.getBoundingClientRect()); let over = '';
+  for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const w = Math.min(r[i].right, r[j].right) - Math.max(r[i].left, r[j].left), h = Math.min(r[i].bottom, r[j].bottom) - Math.max(r[i].top, r[j].top); if (w > 4 && h > 4) over = cs[i].dataset.w + '/' + cs[j].dataset.w; }
+  return {page: App.cur && App.cur.id, order: cs.map(x => x.dataset.w), bars: document.querySelectorAll('.ubar').length, over}; });
 async function check(p, tag, wantBars, wait = 2500) {
   await sleep(wait);
   const s = await look(p);
-  const ok = s.page === 'dash' && s.order[0] === 'map' && (!wantBars || s.bars > 0);
-  console.log(`${ok ? 'OK ' : 'BAD'} ${tag}: page ${s.page}, first card ${s.order[0]}, bars ${s.bars}`);
+  const ok = s.page === 'dash' && s.order[0] === 'map' && (!wantBars || s.bars > 0) && !s.over;
+  console.log(`${ok ? 'OK ' : 'BAD'} ${tag}: page ${s.page}, first card ${s.order[0]}, bars ${s.bars}${s.over ? ', cards on top of each other ' + s.over : ''}`);
   if (!ok) bad.push(`${tag}: page ${s.page} order ${s.order.join(',')} bars ${s.bars}`);
   return s;
 }

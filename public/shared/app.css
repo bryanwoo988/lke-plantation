@@ -1421,3 +1421,8 @@ dialog.mk::backdrop{background:#000}
 .sendbar .sb-msg.ok{color:var(--accent)}
 .sendbar.ready [data-send]{animation:pop .25s ease-out}
 @media (max-width:999px){.sendbar{bottom:calc(var(--dock-h) + var(--safe-b) + 8px)}.sendbar .row{width:100%}.sendbar [data-send]{flex:1}}
+
+/* 工作 list: garden, work and person filters on one row (phone too); a long name ends with … */
+.frow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 520px;min-width:0;max-width:720px}
+.frow3 select,.frow3 .sitesel{width:100%!important;min-width:0!important;height:44px;font-size:14px;font-weight:700;padding-left:12px;padding-right:28px;background-position:right 10px center;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+@media (max-width:599px){.frow3{flex-basis:100%}.frow3 select,.frow3 .sitesel{font-size:13.5px;padding-left:10px;padding-right:24px;background-position:right 8px center}}

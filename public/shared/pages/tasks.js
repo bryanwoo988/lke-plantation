@@ -20,9 +20,9 @@
     el.innerHTML = DPUI.mtitle(t('nav_tasks')) + `<div class="pagehead"><p>${esc(t('tasksLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-new>${icon('plus')}${esc(t('newTask'))}</button></div></div>
       <div class="toolbar">
         <div class="seg" data-range>${Object.keys(RANGES).map(k => `<button data-r="${k}">${esc(t('r_' + k))}</button>`).join('')}</div>
-        ${App.siteSel(st.site, {all: true}).replace('data-site', 'data-tsite')}
-        <select data-type><option value="">${esc(t('allTypes'))}</option>${App.types.map(ty => `<option value="${ty.id}">${esc(L.typeName(ty))}</option>`).join('')}</select>
-        <select data-who><option value="">${esc(t('everyone'))}</option>${App.users.filter(u => u.active !== false).map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
+        <div class="frow3">${App.siteSel(st.site, {all: true}).replace('data-site', 'data-tsite').replace('<select', `<select aria-label="${esc(t('site'))}"`)}
+        <select data-type aria-label="${esc(t('x_types'))}"><option value="">${esc(t('allTypes'))}</option>${App.types.map(ty => `<option value="${ty.id}">${esc(L.typeName(ty))}</option>`).join('')}</select>
+        <select data-who aria-label="${esc(t('assignees'))}"><option value="">${esc(t('everyone'))}</option>${App.users.filter(u => u.active !== false).map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div>
       </div>
       <div class="chips" data-tabs></div><div data-up></div><div data-list></div>`;
     const q = s => $(s, el);

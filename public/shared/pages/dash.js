@@ -146,14 +146,14 @@
     }
     function wireUsage(b) {
       if (!b || !App.usageMode()) return;
-      const again = () => { b.innerHTML = usageChart(); wireUsage(b); $$('[data-go]', b).forEach(x => x.onclick = () => App.go(x.dataset.go, {site: x.dataset.site})); };
+      const again = () => { b.innerHTML = usageChart(); wireUsage(b); $$('[data-go]', b).forEach(x => x.onclick = () => App.go(x.dataset.go, {site: x.dataset.site})); fitRows(); };
       $$('[data-um]', b).forEach(x => x.onclick = () => { U.month = addMonth(U.month, +x.dataset.um); U.open = null; if (movesFrom && U.month < movesFrom) watchMoves(U.month); again(); });
       const sel = $('[data-us]', b); if (sel) sel.onchange = () => { U.site = sel.value; U.open = null; again(); };
       $$('[data-uk]', b).forEach(x => x.onclick = () => { U.kind = x.dataset.uk; U.open = null; again(); });
       $$('[data-ui]', b).forEach(x => x.onclick = () => { U.open = U.open === x.dataset.ui ? null : x.dataset.ui; again(); });
     }
     const allowedW = w => ({review: App.can('review'), problems: App.can('problems'), rank: App.can('reports'), season: App.can('reports'), stock: App.can('stock'), measure: App.can('measure'), map: App.can('trees')}[w.id] ?? true);
-    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
+    let RO = null, dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
     function draw0() {
       if (dragOn) { redrawLater = true; return; } // new data while a card is being dragged: redraw after the drop
       dropLeftovers();
@@ -170,6 +170,7 @@
       }).join('') + (editing ? `<div class="wide wfoot row center" style="--cw:12;--cwm:12"><span class="muted sm">${esc(t(LK() === 'ph' ? 'dashEditHintP' : 'dashEditHint'))}</span></div>` : '');
       wire();
       fitRows();
+      if (RO) { RO.disconnect(); RO.observe(box); $$('.wcard', box).forEach(c => RO.observe(c)); }
       requestAnimationFrame(() => requestAnimationFrame(() => { box.style.minHeight = ''; }));
       const mb = $('[data-dmap]', box);
       if (mb) {
@@ -200,7 +201,9 @@
       $$('.wcard,.wfoot', box).forEach(c => { const hgt = c.classList.contains('fixed') ? parseFloat(c.style.height) || c.offsetHeight : c.scrollHeight || c.offsetHeight; c.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((hgt + GAP) / ROW)); });
     }
     function afterResize() { fitRows(); if (mapApi) mapApi.invalidate(); }
-    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { clearTimeout(ro.t); ro.t = setTimeout(afterResize, 60); }); ro.observe(box); App.keep(() => ro.disconnect()); }
+    // every card is watched too: a card that grows after it was placed (a longer list, a chart filled in) gets its room
+    // again, so the next card never sits on top of it
+    if (window.ResizeObserver) { RO = new ResizeObserver(() => { clearTimeout(RO.t); RO.t = setTimeout(afterResize, 60); }); RO.observe(box); App.keep(() => RO.disconnect()); }
     const onWin = () => afterResize(); window.addEventListener('resize', onWin); App.keep(() => window.removeEventListener('resize', onWin));
     let dragOn = false, endDrag = null, redrawLater = false;
     // nothing from a drag may stay on screen: stop it when the page is left
