@@ -981,6 +981,7 @@ DP.words("my", {
 "who": "ဘယ်သူ",
 "wholeYear": "တစ်နှစ်လုံး",
 "withLocation": "တည်နေရာ ရှိ",
+"workSiteNow": "ယခု ဘယ်ခြံမှာ ရှိနေလဲ?",
 "workerFills": "အလုပ်သမား ဖြည့်ရမည်",
 "workingSince": "{t} မှစ၍ အလုပ်လုပ်နေသည်",
 "wrongApp": "ဒီနံပါတ်သည် အလုပ်သမား app ကို သုံးရမည်။",

@@ -205,7 +205,7 @@
     },
     // one tree row: saved in its own record; the copy inside an older task (if any) is marked moved, never removed here
     async setRow(tk, eid, e) {
-      await base.set(ENT, eKey(tk.id, eid), {...e, task: tk.id, eid, site: tk.site || null, type: tk.type || null}, false);
+      await base.set(ENT, eKey(tk.id, eid), {...e, task: tk.id, eid, site: (e.tree && String(e.tree).split('-')[0]) || tk.site || null, type: tk.type || null}, false);   // the tree's own garden (a task can cover several)
     },
     async delRow(tk, eid) { await base.remove(ENT, eKey(tk.id, eid)); },
     rowKey: eKey,

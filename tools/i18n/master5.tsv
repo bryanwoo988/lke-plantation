@@ -209,7 +209,7 @@ usageLoadFail	Usage can't be read right now. Reconnecting…	用量暂时读取�
 copyTask	Copy	复制	Salin
 copiedFrom	Copied from: {x}. Change anything you need, nothing is saved until you send it.	复制自：{x}。要改什么都可以改，按「发出」才会保存。	Disalin daripada: {x}. Ubah apa yang perlu, tiada yang disimpan sehingga anda hantar.
 nextStep	Next step	下一步	Langkah seterusnya
-stillNeed	Still needed: {x}	还差：{x}	Masih perlu: {x}
+stillNeed	Action required: {x}	需要处理：{x}	Tindakan diperlukan: {x}
 readyToSend	All filled in. Ready to send	都填好了，可以发出	Semua sudah diisi. Sedia dihantar
 pickTypeShort	pick the work	选工作	pilih kerja
 pickPeopleShort	pick who does it	选做工的人	pilih siapa buat
@@ -246,3 +246,10 @@ workerFinishOn	On: workers can also press Finish when all trees are done.	开：
 finishLeadTree	Look at the tree numbers and photos, then press Finish when all is done.	看过树号和照片，全部做完就按完成。	Semak nombor pokok dan gambar, kemudian tekan Siap bila semua siap.
 finishAsk	Finish this work now? After this no more records can be added.	现在完成这个工作？完成后不能再加记录。	Siapkan kerja ini sekarang? Selepas ini rekod tidak boleh ditambah lagi.
 finishedToast	Finished	已完成	Siap
+# 1.4.11: one work in several gardens (someone is sent to another place)
+sitesPick	Gardens (you can pick more than one)	园地（可以选多个）	Tapak (boleh pilih lebih dari satu)
+sitesPickNote	Tap another garden to add it to this work.	再点别的园地，就加进这个工作。	Ketik tapak lain untuk tambah ke kerja ini.
+sitesManyNote	One work in all the gardens picked. Each tree is counted in its own garden.	一个工作包含选的所有园地。每棵树算在自己的园地。	Satu kerja di semua tapak yang dipilih. Setiap pokok dikira di tapaknya sendiri.
+sitesOneLeft	Keep at least one garden	至少要留一个园地	Simpan sekurang-kurangnya satu tapak
+sitesEditNote	Add a garden if someone is sent to another place. Usage is recorded under the first garden.	有人被叫去别的地方，就加那个园地。用料记在第一个园地。	Tambah tapak jika seseorang dihantar ke tempat lain. Penggunaan direkod di tapak pertama.
+workSiteNow	Which garden are you in now?	你现在在哪个园地？	Anda di tapak mana sekarang?

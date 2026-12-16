@@ -981,6 +981,7 @@ DP.words("th", {
 "who": "ใคร",
 "wholeYear": "ทั้งปี",
 "withLocation": "มีตำแหน่ง",
+"workSiteNow": "ตอนนี้คุณอยู่สวนไหน?",
 "workerFills": "คนงานกรอก",
 "workingSince": "ทำงานตั้งแต่ {t}",
 "wrongApp": "เบอร์นี้ใช้แอปคนงาน",

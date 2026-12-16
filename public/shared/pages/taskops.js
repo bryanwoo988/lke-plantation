@@ -16,7 +16,8 @@
 
   async function create(d) {
     const ty = App.typeOf(d.type);
-    const doc = {type: d.type, kind: ty.kind, site: d.site, block: d.block || null, date: d.date, ...(d.due && d.due > d.date ? {due: d.due} : {}), assignees: d.assignees || [],
+    const sites = [...new Set([d.site, ...(d.sites || [])].filter(Boolean))];
+    const doc = {type: d.type, kind: ty.kind, site: d.site, sites, block: d.block || null, date: d.date, ...(d.due && d.due > d.date ? {due: d.due} : {}), assignees: d.assignees || [],
       planTrees: d.planTrees || [], note: d.note || '', plan: d.plan || {}, showRecipe: !!d.showRecipe, ...(d.workerFinish ? {workerFinish: true} : {}), by: me(), byName: App.user.name,
       status: 'todo', entries: {}, sessions: {}, values: {}, treeIds: [], doneBy: [], returnedCount: 0, createdAt: Date.now(), ...(ty.kind === 'tree' ? {entSub: true} : {})};
     const mats = TaskMats.clean(d.mats);
@@ -41,14 +42,14 @@
   async function start(tk) {
     const g = slim(await gps());
     const sid = newId();
-    const where = g ? L.blockAt(g, App.blocksOf(tk.site)) : null;
+    const where = g ? L.blockAt(g, App.blocksOfTask(tk)) : null;
     await S().set('tasks', tk.id, {status: tk.status === 'todo' || tk.status === 'returned' ? 'doing' : tk.status,
       sessions: {[sid]: {by: me(), startAt: Date.now(), startGps: g, startBlock: where}}, doneBy: S().union(me())});
     return {sid, gps: g, where};
   }
   async function finish(tk, sid, {percent} = {}) {
     const g = slim(await gps());
-    const where = g ? L.blockAt(g, App.blocksOf(tk.site)) : null;
+    const where = g ? L.blockAt(g, App.blocksOfTask(tk)) : null;
     const patch = {endAt: Date.now(), endGps: g, endBlock: where};
     if (percent != null && percent !== '') patch.percent = Number(percent);
     await S().set('tasks', tk.id, {sessions: {[sid]: patch}});
@@ -78,7 +79,7 @@
       for (const c of e.checks) S().add('reviews', {kind: c.kind, tree: tree.id, site: tree.site, task: tk.id, entry: eid, from: c.from || (typeof tree.lat === 'number' ? {lat: tree.lat, lng: tree.lng} : null), to: c.to, dist: c.dist || null, by: me(), byName: App.user.name, at: Date.now(), status: 'open'});
       if (e.checks.length) App.notify(App.mgmtIds(), 'review', {tree: L.treeCode(tree.id), page: 'reviews'});
     }
-    if (['tie', 'harvest'].includes(tk.type)) { const days = {}; days[today] = S().inc(1); S().set('siteDays', tk.site, {days}); }
+    if (['tie', 'harvest'].includes(tk.type)) { const days = {}; days[today] = S().inc(1); S().set('siteDays', (tree && tree.site) || tk.site, {days}); }
     return eid;
   }
   async function removeEntry(tk, eid) {
@@ -114,7 +115,7 @@
       TaskMats.remember(tk.type, m, each);
     }
     await S().set('tasks', tk.id, {status: 'submitted', values: clean, submittedAt: Date.now(), submittedBy: me(), submitGps: g, doneBy: S().union(me()), doneDate: DP.today(), ...mp});
-    App.notify([tk.by, ...App.managersOf(tk.site)], 'taskSubmitted', {type: App.typeName(tk.type), page: 'task', params: {id: tk.id}});
+    App.notify([tk.by, ...App.managersOfTask(tk)], 'taskSubmitted', {type: App.typeName(tk.type), page: 'task', params: {id: tk.id}});
   }
   const approving = new Set();   // a quick second tap must not approve (and take stock out) twice
   async function approve(tk) {

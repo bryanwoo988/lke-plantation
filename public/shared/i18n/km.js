@@ -981,6 +981,7 @@ DP.words("km", {
 "who": "អ្នកណា",
 "wholeYear": "ពេញមួយឆ្នាំ",
 "withLocation": "មានទីតាំង",
+"workSiteNow": "ឥឡូវអ្នកនៅចម្ការណា?",
 "workerFills": "កម្មករបំពេញ",
 "workingSince": "ធ្វើការតាំងពី {t}",
 "wrongApp": "លេខនេះប្រើកម្មវិធីកម្មករ។",

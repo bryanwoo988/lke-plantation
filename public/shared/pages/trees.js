@@ -28,10 +28,16 @@
       const s = PC.currentSeason(ss);
       ctx.seasonInfo = s;
       if (dead) return; if (!s) return emit();
-      W('tasks', {where: [['site', '==', site], ['date', '>=', DP.addDays(s.start, -L.MAX_DAYS)]]}, l => {
-        const y = L.yieldByTree(l.filter(x => x.type === 'tie' || x.type === 'harvest'), {[site]: [{...s, end: '9999-12-31'}]});
+      // this garden's tasks, and the tasks over several gardens with this one among them (only this garden's trees count)
+      let one = [], many = [];
+      const sum = () => {
+        const m = new Map(); [...one, ...many].forEach(x => m.set(x.id, x));
+        const l = [...m.values()].filter(x => x.type === 'tie' || x.type === 'harvest').map(x => L.taskSites(x).length < 2 ? x : {...x, entries: Object.fromEntries(Object.entries(x.entries || {}).filter(([, e]) => L.siteOfTree(e.tree) === site))});
+        const y = L.yieldByTree(l, {[site]: [{...s, end: '9999-12-31'}]});
         ctx.season = Object.fromEntries(Object.entries(y).map(([k, v]) => [k, v[s.key] || {tied: 0, harvested: 0}])); emit();
-      });
+      };
+      W('tasks', {where: [['site', '==', site], ['date', '>=', DP.addDays(s.start, -L.MAX_DAYS)]]}, l => { one = l; sum(); });
+      subs.push(App.watch('tasks', {where: [['sites', 'array-contains', site], ['date', '>=', DP.addDays(s.start, -L.MAX_DAYS)]]}, l => { many = l; sum(); }, () => { many = []; }));
     });
     return ctx;
   };

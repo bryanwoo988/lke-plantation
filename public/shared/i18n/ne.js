@@ -981,6 +981,7 @@ DP.words("ne", {
 "who": "को",
 "wholeYear": "पूरै वर्ष",
 "withLocation": "स्थान भएका",
+"workSiteNow": "तपाईं अहिले कुन बगैंचामा हुनुहुन्छ?",
 "workerFills": "कामदारले भर्ने",
 "workingSince": "{t} देखि काम गर्दै",
 "wrongApp": "यो नम्बरले कामदार एप प्रयोग गर्छ।",

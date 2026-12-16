@@ -13,6 +13,12 @@
     return s.replace(/\s+/g, '-');
   }
   const treeCode = id => String(id || '').replace('-', ' ');
+  // the garden a tree belongs to is the first part of its number (DA-12 → DA)
+  const siteOfTree = id => String(id || '').split('-')[0];
+  // a task can cover more than one garden (sites); older tasks have only site. The first garden is site.
+  const taskSites = tk => (tk && Array.isArray(tk.sites) && tk.sites.length ? tk.sites : tk && tk.site ? [tk.site] : []);
+  const onSite = (tk, s) => taskSites(tk).includes(s);
+  const onSites = (tk, list) => taskSites(tk).some(s => list.includes(s));
 
   // ---------- task types ----------
   // Each field: 'off' | 'optional' | 'required'. Per-tree fields are filled for every tree row.
@@ -99,7 +105,7 @@
       const f = tk.type === 'tie' ? 'tied' : 'harvested';
       for (const e of Object.values(tk.entries || {})) {
         if (!e.tree || !(e.count > 0)) continue;
-        const s = seasonOf(seasonsBySite[tk.site] || [], e.date || tk.date);
+        const s = seasonOf(seasonsBySite[siteOfTree(e.tree)] || seasonsBySite[tk.site] || [], e.date || tk.date);
         add(e.tree, s ? s.key : (e.date || tk.date).slice(0, 4) + '-x', f, Number(e.count));
       }
     }
@@ -283,7 +289,7 @@
     points: {}, managersCanAddWorkers: false, roles: [], perms: null,
   };
 
-  window.DPLogic = {MAX_DAYS, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
+  window.DPLogic = {MAX_DAYS, siteOfTree, taskSites, onSite, onSites, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
     seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, isOutside, hasOutline, centroid, polyArea,
     PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, DEFAULT_SETTINGS};

@@ -18,6 +18,9 @@
   App.siteName = code => { const s = App.sites.find(x => x.id === code); return s ? s.name : code || ''; };
   App.siteLabel = code => { const s = App.sites.find(x => x.id === code); return s ? `${s.name} · ${s.id}` : code || ''; };
   App.blockName = id => { const b = App.blocks.find(x => x.id === id); return b ? b.name : ''; };
+  // every garden of a task (a task can cover several): names, blocks and managers of all of them
+  App.taskSiteNames = tk => DPLogic.taskSites(tk).map(s => App.siteName(s)).join('、');
+  App.blocksOfTask = tk => DPLogic.taskSites(tk).flatMap(s => App.blocksOf(s));
   App.blocksOf = site => App.blocks.filter(b => b.site === site).sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, {numeric: true}));
   App.userOf = uid => App.users.find(u => u.id === uid) || (App.user && App.user.uid === uid ? App.user : null);
   App.userName = uid => { const u = App.userOf(uid); return u ? DP.uname(u.name) : '—'; };
@@ -51,6 +54,7 @@
       DPStore.add('notifs', {to: uid, kind, data, from: App.user.uid, fromName: App.user.name, at: Date.now(), read: false}).catch(() => {});
   };
   App.mgmtIds = () => App.users.filter(u => DP.isMgmt(u) && u.active !== false).map(u => u.id);
+  App.managersOfTask = tk => [...new Set(DPLogic.taskSites(tk).flatMap(s => App.managersOf(s)))];
   App.managersOf = site => App.users.filter(u => u.role === 'manager' && u.active !== false && (!(u.sites || []).length || (u.sites || []).includes(site))).map(u => u.id);
 
   // ---------- page life: watches end when the page changes ----------

@@ -981,6 +981,7 @@ DP.words("bn", {
 "who": "কে",
 "wholeYear": "পুরো বছর",
 "withLocation": "অবস্থান আছে",
+"workSiteNow": "আপনি এখন কোন বাগানে আছেন?",
 "workerFills": "শ্রমিক যা পূরণ করবেন",
 "workingSince": "{t} থেকে কাজ চলছে",
 "wrongApp": "এই নম্বর শ্রমিক অ্যাপ ব্যবহার করে।",

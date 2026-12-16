@@ -981,6 +981,7 @@ DP.words("vi", {
 "who": "Ai",
 "wholeYear": "Cả năm",
 "withLocation": "Có vị trí",
+"workSiteNow": "Bây giờ bạn đang ở vườn nào?",
 "workerFills": "Công nhân điền",
 "workingSince": "Làm từ {t}",
 "wrongApp": "Số này dùng ứng dụng công nhân.",

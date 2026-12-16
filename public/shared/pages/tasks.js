@@ -55,7 +55,7 @@
     // tasks that start after this range: a line "N more coming up" that opens Upcoming, so they are never thought lost
     let un = null, unUp = null, later = [], rangeEnd = '';
     q('[data-up]').onclick = e => { if (e.target.closest('[data-goup]')) { st.range = 'upcoming'; DP.ls.set('dp.tr', st.range); load(); } };
-    const fit = x => (!st.site || x.site === st.site) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who));
+    const fit = x => (!st.site || L.onSite(x, st.site)) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who));
     const tabName = k => t(k === 'all' ? 'all' : k === 'flagged' ? 'flagged' : k === 'overdue' ? 'ts_overdue' : 'st_' + k);
     const isTab = (x, k) => k === 'all' || (k === 'flagged' ? L.taskFlags(x).length > 0 : k === 'overdue' ? L.timeState(x) === 'overdue' : x.status === k);
     const count = k => tasks.filter(fit).filter(x => isTab(x, k)).length;
@@ -82,7 +82,7 @@
       const upEnd = RANGES.upcoming()[1];
       if (st.range !== 'upcoming' && b < upEnd) unUp = App.watch('tasks', TaskOps.query(DP.addDays(b, 1), upEnd), l => { later = l.filter(x => x.status !== 'cancelled' && x.date > rangeEnd); draw(); });
     }
-    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(() => st.view === 'cal' ? drawCal() : draw0(), 40); }   // many snapshots in a row draw once
+    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(() => { if (!el.isConnected || !q('[data-tabs]')) return; st.view === 'cal' ? drawCal() : draw0(); }, 40); }   // many snapshots in a row draw once; not after the page was left
     function draw0() {
       const base = tasks.filter(fit);
       // status: the four used most, the rest under 更多 (a chosen one from 更多 shows on that button)
@@ -160,7 +160,7 @@
       if (!tk) { el.innerHTML = `<div class="card">${empty('tasks', t('taskGone'))}</div>`; return; }
       const ty = App.typeOf(tk.type), entries = L.entryList(tk), sessions = L.sessionList(tk), flags = L.taskFlags(tk);
       const early = ['todo', 'doing', 'returned'].includes(tk.status);   // not sent yet: the button finishes it
-      const canReview = App.can('review') && (App.isMgmt() || tk.by === App.user.uid || App.mySites().includes(tk.site));
+      const canReview = App.can('review') && (App.isMgmt() || tk.by === App.user.uid || L.onSites(tk, App.mySites()));
       const edits = Object.values(tk.edits || {}).sort((a, b) => b.at - a.at);
       const v = tk.values || {};
       const valueRows = (L.TASK_FIELDS[ty.kind] || []).filter(f => f !== 'photo' && f !== 'remark' && L.mode(ty, f) !== 'off' && (v[f] != null && v[f] !== '')).map(f => [t('f_' + f), esc(fmtVal(f, v[f]))])
@@ -181,7 +181,7 @@
         <div class="cols" style="margin-top:16px">
           <div class="stack">
             <div class="card"><div class="card-h"><h3>${esc(t('details'))}</h3></div>
-              ${PC.kv([[t('site'), esc(App.siteLabel(tk.site))], [t('block'), esc(App.blockName(tk.block) || (tk.kind === 'block' ? t('wholeSite') : '—')) + (tk.kind === 'block' && !L.hasOutline(tk, App.blocksOf(tk.site)) ? `<small class="muted block">${esc(t('noOutlineNote'))}</small>` : '')], [t('date'), esc(L.multiDay(tk) ? fmt.date(tk.date) + ' → ' + fmt.date(L.dueOf(tk)) : fmt.date(tk.date)) + ' ' + PC.timePill(tk, true)],
+              ${PC.kv([[t('site'), esc(L.taskSites(tk).map(App.siteLabel).join('、'))], [t('block'), esc(App.blockName(tk.block) || (tk.kind === 'block' ? t('wholeSite') : '—')) + (tk.kind === 'block' && !L.hasOutline(tk, App.blocksOfTask(tk)) ? `<small class="muted block">${esc(t('noOutlineNote'))}</small>` : '')], [t('date'), esc(L.multiDay(tk) ? fmt.date(tk.date) + ' → ' + fmt.date(L.dueOf(tk)) : fmt.date(tk.date)) + ' ' + PC.timePill(tk, true)],
                 [t('assignees'), (tk.assignees || []).length ? `<span class="plines">${tk.assignees.map(PC.personLine).join('')}</span>` : '—'], [t('createdBy'), esc(DP.uname(tk.byName) || App.userName(tk.by))],
                 (tk.planTrees || []).length ? [t('planTrees'), esc(tk.planTrees.map(L.treeCode).join(', '))] : null,
                 tk.plan && tk.plan.amount ? [t('planAmount'), esc(tk.plan.amount)] : null, tk.plan && tk.plan.product ? [t('f_product'), esc(stockName(tk.plan.product))] : null,
@@ -222,7 +222,7 @@
       on('[data-copy]', () => { COPY = tk; App.go('newtask', {copy: tk.id}); });
       on('[data-vedit]', () => valuesSheet(tk));
       on('[data-matedit]', () => TaskMats.editSheet(tk));
-      on('[data-smap]', () => PC.pointsMap(L.typeName(ty), sessions.flatMap(s => [s.startGps && {...s.startGps, label: t('start') + ' ' + fmt.time(s.startAt), color: '#2fae6f'}, s.endGps && {...s.endGps, label: t('finish') + ' ' + fmt.time(s.endAt), color: '#e0393e'}]).filter(Boolean), App.blocksOf(tk.site)));
+      on('[data-smap]', () => PC.pointsMap(L.typeName(ty), sessions.flatMap(s => [s.startGps && {...s.startGps, label: t('start') + ' ' + fmt.time(s.startAt), color: '#2fae6f'}, s.endGps && {...s.endGps, label: t('finish') + ' ' + fmt.time(s.endAt), color: '#e0393e'}]).filter(Boolean), App.blocksOfTask(tk)));
       $$('[data-eedit]', el).forEach(b => b.onclick = () => entrySheet(tk, b.dataset.eedit));
       $$('[data-epin]', el).forEach(b => b.onclick = () => { const e = tk.entries[b.dataset.epin]; PC.pointsMap(L.treeCode(e.tree), [{...e.gps, label: L.treeCode(e.tree)}]); });
     };
@@ -306,30 +306,41 @@
   window.wirePct = root => $$('[data-pct]', root).forEach(seg => seg.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; $$('button', seg).forEach(x => x.classList.toggle('on', x === b)); seg.parentElement.querySelector('[name=percent]').value = b.dataset.v; });
 
   function editTaskSheet(tk) {
-    const ws = App.workersOf(tk.site).filter(u => DP.levelOf(u) >= DP.levelOf(App.user) || App.isMgmt());
+    // a manager can add a garden to work already under way (someone was sent to another place); a task on one block keeps its garden
+    const canSites = !tk.block, sites = L.taskSites(tk).slice(), all = [...new Set([...sites, ...App.mySites()])];
+    const wsOf = () => [...new Map(sites.flatMap(x => App.workersOf(x)).map(u => [u.id, u])).values()].filter(u => DP.levelOf(u) >= DP.levelOf(App.user) || App.isMgmt() || (tk.assignees || []).includes(u.id));
     const sel = new Set(tk.assignees || []);
+    const whoHtml = () => wsOf().map(u => `<button type="button" class="chip ${sel.has(u.id) ? 'on' : ''}" data-u="${u.id}">${esc(u.name)}</button>`).join('');
     const s = sheet({title: t('editTask'), body: `<div class="grid2"><label class="field"><span>${esc(t('startDate'))}</span><input type="date" name="date" value="${esc(tk.date)}"></label><label class="field"><span>${esc(t('dueDate'))}</span><input type="date" name="due" value="${esc(L.dueOf(tk))}"></label></div>
-      <div class="field"><span>${esc(t('assignees'))}</span><div class="chips wrap" data-who>${ws.map(u => `<button type="button" class="chip ${sel.has(u.id) ? 'on' : ''}" data-u="${u.id}">${esc(u.name)}</button>`).join('')}</div></div>
+      ${canSites ? `<div class="field"><span>${esc(t('sitesPick'))}</span><div class="chips wrap" data-esites>${all.map(x => `<button type="button" class="chip ${sites.includes(x) ? 'on' : ''}" data-es="${esc(x)}">${esc(App.siteName(x))}</button>`).join('')}</div><small>${esc(t('sitesEditNote'))}</small></div>` : ''}
+      <div class="field"><span>${esc(t('assignees'))}</span><div class="chips wrap" data-who>${whoHtml()}</div></div>
       <label class="field"><span>${esc(t('instructions'))}</span><textarea name="note">${esc(tk.note || '')}</textarea></label>`,
       foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
     s.q('[data-who]').onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; sel.has(b.dataset.u) ? sel.delete(b.dataset.u) : sel.add(b.dataset.u); b.classList.toggle('on'); };
+    if (canSites) s.q('[data-esites]').onclick = e => {
+      const b = e.target.closest('[data-es]'); if (!b) return; const x = b.dataset.es;
+      if (sites.includes(x)) { if (sites.length < 2) return toast(t('sitesOneLeft')); sites.splice(sites.indexOf(x), 1); } else sites.push(x);
+      b.classList.toggle('on', sites.includes(x)); s.q('[data-who]').innerHTML = whoHtml();
+    };
     s.q('[data-save]').onclick = async () => {
       const date = s.q('[name=date]').value || tk.date, due = s.q('[name=due]').value || date;
       if (due < date) return toast(t('dueBeforeStart'), true);
       if (DP.addDays(date, L.MAX_DAYS - 1) < due) return toast(t('dueTooLong', {n: L.MAX_DAYS}), true);
-      await TaskOps.editTask(tk, {date, due: due > date ? due : null, assignees: [...sel], note: s.q('[name=note]').value}); s.close(); toast(t('saved'));
+      const patch = {date, due: due > date ? due : null, assignees: [...sel], note: s.q('[name=note]').value};
+      if (canSites && sites.join() !== L.taskSites(tk).join()) Object.assign(patch, {site: sites[0], sites: sites.slice()});
+      await TaskOps.editTask(tk, patch); s.close(); toast(t('saved'));
     };
   }
 
   // ---------------- new task ----------------
   App.page('newtask', {title: 'newTask', icon: 'plus', nav: 'tasks', perm: 'assign', render(el, p) {
-    const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null, plan: {}, recipe: false, from: null, wfin: false};
-    let med = null, pick = p.date && !p.copy ? 'end' : 'start', calMon = st.date.slice(0, 7), guideTo = null;
+    const st = {type: p.type || '', site: p.site || App.site(), sites: [p.site || App.site()].filter(Boolean), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null, plan: {}, recipe: false, from: null, wfin: false};
+    let med = null, pick = 'end', calMon = st.date.slice(0, 7), guideTo = null;
     const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
     // 复制任务: the same work, garden, blocks, people and 用料, starting the day after the old one ended, for as many days
     const copyFrom = tk => {
       const due = L.dueOf(tk);
-      Object.assign(st, {type: tk.type, site: tk.site, blocks: new Set(tk.block ? [tk.block] : []), who: new Set(tk.assignees || []),
+      Object.assign(st, {type: tk.type, site: tk.site, sites: L.taskSites(tk).filter(x => App.mySites().includes(x)).length ? L.taskSites(tk).filter(x => App.mySites().includes(x)) : [tk.site], blocks: new Set(tk.block ? [tk.block] : []), who: new Set(tk.assignees || []),
         days: Math.max(1, Math.min(L.MAX_DAYS, dayDiff(tk.date, due) + 1)), date: DP.addDays(due, 1), note: tk.note || '',
         trees: (tk.planTrees || []).map(L.treeCode).join(', '), mats: (tk.mats || []).length ? {mats: tk.mats, each: tk.matsEach || 'day'} : null,
         plan: {...(tk.plan || {})}, recipe: !!tk.showRecipe, wfin: !!tk.workerFinish, from: tk});
@@ -342,8 +353,10 @@
     // a task that ended before today is 补录 (back-filling old records) unless switched off
     const pastDone = () => App.typeOf(st.type).kind === 'block' && st.date < DP.today() && (st.done != null ? st.done : DP.addDays(st.date, st.days - 1) < DP.today());
     const draw = () => {
-      const ty = st.type ? App.typeOf(st.type) : null, blocks = App.blocksOf(st.site);
-      const ws = App.workersOf(st.site).filter(u => u.active !== false && (App.isMgmt() || DP.levelOf(u) > DP.levelOf(App.user) || u.id === App.user.uid));
+      st.site = st.sites[0] || st.site;
+      const ty = st.type ? App.typeOf(st.type) : null, blocks = st.sites.flatMap(x => App.blocksOf(x)), many = st.sites.length > 1;
+      [...st.blocks].forEach(id => { if (!blocks.some(b => b.id === id)) st.blocks.delete(id); });
+      const ws = [...new Map(st.sites.flatMap(x => App.workersOf(x)).map(u => [u.id, u])).values()].filter(u => u.active !== false && (App.isMgmt() || DP.levelOf(u) > DP.levelOf(App.user) || u.id === App.user.uid));
       [...st.who].forEach(id => { if (!ws.some(u => u.id === id)) st.who.delete(id); });
       const chips = !!App.settings.taskDurChips;
       el.innerHTML = DPUI.mtitle(t('newTask')) + `<form class="stack formpage" novalidate>
@@ -351,9 +364,9 @@
         <div class="card" data-step="1"><div class="card-h"><span class="stepn">1</span><h3>${esc(t('pickType'))}</h3></div>
           <div class="typegrid">${App.types.filter(x => x.active !== false).map(x => `<button type="button" class="typebtn ${x.id === st.type ? 'on' : ''}" data-ty="${x.id}"><span class="t-ic">${icon(x.icon || 'tasks')}</span><b>${esc(L.typeName(x))}</b><small>${esc(t('kind_' + x.kind))}</small></button>`).join('')}</div></div>
         <div class="card ${ty ? '' : 'dim'}" data-step="2"><div class="card-h"><span class="stepn">2</span><h3>${esc(t('where'))}</h3></div>
-          <div class="stack"><label class="field"><span>${esc(t('site'))}</span>${App.siteSel(st.site)}</label>
+          <div class="stack"><div class="field"><span>${esc(t('sitesPick'))}</span><div class="chips wrap" data-nsites>${App.mySites().map(x => `<button type="button" class="chip ${st.sites.includes(x) ? 'on' : ''}" data-ns="${esc(x)}">${esc(App.siteName(x))}</button>`).join('')}</div><small>${esc(t(many ? 'sitesManyNote' : 'sitesPickNote'))}</small></div>
           ${ty ? `<div class="field"><span>${esc(t('pickBlocksOpt'))}</span>
-            ${blocks.length ? `<div class="chips wrap" data-blocks>${blocks.map(b => `<button type="button" class="chip ${st.blocks.has(b.id) ? 'on' : ''}" data-b="${b.id}">${esc(b.name)}</button>`).join('')}</div>${ty.kind === 'block' ? `<small data-blocknote>${esc(t(st.blocks.size ? 'multiBlockNote' : 'wholeSiteNote'))}</small>` : ''}`
+            ${blocks.length ? `<div class="chips wrap" data-blocks>${blocks.map(b => `<button type="button" class="chip ${st.blocks.has(b.id) ? 'on' : ''}" data-b="${b.id}">${esc((many ? App.siteName(b.site) + ' · ' : '') + b.name)}</button>`).join('')}</div>${ty.kind === 'block' ? `<small data-blocknote>${esc(t(st.blocks.size ? 'multiBlockNote' : 'wholeSiteNote'))}</small>` : ''}`
               : ty.kind === 'block' ? `<small>${esc(t('wholeSiteNote'))}</small>` : `<div class="note">${icon('info')}<span>${esc(t('noBlocksYet'))}</span></div>`}</div>
           ${ty.kind === 'tree' ? `<label class="field"><span>${esc(t('planTrees'))}</span><input name="trees" value="${esc(st.trees)}" placeholder="${esc(t('planTreesPh'))}"><small>${esc(t('planTreesNote'))}</small></label>` : ''}` : ''}
           ${ty ? `<button type="button" class="btn soft nextbtn" data-next="3">${esc(t('nextStep'))}${icon('chevD')}</button>` : ''}</div></div>
@@ -435,7 +448,9 @@
         const d = e.target.closest('[data-d]'); if (d) { st.date = d.dataset.d; calMon = st.date.slice(0, 7); pick = 'start'; dated(); }
         if (e.target.closest('[data-cancel]')) App.back('tasks');
       };
-      const ss = $('select[data-site]', el); ss.onchange = () => { save(); st.site = ss.value; App.setSite(st.site); st.blocks.clear(); st.who.clear(); draw(); };
+      $$('[data-ns]', el).forEach(b => b.onclick = () => { const x = b.dataset.ns; save();
+        if (st.sites.includes(x)) { if (st.sites.length < 2) return toast(t('sitesOneLeft')); st.sites = st.sites.filter(y => y !== x); } else st.sites = [...st.sites, x];
+        st.site = st.sites[0]; App.setSite(st.site); draw(); });
       function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; if (med) st.mats = med.get();
         if (f.elements.amount) st.plan.amount = f.elements.amount.value; if (f.elements.product) st.plan.product = f.elements.product.value; if (f.elements.recipe) st.recipe = f.elements.recipe.checked; if (f.elements.wfin) st.wfin = f.elements.wfin.checked; }
       f.onsubmit = async e => {
@@ -452,7 +467,7 @@
         const btn = $('[data-send]', f); if (btn.disabled) return; btn.disabled = true;
         let last = null;
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
-          last = await TaskOps.create({type: ty.id, site: st.site, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, done, workerFinish: ty.kind === 'tree' && st.wfin});
+          last = await TaskOps.create({type: ty.id, site: ty.kind === 'block' && b ? (App.blocks.find(x => x.id === b) || {}).site || st.site : st.site, sites: ty.kind === 'block' && b ? null : st.sites, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, done, workerFinish: ty.kind === 'tree' && st.wfin});
         // 补录 many in a row: stay here with the same template, garden, people and 用料, starting the day after
         if (done) { toast(t('backfillSaved', {n: ty.kind === 'block' ? blocks.length : 1})); const nx = DP.addDays(st.date, st.days); st.done = nx < DP.today() ? null : false; st.date = nx < DP.today() ? nx : st.date; calMon = st.date.slice(0, 7); pick = 'start'; st.mats = mats; st.note = ''; st.from = null; draw(); el.scrollIntoView && window.scrollTo(0, 0); return; }
         toast(t('taskSent', {n: ty.kind === 'block' ? blocks.length : 1}));

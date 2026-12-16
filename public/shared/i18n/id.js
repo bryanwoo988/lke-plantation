@@ -981,6 +981,7 @@ DP.words("id", {
 "who": "Siapa",
 "wholeYear": "Setahun penuh",
 "withLocation": "Ada lokasi",
+"workSiteNow": "Sekarang Anda di kebun mana?",
 "workerFills": "Diisi pekerja",
 "workingSince": "Bekerja sejak {t}",
 "wrongApp": "Nomor ini memakai aplikasi pekerja.",

@@ -74,6 +74,14 @@
   const siteItems = () => App.mySites().map(s => ({v: s, label: App.siteName(s)}));
   const field = (label, inner, hint = '') => `<div class="fieldcol"><b>${esc(label)}</b>${inner}${hint ? `<small class="muted">${esc(hint)}</small>` : ''}</div>`;
   const dateWhere = (from, to) => [...(from ? [['date', '>=', from]] : []), ...(to ? [['date', '<=', to]] : [])];
+  // the tasks of one garden, also the tasks that cover several gardens with this one among them
+  async function tasksOf(site, from, to) {
+    const [a, b] = await Promise.all([DPStore.list('tasks', {where: [['site', '==', site], ...dateWhere(from, to)]}),
+      DPStore.list('tasks', {where: [['sites', 'array-contains', site], ...dateWhere(from, to)]}).catch(() => [])]);
+    const m = new Map(); [...a, ...b].forEach(x => m.set(x.id, x)); return [...m.values()];
+  }
+  // in a task over several gardens, each tree row belongs to the garden of its tree
+  const rowHere = (tk, e, site) => L.taskSites(tk).length < 2 || L.siteOfTree(e.tree) === site;
 
   // the export sheet: fields + Excel/CSV + Export button. run(sheet, format) returns the number of rows written.
   X.open = ({title, sub = '', body, init, run, lead = ''}) => {
@@ -137,8 +145,8 @@
   const seasonName = (key, ss) => { const s = ss.find(x => x.key === key); if (s) return L.seasonLabel(s); if (/-x$/.test(key)) return key.slice(0, 4); return L.seasonLabel(L.manualSeason(key)); };
   const seasonSort = (key, ss) => { const s = ss.find(x => x.key === key); return s ? s.start : /-x$/.test(key) ? key.slice(0, 4) + '-12-31' : L.manualSeason(key).start + '-' + key; };
   async function harvestBySeason(site) {
-    const [tasks, ss, manual] = await Promise.all([DPStore.list('tasks', {where: [['site', '==', site]]}), PC.seasons(site), DPStore.list('manualSeasons', {where: [['site', '==', site]]})]);
-    const y = L.yieldByTree(tasks.filter(x => x.type === 'tie' || x.type === 'harvest'), {[site]: ss}, manual);
+    const [tasks, ss, manual] = await Promise.all([tasksOf(site), PC.seasons(site), DPStore.list('manualSeasons', {where: [['site', '==', site]]})]);
+    const y = L.yieldByTree(tasks.filter(x => x.type === 'tie' || x.type === 'harvest').map(x => L.taskSites(x).length < 2 ? x : {...x, entries: Object.fromEntries(Object.entries(x.entries || {}).filter(([, e]) => rowHere(x, e, site)))}), {[site]: ss}, manual);
     const cols = new Map();   // label -> sort key
     const per = {};
     for (const [tree, by] of Object.entries(y)) for (const [k, v] of Object.entries(by)) {
@@ -203,12 +211,12 @@
       const rows = [head], per = {};
       for (const site of c.sites.get()) {
         // rows go by the day they were recorded, and a task may have started up to MAX_DAYS before that
-        const [tasks, ss] = await Promise.all([DPStore.list('tasks', {where: [['site', '==', site], ...dateWhere(from && DP.addDays(from, -L.MAX_DAYS), to)]}), PC.seasons(site)]);
+        const [tasks, ss] = await Promise.all([tasksOf(site, from && DP.addDays(from, -L.MAX_DAYS), to), PC.seasons(site)]);
         await PC.trees(site);
         for (const tk of tasks) {
           if (tk.status === 'cancelled' || !types.includes(tk.type)) continue;
           for (const e of L.entryList(tk)) {
-            if (!e.tree || !(e.count > 0)) continue;
+            if (!e.tree || !(e.count > 0) || !rowHere(tk, e, site)) continue;
             const ed = e.date || tk.date; if ((from && ed < from) || (to && ed > to)) continue;
             const code = L.treeCode(e.tree); if (q && !code.replace(/\s+/g, '').includes(q)) continue;
             const d = e.date || tk.date, s = L.seasonOf(ss, d), tr = PC.treeNow(site, e.tree) || {};
@@ -244,9 +252,10 @@
       const head = [t('date'), t('dueDate'), t('x_onTime'), t('kind'), t('site'), t('block'), t('x_people'), t('status'), t('start'), t('finish'), t('x_minutes'), t('trees'), t('x_count'), t('x_flags'), t('note'), t('x_filled')];
       const shead = [t('date'), t('kind'), t('site'), t('block'), t('person'), t('start'), t('finish'), t('x_minutes'), t('x_inBlock'), t('x_flags')];
       const rows = [head], srows = [shead], red = [], sred = [];
-      const flagName = f => f === 'outside' ? t('notInBlock') : t('chk_' + f);
+      const flagName = f => f === 'outside' ? t('notInBlock') : t('chk_' + f), seenTk = new Set();
       for (const site of c.sites.get()) {
-        const tasks = await DPStore.list('tasks', {where: [['site', '==', site], ...dateWhere(from, to)]});
+        const tasks = (await tasksOf(site, from, to)).filter(x => !seenTk.has(x.id));   // a task over several gardens is listed once
+        tasks.forEach(x => seenTk.add(x.id));
         for (const tk of tasks.sort((a, b) => (a.date || '').localeCompare(b.date || ''))) {
           if (!types.includes(tk.type) || tk.imported) continue;   // imported past yield is not work done
           const ss = L.sessionList(tk), es = L.entryList(tk);
@@ -258,12 +267,12 @@
           const ent = es.filter(e => !who || e.by === who);
           const flags = L.taskFlags(tk).map(flagName).join('、');
           const ts = L.timeState(tk); if (flags) red.push([rows.length, 13]); if (ts === 'overdue' || ts === 'late') red.push([rows.length, 2]);
-          rows.push([tk.date || '', L.dueOf(tk), ts === 'overdue' || ts === 'late' || ts === 'ontime' ? t('ts_' + ts) : '', App.typeName(tk.type), App.siteName(site), App.blockName(tk.block), people.map(App.userName).join('、'), t('st_' + tk.status),
+          rows.push([tk.date || '', L.dueOf(tk), ts === 'overdue' || ts === 'late' || ts === 'ontime' ? t('ts_' + ts) : '', App.typeName(tk.type), App.taskSiteNames(tk), App.blockName(tk.block), people.map(App.userName).join('、'), t('st_' + tk.status),
             st0.length ? hm(Math.min(...st0)) : '', en0.length ? hm(Math.max(...en0)) : '', mins ? Math.round(mins) : '', new Set(ent.map(e => e.tree)).size || '', ent.reduce((a, e) => a + (+e.count || 0), 0) || '', flags, tk.remark || tk.note || '', filled(tk)]);
           for (const s of ss.filter(mine)) {
             const sf = L.sessionFlags(tk, s).map(f => f === 'startNear' ? t('x_nearBlock') : t('notInBlock')).join('、');
             if (sf) sred.push([srows.length, 9]);
-            srows.push([ymdOf(s.startAt) || tk.date || '', App.typeName(tk.type), App.siteName(site), App.blockName(tk.block), App.userName(s.by), hm(s.startAt), hm(s.endAt), s.startAt && s.endAt ? Math.round((s.endAt - s.startAt) / 6e4) : '', s.startBlock ? App.blockName(s.startBlock.block) : (s.startGps ? '' : t('noGps')), sf]);
+            srows.push([ymdOf(s.startAt) || tk.date || '', App.typeName(tk.type), App.taskSiteNames(tk), App.blockName(tk.block), App.userName(s.by), hm(s.startAt), hm(s.endAt), s.startAt && s.endAt ? Math.round((s.endAt - s.startAt) / 6e4) : '', s.startBlock ? App.blockName(s.startBlock.block) : (s.startGps ? '' : t('noGps')), sf]);
           }
         }
       }
@@ -540,8 +549,8 @@
       try {
         const q = App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', DP.addDays(ds[0], -62)], ['date', '<=', ds[ds.length - 1]]]} : TaskOps.query(DP.addDays(ds[0], -62), ds[ds.length - 1]);
         for (const tk of await DPStore.list('tasks', q)) {
-          if (tk.imported || tk.status === 'cancelled' || !sites.has(tk.site) || !['tie', 'harvest'].includes(tk.type)) continue;
-          for (const e of Object.values(tk.entries || {})) if (e.tree && e.count > 0) inApp.add(`${tk.site}|${e.date || tk.date}|${tk.type}|${e.tree}`);
+          if (tk.imported || tk.status === 'cancelled' || !L.taskSites(tk).some(s => sites.has(s)) || !['tie', 'harvest'].includes(tk.type)) continue;
+          for (const e of Object.values(tk.entries || {})) if (e.tree && e.count > 0) inApp.add(`${L.siteOfTree(e.tree) || tk.site}|${e.date || tk.date}|${tk.type}|${e.tree}`);
         }
       } catch (e) { console.warn('yield check', e); }
       for (const x of ok) if (inApp.has(`${x.site}|${x.date}|${x.kind}|${x.tree}`)) x.inApp = true;

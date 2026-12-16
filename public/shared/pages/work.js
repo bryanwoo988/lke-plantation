@@ -3,6 +3,9 @@
   const {$, $$, esc, t} = DP;
   const {icon, fmt, toast, empty, sheet} = DPUI;
   const L = DPLogic;
+  // the garden a worker says they are in now, per task of several gardens (first garden until they pick)
+  const WSITE = {};
+  const nowSite = tk => { const all = L.taskSites(tk); return all.includes(WSITE[tk.id]) ? WSITE[tk.id] : all[0] || tk.site; };
 
   App.page('work', {title: 'doTask', icon: 'tasks', nav: 'home', render(el, p) {
     let tk, tickT = null, busy = false;
@@ -20,7 +23,7 @@
       clearInterval(tickT);
       if (tk === undefined) { el.innerHTML = '<div class="loading"><div class="spin"></div></div>'; return; }
       if (!tk) { el.innerHTML = `<div class="card">${empty('tasks', t('taskGone'))}</div>`; return; }
-      if (tk.site) PC.trees(tk.site);
+      L.taskSites(tk).forEach(x => PC.trees(x)); // warm the tree list of every garden of this work
       const ty = App.typeOf(tk.type), mineOpen = TaskOps.openSession(tk), entries = L.entryList(tk);
       const editable = ['todo', 'doing', 'returned'].includes(tk.status);
       const v = tk.values || {};
@@ -31,7 +34,7 @@
         <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>${PC.timePill(tk, true)}${PC.statusPill(tk.status)}</div>
         <div class="hero-card big">
           <span class="h-ic">${icon(ty.icon || 'tasks')}</span>
-          <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(App.siteName(tk.site))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : tk.kind === 'block' ? ' · ' + esc(t('wholeSite')) : ''} · ${esc(PC.daysText(tk))}</p></div>
+          <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(App.taskSiteNames(tk))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : tk.kind === 'block' ? ' · ' + esc(t('wholeSite')) : ''} · ${esc(PC.daysText(tk))}</p></div>
         </div>
         ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
         ${tk.status === 'submitted' ? `<div class="note info">${icon('send')}<span>${esc(t('waitingCheck'))}</span></div>` : ''}
@@ -67,7 +70,8 @@
       const total = mine.reduce((a, e) => a + (Number(e.count) || 0), 0);
       return `${editable ? `<form class="card stack entryform" novalidate>
           <div class="card-h"><h3>${icon('tree')} ${esc(t('addTreeRow'))}</h3></div>
-          <label class="field"><span>${esc(t('treeNo'))}<em>*</em></span>${PC.treeInput('tree', tk.site)}</label>
+          ${L.taskSites(tk).length > 1 ? `<div class="field"><span>${esc(t('workSiteNow'))}</span><div class="chips wrap" data-wsite>${L.taskSites(tk).map(x => `<button type="button" class="chip ${x === nowSite(tk) ? 'on' : ''}" data-ws="${esc(x)}">${esc(App.siteName(x))}</button>`).join('')}</div></div>` : ''}
+          <label class="field"><span>${esc(t('treeNo'))}<em>*</em></span>${PC.treeInput('tree', nowSite(tk))}</label>
           ${f('count') !== 'off' ? `<label class="field"><span>${esc(t(tk.type === 'tie' ? 'f_countTie' : tk.type === 'harvest' ? 'f_countHarvest' : 'f_count'))}${f('count') === 'required' ? '<em>*</em>' : ''}</span><div class="stepper"><button type="button" data-st="-1">${icon('minus')}</button><input name="count" type="number" inputmode="numeric" min="0" step="1"><button type="button" data-st="1">${icon('plus')}</button></div></label>` : ''}
           ${f('girth') !== 'off' ? `<label class="field"><span>${esc(t('f_girth'))} (cm)${f('girth') === 'required' ? '<em>*</em>' : ''}</span><input name="girth" type="number" inputmode="decimal" step="0.1" min="0"></label>` : ''}
           ${f('variety') !== 'off' ? `<label class="field"><span>${esc(t('f_variety'))}${f('variety') === 'required' ? '<em>*</em>' : ''}</span><select name="variety"><option value=""></option>${App.settings.varieties.map(v => `<option value="${esc(v)}">${esc(L.varName(v))}</option>`).join('')}</select><small data-varnote></small></label>` : ''}
@@ -126,7 +130,10 @@
       const ef = $('.entryform', el);
       if (ef) {
         let tree = null, gps = null;
-        const ti = PC.wireTreeInput(ef, 'tree', () => tk.site, tr => {
+        // work in several gardens: the garden picked here turns a bare tree number into that garden's tree
+        $$('[data-ws]', ef).forEach(b => b.onclick = () => { WSITE[tk.id] = b.dataset.ws; $$('[data-ws]', ef).forEach(x => x.classList.toggle('on', x === b));
+          const i = ef.elements.tree; if (i) { i.placeholder = t('treeNoPh', {s: b.dataset.ws}); if (i.value) i.dispatchEvent(new Event('input', {bubbles: true})); } });
+        const ti = PC.wireTreeInput(ef, 'tree', () => nowSite(tk), tr => {
           tree = tr;
           const vn = $('[data-varnote]', ef); if (vn) vn.textContent = tr && tr.variety ? t('profileVariety', {v: L.varName(tr.variety)}) : '';
           if (tr && ef.elements.variety && !ef.elements.variety.value && tr.variety) ef.elements.variety.value = App.settings.varieties.includes(tr.variety) ? tr.variety : '';

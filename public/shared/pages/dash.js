@@ -89,7 +89,7 @@
       season() {
         const rows = App.mySites().map(s => {
           const cs = PC.currentSeason(seasons[s] || []); if (!cs) return null;
-          const l = tasks.filter(x => x.site === s && (x.type === 'tie' || x.type === 'harvest'));
+          const l = tasks.filter(x => L.onSite(x, s) && (x.type === 'tie' || x.type === 'harvest')).map(x => L.taskSites(x).length < 2 ? x : {...x, entries: Object.fromEntries(Object.entries(x.entries || {}).filter(([, e]) => L.siteOfTree(e.tree) === s))});
           // a row counts in the season by the day it was recorded (a task can start before the season does)
           const sum = ty => l.filter(x => x.type === ty).reduce((a, x) => a + L.entryList(x).reduce((b, e) => b + ((e.date || x.date) >= cs.start ? +e.count || 0 : 0), 0), 0);
           return {key: s, label: App.siteName(s), a: sum('tie'), b: sum('harvest')};

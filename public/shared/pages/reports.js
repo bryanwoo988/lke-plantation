@@ -31,7 +31,7 @@
       const seasons = Object.fromEntries(sites.map((s, i) => [s, seasonsArr[i]]));
       const trees = Object.fromEntries(await Promise.all(sites.map(async s => [s, await PC.trees(s)])));
       if (my !== loadSeq) return;
-      const y2 = L.yieldByTree(tasks.filter(x => sites.includes(x.site)), seasons, manual.filter(m => sites.includes(m.site)));
+      const y2 = L.yieldByTree(tasks.filter(x => L.onSites(x, sites)), seasons, manual.filter(m => sites.includes(m.site)));
       // flatten to rows {tree, site, block, year, n, tied, harvested}
       const rows = [], tmap = {};
       sites.forEach(s => trees[s].forEach(tr => { tmap[tr.id] = tr; }));
@@ -133,12 +133,14 @@
         if (my !== seq) return;
         const out = [];
         for (const tk of tasks) {
-          if (tk.status === 'cancelled' || !['tie', 'harvest'].includes(tk.type) || !sites.includes(tk.site)) continue;
+          if (tk.status === 'cancelled' || !['tie', 'harvest'].includes(tk.type) || !L.onSites(tk, sites)) continue;
           for (const e of Object.values(tk.entries || {})) {
             if (!e.tree || !(e.count > 0)) continue;
             const d = e.date || tk.date; if (d < st.from || d > st.to) continue;
-            const tr = (trees[tk.site] || {})[e.tree] || {};
-            out.push({tree: e.tree, site: tk.site, block: tr.block || tk.block || '', date: d, type: tk.type, n: +e.count, by: tk.imported || e.imp ? '' : e.by || ''});
+            const es = L.taskSites(tk).length > 1 ? L.siteOfTree(e.tree) : tk.site;   // a task over several gardens: the tree's own garden
+            if (!sites.includes(es)) continue;
+            const tr = (trees[es] || {})[e.tree] || {};
+            out.push({tree: e.tree, site: es, block: tr.block || tk.block || '', date: d, type: tk.type, n: +e.count, by: tk.imported || e.imp ? '' : e.by || ''});
           }
         }
         rows = out;
@@ -212,7 +214,7 @@
     let tasks = [], un = null;
     function load() { if (un) un(); const [a, b] = PC.monthRange(st.month); un = App.watch('tasks', TaskOps.query(a, b), l => { tasks = l; draw(); }); }
     function draw() {
-      const list = L.ranking(tasks.filter(x => !st.site || x.site === st.site), App.users.filter(u => u.role === 'worker' || u.role === 'manager'), {points: App.settings.points || {}}).sort((a, b) => b.points - a.points || b.trees - a.trees);
+      const list = L.ranking(tasks.filter(x => !st.site || L.onSite(x, st.site)), App.users.filter(u => u.role === 'worker' || u.role === 'manager'), {points: App.settings.points || {}}).sort((a, b) => b.points - a.points || b.trees - a.trees);
       $('[data-body]', el).innerHTML = !list.length ? `<div class="card">${empty('trophy', t('noRankYet'))}</div>` : `
         <div class="podium">${list.slice(0, 3).map((r, i) => `<div class="pod p${i + 1}">${DPUI.av(r.user, 'lg')}<b>${esc(r.user.name)}</b><span class="num">${fmt.n(r.points)} ${esc(t('pts'))}</span><i>${i + 1}</i></div>`).join('')}</div>
         <div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th>${esc(t('person'))}</th><th class="r">${esc(t('points'))}</th><th class="r">${esc(t('tasksApproved'))}</th><th class="r">${esc(t('treesRecorded'))}</th><th class="r">${esc(t('prunePerDay'))}</th><th class="r">${esc(t('daysWorked'))}</th><th class="r">${esc(t('returned'))}</th></tr></thead>
