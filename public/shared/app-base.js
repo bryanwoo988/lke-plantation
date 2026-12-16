@@ -98,6 +98,7 @@
     shell.full(!!p.full);
     const el = shell.content; el.innerHTML = '';
     try { p.render(el, params); } catch (e) { console.error(e); el.innerHTML = DPUI.empty('alert', t('errPage'), String(e.message || e)); }
+    if (App.drawSync) try { App.drawSync(); } catch (e) {}   // the upload line is filled right away, not at the next 2-second tick
   }
   App.refresh = () => render();
   // a phone app left open overnight comes back without reloading: on a new day the page is drawn again,
