@@ -82,6 +82,7 @@
         .concat(L.mode(ty, 'remark') !== 'off' && v.remark ? [[t('f_remark'), esc(v.remark)]] : []);
       el.innerHTML = `
         <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>
+          <button class="btn line sm" data-copy>${icon('copy')}${esc(t('copyTask'))}</button>
           ${['todo', 'doing', 'returned'].includes(tk.status) ? `<button class="btn line sm" data-edit>${icon('edit')}${esc(t('editTask'))}</button>` : ''}
           ${tk.status !== 'approved' ? `<button class="btn danger sm" data-cancel>${icon('trash')}${esc(t('cancelTask'))}</button>` : ''}</div>
         <div class="hero-card">
@@ -130,6 +131,7 @@
       on('[data-ret]', () => returnSheet(tk));
       on('[data-cancel]', async () => { if (await DPUI.ask(t('cancelTaskAsk'), {danger: true, ok: t('cancelTask')})) { await TaskOps.cancel(tk); App.back('tasks'); } });
       on('[data-edit]', () => editTaskSheet(tk));
+      on('[data-copy]', () => { COPY = tk; App.go('newtask', {copy: tk.id}); });
       on('[data-vedit]', () => valuesSheet(tk));
       on('[data-matedit]', () => TaskMats.editSheet(tk));
       on('[data-smap]', () => PC.pointsMap(L.typeName(ty), sessions.flatMap(s => [s.startGps && {...s.startGps, label: t('start') + ' ' + fmt.time(s.startAt), color: '#2fae6f'}, s.endGps && {...s.endGps, label: t('finish') + ' ' + fmt.time(s.endAt), color: '#e0393e'}]).filter(Boolean), App.blocksOf(tk.site)));
@@ -140,6 +142,7 @@
     App.keep(DPStore.watchDoc('tasks', p.id, d => { tk = d; draw(); }));
     App.onData(() => tk && draw());
   }});
+  let COPY = null;   // the task 复制 was pressed on (so the form fills in at once, without reading it again)
   const stockName = id => { const s = App.stockItems.find(x => x.id === id); return s ? s.name : id; };
   const cfVal = window.TaskCfVal = (ty, c, v) => c.type === 'choice' ? L.optName(ty, c, v) : String(v);
   const fmtVal = (f, v) => f === 'percent' ? v + '%' : f === 'product' ? stockName(v) : f === 'weather' ? t('w_' + v) : v;
@@ -232,39 +235,62 @@
 
   // ---------------- new task ----------------
   App.page('newtask', {title: 'newTask', icon: 'plus', nav: 'tasks', perm: 'assign', render(el, p) {
-    const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null};
-    let med = null;
+    const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null, plan: {}, recipe: false, from: null};
+    let med = null, pick = 'start', calMon = st.date.slice(0, 7), guideTo = null;
+    const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
+    // 复制任务: the same work, garden, blocks, people and 用料, starting the day after the old one ended, for as many days
+    const copyFrom = tk => {
+      const due = L.dueOf(tk);
+      Object.assign(st, {type: tk.type, site: tk.site, blocks: new Set(tk.block ? [tk.block] : []), who: new Set(tk.assignees || []),
+        days: Math.max(1, Math.min(L.MAX_DAYS, dayDiff(tk.date, due) + 1)), date: DP.addDays(due, 1), note: tk.note || '',
+        trees: (tk.planTrees || []).map(L.treeCode).join(', '), mats: (tk.mats || []).length ? {mats: tk.mats, each: tk.matsEach || 'day'} : null,
+        plan: {...(tk.plan || {})}, recipe: !!tk.showRecipe, from: tk});
+      calMon = st.date.slice(0, 7);
+    };
+    // the first step that still needs something, for the bar at the bottom
+    const missing = () => !st.type ? 'pickTypeShort' : !st.who.size ? 'pickPeopleShort' : '';
+    // move the page so a step's card is in view (below the top bar)
+    const goStep = sel => { const c = $(sel, el); if (!c) return; const tb = document.querySelector('.top'), off = (tb ? tb.getBoundingClientRect().bottom : 64) + 12, top = c.getBoundingClientRect().top + (window.scrollY || 0) - off; try { window.scrollTo({top: Math.max(0, top), behavior: 'smooth'}); } catch (e) { window.scrollTo(0, Math.max(0, top)); } c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); };
     // a task that ended before today is 补录 (back-filling old records) unless switched off
     const pastDone = () => App.typeOf(st.type).kind === 'block' && st.date < DP.today() && (st.done != null ? st.done : DP.addDays(st.date, st.days - 1) < DP.today());
     const draw = () => {
       const ty = st.type ? App.typeOf(st.type) : null, blocks = App.blocksOf(st.site);
       const ws = App.workersOf(st.site).filter(u => u.active !== false && (App.isMgmt() || DP.levelOf(u) > DP.levelOf(App.user) || u.id === App.user.uid));
+      [...st.who].forEach(id => { if (!ws.some(u => u.id === id)) st.who.delete(id); });
+      const chips = !!App.settings.taskDurChips;
       el.innerHTML = DPUI.mtitle(t('newTask')) + `<form class="stack formpage" novalidate>
-        <div class="card"><div class="card-h"><span class="stepn">1</span><h3>${esc(t('pickType'))}</h3></div>
+        ${st.from ? `<div class="note info">${icon('copy')}<span>${esc(t('copiedFrom', {x: L.typeName(App.typeOf(st.from.type)) + ' · ' + PC.taskWhere(st.from) + ' · ' + PC.daysText(st.from)}))}</span></div>` : ''}
+        <div class="card" data-step="1"><div class="card-h"><span class="stepn">1</span><h3>${esc(t('pickType'))}</h3></div>
           <div class="typegrid">${App.types.filter(x => x.active !== false).map(x => `<button type="button" class="typebtn ${x.id === st.type ? 'on' : ''}" data-ty="${x.id}"><span class="t-ic">${icon(x.icon || 'tasks')}</span><b>${esc(L.typeName(x))}</b><small>${esc(t('kind_' + x.kind))}</small></button>`).join('')}</div></div>
-        <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">2</span><h3>${esc(t('where'))}</h3></div>
+        <div class="card ${ty ? '' : 'dim'}" data-step="2"><div class="card-h"><span class="stepn">2</span><h3>${esc(t('where'))}</h3></div>
           <div class="stack"><label class="field"><span>${esc(t('site'))}</span>${App.siteSel(st.site)}</label>
           ${ty ? `<div class="field"><span>${esc(t('pickBlocksOpt'))}</span>
             ${blocks.length ? `<div class="chips wrap" data-blocks>${blocks.map(b => `<button type="button" class="chip ${st.blocks.has(b.id) ? 'on' : ''}" data-b="${b.id}">${esc(b.name)}</button>`).join('')}</div>${ty.kind === 'block' ? `<small data-blocknote>${esc(t(st.blocks.size ? 'multiBlockNote' : 'wholeSiteNote'))}</small>` : ''}`
               : ty.kind === 'block' ? `<small>${esc(t('wholeSiteNote'))}</small>` : `<div class="note">${icon('info')}<span>${esc(t('noBlocksYet'))}</span></div>`}</div>
-          ${ty.kind === 'tree' ? `<label class="field"><span>${esc(t('planTrees'))}</span><input name="trees" value="${esc(st.trees)}" placeholder="${esc(t('planTreesPh'))}"><small>${esc(t('planTreesNote'))}</small></label>` : ''}` : ''}</div></div>
-        <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">3</span><h3>${esc(t('whenWho'))}</h3></div>
-          <div class="stack"><div class="field"><span>${esc(t('startDate'))}</span><div class="row"><div class="seg" data-day><button type="button" data-d="${DP.today()}">${esc(t('today'))}</button><button type="button" data-d="${DP.addDays(DP.today(), 1)}">${esc(t('tomorrow'))}</button></div><input type="date" name="date" value="${esc(st.date)}" style="max-width:190px"></div></div>
-          <div class="field"><span>${esc(t('howLong'))}</span><div class="chips wrap" data-dur>${[1, 3, 5, 7, 30, 60].map(n => `<button type="button" class="chip" data-n="${n}">${esc(n === 1 ? t('durOneDay') : n === 30 ? t('durMonth') : n === 60 ? t('durTwoMonths') : t('durNDays', {n}))}</button>`).join('')}</div>
+          ${ty.kind === 'tree' ? `<label class="field"><span>${esc(t('planTrees'))}</span><input name="trees" value="${esc(st.trees)}" placeholder="${esc(t('planTreesPh'))}"><small>${esc(t('planTreesNote'))}</small></label>` : ''}` : ''}
+          ${ty ? `<button type="button" class="btn soft nextbtn" data-next="3">${esc(t('nextStep'))}${icon('chevD')}</button>` : ''}</div></div>
+        <div class="card ${ty ? '' : 'dim'}" data-step="3"><div class="card-h"><span class="stepn">3</span><h3>${esc(t('whenWho'))}</h3></div>
+          <div class="stack"><div class="field"><span>${esc(t('workDates'))}</span>
+            <div class="calhead"><b data-calsum></b><div class="seg sm" data-day><button type="button" data-d="${DP.today()}">${esc(t('today'))}</button><button type="button" data-d="${DP.addDays(DP.today(), 1)}">${esc(t('tomorrow'))}</button></div></div>
+            <div class="rcal" data-cal></div><small data-calhint></small></div>
+          ${chips ? `<div class="field"><span>${esc(t('howLong'))}</span><div class="chips wrap" data-dur>${[1, 3, 5, 7, 30, 60].map(n => `<button type="button" class="chip" data-n="${n}">${esc(n === 1 ? t('durOneDay') : n === 30 ? t('durMonth') : n === 60 ? t('durTwoMonths') : t('durNDays', {n}))}</button>`).join('')}</div>
             <div class="row duerow"><span class="inwrap sm"><input type="number" name="days" min="1" max="${L.MAX_DAYS}" inputmode="numeric" value="${st.days}"><b class="post">${esc(t('days'))}</b></span><span class="muted">→ ${esc(t('dueDate'))}</span><input type="date" name="due" value="${esc(DP.addDays(st.date, st.days - 1))}" min="${esc(st.date)}" style="max-width:190px"></div>
-            <small>${esc(t('dueHint'))}</small></div>
+            <small>${esc(t('dueHint'))}</small></div>` : ''}
           <div data-pastbox></div>
-          <div class="field" data-whofield><span>${esc(t('assignees'))}<em>*</em></span>${ws.length ? `<div class="people-pick" data-who>${ws.map(u => `<button type="button" class="pp ${st.who.has(u.id) ? 'on' : ''}" data-u="${u.id}">${av(u, 'sm')}<span>${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>${icon('check')}</button>`).join('')}</div>` : `<div class="note">${icon('info')}<span>${esc(t('noWorkersHere'))}</span></div>`}</div></div></div>
-        <div class="card ${ty ? '' : 'dim'}"><div class="card-h"><span class="stepn">4</span><h3>${esc(t('instructions'))}</h3></div>
-          <div class="stack">${ty && ty.kind === 'block' && L.mode(ty, 'amount') !== 'off' ? `<label class="field"><span>${esc(t('planAmount'))}</span><input name="amount" placeholder="${esc(t('planAmountPh'))}"></label>` : ''}
-          ${ty && L.mode(ty, 'product') !== 'off' ? `<label class="field"><span>${esc(t('f_product'))}</span><select name="product"><option value=""></option>${App.stockItems.map(i => `<option value="${i.id}">${esc(DPLogic.itemName(i))}</option>`).join('')}</select></label>
-            <label class="fieldrow"><span><b>${esc(t('showRecipe'))}</b><br><small class="muted">${esc(t('showRecipeNote'))}</small></span><span class="switch"><input type="checkbox" name="recipe"><i></i></span></label>` : ''}
+          <div class="field" data-whofield><span>${esc(t('assignees'))}<em>*</em></span>${ws.length ? `<div class="people-pick" data-who>${ws.map(u => `<button type="button" class="pp ${st.who.has(u.id) ? 'on' : ''}" data-u="${u.id}">${av(u, 'sm')}<span>${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>${icon('check')}</button>`).join('')}</div>` : `<div class="note">${icon('info')}<span>${esc(t('noWorkersHere'))}</span></div>`}</div>
+          ${ty ? `<button type="button" class="btn soft nextbtn" data-next="4">${esc(t('nextStep'))}${icon('chevD')}</button>` : ''}</div></div>
+        <div class="card ${ty ? '' : 'dim'}" data-step="4"><div class="card-h"><span class="stepn">4</span><h3>${esc(t('instructions'))}</h3></div>
+          <div class="stack">${ty && ty.kind === 'block' && L.mode(ty, 'amount') !== 'off' ? `<label class="field"><span>${esc(t('planAmount'))}</span><input name="amount" value="${esc(st.plan.amount || '')}" placeholder="${esc(t('planAmountPh'))}"></label>` : ''}
+          ${ty && L.mode(ty, 'product') !== 'off' ? `<label class="field"><span>${esc(t('f_product'))}</span><select name="product"><option value=""></option>${App.stockItems.map(i => `<option value="${i.id}"${i.id === st.plan.product ? ' selected' : ''}>${esc(DPLogic.itemName(i))}</option>`).join('')}</select></label>
+            <label class="fieldrow"><span><b>${esc(t('showRecipe'))}</b><br><small class="muted">${esc(t('showRecipeNote'))}</small></span><span class="switch"><input type="checkbox" name="recipe"${st.recipe ? ' checked' : ''}><i></i></span></label>` : ''}
           ${ty && L.mode(ty, 'mats') !== 'off' ? '<div data-matsed></div>' : ''}
           <label class="field"><span>${esc(t('noteForWorkers'))}</span><textarea name="note" placeholder="${esc(t('noteForWorkersPh'))}">${esc(st.note)}</textarea></label>
           ${ty ? `<div class="note info">${icon('info')}<span>${esc(fieldSummary(ty))}</span></div>` : ''}</div></div>
-        <div class="row end"><button type="button" class="btn ghost" data-cancel>${esc(t('cancel'))}</button><button class="btn primary lg" ${ty ? '' : 'disabled'}>${icon('send')}${esc(t('sendTask'))}</button></div>
+        <div class="sendbar" data-sendbar><span class="sb-msg" data-sbmsg></span><div class="row nowrap"><button type="button" class="btn ghost" data-cancel>${esc(t('cancel'))}</button><button class="btn primary lg" data-send>${icon('send')}${esc(t('sendTask'))}</button></div></div>
       </form>`;
       const f = $('form', el);
+      const bar = () => { const m = missing(), b = $('[data-sbmsg]', el); if (!b) return; b.textContent = m ? t('stillNeed', {x: t(m)}) : t('readyToSend'); b.classList.toggle('ok', !m); $('[data-sendbar]', el).classList.toggle('ready', !m); };
+      bar();
       $$('[data-d]', el).forEach(b => b.classList.toggle('on', b.dataset.d === st.date));
       // 补录 switch (only for a start date before today) and the 用料 box, which follows the days and blocks picked
       const pastBox = () => { const pb = $('[data-pastbox]', el); if (!pb) return; pb.innerHTML = st.date < DP.today() && App.typeOf(st.type).kind === 'block' ? `<label class="fieldrow"><span><b>${esc(t('backfillDone'))}</b><br><small class="muted">${esc(t('backfillDoneNote'))}</small></span><span class="switch"><input type="checkbox" data-pastdone${pastDone() ? ' checked' : ''}><i></i></span></label>` : '';
@@ -274,30 +300,57 @@
       med = mb ? TaskMats.editor(mb, {type: ty.id, req: L.mode(ty, 'mats') === 'required', mats: st.mats && st.mats.mats, each: st.mats ? st.mats.each : undefined}, () => ({days: st.days, blocks: ty.kind === 'block' ? Math.max(1, st.blocks.size) : 1})) : null;
       let lastDays = st.days;
       const follow = () => { pastBox(); if (med && (st.days > 1) !== (lastDays > 1)) { st.mats = med.get(); med.refresh(); } else if (med) med.update(); lastDays = st.days; };
+      // one calendar: the first tap is the start, the second the end (the same day twice, or no second tap = one day)
+      const cal = () => {
+        const box = $('[data-cal]', el); if (!box) return;
+        const end = DP.addDays(st.date, st.days - 1), first = calMon + '-01', loc = DP.locale(), td = DP.today();
+        const lead = (new Date(first + 'T12:00:00').getDay() + 6) % 7, nDays = new Date(+calMon.slice(0, 4), +calMon.slice(5, 7), 0).getDate();
+        const wd = [...Array(7)].map((_, i) => new Intl.DateTimeFormat(loc, {weekday: 'narrow'}).format(new Date(Date.UTC(2024, 0, 1 + i, 12))));
+        let cells = '';
+        for (let i = 0; i < lead; i++) cells += '<span></span>';
+        for (let d = 1; d <= nDays; d++) { const v = calMon + '-' + String(d).padStart(2, '0');
+          const c = [v === st.date ? 'cs' : '', v === end ? 'ce' : '', v > st.date && v < end ? 'ci' : '', v === td ? 'td' : ''].filter(Boolean).join(' ');
+          cells += `<button type="button" class="d ${c}" data-cd="${v}">${d}</button>`; }
+        box.innerHTML = `<div class="rc-h"><button type="button" class="iconbtn sm" data-cm="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b>${esc(fmt.month(calMon))}</b><button type="button" class="iconbtn sm" data-cm="1" aria-label="${esc(t('nextMonth'))}">${icon('chevR')}</button></div>
+          <div class="rc-g">${wd.map(x => `<i>${esc(x)}</i>`).join('')}${cells}</div>`;
+        $('[data-calsum]', el).textContent = fmt.day(st.date) + (st.days > 1 ? ' → ' + fmt.day(end) : '') + ' · ' + (st.days === 1 ? t('durOneDay') : t('durNDays', {n: st.days}));
+        $('[data-calhint]', el).textContent = t(pick === 'end' ? 'calTapEnd' : 'calTapStart');
+        $$('[data-d]', el).forEach(x => x.classList.toggle('on', x.dataset.d === st.date));
+      };
+      const tapDay = v => {
+        if (pick === 'start' || v < st.date) { st.date = v; st.days = 1; pick = 'end'; }
+        else { const n = dayDiff(st.date, v) + 1; if (n > L.MAX_DAYS) return toast(t('dueTooLong', {n: L.MAX_DAYS}), true); st.days = n; pick = 'start'; if (!st.who.size) guideTo = '[data-whofield]'; }
+        dated();
+        if (guideTo) { const g = guideTo; guideTo = null; setTimeout(() => goStep(g), 120); }
+      };
+      // after the dates change: the calendar, the optional days box and the 用料 box follow
+      const dated = () => { cal(); if (f.elements.days) showDur(); else follow(); };
       // days ↔ due date: type how many days and the due date fills in, or pick the due date and the days follow
-      const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
-      const showDur = () => { f.elements.days.value = st.days; f.elements.due.value = DP.addDays(st.date, st.days - 1); f.elements.due.min = st.date; $$('[data-n]', el).forEach(x => x.classList.toggle('on', +x.dataset.n === st.days)); follow(); };
+      const showDur = () => { f.elements.days.value = st.days; f.elements.due.value = DP.addDays(st.date, st.days - 1); f.elements.due.min = st.date; $$('[data-n]', el).forEach(x => x.classList.toggle('on', +x.dataset.n === st.days)); cal(); follow(); };
       const setDays = n => { st.days = Math.max(1, Math.min(L.MAX_DAYS, Math.round(+n) || 1)); showDur(); };
       if (f.elements.days) {
         showDur();
-        f.elements.days.oninput = () => { const n = +f.elements.days.value; if (n >= 1) { st.days = Math.min(L.MAX_DAYS, Math.round(n)); f.elements.due.value = DP.addDays(st.date, st.days - 1); $$('[data-n]', el).forEach(x => x.classList.toggle('on', +x.dataset.n === st.days)); follow(); } };
+        f.elements.days.oninput = () => { const n = +f.elements.days.value; if (n >= 1) { st.days = Math.min(L.MAX_DAYS, Math.round(n)); f.elements.due.value = DP.addDays(st.date, st.days - 1); $$('[data-n]', el).forEach(x => x.classList.toggle('on', +x.dataset.n === st.days)); cal(); follow(); } };
         f.elements.days.onchange = () => setDays(f.elements.days.value);
         f.elements.due.onchange = () => { const v = f.elements.due.value; if (!v) return showDur(); const n = dayDiff(st.date, v) + 1; if (n < 1) { toast(t('dueBeforeStart'), true); return showDur(); } if (n > L.MAX_DAYS) toast(t('dueTooLong', {n: L.MAX_DAYS}), true); setDays(n); };
-      }
+      } else cal();
       f.onclick = e => {
-        const nb = e.target.closest('[data-n]'); if (nb) { setDays(nb.dataset.n); return; }
-        const ty2 = e.target.closest('[data-ty]'); if (ty2) { save(); st.type = ty2.dataset.ty; draw(); return; }
+        const nb = e.target.closest('[data-n]'); if (nb) { setDays(nb.dataset.n); pick = 'start'; cal(); return; }
+        const cd = e.target.closest('[data-cd]'); if (cd) { tapDay(cd.dataset.cd); return; }
+        const cm = e.target.closest('[data-cm]'); if (cm) { const [y, m] = calMon.split('-').map(Number), dt = new Date(y, m - 1 + +cm.dataset.cm, 1); calMon = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'); cal(); return; }
+        const nx = e.target.closest('[data-next]'); if (nx) { goStep(`[data-step="${nx.dataset.next}"]`); return; }
+        const ty2 = e.target.closest('[data-ty]'); if (ty2) { const first = !st.type; save(); st.type = ty2.dataset.ty; draw(); if (first || !st.from) setTimeout(() => goStep('[data-step="2"]'), 80); return; }
         const b = e.target.closest('[data-b]'); if (b) { st.blocks.has(b.dataset.b) ? st.blocks.delete(b.dataset.b) : st.blocks.add(b.dataset.b); b.classList.toggle('on'); const bn = $('[data-blocknote]', el); if (bn) bn.textContent = t(st.blocks.size ? 'multiBlockNote' : 'wholeSiteNote'); follow(); return; }
-        const u = e.target.closest('[data-u]'); if (u) { st.who.has(u.dataset.u) ? st.who.delete(u.dataset.u) : st.who.add(u.dataset.u); u.classList.toggle('on'); return; }
-        const d = e.target.closest('[data-d]'); if (d) { st.date = d.dataset.d; f.elements.date.value = st.date; $$('[data-d]', el).forEach(x => x.classList.toggle('on', x === d)); if (f.elements.days) showDur(); else follow(); }
+        const u = e.target.closest('[data-u]'); if (u) { st.who.has(u.dataset.u) ? st.who.delete(u.dataset.u) : st.who.add(u.dataset.u); u.classList.toggle('on'); bar(); return; }
+        const d = e.target.closest('[data-d]'); if (d) { st.date = d.dataset.d; calMon = st.date.slice(0, 7); pick = 'start'; dated(); }
         if (e.target.closest('[data-cancel]')) App.back('tasks');
       };
       const ss = $('select[data-site]', el); ss.onchange = () => { save(); st.site = ss.value; App.setSite(st.site); st.blocks.clear(); st.who.clear(); draw(); };
-      f.elements.date.onchange = () => { st.date = f.elements.date.value || DP.today(); $$('[data-d]', el).forEach(x => x.classList.toggle('on', x.dataset.d === st.date)); if (f.elements.days) showDur(); else follow(); };
-      function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; if (med) st.mats = med.get(); }
+      function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; if (med) st.mats = med.get();
+        if (f.elements.amount) st.plan.amount = f.elements.amount.value; if (f.elements.product) st.plan.product = f.elements.product.value; if (f.elements.recipe) st.recipe = f.elements.recipe.checked; }
       f.onsubmit = async e => {
         e.preventDefault(); save();
-        if (!ty) return;
+        if (!ty) { goStep('[data-step="1"]'); return toast(t('pickTypeShort'), true); }
         if (!st.who.size) return DPUI.miss($('[data-who]', el) || $('[data-whofield]', el), t('pickPeopleFirst'));
         if (med && med.half()) return DPUI.miss($('[data-matsed]', el), t('matHalf'));
         const mats = med ? med.get() : {mats: []}, done = pastDone();
@@ -306,18 +359,22 @@
         const planTrees = (st.trees || '').split(/[,，;\s]+/).filter(Boolean).map(x => L.treeKey(x, st.site));
         const plan = {}; if (f.elements.amount && f.elements.amount.value) plan.amount = f.elements.amount.value; if (f.elements.product && f.elements.product.value) plan.product = f.elements.product.value;
         const blocks = st.blocks.size ? [...st.blocks] : [null];
-        const btn = $('button.primary', f); btn.disabled = true;
+        const btn = $('[data-send]', f); if (btn.disabled) return; btn.disabled = true;
         let last = null;
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
           last = await TaskOps.create({type: ty.id, site: st.site, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, done});
         // 补录 many in a row: stay here with the same template, garden, people and 用料, starting the day after
-        if (done) { toast(t('backfillSaved', {n: ty.kind === 'block' ? blocks.length : 1})); const nx = DP.addDays(st.date, st.days); st.done = nx < DP.today() ? null : false; st.date = nx < DP.today() ? nx : st.date; st.mats = mats; st.note = ''; draw(); el.scrollIntoView && window.scrollTo(0, 0); return; }
+        if (done) { toast(t('backfillSaved', {n: ty.kind === 'block' ? blocks.length : 1})); const nx = DP.addDays(st.date, st.days); st.done = nx < DP.today() ? null : false; st.date = nx < DP.today() ? nx : st.date; calMon = st.date.slice(0, 7); pick = 'start'; st.mats = mats; st.note = ''; st.from = null; draw(); el.scrollIntoView && window.scrollTo(0, 0); return; }
         toast(t('taskSent', {n: ty.kind === 'block' ? blocks.length : 1}));
         App.go('tasks', {range: st.date <= DP.today() ? 'today' : st.date === DP.addDays(DP.today(), 1) ? 'tomorrow' : 'upcoming'}); // show the list the new task is in
       };
     };
     const fieldSummary = ty => t('workerFills') + ': ' + L.fieldsOfKind(ty.kind).filter(f => L.mode(ty, f) !== 'off').map(f => t('f_' + f) + (L.mode(ty, f) === 'required' ? '*' : '')).join('、');
     if (!st.type && App.types[0]) st.type = '';
-    draw();
+    if (p.copy) {
+      el.innerHTML = '<div class="loading"><div class="spin"></div></div>';
+      const tk = COPY && COPY.id === p.copy ? COPY : null;
+      (tk ? Promise.resolve(tk) : DPStore.get('tasks', p.copy).catch(() => null)).then(x => { if (App.cur && App.cur.id !== 'newtask') return; if (x) copyFrom(x); else toast(t('taskGone'), true); draw(); });
+    } else draw();
   }});
 })();

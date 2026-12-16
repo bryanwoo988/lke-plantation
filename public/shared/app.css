@@ -1399,3 +1399,25 @@ dialog.mk::backdrop{background:#000}
 .chips.sorting{touch-action:none}
 .orderbar p{margin:0 0 10px;color:var(--ink-2);font-weight:600}
 .orderbar .btn{min-height:46px;font-size:15px}
+
+/* 1.4.10 new task: one calendar for the dates, a 下一步 button per step, the send bar that stays at the bottom */
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.calhead b{font-size:15px}
+.rcal{max-width:420px;background:var(--surface-2);border-radius:16px;padding:8px 8px 10px}
+.rc-h{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 6px}
+.rc-h b{font-size:15px}
+.rc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0}
+.rc-g i{font-style:normal;text-align:center;font-size:12px;font-weight:700;color:var(--ink-3);padding:4px 0}
+.rc-g .d{height:40px;font-size:15px;font-weight:600;color:var(--ink);background:none;border-radius:0;position:relative}
+.rc-g .d.td{text-decoration:underline;text-underline-offset:3px;font-weight:800}
+.rc-g .d.ci{background:var(--accent-soft)}
+.rc-g .d.cs,.rc-g .d.ce{background:var(--accent);color:var(--on-accent);font-weight:800}
+.rc-g .d.cs{border-radius:12px 0 0 12px}.rc-g .d.ce{border-radius:0 12px 12px 0}.rc-g .d.cs.ce{border-radius:12px}
+.nextbtn{align-self:flex-start;margin-top:4px}
+.card.flash{animation:stepflash 1s ease-out}
+@keyframes stepflash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:var(--shadow-sm)}}
+.sendbar{position:sticky;bottom:12px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border-radius:18px;box-shadow:var(--shadow-lg);padding:10px 12px 10px 16px}
+.sendbar .sb-msg{font-weight:700;color:var(--ink-2);font-size:14px}
+.sendbar .sb-msg.ok{color:var(--accent)}
+.sendbar.ready [data-send]{animation:pop .25s ease-out}
+@media (max-width:999px){.sendbar{bottom:calc(var(--dock-h) + var(--safe-b) + 8px)}.sendbar .row{width:100%}.sendbar [data-send]{flex:1}}

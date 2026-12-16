@@ -39,7 +39,7 @@
           <div class="savebar"><button class="btn primary block" data-save>${esc(t('save'))}</button></div></div>`,
         sites: () => `<div class="card addtop"><div class="card-h"><h3>${esc(t('addSite'))}</h3></div><div class="grid2"><label class="field"><span>${esc(t('siteCode'))}</span><input name="code" maxlength="4" placeholder="AX" style="text-transform:uppercase"><small>${esc(t('siteCodeHint'))}</small></label><label class="field"><span>${esc(t('siteName'))}</span><input name="name"></label></div><div class="savebar"><button class="btn primary block" data-adds>${icon('plus')}${esc(t('add'))}</button></div></div>
           <div class="card pad0"><div class="list">${App.sites.map((s, i) => `<div class="li"><span class="l-ic brand"><b>${esc(s.id)}</b></span><span class="l-main"><input class="cellin" data-sn="${esc(s.id)}" value="${esc(s.name)}"></span><span class="l-end"><button class="iconbtn sm" data-up="${i}" ${i ? '' : 'disabled'}>${icon('chevU')}</button><button class="iconbtn sm" data-down="${i}" ${i < App.sites.length - 1 ? '' : 'disabled'}>${icon('chevD')}</button><button class="iconbtn sm" data-dels="${esc(s.id)}">${icon('trash')}</button></span></div>`).join('') || empty('map', t('noSites'))}</div></div>`,
-        types: () => `<button class="btn primary block addtop" data-addtype>${icon('plus')}${esc(t('addTaskType'))}</button><div class="stack">${App.types.map(ty => typeCard(ty)).join('')}</div>`,
+        types: () => `<div class="card addtop"><label class="fieldrow"><span><b>${esc(t('durChipsSet'))}</b><br><small class="muted">${esc(t('durChipsSetHint'))}</small></span><span class="switch"><input type="checkbox" data-durchips ${S.taskDurChips ? 'checked' : ''}><span></span></span></label></div><button class="btn primary block addtop" data-addtype>${icon('plus')}${esc(t('addTaskType'))}</button><div class="stack">${App.types.map(ty => typeCard(ty)).join('')}</div>`,
         varieties: () => listEditor('varieties', S.varieties || [], x => L.varName(x)),
         problems: () => listEditor('problemKinds', S.problemKinds || [], k => window.problemKindName ? problemKindName(k) : k),
         words: () => wordsTab(),
@@ -128,6 +128,7 @@
       on('[data-savety]', b => saveType(b.closest('[data-ty]')));
       on('[data-delty]', async b => { if (!await ask(t('deleteTypeAsk'), {danger: true, ok: t('delete')})) return; const stored = (S.taskTypes || []).filter(x => x.id !== b.dataset.delty).concat({id: b.dataset.delty, deleted: true}); saveS({taskTypes: stored}, 'taskTypes'); });
       on('[data-addtype]', () => newType());
+      const dch = $('[data-durchips]', body); if (dch) dch.onchange = () => saveS({taskDurChips: dch.checked}, 'taskDurChips');
       $$('[data-ty]', body).forEach(card => {
         const ty = App.typeOf(card.dataset.ty);
         card.addEventListener('click', async e => {

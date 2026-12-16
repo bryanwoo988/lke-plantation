@@ -205,3 +205,16 @@ orderDrop	Leave without saving	不保存，离开	Keluar tanpa simpan
 dbReconnect	The connection to this phone's data stopped. Opening the app again…	手机里的数据连接断了，正在重新打开 app…	Sambungan data telefon terputus. Membuka semula app…
 dbReopenAsk	The connection to this phone's data stopped. When uploading is done, please close the app and open it again	手机里的数据连接断了。等上传完，请关掉 app 再打开	Sambungan data telefon terputus. Selepas muat naik selesai, sila tutup app dan buka semula
 usageLoadFail	Usage can't be read right now. Reconnecting…	用量暂时读取不到，正在重新连接…	Penggunaan tidak dapat dibaca sekarang. Menyambung semula…
+# 1.4.10: 复制任务, new task step by step, one calendar for the dates, 做几天 quick picks only when switched on
+copyTask	Copy	复制	Salin
+copiedFrom	Copied from: {x}. Change anything you need, nothing is saved until you send it.	复制自：{x}。要改什么都可以改，按「发出」才会保存。	Disalin daripada: {x}. Ubah apa yang perlu, tiada yang disimpan sehingga anda hantar.
+nextStep	Next step	下一步	Langkah seterusnya
+stillNeed	Still needed: {x}	还差：{x}	Masih perlu: {x}
+readyToSend	All filled in. Ready to send	都填好了，可以发出	Semua sudah diisi. Sedia dihantar
+pickTypeShort	pick the work	选工作	pilih kerja
+pickPeopleShort	pick who does it	选做工的人	pilih siapa buat
+workDates	Dates	日期	Tarikh
+calTapStart	Tap the start date	点开始日期	Ketik tarikh mula
+calTapEnd	Now tap the end date. For a one-day task, no need to tap again	再点结束日期。只做一天就不用再点	Sekarang ketik tarikh tamat. Untuk kerja satu hari, tidak perlu ketik lagi
+durChipsSet	Quick picks for how many days	「做几天」快选	Pilihan pantas bilangan hari
+durChipsSetHint	On new task, also show the 1 day / 3 days / 1 month buttons and the days box under the calendar. Off: pick the start and end date on the calendar only.	新工作的日历下面，再显示 1天/3天/1个月 这些按钮和天数格。关掉：只在日历上选开始和结束日期。	Pada kerja baharu, tunjukkan juga butang 1 hari / 3 hari / 1 bulan dan kotak hari di bawah kalendar. Tutup: pilih tarikh mula dan tamat pada kalendar sahaja.
