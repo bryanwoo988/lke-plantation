@@ -17,4 +17,5 @@ jobs:
           NODE_PATH=functions/node_modules node tools/check/db-count.js
           NODE_PATH=functions/node_modules node tools/check/db-dash.js
           NODE_PATH=functions/node_modules node tools/check/db-people.js
+          NODE_PATH=functions/node_modules node tools/check/db-gps.js
           shred -u "$RUNNER_TEMP/sa.json"
