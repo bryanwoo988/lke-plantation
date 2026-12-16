@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.21', date: '2026-12-16', items: {
+    'zh-Hans': ["设定 > 测量项目：「保存」按钮一直留在画面下方，不用拉到最底。一改动就会写「有更改还没保存」，保存后写「全部已保存」。"],
+    'zh-Hant': ["設定 > 測量項目：「保存」按鈕一直留在畫面下方，不用拉到最底。一改動就會寫「有更改還沒保存」，保存後寫「全部已保存」。"],
+    en: ["Settings > Measurement items: the Save button now stays at the bottom of the screen, so there is no need to scroll to the end. It says \"Changes not saved yet\" as soon as something changes, and \"All saved\" after saving."],
+    ms: ["Tetapan > Item ukuran: butang Simpan kini kekal di bahagian bawah skrin, tidak perlu tatal ke hujung. Ia menunjukkan \"Perubahan belum disimpan\" sebaik sahaja ada perubahan, dan \"Semua disimpan\" selepas disimpan."],
+  }},
   {v: '1.4.20', date: '2026-12-16', items: {
     'zh-Hans': ["总览的「测量」卡片：最上面写清楚是哪个园地、哪个区块和最近一次的日期，可以按区块切换。每个项目一行：数值、单位、偏低/正常/偏高，和一条显示数值落在正常范围哪里的小横条。项目多（例如化验室的土壤报告）也看得清楚。按一行可以看它的趋势图。", "趋势图：正常范围的上下限数字写在图旁边；只有一天的数据时，只写那一天的日期。测量页面的数值也写出是哪个区块。", "设定 > 测量项目：按「新增测量项目」后，新项目出现在最上面，名称可以直接打。"],
     'zh-Hant': ["總覽的「測量」卡片：最上面寫清楚是哪個園地、哪個區塊和最近一次的日期，可以按區塊切換。每個項目一行：數值、單位、偏低/正常/偏高，和一條顯示數值落在正常範圍哪裏的小橫條。項目多（例如化驗室的土壤報告）也看得清楚。按一行可以看它的趨勢圖。", "趨勢圖：正常範圍的上下限數字寫在圖旁邊；只有一天的數據時，只寫那一天的日期。測量頁面的數值也寫出是哪個區塊。", "設定 > 測量項目：按「新增測量項目」後，新項目出現在最上面，名稱可以直接打。"],

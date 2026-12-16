@@ -1508,6 +1508,7 @@ div.dbx{padding:0}
 .sendbar .sb-msg{font-weight:700;color:var(--ink-2);font-size:14px}
 .sendbar .sb-msg.ok{color:var(--accent)}
 .sendbar.ready [data-send]{animation:pop .25s ease-out}
+.savebar{margin-top:4px}.savebar.ready [data-savem]{animation:pop .25s ease-out}.savebar .sb-msg:not(.ok){color:var(--warn, #b26a00)}
 @media (max-width:999px){.sendbar{bottom:calc(var(--dock-h) + var(--safe-b) + 8px)}.sendbar .row{width:100%}.sendbar [data-send]{flex:1}}
 
 /* 工作 list: garden, work and person filters on one row (phone too); a long name ends with … */

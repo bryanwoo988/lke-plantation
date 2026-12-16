@@ -509,6 +509,8 @@ DP.words("en", {
 "measureLead": "Readings you take by hand in each block, like pH and EC.",
 "mgrFinishes": "Submit each tree when it's done. The manager finishes the whole work after checking.",
 "mgrFinishesBlock": "Press Start and Finish as usual. The manager finishes the whole work after checking.",
+"mi_allSaved": "All saved",
+"mi_unsaved": "Changes not saved yet",
 "minNormal": "Normal min",
 "mkClear": "Clear all",
 "mkClearAsk": "Remove all marks on this photo?",

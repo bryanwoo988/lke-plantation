@@ -509,6 +509,8 @@ DP.words("zh-Hans", {
 "measureLead": "每个区块手动测量的数据，例如 pH、EC。",
 "mgrFinishes": "每棵树做完就提交。整个工作由经理检查后按完成。",
 "mgrFinishesBlock": "照常按开始和结束。整个工作由经理检查后按完成。",
+"mi_allSaved": "全部已保存",
+"mi_unsaved": "有更改还没保存",
 "minNormal": "正常最低",
 "mkClear": "全部清除",
 "mkClearAsk": "清除这张照片上的所有标注？",

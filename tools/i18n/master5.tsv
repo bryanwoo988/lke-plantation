@@ -304,3 +304,5 @@ ms_high	High	偏高	Tinggi
 ms_noRange	No normal range set	没有设正常范围	Tiada julat normal
 ms_latest	Latest {d}	最近一次 {d}	Terkini {d}
 ms_all	All readings	全部测量记录	Semua bacaan
+mi_unsaved	Changes not saved yet	有更改还没保存	Perubahan belum disimpan
+mi_allSaved	All saved	全部已保存	Semua disimpan

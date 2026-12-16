@@ -509,6 +509,8 @@ DP.words("ms", {
 "measureLead": "Bacaan manual di setiap blok, seperti pH dan EC.",
 "mgrFinishes": "Hantar setiap pokok bila siap. Pengurus akan tekan Siap selepas semak.",
 "mgrFinishesBlock": "Tekan Mula dan Siap seperti biasa. Pengurus akan tekan Siap untuk seluruh kerja selepas menyemak.",
+"mi_allSaved": "Semua disimpan",
+"mi_unsaved": "Perubahan belum disimpan",
 "minNormal": "Min normal",
 "mkClear": "Padam semua",
 "mkClearAsk": "Padam semua tanda pada foto ini?",

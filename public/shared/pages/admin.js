@@ -45,7 +45,7 @@
         words: () => wordsTab(),
         measure: () => `<button class="btn primary block addtop" data-addm>${icon('plus')}${esc(t('addMeasureItem'))}</button><div class="stack">${(S.measureItems || []).map((m, i) => `<div class="card mitem" data-mi="${i}"><div class="grid4"><label class="field"><span>${esc(t('itemName'))}</span><input data-f="name" value="${esc(m.name)}"></label><label class="field"><span>${esc(t('unit'))}</span><input data-f="unit" value="${esc(m.unit || '')}"></label><label class="field"><span>${esc(t('minNormal'))}</span><input data-f="min" type="number" step="any" value="${esc(m.min ?? '')}"></label><label class="field"><span>${esc(t('maxNormal'))}</span><input data-f="max" type="number" step="any" value="${esc(m.max ?? '')}"></label></div>
             <div class="row sp"><label class="switch"><input type="checkbox" data-f="onDash" ${m.onDash ? 'checked' : ''}><span></span>${esc(t('showOnDash'))}</label><span class="row">${m.id ? `<button class="btn sm ghost" data-trm="${i}">${icon('globe')}${esc(t('namesPerLang'))}</button>` : ''}<button class="btn sm ghost danger" data-delm="${i}">${icon('trash')}${esc(t('delete'))}</button></span></div></div>`).join('')}
-            ${(S.measureItems || []).length ? `<div><button class="btn primary block" data-savem>${esc(t('save'))}</button></div>` : ''}</div>`,
+            ${(S.measureItems || []).length ? `<div class="sendbar savebar" data-msbar><span class="sb-msg ok" data-msmsg>${esc(t('mi_allSaved'))}</span><button class="btn primary" data-savem disabled>${icon('check')}${esc(t('save'))}</button></div>` : ''}</div>`,
         units: () => {
           const sf = {...L.DEFAULT_SETTINGS.stockFields, ...(S.stockFields || {})}, seg = (k, m) => `<div class="seg sm" data-sfm="${esc(k)}">${['off', 'optional', 'required'].map(x => `<button data-m="${x}" class="${m === x ? 'on' : ''}">${esc(t('fm_' + x))}</button>`).join('')}</div>`;
           const um = (S.stockMode || 'usage') !== 'stock';
@@ -111,7 +111,10 @@
       // a new item goes on top, right under the button, with its name ready to type (Bryan 12-16: at the bottom it was easy to miss)
       on('[data-addm]', () => saveS({measureItems: [{id: 'm' + DP.newId().slice(-6), name: t('newItem'), unit: '', min: null, max: null, onDash: false}, ...readM()]}, 'measureItems')
         .then(() => setTimeout(() => { const i = $('[data-mi="0"] [data-f="name"]', body); if (i) { i.scrollIntoView({block: 'center', behavior: 'smooth'}); i.focus({preventScroll: true}); i.select(); } }, 250)));
-      on('[data-savem]', () => { const l = readM(); if (l.some(x => !x.name)) return toast(t('enterName'), true); saveS({measureItems: l}, 'measureItems'); });
+      // the save button stays in view at the bottom of the screen and lights up as soon as something is changed (Bryan 12-16: at the end of a long list it was hard to find)
+      const msBar = $('[data-msbar]', body), msDirty = on => { if (!msBar) return; msBar.classList.toggle('ready', on); $('[data-savem]', msBar).disabled = !on; const m = $('[data-msmsg]', msBar); m.textContent = t(on ? 'mi_unsaved' : 'mi_allSaved'); m.classList.toggle('ok', !on); };
+      if (msBar) $$('[data-mi] [data-f]', body).forEach(x => { x.addEventListener('input', () => msDirty(true)); x.addEventListener('change', () => msDirty(true)); });
+      on('[data-savem]', () => { const l = readM(); if (l.some(x => !x.name)) return toast(t('enterName'), true); saveS({measureItems: l}, 'measureItems').then(() => msDirty(false)); });
       on('[data-delm]', async b => { if (await ask(t('deleteMeasureAsk'), {danger: true, ok: t('delete')})) { const l = readM(); l.splice(+b.dataset.delm, 1); saveS({measureItems: l}, 'measureItems'); } });
       // store form fields
       $$('[data-sfm]', body).forEach(sg => sg.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; $$('[data-m]', sg).forEach(x => x.classList.toggle('on', x === b)); });
