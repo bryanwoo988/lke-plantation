@@ -1426,3 +1426,32 @@ dialog.mk::backdrop{background:#000}
 .frow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 520px;min-width:0;max-width:720px}
 .frow3 select,.frow3 .sitesel{width:100%!important;min-width:0!important;height:44px;font-size:14px;font-weight:700;padding-left:12px;padding-right:28px;background-position:right 10px center;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 @media (max-width:599px){.frow3{flex-basis:100%}.frow3 select,.frow3 .sitesel{font-size:13.5px;padding-left:10px;padding-right:24px;background-position:right 8px center}}
+/* 1.4.10 工作页: 列表 / 日历, time as one button, month calendar with a bar per task */
+.tasksbar .vrow{display:flex;gap:8px;align-items:center;flex:none;max-width:100%}
+.pickbtn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:13px;background:var(--surface);box-shadow:var(--shadow-sm);font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;max-width:100%}
+.pickbtn span{overflow:hidden;text-overflow:ellipsis}
+.pickbtn svg.i{width:17px;height:17px;flex:none;color:var(--ink-2)}
+.pickbtn[hidden]{display:none}
+.chip svg.i{width:15px;height:15px;margin-left:2px}
+.tcal{padding:10px 8px 12px}
+.tc-h{display:flex;align-items:center;gap:6px;padding:0 4px 8px}
+.tc-h b{font-size:16px;min-width:0;flex:0 1 auto;text-align:center;padding:0 4px}
+.tc-h .btn{margin-left:auto}
+.tw-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.tw-w i{font-style:normal;text-align:center;font-size:12px;font-weight:700;color:var(--ink-3);padding:2px 0 4px}
+.tw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;border-top:1px solid var(--line);padding-bottom:4px}
+.tw-d{grid-row:1/-1;display:flex;justify-content:center;align-items:flex-start;padding-top:3px;border-radius:10px;background:none;min-width:0}
+.tw-d span{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 3px;border-radius:10px;font-size:13px;font-weight:700;color:var(--ink)}
+.tw-d.out span{color:var(--ink-3);font-weight:500}
+.tw-d.td span{background:var(--accent);color:var(--on-accent)}
+.tw-d.sel{background:var(--accent-soft)}
+.tw-d:hover{background:var(--surface-2)}.tw-d.sel:hover{background:var(--accent-soft)}
+.tb{position:relative;z-index:1;pointer-events:none;align-self:stretch;margin:0 2px;padding:0 5px;border-radius:6px;background:var(--tc);color:#fff;font-size:10.5px;font-weight:700;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tb.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.tb.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.tm{position:relative;z-index:1;pointer-events:none;text-align:center;font-size:10.5px;font-weight:800;color:var(--ink-2);line-height:15px}
+.tc-lg{display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 6px 0;font-size:12.5px;color:var(--ink-2);font-weight:600}
+.tc-lg span{display:inline-flex;align-items:center;gap:5px}
+.tc-lg i{width:10px;height:10px;border-radius:3px;flex:none}
+.center-t{text-align:center;padding:14px 0}
+@media (max-width:599px){.tcal{padding:8px 4px 10px}.tb{font-size:10px;padding:0 3px;margin:0 1px}.pickbtn{height:40px;font-size:13.5px}.tasksbar .seg button{height:34px;padding:0 11px;font-size:13.5px}}

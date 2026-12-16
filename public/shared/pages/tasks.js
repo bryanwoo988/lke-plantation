@@ -13,49 +13,83 @@
   const TABS = ['all', 'overdue', 'todo', 'doing', 'submitted', 'returned', 'approved', 'flagged'];
 
   // ---------------- list ----------------
+  // 列表 / 日历: two ways to see the same work; the 园地 / 类型 / 人员 filters count for both
+  const TOP_TABS = ['all', 'overdue', 'doing', 'submitted'];   // the rest sit under 更多
+  // a colour per work type for the calendar bars (red = overdue and grey = done are kept for those)
+  const TCOL = {tie: '#c99a1e', harvest: '#e07b24', prune: '#8a5cd6', measure: '#1a9aa0', water: '#2a7cff', weed: '#3a9d4a', fertilize: '#8d6e3f', spray: '#d6458f'};
+  const XCOL = ['#0a7a5c', '#5b6ee1', '#b8860b', '#c2185b', '#00897b', '#6d4c41', '#7b1fa2', '#3f7fbf'];
+  const typeCol = id => { const ty = App.typeOf(id) || {}; if (TCOL[ty.builtin || id]) return TCOL[ty.builtin || id]; const i = App.types.filter(x => !TCOL[x.builtin || x.id]).findIndex(x => x.id === id); return XCOL[(i < 0 ? 0 : i) % XCOL.length]; };
+  const isDone = x => x.status === 'submitted' || x.status === 'approved';
   App.page('tasks', {title: 'nav_tasks', icon: 'tasks', perm: 'assign', render(el, p) {
-    const st = {range: p.range || DP.ls.get('dp.tr') || 'week', tab: p.tab || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: ''};
-    App.keepState(() => ({range: st.range, tab: st.tab, site: st.site, type: st.type, who: st.who}));
-    let tasks = [];
+    const st = {view: p.view || DP.ls.get('dp.tview') || 'list', range: p.range || DP.ls.get('dp.tr') || 'week', tab: p.tab || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: '',
+      mon: p.mon || DP.today().slice(0, 7), day: p.day || ''};
+    if (!RANGES[st.range]) st.range = 'week';
+    if (st.view !== 'cal') st.view = 'list';
+    App.keepState(() => ({view: st.view, range: st.range, tab: st.tab, site: st.site, type: st.type, who: st.who, mon: st.mon, day: st.day}));
+    let tasks = [], ctasks = [];
     el.innerHTML = DPUI.mtitle(t('nav_tasks')) + `<div class="pagehead"><p>${esc(t('tasksLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-new>${icon('plus')}${esc(t('newTask'))}</button></div></div>
-      <div class="toolbar">
-        <div class="seg" data-range>${Object.keys(RANGES).map(k => `<button data-r="${k}">${esc(t('r_' + k))}</button>`).join('')}</div>
+      <div class="toolbar tasksbar">
+        <div class="vrow"><div class="seg" data-view role="group" aria-label="${esc(t('tasksView'))}"><button data-v="list">${icon('list')}${esc(t('viewList'))}</button><button data-v="cal">${icon('cal')}${esc(t('viewCal'))}</button></div>
+        <button class="pickbtn" data-timebtn aria-label="${esc(t('timeRange'))}"></button></div>
         <div class="frow3">${App.siteSel(st.site, {all: true}).replace('data-site', 'data-tsite').replace('<select', `<select aria-label="${esc(t('site'))}"`)}
         <select data-type aria-label="${esc(t('x_types'))}"><option value="">${esc(t('allTypes'))}</option>${App.types.map(ty => `<option value="${ty.id}">${esc(L.typeName(ty))}</option>`).join('')}</select>
         <select data-who aria-label="${esc(t('assignees'))}"><option value="">${esc(t('everyone'))}</option>${App.users.filter(u => u.active !== false).map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div>
       </div>
-      <div class="chips" data-tabs></div><div data-up></div><div data-list></div>`;
+      <div data-lv><div class="chips" data-tabs></div><div data-up></div><div data-list></div></div>
+      <div data-cv hidden><div class="card tcal" data-tcal></div><div data-cday></div></div>`;
     const q = s => $(s, el);
     q('[data-type]').value = st.type; q('[data-who]').value = st.who;
     q('[data-new]').onclick = () => App.go('newtask', {site: st.site});
     PC.wireX(el, () => PX.work({site: st.site}));
-    q('[data-range]').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { st.range = b.dataset.r; DP.ls.set('dp.tr', st.range); load(); } };
+    q('[data-view]').onclick = e => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== st.view) { st.view = b.dataset.v; DP.ls.set('dp.tview', st.view); load(); } };
+    // the time choice is one button (e.g. 本周) that opens the list of choices
+    q('[data-timebtn]').onclick = e => DPUI.menu(e.currentTarget, Object.keys(RANGES).map(k => ({id: k, label: t('r_' + k), on: k === st.range})), k => { if (!k || !RANGES[k]) return; st.range = k; DP.ls.set('dp.tr', st.range); load(); });
     q('[data-tsite]').onchange = e => { st.site = e.target.value; DP.ls.set('dp.tsite', st.site); draw(); };
     q('[data-type]').onchange = e => { st.type = e.target.value; draw(); };
     q('[data-who]').onchange = e => { st.who = e.target.value; draw(); };
-    q('[data-tabs]').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { st.tab = b.dataset.tab; draw(); } };
+    q('[data-tabs]').onclick = e => {
+      const b = e.target.closest('[data-tab]'); if (b) { st.tab = b.dataset.tab; draw(); return; }
+      const m = e.target.closest('[data-moretabs]'); if (m) DPUI.menu(m, TABS.filter(k => !TOP_TABS.includes(k)).map(k => ({id: k, label: tabName(k) + ' · ' + count(k), on: k === st.tab})), k => { if (k && TABS.includes(k)) { st.tab = k; draw(); } });
+    };
     q('[data-list]').onclick = e => { const b = e.target.closest('[data-task]'); if (b) App.go('task', {id: b.dataset.task}); };
     // tasks that start after this range: a line "N more coming up" that opens Upcoming, so they are never thought lost
     let un = null, unUp = null, later = [], rangeEnd = '';
     q('[data-up]').onclick = e => { if (e.target.closest('[data-goup]')) { st.range = 'upcoming'; DP.ls.set('dp.tr', st.range); load(); } };
+    const fit = x => (!st.site || x.site === st.site) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who));
+    const tabName = k => t(k === 'all' ? 'all' : k === 'flagged' ? 'flagged' : k === 'overdue' ? 'ts_overdue' : 'st_' + k);
+    const isTab = (x, k) => k === 'all' || (k === 'flagged' ? L.taskFlags(x).length > 0 : k === 'overdue' ? L.timeState(x) === 'overdue' : x.status === k);
+    const count = k => tasks.filter(fit).filter(x => isTab(x, k)).length;
+    // the calendar shows whole weeks, Monday first
+    const grid = () => { const a0 = st.mon + '-01', n = new Date(+st.mon.slice(0, 4), +st.mon.slice(5, 7), 0).getDate(), z = st.mon + '-' + String(n).padStart(2, '0');
+      return [DP.addDays(a0, -((new Date(a0 + 'T12:00:00').getDay() + 6) % 7)), DP.addDays(z, 6 - (new Date(z + 'T12:00:00').getDay() + 6) % 7)]; };
     function load() {
-      $$('[data-r]', el).forEach(b => b.classList.toggle('on', b.dataset.r === st.range));
-      if (un) un();
+      $$('[data-v]', el).forEach(b => b.classList.toggle('on', b.dataset.v === st.view));
+      const tb = q('[data-timebtn]'); tb.hidden = st.view === 'cal'; tb.dataset.r = st.range; tb.classList.add('on');
+      tb.innerHTML = `${icon('cal')}<span>${esc(t('r_' + st.range))}</span>${icon('chevD')}`;
+      q('[data-lv]').hidden = st.view === 'cal'; q('[data-cv]').hidden = st.view !== 'cal';
+      if (un) { un(); un = null; } if (unUp) { unUp(); unUp = null; } later = [];
+      if (st.view === 'cal') {
+        const [a, b] = grid();
+        q('[data-tcal]').innerHTML = '<div class="center"><div class="spin"></div></div>'; q('[data-cday]').innerHTML = '';
+        un = App.watch('tasks', TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b), l => { ctasks = l.filter(x => x.status !== 'cancelled' && x.date <= b && L.dueOf(x) >= a); draw(); });
+        return;
+      }
       const [a, b] = RANGES[st.range]();
       q('[data-list]').innerHTML = '<div class="center"><div class="spin"></div></div>';
       // look back far enough to catch tasks that started earlier and still run (or are overdue) in this range
       un = App.watch('tasks', TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b), l => { tasks = l.filter(x => x.status !== 'cancelled' && (st.range === 'upcoming' ? x.date >= a : L.inRange(x, a, b))); draw(); });   // 接下来: only work that has not started yet
-      if (unUp) { unUp(); unUp = null; } later = []; rangeEnd = b;
+      rangeEnd = b;
       const upEnd = RANGES.upcoming()[1];
       if (st.range !== 'upcoming' && b < upEnd) unUp = App.watch('tasks', TaskOps.query(DP.addDays(b, 1), upEnd), l => { later = l.filter(x => x.status !== 'cancelled' && x.date > rangeEnd); draw(); });
     }
-    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }   // many snapshots in a row draw once
+    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(() => st.view === 'cal' ? drawCal() : draw0(), 40); }   // many snapshots in a row draw once
     function draw0() {
-      const base = tasks.filter(x => (!st.site || x.site === st.site) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who)));
-      const isTab = (x, k) => k === 'all' || (k === 'flagged' ? L.taskFlags(x).length > 0 : k === 'overdue' ? L.timeState(x) === 'overdue' : x.status === k);
-      const count = k => base.filter(x => isTab(x, k)).length;
-      q('[data-tabs]').innerHTML = TABS.filter(k => k !== 'overdue' || count(k) || st.tab === k).map(k => `<button class="chip ${st.tab === k ? 'on' : ''} ${k === 'overdue' ? 'bad' : ''}" data-tab="${k}">${esc(t(k === 'all' ? 'all' : k === 'flagged' ? 'flagged' : k === 'overdue' ? 'ts_overdue' : 'st_' + k))}<small>${count(k)}</small></button>`).join('');
-      const nUp = later.filter(x => (!st.site || x.site === st.site) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who))).length;
+      const base = tasks.filter(fit);
+      // status: the four used most, the rest under 更多 (a chosen one from 更多 shows on that button)
+      const shown = TOP_TABS.filter(k => k !== 'overdue' || count(k) || st.tab === k), hid = !TOP_TABS.includes(st.tab);
+      q('[data-tabs]').innerHTML = shown.map(k => `<button class="chip ${st.tab === k ? 'on' : ''} ${k === 'overdue' ? 'bad' : ''}" data-tab="${k}">${esc(tabName(k))}<small>${count(k)}</small></button>`).join('')
+        + `<button class="chip ${hid ? 'on' : ''}" data-moretabs aria-haspopup="menu">${esc(hid ? tabName(st.tab) : t('moreTabs'))}${hid ? `<small>${count(st.tab)}</small>` : ''}${icon('chevD')}</button>`;
+      const nUp = later.filter(fit).length;
       q('[data-up]').innerHTML = nUp && st.range !== 'upcoming' ? `<button class="upline" data-goup>${icon('cal')}<span>${esc(t('upcomingMore', {n: nUp}))}</span>${icon('chevR')}</button>` : '';
       const list = base.filter(x => isTab(x, st.tab)).sort((a, b) => (st.range === 'quarter' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) || (b.createdAt || 0) - (a.createdAt || 0)); // earliest day first; 近3个月 (mostly past) newest first
       if (!list.length) { q('[data-list]').innerHTML = `<div class="card">${empty('tasks', t('noTasks'), t('noTasksHint'), `<button class="btn primary" data-new2>${icon('plus')}${esc(t('newTask'))}</button>`)}</div>`; const n = q('[data-new2]'); if (n) n.onclick = () => App.go('newtask'); return; }
@@ -63,6 +97,57 @@
       q('[data-list]').innerHTML = days.map(d => `<div class="sec-h"><h2>${esc(PC.dayLabel(d))}${PC.dayLabel(d) !== fmt.day(d) ? ` <small class="muted">${esc(fmt.day(d))}</small>` : ''}</h2><span class="pill sm">${list.filter(x => x.date === d).length}</span></div>
         <div class="card pad0 list">${list.filter(x => x.date === d).map(PC.taskRow).join('')}</div>`).join('');
     }
+    // 日历: one bar per task from its start to its due day, coloured by work type; overdue red, done grey.
+    // Tapping a day shows that day's work below, with 新工作 starting that day (no range picking here).
+    const LANES = 3;
+    function drawCal() {
+      const [a, b] = grid(), td = DP.today(), base = ctasks.filter(fit);
+      if (!st.day || st.day < a || st.day > b) st.day = td.slice(0, 7) === st.mon ? td : '';
+      const col = x => L.timeState(x) === 'overdue' ? 'var(--bad)' : isDone(x) ? 'var(--grey)' : typeCol(x.type);
+      const wd = [...Array(7)].map((_, i) => new Intl.DateTimeFormat(DP.locale(), {weekday: 'narrow'}).format(new Date(Date.UTC(2024, 0, 1 + i, 12))));
+      const dn = (x, y) => Math.round((Date.parse(y + 'T12:00:00') - Date.parse(x + 'T12:00:00')) / 864e5);
+      let weeks = '';
+      for (let w = a; w <= b; w = DP.addDays(w, 7)) {
+        const we = DP.addDays(w, 6), lanes = [], hidden = [0, 0, 0, 0, 0, 0, 0];
+        const segs = base.filter(x => x.date <= we && L.dueOf(x) >= w).map(x => ({x, s: x.date < w ? w : x.date, e: L.dueOf(x) > we ? we : L.dueOf(x)}))
+          .sort((m, n) => m.s.localeCompare(n.s) || n.e.localeCompare(m.e) || (m.x.createdAt || 0) - (n.x.createdAt || 0));
+        let bars = '';
+        for (const g of segs) {
+          let ln = lanes.findIndex(z => z < g.s); if (ln < 0) { ln = lanes.length; lanes.push(''); } lanes[ln] = g.e;
+          const c1 = dn(w, g.s), c2 = dn(w, g.e);
+          if (ln >= LANES) { for (let i = c1; i <= c2; i++) hidden[i]++; continue; }
+          bars += `<span class="tb${g.x.date < w ? ' cl' : ''}${L.dueOf(g.x) > we ? ' cr' : ''}" style="grid-column:${c1 + 1}/${c2 + 2};grid-row:${ln + 2};--tc:${col(g.x)}">${esc(App.typeName(g.x.type))}</span>`;
+        }
+        const nL = Math.max(2, Math.min(LANES, lanes.length)), more = hidden.some(Boolean);
+        const days = [...Array(7)].map((_, i) => DP.addDays(w, i));
+        weeks += `<div class="tw" style="grid-template-rows:24px repeat(${nL},17px)${more ? ' 15px' : ''}">
+          ${days.map((d, i) => `<button type="button" class="tw-d${d.slice(0, 7) !== st.mon ? ' out' : ''}${d === td ? ' td' : ''}${d === st.day ? ' sel' : ''}" data-day="${d}" style="grid-column:${i + 1}" aria-label="${esc(fmt.day(d))}"><span>${+d.slice(8)}</span></button>`).join('')}
+          ${bars}${more ? hidden.map((n, i) => n ? `<span class="tm" style="grid-column:${i + 1};grid-row:${nL + 2}">+${n}</span>` : '').join('') : ''}</div>`;
+      }
+      const inMon = base.filter(x => x.date <= b && L.dueOf(x) >= a), tys = App.types.filter(ty => inMon.some(x => x.type === ty.id));
+      q('[data-tcal]').innerHTML = `<div class="tc-h"><button type="button" class="iconbtn sm" data-tm="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b>${esc(fmt.month(st.mon))}</b><button type="button" class="iconbtn sm" data-tm="1" aria-label="${esc(t('nextMonth'))}">${icon('chevR')}</button>
+          <button type="button" class="btn line sm" data-ttoday>${esc(t('today'))}</button></div>
+        <div class="tw-w">${wd.map(x => `<i>${esc(x)}</i>`).join('')}</div>${weeks}
+        <div class="tc-lg">${tys.map(ty => `<span><i style="background:${typeCol(ty.id)}"></i>${esc(L.typeName(ty))}</span>`).join('')}<span><i style="background:var(--bad)"></i>${esc(t('ts_overdue'))}</span><span><i style="background:var(--grey)"></i>${esc(t('calDoneLegend'))}</span></div>`;
+      const box = q('[data-cday]'), d = st.day;
+      if (!d) { box.innerHTML = `<p class="muted center-t">${esc(t('calTapDay'))}</p>`; return; }
+      const dl = base.filter(x => x.date <= d && L.dueOf(x) >= d).sort((m, n) => m.date.localeCompare(n.date) || (n.createdAt || 0) - (m.createdAt || 0));
+      box.innerHTML = `<div class="sec-h"><h2>${esc(PC.dayLabel(d))}${PC.dayLabel(d) !== fmt.day(d) ? ` <small class="muted">${esc(fmt.day(d))}</small>` : ''}</h2><button class="btn primary sm" data-calnew>${icon('plus')}${esc(t('newTask'))}</button></div>
+        ${dl.length ? `<div class="card pad0 list">${dl.map(PC.taskRow).join('')}</div>` : `<div class="card"><p class="muted">${esc(t('noTasksDay'))}</p></div>`}`;
+    }
+    const moveMon = n => { const [y, m] = st.mon.split('-').map(Number), dt = new Date(y, m - 1 + n, 1); st.mon = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'); st.day = ''; load(); };
+    q('[data-tcal]').onclick = e => {
+      const m = e.target.closest('[data-tm]'); if (m) return moveMon(+m.dataset.tm);
+      if (e.target.closest('[data-ttoday]')) { const td = DP.today(); st.day = td; if (st.mon !== td.slice(0, 7)) { st.mon = td.slice(0, 7); load(); } else drawCal(); return; }
+      const d = e.target.closest('[data-day]'); if (!d) return;
+      st.day = d.dataset.day;
+      if (st.day.slice(0, 7) !== st.mon) { st.mon = st.day.slice(0, 7); load(); } else drawCal();
+      const c = q('[data-cday]'); if (c && c.scrollIntoView && innerWidth < 900) setTimeout(() => { try { c.scrollIntoView({behavior: 'smooth', block: 'nearest'}); } catch (x) {} }, 60);
+    };
+    q('[data-cday]').onclick = e => {
+      if (e.target.closest('[data-calnew]')) return App.go('newtask', {site: st.site, date: st.day});
+      const b = e.target.closest('[data-task]'); if (b) App.go('task', {id: b.dataset.task});
+    };
     load();
     App.onData(draw);
   }});
@@ -236,7 +321,7 @@
   // ---------------- new task ----------------
   App.page('newtask', {title: 'newTask', icon: 'plus', nav: 'tasks', perm: 'assign', render(el, p) {
     const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null, plan: {}, recipe: false, from: null};
-    let med = null, pick = 'start', calMon = st.date.slice(0, 7), guideTo = null;
+    let med = null, pick = p.date && !p.copy ? 'end' : 'start', calMon = st.date.slice(0, 7), guideTo = null;
     const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
     // 复制任务: the same work, garden, blocks, people and 用料, starting the day after the old one ended, for as many days
     const copyFrom = tk => {

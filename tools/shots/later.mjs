@@ -22,10 +22,12 @@ for (const [name, w, h, touch] of [['phone', 390, 844, true], ['desktop', 1440, 
     await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}); await sleep(800);
     await p.evaluate(() => App.go('newtask')); await sleep(1200);
     await p.click('[data-ty="water"]'); await sleep(600);
-    const start = await p.evaluate(() => { const s = DP.addDays(DP.today(), 3), f = document.querySelector('form'); f.elements.date.value = s; f.elements.date.dispatchEvent(new Event('change')); return s; });
-    await p.click('[data-n="3"]');
+    // dates: tap the start day on the calendar, then the end day (3 days)
+    const start = await p.evaluate(async () => { const s = DP.addDays(DP.today(), 3), e = DP.addDays(s, 2), w = ms => new Promise(r => setTimeout(r, ms));
+      const tap = async v => { for (let i = 0; i < 3 && !document.querySelector(`[data-cd="${v}"]`); i++) { document.querySelector('[data-cm="1"]').click(); await w(80); } document.querySelector(`[data-cd="${v}"]`).click(); await w(120); };
+      await tap(s); await tap(e); return s; });
     for (const s of ['[data-b]', '[data-u]']) { const e = await p.$(s); if (e) { await e.evaluate(x => x.scrollIntoView({block: 'center'})); await e.click(); } }
-    const save = await p.$('form button.btn.primary.lg');
+    const save = await p.$('[data-send]') || await p.$('form button.btn.primary.lg');
     if (save) { await save.evaluate(x => x.scrollIntoView({block: 'center'})); await save.click(); } else await p.evaluate(() => document.querySelector('form').requestSubmit());
     await sleep(2200);
     const tk = await p.evaluate(async () => (await DPStore.list('tasks', {})).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0]);
@@ -57,6 +59,19 @@ for (const [name, w, h, touch] of [['phone', 390, 844, true], ['desktop', 1440, 
       }, r);
       check(res.same && res.asc, `range ${r} ${res.range.join('..')}: shows ${res.shown} of ${res.want} tasks in it, order ok ${res.asc}`);
     }
+    // 日历 view: a bar for the new task on each of its days, tapping its start day lists it, nothing wider than the screen
+    await p.evaluate(() => App.go('tasks', {view: 'cal', site: '', type: '', who: ''})); await sleep(1500);
+    const cal = await p.evaluate(async (id, s) => {
+      const w = ms => new Promise(r => setTimeout(r, ms));
+      for (let i = 0; i < 2 && !document.querySelector(`.tw-d[data-day="${s}"]`); i++) { document.querySelector('[data-tm="1"]').click(); await w(1200); }
+      const btn = document.querySelector(`.tw-d[data-day="${s}"]`); if (btn) btn.click(); await w(400);
+      const box = document.querySelector('.tcal').getBoundingClientRect();
+      return {bars: document.querySelectorAll('.tb').length, timeHidden: document.querySelector('[data-timebtn]').hidden, listed: !!document.querySelector(`[data-cday] [data-task="${id}"]`),
+        wide: document.documentElement.scrollWidth > innerWidth + 1 || box.right > innerWidth + 1, newBtn: !!document.querySelector('[data-calnew]')};
+    }, tk.id, start);
+    await p.screenshot({path: `${OUT}/${name}-cal.png`});
+    check(cal.bars > 0 && cal.listed && cal.timeHidden && !cal.wide && cal.newBtn, `calendar view: bars ${cal.bars}, tapping its first day lists it ${cal.listed}, time button hidden ${cal.timeHidden}, fits the screen ${!cal.wide}`);
+    await p.evaluate(() => App.go('tasks', {view: 'list'})); await sleep(800);
     await p.evaluate(u => { App.user = {...App.user, uid: u}; App.go('home'); }, tk.assignees[0]); await sleep(1800);
     const home = await p.evaluate(id => ({sec: /接下来的工作/.test(document.body.textContent), card: !!document.querySelector(`[data-work="${id}"]`)}), tk.id);
     await p.screenshot({path: `${OUT}/${name}-home.png`});

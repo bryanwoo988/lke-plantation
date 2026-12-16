@@ -218,3 +218,12 @@ calTapStart	Tap the start date	点开始日期	Ketik tarikh mula
 calTapEnd	Now tap the end date. For a one-day task, no need to tap again	再点结束日期。只做一天就不用再点	Sekarang ketik tarikh tamat. Untuk kerja satu hari, tidak perlu ketik lagi
 durChipsSet	Quick picks for how many days	「做几天」快选	Pilihan pantas bilangan hari
 durChipsSetHint	On new task, also show the 1 day / 3 days / 1 month buttons and the days box under the calendar. Off: pick the start and end date on the calendar only.	新工作的日历下面，再显示 1天/3天/1个月 这些按钮和天数格。关掉：只在日历上选开始和结束日期。	Pada kerja baharu, tunjukkan juga butang 1 hari / 3 hari / 1 bulan dan kotak hari di bawah kalendar. Tutup: pilih tarikh mula dan tamat pada kalendar sahaja.
+# 1.4.10: 工作页 列表 / 日历, time range as one button, status 更多
+viewList	List	列表	Senarai
+viewCal	Calendar	日历	Kalendar
+tasksView	Show as	显示方式	Papar sebagai
+timeRange	Time	时间	Masa
+moreTabs	More	更多	Lagi
+calTapDay	Tap a day to see that day's work	点一天，看这天的工作	Ketik satu hari untuk lihat kerja hari itu
+noTasksDay	No work on this day	这天没有工作	Tiada kerja pada hari ini
+calDoneLegend	Done	已完成	Siap
