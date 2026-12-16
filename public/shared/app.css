@@ -1069,8 +1069,10 @@ html.wdragging .leaflet-container *{pointer-events:none}
   .tbl.ptbl tr:last-child{border-bottom:0}
   .tbl.ptbl td{display:block;padding:0;border:0;white-space:normal;min-width:0}
   .tbl.ptbl td:nth-child(1){grid-column:1;grid-row:1}
-  .tbl.ptbl td:nth-child(3){grid-column:2;grid-row:1 / span 2;align-self:center;text-align:right}
-  .tbl.ptbl td:nth-child(2),.tbl.ptbl td:nth-child(4){grid-column:1;padding-left:38px;font-size:13px;color:var(--ink-2)}
+  .tbl.ptbl td:nth-child(3){grid-column:2;grid-row:1;align-self:center;text-align:right}
+  /* phone + WhatsApp + call keep one line under the name, whatever the width of the role badge (Bryan 12-16) */
+  .tbl.ptbl td:nth-child(2),.tbl.ptbl td:nth-child(4){grid-column:1 / -1;padding-left:38px;font-size:13px;color:var(--ink-2);text-align:left}
+  .tbl.ptbl .pline{justify-content:flex-start;flex-wrap:nowrap}
   .tbl.ptbl td:nth-child(5),.tbl.ptbl td:nth-child(6){display:none}
 }
 .txt-bad{color:var(--bad)}
