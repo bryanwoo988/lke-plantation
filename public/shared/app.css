@@ -1455,3 +1455,11 @@ dialog.mk::backdrop{background:#000}
 .tc-lg i{width:10px;height:10px;border-radius:3px;flex:none}
 .center-t{text-align:center;padding:14px 0}
 @media (max-width:599px){.tcal{padding:8px 4px 10px}.tb{font-size:10px;padding:0 3px;margin:0 1px}.pickbtn{height:40px;font-size:13.5px}.tasksbar .seg button{height:34px;padding:0 11px;font-size:13.5px}}
+/* 1.4.10: one photo for each tree; the per-task switch above the send bar */
+.rphoto{display:flex;align-items:center;gap:12px}
+.rphoto img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.rpbtn{gap:8px;border-style:dashed}
+.rph{width:40px;height:40px;padding:0;border:0;border-radius:9px;overflow:hidden;background:var(--line);flex:none;cursor:pointer}
+.rph img{width:100%;height:100%;object-fit:cover;display:block}
+.tbl .rph{width:34px;height:34px}
+.wfin{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}

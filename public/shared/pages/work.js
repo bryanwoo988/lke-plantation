@@ -8,6 +8,9 @@
     let tk, tickT = null, busy = false;
     const keepForm = {};
     let keepMats = null;
+    let rowFile = null, rowUrl = '';   // the photo taken for the tree being recorded (kept while the screen redraws)
+    const dropRowFile = () => { if (rowUrl) try { URL.revokeObjectURL(rowUrl); } catch (e) {} rowFile = null; rowUrl = ''; };
+    App.keep(dropRowFile);
     App.keep(() => clearInterval(tickT));
     App.keep(DPStore.watchDoc('tasks', p.id, d => { tk = d; if (!busy) draw(); }));
     PC.trees(App.site()); // warm the tree list for this garden
@@ -38,8 +41,9 @@
           ${(tk.planTrees || []).length ? `<p><b>${esc(t('planTrees'))}:</b> ${esc(tk.planTrees.map(L.treeCode).join(', '))}</p>` : ''}</div>` : ''}
         ${showRecipe ? `<div class="card"><div class="card-h"><h3>${icon('box')} ${esc(stockItem.name)}</h3></div><p class="pre">${esc(stockItem.recipe || t('noRecipe'))}</p></div>` : ''}
         ${ty.kind === 'block' ? blockPart(tk, ty, mineOpen, editable) : treePart(tk, ty, entries, editable)}
-        ${L.mode(ty, 'photo') !== 'off' ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('photos'))}${L.mode(ty, 'photo') === 'required' ? ' <em class="req">*</em>' : ''}</h3></div>${PC.photos(tk, {add: editable, del: editable, col: 'tasks', id: tk.id})}</div>` : ''}
-        ${editable ? finishPart(tk, ty, v) : ''}`;
+        ${L.mode(ty, 'photo') !== 'off' && ty.kind !== 'tree' ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('photos'))}${L.mode(ty, 'photo') === 'required' ? ' <em class="req">*</em>' : ''}</h3></div>${PC.photos(tk, {add: editable, del: editable, col: 'tasks', id: tk.id})}</div>` : ''}
+        ${ty.kind === 'tree' && PC.photoList(tk).some(x => !x.entry) ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('otherPhotos'))}</h3></div>${PC.photos(tk, {del: editable, col: 'tasks', id: tk.id, only: 'loose'})}</div>` : ''}
+        ${editable ? (ty.kind !== 'tree' || canFinish(tk) ? finishPart(tk, ty, v) : `<div class="note info">${icon('info')}<span>${esc(t('mgrFinishes'))}</span></div>`) : ''}`;
       wire(ty, editable);
       restoreForm();
       if (mineOpen) { const tick = () => { const x = $('[data-elapsed]', el); if (x) x.textContent = dur(Date.now() - mineOpen.startAt); }; tick(); tickT = setInterval(tick, 1000); }
@@ -69,21 +73,28 @@
           ${f('variety') !== 'off' ? `<label class="field"><span>${esc(t('f_variety'))}${f('variety') === 'required' ? '<em>*</em>' : ''}</span><select name="variety"><option value=""></option>${App.settings.varieties.map(v => `<option value="${esc(v)}">${esc(L.varName(v))}</option>`).join('')}</select><small data-varnote></small></label>` : ''}
           ${f('gps') !== 'off' ? `<div class="field"><span>${esc(t('f_gps'))}${f('gps') === 'required' ? '<em>*</em>' : ''}</span><button type="button" class="btn line block" data-gps>${icon('crosshair')}${esc(t('recordTreeGps'))}</button><small data-gpsout></small></div>` : ''}
           ${f('eremark') !== 'off' ? `<label class="field"><span>${esc(t('f_eremark'))}${f('eremark') === 'required' ? '<em>*</em>' : ''}</span><input name="eremark"></label>` : ''}
-          <button class="btn primary lg block">${icon('send')}${esc(t('saveTreeRow'))}</button>
+          ${f('photo') !== 'off' ? `<div class="field" data-rphoto><span>${esc(t('treePhoto'))}${f('photo') === 'required' ? '<em>*</em>' : ''}</span>
+            ${rowUrl ? `<div class="rphoto"><img src="${esc(rowUrl)}" alt=""><button type="button" class="btn line sm" data-rpx>${icon('x')}${esc(t('treePhotoAgain'))}</button></div>`
+              : `<label class="btn line lg block rpbtn">${icon('camera')}<span>${esc(t('treePhotoTake'))}</span><input type="file" accept="image/*" capture="environment" hidden data-rpin></label>`}</div>` : ''}
+          <button class="btn primary lg block" data-rowsave>${icon('send')}${esc(t('treeSubmit'))}</button>
+          <p class="muted sm center-t" style="padding:2px 0 0">${esc(t('treeSubmitNote'))}</p>
         </form>` : ''}
-        <div class="card pad0"><div class="card-h"><h3>${esc(t('rowsDone'))}</h3><span class="pill">${mine.length}</span>${f('count') !== 'off' ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(total)}))}</span>` : ''}</div>
+        <div class="card pad0"><div class="card-h"><h3>${esc(t('rowsDone'))}</h3><span class="pill">${mine.length}</span>${mine.some(e => e.date === DP.today()) ? `<span class="pill green">${esc(t('treesToday', {n: mine.filter(e => e.date === DP.today()).length}))}</span>` : ''}${f('count') !== 'off' ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(total)}))}</span>` : ''}</div>
           ${mine.length ? `<div class="list">${mine.slice().reverse().slice(0, showAll ? undefined : 50).map(e => `<div class="li"><span class="l-ic ${(e.checks || []).length ? 'amber' : 'green'}">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(e.tree))}${e.count != null ? ` · ${esc(t('nFruits', {n: e.count}))}` : ''}${e.girth != null ? ` · ${esc(String(e.girth))} cm` : ''}</b>
             <small>${esc(fmt.time(e.at))}${e.variety ? ' · ' + esc(L.varName(e.variety)) : ''}${e.gps ? ' · ' + esc(t('gpsSaved')) : ''}${(e.checks || []).length ? ' · ' + esc(t('sentForReview')) : ''}${App.isManager() && e.by !== App.user.uid ? ' · ' + esc(App.userName(e.by)) : ''}</small></span>
-            ${editable && e.by === App.user.uid ? `<button class="btn ghost sm ico" data-rm="${e.id}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>${!showAll && mine.length > 50 ? `<div class="row hist-more" style="padding:0 14px 12px"><span class="muted sm">${esc(t('histShown', {n: 50, m: fmt.n(mine.length)}))}</span><button class="btn sm line" data-showall>${esc(t('showAll'))}</button></div>` : ''}` : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}
+            ${PC.rowPhoto(tk, e.id)}${editable && e.by === App.user.uid ? `<button class="btn ghost sm ico" data-rm="${e.id}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</div>`).join('')}</div>${!showAll && mine.length > 50 ? `<div class="row hist-more" style="padding:0 14px 12px"><span class="muted sm">${esc(t('histShown', {n: 50, m: fmt.n(mine.length)}))}</span><button class="btn sm line" data-showall>${esc(t('showAll'))}</button></div>` : ''}` : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}
         </div>`;
     }
+    // a per-tree task is finished by a manager (after looking at the trees and photos) unless the task lets the worker finish it
+    function canFinish(tk) { return !!tk.workerFinish || App.isManager(); }
     function finishPart(tk, ty, v) {
       const fs = (L.TASK_FIELDS[ty.kind] || []).filter(f => !['photo', 'percent'].includes(f) && L.mode(ty, f) !== 'off');
-      return `<form class="card stack submitform" novalidate><div class="card-h"><h3>${icon('send')} ${esc(t('sendForCheck'))}</h3></div>
+      const tree = ty.kind === 'tree';
+      return `<form class="card stack submitform" novalidate><div class="card-h"><h3>${icon(tree ? 'check' : 'send')} ${esc(t(tree ? 'allTreesDone' : 'sendForCheck'))}</h3></div>${tree ? `<p class="muted">${esc(t('allTreesDoneNote'))}</p>` : ''}
         ${TaskInputs(ty, fs, L.customOf(ty).filter(c => c.mode !== 'off'), {...v, product: v.product ?? (tk.plan || {}).product ?? ''}, f => L.mode(ty, f) === 'required')}
         ${L.mode(ty, 'mats') !== 'off' ? '<div data-wmats></div>' : ''}
         <p class="muted">${esc(t('submitNote'))}</p>
-        <button class="btn primary lg block" data-submit>${icon('send')}${esc(t('submit'))}</button></form>`;
+        <button class="btn primary lg block" data-submit>${icon(tree ? 'check' : 'send')}${esc(t(tree ? 'finishTask' : 'submit'))}</button></form>`;
     }
     // keep what was typed when the screen redraws
     function saveForm() { $$('.submitform [name], .entryform [name]', el).forEach(x => { keepForm[x.name] = x.value; }); }
@@ -107,6 +118,10 @@
         const r = await TaskOps.finish(tk, s.id, {percent: pct}); busy = false; draw();
         toast(!r.gps ? t('finishedNoGps') : t('finished'), !r.gps);
       });
+      PC.wireRowPhotos(el, tk, {title: eid => { const e = L.entryList(tk).find(x => x.id === eid); return e ? L.treeCode(e.tree) : ''; }});
+      const rpin = $('[data-rpin]', el);
+      if (rpin) rpin.onchange = () => { const fl = rpin.files && rpin.files[0]; rpin.value = ''; if (!fl) return; dropRowFile(); rowFile = fl; try { rowUrl = URL.createObjectURL(fl); } catch (e) { rowUrl = ''; } saveForm(); draw(); };
+      on('[data-rpx]', () => { dropRowFile(); saveForm(); draw(); const i = $('[data-rpin]', el); if (i) i.click(); });
       $$('[data-rm]', el).forEach(b => b.onclick = async () => { if (await DPUI.ask(t('deleteRowAsk'), {danger: true, ok: t('delete')})) TaskOps.removeEntry(tk, b.dataset.rm); });
       const ef = $('.entryform', el);
       if (ef) {
@@ -131,14 +146,19 @@
           for (const k of ['count', 'girth', 'variety', 'eremark']) if (ef.elements[k]) row[k] = ef.elements[k].value;
           for (const k of ['count', 'girth', 'variety', 'eremark']) if (f(k) === 'required' && (row[k] == null || row[k] === '')) return DPUI.miss(ef.elements[k], t('needField', {f: t('f_' + k)}));
           if (f('gps') === 'required' && !gps) return toast(t('needField', {f: t('f_gps')}), true);
+          if (f('photo') === 'required' && !rowFile) return DPUI.miss($('[data-rphoto]', ef), t('needTreePhoto'));
           if (gps) row.gps = gps;
           const dup = L.entryList(tk).find(x => x.tree === tree.id && x.date === DP.today() && x.by === App.user.uid);
           if (dup && !(await DPUI.ask(t('dupTreeAsk', {id: L.treeCode(tree.id)}), {ok: t('saveAnyway')}))) return;
-          const btn = $('button.primary', ef); btn.disabled = true;
+          const btn = $('[data-rowsave]', ef); btn.disabled = true;
           busy = true;
           const checks = L.entryChecks(row.gps ? {...row, gps: TaskOps.slim(row.gps)} : row, tree, App.settings);
-          try { await TaskOps.addEntry(tk, row, tree); }
+          let eid;
+          try { eid = await TaskOps.addEntry(tk, row, tree); }
           catch (er) { busy = false; btn.disabled = false; return toast(t('saveFail'), true); }
+          // this tree's photo goes with this tree's record (it uploads in the background, also offline)
+          // (not waited for: the next tree can be filled in while the picture is made smaller and saved)
+          if (rowFile) { const fl = rowFile; dropRowFile(); DPPhotos.add('tasks', tk.id, fl, {entry: eid, tree: tree.id}).catch(() => toast(t('photoFail'), true)); }
           busy = false;
           // empty the row form for the next tree (draw() keeps what is on screen, so clear the boxes first)
           for (const k of ['tree', 'count', 'girth', 'eremark', 'variety']) { delete keepForm[k]; if (ef.elements[k]) ef.elements[k].value = ''; }

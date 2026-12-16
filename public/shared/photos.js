@@ -39,18 +39,19 @@
   }
 
   // Adds a photo to collection/doc. Returns the photo entry (with a local preview url).
-  async function add(col, docId, file) {
+  // extra: plain fields kept with the photo, e.g. {entry, tree} for the photo of one tree row
+  async function add(col, docId, file, extra = {}) {
     const id = newId(), by = DP.cur.user && DP.cur.user.uid, at = Date.now();
     if (demo) {
       const url = await toDataUrl(await shrink(file, 900, 0.62));
-      await DPStore.set(col, docId, {photos: {[id]: {url, at, by}}});
+      await DPStore.set(col, docId, {photos: {[id]: {url, at, by, ...extra}}});
       return {id, url};
     }
     const blob = await shrink(file);
     const d = new Date(), path = `photos/${d.getFullYear()}/${col}/${docId}/${id}.jpg`;
     const u = URL.createObjectURL(blob); local[id] = u;
     await qPut({id, col, docId, path, blob, at, by});
-    await DPStore.set(col, docId, {photos: {[id]: {url: '', path, at, by}}});
+    await DPStore.set(col, docId, {photos: {[id]: {url: '', path, at, by, ...extra}}});
     count(); bgSync(); upload();
     return {id, url: u};
   }

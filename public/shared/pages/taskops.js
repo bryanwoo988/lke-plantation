@@ -17,7 +17,7 @@
   async function create(d) {
     const ty = App.typeOf(d.type);
     const doc = {type: d.type, kind: ty.kind, site: d.site, block: d.block || null, date: d.date, ...(d.due && d.due > d.date ? {due: d.due} : {}), assignees: d.assignees || [],
-      planTrees: d.planTrees || [], note: d.note || '', plan: d.plan || {}, showRecipe: !!d.showRecipe, by: me(), byName: App.user.name,
+      planTrees: d.planTrees || [], note: d.note || '', plan: d.plan || {}, showRecipe: !!d.showRecipe, ...(d.workerFinish ? {workerFinish: true} : {}), by: me(), byName: App.user.name,
       status: 'todo', entries: {}, sessions: {}, values: {}, treeIds: [], doneBy: [], returnedCount: 0, createdAt: Date.now(), ...(ty.kind === 'tree' ? {entSub: true} : {})};
     const mats = TaskMats.clean(d.mats);
     if (mats.length) { doc.mats = mats; doc.matsEach = d.matsEach === 'total' ? 'total' : 'day'; }
@@ -96,7 +96,7 @@
       if (!ss.length) out.push(t('needStart'));
       if (ss.some(s => !s.endAt)) out.push(t('needFinish'));
     }
-    if (L.mode(ty, 'photo') === 'required' && !Object.keys(tk.photos || {}).length) out.push(t('needPhoto'));
+    if (L.mode(ty, 'photo') === 'required' && ty.kind !== 'tree' && !Object.keys(tk.photos || {}).length) out.push(t('needPhoto'));
     for (const f of L.TASK_FIELDS[ty.kind] || []) if (f !== 'photo' && L.mode(ty, f) === 'required' && (values[f] == null || values[f] === '') && (tk.values || {})[f] == null) out.push(t('needField', {f: t('f_' + f)}));
     if (L.mode(ty, 'mats') === 'required' && !TaskMats.clean(mats || tk.mats).length) out.push(t('needField', {f: t('f_mats')}));
     for (const c of L.customOf(ty)) { const k = L.cfKey(c); if (c.mode === 'required' && (values[k] == null || values[k] === '') && (tk.values || {})[k] == null) out.push(t('needField', {f: L.cfName(ty, c)})); }
@@ -120,7 +120,14 @@
   async function approve(tk) {
     if (approving.has(tk.id)) return;
     approving.add(tk.id); setTimeout(() => approving.delete(tk.id), 8000);
-    await S().set('tasks', tk.id, {status: 'approved', review: {by: me(), byName: App.user.name, at: Date.now(), result: 'approved'}});
+    // finished by the manager straight from 进行中 (the worker never sent it): the day it was done and its 用料 go in now
+    // (a task sent back for fixing counts the same: its 用料 were taken out of 用量记录 when it went back)
+    const early = {}, open = ['todo', 'doing', 'returned'].includes(tk.status);
+    if (open) Object.assign(early, {submittedAt: tk.submittedAt || Date.now(), doneDate: DP.today()});
+    if (open && !(tk.matMoves || []).length && TaskMats.clean(tk.mats).length) {
+      try { early.matMoves = await TaskMats.write({...tk, doneDate: early.doneDate}, TaskMats.clean(tk.mats), tk.matsEach === 'total' ? 'total' : 'day'); } catch (e) { console.warn('mats', e); }
+    }
+    await S().set('tasks', tk.id, {status: 'approved', ...early, review: {by: me(), byName: App.user.name, at: Date.now(), result: 'approved'}});
     App.notify(tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees, 'taskApproved', {type: App.typeName(tk.type), page: 'work', params: {id: tk.id}});
     // take fertilizer / spray out of the store when this is switched on in settings
     const v = tk.values || {}, item = v.product || (tk.plan || {}).product;

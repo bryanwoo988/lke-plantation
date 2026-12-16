@@ -227,3 +227,22 @@ moreTabs	More	更多	Lagi
 calTapDay	Tap a day to see that day's work	点一天，看这天的工作	Ketik satu hari untuk lihat kerja hari itu
 noTasksDay	No work on this day	这天没有工作	Tiada kerja pada hari ini
 calDoneLegend	Done	已完成	Siap
+# 1.4.10: 每棵树一条记录 + 照片；工人可以自己按完成（每个工作的开关）
+otherPhotos	Other photos	其他照片	Gambar lain
+treePhoto	This tree's photo	这棵树的照片	Gambar pokok ini
+treePhotoTake	Take this tree's photo	拍这棵树	Ambil gambar pokok ini
+treePhotoAgain	Retake	重拍	Ambil semula
+treeSubmit	Submit this tree	提交这棵树	Hantar pokok ini
+treeSubmitNote	After submitting, fill in the next tree. The work stays in progress.	提交后填下一棵，工作还是进行中。	Selepas hantar, isi pokok seterusnya. Kerja masih berjalan.
+treesToday	Today {n} trees	今天 {n} 棵	Hari ini {n} pokok
+allTreesDone	All trees done?	全部树都做完了？	Semua pokok sudah siap?
+allTreesDoneNote	Press Finish only when every tree is done. After that no more trees can be added.	全部树做完才按完成，按了就不能再加树。	Tekan Siap hanya bila semua pokok sudah siap. Selepas itu pokok tidak boleh ditambah lagi.
+finishTask	Finish	完成	Siap
+needTreePhoto	Take this tree's photo first	这棵树要拍照片	Ambil gambar pokok ini dulu
+mgrFinishes	Submit each tree when it's done. The manager finishes the whole work after checking.	每棵树做完就提交。整个工作由经理检查后按完成。	Hantar setiap pokok bila siap. Pengurus akan tekan Siap selepas semak.
+workerFinish	Workers can finish it themselves	工人可以自己按完成	Pekerja boleh tekan Siap sendiri
+workerFinishOff	Off: only a manager presses Finish, after checking the tree numbers and photos.	关：只有经理看过树号和照片后按完成。	Tutup: hanya pengurus tekan Siap selepas semak nombor pokok dan gambar.
+workerFinishOn	On: workers can also press Finish when all trees are done.	开：全部树做完后，工人也可以自己按完成。	Buka: pekerja juga boleh tekan Siap bila semua pokok siap.
+finishLeadTree	Look at the tree numbers and photos, then press Finish when all is done.	看过树号和照片，全部做完就按完成。	Semak nombor pokok dan gambar, kemudian tekan Siap bila semua siap.
+finishAsk	Finish this work now? After this no more records can be added.	现在完成这个工作？完成后不能再加记录。	Siapkan kerja ini sekarang? Selepas ini rekod tidak boleh ditambah lagi.
+finishedToast	Finished	已完成	Siap

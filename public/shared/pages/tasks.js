@@ -159,6 +159,7 @@
       if (tk === undefined) { el.innerHTML = '<div class="loading"><div class="spin"></div></div>'; return; }
       if (!tk) { el.innerHTML = `<div class="card">${empty('tasks', t('taskGone'))}</div>`; return; }
       const ty = App.typeOf(tk.type), entries = L.entryList(tk), sessions = L.sessionList(tk), flags = L.taskFlags(tk);
+      const early = ['todo', 'doing', 'returned'].includes(tk.status);   // not sent yet: the button finishes it
       const canReview = App.can('review') && (App.isMgmt() || tk.by === App.user.uid || App.mySites().includes(tk.site));
       const edits = Object.values(tk.edits || {}).sort((a, b) => b.at - a.at);
       const v = tk.values || {};
@@ -191,18 +192,18 @@
             ${ty.kind === 'block' && !tk.backfill ? `<div class="card"><div class="card-h"><h3>${esc(t('startFinish'))}</h3>${sessions.some(s => s.startGps || s.endGps) ? `<button class="btn sm soft" data-smap>${icon('map')}${esc(t('onMap'))}</button>` : ''}</div>
               ${sessions.length ? `<div class="timeline">${sessions.map(s => sessionHtml(tk, s)).join('')}</div>` : `<p class="muted">${esc(t('notStarted'))}</p>`}</div>` : ''}
             ${ty.kind === 'tree' ? `<div class="card pad0"><div class="card-h"><h3>${esc(t('treeRows'))}</h3><span class="pill">${entries.length}</span>${sumLine(tk, entries)}</div>
-              ${entries.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('tree'))}</th>${entryCols(ty).map(f => `<th class="${['count', 'girth'].includes(f) ? 'r' : ''}">${esc(t('f_' + f))}</th>`).join('')}<th>${esc(t('who'))}</th><th>${esc(t('time'))}</th>${canReview ? '<th></th>' : ''}</tr></thead>
+              ${entries.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('tree'))}</th>${entryCols(ty).map(f => `<th class="${['count', 'girth'].includes(f) ? 'r' : ''}">${esc(t('f_' + f))}</th>`).join('')}<th>${esc(t('photos'))}</th><th>${esc(t('who'))}</th><th>${esc(t('time'))}</th>${canReview ? '<th></th>' : ''}</tr></thead>
                 <tbody>${entries.map(e => `<tr class="${(e.checks || []).length ? 'warnrow' : ''}"><td><a href="#/tree?id=${esc(e.tree)}"><b>${esc(L.treeCode(e.tree))}</b></a>${(e.checks || []).map(c => ` <span class="pill red sm" title="${esc(t('chk_' + c.kind))}">${esc(t('chk_' + c.kind))}</span>`).join('')}</td>
                   ${entryCols(ty).map(f => `<td class="${['count', 'girth'].includes(f) ? 'r num' : ''}">${f === 'gps' ? (e.gps ? `<button class="linkbtn" data-epin="${e.id}">${icon('pin')}</button>` : '') : esc(e[f] ?? '')}</td>`).join('')}
-                  <td>${esc(App.userName(e.by))}</td><td class="muted">${esc(fmt.time(e.at))}</td>${canReview ? `<td><button class="btn ghost sm ico" data-eedit="${e.id}" title="${esc(t('fix'))}">${icon('edit')}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
+                  <td>${PC.rowPhoto(tk, e.id)}</td><td>${esc(App.userName(e.by))}</td><td class="muted">${esc(fmt.time(e.at))}</td>${canReview ? `<td><button class="btn ghost sm ico" data-eedit="${e.id}" title="${esc(t('fix'))}">${icon('edit')}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
                 : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}</div>` : ''}
           </div>
           <div class="stack">
             <div class="card"><div class="card-h"><h3>${esc(t('photos'))}</h3><span class="pill">${Object.keys(tk.photos || {}).length}</span></div>${Object.keys(tk.photos || {}).length ? PC.photos(tk) : `<p class="muted">${esc(t('noPhotos'))}</p>`}</div>
             ${canReview && tk.status !== 'cancelled' ? `<div class="card review"><div class="card-h"><h3>${esc(t('check'))}</h3></div>
               ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
-              <p class="sub">${esc(t(tk.status === 'submitted' ? 'checkLead' : 'checkLeadEarly'))}</p>
-              <div class="row">${tk.status !== 'approved' ? `<button class="btn primary grow" data-ok>${icon('check')}${esc(t('approve'))}</button>` : ''}
+              <p class="sub">${esc(t(tk.status === 'submitted' ? 'checkLead' : ty.kind === 'tree' && tk.status !== 'approved' ? 'finishLeadTree' : 'checkLeadEarly'))}</p>
+              <div class="row">${tk.status !== 'approved' ? `<button class="btn primary grow" data-ok>${icon('check')}${esc(t(early ? 'finishTask' : 'approve'))}</button>` : ''}
                 <button class="btn danger grow" data-ret>${icon('undo')}${esc(t('returnTask'))}</button></div>
               ${ty.kind === 'block' || valueRows.length ? `<button class="btn line block" data-vedit style="margin-top:10px">${icon('edit')}${esc(t('fixValues'))}</button>` : ''}
             </div>` : ''}
@@ -210,9 +211,11 @@
           </div>
         </div>`;
       PC.wirePhotos(el, tk, {col: 'tasks', id: tk.id});
+      PC.wireRowPhotos(el, tk, {title: eid => { const e = entries.find(x => x.id === eid); return e ? L.treeCode(e.tree) : ''; }});
       const on = (s, f) => { const b = $(s, el); if (b) b.onclick = f; };
       on('[data-back]', () => App.back('tasks'));
-      on('[data-ok]', async () => { await TaskOps.approve(tk); toast(t('approvedToast')); });
+      // a task still open (nobody sent it) is finished here by the manager after looking at the trees and photos
+      on('[data-ok]', async () => { if (early && !await DPUI.ask(t('finishAsk', {n: entries.length}), {ok: t('finishTask')})) return; await TaskOps.approve(tk); toast(t(early ? 'finishedToast' : 'approvedToast')); });
       on('[data-ret]', () => returnSheet(tk));
       on('[data-cancel]', async () => { if (await DPUI.ask(t('cancelTaskAsk'), {danger: true, ok: t('cancelTask')})) { await TaskOps.cancel(tk); App.back('tasks'); } });
       on('[data-edit]', () => editTaskSheet(tk));
@@ -320,7 +323,7 @@
 
   // ---------------- new task ----------------
   App.page('newtask', {title: 'newTask', icon: 'plus', nav: 'tasks', perm: 'assign', render(el, p) {
-    const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null, plan: {}, recipe: false, from: null};
+    const st = {type: p.type || '', site: p.site || App.site(), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null, plan: {}, recipe: false, from: null, wfin: false};
     let med = null, pick = p.date && !p.copy ? 'end' : 'start', calMon = st.date.slice(0, 7), guideTo = null;
     const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
     // 复制任务: the same work, garden, blocks, people and 用料, starting the day after the old one ended, for as many days
@@ -329,7 +332,7 @@
       Object.assign(st, {type: tk.type, site: tk.site, blocks: new Set(tk.block ? [tk.block] : []), who: new Set(tk.assignees || []),
         days: Math.max(1, Math.min(L.MAX_DAYS, dayDiff(tk.date, due) + 1)), date: DP.addDays(due, 1), note: tk.note || '',
         trees: (tk.planTrees || []).map(L.treeCode).join(', '), mats: (tk.mats || []).length ? {mats: tk.mats, each: tk.matsEach || 'day'} : null,
-        plan: {...(tk.plan || {})}, recipe: !!tk.showRecipe, from: tk});
+        plan: {...(tk.plan || {})}, recipe: !!tk.showRecipe, wfin: !!tk.workerFinish, from: tk});
       calMon = st.date.slice(0, 7);
     };
     // the first step that still needs something, for the bar at the bottom
@@ -371,11 +374,13 @@
           ${ty && L.mode(ty, 'mats') !== 'off' ? '<div data-matsed></div>' : ''}
           <label class="field"><span>${esc(t('noteForWorkers'))}</span><textarea name="note" placeholder="${esc(t('noteForWorkersPh'))}">${esc(st.note)}</textarea></label>
           ${ty ? `<div class="note info">${icon('info')}<span>${esc(fieldSummary(ty))}</span></div>` : ''}</div></div>
+        ${ty && ty.kind === 'tree' ? `<label class="fieldrow wfin"><span><b>${esc(t('workerFinish'))}</b><br><small class="muted">${esc(t(st.wfin ? 'workerFinishOn' : 'workerFinishOff'))}</small></span><span class="switch"><input type="checkbox" name="wfin"${st.wfin ? ' checked' : ''}><i></i></span></label>` : ''}
         <div class="sendbar" data-sendbar><span class="sb-msg" data-sbmsg></span><div class="row nowrap"><button type="button" class="btn ghost" data-cancel>${esc(t('cancel'))}</button><button class="btn primary lg" data-send>${icon('send')}${esc(t('sendTask'))}</button></div></div>
       </form>`;
       const f = $('form', el);
       const bar = () => { const m = missing(), b = $('[data-sbmsg]', el); if (!b) return; b.textContent = m ? t('stillNeed', {x: t(m)}) : t('readyToSend'); b.classList.toggle('ok', !m); $('[data-sendbar]', el).classList.toggle('ready', !m); };
       bar();
+      if (f.elements.wfin) f.elements.wfin.onchange = () => { st.wfin = f.elements.wfin.checked; const sm = f.elements.wfin.closest('.fieldrow').querySelector('small'); if (sm) sm.textContent = t(st.wfin ? 'workerFinishOn' : 'workerFinishOff'); };
       $$('[data-d]', el).forEach(b => b.classList.toggle('on', b.dataset.d === st.date));
       // 补录 switch (only for a start date before today) and the 用料 box, which follows the days and blocks picked
       const pastBox = () => { const pb = $('[data-pastbox]', el); if (!pb) return; pb.innerHTML = st.date < DP.today() && App.typeOf(st.type).kind === 'block' ? `<label class="fieldrow"><span><b>${esc(t('backfillDone'))}</b><br><small class="muted">${esc(t('backfillDoneNote'))}</small></span><span class="switch"><input type="checkbox" data-pastdone${pastDone() ? ' checked' : ''}><i></i></span></label>` : '';
@@ -432,7 +437,7 @@
       };
       const ss = $('select[data-site]', el); ss.onchange = () => { save(); st.site = ss.value; App.setSite(st.site); st.blocks.clear(); st.who.clear(); draw(); };
       function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; if (med) st.mats = med.get();
-        if (f.elements.amount) st.plan.amount = f.elements.amount.value; if (f.elements.product) st.plan.product = f.elements.product.value; if (f.elements.recipe) st.recipe = f.elements.recipe.checked; }
+        if (f.elements.amount) st.plan.amount = f.elements.amount.value; if (f.elements.product) st.plan.product = f.elements.product.value; if (f.elements.recipe) st.recipe = f.elements.recipe.checked; if (f.elements.wfin) st.wfin = f.elements.wfin.checked; }
       f.onsubmit = async e => {
         e.preventDefault(); save();
         if (!ty) { goStep('[data-step="1"]'); return toast(t('pickTypeShort'), true); }
@@ -447,7 +452,7 @@
         const btn = $('[data-send]', f); if (btn.disabled) return; btn.disabled = true;
         let last = null;
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
-          last = await TaskOps.create({type: ty.id, site: st.site, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, done});
+          last = await TaskOps.create({type: ty.id, site: st.site, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, done, workerFinish: ty.kind === 'tree' && st.wfin});
         // 补录 many in a row: stay here with the same template, garden, people and 用料, starting the day after
         if (done) { toast(t('backfillSaved', {n: ty.kind === 'block' ? blocks.length : 1})); const nx = DP.addDays(st.date, st.days); st.done = nx < DP.today() ? null : false; st.date = nx < DP.today() ? nx : st.date; calMon = st.date.slice(0, 7); pick = 'start'; st.mats = mats; st.note = ''; st.from = null; draw(); el.scrollIntoView && window.scrollTo(0, 0); return; }
         toast(t('taskSent', {n: ty.kind === 'block' ? blocks.length : 1}));

@@ -99,10 +99,20 @@
     const shown = ps.slice(0, 4), more = ps.length - 4;
     return `<div class="pgrid n${Math.min(ps.length, 4)}${small ? ' sm' : ''}">${shown.map((p, i) => tileHtml(p, i, {del, small, more: i === 3 && more > 0 ? more : 0})).join('')}</div>`;
   };
-  C.photos = (obj, {add = false, del = false, col = '', id = ''} = {}) => {
-    const ps = photoList(obj);
-    return `<div class="photos" data-photos="${esc(col)}|${esc(id)}" data-add="${add ? 1 : ''}" data-del="${del ? 1 : ''}">${C.photoGrid(ps, {del})}
+  // only 'loose': the photos that belong to no tree row (a tree task's own photos sit on each tree)
+  const onlyOf = (ps, only) => only === 'loose' ? ps.filter(p => !p.entry) : ps;
+  C.photos = (obj, {add = false, del = false, col = '', id = '', only = ''} = {}) => {
+    const ps = onlyOf(photoList(obj), only);
+    return `<div class="photos" data-photos="${esc(col)}|${esc(id)}" data-add="${add ? 1 : ''}" data-del="${del ? 1 : ''}" data-only="${esc(only)}">${C.photoGrid(ps, {del})}
       ${add ? `<label class="add wide" title="${esc(t('addPhoto'))}">${icon('camera')}<span>${esc(t('addPhoto'))}</span><input type="file" accept="image/*" multiple hidden></label>` : ''}</div>`;
+  };
+  // the photo of one tree row: a small picture beside the row; tapping it opens it big
+  C.rowPhotos = (obj, eid) => photoList(obj).filter(p => p.entry === eid);
+  C.rowPhoto = (obj, eid) => { const p = C.rowPhotos(obj, eid)[0]; if (!p) return ''; const src = C.photoSrc(p);
+    return `<button type="button" class="rph" data-rph="${esc(eid)}" aria-label="${esc(t('photos'))}">${src ? `<img src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}</button>`; };
+  C.wireRowPhotos = (root, obj, {title = id => ''} = {}) => {
+    fillWaiting(root);
+    root.querySelectorAll('[data-rph]').forEach(b => b.onclick = e => { e.stopPropagation(); const ps = C.rowPhotos(obj, b.dataset.rph); if (ps.length) C.viewer(ps, ps[0].id, {title: title(b.dataset.rph)}); });
   };
   const fillWaiting = root => root.querySelectorAll('img[data-wait]').forEach(im => DPPhotos.srcOf(im.dataset.wait).then(u => { if (u) { im.src = u; im.removeAttribute('data-wait'); } }));
   C.fillWaiting = fillWaiting;
@@ -111,13 +121,13 @@
     fillWaiting(root);
     root.querySelectorAll('[data-photos]').forEach(box => {
       let cur = obj;
-      const opts = {add: !!box.dataset.add, del: !!box.dataset.del, col, id};
+      const opts = {add: !!box.dataset.add, del: !!box.dataset.del, col, id, only: box.dataset.only || ''}, list = o => onlyOf(photoList(o), opts.only);
       const wire = () => {
         fillWaiting(box);
         box.onclick = async e => {
           const x = e.target.closest('[data-phx]');
           if (x) { e.stopPropagation(); if (await DPUI.ask(t('deletePhotoAsk'), {danger: true, ok: t('delete')})) { await DPPhotos.remove(col, id, x.dataset.phx); onChange && onChange(); } return; }
-          const tile = e.target.closest('[data-ph]'); if (tile) C.viewer(photoList(cur), tile.dataset.ph, {del: opts.del, mark: opts.add || opts.del, col, id, title: box.dataset.title || '', onChange});
+          const tile = e.target.closest('[data-ph]'); if (tile) C.viewer(list(cur), tile.dataset.ph, {del: opts.del, mark: opts.add || opts.del, col, id, title: box.dataset.title || '', onChange});
         };
         const inp = box.querySelector('input[type=file]');
         if (inp) inp.onchange = async () => {
@@ -128,7 +138,7 @@
       };
       wire();
       if (!col || !id) return;
-      const sig = o => JSON.stringify(photoList(o).map(p => [p.id, !!p.url]));
+      const sig = o => JSON.stringify(list(o).map(p => [p.id, !!p.url]));
       let last = sig(obj);
       // a page that redraws makes a new photo box each time: stop the listeners of boxes no longer on screen
       const reg = C._photoSubs || (C._photoSubs = []);

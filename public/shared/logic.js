@@ -21,10 +21,10 @@
   // mats (用料: several items + amounts, written to 用量记录) is set apart from the single-value fields
   const fieldsOfKind = k => [...(k === 'tree' ? [...ENTRY_FIELDS, ...TASK_FIELDS.tree] : TASK_FIELDS.block), 'mats'];
   const DEFAULT_TYPES = [
-    {id: 'tie', builtin: 'tie', kind: 'tree', icon: 'tie', order: 1, fields: {count: 'required', variety: 'off', girth: 'off', gps: 'off', eremark: 'optional', photo: 'off', remark: 'optional'}},
-    {id: 'harvest', builtin: 'harvest', kind: 'tree', icon: 'fruit', order: 2, fields: {count: 'required', variety: 'optional', girth: 'off', gps: 'off', eremark: 'optional', photo: 'off', remark: 'optional'}},
+    {id: 'tie', builtin: 'tie', kind: 'tree', icon: 'tie', order: 1, fields: {count: 'required', variety: 'off', girth: 'off', gps: 'off', eremark: 'optional', photo: 'optional', remark: 'optional'}},
+    {id: 'harvest', builtin: 'harvest', kind: 'tree', icon: 'fruit', order: 2, fields: {count: 'required', variety: 'optional', girth: 'off', gps: 'off', eremark: 'optional', photo: 'optional', remark: 'optional'}},
     {id: 'prune', builtin: 'prune', kind: 'tree', icon: 'scissors', order: 3, kpi: true, fields: {count: 'off', variety: 'off', girth: 'off', gps: 'off', eremark: 'off', photo: 'optional', remark: 'optional'}},
-    {id: 'measure', builtin: 'measure', kind: 'tree', icon: 'gauge', order: 4, fields: {count: 'off', variety: 'off', girth: 'required', gps: 'optional', eremark: 'optional', photo: 'off', remark: 'optional'}},
+    {id: 'measure', builtin: 'measure', kind: 'tree', icon: 'gauge', order: 4, fields: {count: 'off', variety: 'off', girth: 'required', gps: 'optional', eremark: 'optional', photo: 'optional', remark: 'optional'}},
     {id: 'water', builtin: 'water', kind: 'block', icon: 'drop', order: 5, fields: {percent: 'optional', amount: 'optional', product: 'off', dose: 'off', ratio: 'off', weather: 'off', photo: 'optional', remark: 'optional'}},
     {id: 'weed', builtin: 'weed', kind: 'block', icon: 'sprout', order: 6, fields: {percent: 'optional', amount: 'off', product: 'off', dose: 'off', ratio: 'off', weather: 'off', photo: 'optional', remark: 'optional'}},
     {id: 'fertilize', builtin: 'fertilize', kind: 'block', icon: 'leaf', order: 7, fields: {mats: 'optional', percent: 'optional', amount: 'optional', product: 'optional', dose: 'off', ratio: 'off', weather: 'off', photo: 'optional', remark: 'optional'}},
@@ -49,7 +49,9 @@
   const cfKey = c => 'c_' + c.id;
   const cfName = (ty, c) => nameIn('cf', ty.id + ':' + c.id, c.name);
   const optName = (ty, c, o) => nameIn('opt', ty.id + ':' + c.id + ':' + o, o);
-  const mode = (ty, f) => (ty && ty.fields && ty.fields[f]) || 'off';
+  // a per-tree task always offers one photo for each tree (Bryan 12-16: every single-tree task works tree by tree),
+  // so its photo is optional or required, never off
+  const mode = (ty, f) => { const m = (ty && ty.fields && ty.fields[f]) || 'off'; return f === 'photo' && ty && ty.kind === 'tree' && m === 'off' ? 'optional' : m; };
 
   // ---------- start and due date ----------
   // A task runs from `date` (start) to `due` (last day; old tasks have none, so due = start).
