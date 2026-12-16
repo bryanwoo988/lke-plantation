@@ -14,10 +14,19 @@ const c6 = x => String(x || '').slice(0, 6);
     const ents = (await db.collection('taskEntries').where('task', '==', d.id).get()).docs.map(r => ({id: r.id, ...r.data()}));
     const inside = Object.entries(x.entries || {});
     const photos = Object.entries(x.photos || {});
-    console.log('task', c6(d.id), x.type, x.site, x.date, '→', x.due || x.date, 'status=' + x.status, 'entSub=' + !!x.entSub, 'treeIds=' + JSON.stringify(x.treeIds || []), 'assignees=' + (x.assignees || []).map(c6).join('+'), 'upd=' + ts(x.updatedAt));
+    console.log('task', c6(d.id), x.type, x.site, x.date, '→', x.due || x.date, 'status=' + x.status, 'entSub=' + !!x.entSub, 'treeIds=' + JSON.stringify(x.treeIds || []), 'assignees=' + (x.assignees || []).map(c6).join('+'), 'upd=' + ts(x.updatedAt), 'updBy=' + c6(x.updatedBy), 'doneBy=' + (x.doneBy || []).map(c6).join('+'));
     ents.forEach(e => console.log('  row', c6(e.eid), e.tree, 'by', c6(e.by), ts(e.at), 'deleted=' + !!e.deleted));
     inside.forEach(([k, e]) => console.log('  row-in-task', c6(k), e.tree, 'by', c6(e.by), ts(e.at)));
     photos.forEach(([k, p]) => console.log('  photo', c6(k), 'entry=' + c6(p.entry), 'tree=' + (p.tree || ''), 'by', c6(p.by), ts(p.at), 'rowExists=' + (!p.entry || ents.some(e => e.eid === p.entry) || inside.some(([i]) => i === p.entry)), 'deleted=' + !!p.deleted));
+  }
+  // every row saved in the last day, whatever task it names, and the newest logins of everyone on today's tasks
+  const recent = await db.collection('taskEntries').where('at', '>=', Date.now() - 864e5).get();
+  recent.forEach(r => { const e = r.data(); console.log('recent-row', c6(r.id), 'task=' + c6(e.task), e.tree, 'by', c6(e.by), ts(e.at)); });
+  const br = ua => { ua = String(ua || ''); return (/iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : 'other') + '/' + ((ua.match(/(CriOS|Chrome|Version|Firefox|SamsungBrowser)\/[\d.]+/) || [''])[0]); };
+  for (const u of ['gAWkCv', 'nIlgDR', 'gI1iuW']) {
+    const all = (await db.collection('users').get()).docs.filter(d => d.id.startsWith(u));
+    for (const d of all) { const l = (await db.collection('logins').where('uid', '==', d.id).get()).docs.map(x => x.data()).sort((a, b) => b.at - a.at).slice(0, 3);
+      console.log('logins', u, l.map(x => ts(x.at) + ' ' + x.app + ' ' + br(x.ua)).join(' | ')); }
   }
   const us = await db.collection('users').get();
   us.forEach(u => { const v = u.data(); console.log('user', c6(u.id), 'role=' + v.role, 'active=' + v.active); });
