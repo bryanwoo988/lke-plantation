@@ -1,0 +1,2 @@
+management small zh-Hans: 228 buttons pressed
+#newtask covered: "浇水 按区块" covered by .sendbar | "除草 按区块" covered by .sendbar | "28" covered by .sb-msg | "29" covered by .sb-msg | "30" covered by .sendbar | "31" covered by .sendbar
