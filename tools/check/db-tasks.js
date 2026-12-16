@@ -16,6 +16,12 @@ const db = getFirestore();
       'assignees', (x.assignees || []).length, 'assigneesType', Array.isArray(x.assignees) ? 'array' : typeof x.assignees,
       'byRole?', x.by ? x.by.slice(0, 4) : '-', 'deleted', !!x.deleted, 'mats', (x.mats || []).length, 'sites', (x.sites || []).length, 'keys', Object.keys(x).sort().join(','));
   }
+  // what reached the server lately, by when it was last written (ids cut, no names)
+  for (const c of ['tasks', 'stockMoves', 'taskEntries', 'prefs', 'users', 'stockItems', 'settings']) {
+    const r = await db.collection(c).orderBy('updatedAt', 'desc').limit(8).get().catch(e => ({docs: [], err: e.message}));
+    if (r.err) console.log('recent', c, 'err', r.err);
+    for (const d of r.docs) { const x = d.data(); console.log('recent', c, d.id.slice(0, 6), 'updated', x.updatedAt ? new Date(x.updatedAt).toISOString() : '-', 'by', x.updatedBy ? String(x.updatedBy).slice(0, 4) : '-', 'date', x.date || '-', 'deleted', !!x.deleted); }
+  }
   const users = await db.collection('users').get();
   users.forEach(d => { const u = d.data(); console.log('user', d.id.slice(0, 4), u.role, 'active=' + u.active, 'sites=' + JSON.stringify((u.sites || []).length)); });
   const a = await db.collection('audit').orderBy('at', 'desc').limit(40).get();
