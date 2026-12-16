@@ -106,15 +106,47 @@
         const r = L.ranking(tasks.filter(x => x.date >= a), App.users.filter(u => u.role === 'worker' || u.role === 'manager'), {points: App.settings.points || {}}).sort((x, y) => y.points - x.points).slice(0, 5);
         return r.length ? `<div class="list">${r.map((x, i) => `<div class="li"><span class="rk r${i + 1}">${i + 1}</span>${DPUI.av(x.user, 'sm')}<span class="l-main"><b>${esc(x.user.name)}</b><small>${esc(t('nTasksNTrees', {a: x.done, b: x.trees}))}</small></span><b class="num">${fmt.n(x.points)}</b></div>`).join('')}</div>` : empty('trophy', t('noRankYet'));
       },
+      // 测量 card: one garden, one place (a block, or the whole garden) at a time, so it is always clear where the numbers
+      // come from (Bryan 12-16: a lone pH chart did not say which garden or block). One short row per item, so a lab
+      // report with many items still fits; tapping a row opens its trend.
       measure() {
         const items = (App.settings.measureItems || []).filter(i => i.onDash);
         if (!items.length) return empty('gauge', t('noDashMeasure'), t('noDashMeasureHint'));
         if (!meas.length) return empty('gauge', t('noReadings', {s: App.siteName(site)}));
-        const blocks = App.blocksOf(site);
-        return `<div class="mgrid">${items.map(it => {
-          const series = blocks.map(b => ({name: b.name, pts: meas.filter(r => r.block === b.id && r.values && r.values[it.id] != null && r.values[it.id] !== '').map(r => ({x: Date.parse(r.date), y: +r.values[it.id]}))})).filter(s => s.pts.length);
-          return `<div class="mtile">${series.length ? PC.lineChart(series, {band: {min: it.min, max: it.max}, unit: it.unit || '', title: DPLogic.measName(it), key: 'm_' + it.id}) : `<div class="tc-t"><b>${esc(DPLogic.measName(it))}</b></div><p class="muted sm">${esc(t('noData'))}</p>`}</div>`;
-        }).join('')}</div>`;
+        const blocks = App.blocksOf(site), has = new Set(meas.map(r => r.block || ''));
+        const places = [...blocks.filter(b => has.has(b.id)).map(b => ({id: b.id, name: b.name})), ...(has.has('') ? [{id: '', name: t('wholeSite')}] : []),
+          ...[...has].filter(x => x && !blocks.some(b => b.id === x)).map(x => ({id: x, name: App.blockName(x) || x}))];
+        const newest = [...meas].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+        if (M.site !== site || !places.some(x => x.id === M.blk)) { M.site = site; M.blk = (newest && newest.block) || ''; M.open = null; }
+        const place = places.find(x => x.id === M.blk) || places[0];
+        const rows = meas.filter(r => (r.block || '') === place.id).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        const val = (r, it) => r && r.values && r.values[it.id] != null && r.values[it.id] !== '' && isFinite(+r.values[it.id]) ? +r.values[it.id] : null;
+        const lastDate = rows[0] && rows[0].date;
+        const has0 = v => v != null && v !== '';
+        const list = items.map(it => {
+          const hist = rows.filter(r => val(r, it) != null), r = hist[0], v = val(r, it), prev = hist[1] ? val(hist[1], it) : null;
+          const lo = has0(it.min) ? +it.min : null, hi = has0(it.max) ? +it.max : null, u = it.unit || '';
+          const rng = lo != null && hi != null ? `${fmt.n(lo, 3)}–${fmt.n(hi, 3)}` : lo != null ? `≥ ${fmt.n(lo, 3)}` : hi != null ? `≤ ${fmt.n(hi, 3)}` : '';
+          const st = v == null ? '' : lo != null && v < lo ? 'low' : hi != null && v > hi ? 'high' : rng ? 'ok' : '';
+          let bar = '';
+          if (v != null && rng) {
+            const a = lo ?? Math.min(v, hi), b2 = hi ?? Math.max(v, lo), span = Math.max(b2 - a, Math.abs(v) * .2, .1);
+            const x0 = Math.min(a, v) - span * .35, x1 = Math.max(b2, v) + span * .35, pc = x => Math.max(0, Math.min(100, (x - x0) / (x1 - x0) * 100));
+            bar = `<span class="ms-bar" aria-hidden="true"><i class="ms-z" style="left:${lo != null ? pc(lo) : 0}%;right:${hi != null ? 100 - pc(hi) : 0}%"></i><i class="ms-m ${st}" style="left:${pc(v)}%"></i></span>`;
+          }
+          const dv = v != null && prev != null ? v - prev : null;
+          const open = M.open === it.id && hist.length;
+          const chart = open ? `<div class="ms-chart">${PC.lineChart([{name: place.name, pts: hist.map(x => ({x: Date.parse(x.date), y: val(x, it)}))}], {band: {min: it.min, max: it.max}, unit: u, key: 'm_' + it.id, head: false, noBandTitle: true})}</div>` : '';
+          return `<div class="ms-item${open ? ' open' : ''}"><button type="button" class="ms-row" data-mo="${esc(it.id)}" aria-expanded="${open ? 'true' : 'false'}"${hist.length ? '' : ' disabled'}>
+            <span class="ms-n"><b>${esc(DPLogic.measName(it))}</b><small>${rng ? esc(t('normalRange') + ' ' + rng) : esc(t('ms_noRange'))}${r && r.date !== lastDate ? ' · ' + esc(fmt.date(r.date)) : ''}</small></span>
+            ${bar || '<span class="ms-bar none"></span>'}
+            <span class="ms-v">${v == null ? `<b class="muted">—</b>` : `<b class="num">${esc(fmt.n(v, 3))}</b>${u ? `<small>${esc(u)}</small>` : ''}`}${st ? `<em class="${st === 'ok' ? 'good' : 'bad'}">${esc(t(st === 'ok' ? 'tc_ok' : 'ms_' + st))}</em>` : dv != null ? `<em>${dv > 0 ? '▲' : dv < 0 ? '▼' : '='} ${dv ? esc(fmt.n(Math.abs(dv), 3)) : ''}</em>` : ''}</span>
+            ${hist.length ? `<span class="ms-chev">${icon('chevR')}</span>` : '<span class="ms-chev"></span>'}
+          </button>${chart}</div>`;
+        }).join('');
+        const chips = places.length > 1 ? `<div class="ms-pl" role="group" aria-label="${esc(t('block'))}">${places.map(x => `<button type="button" data-mb="${esc(x.id)}" class="${x.id === place.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>` : '';
+        return `<div class="ms" data-ms><div class="ms-h">${icon('pin')}<b>${esc(App.siteName(site))} · ${esc(place.name)}</b><span>${esc(t('ms_latest', {d: lastDate ? fmt.date(lastDate) : '—'}))}</span></div>
+          ${chips}<div class="ms-list">${list}</div>${App.can('measure') ? `<button type="button" class="btn sm line ms-more" data-go="measure" data-site="${esc(site)}">${esc(t('ms_all'))}</button>` : ''}</div>`;
       },
       stock() {
         if (App.usageMode()) return usageChart();
@@ -197,6 +229,13 @@
           ${dl.length ? dl.map(m => { const it = itemById(m.item) || {name: '?', unit: ''}; return `<div class="ubar-row"><span class="grow"><b>${esc(L.itemName(it))}</b> · ${esc(place(m))}</span><b class="num">${esc(fmt.n(+m.qty || 0, 3))} ${esc(un(it.unit || ''))}</b></div>`; }).join('') : `<p class="muted sm">${esc(t('usageNoneDay'))}</p>`}</div>`; }
       return head + sum + body + dayBox;
     }
+    const M = {site: null, blk: '', open: null};
+    function wireMeas(b) {
+      if (!b || !b.querySelector('[data-ms]')) return;
+      const again = () => { b.innerHTML = W.measure(); wireMeas(b); $$('[data-go]', b).forEach(x => x.onclick = () => App.go(x.dataset.go, {site: x.dataset.site})); fitRows(); };
+      $$('[data-mb]', b).forEach(x => x.onclick = () => { M.blk = x.dataset.mb; again(); });
+      $$('[data-mo]', b).forEach(x => x.onclick = () => { M.open = M.open === x.dataset.mo ? null : x.dataset.mo; again(); });
+    }
     function wireUsage(b) {
       if (!b || !App.usageMode()) return;
       const again = () => { b.innerHTML = usageChart(); wireUsage(b); $$('[data-go]', b).forEach(x => x.onclick = () => App.go(x.dataset.go, {site: x.dataset.site})); fitRows(); };
@@ -276,6 +315,7 @@
       $$('[data-task]', box).forEach(b => b.onclick = () => App.go('task', {id: b.dataset.task}));
       $$('.hbar2[data-k]', box).forEach(b => b.onclick = () => App.go('yield', {site: b.dataset.k}));
       wireUsage($('[data-w="stock"] .wbody', box));
+      wireMeas($('[data-w="measure"] .wbody', box));
       if (!editing) return;
       const move = (id, d) => { const o = order().slice(), i = o.indexOf(id), j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; pref.order = o; save(); draw(); };
       $$('[data-w]', box).forEach(c => {

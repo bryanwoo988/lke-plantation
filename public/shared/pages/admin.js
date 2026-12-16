@@ -108,7 +108,9 @@
       on('[data-rm]', async b => { const k = b.closest('[data-list]').dataset.list, l = (SORTABLE.includes(k) ? curList(k) : S[k] || []).slice(); const v = l[+b.dataset.rm]; if (await ask(t('removeAsk', {v: k === 'problemKinds' && BUILTIN_KINDS.includes(v) ? t('pk_' + v) : k === 'stockKinds' && window.stockKindName ? stockKindName(v) : v}), {ok: t('delete'), danger: true})) { l.splice(+b.dataset.rm, 1); delete ORD[k]; saveS({[k]: l}, k); } });
       // measurement items
       const readM = () => $$('[data-mi]', body).map(c => { const g = f => c.querySelector(`[data-f="${f}"]`); const old = (S.measureItems || [])[+c.dataset.mi] || {}; return {id: old.id || 'm' + DP.newId().slice(-6), name: g('name').value.trim(), unit: g('unit').value.trim(), min: g('min').value === '' ? null : +g('min').value, max: g('max').value === '' ? null : +g('max').value, onDash: g('onDash').checked}; });
-      on('[data-addm]', () => saveS({measureItems: [...readM(), {id: 'm' + DP.newId().slice(-6), name: t('newItem'), unit: '', min: null, max: null, onDash: false}]}, 'measureItems'));
+      // a new item goes on top, right under the button, with its name ready to type (Bryan 12-16: at the bottom it was easy to miss)
+      on('[data-addm]', () => saveS({measureItems: [{id: 'm' + DP.newId().slice(-6), name: t('newItem'), unit: '', min: null, max: null, onDash: false}, ...readM()]}, 'measureItems')
+        .then(() => setTimeout(() => { const i = $('[data-mi="0"] [data-f="name"]', body); if (i) { i.scrollIntoView({block: 'center', behavior: 'smooth'}); i.focus({preventScroll: true}); i.select(); } }, 250)));
       on('[data-savem]', () => { const l = readM(); if (l.some(x => !x.name)) return toast(t('enterName'), true); saveS({measureItems: l}, 'measureItems'); });
       on('[data-delm]', async b => { if (await ask(t('deleteMeasureAsk'), {danger: true, ok: t('delete')})) { const l = readM(); l.splice(+b.dataset.delm, 1); saveS({measureItems: l}, 'measureItems'); } });
       // store form fields

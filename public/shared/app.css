@@ -644,6 +644,30 @@ p.pre,.pre{white-space:pre-wrap}
 .hbar small{display:block;color:var(--ink-3);font-size:12.5px;font-weight:600}
 .track{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;display:flex}
 .track i{display:block;height:100%;background:var(--accent)}.track i.b2{background:var(--info)}
+/* 测量 card on the dashboard: one place at a time, one row per item */
+.ms{display:flex;flex-direction:column;gap:10px}
+.ms-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.ms-h svg{width:15px;height:15px;color:var(--accent);flex:none}.ms-h b{font-weight:800;color:var(--ink)}.ms-h span{color:var(--ink-3);font-weight:600;margin-left:auto}
+.ms-pl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.ms-pl::-webkit-scrollbar{display:none}
+.ms-pl button{flex:none;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--surface-2)}
+.ms-pl button.on{background:var(--accent);color:var(--on-accent)}
+.ms-list{display:flex;flex-direction:column;background:var(--surface-2);border-radius:16px;overflow:hidden}
+.ms-item+.ms-item{border-top:1px solid var(--line)}
+.ms-row{display:grid;grid-template-columns:minmax(0,1fr) clamp(52px,22%,160px) auto 16px;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;min-height:56px}
+.ms-row:disabled{opacity:.6}
+.ms-n{display:flex;flex-direction:column;min-width:0}.ms-n b{font-size:14px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-n small{font-size:11.5px;color:var(--ink-3);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-bar{position:relative;height:8px;border-radius:4px;background:var(--surface-3, var(--line))}.ms-bar.none{background:none}
+.ms-z{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--good);opacity:.35}
+.ms-m{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--surface-2)}
+.ms-m.low,.ms-m.high{background:var(--bad)}
+.ms-v{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;min-width:52px}
+.ms-v b{font-size:17px;font-weight:800;color:var(--ink)}.ms-v small{font-size:11px;color:var(--ink-3);font-weight:700}
+.ms-v em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--ink-3)}.ms-v em.bad{color:var(--bad)}.ms-v em.good{color:var(--good)}
+.ms-chev svg{width:16px;height:16px;color:var(--ink-3);transition:transform .2s}.ms-item.open .ms-chev svg{transform:rotate(90deg)}
+.ms-chart{padding:0 12px 10px}
+.ms-more{align-self:flex-start}
+@media (max-width:380px){.ms-row{grid-template-columns:minmax(0,1fr) 44px auto 14px;gap:8px;padding:10px}}
 /* trend charts */
 .mgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
 .mtile{background:var(--surface-2);border-radius:18px;padding:14px 14px 10px;min-width:0}
@@ -668,6 +692,7 @@ p.pre,.pre{white-space:pre-wrap}
 .tc-plot{position:relative;margin:4px -2px 0;touch-action:pan-y;cursor:crosshair;-webkit-tap-highlight-color:transparent}
 .tcsvg{display:block;overflow:visible;max-width:100%}
 .tcsvg text{font-family:var(--font);font-size:10.5px;fill:var(--ink-3);font-weight:600}
+.tcsvg text.tc-axb{fill:var(--good);font-weight:700}
 .tc-grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
 .tc-band{fill:var(--good);opacity:.08}
 .tc-bl{stroke:var(--good);stroke-width:1;stroke-dasharray:4 4;opacity:.45}

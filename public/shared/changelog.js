@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.20', date: '2026-12-16', items: {
+    'zh-Hans': ["总览的「测量」卡片：最上面写清楚是哪个园地、哪个区块和最近一次的日期，可以按区块切换。每个项目一行：数值、单位、偏低/正常/偏高，和一条显示数值落在正常范围哪里的小横条。项目多（例如化验室的土壤报告）也看得清楚。按一行可以看它的趋势图。", "趋势图：正常范围的上下限数字写在图旁边；只有一天的数据时，只写那一天的日期。测量页面的数值也写出是哪个区块。", "设定 > 测量项目：按「新增测量项目」后，新项目出现在最上面，名称可以直接打。"],
+    'zh-Hant': ["總覽的「測量」卡片：最上面寫清楚是哪個園地、哪個區塊和最近一次的日期，可以按區塊切換。每個項目一行：數值、單位、偏低/正常/偏高，和一條顯示數值落在正常範圍哪裏的小橫條。項目多（例如化驗室的土壤報告）也看得清楚。按一行可以看它的趨勢圖。", "趨勢圖：正常範圍的上下限數字寫在圖旁邊；只有一天的數據時，只寫那一天的日期。測量頁面的數值也寫出是哪個區塊。", "設定 > 測量項目：按「新增測量項目」後，新項目出現在最上面，名稱可以直接打。"],
+    en: ["Dashboard Measurements card: the top says which farm and block and the latest date, and you can switch blocks. One row per item: value, unit, low/normal/high, and a small bar showing where the value sits in the normal range. Many items (such as a lab soil report) stay easy to read. Tap a row to see its trend.", "Trend charts: the normal range's limits are written beside the chart; with only one day of data, only that day's date is shown. On the Measurements page the value also says which block.", "Settings > Measurement items: a new item now appears at the top, ready to type its name."],
+    ms: ["Kad Ukuran di papan pemuka: bahagian atas menunjukkan ladang, blok dan tarikh terkini, dan blok boleh ditukar. Satu baris bagi setiap item: nilai, unit, rendah/normal/tinggi, dan bar kecil yang menunjukkan kedudukan nilai dalam julat normal. Banyak item (seperti laporan tanah makmal) tetap mudah dibaca. Tekan satu baris untuk melihat trend.", "Carta trend: had julat normal ditulis di tepi carta; jika data hanya satu hari, hanya tarikh hari itu ditunjukkan. Di halaman Ukuran, nilai juga menyatakan blok.", "Tetapan > Item ukuran: item baru kini muncul di atas, sedia untuk ditaip namanya."],
+  }},
   {v: '1.4.19', date: '2026-12-16', items: {
     'zh-Hans': ["app 放在后台 15 秒以上再回来时，会自己重新连线一次，拿最新的资料。", "列表 8 秒都没有回应、手机又有网络时，app 会自己重新连线，不用关掉 app。", "手机存不了自己的资料副本时，app 会把原因报给服务器，方便查出列表空白的原因。"],
     'zh-Hant': ["app 放在後台 15 秒以上再回來時，會自己重新連線一次，拿最新的資料。", "列表 8 秒都沒有回應、手機又有網絡時，app 會自己重新連線，不用關掉 app。", "手機存不了自己的資料副本時，app 會把原因報給服務器，方便查出列表空白的原因。"],

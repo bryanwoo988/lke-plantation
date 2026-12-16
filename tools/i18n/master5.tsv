@@ -298,3 +298,9 @@ rangeShow	Show	显示	Tunjuk
 rangeNeedBoth	Pick both days	两个日期都要选	Pilih kedua-dua tarikh
 syncChecking	Checking earlier changes with the server…	正在跟服务器确认之前的更改…	Menyemak perubahan tadi dengan pelayan…
 syncCheckingSub	This is not a new change. If it does not go away, the app opens itself again.	这不是新的更改。如果一直不消失，app 会自己重新打开。	Ini bukan perubahan baru. Jika tidak hilang, app akan dibuka semula sendiri.
+# 1.4.20: 测量 card shows the place, one row per item
+ms_low	Low	偏低	Rendah
+ms_high	High	偏高	Tinggi
+ms_noRange	No normal range set	没有设正常范围	Tiada julat normal
+ms_latest	Latest {d}	最近一次 {d}	Terkini {d}
+ms_all	All readings	全部测量记录	Semua bacaan

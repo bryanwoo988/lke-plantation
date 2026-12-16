@@ -513,8 +513,8 @@
     function head(hv) {
       const v = vis(), fs = st.focus >= 0 ? [v[st.focus]] : v;
       let cur, prev, sname = '';
-      if (hv) { cur = hv.p; sname = series.length > 1 ? hv.s.name : ''; const sp = series[hv.s.i].pts, k = sp.indexOf(hv.p); prev = k > 0 ? sp[k - 1] : null; }
-      else { let best = null; fs.forEach(s => { const sp = series[s.i].pts, p = sp[sp.length - 1]; if (!best || p.x > best.p.x) best = {p, s, prev: sp[sp.length - 2] || null}; }); cur = best.p; prev = best.prev; sname = series.length > 1 ? best.s.name : ''; }
+      if (hv) { cur = hv.p; sname = series.length > 1 ? hv.s.name : (o.place || ''); const sp = series[hv.s.i].pts, k = sp.indexOf(hv.p); prev = k > 0 ? sp[k - 1] : null; }
+      else { let best = null; fs.forEach(s => { const sp = series[s.i].pts, p = sp[sp.length - 1]; if (!best || p.x > best.p.x) best = {p, s, prev: sp[sp.length - 2] || null}; }); cur = best.p; prev = best.prev; sname = series.length > 1 ? best.s.name : (o.place || ''); }
       const out = isOut(band, cur.y), dv = prev ? cur.y - prev.y : null;
       const chg = dv == null ? '' : `<span class="tc-chg">${dv > 0 ? '▲' : dv < 0 ? '▼' : '='} ${dv ? numFmt(Math.abs(dv)) : ''} <small>${esc(t('tc_vsPrev'))}</small></span>`;
       const state = band ? `<span class="tc-st ${out ? 'bad' : 'good'}"><i></i>${esc(out ? t('tc_out') : t('tc_ok'))}</span>` : '';
@@ -523,10 +523,10 @@
     }
     function drawTop(hv) {
       const rng = showRanges ? `<div class="tc-rng" role="group">${RANGES.map(([k]) => `<button type="button" data-rg="${k}" class="${k === st.range ? 'on' : ''}">${esc(t(rangeLabel[k]))}</button>`).join('')}</div>` : '';
-      const title = o.title ? `<div class="tc-t"><b>${esc(o.title)}</b>${band ? `<small>${esc(t('normalRange'))} ${band.min ?? '…'}–${band.max ?? '…'}${unit ? ' ' + esc(unit) : ''}</small>` : ''}</div>` : (band ? `<div class="tc-t"><small>${esc(t('normalRange'))} ${band.min ?? '…'}–${band.max ?? '…'}</small></div>` : '<div class="tc-t"></div>');
-      top.innerHTML = `<div class="tc-row">${title}${rng}</div><div class="tc-head">${head(hv)}</div>`;
+      const title = o.title ? `<div class="tc-t"><b>${esc(o.title)}</b>${band ? `<small>${esc(t('normalRange'))} ${band.min ?? '…'}–${band.max ?? '…'}${unit ? ' ' + esc(unit) : ''}</small>` : ''}</div>` : (band && !o.noBandTitle ? `<div class="tc-t"><small>${esc(t('normalRange'))} ${band.min ?? '…'}–${band.max ?? '…'}</small></div>` : '<div class="tc-t"></div>');
+      top.innerHTML = `<div class="tc-row">${title}${rng}</div>${o.head === false ? '' : `<div class="tc-head">${head(hv)}</div>`}`;
     }
-    const headOnly = hv => { const h = top.querySelector('.tc-head'); if (h) h.innerHTML = head(hv); };
+    const headOnly = hv => { const h = top.querySelector('.tc-head'); if (h) h.innerHTML = head(hv); else showPt(hv); };
     function drawLeg() {
       leg.innerHTML = series.length > 1 ? `<button type="button" data-fc="-1" class="${st.focus < 0 ? 'on' : ''}">${esc(t('tc_all'))}</button>${series.map((s, i) => `<button type="button" data-fc="${i}" class="${st.focus === i ? 'on' : ''}" style="--c:${s.c}"><i></i>${esc(s.name)}</button>`).join('')}` : '';
     }
@@ -536,14 +536,16 @@
       const v = vis(), pts = v.flatMap(s => s.pts);
       if (!pts.length) { plot.innerHTML = `<div class="tc-empty">${esc(t('tc_none'))}</div>`; geo = null; return; }
       const P = {l: 6, r: 38, t: 10, b: 22};
-      let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)); if (x0 === x1) { x0 -= 864e5; x1 += 864e5; }
+      let x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)); const oneDay = x0 === x1; if (oneDay) { x0 -= 864e5; x1 += 864e5; }
       let y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
       if (band) { if (band.min != null && band.min !== '') { y0 = Math.min(y0, +band.min); y1 = Math.max(y1, +band.min); } if (band.max != null && band.max !== '') { y0 = Math.min(y0, +band.max); y1 = Math.max(y1, +band.max); } }
       const pad = (y1 - y0) * 0.18 || Math.abs(y1) * 0.1 || 1; y0 -= pad; y1 += pad;
       const X = x => P.l + (x - x0) / (x1 - x0) * (W - P.l - P.r), Y = y => P.t + (1 - (y - y0) / (y1 - y0)) * (H - P.t - P.b);
       const gid = el.dataset.tc + 'g';
       let s = `<svg class="tcsvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title || '')}"><defs>${v.map(sr => `<linearGradient id="${gid}${sr.i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${sr.c};stop-opacity:.26"/><stop offset="1" style="stop-color:${sr.c};stop-opacity:0"/></linearGradient>`).join('')}</defs>`;
-      niceTicks(y0, y1).forEach(tv => { const y = Y(tv); if (y < P.t - 2 || y > H - P.b + 2) return; s += `<line class="tc-grid" x1="${P.l}" x2="${W - P.r + 4}" y1="${y}" y2="${y}"/><text class="tc-ax" x="${W - 2}" y="${y + 3.5}" text-anchor="end">${esc(numFmt(tv))}</text>`; });
+      const bandTicks = band ? [band.min, band.max].filter(x => x != null && x !== '').map(Number) : [];
+      bandTicks.forEach(tv => { s += `<text class="tc-ax tc-axb" x="${W - 2}" y="${Y(tv) + 3.5}" text-anchor="end">${esc(numFmt(tv))}</text>`; });
+      niceTicks(y0, y1).forEach(tv => { const y = Y(tv); if (y < P.t - 2 || y > H - P.b + 2) return; if (bandTicks.some(b => Math.abs(Y(b) - y) < 13)) return; s += `<line class="tc-grid" x1="${P.l}" x2="${W - P.r + 4}" y1="${y}" y2="${y}"/><text class="tc-ax" x="${W - 2}" y="${y + 3.5}" text-anchor="end">${esc(numFmt(tv))}</text>`; });
       if (band) {
         const a = Y(band.max != null && band.max !== '' ? +band.max : y1), b = Y(band.min != null && band.min !== '' ? +band.min : y0);
         s += `<rect class="tc-band" x="${P.l}" y="${Math.min(a, b)}" width="${W - P.l - P.r}" height="${Math.abs(b - a)}" rx="3"/>`;
@@ -551,7 +553,8 @@
         if (band.min != null && band.min !== '') s += `<line class="tc-bl" x1="${P.l}" x2="${W - P.r}" y1="${b}" y2="${b}"/>`;
       }
       const yr = new Date(x0).getFullYear() !== new Date(x1).getFullYear();
-      s += `<text class="tc-ax" x="${P.l}" y="${H - 5}">${esc(dFmt(x0, yr))}</text><text class="tc-ax" x="${W - P.r}" y="${H - 5}" text-anchor="end">${esc(dFmt(x1, yr))}</text>`;
+      s += oneDay ? `<text class="tc-ax" x="${X(x0 + 864e5)}" y="${H - 5}" text-anchor="middle">${esc(dFmt(x0 + 864e5, true))}</text>`
+        : `<text class="tc-ax" x="${P.l}" y="${H - 5}">${esc(dFmt(x0, yr))}</text><text class="tc-ax" x="${W - P.r}" y="${H - 5}" text-anchor="end">${esc(dFmt(x1, yr))}</text>`;
       const anim = st.anim && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
       v.forEach(sr => {
         if (!sr.pts.length) return;
@@ -588,8 +591,13 @@
         tip.innerHTML = `<b>${esc(dFmt(x, true))}</b>${same.map(c => `<span style="--c:${c.s.c}"><i></i>${esc(c.s.name)}<em class="num${isOut(band, c.p.y) ? ' bad' : ''}">${esc(numFmt(c.p.y))}</em></span>`).join('')}`;
         tip.hidden = false;
         const tw = tip.offsetWidth || 120; tip.style.left = Math.max(0, Math.min(geo.W - tw, cx > geo.W / 2 ? cx - tw - 10 : cx + 10)) + 'px';
-      } else tip.hidden = true;
+      } else if (o.head !== false) tip.hidden = true;
       if (st.hover !== best.p) { st.hover = best.p; headOnly(best); }
+    }
+    function showPt(hv) {
+      const tip = plot.querySelector('.tc-tip'); if (!tip || !hv || (series.length > 1 && st.focus < 0)) return;
+      tip.innerHTML = `<b>${esc(dFmt(hv.p.x, true))}</b><span><em class="num${isOut(band, hv.p.y) ? ' bad' : ''}">${esc(numFmt(hv.p.y))}${unit ? ' ' + esc(unit) : ''}</em></span>`;
+      tip.hidden = false; const cx = geo.X(hv.p.x), tw = tip.offsetWidth || 110; tip.style.left = Math.max(0, Math.min(geo.W - tw, cx > geo.W / 2 ? cx - tw - 10 : cx + 10)) + 'px';
     }
     function hoverOff() { if (!geo) return; const g = plot.querySelector('.tc-cur'); if (g) g.style.display = 'none'; const tip = plot.querySelector('.tc-tip'); if (tip) tip.hidden = true; if (st.hover) { st.hover = null; headOnly(null); } }
     let touching = false;
