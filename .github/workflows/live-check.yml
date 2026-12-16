@@ -1,0 +1,25 @@
+name: Live check (emulators)
+on:
+  workflow_dispatch:
+  push:
+    branches: [livecheck]
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Test copy pointed at the local emulators
+        run: |
+          cp -r public /tmp/site
+          printf '\nwindow.FIREBASE_CONFIG = {apiKey: "demo", authDomain: "localhost", projectId: "demo-lke", appId: "1:1:web:1"}; window.DP_EMU = true;\n' >> /tmp/site/shared/config.js
+          mkdir -p /tmp/lv && cd /tmp/lv && npm init -y >/dev/null && npm i --silent --no-audit --no-fund puppeteer-core@23 firebase-admin http-server@14
+      - name: Walk the dashboard paths
+        run: |
+          npx --prefix /tmp/lv http-server /tmp/site -p 5050 -s &
+          sleep 2
+          cp tools/shots/live.mjs /tmp/lv/live.mjs
+          npx --yes firebase-tools@latest emulators:exec --only firestore,auth --project demo-lke "node /tmp/lv/live.mjs"
