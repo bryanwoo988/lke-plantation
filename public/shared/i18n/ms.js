@@ -1018,6 +1018,8 @@ DP.words("ms", {
 "superAlways": "Pentadbir super sentiasa ada semua kebenaran",
 "supplier": "Pembekal",
 "syncAllUp": "Semua sudah disimpan ke pelayan",
+"syncChecking": "Menyemak perubahan tadi dengan pelayan…",
+"syncCheckingSub": "Ini bukan perubahan baru. Jika tidak hilang, app akan dibuka semula sendiri.",
 "syncFailed": "{n} item belum dimuat naik",
 "syncHow": "Semua data selamat dalam telefon ini dan dimuat naik sendiri apabila ada internet dan aplikasi dibuka. Jika anda tukar ke aplikasi lain, muat naik berhenti seketika dan sambung apabila anda kembali.",
 "syncKeepOpen": "Biarkan aplikasi terbuka sehingga muat naik selesai",

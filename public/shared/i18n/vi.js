@@ -852,6 +852,8 @@ DP.words("vi", {
 "superAlways": "Quản trị chính luôn có mọi quyền",
 "supplier": "Nhà cung cấp",
 "syncAllUp": "Mọi thứ đã lưu lên máy chủ",
+"syncChecking": "Đang kiểm tra các thay đổi trước với máy chủ…",
+"syncCheckingSub": "Đây không phải thay đổi mới. Nếu không mất đi, app sẽ tự mở lại.",
 "syncFailed": "{n} mục chưa tải lên được",
 "syncHow": "Mọi dữ liệu được giữ an toàn trong điện thoại này và tự tải lên khi có mạng và ứng dụng đang mở. Nếu chuyển sang ứng dụng khác, việc tải lên tạm dừng và tiếp tục khi bạn quay lại.",
 "syncKeepOpen": "Hãy để ứng dụng mở cho đến khi tải lên xong",

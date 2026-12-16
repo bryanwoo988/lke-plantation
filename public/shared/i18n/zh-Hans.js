@@ -1018,6 +1018,8 @@ DP.words("zh-Hans", {
 "superAlways": "超级管理员永远有所有权限",
 "supplier": "供应商",
 "syncAllUp": "全部都已经传上去了",
+"syncChecking": "正在跟服务器确认之前的更改…",
+"syncCheckingSub": "这不是新的更改。如果一直不消失，app 会自己重新打开。",
 "syncFailed": "{n} 项还没传上去",
 "syncHow": "所有资料都安全地存在这部手机里，有网络又打开 app 时会自己上传。切换到别的 app 时上传会暂停，回来后会继续。",
 "syncKeepOpen": "上传完之前请不要关掉 app",

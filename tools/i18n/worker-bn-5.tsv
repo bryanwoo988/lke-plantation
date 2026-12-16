@@ -52,3 +52,5 @@ rangeFrom	থেকে
 rangeTo	পর্যন্ত
 rangeShow	দেখান
 rangeNeedBoth	দুটো তারিখই বাছুন
+syncChecking	আগের পরিবর্তনগুলো সার্ভারের সাথে মিলিয়ে দেখা হচ্ছে…
+syncCheckingSub	এটি নতুন কোনো পরিবর্তন নয়। এটি না গেলে app নিজেই আবার খুলবে।

@@ -852,6 +852,8 @@ DP.words("id", {
 "superAlways": "Admin utama selalu punya semua izin",
 "supplier": "Pemasok",
 "syncAllUp": "Semua sudah tersimpan di server",
+"syncChecking": "Memeriksa perubahan tadi dengan server…",
+"syncCheckingSub": "Ini bukan perubahan baru. Jika tidak hilang, app akan membuka ulang sendiri.",
 "syncFailed": "{n} item belum terunggah",
 "syncHow": "Semua data aman di ponsel ini dan terunggah sendiri saat ada internet dan aplikasi terbuka. Jika pindah ke aplikasi lain, unggahan berhenti sebentar dan lanjut saat Anda kembali.",
 "syncKeepOpen": "Biarkan aplikasi terbuka sampai unggahan selesai",

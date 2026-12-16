@@ -290,13 +290,14 @@
     const ph = DPPhotos.status ? DPPhotos.status() : {pending: DPPhotos.pending || 0, total: 0, done: 0, busy: false, error: '', items: []};
     const writes = DPStore.pending(), n = writes + ph.pending, online = navigator.onLine;
     const state = !n ? (online ? 'done' : 'offnone') : !online ? 'offline' : ph.error && !ph.busy ? 'failed' : 'busy';
-    return {n, writes, ph, online, state};
+    const mine = DPStore.tracked ? Math.min(writes, DPStore.tracked()) : writes;
+    return {n, writes, mine, ph, online, state};
   };
   App.syncLine = () => `<div class="syncline" data-syncline role="status" aria-live="polite"></div>`;
   App.drawSync = () => {
     const els = document.querySelectorAll('[data-syncline]'); if (!els.length) return;
     const s = App.syncState(), ph = s.ph, pct = ph.total ? Math.round(ph.done / ph.total * 100) : 0;
-    const main = {done: t('syncNone'), offnone: t('syncNone'), offline: t('syncWaitNet', {n: s.n}), failed: t('syncFailed', {n: s.n}), busy: t('syncUploading', {n: s.n})}[s.state];
+    const main = {done: t('syncNone'), offnone: t('syncNone'), offline: t('syncWaitNet', {n: s.n}), failed: t('syncFailed', {n: s.n}), busy: s.mine || ph.pending ? t('syncUploading', {n: s.mine + ph.pending}) : t('syncChecking')}[s.state];
     const sub = s.state === 'done' ? t('syncAllUp') : s.state === 'offnone' ? t('offline') : s.state === 'offline' ? t('syncSavedHere')
       : s.state === 'failed' ? t('syncWillRetry') : t('syncKeepOpen');
     const ic = {done: 'check', offnone: 'cloudOff', offline: 'cloudOff', failed: 'alert', busy: 'upload'}[s.state];
@@ -310,7 +311,7 @@
     const body = () => { const s = App.syncState();
       const rows = s.ph.items.map(x => `<div class="li"><span class="l-ic ${s.state === 'failed' ? 'red' : 'blue'}">${icon('camera')}</span><span class="l-main"><b>${esc(t('syncPhotoOf', {k: kinds[x.col] ? t(kinds[x.col]) : t('syncRecord')}))}</b><small>${esc(fmt.ago(x.at))}</small></span></div>`).join('');
       return `<div data-syncline class="syncline"></div>
-        ${s.writes ? `<div class="li"><span class="l-ic blue">${icon('file')}</span><span class="l-main"><b>${esc(t('syncWrites', {n: s.writes}))}</b><small>${esc(t('syncWritesSub'))}</small></span></div>` : ''}
+        ${s.writes ? (s.mine ? `<div class="li"><span class="l-ic blue">${icon('file')}</span><span class="l-main"><b>${esc(t('syncWrites', {n: s.mine}))}</b><small>${esc(t('syncWritesSub'))}</small></span></div>` : `<div class="li"><span class="l-ic blue">${icon('refresh')}</span><span class="l-main"><b>${esc(t('syncChecking'))}</b><small>${esc(t('syncCheckingSub'))}</small></span></div>`) : ''}
         ${rows ? `<div class="list">${rows}</div>` : ''}
         ${s.ph.error && s.ph.pending ? `<p class="muted sm">${esc(t('syncLastErr', {e: s.ph.error}))}</p>` : ''}
         <p class="muted sm">${esc(t('syncHow'))}</p>`; };
@@ -333,6 +334,7 @@
   // (then only the page is drawn again, and work waiting on this phone stays safe).
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let refreshing = false;
+  const busyNow = () => !!(document.querySelector('dialog[open]') || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) || document.querySelector('.dash.editing'));
   const hardReload = () => { sessionStorage.setItem('dp.refreshed', '1'); location.reload(); };
   // The phone's own copy of the database can stop answering while the app keeps running (lists opened after that
   // never fill: the dashboard then showed its default layout and no 用量). Closing and opening the app fixed it, so the
@@ -359,6 +361,34 @@
     try { await Promise.race([DP.db.disableNetwork().then(() => DP.db.enableNetwork()), wait(4000)]); } catch (e) {}
     DPPhotos.upload && DPPhotos.upload();
   }, 15000);
+  // The phone's own copy of the database can also stop answering with no error at all (Bryan 12-16 20:38, after a voice
+  // call in another app: lists went empty, one item kept "uploading", closing and opening the app fixed it). Every 20
+  // seconds while the app is on screen, and each time it comes back, the app asks that copy for one small thing. No
+  // answer within 8 seconds means it is stuck: the app opens itself again (like closing and opening it), unless a change
+  // made in this run is still waiting or something is being typed; then it says so and waits for the person.
+  let probing = false, hungShown = 0;
+  const probe = async () => {
+    if (DP.demo || probing || !DP.db || !App.user || document.visibilityState !== 'visible') return;
+    probing = true;
+    let answered = false;
+    const ask = DP.db.collection('prefs').doc(App.user.uid).get({source: 'cache'}).then(() => {}, () => {}).then(() => { answered = true; });
+    await Promise.race([ask, wait(8000)]);
+    probing = false;
+    if (answered || document.visibilityState !== 'visible') return;
+    App.dbBroken = true;
+    logErr('hung', {code: 'hung', message: 'local database did not answer in 8s'}, {writes: DPStore.tracked ? DPStore.tracked() : -1});
+    const last = +sessionStorage.getItem('dp.dbReopen') || 0;
+    const mine = DPStore.tracked ? DPStore.tracked() : 0;
+    if (mine || (DPPhotos.pending || 0) || window.DP_BUSY || busyNow() || Date.now() - last < 60000) {
+      if (Date.now() - hungShown > 60000) { hungShown = Date.now(); toast(t('dbReopenAsk'), 'warn'); }
+      return;
+    }
+    sessionStorage.setItem('dp.dbReopen', String(Date.now())); toast(t('dbReconnect'), 'warn'); setTimeout(hardReload, 900);
+  };
+  if (!DP.demo) {
+    setInterval(probe, 20000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(probe, 1500); });
+  }
   // a read that failed with nobody waiting for it: logged; when it says the phone's database itself broke, the app reopens too
   window.addEventListener('unhandledrejection', ev => { const r = ev && ev.reason; if (!r || r.name !== 'FirebaseError') return;
     if (/indexeddb|terminated|internal assertion/i.test(String(r.message || ''))) DPStore.onWatchErr(r, 'read'); else logErr('read', r); });

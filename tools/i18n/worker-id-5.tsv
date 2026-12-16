@@ -52,3 +52,5 @@ rangeFrom	Dari
 rangeTo	Sampai
 rangeShow	Tampilkan
 rangeNeedBoth	Pilih kedua tanggal
+syncChecking	Memeriksa perubahan tadi dengan server…
+syncCheckingSub	Ini bukan perubahan baru. Jika tidak hilang, app akan membuka ulang sendiri.

@@ -1018,6 +1018,8 @@ DP.words("en", {
 "superAlways": "Super admin always has every permission",
 "supplier": "Supplier",
 "syncAllUp": "Everything is saved to the server",
+"syncChecking": "Checking earlier changes with the server…",
+"syncCheckingSub": "This is not a new change. If it does not go away, the app opens itself again.",
 "syncFailed": "{n} item(s) not uploaded yet",
 "syncHow": "Everything waits safely on this phone and uploads by itself when there is internet and the app is open. If you switch to another app, the upload pauses and carries on when you come back.",
 "syncKeepOpen": "Keep the app open until the upload finishes",

@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.17', date: '2026-12-16', items: {
+    'zh-Hans': ["手机里的资料库如果卡住不回应（列表变空、一项一直在上传），app 会在 20 秒内发现，自己重新打开，不用再关掉 app。有自己还没传上去的更改或正在打字时，会先提醒，不会自己重开。", "上传状态不再把「正在跟服务器确认」算成一个更改，会写清楚这不是新的更改。"],
+    'zh-Hant': ["手機裏的資料庫如果卡住不回應（列表變空、一項一直在上傳），app 會在 20 秒內發現，自己重新打開，不用再關掉 app。有自己還沒傳上去的更改或正在打字時，會先提醒，不會自己重開。", "上傳狀態不再把「正在跟服務器確認」算成一個更改，會寫清楚這不是新的更改。"],
+    en: ["If the phone's own copy of the database gets stuck (lists turn empty, one item keeps uploading), the app notices within 20 seconds and opens itself again, so you no longer need to close it. When your own changes are still waiting or you are typing, it tells you first instead.", "The upload status no longer counts \"checking with the server\" as a change, and says it is not a new change."],
+    ms: ["Jika salinan pangkalan data dalam telefon tersekat (senarai jadi kosong, satu item terus dimuat naik), app akan perasan dalam 20 saat dan membuka semula sendiri, jadi tidak perlu tutup app lagi. Jika ada perubahan anda yang masih menunggu atau anda sedang menaip, app akan beritahu dahulu.", "Status muat naik tidak lagi mengira \"menyemak dengan pelayan\" sebagai perubahan, dan menyatakan ia bukan perubahan baru."],
+  }},
   {v: '1.4.16', date: '2026-12-16', items: {
     'zh-Hans': ["工作列表的时间多了「近 6 个月」「今年」「全部日期」「自选日期」，补录的旧工作（例如 8 月、9 月）现在看得到。时间长的列表默认从新到旧。", "有更改等着上传、手机又有网络，但 45 秒都传不上去时，app 会自己重新连线（跟按「再试一次」一样），等着的更改不会丢。", "补录旧工作：按「派出」后表格会清空，不会再留着上一笔的园地、人和用料。要用上一笔的用料，可以按「复制上次配方」。", "首页「用量记录」：设定按钮移到标题那一排，园地名字有位置完整显示。卡片设了高度时，类别那一排不再被压扁，右边也不再有灰色直线。", "工作列表：「新到旧」按钮放在第一天（例如「今天」）那一行的右边，不再自己占一排。"],
     'zh-Hant': ["工作列表的時間多了「近 6 個月」「今年」「全部日期」「自選日期」，補錄的舊工作（例如 8 月、9 月）現在看得到。時間長的列表默認從新到舊。", "有更改等着上傳、手機又有網絡，但 45 秒都傳不上去時，app 會自己重新連線（跟按「再試一次」一樣），等着的更改不會丟。", "補錄舊工作：按「派出」後表格會清空，不會再留着上一筆的園地、人和用料。要用上一筆的用料，可以按「複製上次配方」。", "首頁「用量記錄」：設定按鈕移到標題那一排，園地名字有位置完整顯示。卡片設了高度時，類別那一排不再被壓扁，右邊也不再有灰色直線。", "工作列表：「新到舊」按鈕放在第一天（例如「今天」）那一行的右邊，不再自己佔一排。"],

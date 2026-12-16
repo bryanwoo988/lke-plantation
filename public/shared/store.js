@@ -130,6 +130,7 @@
     async remove(c, id) { const p = track(ref(c).doc(id).delete()); if (navigator.onLine) await p; else p.catch(failed); },
     // changes saved on this phone before the app was closed (Firestore keeps them on the phone) count as one waiting item
     pending: () => pendingWrites + leftover,
+    tracked: () => pendingWrites,   // only the changes made in this run of the app (no "still checking" item)
     _test: {toDb, fromDb, nested},
     inc: n => firebase.firestore.FieldValue.increment(n), del: () => firebase.firestore.FieldValue.delete(),
     union: (...a) => firebase.firestore.FieldValue.arrayUnion(...a), unionOf: a => firebase.firestore.FieldValue.arrayUnion(...a), removeOf: a => firebase.firestore.FieldValue.arrayRemove(...a),

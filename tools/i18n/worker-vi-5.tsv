@@ -52,3 +52,5 @@ rangeFrom	Từ ngày
 rangeTo	Đến ngày
 rangeShow	Hiển thị
 rangeNeedBoth	Chọn cả hai ngày
+syncChecking	Đang kiểm tra các thay đổi trước với máy chủ…
+syncCheckingSub	Đây không phải thay đổi mới. Nếu không mất đi, app sẽ tự mở lại.

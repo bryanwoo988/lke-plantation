@@ -1018,6 +1018,8 @@ DP.words("zh-Hant", {
 "superAlways": "超級管理員永遠有所有權限",
 "supplier": "供應商",
 "syncAllUp": "全部都已經傳上去了",
+"syncChecking": "正在跟服務器確認之前的更改…",
+"syncCheckingSub": "這不是新的更改。如果一直不消失，app 會自己重新打開。",
 "syncFailed": "{n} 項還沒傳上去",
 "syncHow": "所有資料都安全地存在這部手機裏，有網絡又打開 app 時會自己上傳。切換到別的 app 時上傳會暫停，回來後會繼續。",
 "syncKeepOpen": "上傳完之前請不要關掉 app",
