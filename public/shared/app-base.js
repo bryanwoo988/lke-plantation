@@ -415,7 +415,7 @@
   Promise.all([DP.ready, domReady]).then(() => {
     root.innerHTML = '<div class="boot"><div class="spin"></div></div>';
     DP.onUser(u => {
-      const was = App.user && App.user.uid;
+      const was = App.user && App.user.uid, before = App.user;
       App.user = u;
       if (!u) { started = false; shell = null; stopData(); endPage(); loginUi = DPUI.loginScreen(root, App.cfg.login()); DP.splashDone(); return; }
       if (loginUi) DP.applyTheme();
@@ -426,7 +426,11 @@
         $('#lo').onclick = () => DP.login.out(); DP.splashDone();
         return;
       }
-      if (started && was === u.uid) { // profile changed (name, photo, role) — keep page
+      // what decides the lists, menus and pickers a person gets: when Super Admin changes it while the app is open
+      // (or the phone first opens with an older copy of the profile), start again so it takes effect at once
+      const setup = x => JSON.stringify([x.role || '', x.roleId || '', x.sites || [], x.permOver || {}, x.rolePerms || {}]);
+      const again = started && was === u.uid && before && setup(before) !== setup(u);
+      if (started && was === u.uid && !again) { // profile changed (name, photo) — keep page
         if (rawUsers.length) watchPhones();
         if (shell) { const me = $('[data-me]'); if (me) me.innerHTML = av(u) + `<span class="nm">${esc(DP.uname(u.name))}<small>${esc(L.roleLabel(u, App.settings))}</small></span>`; }
         return;
@@ -436,7 +440,9 @@
       const go = async () => {
         if (DP.demo && window.DPDemo) await DPDemo.seedIfEmpty(u);
         startData(() => {
-          buildShell(); render(); whatsNew(); DP.splashDone();
+          buildShell(); render(); DP.splashDone();
+          if (again) return;
+          whatsNew();
           DP.logLogin(u, App.cfg.name);
           App.cfg.onStart && App.cfg.onStart();
           window.DPPush && DPPush.init();
