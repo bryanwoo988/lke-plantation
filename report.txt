@@ -1,0 +1,2 @@
+workers iphone zh-Hans: 227 buttons pressed
+#newtask covered: "施肥 按区块" covered by .btn | "喷药 按区块" covered by .btn | "上个月" covered by .btn | "下个月" covered by .btn | "AH Ali Hassan 经理" covered by .sendbar | "AK Aung Ko 工人" covered by .sendbar | "BS Budi Santoso 工人" covered by svg
