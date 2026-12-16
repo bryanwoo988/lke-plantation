@@ -361,6 +361,28 @@
     try { await Promise.race([DP.db.disableNetwork().then(() => DP.db.enableNetwork()), wait(4000)]); } catch (e) {}
     DPPhotos.upload && DPPhotos.upload();
   }, 15000);
+  // The link to the server can be dead while the phone still says it is online and nothing is waiting to upload
+  // (Bryan 12-16: opening the app again showed 用量记录 and the work list empty until the app was closed and opened).
+  // iOS freezes the app in the background and the open connection dies quietly; lists opened after that get no answer.
+  // So the link is opened again each time the app comes back after 15 seconds or more away, and whenever a list has
+  // had no first answer for 8 seconds (DPStore.onSlow). At most once in 20 seconds; nothing waiting on the phone is dropped.
+  let linkAt = 0, awayAt = 0;
+  const relink = async (why, c) => {
+    if (DP.demo || !DP.db || !App.user || navigator.onLine === false || Date.now() - linkAt < 20000) return;
+    linkAt = Date.now();
+    if (why) logErr(why, {code: why, message: 'no first answer in 8s'}, {c: c || ''});
+    try { await Promise.race([DP.db.disableNetwork().then(() => DP.db.enableNetwork()), wait(4000)]); } catch (e) {}
+    DPPhotos.upload && DPPhotos.upload();
+  };
+  App.relink = relink;
+  // this phone could not keep its own copy of the database (every opening then starts empty and waits for the server): reported once
+  if (!DP.demo) setTimeout(() => { if (window.DP_NOCACHE) logErr('nocache', {code: window.DP_NOCACHE, message: 'on-phone copy not available'}); }, 12000);
+  DPStore.onSlow = c => relink('slow', c);
+  if (!DP.demo) document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') { awayAt = Date.now(); return; }
+    if (awayAt && Date.now() - awayAt >= 15000) relink();
+    awayAt = 0;
+  });
   // The phone's own copy of the database can also stop answering with no error at all (Bryan 12-16 20:38, after a voice
   // call in another app: lists went empty, one item kept "uploading", closing and opening the app fixed it). Every 20
   // seconds while the app is on screen, and each time it comes back, the app asks that copy for one small thing. No

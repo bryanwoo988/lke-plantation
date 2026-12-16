@@ -98,17 +98,29 @@
   };
   if (!demo && typeof document !== 'undefined') { setTimeout(checkLeft, 2500); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkLeft(); }); }
   const track = p => { pendingWrites++; DPStore.onPending && DPStore.onPending(); return p.finally(() => { pendingWrites--; DPStore.onPending && DPStore.onPending(); }); };
+  // A list that gets no first answer within 8 seconds while the phone says it is online: the link to the server is
+  // most likely dead without saying so (the app was in the background, the phone changed network). Firestore then
+  // holds back even what is already kept on the phone, so the page stays empty. The app is told (DPStore.onSlow)
+  // and opens the link again; what is on the phone shows at once and the newest data follows.
+  const firstWait = c => {
+    let tm = setTimeout(() => { tm = null; if (navigator.onLine !== false) { try { DPStore.onSlow && DPStore.onSlow(c); } catch (x) {} } }, 8000);
+    return () => { if (tm) { clearTimeout(tm); tm = null; } };
+  };
   const fsStore = {
     // a list that stops (or cannot start) tells the app (DPStore.onWatchErr), so it can open the database link again
     watch(c, cb, q, onErr) {
       const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); };
-      try { return build(c, q).onSnapshot({includeMetadataChanges: c === 'taskEntries'}, s => cb(docs(s)), fail); } catch (e) { setTimeout(() => fail(e), 0); return () => {}; }   // later, so a page still being drawn is not called back half-made
+      const got = firstWait(c);
+      try { const un = build(c, q).onSnapshot({includeMetadataChanges: c === 'taskEntries'}, s => { got(); cb(docs(s)); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
+      catch (e) { got(); setTimeout(() => fail(e), 0); return () => {}; }   // later, so a page still being drawn is not called back half-made
     },
     async list(c, q) { return docs(await build(c, q).get()); },
     // onErr given: a failed read is not passed on as "no such record" (the dashboard layout must not fall back to default)
     watchDoc(c, id, cb, onErr) {
       const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); else cb(null); };
-      try { return ref(c).doc(id).onSnapshot(s => cb(s.exists ? fromDb({id: s.id, ...s.data()}) : null), fail); } catch (e) { setTimeout(() => fail(e), 0); return () => {}; }
+      const got = firstWait(c);
+      try { const un = ref(c).doc(id).onSnapshot(s => { got(); cb(s.exists ? fromDb({id: s.id, ...s.data()}) : null); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
+      catch (e) { got(); setTimeout(() => fail(e), 0); return () => {}; }
     },
     async get(c, id) { const s = await ref(c).doc(id).get(); return s.exists ? fromDb({id, ...s.data()}) : null; },
     // writes resolve right away when offline (Firestore queues them); the promise only tracks the upload

@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.19', date: '2026-12-16', items: {
+    'zh-Hans': ["app 放在后台 15 秒以上再回来时，会自己重新连线一次，拿最新的资料。", "列表 8 秒都没有回应、手机又有网络时，app 会自己重新连线，不用关掉 app。", "手机存不了自己的资料副本时，app 会把原因报给服务器，方便查出列表空白的原因。"],
+    'zh-Hant': ["app 放在後台 15 秒以上再回來時，會自己重新連線一次，拿最新的資料。", "列表 8 秒都沒有回應、手機又有網絡時，app 會自己重新連線，不用關掉 app。", "手機存不了自己的資料副本時，app 會把原因報給服務器，方便查出列表空白的原因。"],
+    en: ["When the app comes back after 15 seconds or more in the background, it reconnects once by itself to get the newest data.", "When a list gets no answer for 8 seconds while the phone is online, the app reconnects by itself, so you do not need to close it.", "When the phone cannot keep its own copy of the data, the app reports the reason to the server, to help find why lists turn empty."],
+    ms: ["Apabila app kembali selepas 15 saat atau lebih di latar belakang, ia menyambung semula sendiri sekali untuk mendapatkan data terbaru.", "Apabila senarai tidak mendapat jawapan selama 8 saat sedangkan telefon dalam talian, app menyambung semula sendiri, jadi tidak perlu tutup app.", "Apabila telefon tidak dapat menyimpan salinan datanya sendiri, app melaporkan sebabnya kepada pelayan, untuk membantu mencari punca senarai kosong."],
+  }},
   {v: '1.4.18', date: '2026-12-16', items: {
     'zh-Hans': ["用量记录的条形图换了新样式：每样东西一行，名字、用量和占多少百分比在上面，下面一条长条；多的排前面，每样东西颜色不同，每个单位有总数。手机、平板、电脑都排得整齐。"],
     'zh-Hant': ["用量記錄的條形圖換了新樣式：每樣東西一行，名字、用量和佔多少百分比在上面，下面一條長條；多的排前面，每樣東西顏色不同，每個單位有總數。手機、平板、電腦都排得整齊。"],

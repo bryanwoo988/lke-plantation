@@ -127,7 +127,7 @@
     if (firebase.storage) storage = firebase.storage();
     // keep data on the phone so the app works without signal; writes wait and upload later
     try { db.settings({cacheSizeBytes: 100 * 1048576, merge: true}); } catch (e) {}   // room for a busy season (the default is 40 MB)
-    db.enablePersistence({synchronizeTabs: true}).catch(() => {});
+    db.enablePersistence({synchronizeTabs: true}).catch(e => { window.DP_NOCACHE = String((e && (e.code || e.message)) || e).slice(0, 80); });   // kept so the app can report that this phone runs without its own copy
   }
   async function callFn(name, data) {
     const url = `https://${window.FUNCTIONS_REGION}-${cfg.projectId}.cloudfunctions.net/${name}`;
