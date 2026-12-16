@@ -48,4 +48,12 @@ for (const [w, h, n] of [[375, 812, 'ub-phone'], [820, 1180, 'ub-tablet'], [1366
 }
 await p.setViewport({width: 375, height: 812, deviceScaleFactor: 2, isMobile: true, hasTouch: true});
 await p.evaluate(async () => { const k = 'dp.usageView.' + App.user.uid, v = {type: 'bar', color: 'multi', nums: false}; localStorage.setItem(k, JSON.stringify(v)); await DPStore.set('prefs', App.user.uid, {usageView: v}); App.go('dash'); }); await sleep(1800); await shotCard('ub-nonum');
+// 新工作 page on a 375-wide phone (a check flagged a possible overlap: type buttons, month buttons, names)
+for (const lg of ['zh-Hans', 'en']) {
+  await p.setViewport({width: 375, height: 812, deviceScaleFactor: 2, isMobile: true, hasTouch: true});
+  await p.evaluate(async l => { await DP.setLang(l); App.go('newtask'); }, lg); await sleep(1500);
+  await p.screenshot({path: `shots-out/nt-${lg}-1.png`, fullPage: true});
+  await tap('[data-ty="spray"]'); await sleep(900);
+  await p.screenshot({path: `shots-out/nt-${lg}-2.png`, fullPage: true});
+}
 await b.close();
