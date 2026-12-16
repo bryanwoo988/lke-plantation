@@ -28,6 +28,12 @@ const c6 = x => String(x || '').slice(0, 6);
     for (const d of all) { const l = (await db.collection('logins').where('uid', '==', d.id).get()).docs.map(x => x.data()).sort((a, b) => b.at - a.at).slice(0, 3);
       console.log('logins', u, l.map(x => ts(x.at) + ' ' + x.app + ' ' + br(x.ua)).join(' | ')); }
   }
+  // what changed the test account today (role changes), and the fields the database rules read for it
+  const au = await db.collection('audit').where('at', '>=', Date.now() - 864e5).get();
+  au.docs.map(d => d.data()).filter(a => String(a.target || '').startsWith('gAWkCv') || JSON.stringify(a.detail || {}).includes('gAWkCv')).sort((a, b) => a.at - b.at)
+    .forEach(a => console.log('audit', ts(a.at), a.action, 'by', c6(a.by), 'role=' + ((a.detail || {}).role || (a.detail || {}).to || ''), Object.keys(a.detail || {}).join(',')));
+  const ud = (await db.collection('users').get()).docs.find(d => d.id.startsWith('gAWkCv'));
+  if (ud) { const v = ud.data(); console.log('userdoc gAWkCv role=' + v.role, 'active=' + v.active, 'permOver=' + JSON.stringify(v.permOver || {}), 'rolePerms=' + JSON.stringify(v.rolePerms || null), 'upd=' + ts(v.updatedAt), 'sites=' + (v.sites || []).length); }
   const us = await db.collection('users').get();
   us.forEach(u => { const v = u.data(); console.log('user', c6(u.id), 'role=' + v.role, 'active=' + v.active); });
 })().catch(e => { console.error('ERR', e.message); process.exit(1); });
