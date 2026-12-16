@@ -101,8 +101,9 @@
         body.innerHTML = itemBar + `<p class="muted sm uselead">${esc(t('usageCount', {n: l.length}))}</p><div class="card pad0"><div class="list">${l.map(m => { const i = itemOf(m.item) || {name: '?'}; const h = m.date !== day ? `<div class="li-h">${esc(fmt.date(m.date))}</div>` : ''; day = m.date;
           return h + `<div class="li tap" data-mv="${esc(m.id)}"><span class="l-ic ${i.kind === 'pesticide' ? 'amber' : 'green'}">${icon(kindIcon(i.kind))}</span>
           <span class="l-main"><b>${esc(L.itemName(i))} · ${fmt.n(m.qty, 3)} ${esc(unitName(i.unit || ''))}</b><small>${esc(useLine(m))}</small></span>
-          <span class="l-end">${m.task ? `<a class="btn sm ghost ico" href="#/task?id=${esc(m.task)}">${icon('tasks')}</a>` : ''}</span></div>`; }).join('')}</div></div>`;
-        $$('[data-mv]', body).forEach(r => r.onclick = e => { if (e.target.closest('a')) return; const m = uses.find(x => x.id === r.dataset.mv); if (m) moveSheet('out', m.site, m); });
+          <span class="l-end">${m.task ? `<a class="btn sm ghost ico" href="#/task?id=${esc(m.task)}">${icon('tasks')}</a>` : ''}<button class="btn sm ghost ico" data-cp="${esc(m.id)}" aria-label="${esc(t('copyRecord'))}" title="${esc(t('copyRecord'))}">${icon('copy')}</button></span></div>`; }).join('')}</div></div>`;
+        $$('[data-mv]', body).forEach(r => r.onclick = e => { if (e.target.closest('a,button')) return; const m = uses.find(x => x.id === r.dataset.mv); if (m) moveSheet('out', m.site, m); });
+        $$('[data-cp]', body).forEach(b => b.onclick = () => { const m = uses.find(x => x.id === b.dataset.cp); if (m) moveSheet('out', m.site, null, m); });
       } else {
         // totals of the month: one row per item; columns = gardens (all gardens) or blocks (one garden)
         const byCol = st.site ? 'block' : 'site';
@@ -132,7 +133,8 @@
   window.stockMoveLine = moveLine;
   // in / out form. Only item, quantity and date are always asked; the rest follows Settings > Store.
   // m = an existing record to edit (past records can be added and corrected later).
-  function moveSheet(dir, site, m) {
+  // src = a record to copy: the new record starts with its item, amount, garden, block and notes, dated the next day (today at the latest)
+  function moveSheet(dir, site, m, src) {
     // usage mode: the garden is always asked and the block can be picked; nobody has to build the item list first (a new item can be typed right here)
     const use = App.usageMode() && dir === 'out';
     const md = f => use && (f === 'site' || f === 'block') ? (sfMode(f) === 'required' ? 'required' : 'optional') : sfMode(f), show = f => md(f) !== 'off', req = f => md(f) === 'required';
@@ -140,7 +142,9 @@
     const ph = f => req(f) ? '' : ` placeholder="${esc(t('optional'))}"`;
     const custom = (App.settings.stockCustom || []).filter(c => c.mode !== 'off');
     const sups = [...new Set(allMoves.filter(x => x.supplier).sort((a, b) => (b.at || 0) - (a.at || 0)).map(x => x.supplier))].slice(0, 30);
-    const v = m || {};
+    const v = m || src || {};
+    const day0 = m ? m.date : src && src.date ? [DP.addDays(src.date, 1), DP.today()].sort()[0] : DP.today();
+    const multi = !m && dir === 'out';   // a new usage record can cover several days: one record per day
     const st0 = v.site != null ? v.site : (site || App.site());
     const people = App.users.filter(u => u.active !== false).sort((a, b) => String(a.name).localeCompare(String(b.name)));
     const units = App.settings.units || [], kinds = App.settings.stockKinds || STOCK_BUILTIN;
@@ -151,15 +155,17 @@
         <label class="field"><span>${esc(t('unit'))}</span><select name="nunit">${units.map(u => `<option value="${esc(u)}">${esc(unitName(u))}</option>`).join('')}</select></label></div><small class="muted">${esc(t('newItemHint'))}</small></div>
       <div class="grid2">
       <label class="field"><span>${esc(t('quantity'))}<em>*</em> <small data-u></small></span><input name="qty" type="number" min="0" step="any" inputmode="decimal" value="${esc(v.qty ?? '')}"></label>
-      <label class="field"><span>${esc(t('date'))}<em>*</em></span><input name="date" type="date" value="${esc(v.date || DP.today())}" max="${DP.today()}"><small>${esc(t('backfillHint'))}</small></label>
+      <label class="field"><span>${esc(t('date'))}<em>*</em></span><input name="date" type="date" value="${esc(day0)}" max="${DP.today()}"><small>${esc(t('backfillHint'))}</small></label>
+      ${multi ? `<label class="field"><span>${esc(t('dateTo'))}</span><input name="date2" type="date" max="${DP.today()}"><small>${esc(t('dateToHint'))}</small></label>` : ''}
       ${show('site') ? `<label class="field">${lab('site', 'site')}<select name="site"><option value="">—</option>${App.mySites().map(x => `<option value="${esc(x)}"${x === st0 ? ' selected' : ''}>${esc(App.siteName(x))}</option>`).join('')}</select></label>` : ''}
       ${show('block') ? `<label class="field">${lab('block', 'block')}<select name="block"></select></label>` : ''}
       ${show('supplier') && dir === 'in' ? `<label class="field">${lab('supplier', 'supplier')}<input name="supplier" list="dp-sups" autocomplete="off" value="${esc(v.supplier || '')}"${ph('supplier')}><datalist id="dp-sups">${sups.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>` : ''}
       ${show('person') ? `<label class="field">${lab(dir === 'in' ? 'receivedBy' : 'takenBy', 'person')}<select name="person"><option value="">—</option>${people.map(u => `<option value="${esc(u.id)}"${v.person === u.id ? ' selected' : ''}>${esc(u.name || DP.showPhone(u.phone || ''))}</option>`).join('')}</select></label>` : ''}
       ${custom.map(c => `<label class="field"><span>${esc(c.name)}${c.mode === 'required' ? '<em>*</em>' : ''}</span><input data-cx="${esc(c.id)}" value="${esc((v.extra || {})[c.id] || '')}"${c.mode === 'required' ? '' : ` placeholder="${esc(t('optional'))}"`}></label>`).join('')}</div>
+      ${multi ? '<p class="sm dayline" data-days hidden></p>' : ''}
       ${show('note') ? `<label class="field">${lab('note', 'note')}<input name="note" value="${esc(v.note || '')}" placeholder="${esc(req('note') ? t(dir === 'in' ? 'stockInNotePh' : 'stockOutNotePh') : t('optional'))}"></label>` : ''}
       ${m && m.edits && m.edits.length ? `<p class="muted sm">${esc(m.edits.slice(-3).map(e => t('editedBy', {n: App.userName(e.by)}) + ' ' + fmt.date(DP.ymd(new Date(e.at)))).join(' · '))}</p>` : ''}`,
-      foot: `${m ? `<button class="btn ghost danger" data-del>${icon('trash')}</button>` : ''}<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
+      foot: `${m ? `<button class="btn ghost danger" data-del>${icon('trash')}</button><button class="btn ghost" data-cp>${icon('copy')}${esc(t('copyRecord'))}</button>` : ''}<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
     const unit = () => { const sel = s.q('[name=item]').value, nu = sel === '__new'; s.q('[data-newitem]').hidden = !nu;
       const u = nu ? s.q('[name=nunit]').value : (App.stockItems.find(x => x.id === sel) || {}).unit; s.q('[data-u]').textContent = u ? '(' + unitName(u) + ')' : ''; };
     s.q('[name=nunit]').onchange = unit;
@@ -168,9 +174,26 @@
     const fillBlocks = () => { if (!bSel) return; const st = sSel ? sSel.value : st0; bSel.innerHTML = `<option value="">—</option>` + App.blocksOf(st).map(b => `<option value="${esc(b.id)}"${v.block === b.id ? ' selected' : ''}>${esc(b.name)}</option>`).join(''); };
     if (sSel) sSel.onchange = fillBlocks; fillBlocks();
     const val = n => { const e = s.q(`[name=${n}]`); return e ? e.value.trim() : ''; };
+    // the days this record covers: [from] alone, or every day from..to (at most 62); a string = what is wrong
+    const dayList = () => {
+      const a = s.q('[name=date]').value, b0 = multi ? s.q('[name=date2]').value : '', b = b0 > DP.today() ? DP.today() : b0;
+      if (!a || !b || b === a) return a ? [a] : [];
+      if (b < a) return t('dateToBefore');
+      const l = []; for (let d = a; d <= b && l.length <= 62; d = DP.addDays(d, 1)) l.push(d);
+      return l.length > 62 ? t('dateToMax', {n: 62}) : l;
+    };
+    const showDays = () => { const el = s.q('[data-days]'); if (!el) return; const l = dayList(); const many = typeof l !== 'string' && l.length > 1;
+      el.hidden = !(typeof l === 'string' || many); el.classList.toggle('bad', typeof l === 'string');
+      if (typeof l === 'string') { el.textContent = l; return; }
+      if (!many) return;
+      const q = +s.q('[name=qty]').value || 0, sel = s.q('[name=item]').value, u = unitName((sel === '__new' ? s.q('[name=nunit]').value : (App.stockItems.find(x => x.id === sel) || {}).unit) || '');
+      el.textContent = t('usageDaysLine', {n: l.length, q: fmt.n(q, 3), u, total: fmt.n(Math.round(q * l.length * 1000) / 1000, 3)}); };
+    if (multi) { ['date', 'date2', 'qty', 'item', 'nunit'].forEach(n => { const e = s.q(`[name=${n}]`); if (e) e.addEventListener('input', showDays), e.addEventListener('change', showDays); }); showDays(); }
+    const cp = s.q('[data-cp]'); if (cp) cp.onclick = () => { s.close(); moveSheet(dir, m.site, null, m); };
     s.q('[data-ok]').onclick = async () => {
       const qty = +s.q('[name=qty]').value; if (!(qty > 0)) return toast(t('enterQty'), true);
       const date = s.q('[name=date]').value; if (!date) return toast(t('enterDate'), true);
+      const days = dayList(); if (typeof days === 'string') return toast(days, true);
       let item = s.q('[name=item]').value, newItem = null;
       if (item === '__new') {
         const name = s.q('[name=nname]').value.trim(); if (!name) return toast(t('enterName'), true);
@@ -190,6 +213,11 @@
         await DPStore.set('stockMoves', m.id, d); App.audit('stockMoveEdit', m.id, {qty, item: d.item});
       } else {
         Object.assign(d, {by: App.user.uid, at: Date.now()});
+        if (days.length > 1) {
+          for (const dt of days) await DPStore.add('stockMoves', {...d, date: dt});
+          App.audit('stockOut', d.item, {qty, site: d.site || '', days: days.length});
+          s.close(); return toast(t('usageSavedN', {n: days.length}));
+        }
         await DPStore.add('stockMoves', d); App.audit('stock' + (dir === 'in' ? 'In' : 'Out'), d.item, {qty, site: d.site || ''});
       }
       s.close(); toast(t('saved'));

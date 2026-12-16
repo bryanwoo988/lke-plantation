@@ -1387,3 +1387,7 @@ dialog.mk::backdrop{background:#000}
 .msug>button[data-newi]{justify-content:flex-start;color:var(--accent)}
 .msug>span{padding:10px 12px;font-size:13px}
 @media (max-width:380px){.mrow .mqty{flex-basis:108px;width:108px}}
+
+/* 1.4.9: usage record over several days */
+.dayline{margin:2px 0 10px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-weight:600}
+.dayline.bad{background:var(--bad-soft);color:var(--bad)}

@@ -183,3 +183,13 @@ itemAliasPh	e.g. Alanda (optional)	例如 Alanda（可不填）	cth. Alanda (pil
 backfillDone	Already done (record a past task)	已经做完了（补录）	Sudah siap (rekod tugas lalu)
 backfillDoneNote	Saved as finished on these past dates, by the people chosen. The materials go into Usage Records on those days.	会直接记成已完成，日期就是上面的日子，做的人就是选的人；用料会记在那几天的用量记录	Disimpan sebagai siap pada tarikh lalu ini, oleh pekerja yang dipilih. Bahan masuk ke Rekod Penggunaan pada hari-hari itu.
 backfillSaved	{n} task(s) recorded. You can enter the next one.	已补录 {n} 个任务，可以接着填下一笔	{n} tugas direkod. Anda boleh isi yang seterusnya.
+# 1.4.9: copy a usage record, one usage record over several days
+copyRecord	Copy	复制	Salin
+dateTo	To date	到哪天	Hingga tarikh
+dateToHint	Only for several days: one record per day	填好几天才选：每天记一笔	Hanya untuk beberapa hari: satu rekod sehari
+dateToBefore	The end date is before the start date	结束日期在开始日期之前	Tarikh akhir sebelum tarikh mula
+dateToMax	At most {n} days at once	一次最多 {n} 天	Paling banyak {n} hari sekali gus
+usageDaysLine	{n} days × {q} {u} = {n} records, {total} {u} in all	{n} 天 × {q} {u} = {n} 笔，共 {total} {u}	{n} hari × {q} {u} = {n} rekod, jumlah {total} {u}
+usageSavedN	Saved {n} records	已存 {n} 笔	{n} rekod disimpan
+a_stockIn	Recorded stock in	记录入库	Rekod stok masuk
+a_stockOut	Recorded usage or stock out	记录用量或出库	Rekod penggunaan atau stok keluar
