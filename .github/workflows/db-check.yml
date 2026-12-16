@@ -16,4 +16,5 @@ jobs:
           cd functions && npm install --silent && cd ..
           NODE_PATH=functions/node_modules node tools/check/db-count.js
           NODE_PATH=functions/node_modules node tools/check/db-dash.js
+          NODE_PATH=functions/node_modules node tools/check/db-people.js
           shred -u "$RUNNER_TEMP/sa.json"
