@@ -765,6 +765,7 @@ DP.words("zh-Hant", {
 "pickType": "選工作類型",
 "pickTypeShort": "選工作",
 "pin": "置頂",
+"pinSeeMap": "在地圖上看位置",
 "pinTop": "置頂",
 "pk_disease": "病害",
 "pk_fruitDrop": "落果",

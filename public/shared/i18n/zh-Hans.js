@@ -765,6 +765,7 @@ DP.words("zh-Hans", {
 "pickType": "选工作类型",
 "pickTypeShort": "选工作",
 "pin": "置顶",
+"pinSeeMap": "在地图上看位置",
 "pinTop": "置顶",
 "pk_disease": "病害",
 "pk_fruitDrop": "落果",

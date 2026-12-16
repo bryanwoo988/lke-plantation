@@ -1463,3 +1463,13 @@ dialog.mk::backdrop{background:#000}
 .rph img{width:100%;height:100%;object-fit:cover;display:block}
 .tbl .rph{width:34px;height:34px}
 .wfin{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+/* 1.4.11: who did a work session (photo + name) and its location pin */
+.av.xs{width:20px;height:20px;font-size:9px}
+.swho{display:flex;align-items:center;gap:6px;margin:3px 0 1px}
+.swho b{font-weight:600;font-size:13px;color:var(--ink-2)}
+.tl .spinbtn{flex:none;align-self:center;width:40px;height:40px;border-radius:12px;border:0;display:grid;place-items:center;background:var(--surface-2);cursor:pointer;position:relative}
+.tl .spinbtn svg.i{width:24px;height:24px;stroke-width:2.6}
+.tl .spinbtn.in{color:#2a7cff;background:rgba(42,124,255,.12)}
+.tl .spinbtn.out{color:#e0393e;background:rgba(224,57,62,.12)}
+.tl .spinbtn.none{color:var(--ink-3);cursor:default}
+.tl .spinbtn.none::after{content:"";position:absolute;width:26px;height:2.5px;background:currentColor;border-radius:2px;transform:rotate(-45deg)}

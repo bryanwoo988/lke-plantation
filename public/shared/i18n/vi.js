@@ -630,6 +630,7 @@ DP.words("vi", {
 "pickSites": "Hãy chọn ít nhất một vườn",
 "pickType": "Chọn loại việc",
 "pin": "Ghim",
+"pinSeeMap": "Xem vị trí trên bản đồ",
 "pinTop": "Ghim lên đầu",
 "pk_disease": "Bệnh cây",
 "pk_fruitDrop": "Rụng trái",

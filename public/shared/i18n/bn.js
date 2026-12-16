@@ -630,6 +630,7 @@ DP.words("bn", {
 "pickSites": "অন্তত একটি বাগান বেছে নিন",
 "pickType": "কাজ বেছে নিন",
 "pin": "পিন",
+"pinSeeMap": "মানচিত্রে জায়গা দেখুন",
 "pinTop": "উপরে পিন করুন",
 "pk_disease": "রোগ",
 "pk_fruitDrop": "ফল ঝরে পড়া",

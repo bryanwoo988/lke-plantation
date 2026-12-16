@@ -15,3 +15,4 @@ gpsWhy_denied	တည်နေရာ ခွင့်မပြုထား
 gpsWhy_timeout	အချိန်မီ signal မရ
 gpsWhy_unavailable	တည်နေရာ ပိတ်ထား
 gpsDeniedHelp	ဤဖုန်းက app ကို တည်နေရာ သုံးခွင့်မပေးပါ။ ဖုန်း setting တွင် Location ဖွင့်ပြီး browser နှင့် ဤ site ကို ခွင့်ပြုပါ။ အချိန်ကို မှတ်ထားပါသည်။
+pinSeeMap	မြေပုံပေါ်တွင် နေရာကြည့်ရန်

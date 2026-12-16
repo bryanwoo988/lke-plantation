@@ -765,6 +765,7 @@ DP.words("ms", {
 "pickType": "Pilih kerja",
 "pickTypeShort": "pilih kerja",
 "pin": "Pin",
+"pinSeeMap": "Lihat tempat di peta",
 "pinTop": "Pin di atas",
 "pk_disease": "Penyakit",
 "pk_fruitDrop": "Buah gugur",

@@ -222,6 +222,7 @@
       on('[data-copy]', () => { COPY = tk; App.go('newtask', {copy: tk.id}); });
       on('[data-vedit]', () => valuesSheet(tk));
       on('[data-matedit]', () => TaskMats.editSheet(tk));
+      PC.wireSessPins(el, tk);
       on('[data-smap]', () => PC.pointsMap(L.typeName(ty), sessions.flatMap(s => [s.startGps && {...s.startGps, label: t('start') + ' ' + fmt.time(s.startAt), color: '#2fae6f'}, s.endGps && {...s.endGps, label: t('finish') + ' ' + fmt.time(s.endAt), color: '#e0393e'}]).filter(Boolean), App.blocksOfTask(tk)));
       $$('[data-eedit]', el).forEach(b => b.onclick = () => entrySheet(tk, b.dataset.eedit));
       $$('[data-epin]', el).forEach(b => b.onclick = () => { const e = tk.entries[b.dataset.epin]; PC.pointsMap(L.treeCode(e.tree), [{...e.gps, label: L.treeCode(e.tree)}]); });
@@ -244,10 +245,10 @@
     // the place: the block it was in or near; with a location but no block outline nearby, the location itself; else why there is none
     const why = e => e && e !== 'nogps' ? ' (' + esc(t('gpsWhy_' + e)) + ')' : '';
     const where = (w, g, e) => w ? (w.inside ? esc(App.blockName(w.block)) : esc(t('nearBlock', {b: App.blockName(w.block), m: w.dist}))) : g ? PC.gpsLink(g) : esc(t('noGps')) + why(e);
-    return `<div class="tl"><span class="tl-ic">${icon('play')}</span><div class="tl-b"><b>${esc(App.userName(s.by))}</b>
+    return `<div class="tl"><span class="tl-ic">${icon('play')}</span><div class="tl-b">${PC.sessWho(s)}
       <small>${esc(t('start'))} ${esc(fmt.dt(s.startAt))} · <span class="${f.includes('startOutside') ? 'bad' : ''}">${where(s.startBlock, s.startGps, s.startGpsErr)}</span></small>
       ${s.endAt ? `<small>${esc(t('finish'))} ${esc(fmt.dt(s.endAt))} · <span class="${f.includes('endOutside') ? 'bad' : ''}">${where(s.endBlock, s.endGps, s.endGpsErr)}</span>${s.percent != null ? ` · ${esc(String(s.percent))}%` : ''}</small>` : `<small class="warn">${esc(t('stillWorking'))}</small>`}
-      ${f.filter(x => x !== 'startNear').length ? `<small class="bad">${icon('flag')} ${esc(t('outsideNote'))}</small>` : ''}</div></div>`;
+      ${f.filter(x => x !== 'startNear').length ? `<small class="bad">${icon('flag')} ${esc(t('outsideNote'))}</small>` : ''}</div>${PC.sessPin(tk, s)}</div>`;
   }
   function historyHtml(tk, edits) {
     const ev = [{at: tk.createdAt, ic: 'plus', txt: t('h_created', {who: DP.uname(tk.byName) || App.userName(tk.by)})}];
@@ -337,7 +338,7 @@
   // ---------------- new task ----------------
   App.page('newtask', {title: 'newTask', icon: 'plus', nav: 'tasks', perm: 'assign', render(el, p) {
     const st = {type: p.type || '', site: p.site || App.site(), sites: [p.site || App.site()].filter(Boolean), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null, plan: {}, recipe: false, from: null, wfin: false};
-    let med = null, pick = 'end', calMon = st.date.slice(0, 7), guideTo = null;
+    let med = null, pick = p.date && !p.copy ? 'end' : 'start', calMon = st.date.slice(0, 7), guideTo = null;
     const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
     // 复制任务: the same work, garden, blocks, people and 用料, starting the day after the old one ended, for as many days
     const copyFrom = tk => {

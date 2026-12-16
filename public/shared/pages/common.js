@@ -352,6 +352,19 @@
 
   // ---------- GPS ----------
   C.gpsLink = g => g && typeof g.lat === 'number' ? `<a class="gps" href="${C.dirUrl(g)}" target="_blank" rel="noopener" title="${esc(t('goHere'))}">${icon('pin')}${g.lat.toFixed(6)}, ${g.lng.toFixed(6)}${g.acc ? ` <small>±${Math.round(g.acc)}m</small>` : ''}</a>` : `<span class="muted">${esc(t('noGps'))}</span>`;
+  // one work session: who did it (photo + name) and a location pin on the right
+  // blue = inside the block (or no outline to check against), red = outside the block, grey with a line = no location
+  C.sessWho = s => { const u = App.userOf(s.by) || {id: s.by, name: App.userName(s.by)}; return `<span class="swho">${DPUI.av(u, 'xs')}<b>${esc(App.userName(s.by))}</b></span>`; };
+  C.sessPin = (tk, s) => {
+    const g = s.startGps || s.endGps, out = L.sessionFlags(tk, s).some(x => x === 'startOutside' || x === 'endOutside');
+    const cls = !g ? 'none' : out ? 'out' : 'in', lab = t(!g ? 'noGps' : out ? 'notInBlock' : 'pinSeeMap');
+    return `<button type="button" class="spinbtn ${cls}" data-spin="${esc(s.id)}" ${g ? '' : 'disabled'} aria-label="${esc(lab)}" title="${esc(lab)}">${icon('pin')}</button>`;
+  };
+  C.wireSessPins = (root, tk) => root.querySelectorAll('[data-spin]').forEach(b => b.onclick = () => {
+    const s = L.sessionList(tk).find(x => x.id === b.dataset.spin); if (!s) return;
+    const pts = [s.startGps && {...s.startGps, label: t('start') + ' ' + fmt.time(s.startAt), color: '#2a7cff'}, s.endGps && {...s.endGps, label: t('finish') + ' ' + fmt.time(s.endAt), color: '#e0393e'}].filter(Boolean);
+    if (pts.length) C.pointsMap(App.userName(s.by) + ' · ' + fmt.time(s.startAt) + (s.endAt ? ' – ' + fmt.time(s.endAt) : ''), pts, App.blocksOfTask(tk));
+  });
   C.pointsMap = (title, pts, polys = []) => {
     const s = sheet({title, wide: true, body: '<div class="mapbox" style="height:min(60vh,480px)"></div>'});
     setTimeout(() => {

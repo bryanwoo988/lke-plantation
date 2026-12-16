@@ -630,6 +630,7 @@ DP.words("id", {
 "pickSites": "Pilih minimal satu kebun",
 "pickType": "Pilih pekerjaan",
 "pin": "Sematkan",
+"pinSeeMap": "Lihat tempat di peta",
 "pinTop": "Sematkan di atas",
 "pk_disease": "Penyakit",
 "pk_fruitDrop": "Buah rontok",

@@ -245,7 +245,10 @@
     }));
     unsubs.push(DPStore.watch('blocks', l => { App.blocks = l.filter(x => !x.deleted); first('b'); emit(); }));
     if (DP.isManager(App.user)) { need++; unsubs.push(DPStore.watch('users', l => { rawUsers = l; mergePhones(); watchPhones(); first('u'); emit(); })); }
-    else App.users = [{id: App.user.uid, ...App.user}];
+    else {   // workers see each other's names and photos on shared work (no phone numbers: those stay in contacts)
+      App.users = [{id: App.user.uid, ...App.user}];
+      unsubs.push(DPStore.watch('users', l => { rawUsers = l.filter(u => !u.deleted).map(u => ({id: u.id, name: u.name, photo: u.photo, role: u.role, active: u.active})); if (!rawUsers.some(u => u.id === App.user.uid)) rawUsers.push({id: App.user.uid, ...App.user}); App.users = rawUsers; emit(); }));
+    }
     unsubs.push(() => { phoneOff(); rawUsers = []; });
     unsubs.push(DPStore.watch('stockItems', l => { App.stockItems = l.filter(x => !x.deleted).sort((a, b) => String(a.name).localeCompare(b.name)); emit(); }));
     unsubs.push(DPStore.watch('notifs', l => {

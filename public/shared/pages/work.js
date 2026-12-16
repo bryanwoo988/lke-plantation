@@ -62,7 +62,7 @@
             <button class="btn danger lg block" data-finish>${icon('flag')}${esc(t('finish'))}</button></div>`
           : `<button class="btn primary lg block bigbtn" data-start>${icon('play')}<span>${esc(t(ss.length ? 'startAgain' : 'start'))}<small>${esc(t('gpsNote'))}</small></span></button>`) : ''}
         ${ss.length ? `<div class="timeline" style="margin-top:14px">${ss.map(s => `<div class="tl"><span class="tl-ic">${icon(s.endAt ? 'check' : 'clock')}</span><div class="tl-b"><b>${esc(fmt.time(s.startAt))} – ${s.endAt ? esc(fmt.time(s.endAt)) : '…'}</b>
-          <small>${esc(App.userName(s.by))}${s.percent != null ? ' · ' + s.percent + '%' : ''}${L.isOutside(tk, s.startBlock) ? ' · ' + esc(t('notInBlock')) : ''}${!s.startGps ? ' · ' + esc(t('noGps')) + (s.startGpsErr && s.startGpsErr !== 'nogps' ? ' (' + esc(t('gpsWhy_' + s.startGpsErr)) + ')' : '') : ''}</small></div></div>`).join('')}</div>` : ''}
+          ${PC.sessWho(s)}<small>${[s.percent != null ? s.percent + '%' : '', L.isOutside(tk, s.startBlock) ? esc(t('notInBlock')) : '', !s.startGps ? esc(t('noGps')) + (s.startGpsErr && s.startGpsErr !== 'nogps' ? ' (' + esc(t('gpsWhy_' + s.startGpsErr)) + ')' : '') : ''].filter(Boolean).join(' · ')}</small></div>${PC.sessPin(tk, s)}</div>`).join('')}</div>` : ''}
       </div>`;
     }
     function treePart(tk, ty, entries, editable) {
@@ -110,6 +110,7 @@
       on('[data-showall]', () => { showAll = true; draw(); });
       on('[data-back]', () => App.back('home'));
       PC.wirePhotos(el, tk, {col: 'tasks', id: tk.id});
+      PC.wireSessPins(el, tk);
       on('[data-start]', async e => {
         busy = true; e.currentTarget.disabled = true; e.currentTarget.querySelector('span').firstChild.textContent = t('readingGps');
         const r = await TaskOps.start(tk); busy = false; draw();

@@ -765,6 +765,7 @@ DP.words("en", {
 "pickType": "Choose the work",
 "pickTypeShort": "pick the work",
 "pin": "Pin",
+"pinSeeMap": "See the place on the map",
 "pinTop": "Pin to the top",
 "pk_disease": "Disease",
 "pk_fruitDrop": "Fruit dropping",
