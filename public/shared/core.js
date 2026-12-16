@@ -123,7 +123,7 @@
     firebase.initializeApp(cfg);
     auth = firebase.auth(); db = firebase.firestore();
     // test copies only (tools/shots/live.mjs): the local Firebase emulators instead of the real project
-    if (window.DP_EMU) { db.useEmulator(location.hostname, 8080); auth.useEmulator('http://' + location.hostname + ':9099', {disableWarnings: true}); }
+    if (window.DP_EMU) { db.useEmulator('127.0.0.1', 8080); auth.useEmulator('http://127.0.0.1:9099', {disableWarnings: true}); }
     if (firebase.storage) storage = firebase.storage();
     // keep data on the phone so the app works without signal; writes wait and upload later
     try { db.settings({cacheSizeBytes: 100 * 1048576, merge: true}); } catch (e) {}   // room for a busy season (the default is 40 MB)
