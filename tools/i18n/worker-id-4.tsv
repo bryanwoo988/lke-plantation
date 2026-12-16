@@ -43,7 +43,7 @@ mkDiscardAsk	Keluar tanpa menyimpan tanda?
 mkDiscard	Keluar
 mkHint	Pilih bentuk lalu gambar di foto. Dua jari untuk memperbesar.
 mkTextAsk	Teks di foto
-mkTextPh	mis. lubang penggerek batang
+mkTextPh	Misalnya: lubang penggerek batang
 mkSaved	Tanda disimpan
 mkRemoved	Tanda dihapus, foto asli kembali
 mkFail	Tanda tidak bisa disimpan. Coba lagi.

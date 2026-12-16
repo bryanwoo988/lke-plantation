@@ -1489,3 +1489,4 @@ dialog.mk::backdrop{background:#000}
 
 .cancelrow{display:flex;justify-content:center;margin:28px 0 8px}
 .cancelrow .btn{min-width:200px}
+.treein input::placeholder{text-transform:none;font-weight:600;letter-spacing:0}

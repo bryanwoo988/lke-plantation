@@ -58,7 +58,7 @@ x_yieldTpl	Past yield template	历史产量模板	Templat hasil lama
 x_yieldSheet	Yield	产量	Hasil
 x_treeList	Trees	树清单	Senarai pokok
 x_yGuide1	One row per tree per day. Date: 2023-07-15 (year-month-day).	每棵树每一天一行。日期写法：2023-07-15（年-月-日）。	Satu baris setiap pokok setiap hari. Tarikh: 2023-07-15 (tahun-bulan-hari).
-x_yGuide2	Site: the site code or name. Tree number: as in the app, e.g. LG 25. The “Trees” sheet lists them all.	园地：代号或名称。树编号：跟 app 一样，例如 LG 25。「树清单」那张表有全部。	Tapak: kod atau nama tapak. Nombor pokok: seperti dalam app, cth. LG 25. Helaian “Senarai pokok” ada semuanya.
+x_yGuide2	Site: the site code or name. Tree number: as in the app, for example LG 25. The “Trees” sheet lists them all.	园地：代号或名称。树编号：跟 app 一样，例如 LG 25。「树清单」那张表有全部。	Tapak: kod atau nama tapak. Nombor pokok: seperti dalam app, contoh LG 25. Helaian “Senarai pokok” ada semuanya.
 x_yGuide3	Type: {a} or {b}. Left blank, it counts as {a}.	类型：{a} 或 {b}。留空就当作 {a}。	Jenis: {a} atau {b}. Jika kosong, dikira sebagai {a}.
 x_yGuide4	Importing the same tree, day and type again replaces the number; it is never counted twice.	同一棵树、同一天、同一类型再导入，会换成新的数量，不会重复计算。	Import semula pokok, hari dan jenis yang sama akan menggantikan bilangan; tidak dikira dua kali.
 x_yGuide5	Rows with anything in the “Example” column are not imported. Delete the example rows before importing.	「示范」那一格有字的行不会导入。导入前请删除示范行。	Baris yang ada isi dalam lajur “Contoh” tidak diimport. Padam baris contoh sebelum import.
@@ -142,7 +142,7 @@ mkDiscardAsk	Leave without saving the marks?	不保存标注就离开？	Keluar 
 mkDiscard	Leave	离开	Keluar
 mkHint	Pick a shape and draw on the photo. Two fingers zoom in.	选一个形状，在照片上画。两只手指可以放大。	Pilih bentuk dan lukis pada foto. Dua jari untuk zum.
 mkTextAsk	Text on the photo	照片上的文字	Teks pada foto
-mkTextPh	e.g. stem borer hole	例如：钻心虫洞	cth. lubang ulat batang
+mkTextPh	For example: stem borer hole	例如：钻心虫洞	Contoh: lubang ulat batang
 mkSaved	Marks saved	标注已保存	Tanda disimpan
 mkRemoved	Marks removed, the original photo is back	标注已清除，照片恢复原样	Tanda dipadam, foto asal dikembalikan
 mkFail	Couldn't save the marks. Please try again.	标注没能保存，请再试一次。	Tanda tidak dapat disimpan. Sila cuba lagi.
@@ -179,7 +179,7 @@ matsLater	Saved in Usage Records when the task is done	做完后会记进用量�
 matsEditDone	Usage Records change with it, with no double counting.	用量记录会跟着改，不会重复计算	Rekod Penggunaan ikut berubah, tanpa dikira dua kali.
 matsNone	No materials filled in	没有填用料	Tiada bahan diisi
 itemAlias	Other name or English name	别名或英文名	Nama lain atau nama Inggeris
-itemAliasPh	e.g. Alanda (optional)	例如 Alanda（可不填）	cth. Alanda (pilihan)
+itemAliasPh	For example: Alanda (optional)	例如 Alanda（可不填）	Contoh: Alanda (pilihan)
 backfillDone	Already done (record a past task)	已经做完了（补录）	Sudah siap (rekod tugas lalu)
 backfillDoneNote	Saved as finished on these past dates, by the people chosen. The materials go into Usage Records on those days.	会直接记成已完成，日期就是上面的日子，做的人就是选的人；用料会记在那几天的用量记录	Disimpan sebagai siap pada tarikh lalu ini, oleh pekerja yang dipilih. Bahan masuk ke Rekod Penggunaan pada hari-hari itu.
 backfillSaved	{n} task(s) recorded. You can enter the next one.	已补录 {n} 个任务，可以接着填下一笔	{n} tugas direkod. Anda boleh isi yang seterusnya.

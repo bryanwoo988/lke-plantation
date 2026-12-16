@@ -130,7 +130,7 @@ needOneTree	Hãy ghi ít nhất một cây
 needPhoto	Hãy thêm ảnh
 needStart	Hãy bấm Bắt đầu trước
 treeNo	Số cây
-treeNoPh	vd. {s} 25
+treeNoPh	Ví dụ: {s} 25
 treeNotFound	Không tìm thấy {id}
 saveTreeRow	Lưu cây này
 rowSaved	Đã lưu {id}

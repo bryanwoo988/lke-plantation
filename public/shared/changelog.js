@@ -1,5 +1,10 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.13', date: '2026-12-16', items: {
+    'zh-Hans': ["输入框里的例子不再用缩写：英文写 For example，马来文写 Contoh，印尼文、越南文、柬埔寨文也写全字。树号输入框里的例子不再变成大写。"],
+    'zh-Hant': ["輸入框裏的例子不再用縮寫：英文寫 For example，馬來文寫 Contoh，印尼文、越南文、柬埔寨文也寫全字。樹號輸入框裏的例子不再變成大寫。"],
+    en: ["Examples in input boxes no longer use short forms: “For example” instead of “e.g.”, “Contoh” instead of “cth.”, and full words in Indonesian, Vietnamese and Khmer too. The example in the tree number box is no longer shown in capitals."],
+    ms: ["Contoh dalam kotak input tidak lagi guna singkatan: “Contoh” bukan “cth.”, “For example” bukan “e.g.”, dan perkataan penuh dalam bahasa Indonesia, Vietnam dan Khmer. Contoh dalam kotak nombor pokok tidak lagi dalam huruf besar."]}},
   {v: '1.4.12', date: '2026-12-16', items: {
     'zh-Hans': ["同一个工作的工人现在都看得到大家记的树，每棵树旁边写是谁做的；自己记了几棵另外显示。", "工人不能再删除树的记录，只有经理可以。经理删除一棵树的记录时，那棵树也会从工作的树数里拿掉，它的照片也一起删除（以前照片和树数会留着）。改树号时，旧树号也会拿掉。删除会记在改动记录里。"],
     'zh-Hant': ["同一個工作的工人現在都看得到大家記的樹，每棵樹旁邊寫是誰做的；自己記了幾棵另外顯示。", "工人不能再刪除樹的記錄，只有經理可以。經理刪除一棵樹的記錄時，那棵樹也會從工作的樹數裏拿掉，它的照片也一起刪除（以前照片和樹數會留着）。改樹號時，舊樹號也會拿掉。刪除會記在改動記錄裏。"],

@@ -32,7 +32,7 @@ allTypes	All types	全部类型	Semua jenis
 alreadyThere	Already in the list	已经在列表里	Sudah ada dalam senarai
 alt	Altitude	海拔	Ketinggian
 altM	{n} m above sea level	海拔 {n} 米	{n} m dari aras laut
-amountPh	e.g. 2 hours, 300 L	例如：2 小时、300 升	cth. 2 jam, 300 L
+amountPh	For example: 2 hours, 300 L	例如：2 小时、300 升	Contoh: 2 jam, 300 L
 announcements	Announcements	公告	Pengumuman
 app	App	App	Aplikasi
 applyN	Apply to {n}	套用到 {n} 棵	Guna pada {n}
@@ -191,7 +191,7 @@ instructions	Instructions	说明	Arahan
 issues	Problems found	发现的问题	Masalah ditemui
 item	Item	物品	Barang
 itemName	Item name	物品名称	Nama barang
-itemNamePh	e.g. NPK 15-15-15	例如：NPK 15-15-15	cth. NPK 15-15-15
+itemNamePh	For example: NPK 15-15-15	例如：NPK 15-15-15	Contoh: NPK 15-15-15
 keepFilledFields	Keep what's already in the system	保留系统里已有的资料	Kekalkan data yang sudah ada
 keepFilledHint	Trees that already have a location, variety or planting date keep it. Only empty details are filled from Excel.	已有位置、品种、种植日期的树会保留原资料，只补空白的。	Pokok yang sudah ada lokasi, baka atau tarikh tanam kekal. Hanya butiran kosong diisi dari Excel.
 keepOld	Keep old	保留旧的	Kekal yang lama

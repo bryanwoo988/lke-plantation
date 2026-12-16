@@ -130,7 +130,7 @@ needOneTree	Catat minimal satu pohon
 needPhoto	Tambahkan foto
 needStart	Tekan Mulai dulu
 treeNo	Nomor pohon
-treeNoPh	mis. {s} 25
+treeNoPh	Misalnya: {s} 25
 treeNotFound	{id} tidak ditemukan
 saveTreeRow	Simpan pohon ini
 rowSaved	{id} tersimpan

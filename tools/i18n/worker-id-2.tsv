@@ -23,7 +23,7 @@ allTypes	Semua jenis
 alreadyThere	Sudah ada di daftar
 alt	Ketinggian
 altM	{n} m di atas permukaan laut
-amountPh	mis. 2 jam, 300 L
+amountPh	Misalnya: 2 jam, 300 L
 app	Aplikasi
 applyN	Terapkan ke {n}
 approve	Setujui
@@ -124,7 +124,7 @@ inactiveHint	Akun nonaktif tidak bisa masuk. Catatannya tetap ada.
 issues	Masalah yang ditemukan
 item	Barang
 itemName	Nama barang
-itemNamePh	mis. NPK 15-15-15
+itemNamePh	Misalnya: NPK 15-15-15
 keepFilledFields	Pertahankan data yang sudah ada
 keepFilledHint	Pohon yang sudah punya lokasi, varietas, atau tanggal tanam tetap memakainya. Hanya data kosong yang diisi dari Excel.
 keepOld	Pakai yang lama
@@ -216,7 +216,7 @@ nobodyHere	Tidak ada orang ditemukan
 normalRange	Normal
 notDrawn	belum digambar
 noteForWorkers	Catatan untuk pekerja
-noteForWorkersPh	mis. Mulai dari sisi sungai
+noteForWorkersPh	Misalnya: Mulai dari sisi sungai
 nothingFound	Tidak ditemukan
 nothingToReview	Tidak ada yang menunggu diperiksa
 nothingYet	Belum ada
@@ -242,9 +242,9 @@ pickPeopleFirst	Harap pilih pekerja
 pickType	Pilih pekerjaan
 pin	Sematkan
 pinTop	Sematkan di atas
-planAmountPh	mis. 2 karung
+planAmountPh	Misalnya: 2 karung
 planTreesNote	Kosongkan untuk seluruh kebun.
-planTreesPh	mis. 1-50, 72, 80
+planTreesPh	Misalnya: 1-50, 72, 80
 problem	Masalah
 problemsLead	Masalah yang dilaporkan dari kebun. Pohon tetap merah sampai mandor menandainya selesai.
 prunePerDay	Pohon per hari
@@ -255,7 +255,7 @@ reading	Membaca…
 readings	Catatan
 recentLogins	Masuk terakhir
 recipeHint	Ditampilkan ke pekerja di tugas jika dinyalakan di Pengaturan.
-recipePh	mis. 1 karung per 10 pohon, campur dengan 200 L air
+recipePh	Misalnya: 1 karung per 10 pohon, campur dengan 200 L air
 recordedPer	Dicatat per
 recordedPerHint	Per pohon: pekerja mengetik nomor pohon. Per blok: hanya Mulai dan Selesai.
 redraw	Gambar ulang
@@ -266,16 +266,16 @@ reportedBy	Dilaporkan oleh
 resetLayout	Kembalikan tata letak
 resolve	Tandai selesai
 resolveNote	Apa yang sudah dilakukan?
-resolveNotePh	mis. Sudah disemprot dan batang dibersihkan
+resolveNotePh	Misalnya: Sudah disemprot dan batang dibersihkan
 resolvedToast	Ditandai selesai
 returnReason	Kenapa dikembalikan?
-returnReasonPh	mis. Tulis berapa karung yang dipakai
+returnReasonPh	Misalnya: Tulis berapa karung yang dipakai
 returnTask	Kembalikan
 returned	Dikembalikan
 returnedToast	Dikembalikan ke pekerja
 reviewsLead	Perubahan data pohon dari lapangan yang perlu diputuskan.
 roleName	Nama jabatan
-roleNamePh	mis. Penjaga gudang
+roleNamePh	Misalnya: Penjaga gudang
 rolesLead	Apa yang bisa dilihat dan dilakukan tiap tingkat. Admin utama selalu bisa semuanya.
 savedOutOfRange	Tersimpan. Beberapa nilai di luar batas normal.
 searchPerson	Cari nama atau nomor HP
@@ -307,12 +307,12 @@ standard	standar
 standardRoles	Tingkat standar
 status	Status
 stockIn	Barang masuk
-stockInNotePh	mis. Dibeli dari pemasok
+stockInNotePh	Misalnya: Dibeli dari pemasok
 stockItems	Barang
 stockLead	Apa yang ada di gudang dan apa yang dipakai.
 stockOk	Stok cukup
 stockOut	Barang keluar
-stockOutNotePh	mis. Dipakai di Blok 3
+stockOutNotePh	Misalnya: Dipakai di Blok 3
 submittedAt	Dikirim
 superAlways	Admin utama selalu punya semua izin
 taskSent	{n} tugas terkirim
@@ -332,7 +332,7 @@ treeRows	Pohon
 treesLead	Semua pohon dengan blok, varietas, tanggal tanam, dan statusnya.
 typeLatLng	Ketik koordinat
 typeName	Nama
-typeNamePh	mis. Bungkus buah
+typeNamePh	Misalnya: Bungkus buah
 unassigned	Belum dibagi
 undo	Batalkan
 unit	Satuan

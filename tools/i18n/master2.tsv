@@ -105,7 +105,7 @@ notUploaded	Not uploaded yet	还没上传	Belum dimuat naik
 notYet	Not ready to submit	还不能提交	Belum boleh hantar
 note	Note	备注	Nota
 noteForWorkers	Note for workers	给工人的说明	Nota untuk pekerja
-noteForWorkersPh	e.g. Start from the river side	例如：从河边开始	cth. Mula dari tepi sungai
+noteForWorkersPh	For example: Start from the river side	例如：从河边开始	Contoh: Mula dari tepi sungai
 nothingFound	Nothing found	找不到	Tiada ditemui
 nothingToReview	Nothing waiting for review	没有待审核的	Tiada yang menunggu semakan
 nothingYet	Nothing yet	还没有	Belum ada
@@ -147,10 +147,10 @@ pickType	Choose the work	选工作类型	Pilih kerja
 pin	Pin	置顶	Pin
 pinTop	Pin to the top	置顶	Pin di atas
 planAmount	Planned amount	预计用量	Jumlah dirancang
-planAmountPh	e.g. 2 bags	例如：2 包	cth. 2 beg
+planAmountPh	For example: 2 bags	例如：2 包	Contoh: 2 beg
 planTrees	Trees	树	Pokok
 planTreesNote	Leave empty for the whole site.	不填就是整个园地。	Biarkan kosong untuk seluruh tapak.
-planTreesPh	e.g. 1-50, 72, 80	例如：1-50, 72, 80	cth. 1-50, 72, 80
+planTreesPh	For example: 1-50, 72, 80	例如：1-50, 72, 80	Contoh: 1-50, 72, 80
 planted	Planted	种植日期	Ditanam
 points	Points	分数	Mata
 post	Post	发布	Hantar
@@ -176,7 +176,7 @@ reasonReview	Change waiting for review	改动待审核	Perubahan menunggu semaka
 recentLogins	Recent logins	最近登录	Log masuk terkini
 recipe	Recipe	配方	Resipi
 recipeHint	Shown to workers on the task if turned on in Settings.	如果设定里打开，工人在工作里会看到。	Ditunjuk kepada pekerja dalam tugas jika dihidupkan di Tetapan.
-recipePh	e.g. 1 bag per 10 trees, mix with 200 L water	例如：每 10 棵 1 包，兑 200 升水	cth. 1 beg untuk 10 pokok, campur 200 L air
+recipePh	For example: 1 bag per 10 trees, mix with 200 L water	例如：每 10 棵 1 包，兑 200 升水	Contoh: 1 beg untuk 10 pokok, campur 200 L air
 recordTreeGps	Record the tree's location	记录这棵树的位置	Rekod lokasi pokok
 recordedPer	Recorded per	记录方式	Direkod ikut
 recordedPerHint	Per tree: workers type tree numbers. Per block: Start and Finish only.	按每棵树：工人输入树编号。按区块：只按开始和完成。	Ikut pokok: pekerja taip nombor pokok. Ikut blok: Mula dan Siap sahaja.
@@ -194,10 +194,10 @@ resendIn	Send again in {s}s	{s} 秒后可重发	Hantar semula dalam {s}s
 resetLayout	Reset layout	恢复默认	Tetapkan semula
 resolve	Mark solved	已解决	Tanda selesai
 resolveNote	What was done?	做了什么处理？	Apa yang dibuat?
-resolveNotePh	e.g. Sprayed and cleaned the trunk	例如：已喷药、清理树干	cth. Sudah racun dan bersihkan batang
+resolveNotePh	For example: Sprayed and cleaned the trunk	例如：已喷药、清理树干	Contoh: Sudah racun dan bersihkan batang
 resolvedToast	Marked solved	已标为解决	Ditanda selesai
 returnReason	Why are you sending it back?	为什么退回？	Kenapa dipulangkan?
-returnReasonPh	e.g. Please write how many bags you used	例如：请写用了几包	cth. Sila tulis berapa beg digunakan
+returnReasonPh	For example: Please write how many bags you used	例如：请写用了几包	Contoh: Sila tulis berapa beg digunakan
 returnTask	Send back	退回	Pulangkan
 returned	Sent back	退回	Dipulangkan
 returnedBecause	{who} sent this back: {r}	{who} 退回：{r}	{who} pulangkan: {r}
@@ -205,7 +205,7 @@ returnedToast	Sent back to the workers	已退回给工人	Dipulangkan kepada pek
 reviewsLead	Changes to tree details from the field that need a decision.	工人改的树资料，需要你决定。	Perubahan butiran pokok dari ladang yang perlu keputusan.
 role	Role	角色	Peranan
 roleName	Role name	角色名称	Nama peranan
-roleNamePh	e.g. Store keeper	例如：仓库管理员	cth. Penjaga stor
+roleNamePh	For example: Store keeper	例如：仓库管理员	Contoh: Penjaga stor
 rolesLead	What each level can see and do. Super admin can always do everything.	每个级别能看到和能做的事。超级管理员什么都能做。	Apa yang setiap tahap boleh lihat dan buat. Pentadbir super boleh buat semua.
 rowSaved	{id} saved	{id} 已保存	{id} disimpan
 rowSavedReview	Saved. A manager will check the change.	已保存，经理会审核改动。	Disimpan. Pengurus akan semak perubahan.
@@ -264,12 +264,12 @@ startedOutside	Started, but you are outside the block	已开始，但你不在�
 status	Status	状态	Status
 stillWorking	Still working	还在做	Masih bekerja
 stockIn	Stock in	入库	Stok masuk
-stockInNotePh	e.g. Bought from supplier	例如：向供应商购买	cth. Beli dari pembekal
+stockInNotePh	For example: Bought from supplier	例如：向供应商购买	Contoh: Beli dari pembekal
 stockItems	Items	物品	Barang
 stockLead	What is in the store and what was used.	仓库有什么、用了什么。	Apa ada dalam stor dan apa yang digunakan.
 stockOk	Stock is fine	库存充足	Stok mencukupi
 stockOut	Stock out	出库	Stok keluar
-stockOutNotePh	e.g. Used at Block 3	例如：区块 3 使用	cth. Digunakan di Blok 3
+stockOutNotePh	For example: Used at Block 3	例如：区块 3 使用	Contoh: Digunakan di Blok 3
 submit	Submit	提交	Hantar
 submitAsk	Submit this work for checking?	提交这个工作给经理审核？	Hantar kerja ini untuk semakan?
 submitNote	After you submit, your manager checks it.	提交后，经理会检查。	Selepas dihantar, pengurus akan semak.
@@ -299,7 +299,7 @@ tree	Tree	树	Pokok
 treeExists	{id} already exists	{id} 已经存在	{id} sudah wujud
 treeFirst	Please enter the tree number first	请先输入树编号	Sila masukkan nombor pokok dahulu
 treeNo	Tree number	树编号	Nombor pokok
-treeNoPh	e.g. {s} 25	例如：{s} 25	cth. {s} 25
+treeNoPh	For example: {s} 25	例如：{s} 25	Contoh: {s} 25
 treeNotFound	{id} not found	找不到 {id}	{id} tidak dijumpai
 treeNumber	Tree number	树编号	Nombor pokok
 treeNumberBad	Use a number, like 25 or 25A	请用数字，例如 25 或 25A	Guna nombor, seperti 25 atau 25A
@@ -312,7 +312,7 @@ treesRecorded	Trees recorded	记录棵数	Pokok direkod
 turnOn	Turn on	开启	Hidupkan
 typeLatLng	Type coordinates	输入坐标	Taip koordinat
 typeName	Name	名称	Nama
-typeNamePh	e.g. Bagging	例如：套袋	cth. Membungkus
+typeNamePh	For example: Bagging	例如：套袋	Contoh: Membungkus
 unassigned	Not assigned	未分配	Belum ditugaskan
 undo	Undo	撤销	Buat asal
 unit	Unit	单位	Unit

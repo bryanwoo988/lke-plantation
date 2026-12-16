@@ -173,13 +173,13 @@ lif_service	TWILIO_VERIFY_SID is wrong or the "LKE" service was deleted. Check T
 lic_number	Phone number problem	电话号码有问题	Masalah nombor telefon
 lif_number	The number may be mistyped, a landline, or unable to get SMS. Check the number in People.	号码可能打错、是固定电话，或收不到短信。在「人员」检查他的号码。	Nombor mungkin salah taip, talian tetap, atau tidak boleh terima SMS. Semak nombor di Orang.
 lic_blocked	Twilio blocked this country or number	Twilio 挡住了这个国家或号码	Twilio sekat negara atau nombor ini
-lif_blocked	In Twilio, turn on SMS to that country (Geo Permissions), e.g. Malaysia or Myanmar. Twilio may also block numbers it finds suspicious.	在 Twilio 开启那个国家的短信（Geo Permissions），例如马来西亚、缅甸。Twilio 也可能挡住它觉得可疑的号码。	Di Twilio, hidupkan SMS ke negara itu (Geo Permissions), cth. Malaysia atau Myanmar. Twilio juga mungkin sekat nombor yang mencurigakan.
+lif_blocked	In Twilio, turn on SMS to that country (Geo Permissions), for example Malaysia or Myanmar. Twilio may also block numbers it finds suspicious.	在 Twilio 开启那个国家的短信（Geo Permissions），例如马来西亚、缅甸。Twilio 也可能挡住它觉得可疑的号码。	Di Twilio, hidupkan SMS ke negara itu (Geo Permissions), contoh Malaysia atau Myanmar. Twilio juga mungkin sekat nombor yang mencurigakan.
 lic_rate	Too many codes asked	要了太多次验证码	Terlalu banyak kod diminta
 lif_rate	The same number asked for too many codes in a short time. Wait about 10 minutes and try again.	同一个号码短时间内要了太多次。等大约 10 分钟再试。	Nombor yang sama minta terlalu banyak kod. Tunggu kira-kira 10 minit dan cuba lagi.
 lic_down	Could not reach Twilio	连不上 Twilio	Tidak dapat hubungi Twilio
 lif_down	Twilio or the network had a problem. Check status.twilio.com; it usually comes right by itself.	Twilio 或网络暂时有问题。可以看 status.twilio.com，通常过一阵子会自己好。	Twilio atau rangkaian ada masalah. Semak status.twilio.com; biasanya pulih sendiri.
 lic_other	Other Twilio error	其他 Twilio 错误	Ralat Twilio lain
-lif_other	Search "Twilio error" and the number after T in the code (e.g. T60200 → Twilio error 60200) to read what it means.	用错误代码 T 后面的数字搜索「Twilio error」（例如 T60200 → Twilio error 60200），会看到解释。	Cari "Twilio error" dan nombor selepas T (cth. T60200 → Twilio error 60200) untuk maksudnya.
+lif_other	Search "Twilio error" and the number after T in the code (for example T60200 → Twilio error 60200) to read what it means.	用错误代码 T 后面的数字搜索「Twilio error」（例如 T60200 → Twilio error 60200），会看到解释。	Cari "Twilio error" dan nombor selepas T (contoh T60200 → Twilio error 60200) untuk maksudnya.
 showRedTrees	Red trees	红色树	Pokok merah
 locFar	{km} km from the garden, kept off the map until fixed	离园地 {km} 公里，位置可能不对，地图上先不显示	{km} km dari kebun, tidak dipaparkan di peta sehingga dibetulkan
 g_manage	Manage	管理	Urus
@@ -216,14 +216,14 @@ set_words	Words & translations	用语与翻译	Istilah & terjemahan
 setd_words	Change any word of both apps in any language. Everyone in the company sees the change.	改两个 app 里任何一个字的任何语言，全公司的人都会看到。	Tukar mana-mana perkataan kedua-dua app dalam mana-mana bahasa. Semua orang dalam syarikat nampak perubahan.
 namesPerLang	Name in each language	各语言名称	Nama dalam setiap bahasa
 namesPerLangHint	Leave a language empty to use the built-in word or the name as typed. Records keep the original name, so reports never split by language.	空白就用内建的字或原本的名字。记录里存的还是原本的名字，所以报表不会因为语言分开。	Biarkan kosong untuk guna perkataan terbina atau nama asal. Rekod simpan nama asal, jadi laporan tidak berpecah ikut bahasa.
-tapToTranslate	Tap a name to set it per language (e.g. Musang King → 猫山王).	按名字可以设各语言的名称（例如 Musang King → 猫山王）。	Tekan nama untuk tetapkan ikut bahasa (cth. Musang King → 猫山王).
+tapToTranslate	Tap a name to set it per language (for example Musang King → 猫山王).	按名字可以设各语言的名称（例如 Musang King → 猫山王）。	Tekan nama untuk tetapkan ikut bahasa (contoh Musang King → 猫山王).
 ownFields	Own fields	自订栏位	Medan sendiri
 ownFieldsHint	Details workers fill in when they send the task, each off, optional or required. No need to write them in the remark.	工人送出时要填的资料，每个可设关、选填或必填。不用再写在备注里。	Butiran yang pekerja isi semasa hantar tugas, setiap satu tutup, pilihan atau wajib. Tak perlu tulis dalam catatan.
-fieldNamePh	Field name, e.g. Bags used	栏位名称，例如：用了几包	Nama medan, cth. Beg digunakan
+fieldNamePh	Field name, for example Bags used	栏位名称，例如：用了几包	Nama medan, contoh Beg digunakan
 cft_text	Text	文字	Teks
 cft_number	Number	数字	Nombor
 cft_choice	Choice	选项	Pilihan
-choicesPh	Choices, separated by commas, e.g. Good, Fair, Poor	选项，用逗号分开，例如：好, 普通, 差	Pilihan, dipisah koma, cth. Baik, Sederhana, Teruk
+choicesPh	Choices, separated by commas, for example Good, Fair, Poor	选项，用逗号分开，例如：好, 普通, 差	Pilihan, dipisah koma, contoh Baik, Sederhana, Teruk
 enterFieldName	Enter a name for each field	请填每个栏位的名称	Isi nama untuk setiap medan
 enterChoices	A choice field needs at least one choice	选项栏位至少要一个选项	Medan pilihan perlu sekurang-kurangnya satu pilihan
 removeFieldAsk	Remove the field "{v}"? Answers already sent are kept but no longer shown.	删除栏位「{v}」？已经填的资料会保留，只是不再显示。	Buang medan "{v}"? Jawapan yang sudah dihantar disimpan tetapi tidak dipaparkan lagi.

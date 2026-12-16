@@ -23,7 +23,7 @@ allTypes	គ្រប់ប្រភេទ
 alreadyThere	មានក្នុងបញ្ជីហើយ
 alt	រយៈកម្ពស់
 altM	{n} ម៉ែត្រពីនីវ៉ូទឹកសមុទ្រ
-amountPh	ឧ. 2 ម៉ោង, 300 លីត្រ
+amountPh	ឧទាហរណ៍៖ 2 ម៉ោង, 300 លីត្រ
 app	កម្មវិធី
 applyN	ដាក់ឲ្យ {n} ដើម
 approve	អនុម័ត
@@ -124,7 +124,7 @@ inactiveHint	គណនីដែលបានបិទ មិនអាចចូល
 issues	បញ្ហាដែលរកឃើញ
 item	របស់
 itemName	ឈ្មោះរបស់
-itemNamePh	ឧ. NPK 15-15-15
+itemNamePh	ឧទាហរណ៍៖ NPK 15-15-15
 keepFilledFields	ទុកអ្វីដែលមានក្នុងប្រព័ន្ធហើយ
 keepFilledHint	ដើមដែលមានទីតាំង ពូជ ឬថ្ងៃដាំហើយ នឹងទុកដដែល។ បំពេញពី Excel តែព័ត៌មានដែលទទេ។
 keepOld	ទុកចាស់
@@ -216,7 +216,7 @@ nobodyHere	រកមិនឃើញនរណាម្នាក់
 normalRange	ធម្មតា
 notDrawn	មិនទាន់គូរ
 noteForWorkers	កំណត់ចំណាំសម្រាប់កម្មករ
-noteForWorkersPh	ឧ. ចាប់ផ្តើមពីខាងស្ទឹង
+noteForWorkersPh	ឧទាហរណ៍៖ ចាប់ផ្តើមពីខាងស្ទឹង
 nothingFound	រកមិនឃើញ
 nothingToReview	គ្មានអ្វីរង់ចាំពិនិត្យ
 nothingYet	មិនទាន់មាន
@@ -242,9 +242,9 @@ pickPeopleFirst	សូមជ្រើសកម្មករ
 pickType	ជ្រើសការងារ
 pin	ខ្ទាស់
 pinTop	ខ្ទាស់នៅខាងលើ
-planAmountPh	ឧ. 2 បាវ
+planAmountPh	ឧទាហរណ៍៖ 2 បាវ
 planTreesNote	ទុកទទេ សម្រាប់ចម្ការទាំងមូល។
-planTreesPh	ឧ. 1-50, 72, 80
+planTreesPh	ឧទាហរណ៍៖ 1-50, 72, 80
 problem	បញ្ហា
 problemsLead	បញ្ហាដែលរាយការណ៍ពីចម្ការ។ ដើមនៅតែពណ៌ក្រហម រហូតដល់អ្នកគ្រប់គ្រងសម្គាល់ថាបានដោះស្រាយ។
 prunePerDay	ដើមក្នុងមួយថ្ងៃ
@@ -255,7 +255,7 @@ reading	កំពុងអាន…
 readings	ការវាស់
 recentLogins	ការចូលថ្មីៗ
 recipeHint	បង្ហាញឲ្យកម្មករក្នុងការងារ បើបើកក្នុងការកំណត់។
-recipePh	ឧ. 1 បាវក្នុង 10 ដើម លាយទឹក 200 លីត្រ
+recipePh	ឧទាហរណ៍៖ 1 បាវក្នុង 10 ដើម លាយទឹក 200 លីត្រ
 recordedPer	កត់ត្រាតាម
 recordedPerHint	តាមដើម៖ កម្មករវាយលេខដើម។ តាមប្លុក៖ តែចាប់ផ្តើម និងបញ្ចប់។
 redraw	គូរឡើងវិញ
@@ -266,16 +266,16 @@ reportedBy	រាយការណ៍ដោយ
 resetLayout	កំណត់ប្លង់ឡើងវិញ
 resolve	សម្គាល់ថាបានដោះស្រាយ
 resolveNote	បានធ្វើអ្វីខ្លះ?
-resolveNotePh	ឧ. បាញ់ថ្នាំ និងសម្អាតដើម
+resolveNotePh	ឧទាហរណ៍៖ បាញ់ថ្នាំ និងសម្អាតដើម
 resolvedToast	បានសម្គាល់ថាដោះស្រាយហើយ
 returnReason	ហេតុអ្វីបញ្ជូនត្រឡប់?
-returnReasonPh	ឧ. សូមសរសេរថាប្រើប៉ុន្មានបាវ
+returnReasonPh	ឧទាហរណ៍៖ សូមសរសេរថាប្រើប៉ុន្មានបាវ
 returnTask	បញ្ជូនត្រឡប់
 returned	បានបញ្ជូនត្រឡប់
 returnedToast	បានបញ្ជូនត្រឡប់ទៅកម្មករ
 reviewsLead	ការផ្លាស់ប្តូរព័ត៌មានដើមពីចម្ការ ដែលត្រូវការការសម្រេចចិត្ត។
 roleName	ឈ្មោះតួនាទី
-roleNamePh	ឧ. អ្នកថែឃ្លាំង
+roleNamePh	ឧទាហរណ៍៖ អ្នកថែឃ្លាំង
 rolesLead	អ្វីដែលកម្រិតនីមួយៗអាចមើល និងធ្វើបាន។ អ្នកគ្រប់គ្រងកំពូលធ្វើបានទាំងអស់ជានិច្ច។
 savedOutOfRange	បានរក្សាទុក។ តម្លៃខ្លះនៅក្រៅកម្រិតធម្មតា។
 searchPerson	ស្វែងរកឈ្មោះ ឬលេខទូរស័ព្ទ
@@ -307,12 +307,12 @@ standard	ស្តង់ដារ
 standardRoles	កម្រិតស្តង់ដារ
 status	ស្ថានភាព
 stockIn	ចូលឃ្លាំង
-stockInNotePh	ឧ. ទិញពីអ្នកផ្គត់ផ្គង់
+stockInNotePh	ឧទាហរណ៍៖ ទិញពីអ្នកផ្គត់ផ្គង់
 stockItems	របស់
 stockLead	អ្វីមាននៅក្នុងឃ្លាំង និងអ្វីដែលបានប្រើ។
 stockOk	ស្តុកគ្រប់គ្រាន់
 stockOut	ចេញពីឃ្លាំង
-stockOutNotePh	ឧ. ប្រើនៅប្លុក 3
+stockOutNotePh	ឧទាហរណ៍៖ ប្រើនៅប្លុក 3
 submittedAt	ពេលផ្ញើ
 superAlways	អ្នកគ្រប់គ្រងកំពូលមានសិទ្ធិទាំងអស់ជានិច្ច
 taskSent	បានផ្ញើ {n} ការងារ
@@ -332,7 +332,7 @@ treeRows	ដើម
 treesLead	គ្រប់ដើម ជាមួយប្លុក ពូជ ថ្ងៃដាំ និងស្ថានភាព។
 typeLatLng	វាយកូអរដោនេ
 typeName	ឈ្មោះ
-typeNamePh	ឧ. ស្រោបថង់
+typeNamePh	ឧទាហរណ៍៖ ស្រោបថង់
 unassigned	មិនទាន់ចាត់
 undo	មិនធ្វើវិញ
 unit	ឯកតា

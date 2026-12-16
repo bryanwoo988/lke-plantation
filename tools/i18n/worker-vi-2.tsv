@@ -23,7 +23,7 @@ allTypes	Tất cả loại
 alreadyThere	Đã có trong danh sách
 alt	Độ cao
 altM	Cao {n} m so với mặt biển
-amountPh	vd. 2 giờ, 300 L
+amountPh	Ví dụ: 2 giờ, 300 L
 app	Ứng dụng
 applyN	Áp dụng cho {n} cây
 approve	Duyệt
@@ -124,7 +124,7 @@ inactiveHint	Tài khoản ngừng dùng không đăng nhập được. Bản ghi
 issues	Lỗi tìm thấy
 item	Vật tư
 itemName	Tên vật tư
-itemNamePh	vd. NPK 15-15-15
+itemNamePh	Ví dụ: NPK 15-15-15
 keepFilledFields	Giữ thông tin đã có trong hệ thống
 keepFilledHint	Cây đã có vị trí, giống hoặc ngày trồng sẽ giữ nguyên. Chỉ điền từ Excel những chỗ còn trống.
 keepOld	Giữ cũ
@@ -216,7 +216,7 @@ nobodyHere	Không tìm thấy ai
 normalRange	Bình thường
 notDrawn	chưa vẽ
 noteForWorkers	Ghi chú cho công nhân
-noteForWorkersPh	vd. Bắt đầu từ phía bờ sông
+noteForWorkersPh	Ví dụ: Bắt đầu từ phía bờ sông
 nothingFound	Không tìm thấy
 nothingToReview	Không có gì chờ kiểm tra
 nothingYet	Chưa có gì
@@ -242,9 +242,9 @@ pickPeopleFirst	Hãy chọn công nhân
 pickType	Chọn loại việc
 pin	Ghim
 pinTop	Ghim lên đầu
-planAmountPh	vd. 2 bao
+planAmountPh	Ví dụ: 2 bao
 planTreesNote	Để trống nếu làm cả vườn.
-planTreesPh	vd. 1-50, 72, 80
+planTreesPh	Ví dụ: 1-50, 72, 80
 problem	Sự cố
 problemsLead	Sự cố báo từ các vườn. Cây vẫn đỏ cho đến khi quản lý đánh dấu đã xử lý.
 prunePerDay	Số cây mỗi ngày
@@ -255,7 +255,7 @@ reading	Đang đọc…
 readings	Số đo
 recentLogins	Đăng nhập gần đây
 recipeHint	Công nhân thấy trong việc nếu đã bật trong Cài đặt.
-recipePh	vd. 1 bao cho 10 cây, pha với 200 L nước
+recipePh	Ví dụ: 1 bao cho 10 cây, pha với 200 L nước
 recordedPer	Ghi theo
 recordedPerHint	Theo từng cây: công nhân nhập số cây. Theo lô: chỉ bấm Bắt đầu và Kết thúc.
 redraw	Vẽ lại
@@ -266,16 +266,16 @@ reportedBy	Người báo
 resetLayout	Đặt lại bố cục
 resolve	Đánh dấu đã xử lý
 resolveNote	Đã xử lý thế nào?
-resolveNotePh	vd. Đã phun thuốc và làm sạch thân cây
+resolveNotePh	Ví dụ: Đã phun thuốc và làm sạch thân cây
 resolvedToast	Đã đánh dấu xử lý xong
 returnReason	Vì sao trả lại?
-returnReasonPh	vd. Hãy ghi đã dùng bao nhiêu bao
+returnReasonPh	Ví dụ: Hãy ghi đã dùng bao nhiêu bao
 returnTask	Trả lại
 returned	Đã trả lại
 returnedToast	Đã trả lại cho công nhân
 reviewsLead	Thay đổi về thông tin cây từ ngoài vườn cần bạn quyết định.
 roleName	Tên chức vụ
-roleNamePh	vd. Thủ kho
+roleNamePh	Ví dụ: Thủ kho
 rolesLead	Mỗi cấp được xem và làm gì. Quản trị chính luôn làm được mọi thứ.
 savedOutOfRange	Đã lưu. Có số đo ngoài mức bình thường.
 searchPerson	Tìm tên hoặc số điện thoại
@@ -307,12 +307,12 @@ standard	chuẩn
 standardRoles	Cấp chuẩn
 status	Trạng thái
 stockIn	Nhập kho
-stockInNotePh	vd. Mua từ nhà cung cấp
+stockInNotePh	Ví dụ: Mua từ nhà cung cấp
 stockItems	Vật tư
 stockLead	Trong kho có gì và đã dùng gì.
 stockOk	Kho đủ hàng
 stockOut	Xuất kho
-stockOutNotePh	vd. Dùng ở Lô 3
+stockOutNotePh	Ví dụ: Dùng ở Lô 3
 submittedAt	Lúc gửi
 superAlways	Quản trị chính luôn có mọi quyền
 taskSent	Đã giao {n} việc
@@ -332,7 +332,7 @@ treeRows	Cây
 treesLead	Mọi cây cùng lô, giống, ngày trồng và trạng thái.
 typeLatLng	Nhập tọa độ
 typeName	Tên
-typeNamePh	vd. Bao trái
+typeNamePh	Ví dụ: Bao trái
 unassigned	Chưa xếp
 undo	Hoàn tác
 unit	Đơn vị
