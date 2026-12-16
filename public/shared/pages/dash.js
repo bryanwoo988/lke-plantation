@@ -142,10 +142,10 @@
       const by = {}; for (const m of list) { const r = by[m.item] || (by[m.item] = {id: m.item, qty: 0, n: 0}); r.qty += +m.qty || 0; r.n++; }
       const rows = Object.values(by).map(r => ({...r, it: itemById(r.id) || {name: '?', unit: ''}})).sort((a, b) => b.qty - a.qty);
       const un = u => window.unitName ? unitName(u) : u, kn = k => window.stockKindName ? stockKindName(k) : k;
-      // one row: month · garden · chart settings
+      // one row: month · garden (the chart settings button sits in the card's title row, so the garden name has room)
       const head = `<div class="ubar-h"><div class="ubar-mn"><button class="iconbtn sm" data-um="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b class="ubar-m">${esc(fmt.month(U.month))}</b><button class="iconbtn sm" data-um="1" aria-label="${esc(t('nextMonth'))}" ${U.month >= PC.monthOf() ? 'disabled' : ''}>${icon('chevR')}</button></div>
         <select class="sm" data-us aria-label="${esc(t('allSites'))}"><option value="">${esc(t('allSites'))}</option>${App.mySites().map(s => `<option value="${esc(s)}" ${U.site === s ? 'selected' : ''}>${esc(App.siteName(s))}</option>`).join('')}</select>
-        <button class="iconbtn sm ${U.cfg ? 'on' : ''}" data-ucfg aria-expanded="${U.cfg}" title="${esc(t('usageLook'))}" aria-label="${esc(t('usageLook'))}">${icon('settings')}</button></div>
+        </div>
         ${U.cfg ? `<div class="ucfg">
           <div class="ucfg-r"><span>${esc(t('usageChartKind'))}</span><div class="seg sm" role="group">${[['bar', 'uv_bar', 'list'], ['ring', 'uv_ring', 'chart'], ['day', 'uv_day', 'cal']].map(([k, w, ic]) => `<button type="button" data-ut="${k}" class="${UV.type === k ? 'on' : ''}" aria-pressed="${UV.type === k}">${icon(ic)}${esc(t(w))}</button>`).join('')}</div></div>
           <div class="ucfg-r"><span>${esc(t('usageColour'))}</span><div class="uswatch" role="group">${UCOLS.map(c => `<button type="button" data-uc="${c}" class="${UV.color === c ? 'on' : ''}" aria-pressed="${UV.color === c}" title="${esc(t('col_' + c))}" aria-label="${esc(t('col_' + c))}" style="background:${swatch(c)}"></button>`).join('')}</div></div>
@@ -205,7 +205,8 @@
       $$('[data-ui]', b).forEach(x => x.onclick = () => { U.open = U.open === x.dataset.ui ? null : x.dataset.ui; again(); });
       $$('[data-ud]', b).forEach(x => x.onclick = () => { U.day = U.day === x.dataset.ud ? null : x.dataset.ud; again(); });
       const dx = $('[data-udx]', b); if (dx) dx.onclick = () => { U.day = null; again(); };
-      const cf = $('[data-ucfg]', b); if (cf) cf.onclick = () => { U.cfg = !U.cfg; again(); };
+      const cf = b.closest('.wcard') && b.closest('.wcard').querySelector('.card-h [data-ucfg]');
+      if (cf) { cf.classList.toggle('on', !!U.cfg); cf.setAttribute('aria-expanded', String(!!U.cfg)); cf.onclick = () => { U.cfg = !U.cfg; again(); }; }
       $$('[data-ut]', b).forEach(x => x.onclick = () => { UV = {...UV, type: x.dataset.ut}; U.open = null; U.day = null; saveUV(); again(); });
       $$('[data-uc]', b).forEach(x => x.onclick = () => { UV = {...UV, color: x.dataset.uc}; saveUV(); again(); });
       const nm = $('[data-unum]', b); if (nm) nm.onchange = () => { UV = {...UV, nums: nm.checked}; saveUV(); again(); };
@@ -222,7 +223,7 @@
         const hid = pref.hidden.includes(w.id);
         const sz = sizes()[w.id] || {}, cw = Math.min(COLS, Math.max(MIN_W, sz.w || defW(w))), ch = sz.h ? Math.max(MIN_H, sz.h) : 0;
         return `<section class="card wcard ${ch ? 'fixed' : ''} ${hid ? 'dim' : ''}" data-w="${w.id}" data-cw="${cw}" style="--cw:${cw};--cwm:${Math.max(6, cw)};${ch ? `height:${ch}px;` : ''}">
-          <div class="card-h" ${editing ? 'data-move' : ''}><h3>${editing ? `<span class="grip">${icon('grip')}</span>` : ''}${icon(w.icon)}${esc(t(w.id === 'stock' && App.usageMode() ? 'w_usage' : 'w_' + w.id))}</h3>${editing ? `<div class="row"><button class="iconbtn sm" data-up title="${esc(t('moveUp'))}">${icon('chevU')}</button><button class="iconbtn sm" data-down title="${esc(t('moveDown'))}">${icon('chevD')}</button><button class="iconbtn sm" data-hide title="${esc(hid ? t('show') : t('hide'))}">${icon(hid ? 'eyeOff' : 'eye')}</button></div>` : ''}</div>
+          <div class="card-h" ${editing ? 'data-move' : ''}><h3>${editing ? `<span class="grip">${icon('grip')}</span>` : ''}${icon(w.icon)}${esc(t(w.id === 'stock' && App.usageMode() ? 'w_usage' : 'w_' + w.id))}</h3>${!editing && w.id === 'stock' && App.usageMode() && !hid ? `<button class="iconbtn sm" data-ucfg aria-expanded="false" title="${esc(t('usageLook'))}" aria-label="${esc(t('usageLook'))}">${icon('settings')}</button>` : ''}${editing ? `<div class="row"><button class="iconbtn sm" data-up title="${esc(t('moveUp'))}">${icon('chevU')}</button><button class="iconbtn sm" data-down title="${esc(t('moveDown'))}">${icon('chevD')}</button><button class="iconbtn sm" data-hide title="${esc(hid ? t('show') : t('hide'))}">${icon(hid ? 'eyeOff' : 'eye')}</button></div>` : ''}</div>
           <div class="wbody">${editing && hid ? `<p class="muted sm">${esc(t('hiddenCard'))}</p>` : W[w.id]()}</div>
           ${editing ? `<span class="wr wr-e" data-rs="e"></span><span class="wr wr-s" data-rs="s"></span><span class="wr wr-se" data-rs="se" title="${esc(t('dragResize'))}">${icon('resize')}</span>` : ''}</section>`;
       }).join('') + (editing ? `<div class="wide wfoot row center" style="--cw:12;--cwm:12"><span class="muted sm">${esc(t(LK() === 'ph' ? 'dashEditHintP' : 'dashEditHint'))}</span></div>` : '');

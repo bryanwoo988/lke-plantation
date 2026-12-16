@@ -95,8 +95,9 @@
       const list = base.filter(x => isTab(x, st.tab)).sort((a, b) => (newest ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) || (b.createdAt || 0) - (a.createdAt || 0)); // Bryan 12-16: a small button flips newest / oldest first
       if (!list.length) { q('[data-list]').innerHTML = `<div class="card">${empty('tasks', t('noTasks'), t('noTasksHint'), `<button class="btn primary" data-new2>${icon('plus')}${esc(t('newTask'))}</button>`)}</div>`; const n = q('[data-new2]'); if (n) n.onclick = () => App.go('newtask'); return; }
       const days = [...new Set(list.map(x => x.date))];
-      const sortBtn = `<div class="tsort"><button class="btn sm ghost" data-tsort title="${esc(t('sortFlip'))}" aria-label="${esc(t('sortFlip'))}">${icon(newest ? 'sortD' : 'sortU')}<span>${esc(t(newest ? 'sortNewFirst' : 'sortOldFirst'))}</span></button></div>`;
-      q('[data-list]').innerHTML = sortBtn + days.map(d => `<div class="sec-h"><h2>${esc(PC.dayLabel(d))}${PC.dayLabel(d) !== fmt.day(d) ? ` <small class="muted">${esc(fmt.day(d))}</small>` : ''}</h2><span class="pill sm">${list.filter(x => x.date === d).length}</span></div>
+      // the sort button sits at the right of the first day's title row (Bryan 12-16: 「新到旧 放在今天那一行的右边」)
+      const sortBtn = `<button class="btn sm ghost tsort" data-tsort title="${esc(t('sortFlip'))}" aria-label="${esc(t('sortFlip'))}">${icon(newest ? 'sortD' : 'sortU')}<span>${esc(t(newest ? 'sortNewFirst' : 'sortOldFirst'))}</span></button>`;
+      q('[data-list]').innerHTML = days.map((d, k) => `<div class="sec-h${k ? '' : ' has-sort'}"><h2>${esc(PC.dayLabel(d))}${PC.dayLabel(d) !== fmt.day(d) ? ` <small class="muted">${esc(fmt.day(d))}</small>` : ''}</h2>${k ? '' : sortBtn}<span class="pill sm">${list.filter(x => x.date === d).length}</span></div>
         <div class="card pad0 list">${list.filter(x => x.date === d).map(PC.taskRow).join('')}</div>`).join('');
     }
     // 日历: one bar per task from its start to its due day, coloured by work type; overdue red, done grey.
