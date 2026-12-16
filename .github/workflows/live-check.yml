@@ -22,4 +22,5 @@ jobs:
           npx --prefix /tmp/lv http-server /tmp/site -p 5050 -s &
           sleep 2
           cp tools/shots/live.mjs /tmp/lv/live.mjs
+          jq '. + {emulators: {auth: {port: 9099}, firestore: {port: 8080}, ui: {enabled: false}}}' firebase.json > /tmp/fb.json && mv /tmp/fb.json firebase.json
           npx --yes firebase-tools@latest emulators:exec --only firestore,auth --project demo-lke "node /tmp/lv/live.mjs"
