@@ -335,6 +335,9 @@
     DP.callFn('clientLog', {what, code: String((e && e.code) || ''), msg: String((e && e.message) || e || '').slice(0, 300), page: App.cur && App.cur.id || '', v: window.APP_VERSION, ua: navigator.userAgent.slice(0, 160), ...(extra || {})}).catch(() => {});
   };
   App.logErr = logErr;
+  // a read that failed with nobody waiting for it: logged; when it says the phone's database itself broke, the app reopens too
+  window.addEventListener('unhandledrejection', ev => { const r = ev && ev.reason; if (!r || r.name !== 'FirebaseError') return;
+    if (/indexeddb|terminated|internal assertion/i.test(String(r.message || ''))) DPStore.onWatchErr(r, 'read'); else logErr('read', r); });
   DPStore.onWatchErr = (e, c) => {
     const code = (e && e.code) || '';
     if (!App.user || code === 'permission-denied' || code === 'unauthenticated') return;   // a rule said no: opening again would not help

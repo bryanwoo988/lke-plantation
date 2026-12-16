@@ -15,6 +15,7 @@ const ymd = d => d.toISOString().slice(0, 10);
 const today = new Date(Date.now() + 8 * 3600e3), day = n => ymd(new Date(today.getTime() - n * 864e5));
 const UID = 'boss1', ORDER = ['map', 'kpis', 'stock', 'today', 'review', 'season', 'problems', 'rank', 'measure', 'news'];
 const bad = [];
+let STOPPED = false;   // after the database link is stopped on purpose, reads that fail with "terminated" are expected
 // ---- made-up data
 await db.doc('users/' + UID).set({name: 'Test Boss', role: 'superadmin', active: true, sites: [], lang: 'zh-Hans'});
 await db.doc('contacts/' + UID).set({phone: '+60100000000'});
@@ -29,7 +30,7 @@ async function openApp(tag, size) {
   const p = await b.newPage();
   const [w, h, touch] = size;
   await p.setViewport({width: w, height: h, isMobile: touch, hasTouch: touch});
-  p.on('pageerror', e => { console.log(`  [${tag} PAGEERROR] ${(e.stack || e.message).replace(/\s+/g, ' ').slice(0, 700)}`); bad.push(`${tag} pageerror ${e.message}`); });
+  p.on('pageerror', e => { console.log(`  [${tag} PAGEERROR] ${(e.stack || e.message).replace(/\s+/g, ' ').slice(0, 700)}`); if (!(STOPPED && /terminated/.test(e.message))) bad.push(`${tag} pageerror ${e.message}`); });
   p.on('framenavigated', fr => { if (fr === p.mainFrame()) console.log(`  [${tag} navigated] ${fr.url()}`); });
   p.on('console', async m => { if (!['warning', 'error'].includes(m.type())) return; let txt = m.text();
     if (/JSHandle@/.test(txt)) txt = (await Promise.all(m.args().map(a => a.evaluate(x => x && x.stack ? x.stack : String(x)).catch(() => '?')))).join(' | ');
@@ -78,7 +79,7 @@ for (const [name, size] of [['phone', [390, 844, true]], ['computer', [1440, 900
   await p2.close();
   // the phone's database link stops answering (as on Bryan's iPhone): stopped here on purpose, then the dashboard is opened
   await p.evaluate(() => App.go('stock')); await sleep(1200);
-  await p.evaluate(() => firebase.firestore().terminate());
+  STOPPED = true; await p.evaluate(() => firebase.firestore().terminate());
   await p.evaluate(() => App.go('dash')); await sleep(300);
   const s0 = await look(p).catch(e => { console.log('  look failed: ' + e.message); return {order: []}; });
   console.log(`${s0.order[0] === 'map' ? 'OK ' : 'BAD'} ${name} link stopped: layout kept right away (first card ${s0.order[0]})`);
@@ -91,7 +92,7 @@ for (const [name, size] of [['phone', [390, 844, true]], ['computer', [1440, 900
   const again = await p.evaluate(() => !!sessionStorage.getItem('dp.dbReopen'));
   console.log(`${again ? 'OK ' : 'BAD'} ${name} link stopped: app opened itself again`);
   if (!again) bad.push(name + ' link stopped: app did not open again');
-  await check(p, name + ' after opening again by itself', true, 3000);
+  await check(p, name + ' after opening again by itself', true, 3000); STOPPED = false;
   await p.close();
   await db.collection('tasks').get().then(s => Promise.all(s.docs.map(d => d.ref.delete())));
   await db.collection('stockMoves').get().then(s => Promise.all(s.docs.map(d => d.ref.delete())));
