@@ -26,4 +26,10 @@ await p.click('[data-ucfg]'); await sleep(200); await p.click('[data-ut="day"]')
 await p.evaluate(() => App.go('newtask')); await sleep(1200); await p.click('[data-ty="water"]'); await sleep(800);
 const s3 = await p.$('[data-step="3"]'); await s3.evaluate(x => x.scrollIntoView({block: 'start'})); await sleep(300); await s3.screenshot({path: 'shots-out/step3.png'});
 await p.evaluate(() => App.go('tasks', {range: 'week'})); await sleep(1500); await p.screenshot({path: 'shots-out/tasks.png'});
+// materials editor (English, like Bryan's phone): list open with nothing typed, then after typing
+await p.evaluate(async () => { for (const n of ['Alika', 'Carbit C', 'Boroplus', 'Alitte']) { const id = await DPStore.add('stockItems', {name: n, kind: 'pesticide', unit: 'bottle', low: null, recipe: ''}); App.stockItems = [...App.stockItems, {id, name: n, kind: 'pesticide', unit: 'bottle'}]; }
+  await DP.setLang('en'); TaskMats.editSheet({id: 'look', type: 'spray', date: DP.today(), mats: []}); });
+await sleep(800); await p.click('[data-mn]'); await sleep(900); await p.screenshot({path: 'shots-out/mats-open.png'});
+await p.type('[data-mn]', 'al'); await sleep(500); await p.screenshot({path: 'shots-out/mats-typed.png'});
+await p.click('.msug [data-pick]'); await sleep(500); await p.screenshot({path: 'shots-out/mats-picked.png'});
 await b.close();

@@ -69,17 +69,18 @@
     const l = lastOf(); l[type || '_'] = {mats: m, each}; l._any = {mats: m, each}; DP.ls.set(LAST_KEY, JSON.stringify(l));
     const lq = lastQty(); for (const x of m) lq[x.item] = {qty: x.qty, each}; DP.ls.set(QTY_KEY, JSON.stringify(lq));
   }
-  // typed text → items: names that start with it, then contain it, then have its letters in order; recent ones first
+  // typed text → items: names that start with it, then contain it, then have its letters in order; each group A to Z.
+  // Nothing typed → every item, A to Z (the list scrolls)
   const norm = x => String(x || '').toLowerCase().replace(/\s+/g, '');
+  const byName = (a, b) => L.itemName(a.i).localeCompare(L.itemName(b.i), undefined, {numeric: true, sensitivity: 'base'});
   function suggest(q) {
-    const rc = recent(), rank = id => { const i = rc.indexOf(id); return i < 0 ? 99 : i; };
     const names = (App.settings.names || {}).si || {};
     const all = App.stockItems.map(i => ({i, n: [L.itemName(i), i.name, i.alias, ...Object.values(names[i.id] || {})].filter(x => typeof x === 'string' && x.trim()).map(norm).join('|')}));
     q = norm(q);
-    if (!q) return all.filter(x => rank(x.i.id) < 99).sort((a, b) => rank(a.i.id) - rank(b.i.id)).slice(0, 6).map(x => x.i);
+    if (!q) return all.sort(byName).map(x => x.i);
     const sub = (n, q2) => { let k = 0; for (const c of n) if (c === q2[k]) k++; return k === q2.length; };
     return all.map(x => ({i: x.i, s: x.n.split('|').some(n => n.startsWith(q)) ? 0 : x.n.includes(q) ? 1 : sub(x.n, q) ? 2 : 9}))
-      .filter(x => x.s < 9).sort((a, b) => a.s - b.s || rank(a.i.id) - rank(b.i.id) || L.itemName(a.i).localeCompare(L.itemName(b.i))).slice(0, 6).map(x => x.i);
+      .filter(x => x.s < 9).sort((a, b) => a.s - b.s || byName(a, b)).slice(0, 40).map(x => x.i);
   }
   const kindFor = type => type === 'spray' ? 'pesticide' : type === 'fertilize' ? 'fertilizer' : 'other';
   // a new item typed here: name filled in, pick its kind and unit, saved to the store's item list
@@ -156,7 +157,13 @@
         m.item = hit ? hit.id : ''; m.text = hit ? '' : v; $('.post', r).textContent = unitOf(m.item); showSug(r); lines();
       }
     });
-    box.addEventListener('focusin', e => { const r = e.target.closest('.mrow'); if (r && e.target.matches('[data-mn]')) showSug(r); });
+    // the list opens under the field and pushes the buttons down; on a phone the field moves to the top so the list
+    // is not under the keyboard
+    box.addEventListener('focusin', e => {
+      const r = e.target.closest('.mrow'); if (!(r && e.target.matches('[data-mn]'))) return;
+      showSug(r); const inp = e.target;
+      if (window.matchMedia && matchMedia('(max-width:600px)').matches) setTimeout(() => { if (document.activeElement === inp && inp.scrollIntoView) inp.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 320);
+    });
     box.addEventListener('focusout', e => { const r = e.target.closest('.mrow'); if (r && e.target.matches('[data-mn]')) setTimeout(() => { if (!r.contains(document.activeElement)) hideSug(r); }, 180); });
     box.addEventListener('mousedown', e => { if (e.target.closest('.msug')) e.preventDefault(); });   // keep the box open while picking
     box.onclick = async e => {
