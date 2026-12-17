@@ -298,8 +298,10 @@
       const ph0 = media.offsetHeight, pt = parseFloat(getComputedStyle(hero).paddingTop) || 0;
       const copyH = copy && copy.offsetHeight ? copy.offsetHeight + (parseFloat(getComputedStyle(copy).marginTop) || 0) : 0;
       const room = H - (parseFloat(getComputedStyle(L).paddingBottom) || 0) - card.offsetHeight - copyH - (hero.offsetHeight - pt);
-      const ph = Math.round(Math.min(Math.max(room + (ph0 - pt), ph0), H * 0.74));
-      if (ph > ph0) L.style.setProperty('--ph', ph + 'px');
+      // grow the photo into spare room, or shrink it so the whole page fits the screen: the sign-in screen does not
+      // scroll (Bryan 12-17). It never gets shorter than 170px, so on a tiny screen with big text it can still scroll.
+      const ph = Math.round(Math.min(Math.max(room + (ph0 - pt), Math.min(ph0, 170)), H * 0.74));
+      if (ph !== ph0) L.style.setProperty('--ph', ph + 'px');
     };
     let tm = null; const later = () => { clearTimeout(tm); tm = setTimeout(fit, 60); };
     addEventListener('resize', later);

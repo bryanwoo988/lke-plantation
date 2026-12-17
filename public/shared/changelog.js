@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.40', date: '2026-12-17', items: {
+    'zh-Hans': ["登录页不会再上下滑动：内容放不下时照片会变矮，整页刚好放进屏幕（输入验证码那一步也一样）。语言按钮固定在右上角，一直看得到。"],
+    'zh-Hant': ["登錄頁不會再上下滑動：內容放不下時照片會變矮，整頁剛好放進屏幕（輸入驗證碼那一步也一樣）。語言按鈕固定在右上角，一直看得到。"],
+    en: ["The sign-in screen no longer scrolls: when the content does not fit, the photo gets shorter so the whole page fits the screen (the code step too). The language button stays fixed at the top right, always in sight."],
+    ms: ["Skrin log masuk tidak lagi menatal: apabila kandungan tidak muat, foto menjadi lebih pendek supaya seluruh halaman muat dalam skrin (langkah kod juga). Butang bahasa kekal di atas kanan, sentiasa kelihatan."],
+  }},
   {v: '1.4.39', date: '2026-12-17', items: {
     'zh-Hans': ["登录页照片里的「LKE GROUP」招牌现在清楚看得到：照片不再加绿色暗影，往下淡出只从招牌下面开始，绿色只留在标志和名称后面。"],
     'zh-Hant': ["登錄頁照片裏的「LKE GROUP」招牌現在清楚看得到：照片不再加綠色暗影，往下淡出只從招牌下面開始，綠色只留在標誌和名稱後面。"],
