@@ -245,10 +245,10 @@
   }
 
   // ---------- login screen ----------
-  // Bryan's farm photos (shared/login/p1..p5, p1 = the LKE GROUP building). The tiles show photos
-  // [lead, lead+1, ...] and every few seconds the row moves on by one, tile after tile, with a soft fade
-  // and a slow zoom. The green shows at once; each photo fades in when it has loaded.
-  const PHOTOS = ['p1', 'p2', 'p3', 'p4', 'p5'];
+  // One farm photo (shared/login/p1: the LKE GROUP building from the air, Bryan 12-17), with a slow zoom.
+  // The green shows at once; the photo fades in when it has loaded. (The code can still turn through more
+  // photos if more names are put in PHOTOS and more tiles in the page.)
+  const PHOTOS = ['p1'];
   const PHOTO_DIR = new URL('login/', (document.currentScript && document.currentScript.src) || location.href).href;
   let photoTimer = null, photoResize = null;
   function loginPhotos(media) {
@@ -274,7 +274,7 @@
     show(false);
     let rt = null; photoResize = () => { clearTimeout(rt); rt = setTimeout(() => show(false), 250); };
     addEventListener('resize', photoResize);
-    if (still) return;
+    if (still || PHOTOS.length < 2) return;
     photoTimer = setInterval(() => {
       if (!document.body.contains(media)) { clearInterval(photoTimer); removeEventListener('resize', photoResize); return; }
       if (document.hidden) return;
@@ -313,7 +313,7 @@
     const shell = () => {
       const lname = (DP.LANGS.find(l => l.id === DP.lang) || {}).name || '';
       root.innerHTML = `<div class="login">
-        <div class="lmedia" aria-hidden="true"><div class="lphotos">${[0, 1, 2, 3, 4].map(i => `<div class="ph ph${i}"></div>`).join('')}</div><div class="lshade"></div></div>
+        <div class="lmedia" aria-hidden="true"><div class="lphotos"><div class="ph ph0"></div></div><div class="lshade"></div></div>
         <button class="wlang" data-langmenu aria-label="${esc(t('language'))}">${icon('globe')}<span>${esc(lname)}</span>${icon('chevD')}</button>
         <div class="lside">
         <section class="lhero">
