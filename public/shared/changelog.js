@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.39', date: '2026-12-17', items: {
+    'zh-Hans': ["登录页照片里的「LKE GROUP」招牌现在清楚看得到：照片不再加绿色暗影，往下淡出只从招牌下面开始，绿色只留在标志和名称后面。"],
+    'zh-Hant': ["登錄頁照片裏的「LKE GROUP」招牌現在清楚看得到：照片不再加綠色暗影，往下淡出只從招牌下面開始，綠色只留在標誌和名稱後面。"],
+    en: ["The LKE GROUP sign in the sign-in photo is now clear: no green shade over the photo, the fade starts only below the sign, and the green is only behind the logo and name."],
+    ms: ["Papan tanda LKE GROUP dalam foto log masuk kini jelas: tiada bayang hijau atas foto, pudar hanya bermula di bawah papan tanda, dan hijau hanya di belakang logo dan nama."],
+  }},
   {v: '1.4.38', date: '2026-12-17', items: {
     'zh-Hans': ["登录页换回绿色设计：照片铺满上面，往下慢慢淡进绿色，标志和名称在绿色上。"],
     'zh-Hant': ["登錄頁換回綠色設計：照片鋪滿上面，往下慢慢淡進綠色，標誌和名稱在綠色上。"],
