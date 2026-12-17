@@ -76,10 +76,31 @@
     replace ? history.replaceState(history.state, '', h) : (location.hash = h);
     if (replace) render();
   };
+  // write choices into this page's address without drawing it again (Back to this page then finds them, e.g. the problem that was open)
+  App.markHere = extra => {
+    if (!App.cur) return;
+    const params = {...App.cur.params, ...extra}; Object.keys(params).forEach(k => { if (params[k] == null || params[k] === '') delete params[k]; });
+    const qs = new URLSearchParams(params).toString();
+    history.replaceState(history.state, '', '#/' + App.cur.id + (qs ? '?' + qs : '')); App.cur.params = params;
+  };
   App.back = fallback => { if (history.length > 1) history.back(); else App.go(fallback || App.cfg.home(App.user)); };
   let shell = null;
   // every history entry gets a number, so a leave that is called off can step back to the page it left (Back button or link alike)
   let histAt = history.state && history.state.i != null ? history.state.i : 0, asking = false, undoing = false;
+  // where each history entry was scrolled to, so Back returns to the same place (the page fills in as its data comes, so it is tried for a moment)
+  const scrollOf = {}; let restoring = 0;
+  function restoreScroll(y) {
+    const my = ++restoring, until = Date.now() + 2500;
+    const stop = () => { restoring++; ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(k => removeEventListener(k, stop, true)); };
+    ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(k => addEventListener(k, stop, {capture: true, passive: true}));
+    const step = () => {
+      if (my !== restoring) return;
+      scrollTo(0, y);
+      if (Math.abs(scrollY - y) <= 2 && Date.now() > until - 1800 || Date.now() > until) return stop();
+      setTimeout(step, 80);
+    };
+    requestAnimationFrame(step);
+  }
   function allowed(p) { return p && (!p.perm || App.can(p.perm)) && (!p.show || p.show(App.user)); }
   function render(keep) {
     if (!shell) return;
@@ -90,15 +111,19 @@
     if (!allowed(p)) { id = App.cfg.home(App.user); p = App.pages[id]; params = {}; }
     if (App.onLeave && (!App.cur || App.cur.id !== id)) try { App.onLeave(); } catch (e) { console.error(e); }
     App.leaveGuard = null; App.onLeave = null;
-    if (history.state && history.state.i != null) histAt = history.state.i; else { histAt += 1; history.replaceState({i: histAt}, ''); }
+    if (App.cur) scrollOf[histAt] = scrollY;   // the page being left
+    const back = !!(history.state && history.state.i != null);
+    if (back) histAt = history.state.i; else { histAt += 1; history.replaceState({i: histAt}, ''); delete scrollOf[histAt]; }
+    const was = !keep && back && App.cur && App.cur.id !== id ? scrollOf[histAt] : null;   // Back / Forward to another page
     App.cur = {id, params};
-    if (!keep) window.scrollTo(0, 0);
+    if (!keep) { restoring++; window.scrollTo(0, 0); }
     const title = typeof p.title === 'function' ? p.title(params) : t(p.title);
     shell.active(p.nav || id, title, p.sub ? p.sub(params) : '');
     shell.full(!!p.full);
     const el = shell.content; el.innerHTML = '';
     try { p.render(el, params); } catch (e) { console.error(e); el.innerHTML = DPUI.empty('alert', t('errPage'), String(e.message || e)); }
     if (App.drawSync) try { App.drawSync(); } catch (e) {}   // the upload line is filled right away, not at the next 2-second tick
+    if (was > 0) restoreScroll(was);
   }
   App.refresh = () => render();
   // a phone app left open overnight comes back without reloading: on a new day the page is drawn again,

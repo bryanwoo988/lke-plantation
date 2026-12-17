@@ -43,19 +43,19 @@
 
   // ---------- list for managers and up ----------
   App.page('problems', {title: 'nav_problems', icon: 'bug', perm: 'problems', render(el, p) {
-    const st = {tab: p.tab || 'open', site: ''};
-    App.keepState(() => ({tab: st.tab}));
+    const st = {tab: p.tab || 'open', site: p.site && App.sites.some(x => x.id === p.site) ? p.site : ''};
+    App.keepState(() => ({tab: st.tab, site: st.site}));
     let list = [];
     el.innerHTML = DPUI.mtitle(t('nav_problems')) + `<div class="pagehead"><p>${esc(t('problemsLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-new>${icon('plus')}${esc(t('reportProblem'))}</button></div></div>
-      <div class="toolbar"><div class="seg" data-tabs>${['open', 'seen', 'resolved'].map(k => `<button data-t="${k}">${esc(t('ps_' + k))}<b class="badge" data-n="${k}"></b></button>`).join('')}</div>${App.siteSel('', {all: true})}</div><div data-list></div>`;
+      <div class="toolbar"><div class="seg" data-tabs>${['open', 'seen', 'resolved'].map(k => `<button data-t="${k}">${esc(t('ps_' + k))}<b class="badge" data-n="${k}"></b></button>`).join('')}</div>${App.siteSel(st.site, {all: true})}</div><div data-list></div>`;
     $('[data-new]', el).onclick = () => App.go('report');
     PC.wireX(el, () => PX.problems({site: st.site}));
-    $('[data-tabs]', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { st.tab = b.dataset.t; draw(); } };
-    $('select[data-site]', el).onchange = e => { st.site = e.target.value; draw(); };
+    $('[data-tabs]', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { st.tab = b.dataset.t; App.markHere({tab: st.tab === 'open' ? '' : st.tab}); draw(); } };
+    $('select[data-site]', el).onchange = e => { st.site = e.target.value; App.markHere({site: st.site}); draw(); };
     $('[data-list]', el).onclick = e => { const b = e.target.closest('[data-pid]'); if (b) detail(list.find(x => x.id === b.dataset.pid)); };
     App.watch('problems', probQuery(), l => {
       list = l.sort((a, b) => b.at - a.at); draw();
-      if (p.id) { const x = list.find(y => y.id === p.id); if (x) { detail(x); p.id = null; } }
+      if (p.id) { const x = list.find(y => y.id === p.id); if (x) { p.id = null; App.markHere({id: ''}); detail(x); } }
     });
     function draw() {
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === st.tab));
@@ -99,7 +99,7 @@
       const r = sheet({title: t('resolve'), body: `<label class="field"><span>${esc(t('resolveNote'))}</span><textarea name="n" placeholder="${esc(t('resolveNotePh'))}"></textarea></label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-go>${esc(t('resolve'))}</button>`});
       r.q('[data-go]').onclick = () => { DPStore.set('problems', x.id, {status: 'resolved', resolvedBy: App.user.uid, resolvedAt: Date.now(), resolveNote: r.q('[name=n]').value.trim()}); r.close(); s.close(); toast(t('resolvedToast')); };
     });
-    on('[data-task]', () => { s.close(); App.go('newtask', {type: 'spray', site: x.site, block: x.block || '', note: `${kindName(x.kind)}${x.tree ? ' · ' + L.treeCode(x.tree) : ''}${x.note ? ' · ' + x.note : ''}`, from: x.id}); });
+    on('[data-task]', () => { s.close(); if (App.cur && App.cur.id === 'problems') App.markHere({id: x.id}); App.go('newtask', {type: 'spray', site: x.site, block: x.block || '', note: `${kindName(x.kind)}${x.tree ? ' · ' + L.treeCode(x.tree) : ''}${x.note ? ' · ' + x.note : ''}`, from: x.id}); });
   }
   window.problemDetail = detail;
   // the text that goes with the photos when a report is shared (WhatsApp etc.), in the user's language

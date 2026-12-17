@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.31', date: '2026-12-17', items: {
+    'zh-Hans': ["从问题点「建立工作」后按取消（或返回），会回到原来的问题，而且列表停在原来的位置，不会跳回最上面。所有页面按返回时，也会回到原来滑到的位置。问题页的分页（未处理、已看、已处理）和园地选择，返回后也会保留。"],
+    'zh-Hant': ["從問題點「建立工作」後按取消（或返回），會回到原來的問題，而且列表停在原來的位置，不會跳回最上面。所有頁面按返回時，也會回到原來滑到的位置。問題頁的分頁（未處理、已看、已處理）和園地選擇，返回後也會保留。"],
+    en: ["After “Make a task” from a problem, Cancel (or Back) returns to that problem with the list where it was, not at the top. Going back to any page returns to where it was scrolled. The Problems tab (open, seen, solved) and site filter are kept when you come back."],
+    ms: ["Selepas “Buat tugas” dari masalah, Batal (atau Kembali) kembali ke masalah itu dengan senarai di tempat asal, bukan di atas. Kembali ke mana-mana halaman kembali ke tempat ia ditatal. Tab Masalah (terbuka, dilihat, selesai) dan tapis tapak dikekalkan apabila anda kembali."],
+  }},
   {v: '1.4.30', date: '2026-12-17', items: {
     'zh-Hans': ["导入树资料现在也可以用 CSV，或者地图文件 KML、KMZ（Google Earth）、GPX、GeoJSON。名字像「AB 12」的点会变成那棵树的位置；只有数字的点放进你选的园地；画好的轮廓会变成区块（同名的区块会换成新轮廓），导入后可以一键把树分进区块。", "导出树资料和问题树多了 KML 格式，可以直接用 Google Earth、Google 我的地图或 GPS app 打开，树按状态上色，区块画出轮廓。导出的 Excel 和 CSV 树资料都可以再导入回来。", "新增「导入测量记录」：下载模板（每个区块一行），填上日期和 pH、EC 等数字，用 Excel 或 CSV 上传。同一天同一区块已经有记录的会补上新数字。在测量页和导出资料页都找得到。", "产量、绑果对收成和经理 App 里的树资料导出，现在都可以选 Excel 或 CSV；批量更新树资料的模板也有 CSV。", "修正：离开总览或地图页后，地图有一部分没有放掉，会慢慢占用手机内存。导入页的卡片间距也统一了。"],
     'zh-Hant': ["導入樹資料現在也可以用 CSV，或者地圖文件 KML、KMZ（Google Earth）、GPX、GeoJSON。名字像「AB 12」的點會變成那棵樹的位置；只有數字的點放進你選的園地；畫好的輪廓會變成區塊（同名的區塊會換成新輪廓），導入後可以一鍵把樹分進區塊。", "導出樹資料和問題樹多了 KML 格式，可以直接用 Google Earth、Google 我的地圖或 GPS app 打開，樹按狀態上色，區塊畫出輪廓。導出的 Excel 和 CSV 樹資料都可以再導入回來。", "新增「導入測量記錄」：下載模板（每個區塊一行），填上日期和 pH、EC 等數字，用 Excel 或 CSV 上傳。同一天同一區塊已經有記錄的會補上新數字。在測量頁和導出資料頁都找得到。", "產量、綁果對收成和經理 App 裏的樹資料導出，現在都可以選 Excel 或 CSV；批量更新樹資料的模板也有 CSV。", "修正：離開總覽或地圖頁後，地圖有一部分沒有放掉，會慢慢佔用手機內存。導入頁的卡片間距也統一了。"],
