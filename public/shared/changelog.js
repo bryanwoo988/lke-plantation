@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.38', date: '2026-12-17', items: {
+    'zh-Hans': ["登录页换回绿色设计：照片铺满上面，往下慢慢淡进绿色，标志和名称在绿色上。"],
+    'zh-Hant': ["登錄頁換回綠色設計：照片鋪滿上面，往下慢慢淡進綠色，標誌和名稱在綠色上。"],
+    en: ["The sign-in screen is back to the green design: the photo across the top fading softly into the green, with the logo and name on the green."],
+    ms: ["Skrin log masuk kembali ke reka bentuk hijau: foto di atas pudar perlahan ke hijau, dengan logo dan nama di atas hijau."],
+  }},
   {v: '1.4.37', date: '2026-12-17', items: {
     'zh-Hans': ["登录页换新设计：照片清楚铺在上面，下面两角是圆的，LKE 标志压在照片边上，下面是浅色背景（深色模式是深色），不再是一大片绿色。电脑上照片在左边，右边是浅色的登录区。"],
     'zh-Hant': ["登錄頁換新設計：照片清楚鋪在上面，下面兩角是圓的，LKE 標誌壓在照片邊上，下面是淺色背景（深色模式是深色），不再是一大片綠色。電腦上照片在左邊，右邊是淺色的登錄區。"],

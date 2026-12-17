@@ -66,14 +66,14 @@
   const themeOf = () => ls.get('dp.theme') || 'auto';
   const lookOf = side => { const v = ls.get('dp.look.' + side); return LOOKS[side].includes(v) ? v : LOOKS[side][0]; };
   const isDark = () => { const m = themeOf(); return m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); };
-  // the sign-in screen always wears the company look, whatever look the person picked for the app: a cream card and
-  // brown button there looked like two apps
+  // the sign-in screen always wears the company look (green, with the green phone bar on top), whatever look the
+  // person picked for the app: a cream card and brown button on the green page looked like two apps
   let loginOn = false;
   const applyTheme = () => {
     const dark = isDark(), look = lookOf(dark ? 'dark' : 'light'), r = document.documentElement;
     r.dataset.theme = dark ? 'dark' : 'light';
     if (loginOn || look === 'lke' || look === 'lkedark') delete r.dataset.palette; else r.dataset.palette = look;
-    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = LOOK_COLOURS[loginOn ? (dark ? 'lkedark' : 'lke') : look][0];
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = loginOn ? '#013f30' : LOOK_COLOURS[look][0];
   };
   const loginLook = on => { loginOn = !!on; applyTheme(); };
   const saveTheme = () => { if (cur.user && !cur.user.demoGuest && window.DPStore) DPStore.set('users', cur.user.uid, {theme: {mode: themeOf(), light: lookOf('light'), dark: lookOf('dark')}}).catch(() => {}); };
