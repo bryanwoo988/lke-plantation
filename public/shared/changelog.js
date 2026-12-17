@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.42', date: '2026-12-18', items: {
+    'zh-Hans': ["用量记录多了「新到旧 / 旧到新」按钮，在笔数那一行的右边，按一下就换顺序；手机会记住你选的。"],
+    'zh-Hant': ["用量記錄多了「新到舊 / 舊到新」按鈕，在筆數那一行的右邊，按一下就換順序；手機會記住你選的。"],
+    en: ["Usage records now have a Newest first / Oldest first button at the right of the entry count; tap it to flip the order. The phone remembers your choice."],
+    ms: ["Rekod penggunaan kini ada butang Terbaru dahulu / Terlama dahulu di sebelah kanan bilangan rekod; tekan untuk menukar susunan. Telefon akan ingat pilihan anda."],
+  }},
   {v: '1.4.41', date: '2026-12-18', items: {
     'zh-Hans': ["主管只负责部分园地时，派给他、但在别的园地的工作（例如超级管理员补录的旧工作）以前在工人 app 的工作页和首页看不到，现在选「全部园地」就会显示。"],
     'zh-Hant': ["主管只負責部分園地時，派給他、但在別的園地的工作（例如超級管理員補錄的舊工作）以前在工人 app 的工作頁和首頁看不到，現在選「全部園地」就會顯示。"],

@@ -93,15 +93,19 @@
       const it = st.item && itemOf(st.item);
       const l = uses.filter(m => m.date >= a && m.date <= b && (!st.site || m.site === st.site) && (!st.kind || ((itemOf(m.item) || {}).kind || 'other') === st.kind) && (!it || m.item === it.id))
         .sort((x, y) => (y.date || '').localeCompare(x.date || '') || (y.at || 0) - (x.at || 0));
+      // Bryan 12-18: a small button flips newest / oldest first (kept on this phone, like the task list)
+      const newest = DP.ls.get('dp.usort') !== 'old';
+      if (!newest) l.reverse();
       const body = $('[data-body]', el);
       const itemBar = it ? `<div class="row usefilter"><span class="chip on">${esc(L.itemName(it))}<button class="x" data-noitem aria-label="${esc(t('clear'))}">${icon('x')}</button></span></div>` : '';
       if (!l.length) body.innerHTML = itemBar + `<div class="card">${empty('box', t('usageNone'), t('usageNoneHint'), `<button class="btn primary" data-add2>${icon('plus')}${esc(t('usageAdd'))}</button>`)}</div>`;
       else if (st.tab === 'list') {
         let day = '';
-        body.innerHTML = itemBar + `<p class="muted sm uselead">${esc(t('usageCount', {n: l.length}))}</p><div class="card pad0"><div class="list">${l.map(m => { const i = itemOf(m.item) || {name: '?'}; const h = m.date !== day ? `<div class="li-h">${esc(fmt.date(m.date))}</div>` : ''; day = m.date;
+        body.innerHTML = itemBar + `<div class="row between uselead"><p class="muted sm">${esc(t('usageCount', {n: l.length}))}</p><button class="btn sm ghost tsort" data-usort title="${esc(t('sortFlip'))}" aria-label="${esc(t('sortFlip'))}">${icon(newest ? 'sortD' : 'sortU')}<span>${esc(t(newest ? 'sortNewFirst' : 'sortOldFirst'))}</span></button></div><div class="card pad0"><div class="list">${l.map(m => { const i = itemOf(m.item) || {name: '?'}; const h = m.date !== day ? `<div class="li-h">${esc(fmt.date(m.date))}</div>` : ''; day = m.date;
           return h + `<div class="li tap" data-mv="${esc(m.id)}"><span class="l-ic ${i.kind === 'pesticide' ? 'amber' : 'green'}">${icon(kindIcon(i.kind))}</span>
           <span class="l-main"><b>${esc(L.itemName(i))} · ${fmt.n(m.qty, 3)} ${esc(unitName(i.unit || ''))}</b><small>${esc(useLine(m))}</small></span>
           <span class="l-end">${m.task ? `<a class="btn sm ghost ico" href="#/task?id=${esc(m.task)}">${icon('tasks')}</a>` : ''}<button class="btn sm ghost ico" data-cp="${esc(m.id)}" aria-label="${esc(t('copyRecord'))}" title="${esc(t('copyRecord'))}">${icon('copy')}</button></span></div>`; }).join('')}</div></div>`;
+        $('[data-usort]', body).onclick = () => { DP.ls.set('dp.usort', newest ? 'old' : 'new'); draw(); };
         $$('[data-mv]', body).forEach(r => r.onclick = e => { if (e.target.closest('a,button')) return; const m = uses.find(x => x.id === r.dataset.mv); if (m) moveSheet('out', m.site, m); });
         $$('[data-cp]', body).forEach(b => b.onclick = () => { const m = uses.find(x => x.id === b.dataset.cp); if (m) moveSheet('out', m.site, null, m); });
       } else {
