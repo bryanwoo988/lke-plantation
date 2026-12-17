@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.35', date: '2026-12-17', items: {
+    'zh-Hans': ["登录页的照片改成满版：不再是一个有圆角的框，照片从最上面一直铺到两边，下面慢慢淡进绿色背景，和标志、登录框连成一片。电脑上照片铺满左边，往右淡进登录框后面的绿色。"],
+    'zh-Hant': ["登錄頁的照片改成滿版：不再是一個有圓角的框，照片從最上面一直鋪到兩邊，下面慢慢淡進綠色背景，和標誌、登錄框連成一片。電腦上照片鋪滿左邊，往右淡進登錄框後面的綠色。"],
+    en: ["The sign-in photo now fills the screen edge to edge: no framed box any more, the photo runs to the top and both sides and fades softly into the green behind the logo and the form. On a computer it fills the left and fades into the green behind the form."],
+    ms: ["Foto log masuk kini memenuhi skrin dari tepi ke tepi: tiada lagi kotak berbingkai, foto sampai ke atas dan kedua-dua sisi dan pudar perlahan ke hijau di belakang logo dan borang. Di komputer ia memenuhi kiri dan pudar ke hijau di belakang borang."],
+  }},
   {v: '1.4.34', date: '2026-12-17', items: {
     'zh-Hans': ["登录页的照片换成一张：LKE GROUP 园区的空拍照。手机上整张照片放在上面，大楼和招牌在标志上方，不会被挡住。", "查过两个 app 每一页、所有语言在小手机上的显示，修好被截断或被挡住的内容：列表第二行（工人名字、时间）和「登录问题」的解决方法现在完整显示，不再变成「…」；地图「底图载入不到」的提示不再被园地按钮挡住；通知设定在手机上改成名称一行、三个选项一行，文字不被箭头盖住；工作页的时间按钮不再超出屏幕，筛选不再被截断；任务模板名称、「更多」页的格子、排行榜名字、外观名称、树的历史筛选都完整显示；缅甸文、高棉文等较长的底部按钮名称会换成两行。"],
     'zh-Hant': ["登錄頁的照片換成一張：LKE GROUP 園區的空拍照。手機上整張照片放在上面，大樓和招牌在標誌上方，不會被擋住。", "查過兩個 app 每一頁、所有語言在小手機上的顯示，修好被截斷或被擋住的內容：列表第二行（工人名字、時間）和「登錄問題」的解決方法現在完整顯示，不再變成「…」；地圖「底圖載入不到」的提示不再被園地按鈕擋住；通知設定在手機上改成名稱一行、三個選項一行，文字不被箭頭蓋住；工作頁的時間按鈕不再超出屏幕，篩選不再被截斷；任務模板名稱、「更多」頁的格子、排行榜名字、外觀名稱、樹的歷史篩選都完整顯示；緬甸文、高棉文等較長的底部按鈕名稱會換成兩行。"],
