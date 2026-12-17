@@ -1,0 +1,11 @@
+chg_dates	วันที่ใหม่ {v}
+chg_ext	ขยายถึง {v}
+chg_short	ลดเหลือถึง {v}
+chg_site	ย้ายไป {v}
+chg_block	แปลง {v}
+chg_type	เปลี่ยนประเภทงาน
+chg_trees	เปลี่ยนต้น ({v})
+chg_add	เพิ่ม {v}
+chg_del	เอาออก {v}
+chg_note	เปลี่ยนหมายเหตุ
+chg_sep	, 

@@ -1,0 +1,11 @@
+chg_dates	নতুন তারিখ {v}
+chg_ext	{v} পর্যন্ত বাড়ানো হয়েছে
+chg_short	{v} পর্যন্ত কমানো হয়েছে
+chg_site	{v}-এ সরানো হয়েছে
+chg_block	ব্লক {v}
+chg_type	কাজের ধরন বদলেছে
+chg_trees	গাছ বদলেছে ({v})
+chg_add	{v} যোগ হয়েছে
+chg_del	{v} বাদ পড়েছে
+chg_note	নোট বদলেছে
+chg_sep	, 

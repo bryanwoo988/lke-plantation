@@ -9,8 +9,11 @@
   const KINDS = [
     // work
     {id: 'taskNew', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'on', management: 'on'}},
-    {id: 'taskChanged', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'on', management: 'on'}},
-    {id: 'taskCancelled', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'on', management: 'on'}},
+    // a change to work (dates, longer/shorter, block, trees, people, note) or cancelling it (Bryan 12-18): the workers on it
+    // and the garden's managers must get it (lock: the table can't change that); management and Super Admin get it
+    // while the company switch 'mgmtChanges' is on (on unless switched off)
+    {id: 'taskChanged', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'must', management: 'on'}, lock: ['worker', 'manager'], sw: 'mgmtChanges'},
+    {id: 'taskCancelled', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'must', management: 'on'}, lock: ['worker', 'manager'], sw: 'mgmtChanges'},
     {id: 'taskReturned', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'on', management: 'on'}},
     {id: 'taskApproved', group: 'work', roles: ROLES, def: {worker: 'on', manager: 'on', management: 'on'}},
     {id: 'todayWork', group: 'work', roles: ROLES, def: {worker: 'on', manager: 'on', management: 'off'}},
@@ -35,7 +38,7 @@
   // notices that follow another kind's setting
   const ALIAS = {taskRemoved: 'taskCancelled'};
   const GROUPS = ['work', 'check', 'field', 'news', 'system'];
-  const DEFAULTS = {mgmtAll: false, morning: '07:00', quiet: {on: true, from: '22:00', to: '06:00'}, smsLowAt: 5};
+  const DEFAULTS = {mgmtAll: false, mgmtChanges: true, morning: '07:00', quiet: {on: true, from: '22:00', to: '06:00'}, smsLowAt: 5};
   const kindOf = id => KINDS.find(k => k.id === (ALIAS[id] || id)) || null;
   const roleCol = role => role === 'superadmin' ? 'management' : role;
   // the company setting for one kind and one role: 'off' | 'on' | 'must'
@@ -43,6 +46,8 @@
     const k = kindOf(kindId); if (!k) return 'on';
     if (k.only) return role === k.only ? 'on' : 'off';
     const col = roleCol(role); if (!k.roles.includes(col)) return 'off';
+    if (k.lock && k.lock.includes(col)) return 'must';
+    if (k.sw && col === 'management') return cfg && cfg[k.sw] === false ? 'off' : 'on';
     const v = cfg && cfg.cells && cfg.cells[k.id] && cfg.cells[k.id][col];
     return ['off', 'on', 'must'].includes(v) ? v : (k.def[col] || 'off');
   }

@@ -351,7 +351,7 @@ quietFrom	From	从	Dari
 quietTo	To	到	Hingga
 pushNeedHome	On iPhone: tap Share → Add to Home Screen, then open the app from the home screen icon to turn on phone notifications.	在 iPhone 上：先按「分享」→「添加到主屏幕」，再从主屏幕的图标打开 App，才可以开启手机通知。	Di iPhone: tekan Kongsi → Tambah ke Skrin Utama, kemudian buka app dari ikon skrin utama untuk menghidupkan pemberitahuan telefon.
 pushUnsupported	This browser can't show phone notifications.	这个浏览器不能显示手机通知。	Pelayar ini tidak boleh menunjukkan pemberitahuan telefon.
-nf_taskChanged	{type} changed: {date}	{type}有改动：{date}	{type} diubah: {date}
+nf_taskChanged	{type} changed: {what}	{type}有改动：{what}	{type} diubah: {what}
 nf_taskCancelled	{type} cancelled: {date}	{type}已取消：{date}	{type} dibatalkan: {date}
 nf_taskRemoved	You're no longer on {type}: {date}	你已不在这个工作：{date} {type}	Anda tidak lagi dalam {type}: {date}
 nf_todayWork	You have {n} work today	今天有 {n} 个工作	Anda ada {n} kerja hari ini

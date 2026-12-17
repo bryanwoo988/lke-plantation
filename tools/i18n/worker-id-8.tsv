@@ -1,0 +1,11 @@
+chg_dates	tanggal jadi {v}
+chg_ext	diperpanjang sampai {v}
+chg_short	dipersingkat sampai {v}
+chg_site	pindah ke {v}
+chg_block	blok {v}
+chg_type	jenis kerja diubah
+chg_trees	pohon diubah ({v})
+chg_add	ditambah {v}
+chg_del	dikeluarkan {v}
+chg_note	catatan diubah
+chg_sep	, 

@@ -1,5 +1,5 @@
 # 1.4.23: phone notifications
-nf_taskChanged	{type} বদলানো হয়েছে: {date}
+nf_taskChanged	{type} বদলানো হয়েছে: {what}
 nf_taskCancelled	{type} বাতিল হয়েছে: {date}
 nf_taskRemoved	আপনি আর {type}-এ নেই: {date}
 nf_todayWork	আজ আপনার {n}টি কাজ আছে

@@ -1,5 +1,5 @@
 # 1.4.23: phone notifications
-nf_taskChanged	{type} ပြောင်းလဲသည်- {date}
+nf_taskChanged	{type} ပြောင်းလဲသည်- {what}
 nf_taskCancelled	{type} ပယ်ဖျက်သည်- {date}
 nf_taskRemoved	{type} တွင် သင် မပါတော့ပါ- {date}
 nf_todayWork	ယနေ့ အလုပ် {n} ခု ရှိသည်

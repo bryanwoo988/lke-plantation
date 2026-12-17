@@ -1,0 +1,15 @@
+# key	en	zh-Hans	ms
+# 1.4.44: what changed in a task (notices), and the management switch for change notices
+chg_dates	dates now {v}	日期改为 {v}	tarikh kini {v}
+chg_ext	extended to {v}	延长到 {v}	dilanjutkan hingga {v}
+chg_short	shortened to {v}	缩短到 {v}	dipendekkan hingga {v}
+chg_site	moved to {v}	换到 {v}	dipindah ke {v}
+chg_block	block {v}	区块改为 {v}	blok {v}
+chg_type	work type changed	工作类型有改	jenis kerja ditukar
+chg_trees	trees changed ({v})	树号有改（{v} 棵）	pokok ditukar ({v})
+chg_add	added {v}	加了 {v}	tambah {v}
+chg_del	removed {v}	移出 {v}	keluarkan {v}
+chg_note	note changed	备注有改	nota ditukar
+chg_sep	, 	，	, 
+notifMgmtChanges	Management and Super Admin get changes to all work	管理层和超级管理员收到所有工作的调整	Pengurusan dan Super Admin terima perubahan semua kerja
+notifMgmtChangesHint	Dates, longer or shorter, block, trees, people, note, cancelled. The workers on the work and the garden's managers always get these.	改日期、延长或缩短、区块、树号、人员、备注、取消。工作上的工人和该园主管一定会收到。	Tarikh, lanjut atau pendek, blok, pokok, orang, nota, batal. Pekerja dalam kerja itu dan pengurus kebun sentiasa menerimanya.

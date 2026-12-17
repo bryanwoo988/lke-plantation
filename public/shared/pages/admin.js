@@ -94,11 +94,13 @@
     // switch that lets management hear about all work, not only the work they gave out (Bryan 12-17)
     function notifTab(S) {
       const N = DPNotif, cfg = S.notif || {}, sup = App.user.role === 'superadmin';
-      const sel = (k, r) => { const v = N.cell(cfg, k.id, r); return `<select data-nc="${k.id}" data-r="${r}" class="nc-${v}" aria-label="${esc(t('nk_' + k.id) + ' · ' + t('role_' + r))}">${['off', 'on', 'must'].map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${esc(t('nc_' + x))}</option>`).join('')}</select>`; };
+      // a locked cell (always 必收) or one set by the switch below can't be picked here
+      const sel = (k, r) => { const v = N.cell(cfg, k.id, r), fixed = (k.lock || []).includes(r) || (k.sw && r === 'management'); return `<select data-nc="${k.id}" data-r="${r}" class="nc-${v}"${fixed ? ` disabled data-fixed="${k.sw && r === 'management' ? 'sw' : 'lock'}"` : ''} aria-label="${esc(t('nk_' + k.id) + ' · ' + t('role_' + r))}">${['off', 'on', 'must'].map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${esc(t('nc_' + x))}</option>`).join('')}</select>`; };
       return `<div data-nfwrap><div class="card nf-set"><div class="nf-row nf-head"><span></span>${N.ROLES.map(r => `<b>${esc(t('role_' + r))}</b>`).join('')}</div>
         ${N.GROUPS.filter(g => g !== 'system').map(g => `<div class="nf-g">${esc(t('ng_' + g))}</div>` + N.KINDS.filter(k => k.group === g).map(k => `<div class="nf-row"><span>${esc(t('nk_' + k.id))}</span>${N.ROLES.map(r => k.roles.includes(r) ? sel(k, r) : '<i class="nf-na">—</i>').join('')}</div>`).join('')).join('')}</div>
         <div class="card stack">
           <label class="fieldrow"><span><b>${esc(t('notifMorning'))}</b><br><small class="muted">${esc(t('notifMorningHint'))}</small></span><input type="time" min="04:00" max="12:00" name="nfMorning" value="${esc(cfg.morning || N.DEFAULTS.morning)}"></label>
+          <label class="fieldrow"><span><b>${esc(t('notifMgmtChanges'))}</b><br><small class="muted">${esc(t('notifMgmtChangesHint'))}</small></span><span class="switch"><input type="checkbox" name="nfMgmtChanges" ${cfg.mgmtChanges !== false ? 'checked' : ''}><span></span></span></label>
           <label class="fieldrow"><span><b>${esc(t('notifMgmtAll'))}</b><br><small class="muted">${esc(t('notifMgmtAllHint'))}</small></span><span class="switch"><input type="checkbox" name="nfMgmtAll" ${cfg.mgmtAll ? 'checked' : ''}><span></span></span></label>
           ${sup ? `<label class="fieldrow"><span><b>${esc(t('notifSmsLowAt'))}</b><br><small class="muted">${esc(t('notifSysHint'))}</small></span><span class="inwrap sm"><input type="number" min="0" max="10000" step="1" name="nfSmsLow" value="${esc(cfg.smsLowAt ?? N.DEFAULTS.smsLowAt)}"><b class="post">USD</b></span></label>` : ''}</div>
         <div class="sendbar savebar" data-nfbar><span class="sb-msg ok" data-nfmsg>${esc(t('mi_allSaved'))}</span><button class="btn primary" data-nfsave disabled>${icon('check')}${esc(t('save'))}</button></div></div>`;
@@ -106,13 +108,16 @@
     function wireNotif(body) {
       const bar = $('[data-nfbar]', body), wrap = $('[data-nfwrap]', body); if (!bar || !wrap) return;
       const dirty = on => { bar.classList.toggle('ready', on); $('[data-nfsave]', bar).disabled = !on; const m = $('[data-nfmsg]', bar); m.textContent = t(on ? 'mi_unsaved' : 'mi_allSaved'); m.classList.toggle('ok', !on); };
-      wrap.addEventListener('change', e => { const s2 = e.target.closest('[data-nc]'); if (s2) s2.className = 'nc-' + s2.value; dirty(true); });
+      wrap.addEventListener('change', e => { const s2 = e.target.closest('[data-nc]'); if (s2) s2.className = 'nc-' + s2.value;
+        // the switch shows at once in the management cells it sets
+        if (e.target.name === 'nfMgmtChanges') $$('[data-fixed="sw"]', wrap).forEach(x => { x.value = e.target.checked ? 'on' : 'off'; x.className = 'nc-' + x.value; });
+        dirty(true); });
       wrap.addEventListener('input', () => dirty(true));
       $('[data-nfsave]', bar).onclick = () => {
         const old = App.settings.notif || {}, cells = {};
         $$('[data-nc]', body).forEach(x => { (cells[x.dataset.nc] = cells[x.dataset.nc] || {})[x.dataset.r] = x.value; });
         const sms = $('[name=nfSmsLow]', body);
-        const notif = {...old, cells, morning: (v => v && v >= '04:00' && v <= '12:00' ? v : DPNotif.DEFAULTS.morning)($('[name=nfMorning]', body).value), mgmtAll: $('[name=nfMgmtAll]', body).checked};
+        const notif = {...old, cells, morning: (v => v && v >= '04:00' && v <= '12:00' ? v : DPNotif.DEFAULTS.morning)($('[name=nfMorning]', body).value), mgmtAll: $('[name=nfMgmtAll]', body).checked, mgmtChanges: $('[name=nfMgmtChanges]', body).checked};
         if (sms) notif.smsLowAt = Math.max(0, +sms.value || 0);
         saveS({notif}, 'notif').then(() => dirty(false));
       };

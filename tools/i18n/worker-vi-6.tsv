@@ -1,5 +1,5 @@
 # 1.4.23: phone notifications
-nf_taskChanged	{type} đã thay đổi: {date}
+nf_taskChanged	{type} đã thay đổi: {what}
 nf_taskCancelled	{type} đã hủy: {date}
 nf_taskRemoved	Bạn không còn trong {type}: {date}
 nf_todayWork	Hôm nay bạn có {n} việc

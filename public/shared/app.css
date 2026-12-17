@@ -1618,3 +1618,4 @@ div.dbx{padding:0}
 .nf-ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center}.nf-ic svg{width:20px;height:20px}
 .nf-note{margin:14px 0 0}
 .nf-link{margin-bottom:16px}
+.nf-row select:disabled{opacity:.8;cursor:not-allowed;background-image:none;padding-right:8px}

@@ -187,10 +187,14 @@
 
   // ---------- notifications ----------
   let notifs = [];
+  // what changed in a task, from the items the server keeps with the notice (an older notice shows its dates)
+  const chgDay = v => String(v || '').split('~').map(x => { try { return DP.intl('DateTimeFormat', {month: 'short', day: 'numeric'}).format(new Date(x + 'T12:00:00')); } catch (e) { return x; } }).join(' – ');
+  const changeText = d => !Array.isArray(d.chg) || !d.chg.length ? d.date || '' : d.chg.map(({k, v}) => t('chg_' + k, {v: ['dates', 'ext', 'short'].includes(k) ? chgDay(v) : v})).join(t('chg_sep'));
   const notifText = n => { const d = {...(n.data || {})};
     if (d.typeId) d.type = App.typeName(d.typeId);
     if (d.kindId) d.kind = window.problemKindName ? problemKindName(d.kindId) : d.kindId;
     if (n.kind === 'announce' && !d.title && d.preset) d.title = t('np_' + d.preset);
+    if (n.kind === 'taskChanged') d.what = changeText(d);
     return t('nf_' + n.kind, {...d, who: App.userOf(n.from) ? App.userName(n.from) : DP.uname(n.fromName) || ''}); };
   const NF_ICON = {taskNew: 'tasks', taskChanged: 'edit', taskCancelled: 'x', taskRemoved: 'x', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', todayWork: 'cal', taskOverdue: 'clock', reviewWaiting: 'review',
     problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge', loginFail: 'alert', smsLow: 'alert'};

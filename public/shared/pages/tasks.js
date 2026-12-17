@@ -358,7 +358,10 @@
       b.classList.toggle('on', sites.includes(x)); s.q('[data-who]').innerHTML = whoHtml();
     };
     s.q('[data-save]').onclick = async () => {
-      const date = s.q('[name=date]').value || tk.date, due = s.q('[name=due]').value || date;
+      const date = s.q('[name=date]').value || tk.date, oldDue = L.dueOf(tk);
+      let due = s.q('[name=due]').value || date;
+      // only the start was moved: the end moves with it, so the work keeps its number of days (a one-day task stays one day)
+      if (date !== tk.date && due === oldDue) due = DP.addDays(date, Math.round((Date.parse(oldDue + 'T12:00:00') - Date.parse(tk.date + 'T12:00:00')) / 864e5));
       if (due < date) return toast(t('dueBeforeStart'), true);
       if (DP.addDays(date, L.MAX_DAYS - 1) < due) return toast(t('dueTooLong', {n: L.MAX_DAYS}), true);
       const patch = {date, due: due > date ? due : null, assignees: [...sel], note: s.q('[name=note]').value};

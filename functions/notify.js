@@ -83,6 +83,13 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   }
   const PK = ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other', 'unknown'];
   const kindName = (c, k, lang) => PK.includes(k) ? (W(lang)['pk_' + k] || k) : named(c, 'pk', k, lang, k);
+  // 'extended to 21 Dec, added Joseph' from the change items; an older notice (no items) shows its dates
+  const LOC = {'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW', ms: 'ms-MY', en: 'en-GB', id: 'id-ID', vi: 'vi-VN', th: 'th-TH', my: 'my-MM', km: 'km-KH', bn: 'bn-BD', ne: 'ne-NP'};
+  const day = (iso, lang) => String(iso || '').split('~').map(x => { try { return new Intl.DateTimeFormat(LOC[lang] || 'en-GB', {month: 'short', day: 'numeric', timeZone: 'UTC'}).format(new Date(x + 'T00:00:00Z')); } catch (e) { return x; } }).join(' – ');
+  function changeText(d, w, lang) {
+    if (!Array.isArray(d.chg) || !d.chg.length) return d.date || '';
+    return d.chg.map(({k, v}) => fill(w['chg_' + k] || k, {v: ['dates', 'ext', 'short'].includes(k) ? day(v, lang) : v})).join(w.chg_sep || ', ');
+  }
   const fill = (s, v) => String(s || '').replace(/\{(\w+)\}/g, (x, k) => v[k] != null ? String(v[k]) : '');
   function text(c, n, lang) {
     const w = W(lang), d = {...(n.data || {})};
@@ -91,6 +98,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     if (n.kind === 'announce' && !d.title && d.preset) d.title = w['np_' + d.preset] || '';
     const from = n.from && c.byId[n.from];
     d.who = (from && from.name) || n.fromName || '';
+    if (n.kind === 'taskChanged') d.what = changeText(d, w, lang);
     return fill(w['nf_' + n.kind] || '', d).slice(0, 180);
   }
   const appOf = u => MGMT.includes(u.role) ? 'management' : 'workers';
@@ -121,7 +129,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   // ---------- what happened → who hears ----------
   const taskData = (id, a, page) => ({typeId: a.type || '', date: a.due && a.due > a.date ? a.date + ' → ' + a.due : (a.date || ''), page: page || 'work', params: {id}});
   const same = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
-  const TASK_FIELDS = ['date', 'due', 'site', 'sites', 'block', 'type', 'note'];
+  const TASK_FIELDS = ['date', 'due', 'site', 'sites', 'block', 'type', 'note', 'planTrees'];
   async function onTask(id, b, a) {
     if (!a || a.deleted) return;
     const from = a.updatedBy || a.by || null, v = a.updatedAt || '';   // v: one key per change, so the same event twice gives one notice
@@ -131,7 +139,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
       return;
     }
     if (b.status !== a.status) {
-      if (a.status === 'cancelled') return deliver('taskCancelled', a.assignees, taskData(id, a), {from, key: `tc_${id}_${v}`});
+      if (a.status === 'cancelled') { const c = await ctx(); return deliver('taskCancelled', [...(a.assignees || []), ...watchers(c, b, a)], taskData(id, a), {c, from, key: `tc_${id}_${v}`}); }
       if (a.status === 'submitted') { const c = await ctx(); return deliver('taskSubmitted', [a.by, ...managersOf(c, sitesOf(a)), ...mgmtFor(c, a)], (u, c2) => taskData(id, a, may(c2, u, 'assign') ? 'task' : 'work'), {c, from, key: `ts_${id}_${a.submittedAt || ''}`}); }
       if (a.status === 'approved' && !a.backfill) return deliver('taskApproved', doers, taskData(id, a), {from, key: `ta_${id}_${v}`});
       if (a.status === 'returned') return deliver('taskReturned', doers, {...taskData(id, a), reason: String((a.review && a.review.reason) || '').slice(0, 120)}, {from, key: `tr_${id}_${a.returnedCount || 0}`});
@@ -144,10 +152,29 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     if (!added.length && !gone.length && !changed) return;   // a tree row, a timer, a photo: nobody to tell, nothing read
     if (added.length) await deliver('taskNew', added, taskData(id, a), {from, key: `tn_${id}_${v}`});
     if (gone.length) await deliver('taskRemoved', gone, u => ({...taskData(id, a), page: homeOf(u), params: {}}), {from, key: `tx_${id}_${v}`});
-    if (changed) {
-      const stay = now.filter(x => !added.includes(x));
-      if (stay.length) await deliver('taskChanged', stay, taskData(id, a), {from, key: `th_${id}_${v}`});
-    }
+    // everyone else who follows this work hears what changed, in one notice: the workers who stay on it, the garden's
+    // managers, and management / Super Admin while Settings > 通知 has that switch on (Bryan 12-18)
+    const c = await ctx(), chg = await changesOf(c, b, a, added, gone);
+    if (!chg.length) return;
+    const stay = now.filter(x => !added.includes(x));
+    await deliver('taskChanged', [...stay, ...watchers(c, b, a)].filter(x => !added.includes(x) && !gone.includes(x)), {...taskData(id, a), chg}, {c, from, key: `th_${id}_${v}`});
+  }
+  // the garden's managers (before and after a move to another garden) and management / Super Admin
+  const watchers = (c, b, a) => [...managersOf(c, [...new Set([...sitesOf(b), ...sitesOf(a)])]), ...mgmt(c)];
+  // what changed, as short items the phone text is made from in each language: {k: kind, v: value} (Firestore allows no arrays inside arrays)
+  async function changesOf(c, b, a, added, gone) {
+    const out = [], bDue = b.due && b.due > b.date ? b.due : b.date, aDue = a.due && a.due > a.date ? a.due : a.date;
+    if (b.date !== a.date) out.push({k: 'dates', v: a.date + (aDue > a.date ? '~' + aDue : '')});
+    else if (bDue !== aDue) out.push({k: aDue > bDue ? 'ext' : 'short', v: aDue});
+    if (!same(sitesOf(b), sitesOf(a))) out.push({k: 'site', v: sitesOf(a).map(x => siteName(c, x)).join(', ')});
+    if (!same(b.block || null, a.block || null)) { let nm = ''; if (a.block) { const s = await db.doc(`blocks/${a.block}`).get(); nm = (s.exists && s.data().name) || a.block; } out.push({k: 'block', v: nm}); }
+    if (!same(b.type, a.type)) out.push({k: 'type', v: ''});
+    if (!same(b.planTrees || [], a.planTrees || [])) out.push({k: 'trees', v: String((a.planTrees || []).length)});
+    const nm = id => (c.byId[id] && c.byId[id].name) || '';
+    if (added.length) out.push({k: 'add', v: added.map(nm).filter(Boolean).join(', ')});
+    if (gone.length) out.push({k: 'del', v: gone.map(nm).filter(Boolean).join(', ')});
+    if (!same(b.note || '', a.note || '')) out.push({k: 'note', v: ''});
+    return out;
   }
   async function onProblem(id, b, a) {
     if (!a || (b && !(b.status !== 'resolved' && a.status === 'resolved'))) return;

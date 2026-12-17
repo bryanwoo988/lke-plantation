@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.44', date: '2026-12-18', items: {
+    'zh-Hans': ["工作有调整时（改日期、延长或缩短、换园地或区块、改树号、加人或移出人、改备注、取消），工作上的工人和该园主管一定会收到通知，手机上直接写改了什么，例如「喷药有改动：延长到 12月21日」。", "管理层和超级管理员默认也会收到所有工作的调整。设定 › 通知 里有一个开关可以关掉，整个公司共用一个开关。改的人自己不会收到。", "只改工作的开始日期时，结束日期会跟着一起移，工作天数不变。"],
+    'zh-Hant': ["工作有調整時（改日期、延長或縮短、換園地或區塊、改樹號、加人或移出人、改備註、取消），工作上的工人和該園主管一定會收到通知，手機上直接寫改了什麼，例如「噴藥有改動：延長到 12月21日」。", "管理層和超級管理員默認也會收到所有工作的調整。設定 › 通知 裏有一個開關可以關掉，整個公司共用一個開關。改的人自己不會收到。", "只改工作的開始日期時，結束日期會跟着一起移，工作天數不變。"],
+    en: ["When work is changed (dates, extended or shortened, garden or block, trees, people added or removed, note, cancelled), its workers and the garden's managers always get a notice that says what changed, e.g. \"Spray changed: extended to 21 Dec\".", "Management and Super Admin also get every work change by default. One company-wide switch in Settings › Notifications turns this off. The person who made the change is not notified.", "Moving only a task's start date now moves its end date too, keeping the same number of days."],
+    ms: ["Apabila kerja diubah (tarikh, dipanjang atau dipendek, ladang atau blok, pokok, orang ditambah atau dikeluarkan, nota, dibatalkan), pekerjanya dan pengurus ladang itu pasti menerima pemberitahuan yang menyatakan apa yang berubah, cth. \"Meracun diubah: dipanjangkan hingga 21 Dis\".", "Pengurusan dan Super Admin juga menerima setiap perubahan kerja secara lalai. Satu suis untuk seluruh syarikat di Tetapan › Pemberitahuan boleh mematikannya. Orang yang membuat perubahan tidak diberitahu.", "Mengalihkan tarikh mula sahaja kini turut mengalihkan tarikh tamat, dengan bilangan hari yang sama."],
+  }},
   {v: '1.4.43', date: '2026-12-18', items: {
     'zh-Hans': ["修好：改树的工作（例如加人、改备注）按保存后，计划的树号会坏掉（变成「RA, RA, RA 1…」，每存一次多一倍）。现在「RA 1」这种写法会当成一棵树，存几次都不会变。复制工作也一样修好了。"],
     'zh-Hant': ["修好：改樹的工作（例如加人、改備註）按保存後，計劃的樹號會壞掉（變成「RA, RA, RA 1…」，每存一次多一倍）。現在「RA 1」這種寫法會當成一棵樹，存幾次都不會變。複製工作也一樣修好了。"],

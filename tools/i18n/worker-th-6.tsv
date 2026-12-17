@@ -1,5 +1,5 @@
 # 1.4.23: phone notifications
-nf_taskChanged	{type} มีการเปลี่ยนแปลง: {date}
+nf_taskChanged	{type} มีการเปลี่ยนแปลง: {what}
 nf_taskCancelled	{type} ถูกยกเลิก: {date}
 nf_taskRemoved	คุณไม่อยู่ใน {type} แล้ว: {date}
 nf_todayWork	วันนี้คุณมีงาน {n} งาน

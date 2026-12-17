@@ -1,5 +1,5 @@
 # 1.4.23: phone notifications
-nf_taskChanged	{type} diubah: {date}
+nf_taskChanged	{type} diubah: {what}
 nf_taskCancelled	{type} dibatalkan: {date}
 nf_taskRemoved	Anda tidak lagi di {type}: {date}
 nf_todayWork	Anda punya {n} pekerjaan hari ini
