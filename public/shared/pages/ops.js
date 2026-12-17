@@ -296,7 +296,6 @@
       // a reading that was cleared is removed (a merge would keep the old number)
       if (r) { for (const k of Object.keys(r.values || {})) if (!(k in values)) values[k] = DPStore.del(); await DPStore.set('measurements', r.id, {...d, values}); } else await DPStore.add('measurements', {...d, by: App.user.uid, at: Date.now()});
       const bad = items.filter(i => values[i.id] != null && ((i.min != null && i.min !== '' && values[i.id] < +i.min) || (i.max != null && i.max !== '' && values[i.id] > +i.max)));
-      if (bad.length) App.notify(App.mgmtIds(), 'measureOut', {b: App.blockName(d.block), s: App.siteName(site), i: bad.map(i => i.name).join('、'), page: 'measure', params: {site, block: d.block}});
       App.audit('measure', d.block, {date: d.date}); s.close(); toast(bad.length ? t('savedOutOfRange') : t('saved'), !!bad.length);
     };
     const d = s.q('[data-del]'); if (d) d.onclick = async () => { if (await ask(t('deleteReadingAsk'), {danger: true, ok: t('delete')})) { await DPStore.set('measurements', r.id, {deleted: true}); s.close(); } };

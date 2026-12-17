@@ -1,0 +1,35 @@
+# 1.4.23: phone notifications
+nf_taskChanged	{type} परिवर्तन भयो: {date}
+nf_taskCancelled	{type} रद्द भयो: {date}
+nf_taskRemoved	तपाईं अब {type} मा हुनुहुन्न: {date}
+nf_todayWork	आज तपाईंको {n} काम छ
+nf_taskOverdue	{type} अन्तिम दिन नाघ्यो र पठाइएको छैन: {date}
+nf_reviewWaiting	{n} काम तपाईंको जाँचको पर्खाइमा
+nf_problemDone	{tree}: {kind} समाधान भयो
+nf_reviewDone	{tree}: तपाईंको परिवर्तन जाँचियो
+nf_summary	तपाईंका {n} नयाँ सूचना छन्
+nf_loginFail	कसैले SMS कोड पाइरहेको छैन ({ref})
+nf_smsLow	SMS ब्यालेन्स कम: {n} {u}
+myNotifs	मेरा सूचनाहरू
+myNotifsHint	बन्द गर्दा फोनको सूचना मात्र रोकिन्छ। एपको घण्टी सूचीमा अझै देखिन्छ।
+mustPill	सधैं खुला
+quietHours	शान्त समय
+quietHint	यो समयमा आवाज आउँदैन। सकिएपछि एउटा सूचनाले कति नयाँ सूचना आए भन्छ।
+quietFrom	देखि
+quietTo	सम्म
+pushNeedHome	iPhone मा: Share → Add to Home Screen थिच्नुहोस्, अनि होम स्क्रिनको आइकनबाट एप खोलेर सूचना खोल्नुहोस्।
+pushUnsupported	यो ब्राउजरले फोन सूचना देखाउन सक्दैन।
+ng_work	काम
+ng_check	काम जाँच
+ng_field	बगैंचा
+ng_news	समाचार
+nk_taskNew	नयाँ काम दिइयो
+nk_taskChanged	काम परिवर्तन भयो
+nk_taskCancelled	काम रद्द वा हटाइयो
+nk_taskReturned	काम फिर्ता पठाइयो
+nk_taskApproved	काम स्वीकृत
+nk_todayWork	आजको कामको बिहानको सम्झना
+nk_taskOverdue	अन्तिम दिन नाघेको काम
+nk_problemDone	समस्या समाधान भयो
+nk_reviewDone	तपाईंको रूख परिवर्तन जाँचियो
+nk_announce	घोषणा (पिन गरिएका सधैं)

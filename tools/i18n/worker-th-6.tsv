@@ -1,0 +1,35 @@
+# 1.4.23: phone notifications
+nf_taskChanged	{type} มีการเปลี่ยนแปลง: {date}
+nf_taskCancelled	{type} ถูกยกเลิก: {date}
+nf_taskRemoved	คุณไม่อยู่ใน {type} แล้ว: {date}
+nf_todayWork	วันนี้คุณมีงาน {n} งาน
+nf_taskOverdue	{type} เลยกำหนดและยังไม่ส่ง: {date}
+nf_reviewWaiting	มีงาน {n} งานรอคุณตรวจ
+nf_problemDone	{tree}: {kind} แก้ไขแล้ว
+nf_reviewDone	{tree}: การเปลี่ยนแปลงของคุณได้รับการตรวจแล้ว
+nf_summary	คุณมีการแจ้งเตือนใหม่ {n} รายการ
+nf_loginFail	มีคนไม่ได้รับรหัส SMS ({ref})
+nf_smsLow	ยอด SMS เหลือน้อย: {n} {u}
+myNotifs	การแจ้งเตือนของฉัน
+myNotifsHint	ปิดแล้วจะหยุดแค่การแจ้งเตือนบนโทรศัพท์ ยังมีในรายการกระดิ่งในแอป
+mustPill	เปิดเสมอ
+quietHours	ช่วงเงียบ
+quietHint	ไม่มีเสียงในช่วงนี้ เมื่อหมดช่วงจะแจ้งครั้งเดียวว่ามีการแจ้งเตือนใหม่กี่รายการ
+quietFrom	จาก
+quietTo	ถึง
+pushNeedHome	บน iPhone: แตะแชร์ → เพิ่มไปยังหน้าจอโฮม แล้วเปิดแอปจากไอคอนบนหน้าจอโฮมเพื่อเปิดการแจ้งเตือน
+pushUnsupported	เบราว์เซอร์นี้แสดงการแจ้งเตือนไม่ได้
+ng_work	งาน
+ng_check	การตรวจงาน
+ng_field	สวน
+ng_news	ข่าว
+nk_taskNew	ได้รับงานใหม่
+nk_taskChanged	งานมีการเปลี่ยนแปลง
+nk_taskCancelled	งานถูกยกเลิกหรือถูกถอดออก
+nk_taskReturned	งานถูกส่งกลับ
+nk_taskApproved	งานผ่านแล้ว
+nk_todayWork	เตือนงานวันนี้ตอนเช้า
+nk_taskOverdue	งานเลยกำหนด
+nk_problemDone	ปัญหาแก้ไขแล้ว
+nk_reviewDone	การเปลี่ยนข้อมูลต้นไม้ของคุณได้รับการตรวจแล้ว
+nk_announce	ประกาศ (ที่ปักหมุดได้รับเสมอ)

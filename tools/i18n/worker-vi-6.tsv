@@ -1,0 +1,35 @@
+# 1.4.23: phone notifications
+nf_taskChanged	{type} đã thay đổi: {date}
+nf_taskCancelled	{type} đã hủy: {date}
+nf_taskRemoved	Bạn không còn trong {type}: {date}
+nf_todayWork	Hôm nay bạn có {n} việc
+nf_taskOverdue	{type} đã quá hạn mà chưa gửi: {date}
+nf_reviewWaiting	Có {n} việc chờ bạn kiểm tra
+nf_problemDone	{tree}: {kind} đã xử lý
+nf_reviewDone	{tree}: thay đổi của bạn đã được kiểm tra
+nf_summary	Bạn có {n} thông báo mới
+nf_loginFail	Có người không nhận được mã SMS ({ref})
+nf_smsLow	Số dư SMS thấp: {n} {u}
+myNotifs	Thông báo của tôi
+myNotifsHint	Tắt chỉ dừng thông báo trên điện thoại. Vẫn có trong danh sách chuông trong ứng dụng.
+mustPill	Luôn bật
+quietHours	Giờ yên lặng
+quietHint	Không báo trong những giờ này. Khi hết giờ, một thông báo cho biết có bao nhiêu tin mới.
+quietFrom	Từ
+quietTo	Đến
+pushNeedHome	Trên iPhone: bấm Chia sẻ → Thêm vào MH chính, rồi mở ứng dụng từ biểu tượng trên màn hình chính để bật thông báo.
+pushUnsupported	Trình duyệt này không hiển thị được thông báo.
+ng_work	Công việc
+ng_check	Kiểm tra
+ng_field	Vườn
+ng_news	Tin tức
+nk_taskNew	Được giao việc mới
+nk_taskChanged	Công việc thay đổi
+nk_taskCancelled	Công việc bị hủy hoặc bị rút khỏi
+nk_taskReturned	Công việc bị trả lại
+nk_taskApproved	Công việc được duyệt
+nk_todayWork	Nhắc việc hôm nay buổi sáng
+nk_taskOverdue	Công việc quá hạn
+nk_problemDone	Sự cố đã xử lý
+nk_reviewDone	Thay đổi cây của bạn đã được kiểm tra
+nk_announce	Thông báo chung (tin ghim luôn nhận)

@@ -407,7 +407,7 @@ w_news	Thông báo chung
 nf_taskSubmitted	{who} đã gửi {type}
 nf_review	{tree}: có thay đổi cần bạn kiểm tra
 nf_measureOut	{s} {b}: {i} ngoài mức bình thường
-nf_lowStock	Kho sắp hết hàng
+nf_lowStock	Sắp hết hàng: {item}, còn {n} {u}
 perm_people	Nhân sự
 perm_roles	Chức vụ
 perm_trees	Cây và lô

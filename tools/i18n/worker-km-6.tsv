@@ -1,0 +1,35 @@
+# 1.4.23: phone notifications
+nf_taskChanged	{type} មានការផ្លាស់ប្ដូរ៖ {date}
+nf_taskCancelled	{type} ត្រូវបានលុបចោល៖ {date}
+nf_taskRemoved	អ្នកលែងនៅក្នុង {type} ហើយ៖ {date}
+nf_todayWork	ថ្ងៃនេះអ្នកមានការងារ {n}
+nf_taskOverdue	{type} ហួសថ្ងៃកំណត់ ហើយមិនទាន់ផ្ញើ៖ {date}
+nf_reviewWaiting	មានការងារ {n} កំពុងរង់ចាំអ្នកពិនិត្យ
+nf_problemDone	{tree}៖ {kind} បានដោះស្រាយ
+nf_reviewDone	{tree}៖ ការផ្លាស់ប្ដូររបស់អ្នកត្រូវបានពិនិត្យ
+nf_summary	អ្នកមានការជូនដំណឹងថ្មី {n}
+nf_loginFail	មានអ្នកមិនទទួលបានលេខកូដ SMS ({ref})
+nf_smsLow	សមតុល្យ SMS ទាប៖ {n} {u}
+myNotifs	ការជូនដំណឹងរបស់ខ្ញុំ
+myNotifsHint	បិទគឺបញ្ឈប់តែការជូនដំណឹងលើទូរស័ព្ទប៉ុណ្ណោះ។ វានៅតែមានក្នុងបញ្ជីកណ្ដឹងក្នុងកម្មវិធី។
+mustPill	បើកជានិច្ច
+quietHours	ម៉ោងស្ងាត់
+quietHint	គ្មានសំឡេងក្នុងម៉ោងទាំងនេះ។ ពេលចប់ ការជូនដំណឹងមួយនឹងប្រាប់ថាមានព័ត៌មានថ្មីប៉ុន្មាន។
+quietFrom	ពី
+quietTo	ដល់
+pushNeedHome	លើ iPhone៖ ចុចចែករំលែក → បន្ថែមទៅអេក្រង់ដើម រួចបើកកម្មវិធីពីរូបតំណាងលើអេក្រង់ដើម ដើម្បីបើកការជូនដំណឹង។
+pushUnsupported	កម្មវិធីរុករកនេះមិនអាចបង្ហាញការជូនដំណឹងបានទេ។
+ng_work	ការងារ
+ng_check	ការពិនិត្យការងារ
+ng_field	ចម្ការ
+ng_news	ព័ត៌មាន
+nk_taskNew	ទទួលការងារថ្មី
+nk_taskChanged	ការងារមានការផ្លាស់ប្ដូរ
+nk_taskCancelled	ការងារត្រូវលុបចោល ឬដកចេញ
+nk_taskReturned	ការងារត្រូវបញ្ជូនត្រឡប់
+nk_taskApproved	ការងារត្រូវបានអនុម័ត
+nk_todayWork	រំលឹកការងារថ្ងៃនេះពេលព្រឹក
+nk_taskOverdue	ការងារហួសថ្ងៃកំណត់
+nk_problemDone	បញ្ហាបានដោះស្រាយ
+nk_reviewDone	ការផ្លាស់ប្ដូរដើមឈើរបស់អ្នកត្រូវបានពិនិត្យ
+nk_announce	សេចក្ដីប្រកាស (ដែលខ្ទាស់ទទួលជានិច្ច)

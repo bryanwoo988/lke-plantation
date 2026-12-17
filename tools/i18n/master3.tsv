@@ -125,7 +125,7 @@ nf_postNew	{who} posted a photo at {s}	{who} 在 {s} 发了照片	{who} hantar g
 nf_review	{tree}: a change needs your review	{tree}：有改动需要审核	{tree}: perubahan perlu disemak
 nf_announce	New announcement from {who}	{who} 发了新公告	Pengumuman baharu dari {who}
 nf_measureOut	{s} {b}: {i} out of normal range	{s} {b}：{i} 超出正常范围	{s} {b}: {i} di luar julat normal
-nf_lowStock	Store is running low	仓库库存不足	Stok stor hampir habis
+nf_lowStock	Low stock: {item}, {n} {u} left	库存不足：{item} 剩 {n} {u}	Stok rendah: {item}, tinggal {n} {u}
 perm_people	People	人员	Orang
 perm_roles	Roles	角色权限	Peranan
 perm_trees	Trees and blocks	树和区块	Pokok dan blok

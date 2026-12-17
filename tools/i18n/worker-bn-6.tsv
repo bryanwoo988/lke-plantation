@@ -1,0 +1,35 @@
+# 1.4.23: phone notifications
+nf_taskChanged	{type} বদলানো হয়েছে: {date}
+nf_taskCancelled	{type} বাতিল হয়েছে: {date}
+nf_taskRemoved	আপনি আর {type}-এ নেই: {date}
+nf_todayWork	আজ আপনার {n}টি কাজ আছে
+nf_taskOverdue	{type} শেষ দিন পেরিয়ে গেছে, এখনো পাঠানো হয়নি: {date}
+nf_reviewWaiting	{n}টি কাজ আপনার যাচাইয়ের অপেক্ষায়
+nf_problemDone	{tree}: {kind} সমাধান হয়েছে
+nf_reviewDone	{tree}: আপনার পরিবর্তন যাচাই হয়েছে
+nf_summary	আপনার {n}টি নতুন নোটিশ আছে
+nf_loginFail	কেউ SMS কোড পাচ্ছেন না ({ref})
+nf_smsLow	SMS ব্যালান্স কম: {n} {u}
+myNotifs	আমার নোটিফিকেশন
+myNotifsHint	বন্ধ করলে শুধু ফোনের সতর্কতা থামে। অ্যাপের ঘণ্টা তালিকায় তবুও থাকবে।
+mustPill	সবসময় চালু
+quietHours	নীরব সময়
+quietHint	এই সময়ে কোনো শব্দ হবে না। শেষ হলে একটি সতর্কতা জানাবে কতগুলো নতুন নোটিশ এসেছে।
+quietFrom	থেকে
+quietTo	পর্যন্ত
+pushNeedHome	iPhone-এ: শেয়ার → হোম স্ক্রিনে যোগ করুন চাপুন, তারপর হোম স্ক্রিনের আইকন থেকে অ্যাপ খুলে নোটিফিকেশন চালু করুন।
+pushUnsupported	এই ব্রাউজার ফোন নোটিফিকেশন দেখাতে পারে না।
+ng_work	কাজ
+ng_check	কাজ যাচাই
+ng_field	বাগান
+ng_news	খবর
+nk_taskNew	নতুন কাজ দেওয়া হয়েছে
+nk_taskChanged	কাজ বদলানো হয়েছে
+nk_taskCancelled	কাজ বাতিল বা সরানো হয়েছে
+nk_taskReturned	কাজ ফেরত পাঠানো হয়েছে
+nk_taskApproved	কাজ অনুমোদিত
+nk_todayWork	আজকের কাজের সকালের রিমাইন্ডার
+nk_taskOverdue	শেষ দিন পেরোনো কাজ
+nk_problemDone	সমস্যার সমাধান হয়েছে
+nk_reviewDone	আপনার গাছের পরিবর্তন যাচাই হয়েছে
+nk_announce	ঘোষণা (পিন করা গুলো সবসময়)

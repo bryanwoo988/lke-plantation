@@ -1,0 +1,253 @@
+// Notices (the bell in the app) and phone alerts. Only the server writes notices now: each one is made here when
+// something happens in the database (a task is given out, sent, checked; a problem is reported; ...), so a phone can
+// never send notices on its own, and a change made offline still gives its notice once it reaches the server.
+// Who gets what follows Settings > 通知 (company) and each person's own switches and quiet hours (notif-kinds.js).
+// A notice carries `push`: 'now' (alert the phone), 'later' (in the person's quiet hours: one summary when they end)
+// or 'no' (bell list only).
+const K = require('./notif-kinds.js');
+const TEXT = require('./notif-text.json');
+
+module.exports = ({db, FieldValue, getMessaging}) => {
+  const OPEN = ['todo', 'doing', 'returned'];
+  const MGMT = ['superadmin', 'management'];
+  // Malaysia time (UTC+8, no summer time): dates in the app are local days
+  const klNow = () => new Date(Date.now() + 8 * 3600e3);
+  const today = () => klNow().toISOString().slice(0, 10);
+  const dayAdd = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const minuteNow = () => { const d = klNow(); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+  const treeCode = id => String(id || '').replace('-', ' ');
+  const sitesOf = tk => (tk && Array.isArray(tk.sites) && tk.sites.length ? tk.sites : tk && tk.site ? [tk.site] : []);
+
+  // settings, people and gardens, read at most every 20 s by one running copy of the function
+  let C = null, cAt = 0;
+  async function ctx(fresh) {
+    if (!fresh && C && Date.now() - cAt < 20000) return C;
+    const [s, us, st] = await Promise.all([db.doc('settings/app').get(), db.collection('users').get(), db.collection('sites').get()]);
+    const settings = s.data() || {}, users = us.docs.map(d => ({id: d.id, ...d.data()})).filter(u => !u.deleted);
+    C = {settings, cfg: settings.notif || {}, users, byId: Object.fromEntries(users.map(u => [u.id, u])), sites: Object.fromEntries(st.docs.map(d => [d.id, d.data() || {}]))};
+    cAt = Date.now();
+    return C;
+  }
+  const active = c => c.users.filter(u => u.active !== false);
+  const mgmt = c => active(c).filter(u => MGMT.includes(u.role)).map(u => u.id);
+  const supers = c => active(c).filter(u => u.role === 'superadmin').map(u => u.id);
+  const managersOf = (c, sites) => active(c).filter(u => u.role === 'manager' && (!(u.sites || []).length || (u.sites || []).some(x => sites.includes(x)))).map(u => u.id);
+  // management hears about a task they gave out; about every task only when Settings > 通知 says so
+  const mgmtFor = (c, tk) => c.cfg.mgmtAll ? mgmt(c) : mgmt(c).filter(id => id === tk.by);
+  const siteName = (c, id) => (c.sites[id] && c.sites[id].name) || id || '';
+  // the same permission check as the database rules (firestore.rules perm())
+  function perm(c, u, p, roles) {
+    if (!u || u.active === false) return false;
+    if (u.role === 'superadmin') return true;
+    const over = (u.permOver || {})[p]; if (over === true) return true; if (over === false) return false;
+    const rp = (u.rolePerms || {})[p]; if (rp === true) return true; if (rp === false) return false;
+    const table = c.settings.perms && Array.isArray(c.settings.perms[p]) ? c.settings.perms[p] : roles;
+    return table.includes(u.role);
+  }
+
+  // make the notices: one per person, never to the person who did it.
+  // key: the same key and person give one notice only (several records written together, a function run twice)
+  async function deliver(kind, to, data, opt = {}) {
+    const c = opt.c || await ctx();
+    const from = opt.from || null, fromUser = from ? c.byId[from] : null, m = minuteNow();
+    const b = db.batch(); let n = 0;
+    for (const uid of new Set((to || []).filter(Boolean))) {
+      if (uid === from) continue;
+      const u = c.byId[uid], r = K.forPerson(c.cfg, kind, u, data);
+      if (!r) continue;
+      const push = !r.push ? 'no' : K.inQuiet(K.quietOf(u), m) ? 'later' : 'now';
+      const ref = opt.key ? db.collection('notifs').doc(`${opt.key}_${uid}`.replace(/[^\w-]/g, '_').slice(0, 300)) : db.collection('notifs').doc();
+      b.set(ref, {to: uid, kind, data: data || {}, from, fromName: (fromUser && fromUser.name) || opt.fromName || '', at: Date.now(), read: false, srv: true, push, must: r.must});
+      n++;
+    }
+    if (n) await b.commit();
+    return n;
+  }
+
+  // ---------- words in the person's own language ----------
+  const W = lang => ({...(TEXT.en || {}), ...(TEXT[lang] || {})});
+  const named = (c, cat, key, lang, base) => { const v = c.settings.names && c.settings.names[cat] && c.settings.names[cat][key] && c.settings.names[cat][key][lang]; return typeof v === 'string' && v.trim() ? v.trim() : base; };
+  const BUILTIN_TYPES = ['tie', 'harvest', 'prune', 'measure', 'water', 'weed', 'fertilize', 'spray'];
+  function typeName(c, id, lang) {
+    const w = W(lang), st = (c.settings.taskTypes || []).find(x => x && x.id === id) || {};
+    const base = BUILTIN_TYPES.includes(id) && !st.name ? (w['tt_' + id] || id) : (st.name || w['tt_' + id] || id);
+    return named(c, 'type', id, lang, base);
+  }
+  const PK = ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other', 'unknown'];
+  const kindName = (c, k, lang) => PK.includes(k) ? (W(lang)['pk_' + k] || k) : named(c, 'pk', k, lang, k);
+  const fill = (s, v) => String(s || '').replace(/\{(\w+)\}/g, (x, k) => v[k] != null ? String(v[k]) : '');
+  function text(c, n, lang) {
+    const w = W(lang), d = {...(n.data || {})};
+    if (d.typeId) d.type = typeName(c, d.typeId, lang);
+    if (d.kindId) d.kind = kindName(c, d.kindId, lang);
+    if (n.kind === 'announce' && !d.title && d.preset) d.title = w['np_' + d.preset] || '';
+    const from = n.from && c.byId[n.from];
+    d.who = (from && from.name) || n.fromName || '';
+    return fill(w['nf_' + n.kind] || '', d).slice(0, 180);
+  }
+  const appOf = u => MGMT.includes(u.role) ? 'management' : 'workers';
+  const urlOf = (u, data) => `/${appOf(u)}/` + (data && data.page ? '#/' + data.page + (data.params ? '?' + new URLSearchParams(data.params).toString() : '') : '');
+
+  async function sendPush(c, uid, body, url) {
+    const ref = db.doc(`users/${uid}`), u = (await ref.get()).data();
+    const tokens = (u && u.active !== false && Array.isArray(u.pushTokens)) ? u.pushTokens.slice(-10) : [];
+    if (!tokens.length || !body) return 0;
+    const w = W(u.lang);
+    const r = await getMessaging().sendEachForMulticast({tokens, data: {title: w.brand || 'LKE', body, url},
+      webpush: {headers: {Urgency: 'high', TTL: '86400'}}});
+    // forget phones that no longer take alerts
+    const dead = tokens.filter((tk, i) => !r.responses[i].success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test((r.responses[i].error || {}).code || ''));
+    if (dead.length) await ref.update({pushTokens: FieldValue.arrayRemove(...dead)}).catch(() => {});
+    return r.successCount;
+  }
+  // a new notice: alert the phone now when it says so
+  async function onNotice(n) {
+    if (!n || n.push !== 'now' || !n.to) return;
+    const c = await ctx(), u = c.byId[n.to] || (await db.doc(`users/${n.to}`).get()).data();
+    if (!u) return;
+    await sendPush(c, n.to, text(c, n, u.lang), urlOf(u, n.data));
+  }
+
+  // ---------- what happened → who hears ----------
+  const taskData = (id, a, page) => ({typeId: a.type || '', date: a.due && a.due > a.date ? a.date + ' → ' + a.due : (a.date || ''), page: page || 'work', params: {id}});
+  const same = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
+  async function onTask(id, b, a) {
+    if (!a || a.deleted) return;
+    const from = a.updatedBy || a.by || null, c = await ctx();
+    const doers = (a.doneBy && a.doneBy.length ? a.doneBy : a.assignees) || [];
+    if (!b) {
+      if (OPEN.includes(a.status) && !a.backfill) await deliver('taskNew', a.assignees, taskData(id, a), {c, from, key: `tn_${id}`});
+      return;
+    }
+    if (b.status !== a.status) {
+      if (a.status === 'cancelled') return deliver('taskCancelled', a.assignees, taskData(id, a), {c, from, key: `tc_${id}`});
+      if (a.status === 'submitted') return deliver('taskSubmitted', [a.by, ...managersOf(c, sitesOf(a)), ...mgmtFor(c, a)], taskData(id, a, 'task'), {c, from, key: `ts_${id}_${a.submittedAt || ''}`});
+      if (a.status === 'approved' && !a.backfill) return deliver('taskApproved', doers, taskData(id, a), {c, from, key: `ta_${id}`});
+      if (a.status === 'returned') return deliver('taskReturned', doers, {...taskData(id, a), reason: String((a.review && a.review.reason) || '').slice(0, 120)}, {c, from, key: `tr_${id}_${a.returnedCount || 0}`});
+      return;
+    }
+    if (!OPEN.includes(a.status)) return;
+    const was = b.assignees || [], now = a.assignees || [];
+    const added = now.filter(x => !was.includes(x)), gone = was.filter(x => !now.includes(x));
+    if (added.length) await deliver('taskNew', added, taskData(id, a), {c, from, key: `tn_${id}`});
+    if (gone.length) await deliver('taskRemoved', gone, taskData(id, a), {c, from});
+    if (['date', 'due', 'site', 'sites', 'block', 'type', 'note'].some(f => !same(b[f], a[f]))) {
+      const stay = now.filter(x => !added.includes(x));
+      if (stay.length) await deliver('taskChanged', stay, taskData(id, a), {c, from});
+    }
+  }
+  async function onProblem(id, b, a) {
+    if (!a) return;
+    const c = await ctx(), from = a.updatedBy || a.by || null;
+    const data = {kindId: a.kind || '', tree: a.tree ? treeCode(a.tree) : siteName(c, a.site), page: 'problems', params: {id}};
+    if (!b) return deliver('problemNew', [...managersOf(c, [a.site]), ...mgmt(c)], data, {c, from: a.by, key: `pn_${id}`});
+    if (b.status !== 'resolved' && a.status === 'resolved') return deliver('problemDone', [a.by], data, {c, from: a.resolvedBy || from, key: `pd_${id}`});
+  }
+  async function onReview(id, b, a) {
+    if (!a) return;
+    const c = await ctx(), data = {tree: treeCode(a.tree), page: 'reviews'};
+    // several changes to one tree in one go give one notice
+    if (!b) return deliver('review', [...managersOf(c, [a.site]), ...mgmt(c)], data, {c, from: a.by, key: `rv_${a.tree}_${Math.floor((a.at || Date.now()) / 120000)}`});
+    if (b.status === 'open' && a.status !== 'open') return deliver('reviewDone', [a.by], {...data, ok: a.status === 'applied' ? 1 : 0, page: 'tree', params: {id: a.tree}}, {c, from: a.doneBy || a.updatedBy, key: `rd_${id}`});
+  }
+  const outItems = (c, r) => {
+    if (!r || r.deleted || !r.values) return [];
+    return (c.settings.measureItems || []).filter(i => { const v = r.values[i.id]; if (v == null || v === '' || !isFinite(+v)) return false;
+      return (i.min != null && i.min !== '' && +v < +i.min) || (i.max != null && i.max !== '' && +v > +i.max); });
+  };
+  async function onMeasure(id, b, a) {
+    if (!a || a.deleted) return;
+    const c = await ctx(), was = new Set(outItems(c, b).map(i => i.id)), out = outItems(c, a).filter(i => !was.has(i.id));
+    if (!out.length) return;
+    let block = ''; if (a.block) { const s = await db.doc(`blocks/${a.block}`).get(); block = (s.exists && s.data().name) || ''; }
+    await deliver('measureOut', [...managersOf(c, [a.site]), ...mgmt(c)], {s: siteName(c, a.site), b: block, i: out.map(i => i.name).join(', '), page: 'measure', params: {site: a.site, block: a.block || ''}},
+      {c, from: a.updatedBy || a.by, key: `mo_${id}_${out.map(i => i.id).join('-')}`});
+  }
+  async function onAnnounce(id, a) {
+    if (!a || a.deleted) return;
+    const c = await ctx(), sites = a.sites || [];
+    const to = active(c).filter(u => !sites.length || !(u.sites || []).length || u.sites.some(x => sites.includes(x))).map(u => u.id);
+    await deliver('announce', to, {preset: a.preset || '', title: a.title || '', pin: a.pin ? 1 : 0, page: 'news'}, {c, from: a.by, key: `an_${id}`});
+  }
+  async function onPost(id, a) {
+    if (!a || a.deleted) return;
+    const c = await ctx();
+    await deliver('postNew', [...managersOf(c, [a.site]), ...mgmt(c)], {s: siteName(c, a.site), page: 'news', params: {tab: 'posts'}}, {c, from: a.by, key: `po_${id}`});
+  }
+  // store mode only: an item that falls to its low mark (not every move after that)
+  const eff = m => !m || m.deleted ? 0 : (m.dir === 'in' ? 1 : -1) * Number(m.qty || 0);
+  async function onStockMove(id, b, a) {
+    const c = await ctx();
+    if ((c.settings.stockMode || 'usage') !== 'stock') return;
+    const itemId = (a && a.item) || (b && b.item); if (!itemId) return;
+    const it = (await db.doc(`stockItems/${itemId}`).get()).data();
+    if (!it || it.deleted || it.low == null || it.low === '') return;
+    const moves = await db.collection('stockMoves').where('item', '==', itemId).get();
+    const bal = moves.docs.reduce((s, d) => s + eff(d.data()), 0), before = bal - eff(a) + eff(b), low = +it.low;
+    if (!(before > low && bal <= low)) return;
+    const to = active(c).filter(u => perm(c, u, 'stock', ['superadmin', 'management', 'manager'])).map(u => u.id);
+    await deliver('lowStock', to, {item: it.name || '', n: Math.round(bal * 1000) / 1000, u: it.unit || '', page: 'stock'}, {c, from: (a && (a.updatedBy || a.by)) || null, key: `ls_${itemId}_${Date.now()}`});
+  }
+  // SMS login trouble: Super Admin hears at most once an hour
+  async function onLoginTrouble(cat, ref) {
+    const mark = db.doc('notifMarks/loginFail');
+    const ok = await db.runTransaction(async tx => { const s = await tx.get(mark); if (s.exists && Date.now() - (s.data().at || 0) < 3600e3) return false; tx.set(mark, {at: Date.now()}); return true; });
+    if (!ok) return;
+    const c = await ctx();
+    await deliver('loginFail', supers(c), {cat: cat || '', ref: ref || '', page: 'loginIssues'}, {c});
+  }
+
+  // ---------- every 30 minutes ----------
+  // 1) people whose quiet hours have ended get one alert for what came in meanwhile
+  async function sendLater(c) {
+    const q = await db.collection('notifs').where('push', '==', 'later').limit(500).get();
+    const by = {}; q.docs.forEach(d => (by[d.data().to] = by[d.data().to] || []).push(d));
+    const m = minuteNow(); let sent = 0;
+    for (const [uid, docs] of Object.entries(by)) {
+      const u = c.byId[uid];
+      if (u && K.inQuiet(K.quietOf(u), m)) continue;
+      const unread = docs.filter(d => !d.data().read);
+      if (u && unread.length) {
+        const w = W(u.lang), one = unread.length === 1 ? unread[0].data() : null;
+        await sendPush(c, uid, one ? text(c, one, u.lang) : fill(w.nf_summary || '', {n: unread.length}), one ? urlOf(u, one.data) : `/${appOf(u)}/`).catch(e => console.warn('later push', uid, e.message));
+        sent++;
+      }
+      const b = db.batch(); docs.forEach(d => b.update(d.ref, {push: 'done'})); await b.commit();
+    }
+    return sent;
+  }
+  // 2) once each morning (Settings > 通知, 07:00 unless changed): today's work, work that went past its last day
+  //    yesterday, how much is waiting to be checked, and the SMS balance
+  async function morning(c, opts = {}) {
+    const day = today(), yday = dayAdd(day, -1);
+    if (!opts.force) {
+      const at = K.mins(c.cfg.morning || K.DEFAULTS.morning), m = minuteNow();
+      if (at == null || m < at || m >= at + 30) return 'not now';
+      const ok = await db.runTransaction(async tx => { const r = db.doc(`notifMarks/morning-${day}`), s = await tx.get(r); if (s.exists) return false; tx.set(r, {at: Date.now()}); return true; });
+      if (!ok) return 'done already';
+    }
+    const open = (await db.collection('tasks').where('status', 'in', OPEN).get()).docs.map(d => ({id: d.id, ...d.data()})).filter(x => !x.deleted);
+    const count = {};
+    for (const tk of open) {
+      const last = tk.due && tk.due > tk.date ? tk.due : tk.date;
+      if (tk.date <= day && last >= day) for (const u of tk.assignees || []) count[u] = (count[u] || 0) + 1;
+      if (last === yday) await deliver('taskOverdue', [...(tk.assignees || []), ...managersOf(c, sitesOf(tk)), ...mgmtFor(c, tk)], taskData(tk.id, tk, 'task'), {c, key: `to_${tk.id}_${yday}`});
+    }
+    for (const [uid, n] of Object.entries(count)) await deliver('todayWork', [uid], {n, page: 'work'}, {c, key: `tw_${day}`});
+    const sent = (await db.collection('tasks').where('status', '==', 'submitted').get()).docs.map(d => d.data()).filter(x => !x.deleted);
+    for (const u of active(c)) {
+      let n = 0;
+      if (u.role === 'manager') n = sent.filter(tk => !(u.sites || []).length || sitesOf(tk).some(s => u.sites.includes(s))).length;
+      else if (MGMT.includes(u.role)) n = sent.filter(tk => c.cfg.mgmtAll || tk.by === u.id).length;
+      if (n) await deliver('reviewWaiting', [u.id], {n, page: 'tasks'}, {c, key: `rw_${day}`});
+    }
+    if (opts.smsBalance) {
+      const bal = await opts.smsBalance().catch(() => null), lim = Number(c.cfg.smsLowAt ?? K.DEFAULTS.smsLowAt);
+      if (bal && isFinite(bal.balance) && bal.balance < lim) await deliver('smsLow', supers(c), {n: bal.balance.toFixed(2), u: bal.currency || 'USD', page: 'loginIssues'}, {c, key: `sl_${day}`});
+    }
+    return 'sent';
+  }
+  async function tick(opts) { const c = await ctx(true); const later = await sendLater(c); const m = await morning(c, opts); return {later, morning: m}; }
+
+  return {deliver, onNotice, onTask, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow}};
+};

@@ -37,7 +37,6 @@
       const id = await DPStore.add('problems', {site: tree ? tree.site : site, tree: tree ? tree.id : null, block: tree ? tree.block || null : (g ? (L.blockAt(g, App.blocksOf(site)) || {}).block || null : null),
         kind, note: f.elements.note.value.trim(), gps: g, by: App.user.uid, byName: App.user.name, at: Date.now(), status: 'open'});
       await pick.save('problems', id);
-      App.notify([...App.managersOf(tree ? tree.site : site), ...App.mgmtIds()], 'problemNew', {kind: kindName(kind), tree: tree ? L.treeCode(tree.id) : App.siteName(site), page: 'problems', params: {id}});
       toast(t('reportSent')); App.go(App.cfg.home(App.user));
     };
   }});

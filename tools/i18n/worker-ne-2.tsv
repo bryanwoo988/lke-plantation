@@ -407,7 +407,7 @@ w_news	सूचनाहरू
 nf_taskSubmitted	{who} ले {type} पठाउनुभयो
 nf_review	{tree}: एउटा परिवर्तन जाँच्नुपर्छ
 nf_measureOut	{s} {b}: {i} सामान्य सीमाभन्दा बाहिर
-nf_lowStock	गोदाममा स्टक कम हुँदैछ
+nf_lowStock	मौज्दात कम: {item}, {n} {u} बाँकी
 perm_people	मान्छे
 perm_roles	पद
 perm_trees	रूख र ब्लक

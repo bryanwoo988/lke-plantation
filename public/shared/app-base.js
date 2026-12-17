@@ -48,11 +48,7 @@
   App.siteChips = (cur, {all = false, counts = {}} = {}) => `<div class="chips" data-sitechips>${all ? `<button class="chip ${!cur ? 'on' : ''}" data-s="">${esc(t('allSites'))}</button>` : ''}${App.mySites().map(id => `<button class="chip ${id === cur ? 'on' : ''}" data-s="${esc(id)}">${esc(App.siteName(id))}${counts[id] != null ? `<small>${fmt.n(counts[id])}</small>` : ''}</button>`).join('')}</div>`;
 
   App.audit = (action, target, detail = {}) => DPStore.add('audit', {action, target: target || '', detail, by: App.user.uid, byName: App.user.name, at: Date.now()}).catch(() => {});
-  // in-app notice (the server also sends it to the phone when push is on)
-  App.notify = (to, kind, data = {}) => {
-    for (const uid of new Set(to.filter(Boolean))) if (uid !== App.user.uid)
-      DPStore.add('notifs', {to: uid, kind, data, from: App.user.uid, fromName: App.user.name, at: Date.now(), read: false}).catch(() => {});
-  };
+  // notices are made by the server when something happens (functions/notify.js); the app only shows them (the bell)
   App.mgmtIds = () => App.users.filter(u => DP.isMgmt(u) && u.active !== false).map(u => u.id);
   App.managersOfTask = tk => [...new Set(DPLogic.taskSites(tk).flatMap(s => App.managersOf(s)))];
   App.managersOf = site => App.users.filter(u => u.role === 'manager' && u.active !== false && (!(u.sites || []).length || (u.sites || []).includes(site))).map(u => u.id);
@@ -166,8 +162,13 @@
 
   // ---------- notifications ----------
   let notifs = [];
-  const notifText = n => t('nf_' + n.kind, {...n.data, who: App.userOf(n.from) ? App.userName(n.from) : DP.uname(n.fromName) || ''});
-  const NF_ICON = {taskNew: 'tasks', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', problemNew: 'bug', postNew: 'image', review: 'review', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge'};
+  const notifText = n => { const d = {...(n.data || {})};
+    if (d.typeId) d.type = App.typeName(d.typeId);
+    if (d.kindId) d.kind = window.problemKindName ? problemKindName(d.kindId) : d.kindId;
+    if (n.kind === 'announce' && !d.title && d.preset) d.title = t('np_' + d.preset);
+    return t('nf_' + n.kind, {...d, who: App.userOf(n.from) ? App.userName(n.from) : DP.uname(n.fromName) || ''}); };
+  const NF_ICON = {taskNew: 'tasks', taskChanged: 'edit', taskCancelled: 'x', taskRemoved: 'x', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', todayWork: 'cal', taskOverdue: 'clock', reviewWaiting: 'review',
+    problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge', loginFail: 'alert', smsLow: 'alert'};
   function bellMenu(anchor) {
     const list = notifs.slice(0, 30);
     menu(anchor, list.length ? [{html: `<div class="m-h"><b style="flex:1">${esc(t('notifications'))}</b></div>`}, ...list.map(n => ({id: n.id, icon: NF_ICON[n.kind] || 'bell', label: (n.read ? '' : '● ') + notifText(n) + ' · ' + fmt.ago(n.at)})), {sep: true}, {id: '_all', icon: 'check', label: t('markAllRead')}]

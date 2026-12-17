@@ -1,0 +1,35 @@
+# 1.4.23: phone notifications
+nf_taskChanged	{type} diubah: {date}
+nf_taskCancelled	{type} dibatalkan: {date}
+nf_taskRemoved	Anda tidak lagi di {type}: {date}
+nf_todayWork	Anda punya {n} pekerjaan hari ini
+nf_taskOverdue	{type} lewat batas waktu dan belum dikirim: {date}
+nf_reviewWaiting	{n} pekerjaan menunggu Anda periksa
+nf_problemDone	{tree}: {kind} sudah ditangani
+nf_reviewDone	{tree}: perubahan Anda sudah diperiksa
+nf_summary	Anda punya {n} pemberitahuan baru
+nf_loginFail	Ada yang tidak menerima kode SMS ({ref})
+nf_smsLow	Saldo SMS rendah: {n} {u}
+myNotifs	Pemberitahuan saya
+myNotifsHint	Mematikan hanya menghentikan peringatan di ponsel. Tetap ada di daftar lonceng di aplikasi.
+mustPill	Selalu
+quietHours	Jam tenang
+quietHint	Tidak ada bunyi di jam ini. Setelah selesai, satu peringatan memberi tahu berapa pemberitahuan baru.
+quietFrom	Dari
+quietTo	Sampai
+pushNeedHome	Di iPhone: ketuk Bagikan → Tambah ke Layar Utama, lalu buka aplikasi dari ikon layar utama untuk menyalakan pemberitahuan.
+pushUnsupported	Browser ini tidak bisa menampilkan pemberitahuan ponsel.
+ng_work	Pekerjaan
+ng_check	Pemeriksaan
+ng_field	Kebun
+ng_news	Berita
+nk_taskNew	Pekerjaan baru
+nk_taskChanged	Pekerjaan diubah
+nk_taskCancelled	Pekerjaan dibatalkan atau dikeluarkan
+nk_taskReturned	Pekerjaan dikembalikan
+nk_taskApproved	Pekerjaan disetujui
+nk_todayWork	Pengingat pagi pekerjaan hari ini
+nk_taskOverdue	Pekerjaan lewat batas waktu
+nk_problemDone	Masalah sudah ditangani
+nk_reviewDone	Perubahan pohon Anda sudah diperiksa
+nk_announce	Pengumuman (yang disematkan selalu)

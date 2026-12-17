@@ -31,7 +31,6 @@
     const id = await S().add('tasks', doc);
     if (d.done && mats.length) { const ids = await TaskMats.write({...doc, id}, mats, doc.matsEach); await S().set('tasks', id, {matMoves: ids}); }
     if (d.done) return id;
-    App.notify(doc.assignees, 'taskNew', {type: App.typeName(d.type), date: d.due && d.due > d.date ? d.date + ' → ' + d.due : d.date, page: 'work', params: {id}});
     return id;
   }
 
@@ -102,7 +101,6 @@
       if (e.girth != null) Object.assign(fill, {girth: e.girth, girthAt: today});
       if (Object.keys(fill).length) S().set('trees', tree.id, fill).catch(() => {});
       for (const c of e.checks) S().add('reviews', {kind: c.kind, tree: tree.id, site: tree.site, task: tk.id, entry: eid, from: c.from || (typeof tree.lat === 'number' ? {lat: tree.lat, lng: tree.lng} : null), to: c.to, dist: c.dist || null, by: me(), byName: App.user.name, at: Date.now(), status: 'open'});
-      if (e.checks.length) App.notify(App.mgmtIds(), 'review', {tree: L.treeCode(tree.id), page: 'reviews'});
     }
     if (['tie', 'harvest'].includes(tk.type)) { const days = {}; days[today] = S().inc(1); S().set('siteDays', (tree && tree.site) || tk.site, {days}); }
     return eid;
@@ -151,7 +149,6 @@
       TaskMats.remember(tk.type, m, each);
     }
     await S().set('tasks', tk.id, {status: 'submitted', values: clean, submittedAt: Date.now(), submittedBy: me(), submitGps: g, doneBy: S().union(me()), doneDate: DP.today(), ...mp});
-    App.notify([tk.by, ...App.managersOfTask(tk)], 'taskSubmitted', {type: App.typeName(tk.type), page: 'task', params: {id: tk.id}});
   }
   const approving = new Set();   // a quick second tap must not approve (and take stock out) twice
   async function approve(tk) {
@@ -165,7 +162,6 @@
       try { early.matMoves = await TaskMats.write({...tk, doneDate: early.doneDate}, TaskMats.clean(tk.mats), tk.matsEach === 'total' ? 'total' : 'day'); } catch (e) { console.warn('mats', e); }
     }
     await S().set('tasks', tk.id, {status: 'approved', ...early, review: {by: me(), byName: App.user.name, at: Date.now(), result: 'approved'}});
-    App.notify(tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees, 'taskApproved', {type: App.typeName(tk.type), page: 'work', params: {id: tk.id}});
     // take fertilizer / spray out of the store when this is switched on in settings
     const v = tk.values || {}, item = v.product || (tk.plan || {}).product;
     if (App.settings.autoDeduct && item && Number(v.amount) > 0 && !tk.stockMove && !TaskMats.clean(tk.mats).length) {
@@ -178,7 +174,6 @@
     // sent back to redo: the 用料 comes out of 用量记录 until it is sent again
     if ((tk.matMoves || []).length) { await TaskMats.unwrite(tk); S().set('tasks', tk.id, {matMoves: []}).catch(() => {}); }
     await S().set('tasks', tk.id, {status: 'returned', returnedCount: S().inc(1), review: {by: me(), byName: App.user.name, at: Date.now(), result: 'returned', reason}});
-    App.notify(tk.doneBy && tk.doneBy.length ? tk.doneBy : tk.assignees, 'taskReturned', {type: App.typeName(tk.type), reason, page: 'work', params: {id: tk.id}});
     App.audit('taskReturn', tk.id, {type: tk.type});
   }
   async function cancel(tk) {
@@ -215,7 +210,6 @@
   async function editTask(tk, patch) {
     await S().set('tasks', tk.id, patch);
     const added = (patch.assignees || []).filter(u => !(tk.assignees || []).includes(u));
-    if (added.length) App.notify(added, 'taskNew', {type: App.typeName(tk.type), date: patch.date || tk.date, page: 'work', params: {id: tk.id}});
   }
 
   window.TaskOps = {query, create, start, finish, openSession, addEntry, failedRows, dropFailed, removeEntry, missing, submit, approve, ret, cancel, editEntry, editValues, editTask, gps, slim};

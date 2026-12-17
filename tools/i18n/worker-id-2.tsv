@@ -407,7 +407,7 @@ w_news	Pengumuman
 nf_taskSubmitted	{who} mengirim {type}
 nf_review	{tree}: ada perubahan yang perlu diperiksa
 nf_measureOut	{s} {b}: {i} di luar batas normal
-nf_lowStock	Stok gudang hampir habis
+nf_lowStock	Stok menipis: {item}, sisa {n} {u}
 perm_people	Orang
 perm_roles	Jabatan
 perm_trees	Pohon dan blok

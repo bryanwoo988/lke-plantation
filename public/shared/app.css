@@ -1586,3 +1586,19 @@ div.dbx{padding:0}
 .sec-h.has-sort{flex-wrap:nowrap;gap:8px}
 .sec-h.has-sort h2{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn.tsort{flex:none;gap:6px;color:var(--ink-2);padding-left:10px;padding-right:10px}
+/* Settings > 通知 table and 我的通知 in My profile */
+.nf-set{padding:6px 14px 10px}
+.nf-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(74px,96px));gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.nf-row>span{font-weight:600;font-size:14.5px;line-height:1.3}
+.nf-row select{width:100%;height:36px;padding:0 6px;font-size:13.5px;font-weight:700;border-radius:10px}
+.nf-row select.nc-off{color:var(--ink-3, #888)}
+.nf-row select.nc-must{color:var(--accent);border-color:var(--accent)}
+.nf-head{position:sticky;top:0;background:var(--surface);z-index:2}
+.nf-head b{font-size:12.5px;text-align:center;color:var(--ink-2)}
+.nf-na{text-align:center;color:var(--ink-3, #aaa);font-style:normal}
+.nf-g{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);padding:14px 0 2px}
+.nf-hint{display:flex;gap:8px;align-items:flex-start;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:14px;margin:0}
+.nf-hint svg{flex:none;width:18px;height:18px;margin-top:1px}
+.nf-me>span:first-child{font-weight:600}
+.nf-me .pill svg{width:13px;height:13px}
+@media (max-width:520px){.nf-row{grid-template-columns:minmax(0,1fr) repeat(3,68px);gap:5px}.nf-row select{font-size:12.5px;padding:0 2px}}

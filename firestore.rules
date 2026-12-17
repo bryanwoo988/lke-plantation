@@ -4,7 +4,7 @@ rules_version = '2';
 //   mgmt  = Super Admin and Management
 //   staff = mgmt and Managers
 //   signed in = staff and Workers (only active, registered people can sign in)
-// phones/*, contacts/* and rate/* are written only by Cloud Functions.
+// phones/*, contacts/*, rate/*, notifs/* and notifMarks/* are written only by Cloud Functions.
 service cloud.firestore {
   match /databases/{database}/documents {
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
@@ -36,7 +36,8 @@ service cloud.firestore {
     match /users/{id} {
       allow read: if signedIn();
       allow update: if signedIn() && (
-        (id == uid() && onlyChanges(['lang', 'theme', 'photo', 'pushTokens'])) ||
+        (id == uid() && onlyChanges(['lang', 'theme', 'photo', 'pushTokens', 'notifOff', 'quiet']) &&
+          (request.resource.data.get('notifOff', []) is list) && request.resource.data.get('notifOff', []).size() <= 40) ||
         (id == uid() && me().role in ['superadmin', 'management'] && onlyChanges(['name']) &&
           request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80) ||
         (isMgmt() && onlyChanges(['photo'])));
@@ -149,9 +150,10 @@ service cloud.firestore {
         request.resource.data.deleted == true && (resource.data.by == uid() || staffPerm('assign') || staffPerm('review')));
     }
 
-    // notices: anyone may send one; only the person it is for reads it and marks it read
+    // notices: made only by the server (functions/notify.js), so nobody can send alerts to other people's phones;
+    // only the person it is for reads it and marks it read
     match /notifs/{d} {
-      allow create: if signedIn() && request.resource.data.from == uid();
+      allow create: if false;
       allow read: if signedIn() && resource.data.to == uid();
       allow update: if signedIn() && resource.data.to == uid() && onlyChanges(['read']);
     }

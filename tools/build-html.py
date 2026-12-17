@@ -7,7 +7,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 VER = re.search(r"APP_VERSION = '([^']+)'", open(os.path.join(ROOT, 'shared/config.js')).read()).group(1)
 VENDOR = ['vendor/leaflet.js', 'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js',
           'vendor/firebase-firestore-compat.js', 'vendor/firebase-storage-compat.js', 'vendor/firebase-messaging-compat.js']
-CORE = ['config.js', 'core.js', 'ui.js', 'store.js', 'photos.js', 'logic.js', 'trees.js', 'map.js', 'excel.js', 'app-base.js']
+CORE = ['config.js', 'core.js', 'ui.js', 'store.js', 'photos.js', 'logic.js', 'notif-kinds.js', 'trees.js', 'map.js', 'excel.js', 'app-base.js']
 PAGES = ['common', 'annotate', 'taskops', 'mats', 'problems', 'trees', 'tasks', 'work', 'reports', 'dash', 'people', 'ops', 'news', 'admin', 'home', 'exports']
 AFTER = ['changelog.js', 'demo.js', 'push.js']
 APPS = {

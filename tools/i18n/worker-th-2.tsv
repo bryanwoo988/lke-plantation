@@ -407,7 +407,7 @@ w_news	ประกาศ
 nf_taskSubmitted	{who} ส่ง {type}
 nf_review	{tree}: มีการเปลี่ยนแปลงรอคุณตรวจ
 nf_measureOut	{s} {b}: {i} นอกค่าปกติ
-nf_lowStock	ของในคลังใกล้หมด
+nf_lowStock	ของใกล้หมด: {item} เหลือ {n} {u}
 perm_people	คน
 perm_roles	ตำแหน่งและสิทธิ์
 perm_trees	ต้นและแปลง

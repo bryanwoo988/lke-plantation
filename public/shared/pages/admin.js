@@ -5,7 +5,7 @@
   const {icon, fmt, sheet, toast, pill, empty, ask, av} = DPUI;
   const L = DPLogic;
   const saveS = (patch, what) => DPStore.set('settings', 'app', patch).then(() => { App.audit('settings', what || Object.keys(patch).join(',')); toast(t('saved')); });
-  const TABS = [['general', 'settings'], ['sites', 'map'], ['types', 'tasks'], ['varieties', 'leaf'], ['problems', 'bug'], ['measure', 'gauge'], ['units', 'box'], ['words', 'globe']];
+  const TABS = [['general', 'settings'], ['notif', 'bell'], ['sites', 'map'], ['types', 'tasks'], ['varieties', 'leaf'], ['problems', 'bug'], ['measure', 'gauge'], ['units', 'box'], ['words', 'globe']];
   const UNIT_BUILTIN = ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'], STOCK_BUILTIN = ['fertilizer', 'pesticide', 'other'];
   const BUILTIN_KINDS = ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other'];
   const WS = {q: '', lang: DP.lang, changed: false, shown: 80, ready: false, focus: null};
@@ -37,6 +37,7 @@
           <label class="fieldrow"><span><b>${esc(t('autoDeduct'))}</b><br><small class="muted">${esc(t('autoDeductHint'))}</small></span><span class="switch"><input type="checkbox" name="autoDeduct" ${S.autoDeduct ? 'checked' : ''}><span></span></span></label>
           <label class="fieldrow"><span><b>${esc(t('managersAdd'))}</b><br><small class="muted">${esc(t('managersAddHint'))}</small></span><span class="switch"><input type="checkbox" name="managersCanAddWorkers" ${S.managersCanAddWorkers ? 'checked' : ''} ${App.user.role !== 'superadmin' ? 'disabled' : ''}><span></span></span></label>
           <div class="savebar"><button class="btn primary block" data-save>${esc(t('save'))}</button></div></div>`,
+        notif: () => notifTab(S),
         sites: () => `<div class="card addtop"><div class="card-h"><h3>${esc(t('addSite'))}</h3></div><div class="grid2"><label class="field"><span>${esc(t('siteCode'))}</span><input name="code" maxlength="4" placeholder="AX" style="text-transform:uppercase"><small>${esc(t('siteCodeHint'))}</small></label><label class="field"><span>${esc(t('siteName'))}</span><input name="name"></label></div><div class="savebar"><button class="btn primary block" data-adds>${icon('plus')}${esc(t('add'))}</button></div></div>
           <div class="card pad0"><div class="list">${App.sites.map((s, i) => `<div class="li"><span class="l-ic brand"><b>${esc(s.id)}</b></span><span class="l-main"><input class="cellin" data-sn="${esc(s.id)}" value="${esc(s.name)}"></span><span class="l-end"><button class="iconbtn sm" data-up="${i}" ${i ? '' : 'disabled'}>${icon('chevU')}</button><button class="iconbtn sm" data-down="${i}" ${i < App.sites.length - 1 ? '' : 'disabled'}>${icon('chevD')}</button><button class="iconbtn sm" data-dels="${esc(s.id)}">${icon('trash')}</button></span></div>`).join('') || empty('map', t('noSites'))}</div></div>`,
         types: () => `<button class="btn primary block addtop" data-addtype>${icon('plus')}${esc(t('addTaskType'))}</button><div class="stack"><div class="card"><label class="fieldrow"><span><b>${esc(t('durChipsSet'))}</b><br><small class="muted">${esc(t('durChipsSetHint'))}</small></span><span class="switch"><input type="checkbox" data-durchips ${S.taskDurChips ? 'checked' : ''}><span></span></span></label></div>${App.types.map(ty => typeCard(ty)).join('')}</div>`,
@@ -86,6 +87,33 @@
           ${c.saved ? `<button type="button" class="iconbtn sm" data-trcf="${esc(c.id)}" aria-label="${esc(t('namesPerLang'))}">${icon('globe')}</button>` : ''}<button type="button" class="iconbtn sm" data-cfdel aria-label="${esc(t('delete'))}">${icon('trash')}</button></div>
         <input data-cfo class="${ty2 === 'choice' ? '' : 'hide'}" value="${esc((c.options || []).join(', '))}" placeholder="${esc(t('choicesPh'))}">
         <div class="seg sm" data-cfm>${['off', 'optional', 'required'].map(m => `<button type="button" data-m="${m}" class="${(c.mode || 'optional') === m ? 'on' : ''}">${esc(t('fm_' + m))}</button>`).join('')}</div></div>`;
+    }
+    // Settings > 通知: for each kind of notice and each role, 不收 / 收到 / 必收; then the morning time and the
+    // switch that lets management hear about all work, not only the work they gave out (Bryan 12-17)
+    function notifTab(S) {
+      const N = DPNotif, cfg = S.notif || {}, sup = App.user.role === 'superadmin';
+      const sel = (k, r) => { const v = N.cell(cfg, k.id, r); return `<select data-nc="${k.id}" data-r="${r}" class="nc-${v}" aria-label="${esc(t('nk_' + k.id) + ' · ' + t('role_' + r))}">${['off', 'on', 'must'].map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${esc(t('nc_' + x))}</option>`).join('')}</select>`; };
+      return `<div class="card nf-set"><div class="nf-row nf-head"><span></span>${N.ROLES.map(r => `<b>${esc(t('role_' + r))}</b>`).join('')}</div>
+        ${N.GROUPS.filter(g => g !== 'system').map(g => `<div class="nf-g">${esc(t('ng_' + g))}</div>` + N.KINDS.filter(k => k.group === g).map(k => `<div class="nf-row"><span>${esc(t('nk_' + k.id))}</span>${N.ROLES.map(r => k.roles.includes(r) ? sel(k, r) : '<i class="nf-na">—</i>').join('')}</div>`).join('')).join('')}</div>
+        <div class="card stack">
+          <label class="fieldrow"><span><b>${esc(t('notifMorning'))}</b><br><small class="muted">${esc(t('notifMorningHint'))}</small></span><input type="time" name="nfMorning" value="${esc(cfg.morning || N.DEFAULTS.morning)}"></label>
+          <label class="fieldrow"><span><b>${esc(t('notifMgmtAll'))}</b><br><small class="muted">${esc(t('notifMgmtAllHint'))}</small></span><span class="switch"><input type="checkbox" name="nfMgmtAll" ${cfg.mgmtAll ? 'checked' : ''}><span></span></span></label>
+          ${sup ? `<label class="fieldrow"><span><b>${esc(t('notifSmsLowAt'))}</b><br><small class="muted">${esc(t('notifSysHint'))}</small></span><span class="inwrap sm"><input type="number" min="0" max="10000" step="1" name="nfSmsLow" value="${esc(cfg.smsLowAt ?? N.DEFAULTS.smsLowAt)}"><b class="post">USD</b></span></label>` : ''}</div>
+        <div class="sendbar savebar" data-nfbar><span class="sb-msg ok" data-nfmsg>${esc(t('mi_allSaved'))}</span><button class="btn primary" data-nfsave disabled>${icon('check')}${esc(t('save'))}</button></div>`;
+    }
+    function wireNotif(body) {
+      const bar = $('[data-nfbar]', body); if (!bar) return;
+      const dirty = on => { bar.classList.toggle('ready', on); $('[data-nfsave]', bar).disabled = !on; const m = $('[data-nfmsg]', bar); m.textContent = t(on ? 'mi_unsaved' : 'mi_allSaved'); m.classList.toggle('ok', !on); };
+      body.addEventListener('change', e => { const s2 = e.target.closest('[data-nc]'); if (s2) s2.className = 'nc-' + s2.value; dirty(true); });
+      body.addEventListener('input', () => dirty(true));
+      $('[data-nfsave]', bar).onclick = () => {
+        const old = App.settings.notif || {}, cells = {};
+        $$('[data-nc]', body).forEach(x => { (cells[x.dataset.nc] = cells[x.dataset.nc] || {})[x.dataset.r] = x.value; });
+        const sms = $('[name=nfSmsLow]', body);
+        const notif = {...old, cells, morning: $('[name=nfMorning]', body).value || DPNotif.DEFAULTS.morning, mgmtAll: $('[name=nfMgmtAll]', body).checked};
+        if (sms) notif.smsLowAt = Math.max(0, +sms.value || 0);
+        saveS({notif}, 'notif').then(() => dirty(false));
+      };
     }
     function wire(body) {
       const S = App.settings, on = (q, f) => $$(q, body).forEach(b => b.onclick = e => f(b, e));
@@ -168,6 +196,7 @@
       on('[data-tr]', b => { const k = b.closest('[data-list]').dataset.list, v = (SORTABLE.includes(k) ? curList(k) : (S[k] || []))[+b.dataset.tr]; if (v != null) nameSheet(specOf(CAT[k], v)); });
       on('[data-trm]', b => { const m = (S.measureItems || [])[+b.dataset.trm]; if (m && m.id) nameSheet(specOf('meas', m)); });
       if (tab === 'words') wireWords(body);
+      if (tab === 'notif') wireNotif(body);
     }
     function saveType(card) {
       const id = card.dataset.ty, ty = App.typeOf(id), S = App.settings;
@@ -451,6 +480,37 @@
   }});
 
   // ---------- my profile ----------
+  // 我的通知: turn on phone alerts, one switch per kind this person gets (必收 ones cannot be switched off),
+  // and quiet hours. A switch only stops the phone alert; the bell list in the app keeps every notice.
+  const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function myNotifs(u) {
+    const N = DPNotif, cfg = (App.settings && App.settings.notif) || {}, off = Array.isArray(u.notifOff) ? u.notifOff : [], q = N.quietOf(u);
+    let push;
+    if (window.DPPush && DPPush.supported()) {
+      const st = DPPush.state();
+      push = `<label class="fieldrow"><span><b>${esc(t('phoneNotifs'))}</b><small>${esc(t(st === 'granted' ? 'pushOn' : st === 'denied' ? 'pushBlocked' : 'pushOffHint'))}</small></span>${st === 'granted' ? `<span class="pill green">${icon('check')}${esc(t('on'))}</span>` : st === 'denied' ? '' : `<button class="btn sm primary" data-push>${icon('bell')}${esc(t('turnOn'))}</button>`}</label>`;
+    } else push = `<p class="nf-hint">${icon('info')}<span>${esc(t(isIOS() && !standalone() ? 'pushNeedHome' : 'pushUnsupported'))}</span></p>`;
+    const kinds = N.KINDS.filter(k => N.cell(cfg, k.id, u.role) !== 'off');
+    const rows = N.GROUPS.map(g => { const l = kinds.filter(k => k.group === g); return l.length ? `<div class="nf-g">${esc(t('ng_' + g))}</div>` + l.map(k => `<label class="fieldrow nf-me"><span>${esc(t('nk_' + k.id))}</span>${N.cell(cfg, k.id, u.role) === 'must' ? `<span class="pill">${icon('lock')}${esc(t('mustPill'))}</span>` : `<span class="switch"><input type="checkbox" data-nk="${k.id}" ${off.includes(k.id) ? '' : 'checked'}><span></span></span>`}</label>`).join('') : ''; }).join('');
+    return `<div class="card stack" data-mynf><div class="card-h"><h3>${esc(t('myNotifs'))}</h3></div>${push}<p class="muted sm">${esc(t('myNotifsHint'))}</p>${rows}
+      <label class="fieldrow"><span><b>${esc(t('quietHours'))}</b><br><small class="muted">${esc(t('quietHint'))}</small></span><span class="switch"><input type="checkbox" data-qon ${q.on ? 'checked' : ''}><span></span></span></label>
+      <div class="grid2 nf-quiet${q.on ? '' : ' hide'}"><label class="field"><span>${esc(t('quietFrom'))}</span><input type="time" data-qf value="${esc(q.from || '22:00')}"></label><label class="field"><span>${esc(t('quietTo'))}</span><input type="time" data-qt value="${esc(q.to || '06:00')}"></label></div></div>`;
+  }
+  function wireMyNotifs(el, u) {
+    const box = $('[data-mynf]', el); if (!box) return;
+    box.addEventListener('change', e => {
+      if (e.target.matches('[data-nk]')) {
+        const off = $$('[data-nk]', box).filter(x => !x.checked).map(x => x.dataset.nk);
+        return DPStore.set('users', u.uid, {notifOff: off}).then(() => toast(t('saved')));
+      }
+      if (e.target.matches('[data-qon],[data-qf],[data-qt]')) {
+        const on = $('[data-qon]', box).checked; $('.nf-quiet', box).classList.toggle('hide', !on);
+        const quiet = {on, from: $('[data-qf]', box).value || '22:00', to: $('[data-qt]', box).value || '06:00'};
+        DPStore.set('users', u.uid, {quiet}).then(() => toast(t('saved')));
+      }
+    });
+  }
   App.page('profile', {title: 'myProfile', icon: 'user', render(el) {
     const draw = () => {
       const u = App.user;
@@ -459,9 +519,9 @@
         <div class="card stack">
           <label class="fieldrow"><span><b>${esc(t('language'))}</b></span><select data-lang>${DP.LANGS.filter(l => App.cfg.langs.includes(l.id)).map(l => `<option value="${l.id}"${l.id === DP.lang ? ' selected' : ''}>${esc(DP.langBoth(l.id))}</option>`).join('')}</select></label>
           <div class="fieldcol"><b>${esc(t('appearance'))}</b>${DPUI.themePicker()}</div>
-          ${window.DPPush && DPPush.supported() ? `<label class="fieldrow"><span><b>${esc(t('phoneNotifs'))}</b><small>${esc(t(DPPush.state() === 'granted' ? 'pushOn' : DPPush.state() === 'denied' ? 'pushBlocked' : 'pushOffHint'))}</small></span>${DPPush.state() === 'granted' ? `<span class="pill green">${icon('check')}${esc(t('on'))}</span>` : DPPush.state() === 'denied' ? '' : `<button class="btn sm primary" data-push>${icon('bell')}${esc(t('turnOn'))}</button>`}</label>` : ''}
           ${u.photo ? `<div class="row end"><button class="btn sm ghost" data-rmphoto>${esc(t('removePhoto'))}</button></div>` : ''}
           ${App.isMgmt() ? `<label class="fieldrow"><span><b>${esc(t('name'))}</b><small>${esc(u.name)}</small></span><button class="btn sm line" data-name>${icon('edit')}${esc(t('editName'))}</button></label>` : `<p class="muted sm">${esc(t('nameByMgmt'))}</p>`}</div>
+        ${myNotifs(u)}
         <button class="btn line danger block" data-out>${icon('logout')}${esc(t('logout'))}</button>`;
       $('[data-lang]', el).onchange = e => DP.setLang(e.target.value);
       DPUI.bindThemePicker(el, draw);
@@ -471,6 +531,7 @@
         catch (err) { toast(t('photoFail'), true); }
       };
       const pb = $('[data-push]', el); if (pb) pb.onclick = async () => { pb.disabled = true; try { await DPPush.enable(); } catch (e) { toast(t('netErr'), true); } draw(); };
+      wireMyNotifs(el, u);
       const nb = $('[data-name]', el); if (nb) nb.onclick = () => {
         const s = DPUI.sheet({title: t('editName'), body: `<label class="field"><span>${esc(t('name'))}</span><input name="n" maxlength="80" value="${esc(u.name)}"></label>`,
           foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});

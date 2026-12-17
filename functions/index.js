@@ -7,7 +7,7 @@
 const {onCall, HttpsError} = require('firebase-functions/v2/https');
 const {onDocumentCreated, onDocumentWritten} = require('firebase-functions/v2/firestore');
 const {getMessaging} = require('firebase-admin/messaging');
-const TEXT = require('./notif-text.json');
+const {onSchedule} = require('firebase-functions/v2/scheduler');
 const {setGlobalOptions} = require('firebase-functions/v2');
 const {defineSecret} = require('firebase-functions/params');
 const {initializeApp} = require('firebase-admin/app');
@@ -16,6 +16,7 @@ const {getAuth} = require('firebase-admin/auth');
 
 initializeApp();
 const db = getFirestore();
+const N = require('./notify.js')({db, FieldValue, getMessaging});
 setGlobalOptions({region: 'asia-southeast1', maxInstances: 5});
 
 const TWILIO_ACCOUNT_SID = defineSecret('TWILIO_ACCOUNT_SID');
@@ -63,6 +64,7 @@ async function smsTrouble(step, phone, r) {
     await db.collection('loginIssues').add({at: Date.now(), step, phone: maskPhone(phone), status: r.status || 0, code, cat, ref,
       msg: String((r.body && r.body.message) || '').slice(0, 300)});
   } catch (e) { console.error('loginIssues write', e.message || e); }
+  await N.onLoginTrouble(cat, ref).catch(e => console.error('loginFail notice', e.message || e));
   throw new HttpsError('internal', 'sms', {code: 'sms', ref});
 }
 
@@ -240,28 +242,28 @@ exports.deleteUser = onCall(async req => {
   return {ok: true};
 });
 
-// Phone notification for every new in-app notice, in the person's own language.
-const fill = (s, v) => String(s || '').replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? String(v[k]) : '');
-exports.pushNotice = onDocumentCreated('notifs/{id}', async ev => {
-  const n = ev.data && ev.data.data();
-  if (!n || !n.to) return;
-  const uref = db.doc(`users/${n.to}`), u = (await uref.get()).data();
-  const tokens = (u && u.active !== false && Array.isArray(u.pushTokens)) ? u.pushTokens.slice(-10) : [];
-  if (!tokens.length) return;
-  const words = TEXT[u.lang] || {}, en = TEXT.en || {}, key = 'nf_' + n.kind;
-  // the sender's name comes from their own record, not from what the notice says
-  const from = n.from ? (await db.doc(`users/${n.from}`).get()).data() : null;
-  const body = fill(words[key] || en[key] || '', {...(n.data || {}), who: (from && from.name) || ''}).slice(0, 180);
-  if (!body) return;
-  const app = ['superadmin', 'management'].includes(u.role) ? 'management' : 'workers';
-  const page = n.data && n.data.page ? '#/' + n.data.page + (n.data.params ? '?' + new URLSearchParams(n.data.params).toString() : '') : '';
-  const r = await getMessaging().sendEachForMulticast({tokens,
-    data: {title: words.brand || en.brand || 'LKE', body, url: `/${app}/${page}`}, webpush: {headers: {Urgency: 'high', TTL: '86400'}}});
-  // forget phones that no longer accept notifications
-  const dead = tokens.filter((tk, i) => !r.responses[i].success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test((r.responses[i].error || {}).code || ''));
-  if (dead.length) await uref.update({pushTokens: FieldValue.arrayRemove(...dead)}).catch(() => {});
-});
+// ---------- notices and phone alerts (notify.js) ----------
+// A new notice: the phone is alerted when the notice says so (not in quiet hours, not switched off by the person).
+exports.pushNotice = onDocumentCreated('notifs/{id}', async ev => { await N.onNotice(ev.data && ev.data.data()); });
+const both = ev => [ev.params.id, ev.data.before.exists ? ev.data.before.data() : null, ev.data.after.exists ? ev.data.after.data() : null];
+exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => N.onTask(...both(ev)));
+exports.noticeProblems = onDocumentWritten('problems/{id}', ev => N.onProblem(...both(ev)));
+exports.noticeReviews = onDocumentWritten('reviews/{id}', ev => N.onReview(...both(ev)));
+exports.noticeMeasure = onDocumentWritten('measurements/{id}', ev => N.onMeasure(...both(ev)));
+exports.noticeStock = onDocumentWritten('stockMoves/{id}', ev => N.onStockMove(...both(ev)));
+exports.noticeNews = onDocumentCreated('announcements/{id}', ev => N.onAnnounce(ev.params.id, ev.data && ev.data.data()));
+exports.noticePosts = onDocumentCreated('posts/{id}', ev => N.onPost(ev.params.id, ev.data && ev.data.data()));
+// every 30 minutes: alerts held back in quiet hours, and once each morning the day's reminders
+exports.noticeTick = onSchedule({schedule: 'every 30 minutes', timeZone: 'Asia/Kuala_Lumpur', secrets: twilioSecrets, maxInstances: 1},
+  () => N.tick({smsBalance}).then(r => console.log('noticeTick', JSON.stringify(r))));
 
+async function smsBalance() {
+  const auth = Buffer.from(`${TWILIO_ACCOUNT_SID.value()}:${TWILIO_AUTH_TOKEN.value()}`).toString('base64');
+  const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID.value()}/Balance.json`, {headers: {Authorization: 'Basic ' + auth}, signal: AbortSignal.timeout(10000)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error('balance ' + r.status), {status: r.status, code: j.code});
+  return {balance: Number(j.balance), currency: j.currency || 'USD'};
+}
 // Twilio balance, for the Login problems page. Only people who may see that page.
 exports.smsHealth = onCall({secrets: twilioSecrets}, async req => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'login');

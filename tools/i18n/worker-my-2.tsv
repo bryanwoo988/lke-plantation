@@ -407,7 +407,7 @@ w_news	ကြေညာချက်များ
 nf_taskSubmitted	{who} သည် {type} ကို ပို့သည်
 nf_review	{tree}- ပြောင်းလဲမှုကို စစ်ဆေးရန် လိုသည်
 nf_measureOut	{s} {b}- {i} ပုံမှန်အတိုင်းအတာ ကျော်နေသည်
-nf_lowStock	ဂိုဒေါင် လက်ကျန် နည်းနေသည်
+nf_lowStock	လက်ကျန်နည်း- {item} {n} {u} ကျန်
 perm_people	လူများ
 perm_roles	ရာထူးများ
 perm_trees	အပင်နှင့် ကွက်များ

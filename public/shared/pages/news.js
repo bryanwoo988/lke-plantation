@@ -54,8 +54,6 @@
       const sites = !sel.size && !App.isMgmt() ? App.mySites() : [...sel];
       const d = {title: preset ? '' : tt, preset: preset || null, text: s.q('[name=text]').value.trim(), sites, pin: s.q('[name=pin]').checked, by: App.user.uid, byName: App.user.name, at: Date.now()};
       const id = await DPStore.add('announcements', d);
-      const to = App.users.filter(u => u.active !== false && (!sites.length || !(u.sites || []).length || u.sites.some(x => sites.includes(x)))).map(u => u.id);
-      App.notify(to, 'announce', {preset: d.preset || '', title: d.title, page: 'news'});
       App.audit('announce', id, {name: d.title || d.preset}); s.close(); toast(t('sent'));
     };
   }
@@ -71,7 +69,6 @@
       const site = s.q('select[data-site]').value;
       const id = await DPStore.add('posts', {site, text: s.q('[name=text]').value.trim(), by: App.user.uid, byName: App.user.name, at: Date.now()});
       await pick.save('posts', id);
-      App.notify(App.mgmtIds(), 'postNew', {s: App.siteName(site), page: 'news', params: {tab: 'posts'}});
       s.close(); toast(t('posted'));
     };
   }

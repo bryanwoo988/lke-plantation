@@ -407,7 +407,7 @@ w_news	សេចក្តីប្រកាស
 nf_taskSubmitted	{who} បានផ្ញើ {type}
 nf_review	{tree}៖ មានការផ្លាស់ប្តូរត្រូវពិនិត្យ
 nf_measureOut	{s} {b}៖ {i} ក្រៅកម្រិតធម្មតា
-nf_lowStock	ស្តុកក្នុងឃ្លាំងជិតអស់
+nf_lowStock	ស្តុកជិតអស់៖ {item} នៅសល់ {n} {u}
 perm_people	មនុស្ស
 perm_roles	តួនាទី
 perm_trees	ដើម និងប្លុក

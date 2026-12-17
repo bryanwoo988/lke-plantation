@@ -306,3 +306,59 @@ ms_latest	Latest {d}	最近一次 {d}	Terkini {d}
 ms_all	All readings	全部测量记录	Semua bacaan
 mi_unsaved	Changes not saved yet	有更改还没保存	Perubahan belum disimpan
 mi_allSaved	All saved	全部已保存	Semua disimpan
+# 1.4.23: phone notifications, Settings > 通知, my notifications
+set_notif	Notifications	通知	Pemberitahuan
+setd_notif	Who gets each kind of notice, and which ones cannot be switched off. The bell list in the app always keeps every notice; switches only control phone alerts.	决定每种通知发给哪些职位、哪些是必收。App 里的通知列表一定会记下来，开关只管手机推送。	Siapa dapat setiap jenis notis, dan yang mana tidak boleh dimatikan. Senarai loceng dalam app sentiasa menyimpan semua notis; suis hanya untuk makluman telefon.
+ng_work	Work	工作	Kerja
+ng_check	Checking work	审核	Semakan kerja
+ng_field	Farm	园地	Ladang
+ng_news	News	公告	Berita
+ng_system	System	系统	Sistem
+nk_taskNew	New work given	被派新工作	Kerja baharu diberi
+nk_taskChanged	Work changed	工作有改动	Kerja diubah
+nk_taskCancelled	Work cancelled or taken off it	工作取消或被移出	Kerja dibatalkan atau dikeluarkan
+nk_taskReturned	Work sent back	工作被退回	Kerja dihantar balik
+nk_taskApproved	Work approved	工作通过	Kerja diluluskan
+nk_todayWork	Morning reminder of today's work	早上提醒今天的工作	Peringatan pagi kerja hari ini
+nk_taskSubmitted	Work sent for checking	工人提交工作	Kerja dihantar untuk semakan
+nk_taskOverdue	Work past its last day	工作过了截止日	Kerja lewat tarikh akhir
+nk_reviewWaiting	Daily count of work to check	每天待审核汇总	Kiraan harian kerja untuk disemak
+nk_problemNew	New problem report	新问题回报	Laporan masalah baharu
+nk_problemDone	Problem resolved	问题已处理	Masalah selesai
+nk_review	Tree change to check	树资料改动待审核	Perubahan pokok untuk disemak
+nk_reviewDone	Your tree change was checked	你提交的树资料已审核	Perubahan pokok anda telah disemak
+nk_measureOut	Measurement out of range	测量超出范围	Ukuran luar julat
+nk_lowStock	Low stock	库存不足	Stok rendah
+nk_announce	Announcements (pinned ones always)	公告（置顶的一定收到）	Pengumuman (yang disemat sentiasa)
+nk_postNew	New photo post	新照片帖	Hantaran foto baharu
+nk_loginFail	SMS login trouble	短信登录失败	Masalah log masuk SMS
+nk_smsLow	SMS balance low	短信余额不足	Baki SMS rendah
+nc_off	Doesn't get	不收	Tidak dapat
+nc_on	Gets	收到	Dapat
+nc_must	Must get	必收	Wajib
+notifMorning	Morning reminder time	每天早上提醒时间	Masa peringatan pagi
+notifMorningHint	Today's work, work past its last day and work waiting to be checked are sent at this time.	今天的工作、过期的工作和待审核汇总会在这个时间发出。	Kerja hari ini, kerja lewat dan kerja menunggu semakan dihantar pada masa ini.
+notifMgmtAll	Management gets notices for all work	管理层收到所有工作的动态	Pengurusan dapat notis semua kerja
+notifMgmtAllHint	When off, management only hears about work they gave out (sent, past its last day, waiting to be checked).	关掉时，管理层只收到自己派的工作的提交、过期和待审核通知。	Bila dimatikan, pengurusan hanya dapat notis kerja yang mereka beri (dihantar, lewat, menunggu semakan).
+notifSmsLowAt	Tell Super Admin when the SMS balance is below	短信余额低于这个数时通知 Super Admin	Beritahu Pentadbir super bila baki SMS kurang dari
+notifSysHint	Only for Super Admin. It can be switched off in My profile.	只发给 Super Admin，可以在「我的资料」关掉。	Hanya untuk Pentadbir super. Boleh dimatikan dalam Profil saya.
+myNotifs	My notifications	我的通知	Pemberitahuan saya
+myNotifsHint	Switching one off only stops the phone alert. It still shows in the bell list in the app.	关掉的只是手机推送，App 里的通知列表还是会有。	Mematikan hanya menghentikan makluman telefon. Ia masih ada dalam senarai loceng di app.
+mustPill	Always on	必收	Sentiasa
+quietHours	Quiet hours	勿扰时段	Waktu senyap
+quietHint	No alerts in these hours. When they end, one alert tells you how many new notices came in.	这段时间手机不响，结束后用一条推送告诉你有几条新通知。	Tiada makluman dalam waktu ini. Selepas itu, satu makluman memberitahu berapa notis baharu.
+quietFrom	From	从	Dari
+quietTo	To	到	Hingga
+pushNeedHome	On iPhone: tap Share → Add to Home Screen, then open the app from the home screen icon to turn on phone notifications.	在 iPhone 上：先按「分享」→「添加到主屏幕」，再从主屏幕的图标打开 App，才可以开启手机通知。	Di iPhone: tekan Kongsi → Tambah ke Skrin Utama, kemudian buka app dari ikon skrin utama untuk menghidupkan pemberitahuan telefon.
+pushUnsupported	This browser can't show phone notifications.	这个浏览器不能显示手机通知。	Pelayar ini tidak boleh menunjukkan pemberitahuan telefon.
+nf_taskChanged	{type} changed: {date}	{type}有改动：{date}	{type} diubah: {date}
+nf_taskCancelled	{type} cancelled: {date}	{type}已取消：{date}	{type} dibatalkan: {date}
+nf_taskRemoved	You're no longer on {type}: {date}	你已不在这个工作：{date} {type}	Anda tidak lagi dalam {type}: {date}
+nf_todayWork	You have {n} work today	今天有 {n} 个工作	Anda ada {n} kerja hari ini
+nf_taskOverdue	{type} is past its last day and not sent: {date}	{type}过了截止日还没提交：{date}	{type} lewat tarikh akhir dan belum dihantar: {date}
+nf_reviewWaiting	{n} work waiting for you to check	有 {n} 个工作等你审核	{n} kerja menunggu semakan anda
+nf_problemDone	{tree}: {kind} resolved	{tree} 的{kind}已处理	{tree}: {kind} selesai
+nf_reviewDone	{tree}: your change was checked	{tree}：你提交的改动已审核	{tree}: perubahan anda telah disemak
+nf_loginFail	Someone isn't getting SMS login codes ({ref})	有人收不到短信验证码（{ref}）	Seseorang tidak dapat kod SMS ({ref})
+nf_smsLow	SMS balance is low: {n} {u}	短信余额只剩 {n} {u}	Baki SMS rendah: {n} {u}
+nf_summary	You have {n} new notices	你有 {n} 条新通知	Anda ada {n} notis baharu

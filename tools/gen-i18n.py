@@ -45,6 +45,7 @@ for l, d in langs.items():
         f.write(f'DP.words({json.dumps(l)}, {json.dumps(d, ensure_ascii=False, indent=0, sort_keys=True)});\n')
 print({l: len(d) for l, d in langs.items()})
 # phone-notification texts for the server (functions/notif-text.json): nf_* and the app name, per language
-fn = {l: {k: v for k, v in d.items() if k.startswith('nf_') or k == 'brand'} for l, d in langs.items()}
+# with the built-in task types, problem kinds and announcement presets, so the server writes them in each person's language
+fn = {l: {k: v for k, v in d.items() if k.startswith(('nf_', 'tt_', 'pk_', 'np_')) or k == 'brand'} for l, d in langs.items()}
 with open(os.path.join(os.path.dirname(OUT.rstrip('/')), '..', '..', 'functions', 'notif-text.json'), 'w', encoding='utf-8') as f:
     json.dump(fn, f, ensure_ascii=False, indent=1, sort_keys=True)

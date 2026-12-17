@@ -407,7 +407,7 @@ w_news	ঘোষণা
 nf_taskSubmitted	{who} {type} পাঠিয়েছেন
 nf_review	{tree}: একটি পরিবর্তন যাচাই করতে হবে
 nf_measureOut	{s} {b}: {i} স্বাভাবিক সীমার বাইরে
-nf_lowStock	গুদামে মাল কমে যাচ্ছে
+nf_lowStock	মজুত কম: {item}, বাকি {n} {u}
 perm_people	লোকজন
 perm_roles	পদ
 perm_trees	গাছ ও ব্লক
