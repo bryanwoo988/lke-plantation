@@ -17,6 +17,17 @@
   };
   PC.bigTaskCard = bigCard;
 
+  // menu counts, watched while the app is open (the home page also counts them, the same way, for its own cards)
+  App.badgeWatch = () => {
+    const me = App.user.uid, today = DP.today(), subs = [];
+    subs.push(DPStore.watch('tasks', l => { const d = DP.today(); App.badge('home', l.filter(x => ['todo', 'doing', 'returned'].includes(x.status) && x.date <= d).length); },
+      {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 120)]]}));
+    if (App.isManager()) {
+      subs.push(DPStore.watch('tasks', l => App.badge('tasks', l.length), {noRows: true, where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.siteIn()]])]}));
+      subs.push(DPStore.watch('problems', l => { const my = App.mySites(); App.badge('problems', l.filter(x => my.includes(x.site)).length); }, {where: [['status', '==', 'open']]}));
+    }
+    return subs;
+  };
   App.page('home', {title: 'nav_home', icon: 'home', render(el) {
     const mgr = App.isManager(), me = App.user.uid, today = DP.today(), tmr = DP.addDays(today, 1);
     let mine = [], all = [], news = [], probs = [], reviews = 0;

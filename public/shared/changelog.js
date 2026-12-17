@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.32', date: '2026-12-17', items: {
+    'zh-Hans': ["员工 App 下面菜单的数字（首页、工作、问题）现在在每一页都会马上更新。以前只有开着首页时才会算，离开首页后有问题被解决或新报的，数字不会变。"],
+    'zh-Hant': ["員工 App 下面菜單的數字（首頁、工作、問題）現在在每一頁都會馬上更新。以前只有開着首頁時纔會算，離開首頁後有問題被解決或新報的，數字不會變。"],
+    en: ["The numbers on the workers app menu (Home, Tasks, Problems) now update on every page. Before, they were only counted while Home was open, so a problem solved or reported after leaving Home did not change the number."],
+    ms: ["Nombor pada menu aplikasi pekerja (Utama, Tugas, Masalah) kini dikemas kini di setiap halaman. Sebelum ini ia hanya dikira semasa Utama dibuka, jadi masalah yang diselesaikan atau dilapor selepas keluar dari Utama tidak mengubah nombor."],
+  }},
   {v: '1.4.31', date: '2026-12-17', items: {
     'zh-Hans': ["从问题点「建立工作」后按取消（或返回），会回到原来的问题，而且列表停在原来的位置，不会跳回最上面。所有页面按返回时，也会回到原来滑到的位置。问题页的分页（未处理、已看、已处理）和园地选择，返回后也会保留。"],
     'zh-Hant': ["從問題點「建立工作」後按取消（或返回），會回到原來的問題，而且列表停在原來的位置，不會跳回最上面。所有頁面按返回時，也會回到原來滑到的位置。問題頁的分頁（未處理、已看、已處理）和園地選擇，返回後也會保留。"],

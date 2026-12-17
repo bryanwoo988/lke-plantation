@@ -542,6 +542,9 @@
         if (DP.demo && window.DPDemo) await DPDemo.seedIfEmpty(u);
         startData(() => {
           buildShell(); render(); DP.splashDone();
+          // the counts on the menu (my work, work to check, open problems) follow the data on every page, not only on the
+          // first page; started once the person's sites are known (stopped with the rest of the data at logout)
+          if (App.cfg.name === 'workers' && App.badgeWatch) unsubs.push(...App.badgeWatch());
           if (again) return;
           whatsNew();
           DP.logLogin(u, App.cfg.name);
