@@ -310,9 +310,9 @@
   function loginScreen(root, o) {
     const langs = o.langs;
     let phone = null, cc = DP.ls.get('dp.cc') || '+60', timer = null;
-    const shell = () => {
+    const html = () => {
       const lname = (DP.LANGS.find(l => l.id === DP.lang) || {}).name || '';
-      root.innerHTML = `<div class="login">
+      return `<div class="login">
         <div class="lmedia" aria-hidden="true"><div class="lphotos"><div class="ph ph0"></div></div><div class="lshade"></div></div>
         <button class="wlang" data-langmenu aria-label="${esc(t('language'))}">${icon('globe')}<span>${esc(lname)}</span>${icon('chevD')}</button>
         <div class="lside">
@@ -323,7 +323,10 @@
         </section>
         <section class="wcard"><div class="lform"></div><p class="lfoot">${esc(t('loginHelp'))}</p></section>
         <p class="copy">© ${new Date().getFullYear()} LKE GROUP · v${esc(window.APP_VERSION)}</p></div></div>`;
-      const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = '#013f30';
+    };
+    const shell = () => {
+      root.innerHTML = html();
+      DP.loginLook(true);
       loginPhotos($('.lmedia', root));
       loginFit($('.login', root));
       root.onclick = e => {
@@ -388,7 +391,19 @@
       };
     }
     shell(); stepPhone();
-    return {redraw: () => { const p = phone; shell(); phone = p; stepPhone(); }};
+    // another language: only the words change. The photo, its slow zoom and the page stay where they are (building
+    // the whole page again made the photo vanish and fade back and the logo pop in again), and a typed number stays.
+    const redraw = () => {
+      const L0 = $('.login', root), typed = ($('.lform input[name=p]', root) || {}).value || '';
+      if (!L0 || !$('.lmedia', L0)) { const p = phone; shell(); phone = p; stepPhone(); return; }
+      const tmp = document.createElement('div'); tmp.innerHTML = html();
+      $('.wlang', L0).replaceWith($('.wlang', tmp)); $('.lside', L0).replaceWith($('.lside', tmp));
+      L0.classList.add('again');
+      const p = phone; phone = p; stepPhone();
+      const inp = $('.lform input[name=p]', root); if (inp && typed && !inp.value) inp.value = typed;
+      loginFit(L0);
+    };
+    return {redraw};
   }
 
   // ---------- app shell ----------

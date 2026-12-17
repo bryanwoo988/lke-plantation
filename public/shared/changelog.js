@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.36', date: '2026-12-17', items: {
+    'zh-Hans': ["登录页一直用 LKE 绿色外观（手机最上面的状态栏也是绿色），不再跟着你在 app 里选的外观（例如「经典」的米色和咖啡色），整页看起来是一体的。登入后 app 照样用你选的外观。", "在登录页换语言时只换文字：照片不再消失再淡入，标志和登录框不再重新弹出，已经打的电话号码也会留着。"],
+    'zh-Hant': ["登錄頁一直用 LKE 綠色外觀（手機最上面的狀態欄也是綠色），不再跟着你在 app 裏選的外觀（例如「經典」的米色和咖啡色），整頁看起來是一體的。登入後 app 照樣用你選的外觀。", "在登錄頁換語言時只換文字：照片不再消失再淡入，標誌和登錄框不再重新彈出，已經打的電話號碼也會留着。"],
+    en: ["The sign-in screen always uses the LKE green look (the phone's top bar too), not the look you picked for the app (such as Classic's cream and brown), so the whole page reads as one. After sign-in the app uses your look as before.", "Changing the language on the sign-in screen only changes the words: the photo no longer vanishes and fades back, the logo and form no longer pop in again, and a number already typed stays."],
+    ms: ["Skrin log masuk sentiasa memakai rupa hijau LKE (bar atas telefon juga), bukan rupa yang anda pilih untuk aplikasi (contohnya krim dan coklat Klasik), jadi seluruh halaman nampak satu. Selepas log masuk aplikasi memakai rupa anda seperti biasa.", "Menukar bahasa di skrin log masuk hanya menukar perkataan: foto tidak lagi hilang dan muncul semula, logo dan borang tidak lagi muncul semula, dan nombor yang sudah ditaip kekal."],
+  }},
   {v: '1.4.35', date: '2026-12-17', items: {
     'zh-Hans': ["登录页的照片改成满版：不再是一个有圆角的框，照片从最上面一直铺到两边，下面慢慢淡进绿色背景，和标志、登录框连成一片。电脑上照片铺满左边，往右淡进登录框后面的绿色。"],
     'zh-Hant': ["登錄頁的照片改成滿版：不再是一個有圓角的框，照片從最上面一直鋪到兩邊，下面慢慢淡進綠色背景，和標誌、登錄框連成一片。電腦上照片鋪滿左邊，往右淡進登錄框後面的綠色。"],

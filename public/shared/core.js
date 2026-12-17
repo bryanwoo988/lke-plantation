@@ -66,12 +66,16 @@
   const themeOf = () => ls.get('dp.theme') || 'auto';
   const lookOf = side => { const v = ls.get('dp.look.' + side); return LOOKS[side].includes(v) ? v : LOOKS[side][0]; };
   const isDark = () => { const m = themeOf(); return m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); };
+  // the sign-in screen always wears the company look (green, with the green phone bar on top), whatever look the
+  // person picked for the app: a cream card and brown button on the green page looked like two apps
+  let loginOn = false;
   const applyTheme = () => {
     const dark = isDark(), look = lookOf(dark ? 'dark' : 'light'), r = document.documentElement;
     r.dataset.theme = dark ? 'dark' : 'light';
-    if (look === 'lke' || look === 'lkedark') delete r.dataset.palette; else r.dataset.palette = look;
-    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = LOOK_COLOURS[look][0];
+    if (loginOn || look === 'lke' || look === 'lkedark') delete r.dataset.palette; else r.dataset.palette = look;
+    const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = loginOn ? '#013f30' : LOOK_COLOURS[look][0];
   };
+  const loginLook = on => { loginOn = !!on; applyTheme(); };
   const saveTheme = () => { if (cur.user && !cur.user.demoGuest && window.DPStore) DPStore.set('users', cur.user.uid, {theme: {mode: themeOf(), light: lookOf('light'), dark: lookOf('dark')}}).catch(() => {}); };
   const setTheme = m => { ls.set('dp.theme', m); applyTheme(); saveTheme(); };
   // picking a look also switches to its side, unless the app follows the phone
@@ -279,7 +283,7 @@
   const uname = n => { const s = String(n || '').trim(); return DEF_NAMES.has(s) ? t('superAdminName') : n; };
   const firstName = n => { const s = String(n || '').trim(); return DEF_NAMES.has(s) ? t('superAdminName') : s.split(' ')[0]; };
   window.DP = {$, $$, esc, uname, firstName, ls, t, words, LANGS, langLabel, langBoth, setLang, loadLang, tIn, builtIn, setWords, wordKeys: () => Object.keys(T.en || {}), onLang: f => langListeners.push(f), get lang() { return lang; },
-    setTheme, themeOf, applyTheme, setLook, lookOf, LOOKS, LOOK_COLOURS, splashDone, normPhone, showPhone, COUNTRIES, ROLES, LEVEL, levelOf, isMgmt, isManager,
+    setTheme, themeOf, applyTheme, loginLook, setLook, lookOf, LOOKS, LOOK_COLOURS, splashDone, normPhone, showPhone, COUNTRIES, ROLES, LEVEL, levelOf, isMgmt, isManager,
     demo, DEMO_CODE, get auth() { return auth; }, get db() { return db; }, get storage() { return storage; }, callFn, login, onUser, cur,
     readGps, logLogin, newId, ymd, today, addDays, toMs, BASE, sw,
     ready: Promise.all([loadLang('en'), loadLang(lang)]).then(() => { document.documentElement.lang = lang; })};

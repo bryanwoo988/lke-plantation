@@ -519,7 +519,7 @@
       const was = App.user && App.user.uid, before = App.user;
       App.user = u;
       if (!u) { started = false; shell = null; stopData(); endPage(); loginUi = DPUI.loginScreen(root, App.cfg.login()); DP.splashDone(); return; }
-      if (loginUi) DP.applyTheme();
+      if (loginUi) DP.loginLook(false);
       loginUi = null;
       if (App.cfg.allow && !App.cfg.allow(u)) {
         started = false; shell = null;
