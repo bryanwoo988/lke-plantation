@@ -84,12 +84,13 @@
   const rowHere = (tk, e, site) => L.taskSites(tk).length < 2 || L.siteOfTree(e.tree) === site;
 
   // the export sheet: fields + Excel/CSV + Export button. run(sheet, format) returns the number of rows written.
-  X.open = ({title, sub = '', body, init, run, lead = ''}) => {
-    let format = DP.ls.get('dp.xfmt') || 'xlsx';
+  const FMT = {xlsx: 'Excel (.xlsx)', csv: 'CSV', kml: 'KML'};
+  X.open = ({title, sub = '', body, init, run, lead = '', formats = ['xlsx', 'csv']}) => {
+    let format = DP.ls.get('dp.xfmt') || 'xlsx'; if (!formats.includes(format)) format = formats[0];
     const s = sheet({title, sub, wide: true, body: `${lead ? `<p class="muted">${esc(lead)}</p>` : ''}${body}
-      ${field(t('x_format'), `<div class="seg" data-fmt><button type="button" data-f="xlsx">${icon('download')}Excel (.xlsx)</button><button type="button" data-f="csv">CSV</button></div>`, t('x_csvHint'))}`,
+      ${field(t('x_format'), `<div class="seg" data-fmt>${formats.map((f, i) => `<button type="button" data-f="${f}">${i ? '' : icon('download')}${FMT[f]}</button>`).join('')}</div><small class="muted" data-fhint></small>`)}`,
       foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-go>${icon('download')}${esc(t('x_export'))}</button>`});
-    const fb = () => $$('[data-f]', s.el).forEach(b => b.classList.toggle('on', b.dataset.f === format));
+    const fb = () => { $$('[data-fmt] [data-f]', s.el).forEach(b => b.classList.toggle('on', b.dataset.f === format)); s.q('[data-fhint]').textContent = t(format === 'kml' ? 'x_kmlHint' : 'x_csvHint'); };
     s.q('[data-fmt]').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { format = b.dataset.f; DP.ls.set('dp.xfmt', format); fb(); } };
     fb();
     const ctx = init ? init(s) : {};
@@ -107,7 +108,28 @@
     return s;
   };
   // export of a list already on screen (people): just Excel or CSV
-  X.quick = ({title, sub, run}) => X.open({title, sub, body: '', run});
+  X.quick = ({title, sub, run, formats}) => X.open({title, sub, body: '', run, formats});
+
+  // ---------- KML (Google Earth, Google My Maps, most GPS apps) ----------
+  const TREE_STYLE = {t_normal: '#2fae6f', t_replant: '#f5a524', t_dead: '#8a8f98'};
+  // groups: [{site, trees}]; blockIds: only these blocks (null = all of the garden's). Returns the number of places written.
+  X.treesKml = (base, groups, blockIds = null) => {
+    let n = 0;
+    const folders = groups.map(({site, trees}) => {
+      const blocks = App.blocksOf(site).filter(b => b.poly && b.poly.length > 2 && (!blockIds || blockIds.includes(b.id)));
+      const pts = trees.filter(x => !x.deleted && DPTrees.hasLoc(x)).sort((a, b) => (a.n || 0) - (b.n || 0) || a.id.localeCompare(b.id)).map(x => ({
+        name: L.treeCode(x.id), lat: x.lat, lng: x.lng, alt: x.alt, style: 't_' + (TREE_STYLE['t_' + x.status] ? x.status : 'normal'),
+        desc: [x.variety ? `${t('variety')}: ${L.varName(x.variety)}` : '', x.planted ? `${t('planted')}: ${x.planted}` : '', x.block ? `${t('block')}: ${App.blockName(x.block)}` : '', `${t('status')}: ${t('ts_' + (x.status || 'normal'))}`].filter(Boolean).join('\n'),
+        data: {variety: x.variety || '', planted: x.planted || '', block: App.blockName(x.block) || '', status: x.status || 'normal'}}));
+      n += pts.length + blocks.length;
+      return {name: `${App.siteName(site)} (${site})`, folders: [
+        ...(blocks.length ? [{name: t('blocks'), polys: blocks.map(b => ({name: b.name, poly: b.poly, color: DPMap.blockColor(b), desc: `${(L.polyArea(b.poly) / 4046.86).toFixed(2)} ${t('acre')}`}))}] : []),
+        ...(pts.length ? [{name: t('trees'), points: pts}] : [])]};
+    }).filter(f => f.folders.length);
+    if (!n) return 0;
+    DPGeo.download(X.name(base, 'kml'), DPGeo.kml(`LKE · ${base}`, folders, TREE_STYLE));
+    return n;
+  };
 
   // ---------- measurements ----------
   X.measure = (pre = {}) => X.open({title: t('x_measure'), lead: t('x_measureD'),
@@ -165,8 +187,13 @@
       c.seasons = s.q('[data-seasons]');
       return c;
     },
+    formats: ['xlsx', 'csv', 'kml'],
     async run(c, format) {
       const sites = c.sites.get(), withS = c.seasons.checked, onlyBlocks = c.blocks && !c.blocks.all() ? c.blocks.get() : null;
+      if (format === 'kml') {
+        const groups = []; for (const site of sites) groups.push({site, trees: (await PC.trees(site)).filter(x => !x.deleted && (!onlyBlocks || onlyBlocks.includes(x.block)))});
+        return X.treesKml(t('x_trees'), groups, onlyBlocks);
+      }
       const H = IMPORT_HEAD(), extra = [t('block'), t('status'), t('x_missingLoc'), t('girthCm')];
       const sheets = [], flatHead = [H[0], t('site'), t('block'), H[1], H[2], H[3], H[4], H[5], t('status'), t('x_missingLoc'), t('girthCm')], flat = [];
       const flatSeason = new Map(); let n = 0;
@@ -284,7 +311,7 @@
     }});
 
   // ---------- problem trees ----------
-  X.problems = (pre = {}) => X.open({title: t('x_problems'), lead: t('x_problemsD'),
+  X.problems = (pre = {}) => X.open({title: t('x_problems'), lead: t('x_problemsD'), formats: ['xlsx', 'csv', 'kml'],
     body: field(t('sites'), '<div data-sites></div>') + field(t('status'), `<div class="seg" data-ps><button type="button" data-v="open" class="on">${esc(t('x_openOnly'))}</button><button type="button" data-v="all">${esc(t('tc_all'))}</button></div>`),
     init: s => { const c = {sites: multi(s.q('[data-sites]'), siteItems(), pre.site ? [pre.site] : []), ps: 'open'}; s.q('[data-ps]').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; c.ps = b.dataset.v; $$('[data-ps] button', s.el).forEach(x => x.classList.toggle('on', x === b)); }; return c; },
     async run(c, format) {
@@ -292,6 +319,16 @@
       let all = [];
       for (const site of c.sites.get()) { await PC.trees(site); all = all.concat((await DPStore.list('problems', {where: [['site', '==', site]]})).filter(x => !x.deleted && (c.ps === 'all' || x.status !== 'resolved'))); }
       all.sort((a, b) => (DP.toMs(a.at) || 0) - (DP.toMs(b.at) || 0));
+      if (format === 'kml') {
+        const folders = c.sites.get().map(site => ({name: `${App.siteName(site)} (${site})`, points: all.filter(x => x.site === site).map(x => {
+          const tr = x.tree ? PC.treeNow(x.site, x.tree) || {} : {}, at = DPTrees.hasLoc(tr) ? tr : DPTrees.hasLoc(x) ? x : null; if (!at) return null;
+          return {name: [x.tree ? L.treeCode(x.tree) : '', problemKindName(x.kind)].filter(Boolean).join(' · '), lat: at.lat, lng: at.lng, style: x.status === 'resolved' ? 'p_done' : 'p_open',
+            desc: [x.note || '', `${t('status')}: ${t('ps_' + x.status)}`, `${t('x_reported')}: ${dtOf(x.at)} · ${App.userName(x.by)}`, x.resolvedAt ? `${t('x_resolvedAt')}: ${dtOf(x.resolvedAt)}` : ''].filter(Boolean).join('\n')};
+        }).filter(Boolean)})).filter(f => f.points.length);
+        const n = folders.reduce((a, f) => a + f.points.length, 0); if (!n) return 0;
+        DPGeo.download(X.name(t('x_problems'), 'kml'), DPGeo.kml(`LKE · ${t('x_problems')}`, folders, {p_open: '#e5484d', p_done: '#2fae6f'}));
+        return n;
+      }
       for (const x of all) {
         const tr = x.tree ? PC.treeNow(x.site, x.tree) || {} : {}, end = x.status === 'resolved' ? DP.toMs(x.resolvedAt) : Date.now();
         rows.push([dtOf(x.at), App.siteName(x.site), App.blockName(x.block || tr.block), x.tree ? L.treeCode(x.tree) : '', problemKindName(x.kind), x.note || '', t('ps_' + x.status), App.userName(x.by), x.at ? Math.max(0, Math.floor((end - DP.toMs(x.at)) / 864e5)) : '', dtOf(x.resolvedAt), x.resolvedBy ? App.userName(x.resolvedBy) : '']);
@@ -661,13 +698,14 @@
     }
     return null;
   };
-  X.treeTemplate = async sites => {
+  X.treeTemplate = async (sites, format = 'xlsx') => {
     const head = TCOLS(), vl = varList(), body = [], ex = [];
     for (const s of sites) for (const tr of (await PC.trees(s)).filter(x => !x.deleted).sort((a, b) => (a.n || 0) - (b.n || 0) || a.id.localeCompare(b.id)))
       body.push([s, L.treeCode(tr.id), App.blockName(tr.block), tr.variety ? L.varName(tr.variety) : '', plantedText(tr), '']);
     const first = body.slice(0, 3);
     first.forEach((r, i) => ex.push([r[0], r[1], r[2], L.varName(vl[i % Math.max(1, vl.length)] || ''), ['2018-03-15', '2019-06', '2020'][i], t('x_exampleMark')]));
     const rows = [head, ...ex, ...body], red = ex.map((_, i) => [i + 1, 5]);
+    if (format === 'csv') { X.csv(X.name(t('x_treeTpl'), 'csv'), rows); return body.length; }
     const vrows = [[t('variety')], ...vl.map(v => [L.varName(v)])];
     const guide = [[t('x_howTo')], [t('x_tGuide1')], [t('x_tGuide2')], [t('x_tGuide3')], [t('x_tGuide4')], [t('x_tGuide5')]];
     await DPExcel.download(X.name(t('x_treeTpl'), 'xlsx'), [
@@ -711,14 +749,13 @@
     let checked = null;
     const step = (n, title, inner) => `<div class="ystep"><span class="ystep-n">${n}</span><div class="grow"><b>${esc(title)}</b>${inner}</div></div>`;
     const s = sheet({title: t('x_treeUpdate'), wide: true, body: `<p class="muted">${esc(t('x_treeUpdateLead'))}</p>
-      ${step(1, t('x_tStep1'), `<small class="muted">${esc(t('x_tStep1H'))}</small><div data-sites style="margin-top:8px"></div><div class="row wrap" style="margin-top:8px"><button type="button" class="btn primary" data-tpl>${icon('download')}${esc(t('x_treeTpl'))} (Excel)</button></div>`)}
+      ${step(1, t('x_tStep1'), `<small class="muted">${esc(t('x_tStep1H'))}</small><div data-sites style="margin-top:8px"></div><div class="row wrap" style="margin-top:8px"><button type="button" class="btn primary" data-tpl="xlsx">${icon('download')}${esc(t('x_treeTpl'))} (Excel)</button><button type="button" class="btn ghost" data-tpl="csv">${icon('download')}CSV</button></div>`)}
       ${step(2, t('x_tStep2'), `<small class="muted">${esc(t('x_tStep2H'))}</small>`)}
       ${step(3, t('x_yStep3'), `<small class="muted">${esc(t('x_tStep3H'))}</small><label class="drop" data-drop style="margin-top:8px">${icon('upload')}<b>${esc(t('x_pickFile'))}</b><small>.xlsx / .csv</small><input type="file" accept=".xlsx,.csv,text/csv" hidden></label>`)}
       <div data-res></div>`,
       foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-go disabled>${icon('check')}${esc(t('x_confirmImport'))}</button>`});
     const pick = multi(s.q('[data-sites]'), siteItems(), pre.site ? [pre.site] : []);
-    const tb = s.q('[data-tpl]');
-    tb.onclick = async () => { const keep = tb.innerHTML; tb.disabled = true; tb.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))}`; try { const n = await X.treeTemplate(pick.get()); toast(t('x_done', {n: fmt.n(n)})); } catch (e) { console.warn(e); toast(t('netErr'), true); } tb.disabled = false; tb.innerHTML = keep; };
+    $$('[data-tpl]', s.el).forEach(tb => tb.onclick = async () => { const keep = tb.innerHTML; tb.disabled = true; tb.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))}`; try { const n = await X.treeTemplate(pick.get(), tb.dataset.tpl); toast(t('x_done', {n: fmt.n(n)})); } catch (e) { console.warn(e); toast(t('netErr'), true); } tb.disabled = false; tb.innerHTML = keep; });
     const drop = s.q('[data-drop]'), inp = $('input', drop), res = s.q('[data-res]'), go = s.q('[data-go]');
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); };
@@ -782,6 +819,118 @@
     return rows.length - 1;
   }});
 
+  // ---------- measurements import (lab results, readings written on paper) ----------
+  // One row per block and day: date, site, block, one column per measurement item, note.
+  // Rows without any number are skipped. A block that already has a reading that day gets the new numbers added to it.
+  const mItems = () => App.settings.measureItems || [];
+  const mHead = i => L.measName(i) + (i.unit ? ` (${i.unit})` : '');
+  const MCOLS = () => [t('date'), t('site'), t('block'), ...mItems().map(mHead), t('note')];
+  X.measureTemplate = async (sites, format) => {
+    const rows = [MCOLS()], items = mItems();
+    for (const s of sites) for (const b of App.blocksOf(s)) rows.push(['', s, b.name, ...items.map(() => ''), '']);
+    if (format === 'csv') { X.csv(X.name(t('x_mTpl'), 'csv'), rows); return rows.length - 1; }
+    const guide = [[t('x_howTo')], [t('x_mGuide1')], [t('x_mGuide2')], [t('x_mGuide3')], ...items.map(i => [`${mHead(i)}: ${i.min != null && i.min !== '' || i.max != null && i.max !== '' ? `${t('normalRange')} ${i.min ?? '…'}–${i.max ?? '…'}` : ''}`])];
+    await DPExcel.download(X.name(t('x_mTpl'), 'xlsx'), [{name: t('readings'), rows, widths: [12, 8, 14, ...items.map(() => 14), 24], textCols: [0]}, {name: t('x_howTo'), rows: guide, widths: [110]}]);
+    return rows.length - 1;
+  };
+  X.checkMeasureRows = async rows => {
+    const items = mItems(), head = (rows[0] || []).map(norm);
+    const find = (...names) => { for (const n of names.map(norm)) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
+    const col = {date: find(t('date'), 'date', '日期', 'tarikh'), site: find(t('site'), 'site', '园地', '園地', 'tapak'), block: find(t('block'), 'block', '区块', '區塊', 'blok'), note: find(t('note'), 'note', '备注', '備註', 'nota')};
+    const names = (App.settings.names && App.settings.names.meas) || {};
+    const icol = items.map(i => find(mHead(i), L.measName(i), i.name, i.name + (i.unit ? ` (${i.unit})` : ''), ...Object.values(names[i.id] || {}).flatMap(n => [n, n + (i.unit ? ` (${i.unit})` : '')])));
+    const out = [];
+    if (col.block < 0 || !icol.some(c => c >= 0)) { out.noHead = true; return out; }
+    const get = (r, i) => i < 0 ? '' : r[i];
+    const seen = new Map(), old = {};
+    for (const [idx, r] of rows.slice(1).entries()) {
+      const x = {row: idx + 2, errs: [], values: {}};
+      for (const [k, it] of items.entries()) {
+        const raw = get(r, icol[k]); if (raw == null || String(raw).trim() === '') continue;
+        const v = numCell(raw); if (!isFinite(v)) x.errs.push(t('x_errNum', {v: String(raw), c: mHead(it)})); else x.values[it.id] = v;
+      }
+      if (!Object.keys(x.values).length && !x.errs.length) continue;   // a template row nobody filled in
+      let site = siteOf(get(r, col.site));
+      if (site === null) x.errs.push(t('x_errSite', {s: String(get(r, col.site))}));
+      else if (!site) { if (App.mySites().length === 1) site = App.mySites()[0]; else x.errs.push(t('x_errSiteNeed')); }
+      const bRaw = String(get(r, col.block) ?? '').trim(), b = site ? App.blocksOf(site).find(z => norm(z.name) === norm(bRaw) || z.id === bRaw) : null;
+      if (site && !b) x.errs.push(t('x_errBlock', {b: bRaw || '—', s: App.siteName(site)}));
+      const date = dateOfCell(get(r, col.date));
+      if (!date || date > DP.today()) x.errs.push(t('x_errDate'));
+      Object.assign(x, {site, block: b ? b.id : '', date, note: String(get(r, col.note) ?? '').trim()});
+      x.out = items.filter(i => x.values[i.id] != null && ((i.min != null && i.min !== '' && x.values[i.id] < +i.min) || (i.max != null && i.max !== '' && x.values[i.id] > +i.max))).map(i => i.id);
+      if (!x.errs.length) {
+        const k = `${site}|${x.block}|${date}`;
+        if (seen.has(k)) { const a = seen.get(k); Object.assign(a.values, x.values); if (x.note) a.note = x.note; x.merged = a.row; }   // the same block and day twice: one reading
+        else {
+          seen.set(k, x);
+          if (!old[site]) old[site] = (await DPStore.list('measurements', {where: [['site', '==', site]]})).filter(m => !m.deleted);
+          const o = old[site].find(m => m.block === x.block && m.date === date); if (o) x.old = o;
+        }
+      }
+      out.push(x);
+    }
+    return out;
+  };
+  X.measureImport = (pre = {}) => {
+    let checked = null;
+    const step = (n, title, inner) => `<div class="ystep"><span class="ystep-n">${n}</span><div class="grow"><b>${esc(title)}</b>${inner}</div></div>`;
+    if (!mItems().length) return toast(t('noMeasureItems'), true);
+    const s = sheet({title: t('x_measureImport'), wide: true, body: `<p class="muted">${esc(t('x_measureImportD'))}</p>
+      ${step(1, t('x_yStep1'), `<small class="muted">${esc(t('x_mStep1H'))}</small><div data-sites style="margin-top:8px"></div><div class="row wrap" style="margin-top:8px"><button type="button" class="btn primary" data-tpl="xlsx">${icon('download')}${esc(t('x_mTpl'))} (Excel)</button><button type="button" class="btn ghost" data-tpl="csv">${icon('download')}CSV</button></div>`)}
+      ${step(2, t('x_yStep2'), `<small class="muted">${esc(t('x_mStep2H'))}</small>`)}
+      ${step(3, t('x_yStep3'), `<small class="muted">${esc(t('x_yStep3H'))}</small><label class="drop" data-drop style="margin-top:8px">${icon('upload')}<b>${esc(t('x_pickFile'))}</b><small>.xlsx / .csv</small><input type="file" accept=".xlsx,.csv,text/csv" hidden></label>`)}
+      <div data-res></div>`,
+      foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-go disabled>${icon('check')}${esc(t('x_confirmImport'))}</button>`});
+    const pick = multi(s.q('[data-sites]'), siteItems(), pre.site ? [pre.site] : []);
+    $$('[data-tpl]', s.el).forEach(b => b.onclick = async () => { const keep = b.innerHTML; b.disabled = true; b.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))}`; try { await X.measureTemplate(pick.get(), b.dataset.tpl); } catch (e) { console.warn(e); toast(t('netErr'), true); } b.disabled = false; b.innerHTML = keep; });
+    const drop = s.q('[data-drop]'), inp = $('input', drop), res = s.q('[data-res]'), go = s.q('[data-go]');
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); };
+    inp.onchange = () => { if (inp.files[0]) read(inp.files[0]); inp.value = ''; };
+    async function read(file) {
+      res.innerHTML = `<div class="loading"><div class="spin"></div><span>${esc(t('reading'))}</span></div>`; go.disabled = true;
+      try { const rows = /\.csv$/i.test(file.name) || /csv/.test(file.type) ? X.parseCsv(await file.text()) : await DPExcel.readRows(await file.arrayBuffer()); checked = await X.checkMeasureRows(rows || []); }
+      catch (e) { res.innerHTML = empty('alert', t('excelFail'), String(e.message || e)); return; }
+      draw();
+      if (res.scrollIntoView) res.scrollIntoView({block: 'start', behavior: 'smooth'});
+    }
+    const okRows = () => checked.filter(x => !x.errs.length && !x.merged);
+    function draw() {
+      if (checked.noHead) { res.innerHTML = empty('alert', t('x_mNoHead'), MCOLS().join(' · ')); go.disabled = true; return; }
+      const ok = okRows(), bad = checked.filter(x => x.errs.length), items = mItems();
+      const vals = x => items.filter(i => x.values[i.id] != null).map(i => `<span class="${x.out.includes(i.id) ? 'bad' : ''}">${esc(L.measName(i))} <b class="num">${esc(String(x.values[i.id]))}</b>${x.old && x.old.values && x.old.values[i.id] != null && x.old.values[i.id] !== x.values[i.id] ? ` <s class="muted">${esc(String(x.old.values[i.id]))}</s>` : ''}</span>`).join(' · ');
+      res.innerHTML = !checked.length ? empty('gauge', t('x_noRows')) : `<div class="kpis"><div class="kpi"><small>${esc(t('newOnes'))}</small><b class="num">${fmt.n(ok.filter(x => !x.old).length)}</b></div><div class="kpi"><small>${esc(t('x_rowUpd'))}</small><b class="num">${fmt.n(ok.filter(x => x.old).length)}</b></div><div class="kpi ${bad.length ? 'warn' : ''}"><small>${esc(t('issues'))}</small><b class="num">${fmt.n(bad.length)}</b></div></div>
+        ${bad.length ? `<div class="warnrow">${icon('alert')}<span>${esc(t('x_badRowsY', {n: bad.length}))}</span></div>` : ''}
+        <div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('x_row'))}</th><th>${esc(t('date'))}</th><th>${esc(t('block'))}</th><th>${esc(t('readings'))}</th><th>${esc(t('x_result'))}</th></tr></thead><tbody>
+        ${checked.slice(0, 500).map(x => `<tr class="${x.errs.length ? 'warnrow' : ''}"><td class="num">${x.row}</td><td>${esc(x.date || '—')}</td><td>${esc(x.site ? `${App.siteName(x.site)} · ${x.block ? App.blockName(x.block) : '—'}` : '—')}</td><td>${vals(x)}</td>
+          <td>${x.errs.length ? `<span class="bad">${icon('alert')}${esc(x.errs.join('；'))}</span>` : x.merged ? DPUI.pill(t('x_mMerged', {r: x.merged}), 'grey') : x.old ? DPUI.pill(t('x_rowUpd'), 'blue') : DPUI.pill(t('newOnes'), 'green')}</td></tr>`).join('')}
+        </tbody></table></div>${checked.length > 500 ? `<p class="muted sm">${esc(t('x_moreRows', {n: checked.length - 500}))}</p>` : ''}`;
+      go.disabled = !ok.length; go.innerHTML = `${icon('check')}${esc(t('x_confirmImportN', {n: fmt.n(ok.length)}))}`;
+    }
+    go.onclick = async () => {
+      const ok = okRows(); if (!ok.length) return;
+      if (!navigator.onLine) return toast(t('impNeedNet'), true);
+      if (!await ask(t('x_mAsk', {n: fmt.n(ok.length)}), {ok: t('import')})) return;
+      go.disabled = true; window.DP_BUSY = true;
+      let n = 0;
+      try {
+        for (const x of ok) {
+          if (x.old) await DPStore.set('measurements', x.old.id, {values: {...(x.old.values || {}), ...x.values}, ...(x.note ? {note: x.note} : {})});
+          else await DPStore.add('measurements', {site: x.site, block: x.block, date: x.date, values: x.values, note: x.note, by: App.user.uid, at: Date.now(), src: 'import'});
+          n++;
+        }
+      } catch (e) {
+        console.error('measure import', e); window.DP_BUSY = false; go.disabled = false;
+        res.insertAdjacentHTML('afterbegin', `<div class="notice bad">${icon('alert')}<div><b>${esc(t('impFailed', {n: fmt.n(n), m: fmt.n(ok.length)}))}</b><small>${esc(String(e.code || e.message || e).slice(0, 80))}</small></div></div>`);
+        return;
+      }
+      window.DP_BUSY = false;
+      App.audit('measureImport', '', {n});
+      toast(t('x_mDone', {n: fmt.n(n)})); s.close();
+    };
+  };
+
   // ---------- the export page ----------
   const KINDS = [['measure', 'gauge', 'x_measure', 'x_measureD'], ['trees', 'tree', 'x_trees', 'x_treesD'], ['harvest', 'fruit', 'x_harvest', 'x_harvestD'], ['work', 'tasks', 'x_work', 'x_workD'],
     ['problems', 'bug', 'x_problems', 'x_problemsD'], ['noLoc', 'pin', 'x_noLoc', 'x_noLocD'], ['stock', 'box', 'x_stock', 'x_stockD'], ['usage', 'box', 'x_usage', 'x_usageD']];
@@ -791,11 +940,14 @@
       <div class="xgrid">${KINDS.filter(([k]) => k !== (App.usageMode() ? 'stock' : 'usage')).map(([k, ic, ti, d]) => `<button class="card xcard tap" data-x="${k}"><span class="l-ic brand">${icon(ic)}</span><span class="grow"><b>${esc(t(ti))}</b><small>${esc(t(d))}</small></span>${icon('download')}</button>`).join('')}
         <button class="card xcard tap" data-x="people"><span class="l-ic brand">${icon('users')}</span><span class="grow"><b>${esc(t('x_people2'))}</b><small>${esc(t('x_peopleD'))}</small></span>${icon('chevR')}</button>
         ${App.can('importTrees') ? `<button class="card xcard tap" data-x="yieldImport"><span class="l-ic gold">${icon('upload')}</span><span class="grow"><b>${esc(t('x_yieldImport'))}</b><small>${esc(t('x_yieldImportD'))}</small></span>${icon('chevR')}</button>` : ''}
+        ${App.can('importTrees') ? `<button class="card xcard tap" data-x="treeImport"><span class="l-ic gold">${icon('upload')}</span><span class="grow"><b>${esc(t('nav_import'))}</b><small>${esc(t('x_treeImportD'))}</small></span>${icon('chevR')}</button>` : ''}
+        ${App.can('measure') ? `<button class="card xcard tap" data-x="measureImport"><span class="l-ic gold">${icon('upload')}</span><span class="grow"><b>${esc(t('x_measureImport'))}</b><small>${esc(t('x_measureImportD'))}</small></span>${icon('chevR')}</button>` : ''}
         ${App.usageMode() ? '' : `<button class="card xcard tap" data-x="stockImport"><span class="l-ic gold">${icon('upload')}</span><span class="grow"><b>${esc(t('x_stockImport'))}</b><small>${esc(t('x_stockImportD'))}</small></span>${icon('chevR')}</button>`}</div>`;
     el.onclick = e => {
       const b = e.target.closest('[data-x]'); if (!b) return;
       const k = b.dataset.x;
       if (k === 'people') return App.go('people');
+      if (k === 'treeImport') return App.go('import');
       X[k]({site: ''});
     };
   }});

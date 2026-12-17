@@ -1,0 +1,8 @@
+# 1.4.30: the export window (managers in the workers app)
+x_export	Xuất
+x_format	Loại tệp
+x_csvHint	CSV mở được bằng Excel và hầu hết các phần mềm khác.
+x_kmlHint	KML mở được bằng Google Earth, Google My Maps và hầu hết ứng dụng GPS. Chỉ gồm cây có vị trí và các lô đã vẽ.
+x_done	Đã xuất {n} dòng
+x_none	Không có dữ liệu để xuất cho lựa chọn này.
+x_working	Đang chuẩn bị…

@@ -1,0 +1,8 @@
+# 1.4.30: the export window (managers in the workers app)
+x_export	Ekspor
+x_format	Jenis file
+x_csvHint	CSV bisa dibuka di Excel dan sebagian besar aplikasi lain.
+x_kmlHint	KML bisa dibuka di Google Earth, Google My Maps dan sebagian besar aplikasi GPS. Hanya pohon yang punya lokasi dan blok yang sudah digambar yang dimasukkan.
+x_done	{n} baris diekspor
+x_none	Tidak ada data untuk pilihan ini.
+x_working	Sedang disiapkan…

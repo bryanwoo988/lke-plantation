@@ -1,0 +1,8 @@
+# 1.4.30: the export window (managers in the workers app)
+x_export	निकाल्नुहोस्
+x_format	फाइलको प्रकार
+x_csvHint	CSV Excel र धेरैजसो एपमा खुल्छ।
+x_kmlHint	KML Google Earth, Google My Maps र धेरैजसो GPS एपमा खुल्छ। स्थान भएका रूख र कोरिएका ब्लक मात्र समावेश हुन्छन्।
+x_done	{n} पङ्क्ति निकालियो
+x_none	यो छनोटमा निकाल्ने केही छैन।
+x_working	तयार हुँदैछ…

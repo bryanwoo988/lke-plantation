@@ -377,7 +377,7 @@
       startDraw, stopDraw,
       get redIds() { return reds; },
       invalidate() { setTimeout(() => { if (!dead) map.invalidateSize(); }, 50); },
-      destroy() { dead = true; removeEventListener('online', onNet); removeEventListener('offline', onNet); gx.off(); try { map.stop(); } catch (e) {} try { map.off(); map.remove(); } catch (e) {} },
+      destroy() { dead = true; removeEventListener('online', onNet); removeEventListener('offline', onNet); document.removeEventListener('pointerdown', outside, true); gx.off(); try { map.stop(); } catch (e) {} try { map.off(); map.remove(); } catch (e) {} },
     };
     return api;
   }

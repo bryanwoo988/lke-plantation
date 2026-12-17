@@ -1,0 +1,8 @@
+# 1.4.30: the export window (managers in the workers app)
+x_export	নামান
+x_format	ফাইলের ধরন
+x_csvHint	CSV Excel এবং বেশিরভাগ অ্যাপে খোলা যায়।
+x_kmlHint	KML Google Earth, Google My Maps এবং বেশিরভাগ GPS অ্যাপে খোলা যায়। শুধু অবস্থানসহ গাছ এবং আঁকা ব্লক থাকে।
+x_done	{n} সারি নামানো হয়েছে
+x_none	এই পছন্দে নামানোর মতো কিছু নেই।
+x_working	তৈরি হচ্ছে…

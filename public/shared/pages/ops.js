@@ -255,10 +255,11 @@
   App.page('measure', {title: 'nav_measure', icon: 'gauge', perm: 'measure', render(el, p) {
     const st = {site: p.site || App.site(), block: p.block || '', item: ''};
     let list = [], un = null;
-    el.innerHTML = DPUI.mtitle(t('nav_measure')) + `<div class="pagehead"><p>${esc(t('measureLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-add>${icon('plus')}${esc(t('addReading'))}</button></div></div>
+    el.innerHTML = DPUI.mtitle(t('nav_measure')) + `<div class="pagehead"><p>${esc(t('measureLead'))}</p><div class="row">${App.isMgmt() ? `<button class="btn line" data-mimp>${icon('upload')}${esc(t('x_measureImport'))}</button>` : ''}${PC.xbtn()}<button class="btn primary" data-add>${icon('plus')}${esc(t('addReading'))}</button></div></div>
       <div class="toolbar">${App.siteSel(st.site)}<select data-block></select></div><div data-body></div>`;
     $('[data-add]', el).onclick = () => readingSheet(null, st.site, st.block);
     PC.wireX(el, () => PX.measure({site: st.site}));
+    { const mi = $('[data-mimp]', el); if (mi) mi.onclick = () => PX.measureImport({site: st.site}); }
     PC.wireSite(el, s => { st.site = s; st.block = ''; load(); });
     $('[data-block]', el).onchange = e => { st.block = e.target.value; draw(); };
     function load() { if (un) un(); un = App.watch('measurements', {where: [['site', '==', st.site]], order: ['date', 'desc'], limit: 400}, l => { list = l.filter(x => !x.deleted); draw(); }); }

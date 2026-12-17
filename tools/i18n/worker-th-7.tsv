@@ -1,0 +1,8 @@
+# 1.4.30: the export window (managers in the workers app)
+x_export	ส่งออก
+x_format	ประเภทไฟล์
+x_csvHint	CSV เปิดได้ใน Excel และโปรแกรมส่วนใหญ่
+x_kmlHint	KML เปิดได้ใน Google Earth, Google My Maps และแอป GPS ส่วนใหญ่ มีเฉพาะต้นที่มีตำแหน่งและแปลงที่วาดไว้
+x_done	ส่งออกแล้ว {n} แถว
+x_none	ไม่มีข้อมูลให้ส่งออกสำหรับตัวเลือกนี้
+x_working	กำลังเตรียม…

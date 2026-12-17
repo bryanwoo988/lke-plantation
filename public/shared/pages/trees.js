@@ -209,7 +209,7 @@
     const st = {site: p.site || App.site(), q: '', f: p.f || 'all', block: p.block || '', shown: 150, sel: new Set()};
     let trees = [], ctx = {};
     el.innerHTML = DPUI.mtitle(t('nav_trees')) + `<div class="pagehead"><p>${esc(t('treesLead'))}</p><div class="row">
-        ${App.isMgmt() ? PC.xbtn() : `<button class="btn line" data-export>${icon('download')}${esc(t('exportExcel'))}</button>`}
+        ${App.isMgmt() ? PC.xbtn() : `<button class="btn line" data-export>${icon('download')}${esc(t('x_export'))}</button>`}
         ${App.isMgmt() && App.can('importTrees') ? `<button class="btn line" data-tupd>${icon('upload')}${esc(t('x_treeUpdate'))}</button><button class="btn line" data-import>${icon('upload')}${esc(t('importExcel'))}</button>` : ''}
         <button class="btn primary" data-add>${icon('plus')}${esc(t('addTree'))}</button></div></div>
       <div class="toolbar">${App.siteSel(st.site)}<select data-block></select>${PC.searchBox(t('searchTree'))}</div>
@@ -290,10 +290,16 @@
       App.audit('treeAdd', id); s.close(); toast(t('saved')); App.go('tree', {id});
     };
   }
+  // the list on screen (managers in the workers app): Excel, CSV or KML for Google Earth / Maps
   function exportTrees(list, site, ctx) {
-    const rows = [[t('treeNo'), t('site'), t('block'), t('variety'), t('planted'), t('girthCm'), t('lat'), t('lng'), t('alt'), t('status'), t('tied'), t('harvested'), t('needsLook')]];
-    for (const x of list) { const y = ctx.season[x.id] || {}; rows.push([L.treeCode(x.id), App.siteName(x.site), App.blockName(x.block), x.variety || '', x.planted || '', x.girth || '', x.lat ?? '', x.lng ?? '', x.alt ?? '', t('ts_' + (x.status || 'normal')), y.tied || '', y.harvested || '', PC.reasonText(x, ctx).join('; ')]); }
-    DPExcel.download(PC.downloadName(t('trees') + '-' + site), [{name: App.siteName(site).slice(0, 30) || site, rows, widths: [10, 16, 12, 18, 12, 10, 12, 12, 8, 10, 8, 8, 30]}]);
+    PX.quick({title: t('trees'), sub: App.siteName(site), formats: ['xlsx', 'csv', 'kml'], async run(c, format) {
+      if (format === 'kml') return PX.treesKml(t('trees') + '-' + site, [{site, trees: list}]);
+      const rows = [[t('treeNo'), t('site'), t('block'), t('variety'), t('planted'), t('girthCm'), t('lat'), t('lng'), t('alt'), t('status'), t('tied'), t('harvested'), t('needsLook')]];
+      for (const x of list) { const y = ctx.season[x.id] || {}; rows.push([L.treeCode(x.id), App.siteName(x.site), App.blockName(x.block), x.variety || '', x.planted || '', x.girth || '', x.lat ?? '', x.lng ?? '', x.alt ?? '', t('ts_' + (x.status || 'normal')), y.tied || '', y.harvested || '', PC.reasonText(x, ctx).join('; ')]); }
+      if (rows.length < 2) return 0;
+      await PX.save(format, t('trees') + '-' + site, [{name: App.siteName(site).slice(0, 30) || site, rows, widths: [10, 16, 12, 18, 12, 10, 12, 12, 8, 10, 8, 8, 30]}], rows);
+      return rows.length - 1;
+    }});
   }
 
   // ---------- tree profile ----------
@@ -486,57 +492,102 @@
     load();
   }});
 
-  // ---------- import trees from Excel ----------
+  // ---------- import trees (and block outlines) from Excel, CSV or a map file ----------
+  // Excel / CSV: the company layout or a plain table (the app's own export reads back in).
+  // KML / KMZ / GPX / GeoJSON: points named like "AB 12" are trees; points named only "12" and drawn outlines go into
+  // the garden picked on screen (outlines become blocks: same name = new outline for that block).
   App.page('import', {title: 'nav_import', icon: 'upload', perm: 'importTrees', show: u => DP.isMgmt(u), nav: 'trees', render(el) {
-    let res = null, m = null;
+    let res = null, m = null, geo = null, gsite = App.site() || (App.sites[0] || {}).id || '';
     el.innerHTML = DPUI.mtitle(t('nav_import')) + `<div class="pagehead"><p>${esc(t('importLead'))}</p>${PC.xbtn(t('x_trees'))}</div>
-      <label class="drop" data-drop>${icon('upload')}<b>${esc(t('dropExcel'))}</b><small>${esc(t('dropExcelHint'))}</small><input type="file" accept=".xlsx" hidden></label><div data-res class="impwrap"></div>`;
+      <label class="drop" data-drop>${icon('upload')}<b>${esc(t('dropTreeFile'))}</b><small>${esc(t('dropTreeHint'))}</small><input type="file" accept=".xlsx,.csv,text/csv,${DPGeo.ACCEPT}" hidden></label><div data-res class="impwrap"></div>`;
     PC.wireX(el, () => PX.trees({}));
     const drop = $('[data-drop]', el), inp = $('input', drop);
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); };
     inp.onchange = () => { if (inp.files[0]) read(inp.files[0]); inp.value = ''; };
+    const norm = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+    // a map file -> the same shape as the Excel reader gives, plus the outlines
+    function fromGeo() {
+      const bySite = new Map(), problems = []; let bare = 0;
+      geo.points.forEach((p, i) => {
+        const nm = String(p.name || '').trim().toUpperCase().replace(/\s+/g, ' ');
+        const mm = nm.match(/^([A-Z]+)\s*-?\s*(\d+)$/); let prefix = mm && mm[1], n = mm && mm[2];
+        if (!mm && /^\d+$/.test(nm)) { prefix = gsite; n = nm; bare++; }
+        if (!prefix) { problems.push({k: 'xNotTree', v: {sheet: 'KML', row: i + 1, code: String(p.name || '').trim() || '—'}}); return; }
+        const known = App.sites.find(x => x.id === prefix);
+        let st = bySite.get(prefix); if (!st) bySite.set(prefix, st = {prefix, name: known ? known.name : prefix, trees: []});
+        const d = p.data || {}, pick = re => { const k = Object.keys(d).find(k => re.test(k)); return k ? String(d[k]).trim() : ''; };
+        const planted = pick(/^(planted|种植日期|種植日期|种植|種植)$/i);
+        st.trees.push({code: `${prefix} ${+n}`, id: L.treeKey(`${prefix} ${n}`), num: +n, lat: p.lat, lng: p.lng, alt: p.alt, variety: pick(/^(variety|品种|品種)$/i) || null, planted: /^\d{4}-\d{2}-\d{2}$/.test(planted) ? planted : null});
+      });
+      for (const st of bySite.values()) { const seen = new Set(); for (const x of st.trees) { if (seen.has(x.id)) problems.push({k: 'xDup', v: {code: x.code}}); seen.add(x.id); } }
+      const old = res && res.blocks || [];
+      const blocks = geo.polys.map((b, i) => ({name: (old[i] && old[i].name) || b.name || t('blockN', {n: App.blocksOf(gsite).length + i + 1}), poly: b.poly, on: old[i] ? old[i].on : true}));
+      return {sites: [...bySite.values()], problems, blocks, bare, geo: true};
+    }
     async function read(file) {
       $('[data-res]', el).innerHTML = `<div class="card"><div class="loading"><div class="spin"></div><span>${esc(t('reading'))}</span></div></div>`;
-      try { res = await DPExcel.readTreeWorkbook(await file.arrayBuffer()); } catch (e) { $('[data-res]', el).innerHTML = `<div class="card">${empty('alert', t('excelFail'), String(e.message || e))}</div>`; return; }
-      const existing = {}; for (const s of res.sites) { const l = await PC.trees(s.prefix); existing[s.prefix] = Object.fromEntries(l.map(x => [x.id, x])); }
-      res.sites.forEach(s => { s.on = true; s.newN = s.trees.filter(x => !existing[s.prefix][x.id]).length; s.ex = existing[s.prefix]; s.siteNow = App.sites.find(x => x.id === s.prefix); });
-      draw();
+      res = null; geo = null;
+      try {
+        if (DPGeo.isMapFile(file)) { geo = await DPGeo.read(file); res = fromGeo(); }
+        else if (/\.csv$/i.test(file.name) || /csv/.test(file.type)) res = DPExcel.readTreeRows(PX.parseCsv(await file.text()));
+        else res = await DPExcel.readTreeWorkbook(await file.arrayBuffer());
+      } catch (e) { $('[data-res]', el).innerHTML = `<div class="card">${empty('alert', t('excelFail'), /KMZ/.test(e.message) ? t('kmzOld') : String(e.message || e))}</div>`; return; }
+      if (!res.sites.length && !(res.blocks || []).length) {
+        $('[data-res]', el).innerHTML = `<div class="card">${empty('alert', t('impNothing'), t('dropTreeHint'))}${res.problems.length ? `<ul class="issues">${res.problems.slice(0, 20).map(x => `<li>${esc(t(x.k, x.v))}</li>`).join('')}</ul>` : ''}</div>`; return;
+      }
+      await prep(); draw();
       const n = $('.impnote', el); if (n && n.scrollIntoView) n.scrollIntoView({block: 'start', behavior: 'smooth'});
     }
+    async function prep() {
+      const existing = {}; for (const st of res.sites) { const l = await PC.trees(st.prefix); existing[st.prefix] = Object.fromEntries(l.map(x => [x.id, x])); }
+      res.sites.forEach(st => { if (st.on == null) st.on = true; st.newN = st.trees.filter(x => !existing[st.prefix][x.id]).length; st.ex = existing[st.prefix]; st.siteNow = App.sites.find(x => x.id === st.prefix); });
+    }
+    const oldBlock = b => App.blocksOf(gsite).find(x => norm(x.name) === norm(b.name));
     function draw() {
-      const all = res.sites.flatMap(s => s.on ? s.trees : []), located = all.filter(x => x.lat != null);
-      $('[data-res]', el).innerHTML = `<div class="notice warn impnote">${icon('alert')}<div><b>${esc(t('impNotYet'))}</b><small>${esc(t('impNotYetHint'))}</small></div><button class="btn primary" data-go>${icon('check')}${esc(t('importN', {n: fmt.n(all.length)}))}</button></div>
-        <div class="kpis"><div class="kpi"><small>${esc(t('sites'))}</small><b class="num">${res.sites.length}</b></div><div class="kpi"><small>${esc(t('trees'))}</small><b class="num">${fmt.n(all.length)}</b></div><div class="kpi"><small>${esc(t('withLocation'))}</small><b class="num">${fmt.n(located.length)}</b></div><div class="kpi ${res.problems.length ? 'warn' : ''}"><small>${esc(t('issues'))}</small><b class="num">${res.problems.length}</b></div></div>
-        <div class="cols2"><div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th class="ck"></th><th>${esc(t('siteName'))}</th><th class="r">${esc(t('trees'))}</th><th class="r">${esc(t('newOnes'))}</th><th class="r">${esc(t('noLocation'))}</th></tr></thead><tbody>
-          ${res.sites.map((s, i) => `<tr><td class="ck"><input type="checkbox" data-on="${i}" ${s.on ? 'checked' : ''}></td><td class="sitecell"><div><b>${esc(s.prefix)}</b><input class="cellin" data-name="${i}" value="${esc(s.siteNow ? s.siteNow.name : s.name)}"></div></td><td class="r num">${fmt.n(s.trees.length)}</td><td class="r num">${fmt.n(s.newN)}</td><td class="r num ${s.trees.some(x => x.lat == null) ? 'warn' : ''}">${fmt.n(s.trees.filter(x => x.lat == null).length)}</td></tr>`).join('')}</tbody></table></div></div>
+      const all = res.sites.flatMap(st => st.on ? st.trees : []), located = all.filter(x => x.lat != null), blocks = (res.blocks || []), bOn = gsite ? blocks.filter(b => b.on) : [];
+      const label = all.length ? t('importN', {n: fmt.n(all.length)}) : t('impBlocksN', {n: bOn.length});
+      const pickSite = res.geo && (res.bare || blocks.length);
+      $('[data-res]', el).innerHTML = `<div class="notice warn impnote">${icon('alert')}<div><b>${esc(t('impNotYet'))}</b><small>${esc(t('impNotYetHint'))}</small></div><button class="btn primary" data-go>${icon('check')}${esc(label)}</button></div>
+        ${pickSite ? `<div class="card"><label class="field"><span>${esc(t('impGeoSite'))}</span><select data-gsite>${App.sites.length ? App.sites.map(x => `<option value="${esc(x.id)}"${x.id === gsite ? ' selected' : ''}>${esc(x.name)} (${esc(x.id)})</option>`).join('') : `<option value="">—</option>`}</select></label><small class="muted">${esc(App.sites.length ? t('impGeoSiteHint') : t('impNeedSite'))}</small></div>` : ''}
+        <div class="kpis"><div class="kpi"><small>${esc(t('sites'))}</small><b class="num">${res.sites.length}</b></div><div class="kpi"><small>${esc(t('trees'))}</small><b class="num">${fmt.n(all.length)}</b></div><div class="kpi"><small>${esc(t('withLocation'))}</small><b class="num">${fmt.n(located.length)}</b></div>${blocks.length ? `<div class="kpi"><small>${esc(t('blocks'))}</small><b class="num">${bOn.length}</b></div>` : ''}<div class="kpi ${res.problems.length ? 'warn' : ''}"><small>${esc(t('issues'))}</small><b class="num">${res.problems.length}</b></div></div>
+        <div class="cols2"><div class="stack">${res.sites.length ? `<div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th class="ck"></th><th>${esc(t('siteName'))}</th><th class="r">${esc(t('trees'))}</th><th class="r">${esc(t('newOnes'))}</th><th class="r">${esc(t('noLocation'))}</th></tr></thead><tbody>
+          ${res.sites.map((st, i) => `<tr><td class="ck"><input type="checkbox" data-on="${i}" ${st.on ? 'checked' : ''}></td><td class="sitecell"><div><b>${esc(st.prefix)}</b><input class="cellin" data-name="${i}" value="${esc(st.siteNow ? st.siteNow.name : st.name)}"></div></td><td class="r num">${fmt.n(st.trees.length)}</td><td class="r num">${fmt.n(st.newN)}</td><td class="r num ${st.trees.some(x => x.lat == null) ? 'warn' : ''}">${fmt.n(st.trees.filter(x => x.lat == null).length)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+          ${blocks.length ? `<div class="card pad0"><div class="card-h pad"><h3>${icon('polygon')}${esc(t('impBlocks'))}</h3></div><div class="tblwrap"><table class="tbl"><thead><tr><th class="ck"></th><th>${esc(t('blockName'))}</th><th class="r">${esc(t('area'))}</th><th>${esc(t('x_result'))}</th></tr></thead><tbody>
+          ${blocks.map((b, i) => `<tr><td class="ck"><input type="checkbox" data-bon="${i}" ${b.on && gsite ? 'checked' : ''} ${gsite ? '' : 'disabled'}></td><td><input class="cellin" data-bname="${i}" value="${esc(b.name)}"></td><td class="r num">${(L.polyArea(b.poly) / 4046.86).toFixed(2)} ${esc(t('acre'))}</td><td>${oldBlock(b) ? DPUI.pill(t('impBlockUpd'), 'blue') : DPUI.pill(t('newOnes'), 'green')}</td></tr>`).join('')}</tbody></table></div></div>` : ''}</div>
           <div class="card pad0"><div class="mapbox" style="height:360px" data-pm></div></div></div>
         ${res.problems.length ? `<div class="card"><div class="card-h"><h3>${icon('alert')}${esc(t('issues'))}</h3></div><ul class="issues">${res.problems.slice(0, 60).map(x => `<li>${esc(t(x.k, x.v))}</li>`).join('')}</ul></div>` : ''}
-        <div class="card"><label class="switch"><input type="checkbox" data-keep checked><span></span>${esc(t('keepFilledFields'))}</label><p class="muted sm">${esc(t('keepFilledHint'))}</p>
-          <div class="row end"><button class="btn primary lg" data-go>${icon('check')}${esc(t('importN', {n: fmt.n(all.length)}))}</button></div><div data-prog></div></div>`;
+        <div class="card">${all.length ? `<label class="switch"><input type="checkbox" data-keep checked><span></span>${esc(t('keepFilledFields'))}</label><p class="muted sm">${esc(t('keepFilledHint'))}</p>` : ''}
+          <div class="row end"><button class="btn primary lg" data-go>${icon('check')}${esc(label)}</button></div><div data-prog></div></div>`;
       $$('[data-on]', el).forEach(c => c.onchange = () => { res.sites[+c.dataset.on].on = c.checked; draw(); });
+      $$('[data-bon]', el).forEach(c => c.onchange = () => { blocks[+c.dataset.bon].on = c.checked; draw(); });
+      $$('[data-bname]', el).forEach(c => c.onchange = () => { blocks[+c.dataset.bname].name = c.value.trim() || blocks[+c.dataset.bname].name; draw(); });
+      const gs = $('[data-gsite]', el); if (gs) gs.onchange = async () => { gsite = gs.value; res = fromGeo(); await prep(); draw(); };
       if (m) m.destroy(); m = DPMap.treeMap($('[data-pm]', el), {showLocate: false}); App.keep(() => m && m.destroy());
-      m.setData({trees: located.map(x => ({...x, site: x.id.split('-')[0]}))}); m.fit();
-      $$('[data-go]', el).forEach(b => b.onclick = go);
+      m.setData({trees: located.map(x => ({...x, site: x.id.split('-')[0]})), blocks: bOn.map((b, i) => ({id: 'imp' + i, name: b.name, poly: b.poly}))}); m.fit();
+      $$('[data-go]', el).forEach(b => { b.onclick = go; b.disabled = !all.length && !bOn.length; });
     }
     async function go() {
-      const keep = $('[data-keep]', el).checked, sites = res.sites.filter(s => s.on);
-      if (!sites.length) return;
+      const kp = $('[data-keep]', el), keep = kp ? kp.checked : true, sites = res.sites.filter(st => st.on), blocks = gsite ? (res.blocks || []).filter(b => b.on) : [];
+      if (!sites.length && !blocks.length) return;
       // a big import must reach the server now, so it needs internet; never say "done" before the server has it
       if (!navigator.onLine) return DPUI.toast(t('impNeedNet'), true);
-      if (!await ask(t('importAsk', {n: fmt.n(sites.reduce((a, s) => a + s.trees.length, 0)), s: sites.length}), {ok: t('import')})) return;
+      const total = sites.reduce((a, st) => a + st.trees.length, 0);
+      const q = [total ? t('importAsk', {n: fmt.n(total), s: sites.length}) : '', blocks.length ? t('impBlocksAsk', {n: blocks.length, s: App.siteName(gsite)}) : ''].filter(Boolean).join('\n');
+      if (!await ask(q, {ok: t('import')})) return;
       const btns = $$('[data-go]', el); btns.forEach(b => b.disabled = true);
       window.DP_BUSY = true;   // no app update / reload in the middle of saving
-      const prog = $('[data-prog]', el); let done = 0; const total = sites.reduce((a, s) => a + s.trees.length, 0);
-      const show = () => { prog.innerHTML = `<div class="progress"><i style="width:${done / total * 100}%"></i></div><small class="muted">${esc(t('impSaving'))} ${fmt.n(done)} / ${fmt.n(total)}</small>`; };
+      const prog = $('[data-prog]', el); let done = 0; const all = total + blocks.length;
+      const show = () => { prog.innerHTML = `<div class="progress"><i style="width:${done / all * 100}%"></i></div><small class="muted">${esc(t('impSaving'))} ${fmt.n(done)} / ${fmt.n(all)}</small>`; };
       const note = $('.impnote', el); if (note) note.hidden = true;
       if (prog.scrollIntoView) prog.scrollIntoView({block: 'center', behavior: 'smooth'});
       show();
+      const nb = [];
       try {
-        await DPStore.setMany('sites', sites.map(s => ({id: s.prefix, data: {name: $(`[data-name="${res.sites.indexOf(s)}"]`, el).value.trim() || s.name, order: s.siteNow ? s.siteNow.order : App.sites.length + res.sites.indexOf(s)}})));
-        for (const s of sites) {
-          const items = s.trees.map(x => {
-            const old = s.ex[x.id], d = {site: s.prefix, n: x.num, impAt: Date.now()};
+        if (sites.length) await DPStore.setMany('sites', sites.map(st => ({id: st.prefix, data: {name: $(`[data-name="${res.sites.indexOf(st)}"]`, el).value.trim() || st.name, order: st.siteNow ? st.siteNow.order : App.sites.length + res.sites.indexOf(st)}})));
+        for (const st of sites) {
+          const items = st.trees.map(x => {
+            const old = st.ex[x.id], d = {site: st.prefix, n: x.num, impAt: Date.now()};
             const put = (k, v) => { if (v == null || v === '') return; if (keep && old && old[k] != null && old[k] !== '') return; d[k] = v; };
             if (x.lat != null && !(keep && old && hasLoc(old))) { d.lat = x.lat; d.lng = x.lng; d.alt = x.alt; d.locBy = 'import'; }
             put('variety', x.variety); put('planted', x.planted); if (d.planted) d.plantedPrec = null;
@@ -545,17 +596,38 @@
           });
           for (let i = 0; i < items.length; i += 400) { await DPStore.setMany('trees', items.slice(i, i + 400)); done += Math.min(400, items.length - i); show(); }
         }
+        for (const b of blocks) {
+          const old = oldBlock(b);
+          if (old) { await DPStore.set('blocks', old.id, {poly: b.poly}); nb.push({id: old.id, poly: b.poly}); }
+          else { const id = await DPStore.add('blocks', {site: gsite, name: b.name, poly: b.poly, color: '#ffffff', dash: 'dashed'}); nb.push({id, poly: b.poly}); }
+          done++; show();
+        }
       } catch (e) {
         console.error('import', e);
-        prog.innerHTML = `<div class="notice bad">${icon('alert')}<div><b>${esc(t('impFailed', {n: fmt.n(done), m: fmt.n(total)}))}</b><small>${esc(String(e.code || e.message || e).slice(0, 80))}</small></div></div>`;
+        prog.innerHTML = `<div class="notice bad">${icon('alert')}<div><b>${esc(t('impFailed', {n: fmt.n(done), m: fmt.n(all)}))}</b><small>${esc(String(e.code || e.message || e).slice(0, 80))}</small></div></div>`;
         btns.forEach(b => { b.disabled = false; });
         window.DP_BUSY = false;
         return;
       }
       window.DP_BUSY = false;
-      sites.forEach(s => PC.dropTrees(s.prefix));
-      App.audit('import', sites.map(s => s.prefix).join(','), {n: total});
-      toast(t('importDone', {n: fmt.n(total)})); App.setSite(sites[0].prefix); App.go('map', {site: sites[0].prefix});
+      sites.forEach(st => PC.dropTrees(st.prefix));
+      App.audit('import', [...sites.map(st => st.prefix), ...(blocks.length ? [gsite] : [])].join(','), {n: total, blocks: blocks.length});
+      toast(total ? t('importDone', {n: fmt.n(total)}) : t('impBlocksDone', {n: blocks.length}));
+      // new outlines: offer to put the garden's trees into the block they stand in
+      if (nb.length && await ask(t('autoAssignAsk'), {ok: t('autoAssign')})) {
+        try {
+          const outl = [...App.blocksOf(gsite).filter(b => b.poly && b.poly.length > 2 && !nb.some(x => x.id === b.id)), ...nb], changes = {};
+          for (const tr of await PC.trees(gsite)) {
+            if (tr.deleted || !hasLoc(tr)) continue;
+            const b = outl.find(x => L.inPoly(tr, x.poly)); const id = b ? b.id : null;
+            if ((tr.block || null) !== id) (changes[id || ''] = changes[id || ''] || []).push(tr.id);
+          }
+          let n = 0; for (const [b, ids] of Object.entries(changes)) { await DPStore.updateMany('trees', ids, {block: b || null}); n += ids.length; }
+          App.audit('autoAssign', gsite, {n}); toast(t('assignedN', {n}));
+        } catch (e) { console.warn(e); toast(t('netErr'), true); }
+      }
+      const to = sites[0] ? sites[0].prefix : gsite;
+      App.setSite(to); App.go('map', {site: to});
     }
   }});
 })();

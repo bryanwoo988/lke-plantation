@@ -152,7 +152,7 @@ a_export	Exported {t}	导出 {t}	Eksport {t}
 a_nameSelf	Changed own name	修改了自己的名字	Tukar nama sendiri
 a_stockImport	Imported store records	导入仓库资料	Import rekod stor
 a_yieldImport	Imported past yield	导入历史产量	Import hasil lalu
-a_treeUpdate	Updated tree details from Excel	从 Excel 更新树资料	Kemas kini butiran pokok dari Excel
+a_treeUpdate	Updated tree details from a file	从文件更新树资料	Kemas kini butiran pokok dari fail
 a_stockMoveEdit	Edited a usage or stock record	修改用量或库存记录	Sunting rekod penggunaan atau stok
 a_permChange	Changed a person's permissions	修改个人权限	Ubah kebenaran seseorang
 # 1.4.8: task 用料 (materials used), back-filling past tasks

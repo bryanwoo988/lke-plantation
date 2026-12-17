@@ -9,7 +9,7 @@
     const thisYear = new Date().getFullYear();
     const st = {year: +p.year || thisYear, n: p.n ? +p.n : null, site: p.site || '', block: p.block || '', metric: 'harvested'};
     let data = null;
-    el.innerHTML = DPUI.mtitle(t('nav_yield')) + `<div class="pagehead"><p>${esc(t('yieldLead'))}</p><div class="row">${App.can('importTrees') ? `<button class="btn line" data-yimp>${icon('upload')}${esc(t('x_yieldImport'))}</button>` : ''}${PC.xbtn(t('x_harvest'))}<button class="btn line" data-export>${icon('download')}${esc(t('exportExcel'))}</button></div></div>
+    el.innerHTML = DPUI.mtitle(t('nav_yield')) + `<div class="pagehead"><p>${esc(t('yieldLead'))}</p><div class="row">${App.can('importTrees') ? `<button class="btn line" data-yimp>${icon('upload')}${esc(t('x_yieldImport'))}</button>` : ''}${PC.xbtn(t('x_harvest'))}<button class="btn line" data-export>${icon('download')}${esc(t('x_export'))}</button></div></div>
       <div class="toolbar"><select data-year>${Array.from({length: 10}, (_, i) => thisYear - i).map(y => `<option${y === st.year ? ' selected' : ''}>${y}</option>`).join('')}</select><div class="seg" data-metric><button data-m="harvested">${esc(t('harvested'))}</button><button data-m="tied">${esc(t('tied'))}</button></div></div>
       <div data-body class="repbody"><div class="loading"><div class="spin"></div></div></div>`;
     $('[data-year]', el).onchange = e => { st.year = +e.target.value; st.n = null; st.site = ''; st.block = ''; load(); };
@@ -80,9 +80,13 @@
     }
     function exportNow() {
       if (!data) return;
+      PX.quick({title: t('nav_yield'), sub: String(st.year), async run(c, format) {
       const rows = [[t('year'), t('season'), t('site'), t('block'), t('treeNo'), t('tied'), t('harvested'), t('handFilled')]];
       data.rows.slice().sort((a, b) => a.tree.localeCompare(b.tree, undefined, {numeric: true})).forEach(r => rows.push([st.year, r.n, App.siteName(r.site), App.blockName(r.block), L.treeCode(r.tree), r.tied, r.harvested, r.manual ? '✓' : '']));
-      DPExcel.download(PC.downloadName(t('nav_yield') + '-' + st.year), [{name: String(st.year), rows, widths: [8, 8, 16, 12, 10, 10, 10, 8]}]);
+      if (rows.length < 2) return 0;
+      await PX.save(format, t('nav_yield') + '-' + st.year, [{name: String(st.year), rows, widths: [8, 8, 16, 12, 10, 10, 10, 8]}], rows);
+      return rows.length - 1;
+      }});
     }
     load();
   }});
@@ -96,7 +100,7 @@
     const y = new Date().getFullYear(), today = DP.today();
     const st = {site: p.site || '', season: '', from: `${y}-01-01`, to: today, tab: '', day: null, red: false};
     let rows = [], seasons = [], trees = {}, seq = 0;
-    el.innerHTML = DPUI.mtitle(t('nav_tievs')) + `<div class="pagehead"><p>${esc(t('tievsLead'))}</p><div class="row"><button class="btn line" data-xp>${icon('download')}${esc(t('exportExcel'))}</button></div></div>
+    el.innerHTML = DPUI.mtitle(t('nav_tievs')) + `<div class="pagehead"><p>${esc(t('tievsLead'))}</p><div class="row"><button class="btn line" data-xp>${icon('download')}${esc(t('x_export'))}</button></div></div>
       <div class="toolbar">${App.siteSel(st.site, {all: true})}<select data-season></select><input type="date" data-from max="${today}"><input type="date" data-to max="${today}"></div>
       <div data-body class="repbody"><div class="loading"><div class="spin"></div></div></div>`;
     const sel = $('select[data-site]', el), ss = $('[data-season]', el), fi = $('[data-from]', el), ti = $('[data-to]', el);
@@ -190,6 +194,7 @@
     }
     async function exportNow() {
       if (!rows.length) return DPUI.toast(t('x_none'), true);
+      PX.quick({title: t('nav_tievs'), sub: `${st.from} – ${st.to}`, async run(c, format) {
       const head = g => [g, t('tied'), t('harvested'), t('diff'), t('harvestVsTied')];
       const line = g => [g.label, g.pre, g.post, g.post - g.pre, g.pre ? Math.round(g.post / g.pre * 1000) / 10 : ''];
       const sheet2 = (name, tab) => { const l = groups(tab).sort((a, b) => a.label.localeCompare(b.label, undefined, {numeric: true})); const rs = [head(t('tievsBy_' + tab)), ...l.map(line)]; return {name, rows: rs, red: l.flatMap((g, i) => g.post > g.pre ? [[i + 1, 3], [i + 1, 4]] : []), widths: [22, 12, 12, 10, 14]}; };
@@ -198,8 +203,9 @@
       [...dm.values()].sort((a, b) => a.r.date.localeCompare(b.r.date) || a.r.tree.localeCompare(b.r.tree, undefined, {numeric: true})).forEach(a => daily.push([a.r.date, App.siteName(a.r.site), App.blockName(a.r.block), L.treeCode(a.r.tree), a.pre || '', a.post || '', [...a.by].join('、')]));
       const per = sheet2(t('tievsBy_tree'), 'tree');
       const base = t('nav_tievs') + '-' + st.from + '-' + st.to;
-      await PX.save(DP.ls.get('dp.xfmt') || 'xlsx', base, [per, {name: t('tievsDaily'), rows: daily, widths: [12, 14, 12, 10, 12, 12, 18]}, sheet2(t('tievsBy_block'), 'block'), sheet2(t('tievsBy_site'), 'site'), sheet2(t('tievsBy_worker'), 'worker')], per.rows);
-      App.audit('export', t('nav_tievs'), {n: rows.length});
+      await PX.save(format, base, [per, {name: t('tievsDaily'), rows: daily, widths: [12, 14, 12, 10, 12, 12, 18]}, sheet2(t('tievsBy_block'), 'block'), sheet2(t('tievsBy_site'), 'site'), sheet2(t('tievsBy_worker'), 'worker')], per.rows);
+      return rows.length;
+      }});
     }
     pickSeasons().then(load);
   }});

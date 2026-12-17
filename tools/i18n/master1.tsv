@@ -183,7 +183,7 @@ import	Import	导入	Import
 importAsk	Import {n} trees into {s} sites?	导入 {n} 棵树到 {s} 个园地？	Import {n} pokok ke {s} tapak?
 importDone	Imported {n} trees	已导入 {n} 棵树	{n} pokok diimport
 importExcel	Import Excel	导入 Excel	Import Excel
-importLead	Load tree numbers and GPS points from your Excel file. Trees already in the system are updated.	从 Excel 导入树的编号和 GPS 位置。已有的树会更新。	Muat nombor pokok dan titik GPS dari fail Excel. Pokok yang sedia ada akan dikemas kini.
+importLead	Load tree numbers and GPS points from Excel, CSV or a map file (KML, KMZ, GPX, GeoJSON). Trees already in the system are updated; drawn outlines become blocks.	从 Excel、CSV 或地图文件（KML、KMZ、GPX、GeoJSON）导入树的编号和 GPS 位置。已有的树会更新，画好的轮廓会变成区块。	Muat nombor pokok dan titik GPS dari Excel, CSV atau fail peta (KML, KMZ, GPX, GeoJSON). Pokok sedia ada dikemas kini; garis yang dilukis menjadi blok.
 importN	Import {n} trees	导入 {n} 棵树	Import {n} pokok
 inactive	Inactive	已停用	Tidak aktif
 inactiveHint	An inactive account can't log in. Its records stay.	停用的账号不能登录，记录会保留。	Akaun tidak aktif tidak boleh log masuk. Rekodnya kekal.
