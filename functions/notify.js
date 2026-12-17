@@ -35,6 +35,10 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   // management hears about a task they gave out; about every task only when Settings > 通知 says so
   const mgmtFor = (c, tk) => c.cfg.mgmtAll ? mgmt(c) : mgmt(c).filter(id => id === tk.by);
   const siteName = (c, id) => (c.sites[id] && c.sites[id].name) || id || '';
+  // the page a notice opens must be one this person may open, or the app shows its first page instead
+  const DEF = {problems: ['superadmin', 'management', 'manager'], trees: ['superadmin', 'management'], assign: ['superadmin', 'management', 'manager']};
+  const may = (c, u, p) => perm(c, u, p, DEF[p]);
+  const homeOf = u => MGMT.includes(u.role) ? 'dash' : 'home';
   // the same permission check as the database rules (firestore.rules perm())
   function perm(c, u, p, roles) {
     if (!u || u.active === false) return false;
@@ -61,7 +65,8 @@ module.exports = ({db, FieldValue, getMessaging}) => {
       const push = !r.push ? 'no' : K.inQuiet(K.quietOf(u), m) ? 'later' : 'now';
       const ref = opt.key ? db.collection('notifs').doc(`${opt.key}_${uid}`.replace(/[^\w-]/g, '_').slice(0, 300)) : db.collection('notifs').doc();
       // create, not set: when the same event arrives twice the first notice stays as it is (still read, no second alert)
-      jobs.push(ref.create({to: uid, kind, data: data || {}, from, fromName: (fromUser && fromUser.name) || opt.fromName || '', at: Date.now(), read: false, srv: true, push, must: r.must})
+      const d = typeof data === 'function' ? data(u, c) : data;
+      jobs.push(ref.create({to: uid, kind, data: d || {}, from, fromName: (fromUser && fromUser.name) || opt.fromName || '', at: Date.now(), read: false, srv: true, push, must: r.must})
         .then(() => 1, e => { if (e && (e.code === 6 || /already exists/i.test(e.message || ''))) return 0; throw e; }));
     }
     return (await Promise.all(jobs)).reduce((x, y) => x + y, 0);
@@ -108,7 +113,9 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     if (!n || n.push !== 'now' || !n.to) return;
     const c = await ctx(), u = c.byId[n.to] || (await db.doc(`users/${n.to}`).get()).data();
     if (!u) return;
-    await sendPush(c, n.to, text(c, n, u.lang), urlOf(u, n.data));
+    const ok = await sendPush(c, n.to, text(c, n, u.lang), urlOf(u, n.data));
+    // one line per alert (no names, no text): shows in the log reader whether phones are being reached
+    console.log('push', JSON.stringify({k: n.kind, u: String(n.to).slice(0, 6), phones: (u.pushTokens || []).length, ok}));
   }
 
   // ---------- what happened → who hears ----------
@@ -125,7 +132,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     }
     if (b.status !== a.status) {
       if (a.status === 'cancelled') return deliver('taskCancelled', a.assignees, taskData(id, a), {from, key: `tc_${id}_${v}`});
-      if (a.status === 'submitted') { const c = await ctx(); return deliver('taskSubmitted', [a.by, ...managersOf(c, sitesOf(a)), ...mgmtFor(c, a)], taskData(id, a, 'task'), {c, from, key: `ts_${id}_${a.submittedAt || ''}`}); }
+      if (a.status === 'submitted') { const c = await ctx(); return deliver('taskSubmitted', [a.by, ...managersOf(c, sitesOf(a)), ...mgmtFor(c, a)], (u, c2) => taskData(id, a, may(c2, u, 'assign') ? 'task' : 'work'), {c, from, key: `ts_${id}_${a.submittedAt || ''}`}); }
       if (a.status === 'approved' && !a.backfill) return deliver('taskApproved', doers, taskData(id, a), {from, key: `ta_${id}_${v}`});
       if (a.status === 'returned') return deliver('taskReturned', doers, {...taskData(id, a), reason: String((a.review && a.review.reason) || '').slice(0, 120)}, {from, key: `tr_${id}_${a.returnedCount || 0}`});
       return;
@@ -136,7 +143,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const changed = TASK_FIELDS.some(f => !same(b[f], a[f]));
     if (!added.length && !gone.length && !changed) return;   // a tree row, a timer, a photo: nobody to tell, nothing read
     if (added.length) await deliver('taskNew', added, taskData(id, a), {from, key: `tn_${id}_${v}`});
-    if (gone.length) await deliver('taskRemoved', gone, taskData(id, a), {from, key: `tx_${id}_${v}`});
+    if (gone.length) await deliver('taskRemoved', gone, u => ({...taskData(id, a), page: homeOf(u), params: {}}), {from, key: `tx_${id}_${v}`});
     if (changed) {
       const stay = now.filter(x => !added.includes(x));
       if (stay.length) await deliver('taskChanged', stay, taskData(id, a), {from, key: `th_${id}_${v}`});
@@ -146,14 +153,15 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     if (!a || (b && !(b.status !== 'resolved' && a.status === 'resolved'))) return;
     const c = await ctx(), from = a.updatedBy || a.by || null;
     const data = {kindId: a.kind || '', tree: a.tree ? treeCode(a.tree) : siteName(c, a.site), page: 'problems', params: {id}};
-    if (!b) return deliver('problemNew', [...managersOf(c, [a.site]), ...mgmt(c)], data, {c, from: a.by, key: `pn_${id}`});
-    if (b.status !== 'resolved' && a.status === 'resolved') return deliver('problemDone', [a.by], data, {c, from: a.resolvedBy || from, key: `pd_${id}`});
+    const forMe = (u, c2) => may(c2, u, 'problems') ? data : {...data, ...(a.tree ? {page: 'tree', params: {id: a.tree}} : {page: homeOf(u), params: {}})};
+    if (!b) return deliver('problemNew', [...managersOf(c, [a.site]), ...mgmt(c)], forMe, {c, from: a.by, key: `pn_${id}`});
+    if (b.status !== 'resolved' && a.status === 'resolved') return deliver('problemDone', [a.by], forMe, {c, from: a.resolvedBy || from, key: `pd_${id}`});
   }
   async function onReview(id, b, a) {
     if (!a || (b && !(b.status === 'open' && a.status !== 'open'))) return;
     const c = await ctx(), data = {tree: treeCode(a.tree), page: 'reviews'};
     // several changes to one tree in one go give one notice
-    if (!b) return deliver('review', [...managersOf(c, [a.site]), ...mgmt(c)], data, {c, from: a.by, key: `rv_${a.tree}_${Math.floor((a.at || Date.now()) / 120000)}`});
+    if (!b) return deliver('review', [...managersOf(c, [a.site]), ...mgmt(c)], (u, c2) => may(c2, u, 'trees') ? data : {...data, page: 'tree', params: {id: a.tree}}, {c, from: a.by, key: `rv_${a.tree}_${Math.floor((a.at || Date.now()) / 120000)}`});
     if (b.status === 'open' && a.status !== 'open') return deliver('reviewDone', [a.by], {...data, ok: a.status === 'applied' ? 1 : 0, page: 'tree', params: {id: a.tree}}, {c, from: a.doneBy || a.updatedBy, key: `rd_${id}`});
   }
   const outItems = (c, r) => {
@@ -237,19 +245,15 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     for (const tk of open) {
       const last = tk.due && tk.due > tk.date ? tk.due : tk.date;
       if (tk.date <= day && last >= day) for (const u of tk.assignees || []) count[u] = (count[u] || 0) + 1;
-      if (last === yday) {
-        const doers = (tk.assignees || []).filter(u => c.byId[u] && c.byId[u].role === 'worker');
-        await deliver('taskOverdue', doers, taskData(tk.id, tk), {c, key: `to_${tk.id}_${yday}`});
-        await deliver('taskOverdue', [...(tk.assignees || []), ...managersOf(c, sitesOf(tk)), ...mgmtFor(c, tk)].filter(u => !doers.includes(u)), taskData(tk.id, tk, 'task'), {c, key: `to_${tk.id}_${yday}`});
-      }
+      if (last === yday) await deliver('taskOverdue', [...(tk.assignees || []), ...managersOf(c, sitesOf(tk)), ...mgmtFor(c, tk)], (u, c2) => taskData(tk.id, tk, may(c2, u, 'assign') ? 'task' : 'work'), {c, key: `to_${tk.id}_${yday}`});
     }
-    for (const [uid, n] of Object.entries(count)) await deliver('todayWork', [uid], {n, page: 'work'}, {c, key: `tw_${day}`});
+    for (const [uid, n] of Object.entries(count)) await deliver('todayWork', [uid], u => ({n, page: MGMT.includes(u.role) ? 'tasks' : 'home'}), {c, key: `tw_${day}`});
     const sent = (await db.collection('tasks').where('status', '==', 'submitted').get()).docs.map(d => d.data()).filter(x => !x.deleted);
     for (const u of active(c)) {
       let n = 0;
       if (u.role === 'manager') n = sent.filter(tk => !(u.sites || []).length || sitesOf(tk).some(s => u.sites.includes(s))).length;
       else if (MGMT.includes(u.role)) n = sent.filter(tk => c.cfg.mgmtAll || tk.by === u.id).length;
-      if (n) await deliver('reviewWaiting', [u.id], {n, page: 'tasks'}, {c, key: `rw_${day}`});
+      if (n) await deliver('reviewWaiting', [u.id], {n, page: 'tasks', params: {tab: 'submitted', range: 'quarter'}}, {c, key: `rw_${day}`});
     }
     if (opts.smsBalance) {
       const bal = await opts.smsBalance().catch(() => null), lim = Number(c.cfg.smsLowAt ?? K.DEFAULTS.smsLowAt);
@@ -259,5 +263,5 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   }
   async function tick(opts) { const c = await ctx(true); const later = await sendLater(c); const m = await morning(c, opts); return {later, morning: m}; }
 
-  return {deliver, onNotice, onTask, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow}};
+  return {deliver, onNotice, onTask, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
 };

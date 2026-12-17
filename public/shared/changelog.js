@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.28', date: '2026-12-17', items: {
+    'zh-Hans': ["点通知会打开自己能看的页面：工人点「问题已处理」打开那棵树；经理点「树资料改动待审核」打开那棵树；「早上提醒今天的工作」打开首页；被移出工作时打开首页；「每天待审核汇总」直接打开待审核的工作。"],
+    'zh-Hant': ["點通知會打開自己能看的頁面：工人點「問題已處理」打開那棵樹；經理點「樹資料改動待審核」打開那棵樹；「早上提醒今天的工作」打開首頁；被移出工作時打開首頁；「每天待審核匯總」直接打開待審核的工作。"],
+    en: ["Tapping a notice opens a page the person can see: a worker's 'Problem resolved' opens the tree; a manager's 'Tree change to check' opens the tree; the morning reminder and 'taken off work' open the first page; the daily count of work to check opens the list of work waiting to be checked."],
+    ms: ["Mengetik notis membuka halaman yang boleh dilihat: 'Masalah selesai' untuk pekerja membuka pokok itu; 'Perubahan pokok untuk disemak' untuk pengurus membuka pokok itu; peringatan pagi dan 'dikeluarkan dari kerja' membuka halaman utama; kiraan harian kerja untuk disemak membuka senarai kerja yang menunggu semakan."],
+  }},
   {v: '1.4.27', date: '2026-12-17', items: {
     'zh-Hans': ["网络慢、资料多的时候（例如新手机第一次打开），App 不会再把还在下载的资料打断重来。只有服务器完全没反应时才会重新连接。"],
     'zh-Hant': ["網絡慢、資料多的時候（例如新手機第一次打開），App 不會再把還在下載的資料打斷重來。只有伺服器完全沒反應時才會重新連接。"],
