@@ -1607,3 +1607,4 @@ div.dbx{padding:0}
 .nf-link>svg{flex:none;width:20px;height:20px;color:var(--ink-2)}
 .nf-ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center}.nf-ic svg{width:20px;height:20px}
 .nf-note{margin:14px 0 0}
+.nf-link{margin-bottom:16px}

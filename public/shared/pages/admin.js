@@ -534,12 +534,12 @@
       const u = App.user;
       el.innerHTML = DPUI.mtitle(t('myProfile')) + `<div class="card profile"><label class="pav">${av(u, 'xl')}<span class="pcam">${icon('camera')}</span><input type="file" accept="image/*" hidden></label>
         <div class="grow"><h2>${esc(u.name)}</h2><p class="muted">${esc(L.roleLabel(u, App.settings))} · ${esc(DP.showPhone(u.phone))}</p>${(u.sites || []).length ? `<div class="chips">${u.sites.map(s => `<span class="chip">${esc(App.siteName(s))}</span>`).join('')}</div>` : ''}</div></div>
+        ${notifRow(u)}
         <div class="card stack">
           <label class="fieldrow"><span><b>${esc(t('language'))}</b></span><select data-lang>${DP.LANGS.filter(l => App.cfg.langs.includes(l.id)).map(l => `<option value="${l.id}"${l.id === DP.lang ? ' selected' : ''}>${esc(DP.langBoth(l.id))}</option>`).join('')}</select></label>
           <div class="fieldcol"><b>${esc(t('appearance'))}</b>${DPUI.themePicker()}</div>
           ${u.photo ? `<div class="row end"><button class="btn sm ghost" data-rmphoto>${esc(t('removePhoto'))}</button></div>` : ''}
           ${App.isMgmt() ? `<label class="fieldrow"><span><b>${esc(t('name'))}</b><small>${esc(u.name)}</small></span><button class="btn sm line" data-name>${icon('edit')}${esc(t('editName'))}</button></label>` : `<p class="muted sm">${esc(t('nameByMgmt'))}</p>`}</div>
-        ${notifRow(u)}
         <button class="btn line danger block" data-out>${icon('logout')}${esc(t('logout'))}</button>`;
       $('[data-lang]', el).onchange = e => DP.setLang(e.target.value);
       DPUI.bindThemePicker(el, draw);

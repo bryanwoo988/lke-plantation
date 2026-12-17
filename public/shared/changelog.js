@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.25', date: '2026-12-17', items: {
+    'zh-Hans': ["我的资料：「我的通知」移到名字下面，一打开就看得到。"],
+    'zh-Hant': ["我的資料：「我的通知」移到名字下面，一打開就看得到。"],
+    en: ["My profile: My notifications moved up, right under your name."],
+    ms: ["Profil saya: Pemberitahuan saya dialih ke atas, terus di bawah nama anda."],
+  }},
   {v: '1.4.24', date: '2026-12-17', items: {
     'zh-Hans': ["我的资料：通知设定收成一行「我的通知」，显示手机通知开没开和勿扰时段。点进去才看到全部开关。"],
     'zh-Hant': ["我的資料：通知設定收成一行「我的通知」，顯示手機通知開沒開和勿擾時段。點進去才看到全部開關。"],
