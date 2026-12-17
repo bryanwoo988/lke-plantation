@@ -65,5 +65,27 @@ function make() {
   const un = S.watch('trees', () => {}); clock.go(2000); un(); clock.go(30000);
   check('closed list: not reported', slow.length === 0);
 }
+// one-off reads: "unavailable" (no link, nothing kept on the phone) is tried again; other errors are not
+async function reads() {
+  const mk = fails => { let n = 0; const realSet = global.setTimeout;
+    const res = {n: () => n};
+    const q = {get: () => (++n <= fails.length ? Promise.reject(Object.assign(new Error('x'), {code: fails[n - 1]})) : Promise.resolve({docs: [], exists: false, data: () => ({})})),
+      where: () => q, orderBy: () => q, limit: () => q, doc: () => q};
+    const ctx = {console: {warn() {}, log() {}}, setTimeout: (f) => realSet(f, 0), clearTimeout() {}, Date, navigator: {onLine: true},
+      localStorage: {getItem: () => null, setItem() {}, removeItem() {}}};
+    ctx.window = ctx; ctx.DP = {demo: false, newId: () => 'x', cur: {user: {uid: 'u1'}}, db: {collection: () => q}};
+    ctx.firebase = {firestore: {FieldValue: {}}};
+    vm.createContext(ctx); vm.runInContext(src, ctx); res.S = ctx.DPStore; return res; };
+  let r = mk(['unavailable', 'unavailable']);
+  check('read: two "unavailable" then fine → answered', (await r.S.get('siteDays', 'DA').then(() => true, () => false)) && r.n() === 3);
+  r = mk(['unavailable', 'unavailable', 'unavailable', 'unavailable', 'unavailable']);
+  check('read: still unavailable after 4 tries → the error comes back', (await r.S.get('siteDays', 'DA').then(() => false, () => true)) && r.n() === 4);
+  r = mk(['permission-denied']);
+  check('read: refused by the rules → not tried again', (await r.S.list('tasks', {}).then(() => false, () => true)) && r.n() === 1);
+  r = mk(['unavailable']);
+  check('list: one "unavailable" then fine → answered', (await r.S.list('tasks', {}).then(() => true, () => false)) && r.n() === 2);
+}
+reads().then(() => {
 console.log(bad ? `${bad} FAILED` : `all ${ok} ok`);
 process.exit(bad ? 1 : 0);
+});

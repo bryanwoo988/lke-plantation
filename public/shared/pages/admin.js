@@ -98,7 +98,7 @@
       return `<div data-nfwrap><div class="card nf-set"><div class="nf-row nf-head"><span></span>${N.ROLES.map(r => `<b>${esc(t('role_' + r))}</b>`).join('')}</div>
         ${N.GROUPS.filter(g => g !== 'system').map(g => `<div class="nf-g">${esc(t('ng_' + g))}</div>` + N.KINDS.filter(k => k.group === g).map(k => `<div class="nf-row"><span>${esc(t('nk_' + k.id))}</span>${N.ROLES.map(r => k.roles.includes(r) ? sel(k, r) : '<i class="nf-na">—</i>').join('')}</div>`).join('')).join('')}</div>
         <div class="card stack">
-          <label class="fieldrow"><span><b>${esc(t('notifMorning'))}</b><br><small class="muted">${esc(t('notifMorningHint'))}</small></span><input type="time" name="nfMorning" value="${esc(cfg.morning || N.DEFAULTS.morning)}"></label>
+          <label class="fieldrow"><span><b>${esc(t('notifMorning'))}</b><br><small class="muted">${esc(t('notifMorningHint'))}</small></span><input type="time" min="04:00" max="12:00" name="nfMorning" value="${esc(cfg.morning || N.DEFAULTS.morning)}"></label>
           <label class="fieldrow"><span><b>${esc(t('notifMgmtAll'))}</b><br><small class="muted">${esc(t('notifMgmtAllHint'))}</small></span><span class="switch"><input type="checkbox" name="nfMgmtAll" ${cfg.mgmtAll ? 'checked' : ''}><span></span></span></label>
           ${sup ? `<label class="fieldrow"><span><b>${esc(t('notifSmsLowAt'))}</b><br><small class="muted">${esc(t('notifSysHint'))}</small></span><span class="inwrap sm"><input type="number" min="0" max="10000" step="1" name="nfSmsLow" value="${esc(cfg.smsLowAt ?? N.DEFAULTS.smsLowAt)}"><b class="post">USD</b></span></label>` : ''}</div>
         <div class="sendbar savebar" data-nfbar><span class="sb-msg ok" data-nfmsg>${esc(t('mi_allSaved'))}</span><button class="btn primary" data-nfsave disabled>${icon('check')}${esc(t('save'))}</button></div></div>`;
@@ -112,7 +112,7 @@
         const old = App.settings.notif || {}, cells = {};
         $$('[data-nc]', body).forEach(x => { (cells[x.dataset.nc] = cells[x.dataset.nc] || {})[x.dataset.r] = x.value; });
         const sms = $('[name=nfSmsLow]', body);
-        const notif = {...old, cells, morning: $('[name=nfMorning]', body).value || DPNotif.DEFAULTS.morning, mgmtAll: $('[name=nfMgmtAll]', body).checked};
+        const notif = {...old, cells, morning: (v => v && v >= '04:00' && v <= '12:00' ? v : DPNotif.DEFAULTS.morning)($('[name=nfMorning]', body).value), mgmtAll: $('[name=nfMgmtAll]', body).checked};
         if (sms) notif.smsLowAt = Math.max(0, +sms.value || 0);
         saveS({notif}, 'notif').then(() => dirty(false));
       };

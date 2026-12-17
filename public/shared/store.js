@@ -115,6 +115,15 @@
     arm();
     return () => { if (tm) { clearTimeout(tm); tm = null; } };
   };
+  // A one-off read that finds no link to the server (the link is being opened again, the phone just woke up) and
+  // nothing kept on the phone fails with "unavailable". Nobody can do anything about it on the page, which then stays
+  // empty (12-17 log: the 产季 of the dashboard and the map). So it is tried again a few times, 1.5, 3 and 6 s later.
+  const again = async f => {
+    for (let i = 0; ; i++) {
+      try { return await f(); }
+      catch (e) { if (i >= 3 || !e || e.code !== 'unavailable') throw e; await new Promise(r => setTimeout(r, 1500 * 2 ** i)); }
+    }
+  };
   const fsStore = {
     // a list that stops (or cannot start) tells the app (DPStore.onWatchErr), so it can open the database link again
     watch(c, cb, q, onErr) {
@@ -123,7 +132,7 @@
       try { const un = build(c, q).onSnapshot({includeMetadataChanges: c === 'taskEntries'}, s => { got(); alive(s); cb(docs(s)); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
       catch (e) { got(); setTimeout(() => fail(e), 0); return () => {}; }   // later, so a page still being drawn is not called back half-made
     },
-    async list(c, q) { return docs(await build(c, q).get()); },
+    async list(c, q) { return docs(await again(() => build(c, q).get())); },
     // onErr given: a failed read is not passed on as "no such record" (the dashboard layout must not fall back to default)
     watchDoc(c, id, cb, onErr) {
       const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); else cb(null); };
@@ -131,7 +140,7 @@
       try { const un = ref(c).doc(id).onSnapshot(s => { got(); alive(s); cb(s.exists ? fromDb({id: s.id, ...s.data()}) : null); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
       catch (e) { got(); setTimeout(() => fail(e), 0); return () => {}; }
     },
-    async get(c, id) { const s = await ref(c).doc(id).get(); return s.exists ? fromDb({id, ...s.data()}) : null; },
+    async get(c, id) { const s = await again(() => ref(c).doc(id).get()); return s.exists ? fromDb({id, ...s.data()}) : null; },
     // writes resolve right away when offline (Firestore queues them); the promise only tracks the upload
     // a bad-data error comes back to the caller right away (and is shown); an upload error is shown when it happens
     async set(c, id, data, merge = true) { let w; try { w = ref(c).doc(id).set(stamp(data), {merge}); } catch (e) { failed(e); throw e; } track(w).catch(failed); },

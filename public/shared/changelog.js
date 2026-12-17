@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.29', date: '2026-12-17', items: {
+    'zh-Hans': ["网络刚恢复或 App 刚从后台回来时，总览的产季、地图、报表等不会再因为一次读取失败而一直空白，会自动重试。", "通知修正：同时记很多笔出库时，库存不足只通知一次，也不会漏；同一个问题解决两次会通知两次；早上提醒如果中途出错，会在之后补发；早上提醒时间限定在 04:00–12:00。"],
+    'zh-Hant': ["網絡剛恢復或 App 剛從後台回來時，總覽的產季、地圖、報表等不會再因為一次讀取失敗而一直空白，會自動重試。", "通知修正：同時記很多筆出庫時，庫存不足只通知一次，也不會漏；同一個問題解決兩次會通知兩次；早上提醒如果中途出錯，會在之後補發；早上提醒時間限定在 04:00–12:00。"],
+    en: ["When the connection just came back or the app returns from the background, the dashboard season, the map and reports no longer stay empty after one failed read: it is tried again.", "Notice fixes: many stock-outs written at once give one low-stock notice and never miss it; a problem resolved twice gives two notices; a morning run that stopped half way is finished later; the morning time is kept between 04:00 and 12:00."],
+    ms: ["Apabila sambungan baru pulih atau aplikasi kembali dari latar belakang, musim di papan pemuka, peta dan laporan tidak lagi kosong selepas satu bacaan gagal: ia dicuba semula.", "Pembetulan notis: banyak stok keluar sekali gus memberi satu notis stok rendah dan tidak terlepas; masalah diselesaikan dua kali memberi dua notis; peringatan pagi yang terhenti di tengah jalan dihabiskan kemudian; masa pagi dihadkan antara 04:00 dan 12:00."],
+  }},
   {v: '1.4.28', date: '2026-12-17', items: {
     'zh-Hans': ["点通知会打开自己能看的页面：工人点「问题已处理」打开那棵树；经理点「树资料改动待审核」打开那棵树；「早上提醒今天的工作」打开首页；被移出工作时打开首页；「每天待审核汇总」直接打开待审核的工作。"],
     'zh-Hant': ["點通知會打開自己能看的頁面：工人點「問題已處理」打開那棵樹；經理點「樹資料改動待審核」打開那棵樹；「早上提醒今天的工作」打開首頁；被移出工作時打開首頁；「每天待審核匯總」直接打開待審核的工作。"],

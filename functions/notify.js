@@ -23,8 +23,8 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   async function ctx(fresh) {
     if (!fresh && C && Date.now() - cAt < 20000) return C;
     const [s, us, st] = await Promise.all([db.doc('settings/app').get(), db.collection('users').get(), db.collection('sites').get()]);
-    const settings = s.data() || {}, users = us.docs.map(d => ({id: d.id, ...d.data()})).filter(u => !u.deleted);
-    C = {settings, cfg: settings.notif || {}, users, byId: Object.fromEntries(users.map(u => [u.id, u])), sites: Object.fromEntries(st.docs.map(d => [d.id, d.data() || {}]))};
+    const settings = s.data() || {}, all = us.docs.map(d => ({id: d.id, ...d.data()})), users = all.filter(u => !u.deleted);
+    C = {settings, cfg: settings.notif || {}, users, gone: new Set(all.filter(u => u.deleted).map(u => u.id)), byId: Object.fromEntries(users.map(u => [u.id, u])), sites: Object.fromEntries(st.docs.map(d => [d.id, d.data() || {}]))};
     cAt = Date.now();
     return C;
   }
@@ -55,7 +55,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     let c = opt.c || await ctx();
     const ids = [...new Set((to || []).filter(Boolean))];
     // a person added in the last seconds is not in the kept copy yet: read again once
-    if (ids.some(uid => !c.byId[uid])) c = await ctx(true);
+    if (ids.some(uid => !c.byId[uid] && !(c.gone && c.gone.has(uid)))) c = await ctx(true);
     const from = opt.from || null, fromUser = from ? c.byId[from] : null, m = minuteNow();
     const jobs = [];
     for (const uid of ids) {
@@ -155,7 +155,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const data = {kindId: a.kind || '', tree: a.tree ? treeCode(a.tree) : siteName(c, a.site), page: 'problems', params: {id}};
     const forMe = (u, c2) => may(c2, u, 'problems') ? data : {...data, ...(a.tree ? {page: 'tree', params: {id: a.tree}} : {page: homeOf(u), params: {}})};
     if (!b) return deliver('problemNew', [...managersOf(c, [a.site]), ...mgmt(c)], forMe, {c, from: a.by, key: `pn_${id}`});
-    if (b.status !== 'resolved' && a.status === 'resolved') return deliver('problemDone', [a.by], forMe, {c, from: a.resolvedBy || from, key: `pd_${id}`});
+    if (b.status !== 'resolved' && a.status === 'resolved') return deliver('problemDone', [a.by], forMe, {c, from: a.resolvedBy || from, key: `pd_${id}_${a.resolvedAt || a.updatedAt || ''}`});
   }
   async function onReview(id, b, a) {
     if (!a || (b && !(b.status === 'open' && a.status !== 'open'))) return;
@@ -175,7 +175,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     if (!out.length) return;
     let block = ''; if (a.block) { const s = await db.doc(`blocks/${a.block}`).get(); block = (s.exists && s.data().name) || ''; }
     await deliver('measureOut', [...managersOf(c, [a.site]), ...mgmt(c)], {s: siteName(c, a.site), b: block, i: out.map(i => i.name).join(', '), page: 'measure', params: {site: a.site, block: a.block || ''}},
-      {c, from: a.updatedBy || a.by, key: `mo_${id}_${out.map(i => i.id).join('-')}`});
+      {c, from: a.updatedBy || a.by, key: `mo_${id}_${out.map(i => i.id).join('-')}_${a.updatedAt || ''}`});
   }
   async function onAnnounce(id, a) {
     if (!a || a.deleted) return;
@@ -196,11 +196,19 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const itemId = (a && a.item) || (b && b.item); if (!itemId) return;
     const it = (await db.doc(`stockItems/${itemId}`).get()).data();
     if (!it || it.deleted || it.low == null || it.low === '') return;
-    const moves = await db.collection('stockMoves').where('item', '==', itemId).get();
-    const bal = moves.docs.reduce((s, d) => s + eff(d.data()), 0), before = bal - eff(a) + eff(b), low = +it.low;
-    if (!(before > low && bal <= low)) return;
+    const low = +it.low, mark = db.doc(`notifMarks/low_${itemId}`.replace(/[^\w/-]/g, '_'));
+    // the balance and the mark are read and changed together: of several moves written at once, one sees the fall
+    const fell = await db.runTransaction(async tx => {
+      const moves = await tx.get(db.collection('stockMoves').where('item', '==', itemId));
+      const bal = moves.docs.reduce((x, d) => x + eff(d.data()), 0), m = await tx.get(mark), was = m.exists && m.data().low === true;
+      if (bal <= low && !was) { tx.set(mark, {low: true, at: Date.now()}); return {bal}; }
+      if (bal > low && was) tx.set(mark, {low: false, at: Date.now()});
+      return null;
+    });
+    if (!fell) return;
+    const bal = fell.bal;
     const to = active(c).filter(u => perm(c, u, 'stock', ['superadmin', 'management', 'manager'])).map(u => u.id);
-    await deliver('lowStock', to, {item: it.name || '', n: Math.round(bal * 1000) / 1000, u: it.unit || '', page: 'stock'}, {c, from: (a && (a.updatedBy || a.by)) || null, key: `ls_${itemId}_${id}_${(a && a.updatedAt) || ''}`});
+    await deliver('lowStock', to, {item: it.name || '', n: Math.round(bal * 1000) / 1000, u: it.unit || '', page: 'stock'}, {c, from: (a && (a.updatedBy || a.by)) || null, key: `ls_${itemId}_${Date.now()}`});
   }
   // SMS login trouble: Super Admin hears at most once an hour
   async function onLoginTrouble(cat, ref) {
@@ -235,11 +243,18 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   async function morning(c, opts = {}) {
     const day = today(), yday = dayAdd(day, -1);
     if (!opts.force) {
-      const at = K.mins(c.cfg.morning || K.DEFAULTS.morning), m = minuteNow();
+      const at0 = K.mins(c.cfg.morning || K.DEFAULTS.morning), at = at0 == null ? null : Math.min(12 * 60, Math.max(4 * 60, at0)), m = minuteNow();
       if (at == null || m < at || m >= at + 180) return 'not now';
-      const ok = await db.runTransaction(async tx => { const r = db.doc(`notifMarks/morning-${day}`), s = await tx.get(r); if (s.exists) return false; tx.set(r, {at: Date.now()}); return true; });
+      const ok = await db.runTransaction(async tx => { const r = db.doc(`notifMarks/morning-${day}`), s = await tx.get(r), d = s.exists ? s.data() : null;
+        if (d && (d.done || Date.now() - (d.at || 0) < 10 * 60e3)) return false;   // sent, or another run is at it
+        tx.set(r, {at: Date.now(), done: false}); return true; });
       if (!ok) return 'done already';
     }
+    const res = await morningSend(c, opts, day, yday);
+    if (!opts.force) await db.doc(`notifMarks/morning-${day}`).set({done: true, doneAt: Date.now()}, {merge: true});
+    return res;
+  }
+  async function morningSend(c, opts, day, yday) {
     const open = (await db.collection('tasks').where('status', 'in', OPEN).get()).docs.map(d => ({id: d.id, ...d.data()})).filter(x => !x.deleted);
     const count = {};
     for (const tk of open) {
