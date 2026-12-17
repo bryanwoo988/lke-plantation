@@ -355,31 +355,33 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 @keyframes sp-dot{50%{opacity:1;transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){#splash .dots i{animation:none}}
 
-/* login: the farm photo on top, logo and form over the green */
-.login{--ph:min(50vh,460px);position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;background:var(--lke-bg);color:#fff;display:flex;flex-direction:column;align-items:center}
+/* login (Bryan 12-17, design C): the farm photo clear on top with round lower corners, the logo on its edge, a light
+   page under it (dark page in dark mode) */
+.login{--ph:min(50vh,460px);position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center}
 .login .lmedia{position:absolute;z-index:0;left:0;right:0;top:0;height:var(--ph);pointer-events:none;
-  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 74%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 74%,transparent 100%)}
+}
 .login .lphotos{position:absolute;inset:0;display:grid;grid-template-columns:1fr;grid-template-rows:1fr}
-.login .ph{position:relative;overflow:hidden;isolation:isolate}   /* edge to edge, no frame: the photo is the background, not a picture on it */
+.login .ph{position:relative;overflow:hidden;isolation:isolate}
 .login .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 60%;opacity:0;transition:opacity 1.6s ease;will-change:opacity,transform}
 .login .ph img.on{opacity:1;animation:lkb 18s ease-in-out infinite alternate}
 .login .ph0 img{transform-origin:62% 60%}   /* the slow zoom stays on the LKE GROUP building */
-/* phone and upright iPad: the photo from the very top, ending a little above the logo with a long soft fade into
-   the green, so the LKE GROUP sign on the building sits above the logo and there is no edge anywhere */
-.login .ph img{height:calc(100% - 90px);bottom:auto;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 58%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 58%,transparent 100%)}
+/* phone and upright iPad: the photo from the very top, edge to edge, ending at the logo's middle, so the LKE GROUP
+   sign on the building sits above the logo */
+.login .ph{border-radius:0 0 28px 28px;bottom:70px;position:absolute;left:0;right:0;top:0}
+.login .ph img{height:100%;bottom:0}
 @keyframes lkb{from{transform:scale(1.02)}to{transform:scale(1.11)}}
-.login .lshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,22,16,.45) 0,rgba(0,22,16,0) 22%,rgba(0,22,16,0) 46%,rgba(1,50,38,.55) 100%)}
+.login .lshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,0) 20%)}   /* only enough for the phone bar and language button */
 .login .lside{position:relative;z-index:1;flex:1 0 auto;width:100%;display:flex;flex-direction:column;align-items:center}
 .login .wlang{position:absolute;z-index:3;top:calc(var(--safe-t) + 14px);right:16px;display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:19px;background:rgba(0,20,14,.38);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.3);font-size:14.5px;font-weight:700}
 .login .wlang svg.i{width:17px;height:17px}
 .login.again .llogo,.login.again .wcard{animation:none}   /* a language change only swaps the words */
 .login .lhero{position:relative;z-index:1;flex:none;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--ph) - 112px) 20px 22px}
-.login .llogo{width:76px;height:76px;border-radius:22px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.16);animation:pop .4s ease-out}
+.login .llogo{width:76px;height:76px;border-radius:22px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22),0 0 0 4px var(--bg);animation:pop .4s ease-out}
 .login .llogo img{width:100%;height:100%;display:block}
-.login .tt{margin-top:14px;font-size:25px;font-weight:800;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-.login .ss{margin-top:5px;font-size:12px;font-weight:700;letter-spacing:.32em;color:var(--hi);text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.login .tt{margin-top:14px;font-size:25px;font-weight:800;letter-spacing:.02em}
+.login .ss{margin-top:5px;font-size:12px;font-weight:700;letter-spacing:.32em;color:var(--accent);text-transform:uppercase}
 .login .feats{display:none}
-.login .wcard{position:relative;z-index:2;margin-top:auto;width:100%;max-width:560px;flex:none;display:flex;flex-direction:column;gap:14px;background:var(--surface);color:var(--ink);border-radius:30px 30px 0 0;padding:26px 24px calc(var(--safe-b) + 20px);box-shadow:0 -10px 40px rgba(0,0,0,.22);animation:wup .45s cubic-bezier(.2,.9,.25,1)}
+.login .wcard{position:relative;z-index:2;margin-top:auto;width:100%;max-width:560px;flex:none;display:flex;flex-direction:column;gap:14px;background:var(--surface);color:var(--ink);border-radius:30px 30px 0 0;padding:26px 24px calc(var(--safe-b) + 20px);box-shadow:0 -6px 30px rgba(0,0,0,.07);animation:wup .45s cubic-bezier(.2,.9,.25,1)}
 @keyframes wup{from{transform:translateY(100%)}}
 .login .lform{display:flex;flex-direction:column;gap:16px}
 .login .lform h2{font-size:24px;letter-spacing:-.02em}
@@ -400,29 +402,31 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
   .login .lhero{padding:calc(var(--ph) - 128px) 20px 24px}
   .login .llogo{width:88px;height:88px;border-radius:24px}
   .login .tt{font-size:29px}
-  .login .wcard{margin-top:auto;max-width:440px;border-radius:28px;padding:30px 30px 24px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:pop .35s ease-out}
-  .login .copy{display:block;margin-top:20px;font-size:12.5px;color:rgba(255,255,255,.5)}
+  .login .wcard{margin-top:auto;max-width:440px;border-radius:28px;padding:30px 30px 24px;box-shadow:0 20px 60px rgba(0,0,0,.1);animation:pop .35s ease-out}
+  .login .copy{display:block;margin-top:20px;font-size:12.5px;color:var(--ink-3)}
 }
 /* computer, iPad sideways: the photo on the left, sign-in on the right */
 @media (min-width:900px) and (min-aspect-ratio:5/4) and (min-height:560px){
   .login{flex-direction:row;align-items:stretch;padding:0}
   /* the photo fills the left and melts into the green behind the form */
-  .login .lmedia{position:relative;flex:1 1 auto;height:auto;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 68%,transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 68%,transparent 100%)}
-  .login .ph img{height:100%;bottom:0;-webkit-mask-image:none;mask-image:none}
-  .login .lshade{background:linear-gradient(90deg,rgba(0,0,0,0) 70%,rgba(1,40,30,.35) 100%)}
+  /* the photo on the left as a rounded panel, the light side on the right */
+  .login .lmedia{position:relative;flex:1 1 auto;height:auto}
+  .login .ph{inset:16px 0 16px 16px;border-radius:24px}
+  .login .lshade{display:none}
+  .login .wlang{background:var(--surface);color:var(--ink);border-color:var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
   .login .lside{flex:0 0 clamp(400px,38vw,600px);justify-content:center;padding:40px 40px 28px;overflow-y:auto}
   .login .lhero{padding:0 0 24px}
   .login .feats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px;max-width:460px}
-  .login .feats span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:700;color:rgba(255,255,255,.88)}
-  .login .feats svg.i{width:15px;height:15px;color:var(--hi)}
+  .login .feats span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink-2)}
+  .login .feats svg.i{width:15px;height:15px;color:var(--accent)}
   .login .wcard{width:100%}
-  .login .tt{text-shadow:none}
 }
 /* phone turned sideways: photos faintly behind, logo left, card right */
 @media (max-height:560px) and (min-width:560px){
-  .login .lmedia{height:100%;opacity:.3;-webkit-mask-image:none;mask-image:none}
-  .login .wlang{right:auto;left:max(16px,env(safe-area-inset-left))}
-  .login .ph img{height:100%;bottom:0;-webkit-mask-image:none;mask-image:none}
+  .login .lmedia{height:100%;opacity:.14}
+  .login .ph{inset:0;border-radius:0}
+  .login .lshade{display:none}
+  .login .wlang{right:auto;left:max(16px,env(safe-area-inset-left));background:var(--surface);color:var(--ink);border-color:var(--line)}
   .login .lside{flex-direction:row;align-items:center;justify-content:center;gap:28px;padding:calc(var(--safe-t) + 12px) max(20px,env(safe-area-inset-right)) calc(var(--safe-b) + 12px) max(20px,env(safe-area-inset-left))}
   .login .lhero{width:auto;flex:1;max-width:340px;padding:0}
   .login .llogo{width:80px;height:80px;border-radius:22px}

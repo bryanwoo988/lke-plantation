@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.37', date: '2026-12-17', items: {
+    'zh-Hans': ["登录页换新设计：照片清楚铺在上面，下面两角是圆的，LKE 标志压在照片边上，下面是浅色背景（深色模式是深色），不再是一大片绿色。电脑上照片在左边，右边是浅色的登录区。"],
+    'zh-Hant': ["登錄頁換新設計：照片清楚鋪在上面，下面兩角是圓的，LKE 標誌壓在照片邊上，下面是淺色背景（深色模式是深色），不再是一大片綠色。電腦上照片在左邊，右邊是淺色的登錄區。"],
+    en: ["New sign-in design: the photo sits clear across the top with round lower corners, the LKE logo on its edge, and a light page below (dark in dark mode) instead of a big green area. On a computer the photo is on the left and the sign-in side is light."],
+    ms: ["Reka bentuk log masuk baharu: foto jelas di atas dengan sudut bawah bulat, logo LKE di tepinya, dan halaman cerah di bawah (gelap dalam mod gelap), bukan kawasan hijau besar. Di komputer foto di kiri dan bahagian log masuk cerah."],
+  }},
   {v: '1.4.36', date: '2026-12-17', items: {
     'zh-Hans': ["登录页一直用 LKE 绿色外观（手机最上面的状态栏也是绿色），不再跟着你在 app 里选的外观（例如「经典」的米色和咖啡色），整页看起来是一体的。登入后 app 照样用你选的外观。", "在登录页换语言时只换文字：照片不再消失再淡入，标志和登录框不再重新弹出，已经打的电话号码也会留着。"],
     'zh-Hant': ["登錄頁一直用 LKE 綠色外觀（手機最上面的狀態欄也是綠色），不再跟着你在 app 裏選的外觀（例如「經典」的米色和咖啡色），整頁看起來是一體的。登入後 app 照樣用你選的外觀。", "在登錄頁換語言時只換文字：照片不再消失再淡入，標誌和登錄框不再重新彈出，已經打的電話號碼也會留着。"],
