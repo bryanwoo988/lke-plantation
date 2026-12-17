@@ -102,8 +102,17 @@
   // most likely dead without saying so (the app was in the background, the phone changed network). Firestore then
   // holds back even what is already kept on the phone, so the page stays empty. The app is told (DPStore.onSlow)
   // and opens the link again; what is on the phone shows at once and the newest data follows.
+  // A big list on a slow connection can take longer than that while the link is fine (a new phone loading months of
+  // work): opening the link again would only start the download over. So while any list has had an answer from the
+  // server in the last 8 seconds, this list just keeps waiting and looks again later.
+  let serverAt = 0;
+  const alive = s => { if (!s || !s.metadata || !s.metadata.fromCache) serverAt = Date.now(); };
   const firstWait = c => {
-    let tm = setTimeout(() => { tm = null; if (navigator.onLine !== false) { try { DPStore.onSlow && DPStore.onSlow(c); } catch (x) {} } }, 8000);
+    let tm = null;
+    const arm = () => { tm = setTimeout(() => { tm = null;
+      if (Date.now() - serverAt < 8000) return arm();
+      if (navigator.onLine !== false) { try { DPStore.onSlow && DPStore.onSlow(c); } catch (x) {} } }, 8000); };
+    arm();
     return () => { if (tm) { clearTimeout(tm); tm = null; } };
   };
   const fsStore = {
@@ -111,7 +120,7 @@
     watch(c, cb, q, onErr) {
       const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); };
       const got = firstWait(c);
-      try { const un = build(c, q).onSnapshot({includeMetadataChanges: c === 'taskEntries'}, s => { got(); cb(docs(s)); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
+      try { const un = build(c, q).onSnapshot({includeMetadataChanges: c === 'taskEntries'}, s => { got(); alive(s); cb(docs(s)); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
       catch (e) { got(); setTimeout(() => fail(e), 0); return () => {}; }   // later, so a page still being drawn is not called back half-made
     },
     async list(c, q) { return docs(await build(c, q).get()); },
@@ -119,7 +128,7 @@
     watchDoc(c, id, cb, onErr) {
       const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); else cb(null); };
       const got = firstWait(c);
-      try { const un = ref(c).doc(id).onSnapshot(s => { got(); cb(s.exists ? fromDb({id: s.id, ...s.data()}) : null); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
+      try { const un = ref(c).doc(id).onSnapshot(s => { got(); alive(s); cb(s.exists ? fromDb({id: s.id, ...s.data()}) : null); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
       catch (e) { got(); setTimeout(() => fail(e), 0); return () => {}; }
     },
     async get(c, id) { const s = await ref(c).doc(id).get(); return s.exists ? fromDb({id, ...s.data()}) : null; },

@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.27', date: '2026-12-17', items: {
+    'zh-Hans': ["网络慢、资料多的时候（例如新手机第一次打开），App 不会再把还在下载的资料打断重来。只有服务器完全没反应时才会重新连接。"],
+    'zh-Hant': ["網絡慢、資料多的時候（例如新手機第一次打開），App 不會再把還在下載的資料打斷重來。只有伺服器完全沒反應時才會重新連接。"],
+    en: ["On a slow connection with a lot of data (a new phone opening the app for the first time), the app no longer cuts off a download that is still coming in. It only reconnects when the server gives no answer at all."],
+    ms: ["Pada sambungan perlahan dengan banyak data (telefon baharu membuka aplikasi buat kali pertama), aplikasi tidak lagi memutuskan muat turun yang masih berjalan. Ia hanya menyambung semula apabila pelayan langsung tidak menjawab."],
+  }},
   {v: '1.4.26', date: '2026-12-17', items: {
     'zh-Hans': ["通知更稳：同一件事不会重复通知；刚加入的人被派工作也马上收到；早上提醒就算晚了一点也照样会发；工人点「工作过了截止日」会打开自己的工作页。", "设定：还没保存的更改（通知、测量项目）不会因为别人刚好更新资料而被清掉。"],
     'zh-Hant': ["通知更穩：同一件事不會重複通知；剛加入的人被派工作也馬上收到；早上提醒就算晚了一點也照樣會發；工人點「工作過了截止日」會打開自己的工作頁。", "設定：還沒保存的更改（通知、測量項目）不會因為別人剛好更新資料而被清掉。"],

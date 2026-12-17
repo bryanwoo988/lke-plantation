@@ -33,6 +33,10 @@ jobs:
       - name: Notice kinds are the same in the apps and the server
         run: cmp public/shared/notif-kinds.js functions/notif-kinds.js
 
+      # a dead database link is reopened, a slow big download is left to finish
+      - name: Data link watchdog test
+        run: node tools/check/watchdog-test.js
+
       - name: Install function packages
         working-directory: functions
         run: npm install --no-audit --no-fund
