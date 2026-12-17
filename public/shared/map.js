@@ -348,7 +348,15 @@
     setLayer(key);
     const api = {
       map,
-      setData(d) { data = {trees: d.trees || [], blocks: d.blocks || [], ctx: d.ctx || {}}; if (!dead) { drawBlocks(); drawTrees(); } },
+      setData(d) {
+        const nd = {trees: d.trees || [], blocks: d.blocks || [], ctx: d.ctx || {}};
+        // the same trees, blocks and records again (a page redrawn for some other reason): the thousands of dots and the
+        // block outlines stay as they are; only what changed is drawn again
+        const bad = c => JSON.stringify(c.badBlocks || {});
+        const sameB = nd.blocks.length === data.blocks.length && nd.blocks.every((b, i) => b === data.blocks[i]) && bad(nd.ctx) === bad(data.ctx);
+        const sameT = nd.trees === data.trees && nd.ctx === data.ctx;
+        data = nd; if (!dead) { if (!sameB) drawBlocks(); if (!sameT) drawTrees(); }
+      },
       setSelected(ids) { sel = new Set(ids); drawTrees(); },
       redraw() { if (!dead) { drawBlocks(); drawTrees(); } },
       fit() {

@@ -95,18 +95,24 @@
   const loc = () => INTL[DP.lang] || 'en';
   DP.locale = loc;
   const asDate = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T12:00:00') : new Date(DP.toMs(v));
+  // making a date or number formatter is slow (a list of 200 rows made 200 of them), so each one is made once per
+  // language and kept
+  const fmts = new Map();
+  const IF = (kind, o) => { const k = kind + loc() + JSON.stringify(o); let f = fmts.get(k); if (!f) { f = new Intl[kind](loc(), o); fmts.set(k, f); } return f; };
+  DP.intl = IF;
+  const DF = o => IF('DateTimeFormat', o);
   const fmt = {
-    date: v => v ? new Intl.DateTimeFormat(loc(), {year: 'numeric', month: 'short', day: 'numeric'}).format(asDate(v)) : '',
-    month: m => m ? new Intl.DateTimeFormat(loc(), {year: 'numeric', month: 'long'}).format(asDate(m.slice(0, 7) + '-15')) : '',
-    day: v => v ? new Intl.DateTimeFormat(loc(), {month: 'short', day: 'numeric', weekday: 'short'}).format(asDate(v)) : '',
-    time: v => v ? new Intl.DateTimeFormat(loc(), {hour: '2-digit', minute: '2-digit'}).format(asDate(v)) : '',
-    dt: v => v ? new Intl.DateTimeFormat(loc(), {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}).format(asDate(v)) : '',
+    date: v => v ? DF({year: 'numeric', month: 'short', day: 'numeric'}).format(asDate(v)) : '',
+    month: m => m ? DF({year: 'numeric', month: 'long'}).format(asDate(m.slice(0, 7) + '-15')) : '',
+    day: v => v ? DF({month: 'short', day: 'numeric', weekday: 'short'}).format(asDate(v)) : '',
+    time: v => v ? DF({hour: '2-digit', minute: '2-digit'}).format(asDate(v)) : '',
+    dt: v => v ? DF({month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}).format(asDate(v)) : '',
     // release time of a version: shown in Malaysia time, 24-hour, so it reads the same on every phone
-    release: c => !c ? '' : c.at ? new Intl.DateTimeFormat(loc(), {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Kuala_Lumpur'}).format(new Date(c.at)) : fmt.date(c.date),
-    n: (v, d = 0) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString(loc(), {maximumFractionDigits: d}),
+    release: c => !c ? '' : c.at ? DF({year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Kuala_Lumpur'}).format(new Date(c.at)) : fmt.date(c.date),
+    n: (v, d = 0) => v == null || isNaN(v) ? '—' : IF('NumberFormat', {maximumFractionDigits: d}).format(Number(v)),
     ago(v) {
       const ms = DP.toMs(v); if (!ms) return '';
-      const s = (Date.now() - ms) / 1000, rtf = new Intl.RelativeTimeFormat(loc(), {numeric: 'auto'});
+      const s = (Date.now() - ms) / 1000, rtf = IF('RelativeTimeFormat', {numeric: 'auto'});
       if (s < 60) return rtf.format(0, 'second'); if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
       if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour'); if (s < 86400 * 30) return rtf.format(-Math.round(s / 86400), 'day');
       return fmt.date(ms);

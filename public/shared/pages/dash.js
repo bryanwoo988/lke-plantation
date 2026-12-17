@@ -297,7 +297,9 @@
     const phone = () => LK() === 'ph';
     // each card takes as many 8px grid rows as its height needs, so cards of any height pack without gaps
     function fitRows() {
-      $$('.wcard,.wfoot', box).forEach(c => { const hgt = c.classList.contains('fixed') ? parseFloat(c.style.height) || c.offsetHeight : c.scrollHeight || c.offsetHeight; c.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((hgt + GAP) / ROW)); });
+      // all heights are read first and written after, so the page is laid out once, not once per card
+      const cs = $$('.wcard,.wfoot', box), hs = cs.map(c => c.classList.contains('fixed') ? parseFloat(c.style.height) || c.offsetHeight : c.scrollHeight || c.offsetHeight);
+      cs.forEach((c, i) => { const v = 'span ' + Math.max(1, Math.ceil((hs[i] + GAP) / ROW)); if (c.style.gridRowEnd !== v) c.style.gridRowEnd = v; });
     }
     function afterResize() { fitRows(); if (mapApi) mapApi.invalidate(); }
     // every card is watched too: a card that grows after it was placed (a longer list, a chart filled in) gets its room

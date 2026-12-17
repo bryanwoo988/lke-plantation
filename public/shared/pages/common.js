@@ -422,7 +422,7 @@
   // ---------- dates ----------
   C.monthOf = d => (d || DP.today()).slice(0, 7);
   C.monthRange = m => { const [y, mo] = m.split('-').map(Number); const end = new Date(y, mo, 0).getDate(); return [`${m}-01`, `${m}-${String(end).padStart(2, '0')}`]; };
-  C.monthName = m => new Intl.DateTimeFormat(DP.locale(), {year: 'numeric', month: 'long'}).format(new Date(m + '-15T12:00:00'));
+  C.monthName = m => DP.intl('DateTimeFormat', {year: 'numeric', month: 'long'}).format(new Date(m + '-15T12:00:00'));
   C.monthSel = (cur, n = 18) => { const out = []; const d = new Date(); d.setDate(15); for (let i = 0; i < n; i++) { const m = DP.ymd(d).slice(0, 7); out.push(`<option value="${m}"${m === cur ? ' selected' : ''}>${esc(C.monthName(m))}</option>`); d.setMonth(d.getMonth() - 1); } return `<select data-month>${out.join('')}</select>`; };
   C.dayLabel = d => d === DP.today() ? t('today') : d === DP.addDays(DP.today(), 1) ? t('tomorrow') : d === DP.addDays(DP.today(), -1) ? t('yesterday') : fmt.day(d);
 
@@ -470,8 +470,8 @@
   const RANGES = [['7', 7], ['30', 30], ['365', 365], ['all', 0]];
   const rangeLabel = {'7': 'tc_r7', '30': 'tc_r30', '365': 'tc_r1y', all: 'tc_all'};
   const tcPref = {};
-  const numFmt = v => { const a = Math.abs(v); return (+v.toFixed(a >= 100 ? 0 : a >= 10 ? 1 : 2)).toLocaleString(DP.locale ? DP.locale() : undefined); };
-  const dFmt = (ms, withYear) => { try { return new Intl.DateTimeFormat(DP.locale ? DP.locale() : undefined, withYear ? {year: 'numeric', month: 'short', day: 'numeric'} : {month: 'short', day: 'numeric'}).format(new Date(ms)); } catch (e) { return fmt.date(ms); } };
+  const numFmt = v => { const a = Math.abs(v); return DP.intl('NumberFormat', {}).format(+v.toFixed(a >= 100 ? 0 : a >= 10 ? 1 : 2)); };
+  const dFmt = (ms, withYear) => { try { return DP.intl('DateTimeFormat', withYear ? {year: 'numeric', month: 'short', day: 'numeric'} : {month: 'short', day: 'numeric'}).format(new Date(ms)); } catch (e) { return fmt.date(ms); } };
   const isOut = (b, y) => !!b && ((b.min != null && b.min !== '' && y < +b.min) || (b.max != null && b.max !== '' && y > +b.max));
   // monotone cubic path (no overshoot), like the smooth lines in weather / health apps
   function smooth(p) {
@@ -531,8 +531,8 @@
       leg.innerHTML = series.length > 1 ? `<button type="button" data-fc="-1" class="${st.focus < 0 ? 'on' : ''}">${esc(t('tc_all'))}</button>${series.map((s, i) => `<button type="button" data-fc="${i}" class="${st.focus === i ? 'on' : ''}" style="--c:${s.c}"><i></i>${esc(s.name)}</button>`).join('')}` : '';
     }
     let geo = null;
-    function drawPlot() {
-      const W = Math.max(220, Math.round(plot.clientWidth || el.clientWidth || 320)), H = o.h || (W < 420 ? 128 : 150);
+    function drawPlot(w0) {
+      const W = Math.max(220, Math.round(w0 || plot.clientWidth || el.clientWidth || 320)), H = o.h || (W < 420 ? 128 : 150);
       const v = vis(), pts = v.flatMap(s => s.pts);
       if (!pts.length) { plot.innerHTML = `<div class="tc-empty">${esc(t('tc_none'))}</div>`; geo = null; return; }
       const P = {l: 6, r: 38, t: 10, b: 22};
@@ -609,10 +609,15 @@
       const rg = e.target.closest('[data-rg]'); if (rg) { st.range = rg.dataset.rg; if (key) tcPref[key] = st.range; st.anim = true; st.hover = null; drawTop(); drawPlot(); return; }
       const fc = e.target.closest('[data-fc]'); if (fc) { st.focus = +fc.dataset.fc; st.anim = true; st.hover = null; drawTop(); drawLeg(); drawPlot(); }
     });
-    drawTop(); drawLeg(); drawPlot();
-    if (window.ResizeObserver) { let lw = plot.clientWidth; new ResizeObserver(() => { const w = plot.clientWidth; if (w && Math.abs(w - lw) > 2) { lw = w; drawPlot(); } }).observe(plot); }
+    drawTop(); drawLeg();
+    // the plot is drawn in a second step, once every new chart on the page is in, so their widths are measured together
+    return {w: () => plot.clientWidth, draw: w => { drawPlot(w); watchSize(w); }};
+    function watchSize(lw) { if (window.ResizeObserver) new ResizeObserver(() => { const w = plot.clientWidth; if (w && Math.abs(w - lw) > 2) { lw = w; drawPlot(); } }).observe(plot); }
   }
-  const tcScan = () => document.querySelectorAll('.tc[data-tc]:not([data-on])').forEach(tcMount);
+  const tcScan = () => {
+    const ms = [...document.querySelectorAll('.tc[data-tc]:not([data-on])')].map(tcMount).filter(Boolean);
+    const ws = ms.map(m => m.w()); ms.forEach((m, i) => m.draw(ws[i]));
+  };
   if (window.MutationObserver) new MutationObserver(tcScan).observe(document.documentElement, {childList: true, subtree: true});
   C.mountCharts = tcScan;
   // rows: [{label, a, b}] two bars (e.g. tied / harvested)

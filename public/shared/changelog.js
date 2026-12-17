@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.33', date: '2026-12-17', items: {
+    'zh-Hans': ["变快了：很多树的园地里，打开工作详情、树列表搜索、测量图表和总览都更顺。日期和时间的格式不再每一行重新准备一次（一个 200 棵树的工作打开时省掉了大部分时间），几张图表一起画，地图在资料没变时不再重画所有树点和区块。"],
+    'zh-Hant': ["變快了：很多樹的園地裏，打開工作詳情、樹列表搜索、測量圖表和總覽都更順。日期和時間的格式不再每一行重新準備一次（一個 200 棵樹的工作打開時省掉了大部分時間），幾張圖表一起畫，地圖在資料沒變時不再重畫所有樹點和區塊。"],
+    en: ["Faster: in sites with many trees, opening a task, searching the tree list, the measurement charts and the dashboard all run smoother. Date and time formats are no longer prepared again for every row (most of the time a 200-tree task took to open), charts are drawn together, and the map no longer redraws every tree dot and block when nothing changed."],
+    ms: ["Lebih pantas: di tapak dengan banyak pokok, membuka tugas, mencari senarai pokok, carta ukuran dan papan pemuka lebih lancar. Format tarikh dan masa tidak lagi disediakan semula untuk setiap baris (kebanyakan masa membuka tugas 200 pokok), carta dilukis bersama, dan peta tidak lagi melukis semula semua titik pokok dan blok apabila tiada perubahan."],
+  }},
   {v: '1.4.32', date: '2026-12-17', items: {
     'zh-Hans': ["员工 App 下面菜单的数字（首页、工作、问题）现在在每一页都会马上更新。以前只有开着首页时才会算，离开首页后有问题被解决或新报的，数字不会变。"],
     'zh-Hant': ["員工 App 下面菜單的數字（首頁、工作、問題）現在在每一頁都會馬上更新。以前只有開着首頁時纔會算，離開首頁後有問題被解決或新報的，數字不會變。"],
