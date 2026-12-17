@@ -281,7 +281,8 @@ exports.smsHealth = onCall({secrets: twilioSecrets}, async req => {
 
 // A phone reports a database list that stopped working (code and message only, no data), so the cause can be read
 // in the function log (logs.yml). Signed-in people only; short fields; nothing is stored.
-exports.clientLog = onCall({memory: '128MiB', maxInstances: 2}, async req => {
+// (no smaller memory here: with the notice code the shared start-up no longer fits in 128 MB and the deploy failed)
+exports.clientLog = onCall({maxInstances: 2}, async req => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'login');
   const d = req.data || {}, s = (x, n) => String(x == null ? '' : x).slice(0, n);
   console.warn('clientLog', JSON.stringify({u: s(req.auth.uid, 6), what: s(d.what, 20), c: s(d.c, 30), code: s(d.code, 60), msg: s(d.msg, 300), page: s(d.page, 30), v: s(d.v, 12), ua: s(d.ua, 160)}));
