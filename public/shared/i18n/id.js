@@ -496,6 +496,7 @@ DP.words("id", {
 "newestFirst": "Terbaru dulu",
 "newsLead": "Pesan dari kantor dan foto dari kebun.",
 "nextMonth": "Bulan berikutnya",
+"nfOff": "Mati",
 "nf_announce": "Pengumuman baru dari {who}",
 "nf_loginFail": "Ada yang tidak menerima kode SMS ({ref})",
 "nf_lowStock": "Stok menipis: {item}, sisa {n} {u}",

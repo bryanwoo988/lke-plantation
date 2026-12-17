@@ -496,6 +496,7 @@ DP.words("my", {
 "newestFirst": "အသစ်ဆုံး အရင်",
 "newsLead": "ရုံးမှ သတင်းနှင့် ခြံမှ ဓာတ်ပုံများ။",
 "nextMonth": "နောက်လ",
+"nfOff": "ပိတ်ထားသည်",
 "nf_announce": "{who} မှ ကြေညာချက်အသစ်",
 "nf_loginFail": "SMS ကုဒ် မရသူ ရှိသည် ({ref})",
 "nf_lowStock": "လက်ကျန်နည်း- {item} {n} {u} ကျန်",

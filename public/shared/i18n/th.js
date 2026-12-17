@@ -496,6 +496,7 @@ DP.words("th", {
 "newestFirst": "ใหม่สุดก่อน",
 "newsLead": "ข่าวจากสำนักงานและรูปจากสวน",
 "nextMonth": "เดือนถัดไป",
+"nfOff": "ปิด",
 "nf_announce": "ประกาศใหม่จาก {who}",
 "nf_loginFail": "มีคนไม่ได้รับรหัส SMS ({ref})",
 "nf_lowStock": "ของใกล้หมด: {item} เหลือ {n} {u}",

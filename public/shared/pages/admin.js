@@ -493,10 +493,28 @@
     } else push = `<p class="nf-hint">${icon('info')}<span>${esc(t(isIOS() && !standalone() ? 'pushNeedHome' : 'pushUnsupported'))}</span></p>`;
     const kinds = N.KINDS.filter(k => N.cell(cfg, k.id, u.role) !== 'off');
     const rows = N.GROUPS.map(g => { const l = kinds.filter(k => k.group === g); return l.length ? `<div class="nf-g">${esc(t('ng_' + g))}</div>` + l.map(k => `<label class="fieldrow nf-me"><span>${esc(t('nk_' + k.id))}</span>${N.cell(cfg, k.id, u.role) === 'must' ? `<span class="pill">${icon('lock')}${esc(t('mustPill'))}</span>` : `<span class="switch"><input type="checkbox" data-nk="${k.id}" ${off.includes(k.id) ? '' : 'checked'}><span></span></span>`}</label>`).join('') : ''; }).join('');
-    return `<div class="card stack" data-mynf><div class="card-h"><h3>${esc(t('myNotifs'))}</h3></div>${push}<p class="muted sm">${esc(t('myNotifsHint'))}</p>${rows}
+    return `<div class="card stack" data-mynf>${push}
       <label class="fieldrow"><span><b>${esc(t('quietHours'))}</b><br><small class="muted">${esc(t('quietHint'))}</small></span><span class="switch"><input type="checkbox" data-qon ${q.on ? 'checked' : ''}><span></span></span></label>
-      <div class="grid2 nf-quiet${q.on ? '' : ' hide'}"><label class="field"><span>${esc(t('quietFrom'))}</span><input type="time" data-qf value="${esc(q.from || '22:00')}"></label><label class="field"><span>${esc(t('quietTo'))}</span><input type="time" data-qt value="${esc(q.to || '06:00')}"></label></div></div>`;
+      <div class="grid2 nf-quiet${q.on ? '' : ' hide'}"><label class="field"><span>${esc(t('quietFrom'))}</span><input type="time" data-qf value="${esc(q.from || '22:00')}"></label><label class="field"><span>${esc(t('quietTo'))}</span><input type="time" data-qt value="${esc(q.to || '06:00')}"></label></div>
+      <p class="muted sm nf-note">${esc(t('myNotifsHint'))}</p>${rows}</div>`;
   }
+  // on My profile: one line with the state; the whole list is on its own page (Bryan 12-17: too long on the profile)
+  function notifRow(u) {
+    const q = DPNotif.quietOf(u), on = window.DPPush && DPPush.state() === 'granted';
+    const sub = `${t('phoneNotifs')}: ${t(on ? 'on' : 'nfOff')}` + (q.on ? ` · ${t('quietHours')} ${q.from || '22:00'}–${q.to || '06:00'}` : '');
+    return `<button type="button" class="card nf-link" data-mynfgo><span class="nf-ic">${icon('bell')}</span><span class="grow"><b>${esc(t('myNotifs'))}</b><small>${esc(sub)}</small></span>${icon('chevR')}</button>`;
+  }
+  App.page('mynotifs', {title: 'myNotifs', icon: 'bell', render(el) {
+    const draw = () => {
+      el.innerHTML = `<div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button></div>` + DPUI.mtitle(t('myNotifs')) + myNotifs(App.user);
+      $('[data-back]', el).onclick = () => App.back('profile');
+      const pb = $('[data-push]', el); if (pb) pb.onclick = async () => { pb.disabled = true; try { await DPPush.enable(); } catch (e) { toast(t('netErr'), true); } draw(); };
+      wireMyNotifs(el, App.user);
+    };
+    draw();
+    // redraw when the person's record changes, but not while a time is being typed
+    App.keep(DPStore.watchDoc('users', App.user.uid, () => setTimeout(() => { if (!el.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT' || document.activeElement.type !== 'time') draw(); }, 30)));
+  }});
   function wireMyNotifs(el, u) {
     const box = $('[data-mynf]', el); if (!box) return;
     box.addEventListener('change', e => {
@@ -521,7 +539,7 @@
           <div class="fieldcol"><b>${esc(t('appearance'))}</b>${DPUI.themePicker()}</div>
           ${u.photo ? `<div class="row end"><button class="btn sm ghost" data-rmphoto>${esc(t('removePhoto'))}</button></div>` : ''}
           ${App.isMgmt() ? `<label class="fieldrow"><span><b>${esc(t('name'))}</b><small>${esc(u.name)}</small></span><button class="btn sm line" data-name>${icon('edit')}${esc(t('editName'))}</button></label>` : `<p class="muted sm">${esc(t('nameByMgmt'))}</p>`}</div>
-        ${myNotifs(u)}
+        ${notifRow(u)}
         <button class="btn line danger block" data-out>${icon('logout')}${esc(t('logout'))}</button>`;
       $('[data-lang]', el).onchange = e => DP.setLang(e.target.value);
       DPUI.bindThemePicker(el, draw);
@@ -531,7 +549,7 @@
         catch (err) { toast(t('photoFail'), true); }
       };
       const pb = $('[data-push]', el); if (pb) pb.onclick = async () => { pb.disabled = true; try { await DPPush.enable(); } catch (e) { toast(t('netErr'), true); } draw(); };
-      wireMyNotifs(el, u);
+      const nr = $('[data-mynfgo]', el); if (nr) nr.onclick = () => App.go('mynotifs');
       const nb = $('[data-name]', el); if (nb) nb.onclick = () => {
         const s = DPUI.sheet({title: t('editName'), body: `<label class="field"><span>${esc(t('name'))}</span><input name="n" maxlength="80" value="${esc(u.name)}"></label>`,
           foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});

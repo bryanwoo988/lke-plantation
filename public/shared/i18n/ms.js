@@ -627,6 +627,7 @@ DP.words("ms", {
 "newsLead": "Mesej dari pejabat dan gambar dari ladang.",
 "nextMonth": "Bulan seterusnya",
 "nextStep": "Langkah seterusnya",
+"nfOff": "Tidak hidup",
 "nf_announce": "Pengumuman baharu dari {who}",
 "nf_loginFail": "Seseorang tidak dapat kod SMS ({ref})",
 "nf_lowStock": "Stok rendah: {item}, tinggal {n} {u}",

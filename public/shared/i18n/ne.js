@@ -496,6 +496,7 @@ DP.words("ne", {
 "newestFirst": "नयाँ पहिले",
 "newsLead": "अफिसको सूचना र बगैंचाका फोटो।",
 "nextMonth": "अर्को महिना",
+"nfOff": "बन्द",
 "nf_announce": "{who} को नयाँ सूचना",
 "nf_loginFail": "कसैले SMS कोड पाइरहेको छैन ({ref})",
 "nf_lowStock": "मौज्दात कम: {item}, {n} {u} बाँकी",

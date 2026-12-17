@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.24', date: '2026-12-17', items: {
+    'zh-Hans': ["我的资料：通知设定收成一行「我的通知」，显示手机通知开没开和勿扰时段。点进去才看到全部开关。"],
+    'zh-Hant': ["我的資料：通知設定收成一行「我的通知」，顯示手機通知開沒開和勿擾時段。點進去才看到全部開關。"],
+    en: ["My profile: notification settings are now one line, My notifications, showing whether phone alerts are on and the quiet hours. Tap it to see all the switches."],
+    ms: ["Profil saya: tetapan pemberitahuan kini satu baris, Pemberitahuan saya, menunjukkan sama ada makluman telefon hidup dan waktu senyap. Ketik untuk melihat semua suis."],
+  }},
   {v: '1.4.23', date: '2026-12-17', items: {
     'zh-Hans': ["手机推送通知：App 没打开时手机也会跳通知（派新工作、工作改动或取消、提交、退回、通过、新问题、测量超出范围、库存不足、公告等），点一下就打开对应的页面。App 里的通知列表也是同一批。", "设定 > 通知：每种通知按职位选「不收 / 收到 / 必收」，还有早上提醒时间。管理层默认只收到自己派的工作的动态，打开「管理层收到所有工作的动态」才会收全部。", "我的资料 > 我的通知：打开手机通知、逐项关掉不想响的通知（必收的不能关），还可以设勿扰时段。iPhone 要先「添加到主屏幕」，从主屏幕图标打开才能开通知。"],
     'zh-Hant': ["手機推送通知：App 沒打開時手機也會跳通知（派新工作、工作改動或取消、提交、退回、通過、新問題、測量超出範圍、庫存不足、公告等），點一下就打開對應的頁面。App 裡的通知列表也是同一批。", "設定 > 通知：每種通知按職位選「不收 / 收到 / 必收」，還有早上提醒時間。管理層預設只收到自己派的工作的動態，打開「管理層收到所有工作的動態」才會收全部。", "我的資料 > 我的通知：打開手機通知、逐項關掉不想響的通知（必收的不能關），還可以設勿擾時段。iPhone 要先「加入主畫面」，從主畫面圖示打開才能開通知。"],

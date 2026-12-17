@@ -627,6 +627,7 @@ DP.words("zh-Hans", {
 "newsLead": "办公室的公告和园地的照片。",
 "nextMonth": "下个月",
 "nextStep": "下一步",
+"nfOff": "未开启",
 "nf_announce": "{who} 发了新公告",
 "nf_loginFail": "有人收不到短信验证码（{ref}）",
 "nf_lowStock": "库存不足：{item} 剩 {n} {u}",

@@ -496,6 +496,7 @@ DP.words("km", {
 "newestFirst": "ថ្មីបំផុតមុន",
 "newsLead": "ព័ត៌មានពីការិយាល័យ និងរូបថតពីចម្ការ។",
 "nextMonth": "ខែក្រោយ",
+"nfOff": "បិទ",
 "nf_announce": "សេចក្តីប្រកាសថ្មីពី {who}",
 "nf_loginFail": "មានអ្នកមិនទទួលបានលេខកូដ SMS ({ref})",
 "nf_lowStock": "ស្តុកជិតអស់៖ {item} នៅសល់ {n} {u}",

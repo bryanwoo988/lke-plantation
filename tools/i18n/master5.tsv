@@ -362,3 +362,4 @@ nf_reviewDone	{tree}: your change was checked	{tree}：你提交的改动已审�
 nf_loginFail	Someone isn't getting SMS login codes ({ref})	有人收不到短信验证码（{ref}）	Seseorang tidak dapat kod SMS ({ref})
 nf_smsLow	SMS balance is low: {n} {u}	短信余额只剩 {n} {u}	Baki SMS rendah: {n} {u}
 nf_summary	You have {n} new notices	你有 {n} 条新通知	Anda ada {n} notis baharu
+nfOff	Off	未开启	Tidak hidup

@@ -627,6 +627,7 @@ DP.words("zh-Hant", {
 "newsLead": "辦公室的公告和園地的照片。",
 "nextMonth": "下個月",
 "nextStep": "下一步",
+"nfOff": "未開啓",
 "nf_announce": "{who} 發了新公告",
 "nf_loginFail": "有人收不到短信驗證碼（{ref}）",
 "nf_lowStock": "庫存不足：{item} 剩 {n} {u}",

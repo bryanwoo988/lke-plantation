@@ -496,6 +496,7 @@ DP.words("vi", {
 "newestFirst": "Mới nhất trước",
 "newsLead": "Tin từ văn phòng và ảnh từ các vườn.",
 "nextMonth": "Tháng sau",
+"nfOff": "Tắt",
 "nf_announce": "Thông báo mới từ {who}",
 "nf_loginFail": "Có người không nhận được mã SMS ({ref})",
 "nf_lowStock": "Sắp hết hàng: {item}, còn {n} {u}",

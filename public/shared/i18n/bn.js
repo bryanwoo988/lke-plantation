@@ -496,6 +496,7 @@ DP.words("bn", {
 "newestFirst": "নতুনগুলো আগে",
 "newsLead": "অফিসের খবর ও বাগানের ছবি।",
 "nextMonth": "পরের মাস",
+"nfOff": "বন্ধ",
 "nf_announce": "{who}-এর নতুন ঘোষণা",
 "nf_loginFail": "কেউ SMS কোড পাচ্ছেন না ({ref})",
 "nf_lowStock": "মজুত কম: {item}, বাকি {n} {u}",

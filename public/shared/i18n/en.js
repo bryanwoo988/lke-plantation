@@ -627,6 +627,7 @@ DP.words("en", {
 "newsLead": "Messages from the office and photos from the farms.",
 "nextMonth": "Next month",
 "nextStep": "Next step",
+"nfOff": "Off",
 "nf_announce": "New announcement from {who}",
 "nf_loginFail": "Someone isn't getting SMS login codes ({ref})",
 "nf_lowStock": "Low stock: {item}, {n} {u} left",

@@ -1602,3 +1602,8 @@ div.dbx{padding:0}
 .nf-me>span:first-child{font-weight:600}
 .nf-me .pill svg{width:13px;height:13px}
 @media (max-width:520px){.nf-row{grid-template-columns:minmax(0,1fr) repeat(3,68px);gap:5px}.nf-row select{font-size:12.5px;padding:0 2px}}
+.nf-link{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;cursor:pointer}
+.nf-link b{display:block;font-size:16px}.nf-link small{display:block;color:var(--ink-2);font-size:13.5px;margin-top:2px}
+.nf-link>svg{flex:none;width:20px;height:20px;color:var(--ink-2)}
+.nf-ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center}.nf-ic svg{width:20px;height:20px}
+.nf-note{margin:14px 0 0}
