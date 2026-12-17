@@ -2,6 +2,16 @@ name: Read function errors
 
 on:
   workflow_dispatch:
+    inputs:
+      freshness:
+        description: 'How far back (e.g. 3h, 2d)'
+        default: '3h'
+      find:
+        description: 'Only lines containing this text (e.g. clientLog, noticeTick); empty = all warnings and errors'
+        default: ''
+      limit:
+        description: 'Most lines'
+        default: '30'
 
 jobs:
   logs:
@@ -12,7 +22,20 @@ jobs:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       - uses: google-github-actions/setup-gcloud@v2
       - name: Recent function warnings and errors
+        env:
+          FRESH: ${{ inputs.freshness || '3h' }}
+          FIND: ${{ inputs.find }}
+          LIMIT: ${{ inputs.limit || '30' }}
         run: |
-          gcloud logging read 'resource.type="cloud_run_revision" AND severity>=WARNING' \
-            --project lke-plantation --freshness=3h --limit 30 \
+          case "$FRESH" in *[!0-9hdm]*|'') echo "bad freshness"; exit 1;; esac
+          case "$LIMIT" in *[!0-9]*|'') echo "bad limit"; exit 1;; esac
+          F='resource.type="cloud_run_revision"'
+          if [ -n "$FIND" ]; then
+            # the text is passed in quotes; quotes and backslashes in it are dropped
+            SAFE=$(printf '%s' "$FIND" | tr -d '"\\')
+            F="$F AND textPayload:\"$SAFE\""
+          else
+            F="$F AND severity>=WARNING"
+          fi
+          gcloud logging read "$F" --project lke-plantation --freshness="$FRESH" --limit "$LIMIT" \
             --format='value(timestamp,resource.labels.service_name,textPayload,jsonPayload.message)'
