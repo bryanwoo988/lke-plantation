@@ -363,7 +363,7 @@
       if (DP.addDays(date, L.MAX_DAYS - 1) < due) return toast(t('dueTooLong', {n: L.MAX_DAYS}), true);
       const patch = {date, due: due > date ? due : null, assignees: [...sel], note: s.q('[name=note]').value};
       const f = k => s.q(`[name=${k}]`);
-      if (f('trees')) patch.planTrees = f('trees').value.split(/[,，;\s]+/).filter(Boolean).map(x => L.treeKey(x, tk.site));
+      if (f('trees')) patch.planTrees = L.treeList(f('trees').value, tk.site);
       if (f('amount') || f('product')) { const np = {...plan}; if (f('amount')) np.amount = f('amount').value; if (f('product')) np.product = f('product').value; patch.plan = np; }
       if (f('recipe')) patch.showRecipe = f('recipe').checked;
       if (f('wfin') && f('wfin').checked !== wfOn) patch.workerFinish = f('wfin').checked;   // an old task keeps how it worked until the switch is changed
@@ -509,7 +509,7 @@
         const mats = med ? med.get() : {mats: []}, done = pastDone();
         if (med && L.mode(ty, 'mats') === 'required' && done && !mats.mats.length) return DPUI.miss($('[data-matsed]', el), t('needField', {f: t('f_mats')}));
         if (mats.mats.length) TaskMats.remember(ty.id, mats.mats, mats.each);
-        const planTrees = (st.trees || '').split(/[,，;\s]+/).filter(Boolean).map(x => L.treeKey(x, st.site));
+        const planTrees = L.treeList(st.trees, st.site);
         const plan = {}; if (f.elements.amount && f.elements.amount.value) plan.amount = f.elements.amount.value; if (f.elements.product && f.elements.product.value) plan.product = f.elements.product.value;
         const blocks = st.blocks.size ? [...st.blocks] : [null];
         const btn = $('[data-send]', f); if (btn.disabled) return; btn.disabled = true;

@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.43', date: '2026-12-18', items: {
+    'zh-Hans': ["修好：改树的工作（例如加人、改备注）按保存后，计划的树号会坏掉（变成「RA, RA, RA 1…」，每存一次多一倍）。现在「RA 1」这种写法会当成一棵树，存几次都不会变。复制工作也一样修好了。"],
+    'zh-Hant': ["修好：改樹的工作（例如加人、改備註）按保存後，計劃的樹號會壞掉（變成「RA, RA, RA 1…」，每存一次多一倍）。現在「RA 1」這種寫法會當成一棵樹，存幾次都不會變。複製工作也一樣修好了。"],
+    en: ["Fixed: saving an edit to a per-tree task (adding a person, changing the note) broke its planned tree numbers (they became \"RA, RA, RA 1…\" and doubled with each save). \"RA 1\" is now read as one tree, however many times it is saved. Copying a task is fixed too."],
+    ms: ["Dibaiki: menyimpan suntingan tugas pokok (tambah orang, tukar nota) merosakkan nombor pokok yang dirancang (menjadi \"RA, RA, RA 1…\" dan bertambah setiap kali disimpan). \"RA 1\" kini dibaca sebagai satu pokok, berapa kali pun disimpan. Salin tugas juga dibaiki."],
+  }},
   {v: '1.4.42', date: '2026-12-18', items: {
     'zh-Hans': ["用量记录多了「新到旧 / 旧到新」按钮，在笔数那一行的右边，按一下就换顺序；手机会记住你选的。"],
     'zh-Hant': ["用量記錄多了「新到舊 / 舊到新」按鈕，在筆數那一行的右邊，按一下就換順序；手機會記住你選的。"],

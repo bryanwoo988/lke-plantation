@@ -4,6 +4,17 @@
   const {t} = DP;
 
   // ---------- tree numbers: "LG25", "lg 025", "LG-25" are the same tree ----------
+  // a typed list of trees ("1, 2, RA 3, RB-4 5") → tree ids. "RA 3" is one tree: a garden code followed by a number
+  // is joined back (the edit box shows trees as "RA 3", so splitting on spaces alone broke them into "RA" and "3")
+  function treeList(text, site) {
+    const tok = String(text || '').split(/[,，;、\s]+/).filter(Boolean), out = [];
+    for (let i = 0; i < tok.length; i++) {
+      let x = tok[i];
+      if (/^[A-Za-z]+$/.test(x) && i + 1 < tok.length && /^\d/.test(tok[i + 1])) x += ' ' + tok[++i];
+      const k = treeKey(x, site); if (k && !out.includes(k)) out.push(k);
+    }
+    return out;
+  }
   function treeKey(raw, site) {
     let s = String(raw || '').trim().toUpperCase().replace(/[\s_.\-]+/g, ' ');
     if (!s) return '';
@@ -291,7 +302,7 @@
     points: {}, managersCanAddWorkers: false, roles: [], perms: null,
   };
 
-  window.DPLogic = {MAX_DAYS, workerCanFinish, siteOfTree, taskSites, onSite, onSites, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
+  window.DPLogic = {MAX_DAYS, treeList, workerCanFinish, siteOfTree, taskSites, onSite, onSites, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
     seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, isOutside, hasOutline, centroid, polyArea,
     PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, DEFAULT_SETTINGS};
