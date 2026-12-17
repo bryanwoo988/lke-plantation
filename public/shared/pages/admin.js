@@ -4,7 +4,9 @@
   const {$, $$, esc, t} = DP;
   const {icon, fmt, sheet, toast, pill, empty, ask, av} = DPUI;
   const L = DPLogic;
-  const saveS = (patch, what) => DPStore.set('settings', 'app', patch).then(() => { App.audit('settings', what || Object.keys(patch).join(',')); toast(t('saved')); });
+  // a save bar that says "not saved yet" holds back redraws (see App.onData below); every save lets them through again
+  const saveSet = patch => { $$('.savebar.ready').forEach(x => x.classList.remove('ready')); return DPStore.set('settings', 'app', patch); };
+  const saveS = (patch, what) => saveSet(patch).then(() => { App.audit('settings', what || Object.keys(patch).join(',')); toast(t('saved')); });
   const TABS = [['general', 'settings'], ['notif', 'bell'], ['sites', 'map'], ['types', 'tasks'], ['varieties', 'leaf'], ['problems', 'bug'], ['measure', 'gauge'], ['units', 'box'], ['words', 'globe']];
   const UNIT_BUILTIN = ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'], STOCK_BUILTIN = ['fertilizer', 'pesticide', 'other'];
   const BUILTIN_KINDS = ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other'];
@@ -26,7 +28,7 @@
       tab = b.dataset.t; history.replaceState(history.state, '', '#/settings?tab=' + tab); draw(); };
     App.leaveGuard = () => ordPending() ? t('orderLeaveAsk') : '';
     App.onLeave = () => SORTABLE.forEach(k => delete ORD[k]);
-    App.onData(() => { if ($('.chips.sorting', el)) return; if (!document.activeElement || !el.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') draw(); });
+    App.onData(() => { if ($('.chips.sorting', el) || $('.savebar.ready', el)) return; if (!document.activeElement || !el.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') draw(); });
     function draw() {
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === tab));
       const body = $('[data-body]', el); const S = App.settings;
@@ -93,19 +95,19 @@
     function notifTab(S) {
       const N = DPNotif, cfg = S.notif || {}, sup = App.user.role === 'superadmin';
       const sel = (k, r) => { const v = N.cell(cfg, k.id, r); return `<select data-nc="${k.id}" data-r="${r}" class="nc-${v}" aria-label="${esc(t('nk_' + k.id) + ' · ' + t('role_' + r))}">${['off', 'on', 'must'].map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${esc(t('nc_' + x))}</option>`).join('')}</select>`; };
-      return `<div class="card nf-set"><div class="nf-row nf-head"><span></span>${N.ROLES.map(r => `<b>${esc(t('role_' + r))}</b>`).join('')}</div>
+      return `<div data-nfwrap><div class="card nf-set"><div class="nf-row nf-head"><span></span>${N.ROLES.map(r => `<b>${esc(t('role_' + r))}</b>`).join('')}</div>
         ${N.GROUPS.filter(g => g !== 'system').map(g => `<div class="nf-g">${esc(t('ng_' + g))}</div>` + N.KINDS.filter(k => k.group === g).map(k => `<div class="nf-row"><span>${esc(t('nk_' + k.id))}</span>${N.ROLES.map(r => k.roles.includes(r) ? sel(k, r) : '<i class="nf-na">—</i>').join('')}</div>`).join('')).join('')}</div>
         <div class="card stack">
           <label class="fieldrow"><span><b>${esc(t('notifMorning'))}</b><br><small class="muted">${esc(t('notifMorningHint'))}</small></span><input type="time" name="nfMorning" value="${esc(cfg.morning || N.DEFAULTS.morning)}"></label>
           <label class="fieldrow"><span><b>${esc(t('notifMgmtAll'))}</b><br><small class="muted">${esc(t('notifMgmtAllHint'))}</small></span><span class="switch"><input type="checkbox" name="nfMgmtAll" ${cfg.mgmtAll ? 'checked' : ''}><span></span></span></label>
           ${sup ? `<label class="fieldrow"><span><b>${esc(t('notifSmsLowAt'))}</b><br><small class="muted">${esc(t('notifSysHint'))}</small></span><span class="inwrap sm"><input type="number" min="0" max="10000" step="1" name="nfSmsLow" value="${esc(cfg.smsLowAt ?? N.DEFAULTS.smsLowAt)}"><b class="post">USD</b></span></label>` : ''}</div>
-        <div class="sendbar savebar" data-nfbar><span class="sb-msg ok" data-nfmsg>${esc(t('mi_allSaved'))}</span><button class="btn primary" data-nfsave disabled>${icon('check')}${esc(t('save'))}</button></div>`;
+        <div class="sendbar savebar" data-nfbar><span class="sb-msg ok" data-nfmsg>${esc(t('mi_allSaved'))}</span><button class="btn primary" data-nfsave disabled>${icon('check')}${esc(t('save'))}</button></div></div>`;
     }
     function wireNotif(body) {
-      const bar = $('[data-nfbar]', body); if (!bar) return;
+      const bar = $('[data-nfbar]', body), wrap = $('[data-nfwrap]', body); if (!bar || !wrap) return;
       const dirty = on => { bar.classList.toggle('ready', on); $('[data-nfsave]', bar).disabled = !on; const m = $('[data-nfmsg]', bar); m.textContent = t(on ? 'mi_unsaved' : 'mi_allSaved'); m.classList.toggle('ok', !on); };
-      body.addEventListener('change', e => { const s2 = e.target.closest('[data-nc]'); if (s2) s2.className = 'nc-' + s2.value; dirty(true); });
-      body.addEventListener('input', () => dirty(true));
+      wrap.addEventListener('change', e => { const s2 = e.target.closest('[data-nc]'); if (s2) s2.className = 'nc-' + s2.value; dirty(true); });
+      wrap.addEventListener('input', () => dirty(true));
       $('[data-nfsave]', bar).onclick = () => {
         const old = App.settings.notif || {}, cells = {};
         $$('[data-nc]', body).forEach(x => { (cells[x.dataset.nc] = cells[x.dataset.nc] || {})[x.dataset.r] = x.value; });
@@ -519,7 +521,8 @@
     const box = $('[data-mynf]', el); if (!box) return;
     box.addEventListener('change', e => {
       if (e.target.matches('[data-nk]')) {
-        const off = $$('[data-nk]', box).filter(x => !x.checked).map(x => x.dataset.nk);
+        const shown = $$('[data-nk]', box), ids = shown.map(x => x.dataset.nk);
+        const off = [...(Array.isArray(App.user.notifOff) ? App.user.notifOff : []).filter(k => !ids.includes(k)), ...shown.filter(x => !x.checked).map(x => x.dataset.nk)].slice(0, 40);
         return DPStore.set('users', u.uid, {notifOff: off}).then(() => toast(t('saved')));
       }
       if (e.target.matches('[data-qon],[data-qf],[data-qt]')) {

@@ -48,20 +48,23 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   // make the notices: one per person, never to the person who did it.
   // key: the same key and person give one notice only (several records written together, a function run twice)
   async function deliver(kind, to, data, opt = {}) {
-    const c = opt.c || await ctx();
+    let c = opt.c || await ctx();
+    const ids = [...new Set((to || []).filter(Boolean))];
+    // a person added in the last seconds is not in the kept copy yet: read again once
+    if (ids.some(uid => !c.byId[uid])) c = await ctx(true);
     const from = opt.from || null, fromUser = from ? c.byId[from] : null, m = minuteNow();
-    const b = db.batch(); let n = 0;
-    for (const uid of new Set((to || []).filter(Boolean))) {
+    const jobs = [];
+    for (const uid of ids) {
       if (uid === from) continue;
       const u = c.byId[uid], r = K.forPerson(c.cfg, kind, u, data);
       if (!r) continue;
       const push = !r.push ? 'no' : K.inQuiet(K.quietOf(u), m) ? 'later' : 'now';
       const ref = opt.key ? db.collection('notifs').doc(`${opt.key}_${uid}`.replace(/[^\w-]/g, '_').slice(0, 300)) : db.collection('notifs').doc();
-      b.set(ref, {to: uid, kind, data: data || {}, from, fromName: (fromUser && fromUser.name) || opt.fromName || '', at: Date.now(), read: false, srv: true, push, must: r.must});
-      n++;
+      // create, not set: when the same event arrives twice the first notice stays as it is (still read, no second alert)
+      jobs.push(ref.create({to: uid, kind, data: data || {}, from, fromName: (fromUser && fromUser.name) || opt.fromName || '', at: Date.now(), read: false, srv: true, push, must: r.must})
+        .then(() => 1, e => { if (e && (e.code === 6 || /already exists/i.test(e.message || ''))) return 0; throw e; }));
     }
-    if (n) await b.commit();
-    return n;
+    return (await Promise.all(jobs)).reduce((x, y) => x + y, 0);
   }
 
   // ---------- words in the person's own language ----------
@@ -111,40 +114,43 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   // ---------- what happened → who hears ----------
   const taskData = (id, a, page) => ({typeId: a.type || '', date: a.due && a.due > a.date ? a.date + ' → ' + a.due : (a.date || ''), page: page || 'work', params: {id}});
   const same = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
+  const TASK_FIELDS = ['date', 'due', 'site', 'sites', 'block', 'type', 'note'];
   async function onTask(id, b, a) {
     if (!a || a.deleted) return;
-    const from = a.updatedBy || a.by || null, c = await ctx();
+    const from = a.updatedBy || a.by || null, v = a.updatedAt || '';   // v: one key per change, so the same event twice gives one notice
     const doers = (a.doneBy && a.doneBy.length ? a.doneBy : a.assignees) || [];
     if (!b) {
-      if (OPEN.includes(a.status) && !a.backfill) await deliver('taskNew', a.assignees, taskData(id, a), {c, from, key: `tn_${id}`});
+      if (OPEN.includes(a.status) && !a.backfill) await deliver('taskNew', a.assignees, taskData(id, a), {from, key: `tn_${id}`});
       return;
     }
     if (b.status !== a.status) {
-      if (a.status === 'cancelled') return deliver('taskCancelled', a.assignees, taskData(id, a), {c, from, key: `tc_${id}`});
-      if (a.status === 'submitted') return deliver('taskSubmitted', [a.by, ...managersOf(c, sitesOf(a)), ...mgmtFor(c, a)], taskData(id, a, 'task'), {c, from, key: `ts_${id}_${a.submittedAt || ''}`});
-      if (a.status === 'approved' && !a.backfill) return deliver('taskApproved', doers, taskData(id, a), {c, from, key: `ta_${id}`});
-      if (a.status === 'returned') return deliver('taskReturned', doers, {...taskData(id, a), reason: String((a.review && a.review.reason) || '').slice(0, 120)}, {c, from, key: `tr_${id}_${a.returnedCount || 0}`});
+      if (a.status === 'cancelled') return deliver('taskCancelled', a.assignees, taskData(id, a), {from, key: `tc_${id}_${v}`});
+      if (a.status === 'submitted') { const c = await ctx(); return deliver('taskSubmitted', [a.by, ...managersOf(c, sitesOf(a)), ...mgmtFor(c, a)], taskData(id, a, 'task'), {c, from, key: `ts_${id}_${a.submittedAt || ''}`}); }
+      if (a.status === 'approved' && !a.backfill) return deliver('taskApproved', doers, taskData(id, a), {from, key: `ta_${id}_${v}`});
+      if (a.status === 'returned') return deliver('taskReturned', doers, {...taskData(id, a), reason: String((a.review && a.review.reason) || '').slice(0, 120)}, {from, key: `tr_${id}_${a.returnedCount || 0}`});
       return;
     }
     if (!OPEN.includes(a.status)) return;
     const was = b.assignees || [], now = a.assignees || [];
     const added = now.filter(x => !was.includes(x)), gone = was.filter(x => !now.includes(x));
-    if (added.length) await deliver('taskNew', added, taskData(id, a), {c, from, key: `tn_${id}`});
-    if (gone.length) await deliver('taskRemoved', gone, taskData(id, a), {c, from});
-    if (['date', 'due', 'site', 'sites', 'block', 'type', 'note'].some(f => !same(b[f], a[f]))) {
+    const changed = TASK_FIELDS.some(f => !same(b[f], a[f]));
+    if (!added.length && !gone.length && !changed) return;   // a tree row, a timer, a photo: nobody to tell, nothing read
+    if (added.length) await deliver('taskNew', added, taskData(id, a), {from, key: `tn_${id}_${v}`});
+    if (gone.length) await deliver('taskRemoved', gone, taskData(id, a), {from, key: `tx_${id}_${v}`});
+    if (changed) {
       const stay = now.filter(x => !added.includes(x));
-      if (stay.length) await deliver('taskChanged', stay, taskData(id, a), {c, from});
+      if (stay.length) await deliver('taskChanged', stay, taskData(id, a), {from, key: `th_${id}_${v}`});
     }
   }
   async function onProblem(id, b, a) {
-    if (!a) return;
+    if (!a || (b && !(b.status !== 'resolved' && a.status === 'resolved'))) return;
     const c = await ctx(), from = a.updatedBy || a.by || null;
     const data = {kindId: a.kind || '', tree: a.tree ? treeCode(a.tree) : siteName(c, a.site), page: 'problems', params: {id}};
     if (!b) return deliver('problemNew', [...managersOf(c, [a.site]), ...mgmt(c)], data, {c, from: a.by, key: `pn_${id}`});
     if (b.status !== 'resolved' && a.status === 'resolved') return deliver('problemDone', [a.by], data, {c, from: a.resolvedBy || from, key: `pd_${id}`});
   }
   async function onReview(id, b, a) {
-    if (!a) return;
+    if (!a || (b && !(b.status === 'open' && a.status !== 'open'))) return;
     const c = await ctx(), data = {tree: treeCode(a.tree), page: 'reviews'};
     // several changes to one tree in one go give one notice
     if (!b) return deliver('review', [...managersOf(c, [a.site]), ...mgmt(c)], data, {c, from: a.by, key: `rv_${a.tree}_${Math.floor((a.at || Date.now()) / 120000)}`});
@@ -186,7 +192,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const bal = moves.docs.reduce((s, d) => s + eff(d.data()), 0), before = bal - eff(a) + eff(b), low = +it.low;
     if (!(before > low && bal <= low)) return;
     const to = active(c).filter(u => perm(c, u, 'stock', ['superadmin', 'management', 'manager'])).map(u => u.id);
-    await deliver('lowStock', to, {item: it.name || '', n: Math.round(bal * 1000) / 1000, u: it.unit || '', page: 'stock'}, {c, from: (a && (a.updatedBy || a.by)) || null, key: `ls_${itemId}_${Date.now()}`});
+    await deliver('lowStock', to, {item: it.name || '', n: Math.round(bal * 1000) / 1000, u: it.unit || '', page: 'stock'}, {c, from: (a && (a.updatedBy || a.by)) || null, key: `ls_${itemId}_${id}_${(a && a.updatedAt) || ''}`});
   }
   // SMS login trouble: Super Admin hears at most once an hour
   async function onLoginTrouble(cat, ref) {
@@ -222,7 +228,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const day = today(), yday = dayAdd(day, -1);
     if (!opts.force) {
       const at = K.mins(c.cfg.morning || K.DEFAULTS.morning), m = minuteNow();
-      if (at == null || m < at || m >= at + 30) return 'not now';
+      if (at == null || m < at || m >= at + 180) return 'not now';
       const ok = await db.runTransaction(async tx => { const r = db.doc(`notifMarks/morning-${day}`), s = await tx.get(r); if (s.exists) return false; tx.set(r, {at: Date.now()}); return true; });
       if (!ok) return 'done already';
     }
@@ -231,7 +237,11 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     for (const tk of open) {
       const last = tk.due && tk.due > tk.date ? tk.due : tk.date;
       if (tk.date <= day && last >= day) for (const u of tk.assignees || []) count[u] = (count[u] || 0) + 1;
-      if (last === yday) await deliver('taskOverdue', [...(tk.assignees || []), ...managersOf(c, sitesOf(tk)), ...mgmtFor(c, tk)], taskData(tk.id, tk, 'task'), {c, key: `to_${tk.id}_${yday}`});
+      if (last === yday) {
+        const doers = (tk.assignees || []).filter(u => c.byId[u] && c.byId[u].role === 'worker');
+        await deliver('taskOverdue', doers, taskData(tk.id, tk), {c, key: `to_${tk.id}_${yday}`});
+        await deliver('taskOverdue', [...(tk.assignees || []), ...managersOf(c, sitesOf(tk)), ...mgmtFor(c, tk)].filter(u => !doers.includes(u)), taskData(tk.id, tk, 'task'), {c, key: `to_${tk.id}_${yday}`});
+      }
     }
     for (const [uid, n] of Object.entries(count)) await deliver('todayWork', [uid], {n, page: 'work'}, {c, key: `tw_${day}`});
     const sent = (await db.collection('tasks').where('status', '==', 'submitted').get()).docs.map(d => d.data()).filter(x => !x.deleted);

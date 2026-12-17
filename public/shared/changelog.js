@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.26', date: '2026-12-17', items: {
+    'zh-Hans': ["通知更稳：同一件事不会重复通知；刚加入的人被派工作也马上收到；早上提醒就算晚了一点也照样会发；工人点「工作过了截止日」会打开自己的工作页。", "设定：还没保存的更改（通知、测量项目）不会因为别人刚好更新资料而被清掉。"],
+    'zh-Hant': ["通知更穩：同一件事不會重複通知；剛加入的人被派工作也馬上收到；早上提醒就算晚了一點也照樣會發；工人點「工作過了截止日」會打開自己的工作頁。", "設定：還沒保存的更改（通知、測量項目）不會因為別人剛好更新資料而被清掉。"],
+    en: ["Notifications are steadier: one event never gives two notices; a person added a moment ago still gets new work; the morning reminder still goes out if it runs a little late; a worker tapping a 'past its last day' notice opens their own work page.", "Settings: changes not saved yet (notifications, measurement items) are no longer wiped when other data happens to update."],
+    ms: ["Pemberitahuan lebih stabil: satu perkara tidak memberi dua notis; orang yang baru ditambah tetap dapat kerja baharu; peringatan pagi tetap dihantar walaupun lewat sedikit; pekerja yang mengetik notis 'lewat tarikh akhir' membuka halaman kerja sendiri.", "Tetapan: perubahan yang belum disimpan (pemberitahuan, item ukuran) tidak lagi hilang apabila data lain dikemas kini."],
+  }},
   {v: '1.4.25', date: '2026-12-17', items: {
     'zh-Hans': ["我的资料：「我的通知」移到名字下面，一打开就看得到。"],
     'zh-Hant': ["我的資料：「我的通知」移到名字下面，一打開就看得到。"],
