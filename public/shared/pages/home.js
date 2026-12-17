@@ -35,7 +35,7 @@
     // my own work (managers can be given work too)
     App.watch('tasks', {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 120)]]}, l => { mine = l.filter(x => x.status !== 'cancelled'); draw(); });
     if (mgr) {
-      App.watch('tasks', TaskOps.query(DP.addDays(today, -L.MAX_DAYS), tmr), l => { all = l.filter(x => x.status !== 'cancelled'); draw(); });
+      TaskOps.watch(DP.addDays(today, -L.MAX_DAYS), tmr, l => { all = l.filter(x => x.status !== 'cancelled'); draw(); });
       App.watch('tasks', {noRows: true, where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.siteIn()]])]}, l => { reviews = l.length; App.badge('tasks', l.length); draw(); });
       App.watch('problems', {where: [['status', '==', 'open']]}, l => { const my = App.mySites(); probs = l.filter(x => my.includes(x.site)); App.badge('problems', probs.length); draw(); });   // open ones only (resolved ones pile up over the years)
     }

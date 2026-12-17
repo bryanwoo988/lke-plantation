@@ -88,16 +88,16 @@
       if (st.view === 'cal') {
         const [a, b] = grid();
         q('[data-tcal]').innerHTML = '<div class="center"><div class="spin"></div></div>'; q('[data-cday]').innerHTML = '';
-        un = App.watch('tasks', TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b), l => { ctasks = l.filter(x => x.status !== 'cancelled' && x.date <= b && L.dueOf(x) >= a); draw(); });
+        un = TaskOps.watch(DP.addDays(a, -L.MAX_DAYS), b, l => { ctasks = l.filter(x => x.status !== 'cancelled' && x.date <= b && L.dueOf(x) >= a); draw(); });
         return;
       }
       const [a, b] = RANGES[st.range]();
       q('[data-list]').innerHTML = '<div class="center"><div class="spin"></div></div>';
       // look back far enough to catch tasks that started earlier and still run (or are overdue) in this range
-      un = App.watch('tasks', TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b), l => { tasks = l.filter(x => x.status !== 'cancelled' && (st.range === 'upcoming' ? x.date >= a : L.inRange(x, a, b))); draw(); });   // 接下来: only work that has not started yet
+      un = TaskOps.watch(DP.addDays(a, -L.MAX_DAYS), b, l => { tasks = l.filter(x => x.status !== 'cancelled' && (st.range === 'upcoming' ? x.date >= a : L.inRange(x, a, b))); draw(); });   // 接下来: only work that has not started yet
       rangeEnd = b;
       const upEnd = RANGES.upcoming()[1];
-      if (st.range !== 'upcoming' && b < upEnd) unUp = App.watch('tasks', TaskOps.query(DP.addDays(b, 1), upEnd), l => { later = l.filter(x => x.status !== 'cancelled' && x.date > rangeEnd); draw(); });
+      if (st.range !== 'upcoming' && b < upEnd) unUp = TaskOps.watch(DP.addDays(b, 1), upEnd, l => { later = l.filter(x => x.status !== 'cancelled' && x.date > rangeEnd); draw(); });
     }
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(() => { if (!el.isConnected || !q('[data-tabs]')) return; st.view === 'cal' ? drawCal() : draw0(); }, 40); }   // many snapshots in a row draw once; not after the page was left
     function draw0() {

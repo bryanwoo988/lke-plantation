@@ -13,6 +13,17 @@
     else if (!App.isMgmt()) { const s = App.mySites(); if (s.length && s.length <= 30) w.push(['site', 'in', s]); }
     return {where: w};
   }
+  // the same, live: a manager who has only some gardens also sees work given to him in another garden
+  // (e.g. 补录 by Super Admin), so his own work never goes missing from his list
+  function watch(from, to, cb) {
+    const s = App.isManager() && !App.isMgmt() ? App.mySites() : [];
+    if (!s.length || s.length > 30) return App.watch('tasks', query(from, to), cb);
+    let a = null, b = null;
+    const both = () => { if (!a || !b) return; const m = new Map(a.map(x => [x.id, x])); b.forEach(x => m.set(x.id, x)); cb([...m.values()]); };
+    const u1 = App.watch('tasks', query(from, to), l => { a = l; both(); });
+    const u2 = App.watch('tasks', {where: [['date', '>=', from], ['date', '<=', to], ['assignees', 'array-contains', me()]]}, l => { b = l; both(); });
+    return () => { u1(); u2(); };
+  }
 
   async function create(d) {
     const ty = App.typeOf(d.type);
@@ -212,5 +223,5 @@
     const added = (patch.assignees || []).filter(u => !(tk.assignees || []).includes(u));
   }
 
-  window.TaskOps = {query, create, start, finish, openSession, addEntry, failedRows, dropFailed, removeEntry, missing, submit, approve, ret, cancel, editEntry, editValues, editTask, gps, slim};
+  window.TaskOps = {query, watch, create, start, finish, openSession, addEntry, failedRows, dropFailed, removeEntry, missing, submit, approve, ret, cancel, editEntry, editValues, editTask, gps, slim};
 })();

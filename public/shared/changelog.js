@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.41', date: '2026-12-18', items: {
+    'zh-Hans': ["主管只负责部分园地时，派给他、但在别的园地的工作（例如超级管理员补录的旧工作）以前在工人 app 的工作页和首页看不到，现在选「全部园地」就会显示。"],
+    'zh-Hant': ["主管只負責部分園地時，派給他、但在別的園地的工作（例如超級管理員補錄的舊工作）以前在工人 app 的工作頁和首頁看不到，現在選「全部園地」就會顯示。"],
+    en: ["A manager who has only some gardens now also sees work given to him in another garden (for example old work filled in by Super Admin) on the Tasks page and home of the workers app; pick All sites to see it."],
+    ms: ["Pengurus yang hanya ada sebahagian kebun kini turut nampak kerja yang diberi kepadanya di kebun lain (contohnya kerja lama yang diisi oleh Super Admin) di halaman Tugas dan laman utama aplikasi pekerja; pilih Semua tapak untuk melihatnya."],
+  }},
   {v: '1.4.40', date: '2026-12-17', items: {
     'zh-Hans': ["登录页不会再上下滑动：内容放不下时照片会变矮，整页刚好放进屏幕（输入验证码那一步也一样）。语言按钮固定在右上角，一直看得到。"],
     'zh-Hant': ["登錄頁不會再上下滑動：內容放不下時照片會變矮，整頁剛好放進屏幕（輸入驗證碼那一步也一樣）。語言按鈕固定在右上角，一直看得到。"],
