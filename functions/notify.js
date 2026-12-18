@@ -98,7 +98,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const from = n.from && c.byId[n.from];
     d.who = (from && from.name) || n.fromName || '';
     if (n.kind === 'taskChanged') d.what = changeText(d, w, lang);
-    if (n.kind === 'taskMsg' && d.photo && !d.msg) d.msg = w.chatPhotoMsg || '📷';
+    if ((n.kind === 'taskMsg' || n.kind === 'chatReact') && d.photo && !d.msg) d.msg = w.chatPhotoMsg || '📷';
     return fill(w['nf_' + n.kind] || '', d).slice(0, 180);
   }
   const appOf = u => MGMT.includes(u.role) ? 'management' : 'workers';
@@ -199,6 +199,17 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const to = [...(tk.assignees || []), tk.by, ...managersOf(c, sitesOf(tk)), ...earlier];
     const msg = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 100);
     await deliver('taskMsg', to, u => ({typeId: tk.type || '', msg, photo: !msg, page: may(c, u, 'assign') ? 'task' : 'work', params: {id: m.task, chat: '1'}}), {c, from: m.by, key: `tm_${id}`});
+  }
+  // someone put an emoji on a message (Bryan 12-18): only the one who wrote it hears, once per person and emoji
+  async function onTaskMsgReact(id, b, a) {
+    if (!a || !b || a.gone || !a.task) return;
+    const was = b.rx || {}, now = a.rx || {};
+    const who = Object.keys(now).filter(k => now[k] && now[k] !== was[k] && k !== a.by);
+    if (!who.length) return;
+    const s = await db.doc(`tasks/${a.task}`).get(); if (!s.exists) return;
+    const tk = s.data(), c = await ctx();
+    const msg = String(a.text || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    for (const k of who) await deliver('chatReact', [a.by], u => ({emoji: now[k], msg, photo: !msg, page: may(c, u, 'assign') ? 'task' : 'work', params: {id: a.task, chat: '1'}}), {c, from: k, key: `rx_${id}_${k}_${now[k]}`});
   }
   async function onProblem(id, b, a) {
     if (!a || (b && !(b.status !== 'resolved' && a.status === 'resolved'))) return;
@@ -329,5 +340,5 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   }
   async function tick(opts) { const c = await ctx(true); const later = await sendLater(c); const m = await morning(c, opts); return {later, morning: m}; }
 
-  return {deliver, onNotice, onTask, onTaskMsg, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
+  return {deliver, onNotice, onTask, onTaskMsg, onTaskMsgReact, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
 };

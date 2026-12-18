@@ -118,14 +118,40 @@ service cloud.firestore {
       let tk = get(/databases/$(database)/documents/tasks/$(t)).data;
       return uid() in tk.get('assignees', []) || uid() in tk.get('doneBy', []) || tk.get('by', '') == uid();
     }
+    function chatOk(t) { return staffPerm('assign') || staffPerm('review') || chatTask(t); }
+    function rxOk() {   // one emoji per person: a person sets or takes away only their own
+      let nx = request.resource.data.get('rx', {});
+      return nx.diff(resource.data.get('rx', {})).affectedKeys().hasOnly([uid()]) &&
+        (!(uid() in nx) || (nx[uid()] is string && nx[uid()].size() <= 8));
+    }
     match /taskMsgs/{d} {
       allow read: if signedIn();
+      // at: the writer's clock; not later than now (it sets how long the message may be edited)
       allow create: if signedIn() && request.resource.data.by == uid() && request.resource.data.task is string &&
+        request.resource.data.at is number && request.resource.data.at < request.time.toMillis() + 600000 &&
         request.resource.data.text is string && request.resource.data.text.size() <= 1000 &&
         (request.resource.data.text.size() > 0 || request.resource.data.get('ph', false) == true) &&
-        (staffPerm('assign') || staffPerm('review') || chatTask(request.resource.data.task));
-      allow update: if signedIn() && resource.data.by == uid() && onlyChanges(['photos']);   // the photo's address once it is uploaded
-      allow delete: if signedIn() && resource.data.by == uid();
+        request.resource.data.get('gone', false) == false && chatOk(request.resource.data.task);
+      allow update: if signedIn() && (
+        // the photo's address once it is uploaded
+        (resource.data.by == uid() && resource.data.get('gone', false) != true && onlyChanges(['photos'])) ||
+        // edit own text within 15 minutes (a minute more for slow phones)
+        (resource.data.by == uid() && resource.data.get('gone', false) != true && onlyChanges(['text', 'edited']) &&
+          request.resource.data.text is string && request.resource.data.text.size() <= 1000 &&
+          (request.resource.data.text.size() > 0 || resource.data.get('ph', false) == true) &&
+          request.time.toMillis() - resource.data.at < 960000) ||
+        // delete own: the message stays as "deleted", its words and photos go
+        (resource.data.by == uid() && onlyChanges(['gone', 'text', 'photos', 'ph', 'rx', 'edited']) &&
+          request.resource.data.gone == true && request.resource.data.text == '' && !('photos' in request.resource.data)) ||
+        // emoji
+        (resource.data.get('gone', false) != true && onlyChanges(['rx']) && rxOk() && chatOk(resource.data.task)));
+      allow delete: if false;
+    }
+    // who has seen a task's talk: seen.<uid> = {at: the newest message they saw, t: when}; each person writes only their own
+    match /chatSeen/{t} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.seen.keys().hasOnly([uid()]);
+      allow update: if signedIn() && onlyChanges(['seen']) && request.resource.data.seen.diff(resource.data.get('seen', {})).affectedKeys().hasOnly([uid()]);
     }
     match /siteDays/{d} {
       allow read: if signedIn();

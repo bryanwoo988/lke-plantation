@@ -657,35 +657,134 @@
 
   // talk under a task (Bryan 12-18): text and photos, newest at the bottom; follows the messages live.
   // One per page: make it in render(), put chat.html() in the page and call chat.mount(el) after each draw.
-  C.chat = taskId => {
-    const {esc, t} = DP, {icon, fmt, toast} = DPUI;
-    let msgs = null, draft = '', file = null, fileUrl = '', root = null, showAll = false;
+  // getTask (optional) gives the task, for the ticks: ✓ sent, ✓✓ someone saw it, blue ✓✓ everyone on the task saw it.
+  // Tap or hold a message for the menu: emoji, copy, edit (own, 15 min), who saw it (own), delete (own; it stays as "deleted").
+  const CHAT_EMO = ['👍', '❤️', '😂', '😮', '🙏', '✅'], EDIT_MS = 15 * 60000;
+  C.chat = (taskId, getTask) => {
+    const {esc, t} = DP, {icon, fmt, toast, sheet, ask, menu} = DPUI;
+    let msgs = null, seen = {}, draft = '', file = null, fileUrl = '', root = null, showAll = false, sentNow = false, seenSent = 0, seenT = null;
+    // the reader's place in the list and whether they were typing: kept when the page around the talk is drawn again
+    let pos = null, typing = false, newBelow = false, sending = false;
     const dropFile = () => { if (fileUrl) try { URL.revokeObjectURL(fileUrl); } catch (e) {} file = null; fileUrl = ''; };
     App.keep(dropFile);
     App.keep(DPStore.watch('taskMsgs', l => { msgs = l.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); paint(); }, {where: [['task', '==', taskId]]}, () => { msgs = msgs || []; paint(); }));
+    App.keep(DPStore.watchDoc('chatSeen', taskId, d => { seen = (d && d.seen) || {}; paint(); }, () => {}));
     const me = () => App.user.uid;
+    const nameOf = (uid, nm) => DP.uname(nm) || App.userName(uid);
+    // who should see a message: the workers on the task and the one who gave it out (not the writer)
+    const need = m => { const tk = getTask && getTask(); return tk ? [...new Set([...(tk.assignees || []), tk.by].filter(u => u && u !== m.by))] : []; };
+    const sawIt = m => Object.keys(seen).filter(u => u !== m.by && seen[u] && (seen[u].at || 0) >= (m.at || 0));
+    const tick = m => {
+      if (m._pend) return `<span class="cm-tk" title="${esc(t('chatSending'))}">${icon('clock')}</span>`;
+      const saw = sawIt(m), n = need(m), all = n.length && n.every(u => saw.includes(u));
+      return all ? `<span class="cm-tk all" title="${esc(t('chatSeenAll'))}">${icon('check2')}</span>`
+        : saw.length ? `<span class="cm-tk" title="${esc(t('chatSeenSome'))}">${icon('check2')}</span>`
+        : `<span class="cm-tk" title="${esc(t('chatSent'))}">${icon('check')}</span>`;
+    };
+    const rxLine = m => {
+      const rx = m.rx || {}, by = {};
+      for (const u in rx) if (rx[u]) (by[rx[u]] = by[rx[u]] || []).push(u);
+      const keys = Object.keys(by); if (!keys.length) return '';
+      return `<button type="button" class="cm-rx" data-cmrx="${esc(m.id)}">${keys.map(e => `<span class="${by[e].includes(me()) ? 'on' : ''}">${esc(e)}${by[e].length > 1 ? ` ${by[e].length}` : ''}</span>`).join('')}</button>`;
+    };
     const bubble = m => {
-      const mine = m.by === me(), ps = photoList(m);
-      return `<div class="cm${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${mine ? '' : `<b class="cm-n">${esc(DP.uname(m.name) || App.userName(m.by))}</b>`}
+      const mine = m.by === me(), ps = m.gone ? [] : photoList(m);
+      const head = mine ? '' : `<b class="cm-n">${esc(nameOf(m.by, m.name))}</b>`;
+      if (m.gone) return `<div class="cm gone${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}<p>${icon('x')} ${esc(t('chatGone'))}</p><small>${esc(fmt.dt(m.at))}</small></div>`;
+      return `<div class="cm${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}
         ${ps.length ? `<div class="cm-ph">${ps.map(p => { const src = C.photoSrc(p); return `<button type="button" class="cm-img" data-cmph="${esc(p.id)}">${src ? `<img src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}</button>`; }).join('')}</div>` : ''}
-        ${m.text ? `<p>${esc(m.text)}</p>` : ''}<small>${esc(fmt.dt(m.at))}${mine ? `<button type="button" class="cm-del" data-cmdel="${esc(m.id)}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</small></div>`;
+        ${m.text ? `<p>${esc(m.text)}</p>` : ''}<small>${m.edited ? `<i>${esc(t('chatEdited'))}</i>` : ''}${esc(fmt.dt(m.at))}${mine ? tick(m) : ''}</small>${rxLine(m)}</div>`;
     };
     const html = () => {
       const l = msgs || [], shown = showAll ? l : l.slice(-60);
       return `<div class="card chat" data-chat><div class="card-h"><h3>${icon('chat')} ${esc(t('chatTitle'))}</h3>${l.length ? `<span class="pill">${l.length}</span>` : ''}</div>
         ${l.length > shown.length ? `<button type="button" class="btn sm line" data-cmall>${esc(t('showAll'))}</button>` : ''}
-        <div class="cms">${msgs === null ? '<div class="spin"></div>' : l.length ? shown.map(bubble).join('') : `<p class="muted sm">${esc(t('chatEmpty'))}</p>`}</div>
+        <div class="cmwrap"><div class="cms">${msgs === null ? '<div class="spin"></div>' : l.length ? shown.map(bubble).join('') : `<p class="muted sm">${esc(t('chatEmpty'))}</p>`}</div>${newBelow ? `<button type="button" class="cm-new" data-cmnew>${esc(t('chatNew'))} ${icon('chevD')}</button>` : ''}</div>
         <form class="cmform" novalidate>${fileUrl ? `<div class="cmfile"><img src="${esc(fileUrl)}" alt=""><button type="button" class="btn ghost sm ico" data-cmfx aria-label="${esc(t('delete'))}">${icon('x')}</button></div>` : ''}
           <div class="cmrow"><label class="btn line ico cmcam" aria-label="${esc(t('addPhoto'))}">${icon('camera')}<input type="file" accept="image/*" hidden data-cmin></label>
           <textarea name="cm" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}">${esc(draft)}</textarea>
-          <button class="btn primary ico" data-cmsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div></form></div>`;
+          <button class="btn primary ico" data-cmsend${sending ? ' disabled' : ''} aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div></form></div>`;
     };
-    const toBottom = () => { const b = root && root.querySelector('.cms'); if (b) b.scrollTop = b.scrollHeight; };
+    const cmsBox = () => root && root.querySelector('[data-chat] .cms');
+    const keepPos = () => { const b = cmsBox(); if (b && b.clientHeight) pos = {top: b.scrollTop, end: b.scrollHeight - b.scrollTop - b.clientHeight < 40}; };
+    const toBottom = () => { const b = cmsBox(); if (b) b.scrollTop = b.scrollHeight; };
+    let lastCount = -1;
     function paint() {
       const box = root && root.querySelector('[data-chat]'); if (!box) return;
       const ta = box.querySelector('textarea'), focused = ta && document.activeElement === ta;
-      box.outerHTML = html(); wire(); toBottom();
-      if (focused) { const n = root.querySelector('[data-chat] textarea'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+      // keep the reader's place: go to the bottom only when they were there already or just sent; a message coming in
+      // while they read further up shows "new messages ↓" instead of pulling the list away
+      const ob = box.querySelector('.cms'), atEnd = !ob || ob.scrollHeight - ob.scrollTop - ob.clientHeight < 40, top = ob ? ob.scrollTop : 0;
+      const n = (msgs || []).length, grew = lastCount >= 0 && n > lastCount; lastCount = n;
+      if (grew && !atEnd && !sentNow) newBelow = true;
+      if (atEnd || sentNow) newBelow = false;
+      box.outerHTML = html(); wire();
+      if (atEnd || sentNow) toBottom(); else { const b = cmsBox(); if (b) b.scrollTop = top; }
+      sentNow = false; keepPos();
+      if (focused) { const x = root.querySelector('[data-chat] textarea'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }
+      markSeen();
+    }
+    // seen: the talk is on the screen while the app is open; written once per newer message
+    function markSeen() {
+      clearTimeout(seenT);
+      seenT = setTimeout(() => {
+        const b = cmsBox(); if (!b || !msgs || !msgs.length || document.visibilityState !== 'visible') return;
+        const r = b.getBoundingClientRect(); if (r.bottom < 40 || r.top > innerHeight - 40) return;
+        const newest = Math.max(...msgs.filter(m => !m._pend).map(m => m.at || 0)), mine = (seen[me()] && seen[me()].at) || 0;
+        if (!newest || newest <= mine || newest <= seenSent) return;
+        seenSent = newest;
+        DPStore.set('chatSeen', taskId, {seen: {[me()]: {at: newest, t: Date.now()}}}).catch(() => { seenSent = 0; });
+      }, 600);
+    }
+    const onLook = () => markSeen();
+    addEventListener('scroll', onLook, true); document.addEventListener('visibilitychange', onLook);
+    App.keep(() => { removeEventListener('scroll', onLook, true); document.removeEventListener('visibilitychange', onLook); clearTimeout(seenT); });
+
+    const find = id => (msgs || []).find(x => x.id === id);
+    const copyText = async txt => {
+      try { await navigator.clipboard.writeText(txt); }
+      catch (e) { const a = document.createElement('textarea'); a.value = txt; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (er) {} a.remove(); }
+      toast(t('chatCopied'));
+    };
+    function editSheet(m) {
+      const s = sheet({title: t('chatEditTitle'), body: `<textarea name="et" rows="4" maxlength="1000" class="cm-edit">${esc(m.text || '')}</textarea><p class="muted sm">${esc(t('chatEditNote'))}</p>`,
+        foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-go>${esc(t('save'))}</button>`});
+      const ta = s.q('[name=et]'); setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 60);
+      s.q('[data-go]').onclick = () => {
+        const text = ta.value.trim();
+        if (!text && !photoList(m).length) return ta.focus();
+        if (Date.now() - (m.at || 0) > EDIT_MS) { s.close(); return toast(t('chatEditLate'), true); }
+        s.close();
+        if (text !== (m.text || '')) DPStore.set('taskMsgs', m.id, {text, edited: Date.now()}).catch(() => toast(t('saveFail'), true));
+      };
+    }
+    function seenSheet(m) {
+      const saw = sawIt(m).sort((a, b) => (seen[a].t || 0) - (seen[b].t || 0)), not = need(m).filter(u => !saw.includes(u));
+      const row = (u, sub) => `<div class="li"><span class="l-main"><b>${esc(App.userName(u))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
+      sheet({title: t('chatSeenBy'), body: `<div class="stack">
+        <div class="field"><span>${icon('check2')} ${esc(t('chatSeenList'))} (${saw.length})</span><div class="list">${saw.length ? saw.map(u => row(u, fmt.dt(seen[u].t))).join('') : `<p class="muted sm">${esc(t('chatSeenNone'))}</p>`}</div></div>
+        ${not.length ? `<div class="field"><span>${esc(t('chatNotSeen'))} (${not.length})</span><div class="list">${not.map(u => row(u)).join('')}</div></div>` : ''}</div>`});
+    }
+    function rxSheet(m) {
+      const rx = m.rx || {}, who = Object.keys(rx).filter(u => rx[u]);
+      sheet({title: t('chatReacts'), body: `<div class="list">${who.map(u => `<div class="li"><span class="cm-rxe">${esc(rx[u])}</span><span class="l-main"><b>${esc(App.userName(u))}</b></span></div>`).join('')}</div>`});
+    }
+    function openMenu(el, m) {
+      if (!m || m.gone) return;
+      const mine = m.by === me(), cur = (m.rx || {})[me()];
+      const items = [{html: `<div class="cm-emo">${CHAT_EMO.map(e => `<button type="button" data-id="rx:${e}" class="${cur === e ? 'on' : ''}">${e}</button>`).join('')}</div>`}];
+      if (m.text) items.push({id: 'copy', icon: 'copy', label: t('chatCopy')});
+      if (mine && !m._pend && Date.now() - (m.at || 0) < EDIT_MS) items.push({id: 'edit', icon: 'edit', label: t('edit')});
+      if (mine && !m._pend) items.push({id: 'seen', icon: 'check2', label: t('chatSeenBy')});
+      if (mine) items.push({sep: true}, {id: 'del', icon: 'trash', label: t('delete'), danger: true});
+      menu(el, items, async id => {
+        if (id.startsWith('rx:')) { const e = id.slice(3); return DPStore.set('taskMsgs', m.id, {rx: {[me()]: cur === e ? DPStore.del() : e}}).catch(() => toast(t('saveFail'), true)); }
+        if (id === 'copy') return copyText(m.text);
+        if (id === 'edit') return editSheet(m);
+        if (id === 'seen') return seenSheet(m);
+        if (id === 'del' && await ask(t('chatDelAsk'), {danger: true, ok: t('delete')}))
+          DPStore.set('taskMsgs', m.id, {gone: true, text: '', photos: DPStore.del(), ph: DPStore.del(), rx: DPStore.del(), edited: DPStore.del()}).catch(() => toast(t('saveFail'), true));
+      });
     }
     function wire() {
       const box = root && root.querySelector('[data-chat]'); if (!box) return;
@@ -693,22 +792,51 @@
       const ta = box.querySelector('textarea');
       const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
       ta.oninput = () => { draft = ta.value; grow(); }; grow();
+      ta.onfocus = () => { typing = true; }; ta.onblur = () => { setTimeout(() => { if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest('[data-chat]')) typing = false; }, 0); };
       const all = box.querySelector('[data-cmall]'); if (all) all.onclick = () => { showAll = true; paint(); };
       box.querySelector('[data-cmin]').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; dropFile(); file = f; try { fileUrl = URL.createObjectURL(f); } catch (er) {} paint(); };
       const fx = box.querySelector('[data-cmfx]'); if (fx) fx.onclick = () => { dropFile(); paint(); };
-      box.querySelectorAll('[data-cmph]').forEach(b => b.onclick = () => { const m = (msgs || []).find(x => x.id === b.closest('[data-cm]').dataset.cm); if (m) C.viewer(photoList(m), b.dataset.cmph, {title: DP.uname(m.name) || ''}); });
-      box.querySelectorAll('[data-cmdel]').forEach(b => b.onclick = async () => { if (await DPUI.ask(t('chatDelAsk'), {danger: true, ok: t('delete')})) DPStore.remove('taskMsgs', b.dataset.cmdel).catch(() => toast(t('saveFail'), true)); });
+      // messages: a photo opens the viewer, the emoji line lists who; anything else on a message opens its menu (tap, hold or right-click)
+      const cms = box.querySelector('.cms'); let hold = null, sx = 0, sy = 0, swallow = 0;
+      cms.addEventListener('scroll', () => { keepPos(); if (newBelow && pos && pos.end) { newBelow = false; const nb = box.querySelector('[data-cmnew]'); if (nb) nb.remove(); } }, {passive: true});
+      const nb = box.querySelector('[data-cmnew]'); if (nb) nb.onclick = () => { newBelow = false; nb.remove(); cms.scrollTo({top: cms.scrollHeight, behavior: 'smooth'}); };
+      const stop = () => { clearTimeout(hold); hold = null; };
+      cms.addEventListener('pointerdown', e => {
+        const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmrx]')) return;   // holding a photo opens the menu too (a photo-only message has nothing else)
+        sx = e.clientX; sy = e.clientY; stop();
+        hold = setTimeout(() => { hold = null; if (Date.now() < swallow) return; swallow = Date.now() + 800; if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} openMenu(b, find(b.dataset.cm)); }, 450);
+      });
+      cms.addEventListener('pointermove', e => { if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop(); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => cms.addEventListener(k, stop));
+      cms.addEventListener('contextmenu', e => { const b = e.target.closest('[data-cm]'); if (!b) return; e.preventDefault(); stop(); if (Date.now() < swallow) return; swallow = Date.now() + 800; openMenu(b, find(b.dataset.cm)); });
+      cms.addEventListener('click', e => {
+        const ph = e.target.closest('[data-cmph]'), rx = e.target.closest('[data-cmrx]'), b = e.target.closest('[data-cm]');
+        if (!b) return;
+        const m = find(b.dataset.cm); if (!m) return;
+        if (Date.now() < swallow) return;   // the click that ends a hold
+        if (ph) return C.viewer(photoList(m), ph.dataset.cmph, {title: nameOf(m.by, m.name)});
+        if (rx) return rxSheet(m);
+        openMenu(b, m);
+      });
       box.querySelector('.cmform').onsubmit = async e => {
         e.preventDefault();
         const text = ta.value.trim(); if (!text && !file) return ta.focus();
-        const id = DP.newId(), f = file;
+        if (sending) return;
+        const id = DP.newId(), f = file; sending = true;
         try {
           await DPStore.set('taskMsgs', id, {task: taskId, by: me(), name: App.user.name || '', at: Date.now(), text, ...(f ? {ph: true} : {})});
           if (f) DPPhotos.add('taskMsgs', id, f).catch(() => toast(t('photoFail'), true));   // uploads in the background, also without signal
-        } catch (er) { return toast(t('chatFail'), true); }
-        draft = ''; dropFile(); ta.value = ''; paint();
+        } catch (er) { sending = false; return toast(t('chatFail'), true); }
+        sending = false; draft = ''; dropFile(); ta.value = ''; sentNow = true; paint();
       };
     }
-    return {html, mount(r) { root = r; wire(); toBottom(); }, focus() { const b = root && root.querySelector('[data-chat]'); if (b) b.scrollIntoView({block: 'start'}); }};
+    return {html, mount(r) {
+      root = r; wire();
+      const b = cmsBox(); if (b) { if (!pos || pos.end) toBottom(); else b.scrollTop = pos.top; }
+      if (msgs) lastCount = msgs.length;
+      keepPos();
+      if (typing) { const x = root.querySelector('[data-chat] textarea'); if (x && document.activeElement !== x) { x.focus({preventScroll: true}); x.setSelectionRange(x.value.length, x.value.length); } }
+      markSeen();
+    }, focus() { const b = root && root.querySelector('[data-chat]'); if (b) b.scrollIntoView({block: 'start'}); }};
   };
 })();

@@ -1,0 +1,20 @@
+# 1.4.51: talk: ticks, edit, delete, emoji
+nk_chatReact	ကျွန်ုပ်၏ မက်ဆေ့ချ်ပေါ် အီမိုဂျီ
+nf_chatReact	{who} {emoji} သင့်မက်ဆေ့ချ်- {msg}
+chatSending	ပို့နေသည် (လိုင်းမမိသေး)
+chatSent	ပို့ပြီး
+chatSeenSome	တစ်ယောက်ယောက် မြင်ပြီး
+chatSeenAll	အလုပ်ထဲမှ လူအားလုံး မြင်ပြီး
+chatGone	ဤမက်ဆေ့ချ်ကို ဖျက်ထားသည်
+chatEdited	ပြင်ထားသည်
+chatCopy	ကူးယူ
+chatCopied	ကူးယူပြီး
+chatEditTitle	မက်ဆေ့ချ် ပြင်ရန်
+chatEditNote	ပို့ပြီး မိနစ် 15 အတွင်း ပြင်နိုင်သည်။ အခြားသူများ "ပြင်ထားသည်" ဟု မြင်ရမည်။
+chatEditLate	မိနစ် 15 ကျော်သွားပြီ၊ ဤမက်ဆေ့ချ်ကို ထပ်ပြင်၍ မရတော့ပါ။
+chatSeenBy	ဘယ်သူ မြင်ပြီလဲ
+chatSeenList	မြင်ပြီး
+chatSeenNone	မည်သူမျှ မမြင်ရသေးပါ။
+chatNotSeen	မမြင်ရသေး
+chatReacts	အီမိုဂျီ
+chatNew	မက်ဆေ့ချ်အသစ်

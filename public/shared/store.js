@@ -129,7 +129,7 @@
     watch(c, cb, q, onErr) {
       const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); };
       const got = firstWait(c);
-      try { const un = build(c, q).onSnapshot({includeMetadataChanges: c === 'taskEntries'}, s => { got(); alive(s); cb(docs(s)); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
+      try { const un = build(c, q).onSnapshot({includeMetadataChanges: c === 'taskEntries' || c === 'taskMsgs'}   /* taskMsgs: the talk's clock turns into a tick when the server has it */, s => { got(); alive(s); cb(docs(s)); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
       catch (e) { got(); setTimeout(() => fail(e), 0); return () => {}; }   // later, so a page still being drawn is not called back half-made
     },
     async list(c, q) { return docs(await again(() => build(c, q).get())); },

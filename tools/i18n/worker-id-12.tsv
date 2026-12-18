@@ -1,0 +1,20 @@
+# 1.4.51: talk: ticks, edit, delete, emoji
+nk_chatReact	Emoji pada pesan saya
+nf_chatReact	{who} {emoji} pesan Anda: {msg}
+chatSending	Sedang dikirim (belum ada sinyal)
+chatSent	Terkirim
+chatSeenSome	Sudah dilihat
+chatSeenAll	Semua di pekerjaan sudah melihat
+chatGone	Pesan ini sudah dihapus
+chatEdited	diedit
+chatCopy	Salin
+chatCopied	Disalin
+chatEditTitle	Edit pesan
+chatEditNote	Pesan bisa diubah dalam 15 menit setelah dikirim. Orang lain melihat "diedit".
+chatEditLate	Sudah lebih dari 15 menit; pesan ini tidak bisa diubah lagi.
+chatSeenBy	Siapa yang melihat
+chatSeenList	Sudah melihat
+chatSeenNone	Belum ada yang melihat.
+chatNotSeen	Belum melihat
+chatReacts	Emoji
+chatNew	Pesan baru

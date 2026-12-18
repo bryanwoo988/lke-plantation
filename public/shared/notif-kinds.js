@@ -17,6 +17,7 @@
     {id: 'remind', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'must', management: 'must'}, lock: ROLES},
     // a message under a task: everyone who follows that task (not must)
     {id: 'taskMsg', group: 'work', roles: ROLES, def: {worker: 'on', manager: 'on', management: 'on'}},
+    {id: 'chatReact', group: 'work', roles: ROLES, def: {worker: 'on', manager: 'on', management: 'on'}},
     {id: 'taskCancelled', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'must', management: 'on'}, lock: ['worker', 'manager'], sw: 'mgmtChanges'},
     {id: 'taskReturned', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'on', management: 'on'}},
     {id: 'taskApproved', group: 'work', roles: ROLES, def: {worker: 'on', manager: 'on', management: 'on'}},

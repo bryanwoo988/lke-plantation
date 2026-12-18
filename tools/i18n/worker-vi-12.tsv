@@ -1,0 +1,20 @@
+# 1.4.51: talk: ticks, edit, delete, emoji
+nk_chatReact	Biểu tượng trên tin nhắn của tôi
+nf_chatReact	{who} {emoji} tin nhắn của bạn: {msg}
+chatSending	Đang gửi (chưa có sóng)
+chatSent	Đã gửi
+chatSeenSome	Đã có người xem
+chatSeenAll	Mọi người trong việc đã xem
+chatGone	Tin nhắn này đã bị xóa
+chatEdited	đã sửa
+chatCopy	Sao chép
+chatCopied	Đã sao chép
+chatEditTitle	Sửa tin nhắn
+chatEditNote	Có thể sửa tin nhắn trong 15 phút sau khi gửi. Người khác sẽ thấy "đã sửa".
+chatEditLate	Đã quá 15 phút; không thể sửa tin nhắn này nữa.
+chatSeenBy	Ai đã xem
+chatSeenList	Đã xem
+chatSeenNone	Chưa có ai xem.
+chatNotSeen	Chưa xem
+chatReacts	Biểu tượng
+chatNew	Tin nhắn mới

@@ -9,7 +9,7 @@
 
   App.page('work', {title: 'doTask', icon: 'tasks', nav: 'home', render(el, p) {
     let tk, tickT = null, busy = false, chatJump = !!p.chat;
-    const chat = PC.chat(p.id);   // talk under this task (opened from a message notice: the page goes to it)
+    const chat = PC.chat(p.id, () => tk);   // talk under this task (opened from a message notice: the page goes to it)
     const keepForm = {};
     let keepMats = null;
     let rowFile = null, rowUrl = '';   // the photo taken for the tree being recorded (kept while the screen redraws)

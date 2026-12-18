@@ -1628,15 +1628,36 @@ div.dbx{padding:0}
 /* talk under a task */
 .chat .cms{display:flex;flex-direction:column;gap:8px;max-height:440px;overflow:auto;padding:2px 2px 8px;overscroll-behavior:contain}
 .chat .cm{flex:none;align-self:flex-start;max-width:82%;background:var(--surface-2);border-radius:16px 16px 16px 4px;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
-.chat .cm.mine{align-self:flex-end;background:var(--accent);color:var(--on-accent);border-radius:16px 16px 4px 16px}.chat .cm.mine small,.chat .cm.mine .cm-del{color:var(--on-accent);opacity:.8}
+.chat .cm.mine{align-self:flex-end;background:var(--accent);color:var(--on-accent);border-radius:16px 16px 4px 16px}.chat .cm.mine small{color:var(--on-accent);opacity:.85}
 .chat .cm p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.4}
 .chat .cm-n{font-size:12.5px;color:var(--accent)}
 .chat .cm small{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-3)}
 .chat .cm.mine small{justify-content:flex-end}
-.chat .cm-del{border:0;background:none;padding:0 2px;color:var(--ink-3);cursor:pointer;display:inline-flex}.chat .cm-del svg{width:14px;height:14px}
 .chat .cm-ph{display:flex;gap:6px;flex-wrap:wrap}.chat .cm-img{border:0;padding:0;background:none;cursor:pointer}
 .chat .cm-img img{display:block;width:180px;max-width:100%;max-height:220px;object-fit:cover;border-radius:12px;background:var(--line)}
 .chat .cmform{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .chat .cmrow{display:flex;gap:8px;align-items:flex-end}
 .chat .cmrow textarea{flex:1;min-height:44px;resize:none;padding:11px 12px;line-height:1.35}
 .chat .cmfile{display:flex;align-items:flex-start;gap:6px}.chat .cmfile img{width:90px;height:90px;object-fit:cover;border-radius:10px}
+/* 1.4.51 chat: ticks, edited, deleted, emoji, menu */
+.chat .cm{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
+.chat .cm small i{font-style:italic;margin-right:2px}
+.chat .cm-tk{display:inline-flex;margin-left:2px}.chat .cm-tk svg{width:16px;height:16px;stroke-width:2.2}
+.chat .cm.mine .cm-tk.all{color:color-mix(in srgb,#1e9bff 55%,var(--on-accent))}
+.chat .cm.mine small:has(.cm-tk.all){opacity:1}
+.chat .cm.gone{background:transparent;border:1px dashed var(--line-2)}
+.chat .cm.gone p{color:var(--ink-3);font-style:italic;font-size:14px;display:flex;align-items:center;gap:6px}.chat .cm.gone p svg{width:14px;height:14px}
+.chat .cm.mine.gone{background:transparent;color:var(--ink)}.chat .cm.mine.gone small{color:var(--ink-3)}
+.chat .cm-rx{align-self:flex-start;display:inline-flex;gap:4px;margin:2px 0 -2px;padding:0;border:0;background:none;cursor:pointer}
+.chat .cm.mine .cm-rx{align-self:flex-end}
+.chat .cm-rx span{background:var(--surface);color:var(--ink);border:1px solid var(--line-2);border-radius:999px;padding:1px 8px;font-size:13px;line-height:1.5}
+.chat .cm-rx span.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.menu .cm-emo{display:flex;justify-content:space-between;gap:2px;padding:4px 4px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.menu .cm-emo button{width:40px;height:40px;padding:0;justify-content:center;font-size:24px;border-radius:50%;flex:none}
+.menu .cm-emo button.on{background:var(--accent-soft)}
+.cm-edit{width:100%;min-height:110px}
+.cm-rxe{font-size:22px;width:32px;text-align:center}
+.chat .cmwrap{position:relative}
+.chat .cm-new{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:13px;box-shadow:var(--shadow-lg);cursor:pointer}
+.chat .cm-new svg{width:16px;height:16px}
+.chat .cm img{-webkit-touch-callout:none;-webkit-user-drag:none;pointer-events:none}

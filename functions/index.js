@@ -5,7 +5,7 @@
 //   firebase functions:secrets:set TWILIO_VERIFY_SID
 //   firebase functions:secrets:set SUPERADMIN_PHONE     (the owner's own number, e.g. +60123456789)
 const {onCall, HttpsError} = require('firebase-functions/v2/https');
-const {onDocumentCreated, onDocumentWritten} = require('firebase-functions/v2/firestore');
+const {onDocumentCreated, onDocumentUpdated, onDocumentWritten} = require('firebase-functions/v2/firestore');
 const {getMessaging} = require('firebase-admin/messaging');
 const {onSchedule} = require('firebase-functions/v2/scheduler');
 const {setGlobalOptions} = require('firebase-functions/v2');
@@ -326,6 +326,7 @@ exports.pushNotice = onDocumentCreated('notifs/{id}', async ev => { await N.onNo
 const both = ev => [ev.params.id, ev.data.before.exists ? ev.data.before.data() : null, ev.data.after.exists ? ev.data.after.data() : null];
 exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => N.onTask(...both(ev)));
 exports.noticeTaskMsgs = onDocumentCreated('taskMsgs/{id}', ev => N.onTaskMsg(ev.params.id, ev.data && ev.data.data()));
+exports.noticeTaskMsgReacts = onDocumentUpdated('taskMsgs/{id}', ev => N.onTaskMsgReact(ev.params.id, ev.data.before.data(), ev.data.after.data()));
 exports.noticeProblems = onDocumentWritten('problems/{id}', ev => N.onProblem(...both(ev)));
 exports.noticeReviews = onDocumentWritten('reviews/{id}', ev => N.onReview(...both(ev)));
 exports.noticeMeasure = onDocumentWritten('measurements/{id}', ev => N.onMeasure(...both(ev)));

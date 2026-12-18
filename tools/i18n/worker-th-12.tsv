@@ -1,0 +1,20 @@
+# 1.4.51: talk: ticks, edit, delete, emoji
+nk_chatReact	อีโมจิบนข้อความของฉัน
+nf_chatReact	{who} {emoji} ข้อความของคุณ: {msg}
+chatSending	กำลังส่ง (ยังไม่มีสัญญาณ)
+chatSent	ส่งแล้ว
+chatSeenSome	มีคนเห็นแล้ว
+chatSeenAll	ทุกคนในงานเห็นแล้ว
+chatGone	ข้อความนี้ถูกลบแล้ว
+chatEdited	แก้ไขแล้ว
+chatCopy	คัดลอก
+chatCopied	คัดลอกแล้ว
+chatEditTitle	แก้ไขข้อความ
+chatEditNote	แก้ไขข้อความได้ภายใน 15 นาทีหลังส่ง คนอื่นจะเห็นว่า "แก้ไขแล้ว"
+chatEditLate	เกิน 15 นาทีแล้ว แก้ไขข้อความนี้ไม่ได้อีก
+chatSeenBy	ใครเห็นแล้ว
+chatSeenList	เห็นแล้ว
+chatSeenNone	ยังไม่มีใครเห็น
+chatNotSeen	ยังไม่เห็น
+chatReacts	อีโมจิ
+chatNew	ข้อความใหม่

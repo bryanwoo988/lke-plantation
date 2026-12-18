@@ -1,0 +1,20 @@
+# 1.4.51: talk: ticks, edit, delete, emoji
+nk_chatReact	আমার বার্তায় ইমোজি
+nf_chatReact	{who} {emoji} আপনার বার্তায়: {msg}
+chatSending	পাঠানো হচ্ছে (এখনও নেটওয়ার্ক নেই)
+chatSent	পাঠানো হয়েছে
+chatSeenSome	কেউ দেখেছে
+chatSeenAll	কাজের সবাই দেখেছে
+chatGone	এই বার্তাটি মুছে ফেলা হয়েছে
+chatEdited	সম্পাদিত
+chatCopy	কপি
+chatCopied	কপি হয়েছে
+chatEditTitle	বার্তা সম্পাদনা
+chatEditNote	পাঠানোর পর ১৫ মিনিটের মধ্যে বার্তা বদলানো যায়। অন্যরা "সম্পাদিত" দেখবে।
+chatEditLate	১৫ মিনিট পেরিয়ে গেছে; এই বার্তা আর বদলানো যাবে না।
+chatSeenBy	কে দেখেছে
+chatSeenList	দেখেছে
+chatSeenNone	এখনও কেউ দেখেনি।
+chatNotSeen	এখনও দেখেনি
+chatReacts	ইমোজি
+chatNew	নতুন বার্তা

@@ -175,7 +175,7 @@
   // ---------------- one task ----------------
   App.page('task', {title: 'taskDetail', icon: 'tasks', nav: 'tasks', perm: 'assign', render(el, p) {
     let tk, chatJump = !!p.chat;
-    const chat = PC.chat(p.id);
+    const chat = PC.chat(p.id, () => tk);
     const draw = () => {
       if (tk === undefined) { el.innerHTML = '<div class="loading"><div class="spin"></div></div>'; return; }
       if (!tk) { el.innerHTML = `<div class="card">${empty('tasks', t('taskGone'))}</div>`; return; }
