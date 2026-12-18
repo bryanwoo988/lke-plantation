@@ -5,7 +5,7 @@ service firebase.storage {
   match /b/{bucket}/o {
     match /photos/{year}/{col}/{rec}/{file} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && col in ['tasks', 'problems', 'posts', 'measurements', 'announcements', 'trees']
+      allow create: if request.auth != null && col in ['tasks', 'problems', 'posts', 'measurements', 'announcements', 'trees', 'taskMsgs']
         && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
       allow delete: if false;
     }

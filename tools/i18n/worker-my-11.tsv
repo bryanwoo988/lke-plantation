@@ -1,0 +1,10 @@
+# 1.4.50: talk under a task
+nk_taskMsg	အလုပ်ထဲမှ စာများ
+nf_taskMsg	{who} ({type})- {msg}
+chatPhotoMsg	ဓာတ်ပုံ ပို့သည်
+chatTitle	စကားပြော
+chatPh	စာ ရေးပါ…
+chatSend	ပို့ရန်
+chatEmpty	စာ မရှိသေးပါ။ ဒီအလုပ်နှင့် ပတ်သက်သော မေးခွန်း သို့မဟုတ် သတင်းကို ဒီမှာ ရေးပါ။
+chatDelAsk	ဒီစာကို ဖျက်မလား?
+chatFail	မပို့နိုင်ပါ။ ထပ်စမ်းပါ။

@@ -1,0 +1,10 @@
+# 1.4.50: talk under a task
+nk_taskMsg	Tin nhắn trong việc
+nf_taskMsg	{who} ({type}): {msg}
+chatPhotoMsg	đã gửi một ảnh
+chatTitle	Trò chuyện
+chatPh	Viết tin nhắn…
+chatSend	Gửi
+chatEmpty	Chưa có tin nhắn. Câu hỏi hoặc tin về việc này viết ở đây.
+chatDelAsk	Xóa tin nhắn này?
+chatFail	Không gửi được. Thử lại.

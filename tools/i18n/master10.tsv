@@ -1,0 +1,11 @@
+# key	en	zh-Hans	ms
+# 1.4.50: talk under a task (text, photos, notices)
+nk_taskMsg	Messages on a task	工作对话的新留言	Mesej dalam tugas
+nf_taskMsg	{who} ({type}): {msg}	{who}（{type}）：{msg}	{who} ({type}): {msg}
+chatPhotoMsg	sent a photo	发了一张照片	menghantar foto
+chatTitle	Talk	对话	Perbualan
+chatPh	Write a message…	写留言…	Tulis mesej…
+chatSend	Send	发送	Hantar
+chatEmpty	No messages yet. Questions or news about this work go here.	还没有留言。关于这个工作的问题或消息，可以写在这里。	Belum ada mesej. Soalan atau berita tentang kerja ini boleh ditulis di sini.
+chatDelAsk	Delete this message?	删除这条留言？	Padam mesej ini?
+chatFail	Could not send. Try again.	发送不成功，请再试一次。	Tidak dapat dihantar. Cuba lagi.

@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.50', date: '2026-12-18', items: {
+    'zh-Hans': ["每份工作的详情页多了「对话」：工人、主管、管理层可以在里面写字、发照片，讨论这份工作的事情。", "有人留言时，做这份工作的工人、派工作的人、那个园地的主管和之前在里面讲过话的人都会收到通知；点通知会直接打开对话。", "自己发的留言可以删掉。不在这份工作里的工人看不到也不能发。"],
+    'zh-Hant': ["每份工作的詳情頁多了「對話」：工人、主管、管理層可以在裏面寫字、發照片，討論這份工作的事情。", "有人留言時，做這份工作的工人、派工作的人、那個園地的主管和之前在裏面講過話的人都會收到通知；點通知會直接打開對話。", "自己發的留言可以刪掉。不在這份工作裏的工人看不到也不能發。"],
+    en: ["Each task now has a \"Chat\": workers, managers and management can write and send photos about that task.", "When someone writes, the task's workers, the person who gave out the work, the site's managers and anyone who wrote before get a notice; tapping it opens the chat.", "You can delete your own messages. Workers not on the task cannot write there."],
+    ms: ["Setiap tugas kini ada \"Perbualan\": pekerja, pengurus dan pengurusan boleh menulis dan menghantar gambar tentang tugas itu.", "Apabila seseorang menulis, pekerja tugas itu, orang yang memberi kerja, pengurus tapak dan sesiapa yang pernah menulis akan menerima pemberitahuan; tekan untuk buka perbualan.", "Anda boleh padam mesej sendiri. Pekerja yang bukan dalam tugas itu tidak boleh menulis di situ."],
+  }},
   {v: '1.4.49', date: '2026-12-18', items: {
     'zh-Hans': ["工作详情页多了「提醒工人」按钮：选要提醒的工人（默认全部），写一段话，工人手机一定会弹出通知，安静时段也会。昨天开始、还没完成的工作也可以用。", "手机收不到通知的工人会标出来，旁边有 WhatsApp 按钮。同一个工人 10 分钟内只能被提醒一次。提醒会记在工作的历史里，工人打开工作也会看到。"],
     'zh-Hant': ["工作詳情頁多了「提醒工人」按鈕：選要提醒的工人（默認全部），寫一段話，工人手機一定會彈出通知，安靜時段也會。昨天開始、還沒完成的工作也可以用。", "手機收不到通知的工人會標出來，旁邊有 WhatsApp 按鈕。同一個工人 10 分鐘內只能被提醒一次。提醒會記在工作的歷史裏，工人打開工作也會看到。"],

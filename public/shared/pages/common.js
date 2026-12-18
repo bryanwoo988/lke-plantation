@@ -654,4 +654,61 @@
     }
     return out.join('');
   };
+
+  // talk under a task (Bryan 12-18): text and photos, newest at the bottom; follows the messages live.
+  // One per page: make it in render(), put chat.html() in the page and call chat.mount(el) after each draw.
+  C.chat = taskId => {
+    const {esc, t} = DP, {icon, fmt, toast} = DPUI;
+    let msgs = null, draft = '', file = null, fileUrl = '', root = null, showAll = false;
+    const dropFile = () => { if (fileUrl) try { URL.revokeObjectURL(fileUrl); } catch (e) {} file = null; fileUrl = ''; };
+    App.keep(dropFile);
+    App.keep(DPStore.watch('taskMsgs', l => { msgs = l.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); paint(); }, {where: [['task', '==', taskId]]}, () => { msgs = msgs || []; paint(); }));
+    const me = () => App.user.uid;
+    const bubble = m => {
+      const mine = m.by === me(), ps = photoList(m);
+      return `<div class="cm${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${mine ? '' : `<b class="cm-n">${esc(DP.uname(m.name) || App.userName(m.by))}</b>`}
+        ${ps.length ? `<div class="cm-ph">${ps.map(p => { const src = C.photoSrc(p); return `<button type="button" class="cm-img" data-cmph="${esc(p.id)}">${src ? `<img src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}</button>`; }).join('')}</div>` : ''}
+        ${m.text ? `<p>${esc(m.text)}</p>` : ''}<small>${esc(fmt.dt(m.at))}${mine ? `<button type="button" class="cm-del" data-cmdel="${esc(m.id)}" aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}</small></div>`;
+    };
+    const html = () => {
+      const l = msgs || [], shown = showAll ? l : l.slice(-60);
+      return `<div class="card chat" data-chat><div class="card-h"><h3>${icon('chat')} ${esc(t('chatTitle'))}</h3>${l.length ? `<span class="pill">${l.length}</span>` : ''}</div>
+        ${l.length > shown.length ? `<button type="button" class="btn sm line" data-cmall>${esc(t('showAll'))}</button>` : ''}
+        <div class="cms">${msgs === null ? '<div class="spin"></div>' : l.length ? shown.map(bubble).join('') : `<p class="muted sm">${esc(t('chatEmpty'))}</p>`}</div>
+        <form class="cmform" novalidate>${fileUrl ? `<div class="cmfile"><img src="${esc(fileUrl)}" alt=""><button type="button" class="btn ghost sm ico" data-cmfx aria-label="${esc(t('delete'))}">${icon('x')}</button></div>` : ''}
+          <div class="cmrow"><label class="btn line ico cmcam" aria-label="${esc(t('addPhoto'))}">${icon('camera')}<input type="file" accept="image/*" hidden data-cmin></label>
+          <textarea name="cm" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}">${esc(draft)}</textarea>
+          <button class="btn primary ico" data-cmsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div></form></div>`;
+    };
+    const toBottom = () => { const b = root && root.querySelector('.cms'); if (b) b.scrollTop = b.scrollHeight; };
+    function paint() {
+      const box = root && root.querySelector('[data-chat]'); if (!box) return;
+      const ta = box.querySelector('textarea'), focused = ta && document.activeElement === ta;
+      box.outerHTML = html(); wire(); toBottom();
+      if (focused) { const n = root.querySelector('[data-chat] textarea'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    }
+    function wire() {
+      const box = root && root.querySelector('[data-chat]'); if (!box) return;
+      C.fillWaiting(box);
+      const ta = box.querySelector('textarea');
+      const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
+      ta.oninput = () => { draft = ta.value; grow(); }; grow();
+      const all = box.querySelector('[data-cmall]'); if (all) all.onclick = () => { showAll = true; paint(); };
+      box.querySelector('[data-cmin]').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; dropFile(); file = f; try { fileUrl = URL.createObjectURL(f); } catch (er) {} paint(); };
+      const fx = box.querySelector('[data-cmfx]'); if (fx) fx.onclick = () => { dropFile(); paint(); };
+      box.querySelectorAll('[data-cmph]').forEach(b => b.onclick = () => { const m = (msgs || []).find(x => x.id === b.closest('[data-cm]').dataset.cm); if (m) C.viewer(photoList(m), b.dataset.cmph, {title: DP.uname(m.name) || ''}); });
+      box.querySelectorAll('[data-cmdel]').forEach(b => b.onclick = async () => { if (await DPUI.ask(t('chatDelAsk'), {danger: true, ok: t('delete')})) DPStore.remove('taskMsgs', b.dataset.cmdel).catch(() => toast(t('saveFail'), true)); });
+      box.querySelector('.cmform').onsubmit = async e => {
+        e.preventDefault();
+        const text = ta.value.trim(); if (!text && !file) return ta.focus();
+        const id = DP.newId(), f = file;
+        try {
+          await DPStore.set('taskMsgs', id, {task: taskId, by: me(), name: App.user.name || '', at: Date.now(), text, ...(f ? {ph: true} : {})});
+          if (f) DPPhotos.add('taskMsgs', id, f).catch(() => toast(t('photoFail'), true));   // uploads in the background, also without signal
+        } catch (er) { return toast(t('chatFail'), true); }
+        draft = ''; dropFile(); ta.value = ''; paint();
+      };
+    }
+    return {html, mount(r) { root = r; wire(); toBottom(); }, focus() { const b = root && root.querySelector('[data-chat]'); if (b) b.scrollIntoView({block: 'start'}); }};
+  };
 })();

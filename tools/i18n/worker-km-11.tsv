@@ -1,0 +1,10 @@
+# 1.4.50: talk under a task
+nk_taskMsg	សារក្នុងការងារ
+nf_taskMsg	{who} ({type}): {msg}
+chatPhotoMsg	បានផ្ញើរូបថត
+chatTitle	ការសន្ទនា
+chatPh	សរសេរសារ…
+chatSend	ផ្ញើ
+chatEmpty	មិនទាន់មានសារ។ សំណួរ ឬព័ត៌មានអំពីការងារនេះ សរសេរនៅទីនេះ។
+chatDelAsk	លុបសារនេះ?
+chatFail	ផ្ញើមិនបាន។ សាកម្ដងទៀត។

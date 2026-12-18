@@ -1,0 +1,10 @@
+# 1.4.50: talk under a task
+nk_taskMsg	ข้อความในงาน
+nf_taskMsg	{who} ({type}): {msg}
+chatPhotoMsg	ส่งรูปภาพ
+chatTitle	พูดคุย
+chatPh	เขียนข้อความ…
+chatSend	ส่ง
+chatEmpty	ยังไม่มีข้อความ คำถามหรือข่าวเกี่ยวกับงานนี้เขียนที่นี่ได้
+chatDelAsk	ลบข้อความนี้?
+chatFail	ส่งไม่สำเร็จ ลองใหม่

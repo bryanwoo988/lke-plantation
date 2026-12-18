@@ -1,0 +1,10 @@
+# 1.4.50: talk under a task
+nk_taskMsg	কাজের বার্তা
+nf_taskMsg	{who} ({type}): {msg}
+chatPhotoMsg	একটি ছবি পাঠিয়েছেন
+chatTitle	কথা
+chatPh	বার্তা লিখুন…
+chatSend	পাঠান
+chatEmpty	এখনো কোনো বার্তা নেই। এই কাজ নিয়ে প্রশ্ন বা খবর এখানে লিখুন।
+chatDelAsk	এই বার্তা মুছবেন?
+chatFail	পাঠানো গেল না। আবার চেষ্টা করুন।

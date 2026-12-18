@@ -98,6 +98,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const from = n.from && c.byId[n.from];
     d.who = (from && from.name) || n.fromName || '';
     if (n.kind === 'taskChanged') d.what = changeText(d, w, lang);
+    if (n.kind === 'taskMsg' && d.photo && !d.msg) d.msg = w.chatPhotoMsg || '📷';
     return fill(w['nf_' + n.kind] || '', d).slice(0, 180);
   }
   const appOf = u => MGMT.includes(u.role) ? 'management' : 'workers';
@@ -187,6 +188,17 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     if (gone.length) out.push({k: 'del', v: gone.map(nm).filter(Boolean).join(', ')});
     if (!same(b.note || '', a.note || '')) out.push({k: 'note', v: ''});
     return out;
+  }
+  // a message under a task (Bryan 12-18): the workers on it, the one who gave it out, the garden's managers, and
+  // everyone who already wrote there. Not must: quiet hours hold it, a person may switch it off.
+  async function onTaskMsg(id, m) {
+    if (!m || !m.task) return;
+    const s = await db.doc(`tasks/${m.task}`).get(); if (!s.exists) return;
+    const tk = s.data(), c = await ctx();
+    const earlier = (await db.collection('taskMsgs').where('task', '==', m.task).get()).docs.map(d => d.data().by);
+    const to = [...(tk.assignees || []), tk.by, ...managersOf(c, sitesOf(tk)), ...earlier];
+    const msg = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+    await deliver('taskMsg', to, u => ({typeId: tk.type || '', msg, photo: !msg, page: may(c, u, 'assign') ? 'task' : 'work', params: {id: m.task, chat: '1'}}), {c, from: m.by, key: `tm_${id}`});
   }
   async function onProblem(id, b, a) {
     if (!a || (b && !(b.status !== 'resolved' && a.status === 'resolved'))) return;
@@ -317,5 +329,5 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   }
   async function tick(opts) { const c = await ctx(true); const later = await sendLater(c); const m = await morning(c, opts); return {later, morning: m}; }
 
-  return {deliver, onNotice, onTask, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
+  return {deliver, onNotice, onTask, onTaskMsg, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
 };

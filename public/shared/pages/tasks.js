@@ -174,7 +174,8 @@
 
   // ---------------- one task ----------------
   App.page('task', {title: 'taskDetail', icon: 'tasks', nav: 'tasks', perm: 'assign', render(el, p) {
-    let tk;
+    let tk, chatJump = !!p.chat;
+    const chat = PC.chat(p.id);
     const draw = () => {
       if (tk === undefined) { el.innerHTML = '<div class="loading"><div class="spin"></div></div>'; return; }
       if (!tk) { el.innerHTML = `<div class="card">${empty('tasks', t('taskGone'))}</div>`; return; }
@@ -220,6 +221,7 @@
                 : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}</div>` : ''}
           </div>
           <div class="stack">
+            ${chat.html()}
             <div class="card"><div class="card-h"><h3>${esc(t('photos'))}</h3><span class="pill">${Object.keys(tk.photos || {}).length}</span></div>${Object.keys(tk.photos || {}).length ? PC.photos(tk) : `<p class="muted">${esc(t('noPhotos'))}</p>`}</div>
             ${canReview && tk.status !== 'cancelled' ? `<div class="card review"><div class="card-h"><h3>${esc(t('check'))}</h3></div>
               ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
@@ -234,6 +236,7 @@
         ${tk.status !== 'approved' ? `<div class="cancelrow"><button class="btn danger" data-cancel>${icon('trash')}${esc(t('cancelTask'))}</button></div>` : ''}`;
       PC.wirePhotos(el, tk, {col: 'tasks', id: tk.id});
       PC.wireRowPhotos(el, tk, {title: eid => { const e = entries.find(x => x.id === eid); return e ? L.treeCode(e.tree) : ''; }});
+      chat.mount(el); if (chatJump) { chatJump = false; setTimeout(() => chat.focus(), 300); }
       const on = (s, f) => { const b = $(s, el); if (b) b.onclick = f; };
       on('[data-back]', () => App.back('tasks'));
       // a task still open (nobody sent it) is finished here by the manager after looking at the trees and photos

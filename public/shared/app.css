@@ -1625,3 +1625,18 @@ div.dbx{padding:0}
 /* the work page: the same space between every card, note and button (Bryan 12-18: they touched) */
 .workpage>*+*{margin-top:14px}
 .remindwho .li{cursor:pointer;gap:12px}.remindwho input{width:20px;height:20px;flex:none}
+/* talk under a task */
+.chat .cms{display:flex;flex-direction:column;gap:8px;max-height:440px;overflow:auto;padding:2px 2px 8px;overscroll-behavior:contain}
+.chat .cm{flex:none;align-self:flex-start;max-width:82%;background:var(--surface-2);border-radius:16px 16px 16px 4px;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.chat .cm.mine{align-self:flex-end;background:var(--accent);color:var(--on-accent);border-radius:16px 16px 4px 16px}.chat .cm.mine small,.chat .cm.mine .cm-del{color:var(--on-accent);opacity:.8}
+.chat .cm p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.4}
+.chat .cm-n{font-size:12.5px;color:var(--accent)}
+.chat .cm small{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-3)}
+.chat .cm.mine small{justify-content:flex-end}
+.chat .cm-del{border:0;background:none;padding:0 2px;color:var(--ink-3);cursor:pointer;display:inline-flex}.chat .cm-del svg{width:14px;height:14px}
+.chat .cm-ph{display:flex;gap:6px;flex-wrap:wrap}.chat .cm-img{border:0;padding:0;background:none;cursor:pointer}
+.chat .cm-img img{display:block;width:180px;max-width:100%;max-height:220px;object-fit:cover;border-radius:12px;background:var(--line)}
+.chat .cmform{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.chat .cmrow{display:flex;gap:8px;align-items:flex-end}
+.chat .cmrow textarea{flex:1;min-height:44px;resize:none;padding:11px 12px;line-height:1.35}
+.chat .cmfile{display:flex;align-items:flex-start;gap:6px}.chat .cmfile img{width:90px;height:90px;object-fit:cover;border-radius:10px}

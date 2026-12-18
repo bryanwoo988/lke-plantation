@@ -113,6 +113,20 @@ service cloud.firestore {
         (staffPerm('assign') || staffPerm('review') || (resource.data.by == uid() && request.resource.data.by == uid() && openTask(resource.data.task)));
       allow delete: if staffPerm('assign') || staffPerm('review');   // workers don't delete tree records (Bryan 12-16)
     }
+    // talk under a task (Bryan 12-18): the people on it, the one who gave it out, and staff who give out or check work
+    function chatTask(t) {
+      let tk = get(/databases/$(database)/documents/tasks/$(t)).data;
+      return uid() in tk.get('assignees', []) || uid() in tk.get('doneBy', []) || tk.get('by', '') == uid();
+    }
+    match /taskMsgs/{d} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.by == uid() && request.resource.data.task is string &&
+        request.resource.data.text is string && request.resource.data.text.size() <= 1000 &&
+        (request.resource.data.text.size() > 0 || request.resource.data.get('ph', false) == true) &&
+        (staffPerm('assign') || staffPerm('review') || chatTask(request.resource.data.task));
+      allow update: if signedIn() && resource.data.by == uid() && onlyChanges(['photos']);   // the photo's address once it is uploaded
+      allow delete: if signedIn() && resource.data.by == uid();
+    }
     match /siteDays/{d} {
       allow read: if signedIn();
       allow create: if signedIn();
