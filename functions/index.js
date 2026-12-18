@@ -244,6 +244,53 @@ exports.deleteUser = onCall(async req => {
 
 // ---------- notices and phone alerts (notify.js) ----------
 // A new notice: the phone is alerted when the notice says so (not in quiet hours, not switched off by the person).
+// A worker on a task says they were sent somewhere else (Bryan 12-18): the one who gave the work out did not know.
+// Their part goes on in a new task at the new place (same dates, the type they pick), linked both ways. What they
+// already did stays on the old task, which they leave. Their running timer there stops; on block work a new one
+// starts at the new place, with the GPS read when they pressed. They may send it for checking; a manager finishes it.
+exports.moveWork = onCall(async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'login');
+  const uid = req.auth.uid, d = req.data || {};
+  const str = (x, n) => typeof x === 'string' && x.length > 0 && x.length <= n;
+  if (!str(d.task, 40) || !str(d.site, 10) || !str(d.type, 40) || !['tree', 'block'].includes(d.kind)) fail('bad-input');
+  if (d.block != null && !str(d.block, 60)) fail('bad-input');
+  const num = x => typeof x === 'number' && isFinite(x);
+  const g = d.gps && num(d.gps.lat) && num(d.gps.lng) ? {lat: +d.gps.lat.toFixed(7), lng: +d.gps.lng.toFixed(7), acc: Math.round(num(d.gps.acc) ? d.gps.acc : 0), at: Date.now()} : null;
+  const where = w => w && typeof w === 'object' && (w.block == null || str(w.block, 60)) ? {block: w.block || null, inside: !!w.inside, dist: num(w.dist) ? Math.round(w.dist) : 0} : null;
+  const gpsErr = ['denied', 'timeout', 'unavailable', 'nogps'].includes(d.gpsErr) ? d.gpsErr : 'nogps';
+  const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+  const [me, site, blk] = await Promise.all([db.doc(`users/${uid}`).get(), db.doc(`sites/${d.site}`).get(), d.block ? db.doc(`blocks/${d.block}`).get() : null]);
+  if (!me.exists || me.data().active === false || me.data().deleted) throw new HttpsError('permission-denied', 'user');
+  if (!site.exists || site.data().deleted) fail('bad-site');
+  if (blk && (!blk.exists || blk.data().site !== d.site || blk.data().deleted)) fail('bad-block');
+  const ref = db.doc(`tasks/${d.task}`), nref = db.collection('tasks').doc(), now = Date.now(), name = me.data().name || '';
+  const rows = await db.collection('taskEntries').where('task', '==', d.task).where('by', '==', uid).get();
+  await db.runTransaction(async tx => {
+    const s = await tx.get(ref);
+    if (!s.exists) fail('no-task');
+    const a = s.data(), sites = Array.isArray(a.sites) && a.sites.length ? a.sites : [a.site];
+    if (!(a.assignees || []).includes(uid)) throw new HttpsError('permission-denied', 'not-on-task');
+    if (!['todo', 'doing', 'returned'].includes(a.status)) fail('task-closed');
+    if (sites.length === 1 && sites[0] === d.site && (a.block || null) === (d.block || null) && a.type === d.type) fail('same-place');
+    const due = a.due && a.due > a.date ? a.due : a.date, same = a.type === d.type;
+    // their open timers on the old task end here
+    const sess = {};
+    for (const [sid, x] of Object.entries(a.sessions || {})) if (x && x.by === uid && !x.endAt) sess[sid] = {endAt: now, endGps: g, endBlock: where(d.endWhere), movedOut: true, ...(g ? {} : {endGpsErr: gpsErr})};
+    const nw = {type: d.type, kind: d.kind, site: d.site, sites: [d.site], block: d.block || null, date: today, ...(due > today ? {due} : {}), assignees: [uid],
+      planTrees: [], note: a.note || '', plan: same ? a.plan || {} : {}, showRecipe: same ? !!a.showRecipe : false, workerFinish: true,
+      by: a.by || null, byName: a.byName || '', status: d.kind === 'block' ? 'doing' : 'todo', entries: {}, sessions: {}, values: {}, treeIds: [],
+      doneBy: d.kind === 'block' ? [uid] : [], returnedCount: 0, createdAt: now, updatedAt: now, updatedBy: uid,
+      movedFrom: {task: d.task, site: sites[0] || null, sites, block: a.block || null, type: a.type, by: uid, name, at: now, trees: rows.size},
+      moveGps: g, moveWhere: where(d.where), ...(g ? {} : {moveGpsErr: gpsErr}), ...(d.kind === 'tree' ? {entSub: true} : {})};
+    if (same && Array.isArray(a.mats) && a.mats.length) { nw.mats = a.mats; nw.matsEach = a.matsEach || 'day'; }
+    if (d.kind === 'block') nw.sessions = {[`m${now.toString(36)}`]: {by: uid, startAt: now, startGps: g, startBlock: where(d.where), movedIn: true, ...(g ? {} : {startGpsErr: gpsErr})}};
+    tx.set(nref, nw);
+    tx.set(ref, {assignees: FieldValue.arrayRemove(uid), sessions: sess, updatedAt: now, updatedBy: uid,
+      moves: FieldValue.arrayUnion({by: uid, name, at: now, to: nref.id, site: d.site, block: d.block || null, type: d.type, trees: rows.size})}, {merge: true});
+  });
+  return {id: nref.id};
+});
+
 exports.pushNotice = onDocumentCreated('notifs/{id}', async ev => { await N.onNotice(ev.data && ev.data.data()); });
 const both = ev => [ev.params.id, ev.data.before.exists ? ev.data.before.data() : null, ev.data.after.exists ? ev.data.after.data() : null];
 exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => N.onTask(...both(ev)));

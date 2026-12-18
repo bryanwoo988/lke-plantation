@@ -1,0 +1,21 @@
+# 1.4.45: moved to another place
+nf_workMoved	{who} {fromSite} থেকে {toSite}-এ গিয়ে {type} করছেন
+moveBtn	আমাকে অন্য জায়গায় পাঠানো হয়েছে
+moveTitle	অন্য জায়গায় যাওয়া
+moveNote	এখানে যা করেছেন তা এই কাজেই থাকবে। নতুন জায়গায় একই তারিখে আপনার জন্য নতুন কাজ খুলবে। শেষ হলে যাচাইয়ের জন্য পাঠান; ম্যানেজার শেষ করবেন।
+moveSite	কোন বাগান
+moveBlock	ব্লক (না বাছলেও চলে)
+moveType	কী কাজ
+moveGo	সেখানে যান
+moveDone	{s}-এ চলে গেছেন
+moveNet	যেতে ইন্টারনেট লাগবে। সংযোগ করে আবার চেষ্টা করুন।
+moveSame	আপনি এখন এখানেই আছেন। অন্য জায়গা বা কাজ বাছুন।
+moveFail	যাওয়া গেল না। আবার চেষ্টা করুন।
+movedOut	{who} {t}-এ {s}-এ গেছেন ({type})
+movedTrees	এখানে {n}টি গাছ হয়েছে
+movedIn	{who} {t}-এ {s} থেকে এসেছেন (আগে {type})
+openMoved	ওখানকার কাজ দেখুন
+openOrig	প্রথম কাজ দেখুন
+youMoved	আপনাকে {s}-এ পাঠানো হয়েছে।
+moveGpsOut	যাওয়ার সময় GPS {s}-এর ভেতরে ছিল না
+moveNoGps	যাওয়ার সময় GPS ছিল না

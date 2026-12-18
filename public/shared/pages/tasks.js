@@ -195,6 +195,7 @@
           <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(PC.taskWhere(tk))} · ${esc(PC.daysText(tk))}</p></div>
           ${PC.statusPill(tk.status)}
         </div>
+        ${PC.moveNotes(tk, 'task')}
         ${flags.length ? `<div class="note red">${icon('flag')}<span>${flags.map(f => esc(t('flag_' + f))).join('<br>')}</span></div>` : ''}
         ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
         <div class="cols" style="margin-top:16px">
@@ -271,7 +272,8 @@
       ${f.filter(x => x !== 'startNear').length ? `<small class="bad">${icon('flag')} ${esc(t('outsideNote'))}</small>` : ''}</div>${PC.sessPin(tk, s)}</div>`;
   }
   function historyHtml(tk, edits) {
-    const ev = [{at: tk.createdAt, ic: 'plus', txt: t('h_created', {who: DP.uname(tk.byName) || App.userName(tk.by)})}];
+    // moved work was opened by the worker who moved, not by the one who gave out the first task
+    const ev = [tk.movedFrom ? {at: tk.createdAt, ic: 'move', txt: t('moveTitle') + ' · ' + (DP.uname(tk.movedFrom.name) || App.userName(tk.movedFrom.by))} : {at: tk.createdAt, ic: 'plus', txt: t('h_created', {who: DP.uname(tk.byName) || App.userName(tk.by)})}];
     for (const s of L.sessionList(tk)) { ev.push({at: s.startAt, ic: 'play', txt: t('h_start', {who: App.userName(s.by)})}); if (s.endAt) ev.push({at: s.endAt, ic: 'flag', txt: t('h_finish', {who: App.userName(s.by)})}); }
     if (tk.submittedAt) ev.push({at: tk.submittedAt, ic: 'send', txt: t('h_submitted', {who: App.userName(tk.submittedBy)})});
     if (tk.review) ev.push({at: tk.review.at, ic: tk.review.result === 'approved' ? 'check' : 'undo', txt: t('h_' + tk.review.result, {who: DP.uname(tk.review.byName) || ''}) + (tk.review.reason ? ' · ' + tk.review.reason : '')});

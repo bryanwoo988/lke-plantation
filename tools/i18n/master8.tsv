@@ -1,0 +1,22 @@
+# key	en	zh-Hans	ms
+# 1.4.45: a worker says they were sent somewhere else (their part moves to a new task at the new place)
+nf_workMoved	{who} moved from {fromSite} to {toSite} for {type}	{who} 从 {fromSite} 调去 {toSite} 做{type}	{who} dipindahkan dari {fromSite} ke {toSite} untuk {type}
+moveBtn	I was sent somewhere else	我被调到别的地方	Saya dihantar ke tempat lain
+moveTitle	Moved to another place	调到别的地方	Dipindahkan ke tempat lain
+moveNote	What you did here stays with this task. A new task opens for you at the new place, with the same dates. When done, send it for checking; a manager finishes it.	你在这里已经做的，会留在这个工作。新的地方会开一份工作给你，日期一样。做完交给主管检查，由主管完成。	Apa yang anda sudah buat di sini kekal dalam tugas ini. Tugas baru dibuka untuk anda di tempat baru, tarikh sama. Bila siap, hantar untuk semakan; pengurus yang menyelesaikannya.
+moveSite	Which site	去哪个园地	Tapak mana
+moveBlock	Block (can be left empty)	区块（可以不选）	Blok (boleh kosong)
+moveType	What work	做什么工作	Kerja apa
+moveGo	Move there	确认换过去	Pindah ke sana
+moveDone	Moved to {s}	已经换到 {s}	Sudah pindah ke {s}
+moveNet	Moving needs internet. Connect and try again.	要有网络才能换，请连上网再试。	Perlu internet untuk pindah. Sambung dan cuba lagi.
+moveSame	That is where you are now. Pick another place or work.	跟现在一样，请选别的地方或别的工作。	Itu tempat anda sekarang. Pilih tempat atau kerja lain.
+moveFail	Could not move. Try again.	换不成功，请再试一次。	Tidak dapat pindah. Cuba lagi.
+movedOut	{who} moved to {s} at {t} ({type})	{who} {t} 调去 {s}，做{type}	{who} pindah ke {s} pada {t} ({type})
+movedTrees	{n} trees done here	这里已做 {n} 棵	{n} pokok siap di sini
+movedIn	{who} came from {s} at {t} (was doing {type})	{who} {t} 从 {s} 调过来（原来做{type}）	{who} datang dari {s} pada {t} (asalnya {type})
+openMoved	See that task	看那边的工作	Lihat tugas itu
+openOrig	See the first task	看原来的工作	Lihat tugas asal
+youMoved	You were moved to {s}.	你已经调去 {s}。	Anda sudah dipindah ke {s}.
+moveGpsOut	GPS when moving was not inside {s}	换的时候 GPS 不在 {s} 里面	GPS semasa pindah bukan di dalam {s}
+moveNoGps	No GPS when moving	换的时候没有 GPS	Tiada GPS semasa pindah

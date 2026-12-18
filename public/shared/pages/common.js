@@ -638,4 +638,20 @@
   C.xbtn = (label = t('x_export')) => App.isMgmt() ? `<button class="btn line" data-xp>${icon('download')}${esc(label)}</button>` : '';
   C.wireX = (el, f) => { const b = el.querySelector('[data-xp]'); if (b) b.onclick = f; };
   C.downloadName = base => `LKE-${base}-${DP.today()}.xlsx`;
+  // work a worker moved away from / to (Bryan 12-18): one line each, with a link to the other task.
+  // page: the page that opens a task for this person ('task' for those who give out work, 'work' otherwise)
+  C.moveNotes = (tk, page) => {
+    const {esc, t} = DP, {icon, fmt} = DPUI, L = DPLogic;
+    const out = (tk.moves || []).map(m => `<div class="note amber movenote">${icon('move')}<span>${esc(t('movedOut', {who: DP.uname(m.name) || App.userName(m.by), s: App.siteName(m.site) + (m.block ? ' · ' + App.blockName(m.block) : ''), t: fmt.dt(m.at), type: App.typeName(m.type)}))}${m.trees ? ' · ' + esc(t('movedTrees', {n: m.trees})) : ''}</span><a class="btn sm line" href="#/${page}?id=${esc(m.to)}">${esc(t('openMoved'))}</a></div>`);
+    const f = tk.movedFrom;
+    if (f) {
+      const sn = (f.sites || [f.site]).filter(Boolean).map(App.siteName).join(', ') + (f.block ? ' · ' + App.blockName(f.block) : '');
+      out.push(`<div class="note info movenote">${icon('move')}<span>${esc(t('movedIn', {who: DP.uname(f.name) || App.userName(f.by), s: sn, t: fmt.dt(f.at), type: App.typeName(f.type)}))}</span><a class="btn sm line" href="#/${page}?id=${esc(f.task)}">${esc(t('openOrig'))}</a></div>`);
+      // where the phone was when they pressed (only a warning: GPS can be off by a lot)
+      const w = tk.moveWhere, nm = App.siteName(tk.site);
+      if (App.isManager() && !tk.moveGps) out.push(`<div class="note red">${icon('flag')}<span>${esc(t('moveNoGps'))}</span></div>`);
+      else if (App.isManager() && w && !w.inside && w.dist > 50) out.push(`<div class="note red">${icon('flag')}<span>${esc(t('moveGpsOut', {s: nm}))} (${esc(fmt.n(w.dist))} m)</span></div>`);
+    }
+    return out.join('');
+  };
 })();

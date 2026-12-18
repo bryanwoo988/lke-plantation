@@ -1,0 +1,21 @@
+# 1.4.45: moved to another place
+nf_workMoved	{who} ย้ายจาก {fromSite} ไป {toSite} ทำ{type}
+moveBtn	ฉันถูกส่งไปที่อื่น
+moveTitle	ย้ายไปที่อื่น
+moveNote	งานที่ทำไปแล้วที่นี่ยังอยู่ในงานนี้ จะเปิดงานใหม่ให้คุณที่ที่ใหม่ วันเดียวกัน ทำเสร็จแล้วส่งให้ตรวจ ผู้จัดการจะกดเสร็จ
+moveSite	สวนไหน
+moveBlock	แปลง (ไม่เลือกก็ได้)
+moveType	ทำงานอะไร
+moveGo	ย้ายไปที่นั่น
+moveDone	ย้ายไป {s} แล้ว
+moveNet	ต้องมีอินเทอร์เน็ตถึงจะย้ายได้ ต่อเน็ตแล้วลองใหม่
+moveSame	นั่นคือที่ที่คุณอยู่ตอนนี้ เลือกที่หรืองานอื่น
+moveFail	ย้ายไม่สำเร็จ ลองใหม่
+movedOut	{who} ย้ายไป {s} เวลา {t} ({type})
+movedTrees	ทำที่นี่แล้ว {n} ต้น
+movedIn	{who} มาจาก {s} เวลา {t} (เดิมทำ{type})
+openMoved	ดูงานที่โน่น
+openOrig	ดูงานเดิม
+youMoved	คุณถูกย้ายไป {s} แล้ว
+moveGpsOut	GPS ตอนย้ายไม่อยู่ใน {s}
+moveNoGps	ไม่มี GPS ตอนย้าย

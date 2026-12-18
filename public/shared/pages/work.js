@@ -25,7 +25,10 @@
       if (!tk) { el.innerHTML = `<div class="card">${empty('tasks', t('taskGone'))}</div>`; return; }
       L.taskSites(tk).forEach(x => PC.trees(x)); // warm the tree list of every garden of this work
       const ty = App.typeOf(tk.type), mineOpen = TaskOps.openSession(tk), entries = L.entryList(tk);
-      const editable = ['todo', 'doing', 'returned'].includes(tk.status);
+      // a worker who moved away from this task (Bryan 12-18) only looks at it now; their work goes on in the new one
+      const me = App.user.uid, movedMe = !(tk.assignees || []).includes(me) && (tk.moves || []).some(m => m.by === me);
+      const editable = ['todo', 'doing', 'returned'].includes(tk.status) && !movedMe;
+      const canMove = editable && (tk.assignees || []).includes(me);
       const v = tk.values || {};
       const stockItem = App.stockItems.find(i => i.id === (tk.plan || {}).product);
       const showRecipe = stockItem && (App.isManager() || tk.showRecipe);
@@ -37,6 +40,7 @@
           <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(App.taskSiteNames(tk))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : tk.kind === 'block' ? ' · ' + esc(t('wholeSite')) : ''} · ${esc(PC.daysText(tk))}</p></div>
         </div>
         ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
+        ${movedMe ? (() => { const m = (tk.moves || []).filter(x => x.by === me).pop(); return `<div class="note info movenote">${icon('move')}<span>${esc(t('youMoved', {s: App.siteName(m.site)}))}</span><a class="btn sm primary" href="#/work?id=${esc(m.to)}">${esc(t('openMoved'))}</a></div>`; })() : PC.moveNotes(tk, App.can('assign') ? 'task' : 'work')}
         ${tk.status === 'submitted' ? `<div class="note info">${icon('send')}<span>${esc(t('waitingCheck'))}</span></div>` : ''}
         ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
         ${tk.note || (tk.plan || {}).amount || (tk.planTrees || []).length ? `<div class="card instr"><div class="card-h"><h3>${icon('info')} ${esc(t('instructions'))}</h3></div>
@@ -46,7 +50,8 @@
         ${ty.kind === 'block' ? blockPart(tk, ty, mineOpen, editable) : treePart(tk, ty, entries, editable)}
         ${L.mode(ty, 'photo') !== 'off' && ty.kind !== 'tree' ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('photos'))}${L.mode(ty, 'photo') === 'required' ? ' <em class="req">*</em>' : ''}</h3></div>${PC.photos(tk, {add: editable, del: editable, col: 'tasks', id: tk.id})}</div>` : ''}
         ${ty.kind === 'tree' && PC.photoList(tk).some(x => !x.entry) ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('otherPhotos'))}</h3></div>${PC.photos(tk, {del: editable, col: 'tasks', id: tk.id, only: 'loose'})}</div>` : ''}
-        ${editable ? (canFinish(tk, ty) ? finishPart(tk, ty, v) : `<div class="note info">${icon('info')}<span>${esc(t(ty.kind === 'tree' ? 'mgrFinishes' : 'mgrFinishesBlock'))}</span></div>`) : ''}`;
+        ${editable ? (canFinish(tk, ty) ? finishPart(tk, ty, v) : `<div class="note info">${icon('info')}<span>${esc(t(ty.kind === 'tree' ? 'mgrFinishes' : 'mgrFinishesBlock'))}</span></div>`) : ''}
+        ${canMove ? `<button class="btn line lg block movebtn" data-move>${icon('move')}${esc(t('moveBtn'))}</button>` : ''}`;
       wire(ty, editable);
       restoreForm();
       if (mineOpen) { const tick = () => { const x = $('[data-elapsed]', el); if (x) x.textContent = dur(Date.now() - mineOpen.startAt); }; tick(); tickT = setInterval(tick, 1000); }
@@ -98,7 +103,7 @@
     function canFinish(tk, ty) { return L.workerCanFinish(tk, ty) || App.isManager(); }
     function finishPart(tk, ty, v) {
       const fs = (L.TASK_FIELDS[ty.kind] || []).filter(f => !['photo', 'percent'].includes(f) && L.mode(ty, f) !== 'off');
-      const tree = ty.kind === 'tree';
+      const tree = ty.kind === 'tree' && !tk.movedFrom;
       return `<form class="card stack submitform" novalidate><div class="card-h"><h3>${icon(tree ? 'check' : 'send')} ${esc(t(tree ? 'allTreesDone' : 'sendForCheck'))}</h3></div>${tree ? `<p class="muted">${esc(t('allTreesDoneNote'))}</p>` : ''}
         ${TaskInputs(ty, fs, L.customOf(ty).filter(c => c.mode !== 'off'), {...v, product: v.product ?? (tk.plan || {}).product ?? ''}, f => L.mode(ty, f) === 'required')}
         ${L.mode(ty, 'mats') !== 'off' ? '<div data-wmats></div>' : ''}
@@ -109,10 +114,40 @@
     function saveForm() { $$('.submitform [name], .entryform [name]', el).forEach(x => { keepForm[x.name] = x.value; }); }
     function restoreForm() { $$('.submitform [name], .entryform [name]', el).forEach(x => { if (keepForm[x.name] != null && x.type !== 'hidden') x.value = keepForm[x.name]; }); }
 
+    // "I was sent somewhere else": pick the site (block if wanted) and the work; GPS is read when pressing (Bryan 12-18)
+    function moveSheet(tk) {
+      const cur = nowSite(tk), types = App.types.filter(x => !x.hidden);
+      const blocks = sid => `<option value="">${esc(t('wholeSite'))}</option>` + App.blocksOf(sid).map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+      const s = sheet({title: t('moveTitle'), body: `<div class="stack">
+          <p class="muted">${esc(t('moveNote'))}</p>
+          <div class="field"><span>${esc(t('moveSite'))}<em>*</em></span><div class="chips wrap" data-msite>${App.sites.map(x => `<button type="button" class="chip ${x.id === cur ? 'on' : ''}" data-s="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>
+          <label class="field"><span>${esc(t('moveBlock'))}</span><select name="mblock">${blocks(cur)}</select></label>
+          <label class="field"><span>${esc(t('moveType'))}<em>*</em></span><select name="mtype">${types.map(x => `<option value="${esc(x.id)}" ${x.id === tk.type ? 'selected' : ''}>${esc(L.typeName(x))}</option>`).join('')}</select></label></div>`,
+        foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-mgo>${icon('move')}${esc(t('moveGo'))}</button>`});
+      let site = cur;
+      s.q('[data-msite]').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; site = b.dataset.s;
+        s.el.querySelectorAll('[data-msite] [data-s]').forEach(x => x.classList.toggle('on', x === b)); s.q('[name=mblock]').innerHTML = blocks(site); };
+      s.q('[data-mgo]').onclick = async e => {
+        const block = s.q('[name=mblock]').value || null, type = s.q('[name=mtype]').value, ty = App.typeOf(type);
+        if (L.taskSites(tk).length === 1 && site === tk.site && block === (tk.block || null) && type === tk.type) return toast(t('moveSame'), true);
+        const b = e.currentTarget; b.disabled = true; b.lastChild.textContent = t('readingGps');
+        const {g, err} = await TaskOps.gpsTry();
+        const where = g ? L.blockAt(g, App.blocksOf(site)) : null, endWhere = g ? L.blockAt(g, App.blocksOfTask(tk)) : null;
+        try {
+          const r = await DP.callFn('moveWork', {task: tk.id, site, block, type, kind: ty.kind === 'tree' ? 'tree' : 'block', gps: g, gpsErr: err || null, where, endWhere});
+          s.close(); toast(t('moveDone', {s: App.siteName(site)})); App.go('work', {id: r.id});
+        } catch (er) {
+          b.disabled = false; b.lastChild.textContent = t('moveGo');
+          toast(t(er && er.code === 'net' ? 'moveNet' : er && er.code === 'same-place' ? 'moveSame' : 'moveFail'), true);
+        }
+      };
+    }
+
     function wire(ty, editable) {
       const on = (s, f) => { const b = $(s, el); if (b) b.onclick = f; };
       on('[data-showall]', () => { showAll = true; draw(); });
       on('[data-back]', () => App.back('home'));
+      on('[data-move]', () => moveSheet(tk));
       PC.wirePhotos(el, tk, {col: 'tasks', id: tk.id});
       PC.wireSessPins(el, tk);
       on('[data-start]', async e => {

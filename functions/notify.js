@@ -60,12 +60,11 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const jobs = [];
     for (const uid of ids) {
       if (uid === from) continue;
-      const u = c.byId[uid], r = K.forPerson(c.cfg, kind, u, data);
+      const u = c.byId[uid], d = typeof data === 'function' ? data(u, c) : data, r = K.forPerson(c.cfg, kind, u, d);
       if (!r) continue;
       const push = !r.push ? 'no' : K.inQuiet(K.quietOf(u), m) ? 'later' : 'now';
       const ref = opt.key ? db.collection('notifs').doc(`${opt.key}_${uid}`.replace(/[^\w-]/g, '_').slice(0, 300)) : db.collection('notifs').doc();
       // create, not set: when the same event arrives twice the first notice stays as it is (still read, no second alert)
-      const d = typeof data === 'function' ? data(u, c) : data;
       jobs.push(ref.create({to: uid, kind, data: d || {}, from, fromName: (fromUser && fromUser.name) || opt.fromName || '', at: Date.now(), read: false, srv: true, push, must: r.must})
         .then(() => 1, e => { if (e && (e.code === 6 || /already exists/i.test(e.message || ''))) return 0; throw e; }));
     }
@@ -135,6 +134,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const from = a.updatedBy || a.by || null, v = a.updatedAt || '';   // v: one key per change, so the same event twice gives one notice
     const doers = (a.doneBy && a.doneBy.length ? a.doneBy : a.assignees) || [];
     if (!b) {
+      if (a.movedFrom) return;   // their own part, moved by themselves (the old task tells everyone, below)
       if (OPEN.includes(a.status) && !a.backfill) await deliver('taskNew', a.assignees, taskData(id, a), {from, key: `tn_${id}`});
       return;
     }
@@ -146,6 +146,18 @@ module.exports = ({db, FieldValue, getMessaging}) => {
       return;
     }
     if (!OPEN.includes(a.status)) return;
+    // a worker said they were sent somewhere else: whoever gave the work out (must), the managers of both places (must)
+    // and management / Super Admin by the same switch as other changes; nothing else about this write
+    const mv = (a.moves || []).filter(m => !(b.moves || []).some(x => x.to === m.to));
+    if (mv.length) {
+      const c = await ctx();
+      for (const m of mv) {
+        const d = u => ({typeId: m.type, fromSite: [...new Set(sitesOf(b))].map(x => siteName(c, x)).join(', '), toSite: siteName(c, m.site), page: may(c, u, 'assign') ? 'task' : 'work', params: {id: m.to}});
+        await deliver('workMoved', [a.by], u => ({...d(u), own: true}), {c, from: m.by, key: `mv_${m.to}`});
+        await deliver('workMoved', [...managersOf(c, [...new Set([...sitesOf(b), m.site])]), ...mgmt(c)], d, {c, from: m.by, key: `mv_${m.to}`});
+      }
+      return;
+    }
     const was = b.assignees || [], now = a.assignees || [];
     const added = now.filter(x => !was.includes(x)), gone = was.filter(x => !now.includes(x));
     const changed = TASK_FIELDS.some(f => !same(b[f], a[f]));

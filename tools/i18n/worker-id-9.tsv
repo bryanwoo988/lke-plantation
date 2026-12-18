@@ -1,0 +1,21 @@
+# 1.4.45: moved to another place
+nf_workMoved	{who} dipindah dari {fromSite} ke {toSite} untuk {type}
+moveBtn	Saya dipindah ke tempat lain
+moveTitle	Pindah ke tempat lain
+moveNote	Yang sudah Anda kerjakan di sini tetap di tugas ini. Tugas baru dibuka untuk Anda di tempat baru, tanggalnya sama. Kalau selesai, kirim untuk diperiksa; manajer yang menyelesaikan.
+moveSite	Kebun mana
+moveBlock	Blok (boleh kosong)
+moveType	Kerja apa
+moveGo	Pindah ke sana
+moveDone	Sudah pindah ke {s}
+moveNet	Perlu internet untuk pindah. Sambungkan lalu coba lagi.
+moveSame	Itu tempat Anda sekarang. Pilih tempat atau kerja lain.
+moveFail	Gagal pindah. Coba lagi.
+movedOut	{who} pindah ke {s} jam {t} ({type})
+movedTrees	{n} pohon selesai di sini
+movedIn	{who} datang dari {s} jam {t} (tadinya {type})
+openMoved	Lihat tugas itu
+openOrig	Lihat tugas awal
+youMoved	Anda sudah dipindah ke {s}.
+moveGpsOut	GPS saat pindah tidak di dalam {s}
+moveNoGps	Tidak ada GPS saat pindah

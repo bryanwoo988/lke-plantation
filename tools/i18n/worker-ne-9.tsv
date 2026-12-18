@@ -1,0 +1,21 @@
+# 1.4.45: moved to another place
+nf_workMoved	{who} {fromSite} बाट {toSite} मा {type} गर्न सरे
+moveBtn	मलाई अर्को ठाउँमा पठाइयो
+moveTitle	अर्को ठाउँमा सर्ने
+moveNote	यहाँ गरिसकेको काम यही काममा रहन्छ। नयाँ ठाउँमा उही मितिको नयाँ काम खुल्छ। सकिएपछि जाँचका लागि पठाउनुहोस्; म्यानेजरले पूरा गर्नुहुन्छ।
+moveSite	कुन बगैंचा
+moveBlock	ब्लक (नछाने पनि हुन्छ)
+moveType	के काम
+moveGo	त्यहाँ सर्नुहोस्
+moveDone	{s} मा सरियो
+moveNet	सर्न इन्टरनेट चाहिन्छ। जोडेर फेरि प्रयास गर्नुहोस्।
+moveSame	तपाईं अहिले यहीँ हुनुहुन्छ। अर्को ठाउँ वा काम छान्नुहोस्।
+moveFail	सर्न सकिएन। फेरि प्रयास गर्नुहोस्।
+movedOut	{who} {t} मा {s} सरे ({type})
+movedTrees	यहाँ {n} रूख सकियो
+movedIn	{who} {t} मा {s} बाट आए (पहिले {type})
+openMoved	त्यहाँको काम हेर्नुहोस्
+openOrig	पहिलेको काम हेर्नुहोस्
+youMoved	तपाईंलाई {s} मा सारियो।
+moveGpsOut	सर्दा GPS {s} भित्र थिएन
+moveNoGps	सर्दा GPS थिएन

@@ -1,0 +1,21 @@
+# 1.4.45: moved to another place
+nf_workMoved	{who} chuyển từ {fromSite} sang {toSite} làm {type}
+moveBtn	Tôi được điều sang chỗ khác
+moveTitle	Chuyển sang chỗ khác
+moveNote	Phần bạn đã làm ở đây vẫn giữ trong việc này. Một việc mới được mở cho bạn ở chỗ mới, cùng ngày. Làm xong thì gửi để kiểm tra; quản lý sẽ hoàn thành.
+moveSite	Vườn nào
+moveBlock	Lô (có thể bỏ trống)
+moveType	Làm việc gì
+moveGo	Chuyển sang đó
+moveDone	Đã chuyển sang {s}
+moveNet	Cần có mạng để chuyển. Kết nối rồi thử lại.
+moveSame	Đó là chỗ bạn đang làm. Chọn chỗ hoặc việc khác.
+moveFail	Không chuyển được. Thử lại.
+movedOut	{who} chuyển sang {s} lúc {t} ({type})
+movedTrees	Đã làm {n} cây ở đây
+movedIn	{who} từ {s} sang lúc {t} (trước làm {type})
+openMoved	Xem việc bên đó
+openOrig	Xem việc ban đầu
+youMoved	Bạn đã được chuyển sang {s}.
+moveGpsOut	GPS lúc chuyển không ở trong {s}
+moveNoGps	Không có GPS lúc chuyển

@@ -223,5 +223,5 @@
     const added = (patch.assignees || []).filter(u => !(tk.assignees || []).includes(u));
   }
 
-  window.TaskOps = {query, watch, create, start, finish, openSession, addEntry, failedRows, dropFailed, removeEntry, missing, submit, approve, ret, cancel, editEntry, editValues, editTask, gps, slim};
+  window.TaskOps = {query, watch, create, start, finish, openSession, addEntry, failedRows, dropFailed, removeEntry, missing, submit, approve, ret, cancel, editEntry, editValues, editTask, gps, gpsTry, slim};
 })();

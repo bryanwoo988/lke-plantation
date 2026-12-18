@@ -1619,3 +1619,5 @@ div.dbx{padding:0}
 .nf-note{margin:14px 0 0}
 .nf-link{margin-bottom:16px}
 .nf-row select:disabled{opacity:.8;cursor:not-allowed;background-image:none;padding-right:8px}
+.movenote{align-items:center;flex-wrap:wrap}.movenote>span{flex:1;min-width:180px}.movenote .btn{flex:none}
+.movebtn{margin-top:6px}

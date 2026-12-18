@@ -36,7 +36,7 @@
     {id: 'smsLow', group: 'system', roles: [], only: 'superadmin'},
   ];
   // notices that follow another kind's setting
-  const ALIAS = {taskRemoved: 'taskCancelled'};
+  const ALIAS = {taskRemoved: 'taskCancelled', workMoved: 'taskChanged'};
   const GROUPS = ['work', 'check', 'field', 'news', 'system'];
   const DEFAULTS = {mgmtAll: false, mgmtChanges: true, morning: '07:00', quiet: {on: true, from: '22:00', to: '06:00'}, smsLowAt: 5};
   const kindOf = id => KINDS.find(k => k.id === (ALIAS[id] || id)) || null;
@@ -54,9 +54,9 @@
   // what one person gets for one notice: null (nothing), {push: true|false, must}
   function forPerson(cfg, kindId, user, data) {
     if (!user || user.active === false) return null;
-    const c = cell(cfg, kindId, user.role);
-    if (c === 'off') return null;
-    const must = c === 'must' || (kindId === 'announce' && !!(data && data.pin));
+    const c = cell(cfg, kindId, user.role), own = !!(data && data.own);   // own: the work they gave out (always told, as must)
+    if (c === 'off' && !own) return null;
+    const must = c === 'must' || own || (kindId === 'announce' && !!(data && data.pin));
     const k = kindOf(kindId), off = Array.isArray(user.notifOff) ? user.notifOff : [];
     return {must, push: must || !off.includes(k.id)};
   }
