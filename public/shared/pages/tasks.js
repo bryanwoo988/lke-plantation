@@ -51,6 +51,40 @@
     order: (by, keys) => by === 'status' ? ['overdue', 'todo', 'doing', 'returned', 'submitted', 'approved'].filter(k => keys.includes(k)) : keys.slice().sort((a, b) => WC.label(by, a).localeCompare(WC.label(by, b), undefined, {numeric: true})),
     isDone,
   };
+  // ---------------- timeline: one row per block / garden / work type / person, one bar per task ----------------
+  const pad2 = n => String(n).padStart(2, '0');
+  function tlRange(at, span) {
+    const y = +at.slice(0, 4), m = +at.slice(5, 7);
+    if (span === 'year') return [y + '-01-01', y + '-12-31'];
+    const m0 = span === 'quarter' ? Math.floor((m - 1) / 3) * 3 + 1 : m, n = span === 'quarter' ? 3 : 1;
+    const end = new Date(y, m0 - 1 + n, 0);
+    return [`${y}-${pad2(m0)}-01`, `${end.getFullYear()}-${pad2(end.getMonth() + 1)}-${pad2(end.getDate())}`];
+  }
+  // the rows and their bars; the Excel export uses the same (WorkTimeline.model)
+  function tlModel(list, {rows: by, a, b, sites, who = ''}) {
+    const R = new Map(), add = (key, label, sort, x, top, name) => { const r = R.get(key) || {key, label, sort, top, name: name || label, items: []}; if (x) r.items.push(x); R.set(key, r); };
+    const sOrder = id => { const i = App.sites.findIndex(x => x.id === id); return i < 0 ? 999 : i; };
+    // blocks / gardens with no work are shown too, so a gap stands out
+    if (by === 'block') for (const sId of sites) for (const bl of App.blocksOf(sId)) add(bl.id, App.siteName(sId) + ' · ' + bl.name, [sOrder(sId), 1, bl.name], null, App.siteName(sId), bl.name);
+    if (by === 'site') for (const sId of sites) add(sId, App.siteName(sId), [sOrder(sId)], null);
+    for (const x of list) {
+      if (by === 'block') { if (x.block) { const bl = App.blocks.find(z => z.id === x.block); add(x.block, App.siteName(bl ? bl.site : x.site) + ' · ' + (bl ? bl.name : x.block), [sOrder(bl ? bl.site : x.site), 1, bl ? bl.name : ''], x, App.siteName(bl ? bl.site : x.site), bl ? bl.name : x.block); }
+        else for (const sId of L.taskSites(x).filter(z => sites.includes(z))) add('site:' + sId, App.siteName(sId) + ' · ' + t('wholeSite'), [sOrder(sId), 0, ''], x, App.siteName(sId), t('wholeSite')); }
+      else if (by === 'site') L.taskSites(x).filter(z => sites.includes(z)).forEach(sId => add(sId, App.siteName(sId), [sOrder(sId)], x));
+      else if (by === 'type') add(x.type, App.typeName(x.type), [App.typeName(x.type)], x);
+      else (x.assignees && x.assignees.length ? x.assignees : ['']).filter(u => !who || u === who).forEach(u => add(u || '-', u ? App.userName(u) : '—', [u ? App.userName(u) : '~'], x));
+    }
+    const cmp = (p1, p2) => { for (let i = 0; i < Math.max(p1.length, p2.length); i++) { const u = p1[i] ?? '', v = p2[i] ?? ''; const c = typeof u === 'number' && typeof v === 'number' ? u - v : String(u).localeCompare(String(v), undefined, {numeric: true}); if (c) return c; } return 0; };
+    return [...R.values()].sort((r1, r2) => cmp(r1.sort, r2.sort)).map(r => {
+      const lanes = [], bars = r.items.slice().sort((m, n) => m.date.localeCompare(n.date) || L.dueOf(n).localeCompare(L.dueOf(m))).map(x => {
+        const s0 = x.date < a ? a : x.date, e0 = L.dueOf(x) > b ? b : L.dueOf(x);
+        let ln = lanes.findIndex(z => z < s0); if (ln < 0) { ln = lanes.length; lanes.push(''); } lanes[ln] = e0;
+        return {x, s: s0, e: e0, lane: ln, cutL: x.date < a, cutR: L.dueOf(x) > b};
+      });
+      return {...r, bars, lanes: Math.max(1, lanes.length)};
+    });
+  }
+  window.WorkTimeline = {model: tlModel, range: tlRange};
   App.page('tasks', {title: 'nav_tasks', icon: 'tasks', perm: 'assign', render(el, p) {
     const st = {view: p.view || DP.ls.get('dp.tview') || 'list', range: p.range || DP.ls.get('dp.tr') || 'week', tab: p.tab || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: '',
       mon: p.mon || DP.today().slice(0, 7), day: p.day || '', sort: DP.ls.get('dp.tsort') || '', colBy: WC.BY.includes(DP.ls.get('dp.tcolby')) ? DP.ls.get('dp.tcolby') : 'type', hide: new Set()};   // sort: '' = as before (近3个月 newest first, others earliest first), 'new' / 'old' = the person's pick, kept on this phone
@@ -96,7 +130,10 @@
       f.q('[data-who]').onchange = e => setF('who', e.target.value);
       f.q('[data-fclr]').onclick = () => { setF('site', ''); setF('type', ''); setF('who', ''); f.close(); };
     };
-    $$('[data-xp]', el).forEach(b => b.onclick = () => PX.work({site: st.site}));
+    $$('[data-xp]', el).forEach(b => b.onclick = e => DPUI.menu(e.currentTarget, [{id: 'plan', label: t('x_plan')}, {id: 'work', label: t('x_work')}], k => {
+      if (k === 'work') PX.work({site: st.site});
+      if (k === 'plan') PX.plan({site: st.site, type: st.type, who: st.who, hide: [...st.hide], colBy: st.colBy, rows: st.tlRows, span: st.view === 'tl' ? st.tlSpan : 'month', at: st.view === 'tl' ? st.tlAt : st.view === 'cal' ? st.mon + '-01' : DP.today()});
+    }));
     q('[data-view]').onclick = e => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== st.view) { st.view = b.dataset.v; DP.ls.set('dp.tview', st.view); load(); } };
     // the time choice is one button (e.g. 本周) that opens the list of choices
     const setRange = k => { st.range = k; DP.ls.set('dp.tr', st.range); load(); };
@@ -137,7 +174,7 @@
       q('[data-lv]').hidden = st.view !== 'list'; q('[data-cv]').hidden = st.view !== 'cal'; q('[data-tv]').hidden = st.view !== 'tl';
       if (un) { un(); un = null; } if (unUp) { unUp(); unUp = null; } later = [];
       if (st.view === 'tl') {
-        const [a, b] = tlRange();
+        const [a, b] = tlRange(st.tlAt, st.tlSpan);
         q('[data-ttl]').innerHTML = '<div class="center"><div class="spin"></div></div>';
         un = TaskOps.watch(DP.addDays(a, -L.MAX_DAYS), b, l => { ttasks = l.filter(x => x.status !== 'cancelled' && x.date <= b && L.dueOf(x) >= a); draw(); });
         return;
@@ -216,41 +253,8 @@
         ${dl.length ? `<div class="card pad0 list">${dl.map(PC.taskRow).join('')}</div>` : `<div class="card"><p class="muted">${esc(t('noTasksDay'))}</p></div>`}`;
     }
     // ---------------- timeline: one row per block / garden / work type / person, one bar per task, a month, a quarter or a year ----------------
-    const pad2 = n => String(n).padStart(2, '0');
-    function tlRange(at = st.tlAt, span = st.tlSpan) {
-      const y = +at.slice(0, 4), m = +at.slice(5, 7);
-      if (span === 'year') return [y + '-01-01', y + '-12-31'];
-      const m0 = span === 'quarter' ? Math.floor((m - 1) / 3) * 3 + 1 : m, n = span === 'quarter' ? 3 : 1;
-      const end = new Date(y, m0 - 1 + n, 0);
-      return [`${y}-${pad2(m0)}-01`, `${end.getFullYear()}-${pad2(end.getMonth() + 1)}-${pad2(end.getDate())}`];
-    }
-    const tlLabel = () => { const [a] = tlRange(), y = a.slice(0, 4); return st.tlSpan === 'year' ? y : st.tlSpan === 'quarter' ? `${y} Q${Math.floor((+a.slice(5, 7) - 1) / 3) + 1}` : fmt.month(a.slice(0, 7)); };
+    const tlLabel = () => { const [a] = tlRange(st.tlAt, st.tlSpan), y = a.slice(0, 4); return st.tlSpan === 'year' ? y : st.tlSpan === 'quarter' ? `${y} Q${Math.floor((+a.slice(5, 7) - 1) / 3) + 1}` : fmt.month(a.slice(0, 7)); };
     const dIdx = (a, d) => Math.round((Date.parse(d + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
-    // the rows and their bars; the Excel export uses the same (WorkTimeline.model)
-    function tlModel(list, {rows: by = st.tlRows, a, b, sites}) {
-      const R = new Map(), add = (key, label, sort, x, top, name) => { const r = R.get(key) || {key, label, sort, top, name: name || label, items: []}; if (x) r.items.push(x); R.set(key, r); };
-      const sOrder = id => { const i = App.sites.findIndex(x => x.id === id); return i < 0 ? 999 : i; };
-      // blocks / gardens with no work are shown too, so a gap stands out
-      if (by === 'block') for (const sId of sites) for (const bl of App.blocksOf(sId)) add(bl.id, App.siteName(sId) + ' · ' + bl.name, [sOrder(sId), 1, bl.name], null, App.siteName(sId), bl.name);
-      if (by === 'site') for (const sId of sites) add(sId, App.siteName(sId), [sOrder(sId)], null);
-      for (const x of list) {
-        if (by === 'block') { if (x.block) { const bl = App.blocks.find(z => z.id === x.block); add(x.block, App.siteName(bl ? bl.site : x.site) + ' · ' + (bl ? bl.name : x.block), [sOrder(bl ? bl.site : x.site), 1, bl ? bl.name : ''], x, App.siteName(bl ? bl.site : x.site), bl ? bl.name : x.block); }
-          else for (const sId of L.taskSites(x).filter(z => sites.includes(z))) add('site:' + sId, App.siteName(sId) + ' · ' + t('wholeSite'), [sOrder(sId), 0, ''], x, App.siteName(sId), t('wholeSite')); }
-        else if (by === 'site') L.taskSites(x).filter(z => sites.includes(z)).forEach(sId => add(sId, App.siteName(sId), [sOrder(sId)], x));
-        else if (by === 'type') add(x.type, App.typeName(x.type), [App.typeName(x.type)], x);
-        else (x.assignees && x.assignees.length ? x.assignees : ['']).filter(u => !st.who || u === st.who).forEach(u => add(u || '-', u ? App.userName(u) : '—', [u ? App.userName(u) : '~'], x));
-      }
-      const cmp = (p1, p2) => { for (let i = 0; i < Math.max(p1.length, p2.length); i++) { const u = p1[i] ?? '', v = p2[i] ?? ''; const c = typeof u === 'number' && typeof v === 'number' ? u - v : String(u).localeCompare(String(v), undefined, {numeric: true}); if (c) return c; } return 0; };
-      return [...R.values()].sort((r1, r2) => cmp(r1.sort, r2.sort)).map(r => {
-        const lanes = [], bars = r.items.slice().sort((m, n) => m.date.localeCompare(n.date) || L.dueOf(n).localeCompare(L.dueOf(m))).map(x => {
-          const s0 = x.date < a ? a : x.date, e0 = L.dueOf(x) > b ? b : L.dueOf(x);
-          let ln = lanes.findIndex(z => z < s0); if (ln < 0) { ln = lanes.length; lanes.push(''); } lanes[ln] = e0;
-          return {x, s: s0, e: e0, lane: ln, cutL: x.date < a, cutR: L.dueOf(x) > b};
-        });
-        return {...r, bars, lanes: Math.max(1, lanes.length)};
-      });
-    }
-    window.WorkTimeline = {model: tlModel, range: tlRange};
     const legendHtml = (by, keys, cmap, anyDone, anyOd) => `<div class="tc-cbrow"><span>${esc(t('colBy'))}</span><div class="seg full sm" data-colby role="group" aria-label="${esc(t('colBy'))}">${WC.BY.map(k => `<button type="button" data-cb="${k}" class="${k === by ? 'on' : ''}" aria-pressed="${k === by}">${esc(t('colBy_' + k))}</button>`).join('')}</div></div>
         <div class="tc-lg">${keys.map(k => `<button type="button" class="${st.hide.has(k) ? 'off' : ''}" data-lk="${esc(k)}" aria-pressed="${!st.hide.has(k)}"><i style="background:${cmap.get(k)}"></i>${esc(WC.label(by, k))}</button>`).join('')}
           ${st.hide.size ? `<button type="button" class="lg-all" data-lkall>${esc(t('lgShowAll'))}</button>` : ''}</div>
@@ -264,10 +268,10 @@
     let tlScrolled = '';
     function drawTl() {
       const box = q('[data-ttl]'); if (!box) return;
-      const [a, b] = tlRange(), n = dIdx(a, b) + 1, td = DP.today(), by = st.colBy, kOf = x => WC.key(x, by, st.who);
+      const [a, b] = tlRange(st.tlAt, st.tlSpan), n = dIdx(a, b) + 1, td = DP.today(), by = st.colBy, kOf = x => WC.key(x, by, st.who);
       const all0 = ttasks.filter(fit), list = all0.filter(x => !st.hide.has(kOf(x)));
       const sites = st.site ? [st.site] : App.mySites();
-      const rows = tlModel(list, {a, b, sites});
+      const rows = tlModel(list, {rows: st.tlRows, a, b, sites, who: st.who});
       const cmap = WC.colors(by, [...new Set(all0.map(kOf))]), keys = WC.order(by, [...new Set(all0.map(kOf))]);
       const LH = 22, LW = innerWidth < 600 ? 112 : 190, cs = getComputedStyle(box), room = (box.clientWidth || 0) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - LW - 10, W = Math.max(st.tlSpan === 'year' ? (innerWidth >= 900 ? 2 : 3) : st.tlSpan === 'quarter' ? 10 : (innerWidth >= 900 ? 26 : 30), Math.floor(room / n * 10) / 10), full = n * W;
       const days = [...Array(n)].map((_, i) => DP.addDays(a, i));
@@ -300,7 +304,7 @@
       if (sc) sc.onscroll = () => { tlKeepX = sc.scrollLeft; };
     }
     let tlKeepX = null;
-    const tlMove = k => { const [a] = tlRange(), y = +a.slice(0, 4), m = +a.slice(5, 7), step = st.tlSpan === 'year' ? 12 : st.tlSpan === 'quarter' ? 3 : 1, d = new Date(y, m - 1 + k * step, 1);
+    const tlMove = k => { const [a] = tlRange(st.tlAt, st.tlSpan), y = +a.slice(0, 4), m = +a.slice(5, 7), step = st.tlSpan === 'year' ? 12 : st.tlSpan === 'quarter' ? 3 : 1, d = new Date(y, m - 1 + k * step, 1);
       st.tlAt = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-01`; tlKeepX = null; load(); };
     q('[data-ttl]').onclick = e => {
       if (legendClick(e, drawTl)) return;

@@ -157,6 +157,17 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
+  // A workbook drawn by the caller (fills, merges, notes...): fill(wb, ExcelJS) adds the sheets, then it downloads.
+  async function build(filename, fill) {
+    const ExcelJS = await lib();
+    const wb = new ExcelJS.Workbook(); wb.creator = 'LKE'; wb.created = new Date();
+    await fill(wb, ExcelJS);
+    const buf = await wb.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
   // first sheet as plain rows: [[cell, ...], ...] (empty rows dropped, dates stay Date objects)
   async function readRows(arrayBuffer) {
     const ExcelJS = await lib();
@@ -171,5 +182,5 @@
     return out;
   }
 
-  window.DPExcel = {readTreeWorkbook, readTreeRows, readRows, download, lib};
+  window.DPExcel = {readTreeWorkbook, readTreeRows, readRows, download, build, lib};
 })();

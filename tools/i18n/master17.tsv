@@ -1,0 +1,25 @@
+# key	en	zh-Hans	ms
+# 1.4.61: work timeline export (coloured Excel)
+x_plan	Work timeline (coloured Excel)	工作时间线（彩色 Excel）	Garis masa kerja (Excel berwarna)
+x_planD	A coloured timeline of all work, with a work list and a heat map, ready to print.	全部工作的彩色时间线，加上工作清单和统计热力图，可以直接打印。	Garis masa berwarna semua kerja, dengan senarai kerja dan peta haba, sedia untuk dicetak.
+x_scope	What to export	导出范围	Apa yang dieksport
+x_scopeView	Only what I see now	只导出现在看到的	Hanya yang dilihat sekarang
+x_scopeAll	Everything	导出全部	Semua
+x_hiddenN	{n} colours hidden	隐藏了 {n} 个颜色	{n} warna disembunyi
+x_period	Period	时间	Tempoh
+x_planHint	Opens in Excel, WPS or Google Sheets. CSV gives the work list only.	可以用 Excel、WPS 或 Google 表格打开。CSV 只有工作清单。	Boleh dibuka dalam Excel, WPS atau Google Sheets. CSV hanya senarai kerja.
+x_doneOn	Done on	完成日期	Siap pada
+x_exportedBy	Exported {d} by {n}	{d} 由 {n} 导出	Dieksport {d} oleh {n}
+x_legend	Legend	图例	Petunjuk
+x_lgDone	Done (full colour)	已完成（深色）	Siap (warna penuh)
+x_lgPlanned	Not done yet (light colour)	未完成（浅色）	Belum siap (warna cerah)
+x_lgOver	Overdue (red border)	逾期（红框）	Lewat (bingkai merah)
+x_lgWeekend	Weekend	周末	Hujung minggu
+x_shorts	Short names:	简写：	Nama ringkas:
+x_noteHint	Point at a coloured cell where a task starts to see its details.	鼠标移到工作开始那一格，可以看到详细资料。	Halakan tetikus pada sel berwarna di mana tugas bermula untuk lihat butiran.
+x_listSheet	Work list	工作清单	Senarai kerja
+x_heatSheet	Heat map	统计热力图	Peta haba
+x_heatMonth	Work-days per month (a task over 3 days counts 3)	每个月的工作天数（一份工作做 3 天算 3）	Hari kerja setiap bulan (tugas 3 hari dikira 3)
+x_heatWeek	Work-days per week (a task over 3 days counts 3)	每周的工作天数（一份工作做 3 天算 3）	Hari kerja setiap minggu (tugas 3 hari dikira 3)
+x_total	Total	合计	Jumlah
+x_scale	Scale	色阶	Skala

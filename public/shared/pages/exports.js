@@ -931,8 +931,200 @@
     };
   };
 
+  // ---------- work timeline: the 时间线 view as a coloured Excel (timeline, list, heat map); CSV = the list ----------
+  // pre: what the tasks page shows now {site, type, who, hide: [keys of colBy], colBy, rows, span, at}
+  const argb = h => 'FF' + h.replace('#', '').toUpperCase();
+  const mix = (h, f) => { const v = parseInt(h.slice(1), 16), c = [v >> 16, (v >> 8) & 255, v & 255].map(x => Math.round(255 - (255 - x) * f)); return '#' + c.map(x => x.toString(16).padStart(2, '0')).join(''); };
+  const deep = (h, f) => { const v = parseInt(h.slice(1), 16); return '#' + [v >> 16, (v >> 8) & 255, v & 255].map(x => Math.round(x * f).toString(16).padStart(2, '0')).join(''); };
+  const darkOn = h => { const v = parseInt(h.slice(1), 16); return ((v >> 16) * 299 + ((v >> 8) & 255) * 587 + (v & 255) * 114) / 1000 < 150; };
+  const fill = h => ({type: 'pattern', pattern: 'solid', fgColor: {argb: argb(h)}});
+  const LINE = {style: 'thin', color: {argb: 'FFE3DED3'}}, GRID = {top: LINE, left: LINE, bottom: LINE, right: LINE};
+  const RED = {style: 'medium', color: {argb: 'FFE0393E'}}, REDBOX = {top: RED, left: RED, bottom: RED, right: RED};
+  const GREEN = '#1f5b3f';
+  // one or two letters per work type for the cells: 施肥 → 肥, Spraying → Spr; never two types the same
+  function typeShorts() {
+    const m = new Map(), used = new Set();
+    for (const ty of App.types) {
+      const n = String(App.typeName(ty.id) || ty.id).trim(), cjk = /[\u3400-\u9fff]/.test(n);
+      const tries = cjk ? [n.slice(-1), n.slice(0, 1), n.slice(0, 2), n] : [n.slice(0, 3), n.slice(0, 4), n];
+      const s = tries.find(x => x && !used.has(x)) || n; used.add(s); m.set(ty.id, s);
+    }
+    return m;
+  }
+  X.plan = (pre = {}) => {
+    const WC = window.WorkColors, TL = window.WorkTimeline;
+    const hidden = pre.hide || [], filtered = !!(pre.site || pre.type || pre.who || hidden.length);
+    const c = {scope: filtered ? 'view' : 'all', span: pre.span || 'month', at: pre.at || DP.today(), rows: pre.rows || 'block', by: WC.BY.includes(pre.colBy) ? pre.colBy : 'type'};
+    const seg = (key, items) => `<div class="seg wrap" data-seg="${key}">${items.map(([v, l]) => `<button type="button" data-v="${v}" class="${c[key] === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
+    const pLabel = () => { const [a] = TL.range(c.at, c.span), y = a.slice(0, 4); return c.span === 'year' ? y : c.span === 'quarter' ? `${y} Q${Math.floor((+a.slice(5, 7) - 1) / 3) + 1}` : fmt.month(a.slice(0, 7)); };
+    const fText = [pre.site && App.siteName(pre.site), pre.type && App.typeName(pre.type), pre.who && App.userName(pre.who), hidden.length && t('x_hiddenN', {n: hidden.length})].filter(Boolean).join(' · ');
+    const body = (filtered ? field(t('x_scope'), seg('scope', [['view', t('x_scopeView')], ['all', t('x_scopeAll')]]), fText) : '') +
+      field(t('x_period'), `<div class="xper"><button type="button" class="iconbtn sm" data-pm="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b data-pl></b><button type="button" class="iconbtn sm" data-pm="1" aria-label="${esc(t('nextMonth'))}">${icon('chevR')}</button></div>` + seg('span', ['month', 'quarter', 'year'].map(k => [k, t('tlSpan_' + k)]))) +
+      field(t('tlRows'), seg('rows', ['block', 'site', 'type', 'who'].map(k => [k, t(k === 'block' ? 'tlRow_block' : 'colBy_' + k)]))) +
+      field(t('colBy'), seg('by', WC.BY.map(k => [k, t('colBy_' + k)])), t('x_planHint'));
+    return X.open({title: t('x_plan'), lead: t('x_planD'), body,
+      init: s => {
+        const pl = () => { s.q('[data-pl]').textContent = pLabel(); };
+        s.el.addEventListener('click', e => {
+          const b = e.target.closest('[data-seg] [data-v]');
+          if (b) { const k = b.closest('[data-seg]').dataset.seg; c[k] = b.dataset.v; $$(`[data-seg="${k}"] [data-v]`, s.el).forEach(x => x.classList.toggle('on', x === b)); pl(); return; }
+          const m = e.target.closest('[data-pm]'); if (!m) return;
+          const [a] = TL.range(c.at, c.span), step = c.span === 'year' ? 12 : c.span === 'quarter' ? 3 : 1, d = new Date(+a.slice(0, 4), +a.slice(5, 7) - 1 + (+m.dataset.pm) * step, 1);
+          c.at = DP.ymd(d); pl();
+        });
+        pl(); return c;
+      },
+      async run(c, format) {
+        const [a, b] = TL.range(c.at, c.span), view = c.scope === 'view';
+        const site = view ? pre.site || '' : '', type = view ? pre.type || '' : '', who = view ? pre.who || '' : '', hide = new Set(view ? hidden : []);
+        const list = (await DPStore.list('tasks', TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b))).filter(x => x.status !== 'cancelled' && !x.deleted && x.date <= b && L.dueOf(x) >= a &&
+          (!site || L.onSite(x, site)) && (!type || x.type === type) && (!who || (x.assignees || []).includes(who)) && !hide.has(WC.key(x, pre.colBy, pre.who)))
+          .sort((m, n) => m.date.localeCompare(n.date) || App.typeName(m.type).localeCompare(App.typeName(n.type)));
+        if (!list.length) return 0;
+        const PN = t('x_plan').replace(/\s*[（(].*?[)）]\s*/g, '').trim();
+        const by = c.by, kOf = x => WC.key(x, by, who), keys = WC.order(by, [...new Set(list.map(kOf))]), cmap = WC.colors(by, keys);
+        const od = x => !WC.isDone(x) && L.timeState(x) === 'overdue', stName = x => WC.label('status', WC.key(x, 'status'));
+        const where = x => x.block ? App.blockName(x.block) : t('wholeSite');
+        const ppl = x => (x.assignees || []).map(App.userName).join('、');
+        const lhead = [t('date'), t('dueDate'), t('kind'), t('site'), t('block'), t('x_people'), t('status'), t('x_doneOn'), t('note')];
+        const lrow = x => [x.date, L.dueOf(x), App.typeName(x.type), App.taskSiteNames(x), where(x), ppl(x), stName(x), x.doneDate || '', x.note || ''];
+        if (format === 'csv') { X.csv(X.name(t('x_plan').replace(/\s*[（(].*?[)）]\s*/g, '').trim() + '-' + pLabel(), 'csv'), [lhead, ...list.map(lrow)]); return list.length; }
+        const sites = site ? [site] : App.mySites(), model = TL.model(list, {rows: c.rows, a, b, sites, who});
+        const n = Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5) + 1, days = [...Array(n)].map((_, i) => DP.addDays(a, i));
+        const td = DP.today(), wd = d => new Date(d + 'T12:00:00').getDay(), SH = typeShorts();
+        // the columns: one per day (a month, a quarter) or one per week from Monday (a year)
+        const cols = [];
+        if (c.span !== 'year') days.forEach(d => cols.push({from: d, to: d, mid: d, num: +d.slice(8), we: wd(d) % 6 === 0, today: d === td}));
+        else { let i = 0; while (i < n) { let j = i; while (j + 1 < n && wd(days[j + 1]) !== 1) j++; const f = days[i], e = days[j]; cols.push({from: f, to: e, mid: days[Math.min(j, i + 3)], num: +f.slice(8), we: false, today: f <= td && td <= e}); i = j + 1; } }
+        const NC = cols.length;
+        const short = x => c.rows === 'type' ? (x.block ? App.blockName(x.block) : '•') : SH.get(x.type) || '•';
+        const tip = x => [App.typeName(x.type) + (WC.isDone(x) ? ' ✓' : ''), App.taskSiteNames(x) + ' · ' + where(x), x.date + (L.dueOf(x) !== x.date ? ' → ' + L.dueOf(x) : ''), ppl(x), stName(x), x.note || ''].filter(Boolean).join('\n');
+        const scopeText = [`${t('site')}: ${site ? App.siteName(site) : t('tc_all')}`, `${t('kind')}: ${type ? App.typeName(type) : t('tc_all')}`, `${t('x_people')}: ${who ? App.userName(who) : t('x_allPeople')}`, hide.size ? t('x_hiddenN', {n: hide.size}) : '', `${t('colBy')}: ${t('colBy_' + by)}`].filter(Boolean).join('   ·   ');
+        const stamp = t('x_exportedBy', {d: DP.today(), n: App.user.name || ''});
+        const monthsOf = (L2 = days) => { const ms = []; L2.forEach((d, i) => { const m = d.slice(0, 7); if (!ms.length || ms[ms.length - 1].m !== m) ms.push({m, i, n: 0}); ms[ms.length - 1].n++; }); return ms; };
+        const monName = m => DP.intl('DateTimeFormat', {month: 'short'}).format(new Date(m + '-15T12:00:00'));
+        await DPExcel.build(X.name(PN + '-' + pLabel(), 'xlsx'), wb => {
+          // ---- 1. timeline: one row per block / garden / type / person, one column per day ----
+          const ws = wb.addWorksheet(t('viewTl').slice(0, 31), {properties: {defaultRowHeight: 20}, views: [{state: 'frozen', xSplit: 3, ySplit: 5, showGridLines: false}]});
+          const D0 = 4, last = D0 + NC - 1;
+          ws.getColumn(1).width = 16; ws.getColumn(2).width = 14; ws.getColumn(3).width = 6;
+          for (let i = 0; i < NC; i++) ws.getColumn(D0 + i).width = c.span === 'month' ? 5.2 : c.span === 'quarter' ? 3.4 : 4.2;
+          const title = ws.getCell(1, 1); title.value = `LKE · ${PN} · ${pLabel()}`; title.font = {bold: true, size: 15, color: {argb: argb(GREEN)}};
+          ws.getCell(2, 1).value = scopeText + '   ·   ' + stamp; ws.getCell(2, 1).font = {size: 10, color: {argb: 'FF6B665C'}};
+          ws.getRow(1).height = 24;
+          const hcell = (r, col, v) => { const x = ws.getCell(r, col); x.value = v; x.fill = fill(GREEN); x.font = {bold: true, color: {argb: 'FFFFFFFF'}, size: 10}; x.alignment = {vertical: 'middle', horizontal: 'center'}; x.border = {left: {style: 'thin', color: {argb: 'FF2F7556'}}, right: {style: 'thin', color: {argb: 'FF2F7556'}}}; return x; };
+          const heads = c.rows === 'block' ? [t('site'), t('block')] : [t(c.rows === 'site' ? 'site' : c.rows === 'type' ? 'kind' : 'x_people'), ''];
+          hcell(4, 1, heads[0]); hcell(4, 2, heads[1]); hcell(4, 3, t('x_count')); [1, 2, 3].forEach(k => hcell(5, k, null));
+          if (c.rows === 'block') { ws.mergeCells(4, 1, 5, 1); ws.mergeCells(4, 2, 5, 2); } else ws.mergeCells(4, 1, 5, 2);
+          ws.mergeCells(4, 3, 5, 3);
+          for (const o of monthsOf(cols.map(k => k.mid))) { hcell(4, D0 + o.i, c.span === 'month' ? fmt.month(o.m) : monName(o.m)); for (let k = 1; k < o.n; k++) hcell(4, D0 + o.i + k, null); if (o.n > 1) ws.mergeCells(4, D0 + o.i, 4, D0 + o.i + o.n - 1); }
+          cols.forEach((k, i) => {
+            const x = ws.getCell(5, D0 + i), we = k.we;
+            x.value = c.span === 'quarter' && wd(k.from) !== 1 && k.num !== 1 && !k.today ? null : k.num;
+            x.fill = fill(k.today ? '#f2c200' : we ? '#e6efe9' : '#f4f8f5'); x.font = {size: c.span === 'quarter' ? 7 : 9, bold: k.today, color: {argb: k.today ? 'FF1F1A0F' : we ? 'FF7A8B80' : 'FF3D5A49'}};
+            x.alignment = {horizontal: 'center', vertical: 'middle'}; x.border = {bottom: {style: 'thin', color: {argb: 'FFC9D9CF'}}};
+          });
+          ws.getRow(4).height = 20; ws.getRow(5).height = 18;
+          let r = 6, prevTop = null, gStart = 6;
+          const closeGroup = () => { if (c.rows === 'block' && r - 1 > gStart) ws.mergeCells(gStart, 1, r - 1, 1); };
+          for (const row of model) {
+            const top = row.top || null;
+            if (c.rows === 'block' && top !== prevTop) { if (prevTop !== null) closeGroup(); gStart = r; prevTop = top; }
+            const A = ws.getCell(r, 1), B = ws.getCell(r, 2), C = ws.getCell(r, 3);
+            if (row.top) { A.value = row.top; B.value = row.name; } else { A.value = row.label; }
+            C.value = row.bars.length || null;
+            [A, B, C].forEach(x => { x.border = GRID; x.alignment = {vertical: 'middle', wrapText: x === A}; x.font = {size: 10, bold: x !== C, color: {argb: x === C ? 'FF8A8478' : 'FF2B2B2B'}}; });
+            A.font = {size: 10, bold: true, color: {argb: row.top ? 'FF3D5A49' : 'FF2B2B2B'}}; C.alignment = {horizontal: 'center', vertical: 'middle'};
+            if (!row.top) ws.mergeCells(r, 1, r, 2);
+            const notes = new Map();
+            cols.forEach((k, i) => {
+              const x = ws.getCell(r, D0 + i), on = row.bars.filter(g => g.s <= k.to && k.from <= g.e).map(g => g.x);
+              x.border = GRID; x.alignment = {horizontal: 'center', vertical: 'middle'};
+              if (!on.length) { if (k.today) x.fill = fill('#fff6cc'); else if (k.we) x.fill = fill('#f3f1ec'); return; }
+              const f = on[0], col = cmap.get(kOf(f)) || '#8d877b', done = on.every(WC.isDone), bg = done ? col : mix(col, .32);
+              x.fill = fill(bg);
+              { x.value = [...new Set(on.map(short))].join('+'); x.font = {size: c.span === 'month' ? 9 : 7, bold: true, color: {argb: done ? (darkOn(bg) ? 'FFFFFFFF' : 'FF1F1A0F') : argb(deep(col, .6))}}; }
+              if (on.some(od)) x.border = REDBOX;
+              const starts = on.filter(z => (k.from <= z.date && z.date <= k.to) || (i === 0 && z.date < a));
+              if (starts.length) notes.set(i, starts.map(tip).join('\n\n'));
+            });
+            for (const [i, txt] of notes) ws.getCell(r, D0 + i).note = {texts: [{text: txt, font: {size: 9}}], margins: {insetmode: 'auto'}};
+            ws.getRow(r).height = row.top ? 20 : 22; r++;
+          }
+          closeGroup();
+          // site groups: a darker line between gardens
+          if (c.rows === 'block') { let p = null; for (let k = 6; k < r; k++) { const v = ws.getCell(k, 1).master.value; if (p !== null && v !== p) for (let col = 1; col <= last; col++) { const x = ws.getCell(k, col); x.border = {...x.border, top: {style: 'medium', color: {argb: 'FF8FA89A'}}}; } p = v; } }
+          // legend
+          r += 1; ws.getCell(r, 1).value = t('x_legend'); ws.getCell(r, 1).font = {bold: true, size: 12, color: {argb: argb(GREEN)}}; r++;
+          const sw = (rr, bg, txt, label, box) => { const s = ws.getCell(rr, 1); s.fill = fill(bg); s.value = txt || null; s.font = {bold: true, size: 9, color: {argb: darkOn(bg) ? 'FFFFFFFF' : 'FF1F1A0F'}}; s.alignment = {horizontal: 'center', vertical: 'middle'}; s.border = box || GRID; const l = ws.getCell(rr, 2); l.value = label; l.font = {size: 10}; l.alignment = {vertical: 'middle'}; };
+          for (const k of keys) sw(r++, cmap.get(k) || '#8d877b', by === 'type' ? SH.get(k) : '', WC.label(by, k));
+          r++;
+          const demo = '#4f7a63';
+          sw(r++, demo, '', t('x_lgDone')); sw(r++, mix(demo, .32), '', t('x_lgPlanned')); sw(r++, mix(demo, .32), '', t('x_lgOver'), REDBOX);
+          if (c.span !== 'year') sw(r++, '#f3f1ec', '', t('x_lgWeekend'));
+          sw(r++, '#fff6cc', '', t('today'));
+          if (by !== 'type' && c.rows !== 'type') { r++; ws.getCell(r, 1).value = t('x_shorts') + '  ' + App.types.filter(ty => list.some(x => x.type === ty.id)).map(ty => `${SH.get(ty.id)} = ${App.typeName(ty.id)}`).join('   '); ws.getCell(r, 1).font = {size: 10, color: {argb: 'FF6B665C'}}; r++; }
+          ws.getCell(r + 1, 1).value = t('x_noteHint'); ws.getCell(r + 1, 1).font = {size: 9, italic: true, color: {argb: 'FF8A8478'}};
+          ws.pageSetup = {orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: {left: .3, right: .3, top: .4, bottom: .4, header: .2, footer: .2}, printTitlesRow: '4:5'};
+
+          // ---- 2. the list, with filters on every column ----
+          const wl = wb.addWorksheet(t('x_listSheet').slice(0, 31), {views: [{state: 'frozen', ySplit: 1}]});
+          const wid = [13, 13, 14, 18, 12, 22, 13, 13, 36];
+          wl.columns = lhead.map((h, i) => ({header: h, width: wid[i]}));
+          wl.getRow(1).eachCell(x => { x.fill = fill(GREEN); x.font = {bold: true, color: {argb: 'FFFFFFFF'}}; x.alignment = {vertical: 'middle'}; }); wl.getRow(1).height = 22;
+          const dcol = {type: 3, site: 4, who: 6, status: 7}[by];
+          const asDate = s => s ? new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))) : null;
+          list.forEach((x, i) => {
+            const v = lrow(x); v[0] = asDate(v[0]); v[1] = asDate(v[1]); v[7] = asDate(v[7]);
+            const row = wl.addRow(v); row.height = 18;
+            [1, 2, 8].forEach(k => { row.getCell(k).numFmt = 'yyyy-mm-dd'; });
+            row.eachCell({includeEmpty: true}, (cl, k) => { if (k > 9) return; cl.border = {bottom: LINE}; cl.alignment = {vertical: 'middle', wrapText: k === 9, horizontal: [1, 2, 8].includes(k) ? 'center' : 'left', indent: [1, 2, 8].includes(k) ? 0 : 1}; if (i % 2) cl.fill = fill('#f8f7f3'); });
+            const col = cmap.get(kOf(x)) || '#8d877b', kc = row.getCell(dcol);
+            kc.fill = fill(mix(col, .3)); kc.border = {left: {style: 'thick', color: {argb: argb(col)}}, bottom: LINE}; kc.font = {bold: true};
+            if (od(x)) { const s = row.getCell(7); s.font = {bold: true, color: {argb: 'FFD92D33'}}; }
+            else if (WC.isDone(x)) row.getCell(7).font = {color: {argb: 'FF2E9E5B'}, bold: true};
+          });
+          wl.autoFilter = {from: {row: 1, column: 1}, to: {row: list.length + 1, column: 9}};
+          wl.pageSetup = {orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0};
+
+          // ---- 3. heat map: work-days per row per month (a year) or per week (a month or a quarter) ----
+          const wh = wb.addWorksheet(t('x_heatSheet').slice(0, 31), {views: [{state: 'frozen', xSplit: 2, ySplit: 4, showGridLines: false}]});
+          const buckets = [];
+          if (c.span === 'year') for (const o of monthsOf()) buckets.push({label: monName(o.m), from: days[o.i], to: days[o.i + o.n - 1]});
+          else { let i = 0; while (i < n) { let j = i; while (j + 1 < n && wd(days[j + 1]) !== 1) j++; buckets.push({label: `${+days[i].slice(5, 7)}/${+days[i].slice(8)}–${+days[j].slice(8)}`, from: days[i], to: days[j]}); i = j + 1; } }
+          const span = (g, f, t2) => { const s = g.s > f ? g.s : f, e = g.e < t2 ? g.e : t2; return s > e ? 0 : Math.round((Date.parse(e + 'T12:00:00') - Date.parse(s + 'T12:00:00')) / 864e5) + 1; };
+          const grid = model.map(row => buckets.map(k => row.bars.reduce((sum, g) => sum + span(g, k.from, k.to), 0)));
+          const max = Math.max(1, ...grid.flat());
+          wh.getColumn(1).width = 16; wh.getColumn(2).width = 14; buckets.forEach((_, i) => { wh.getColumn(3 + i).width = c.span === 'year' ? 8 : 10; }); wh.getColumn(3 + buckets.length).width = 9;
+          wh.getCell(1, 1).value = `LKE · ${t('x_heatSheet')} · ${pLabel()}`; wh.getCell(1, 1).font = {bold: true, size: 15, color: {argb: argb(GREEN)}};
+          wh.getCell(2, 1).value = t(c.span === 'year' ? 'x_heatMonth' : 'x_heatWeek') + '   ·   ' + scopeText; wh.getCell(2, 1).font = {size: 10, color: {argb: 'FF6B665C'}};
+          const hh = (col, v) => { const x = wh.getCell(4, col); x.value = v; x.fill = fill(GREEN); x.font = {bold: true, color: {argb: 'FFFFFFFF'}, size: 10}; x.alignment = {horizontal: 'center', vertical: 'middle', wrapText: true}; };
+          hh(1, heads[0]); hh(2, heads[1]); buckets.forEach((k, i) => hh(3 + i, k.label)); hh(3 + buckets.length, t('x_total')); wh.getRow(4).height = 22;
+          if (c.rows !== 'block') wh.mergeCells(4, 1, 4, 2);
+          const heat = v => v ? mix('#1f7a4d', .12 + .88 * v / max) : '#ffffff';
+          model.forEach((row, ri) => {
+            const rr = 5 + ri, A = wh.getCell(rr, 1), B = wh.getCell(rr, 2);
+            if (row.top) { A.value = row.top; B.value = row.name; } else { A.value = row.label; wh.mergeCells(rr, 1, rr, 2); }
+            [A, B].forEach(x => { x.font = {bold: true, size: 10, color: {argb: x === A && row.top ? 'FF3D5A49' : 'FF2B2B2B'}}; x.border = GRID; x.alignment = {vertical: 'middle'}; });
+            grid[ri].forEach((v, i) => { const x = wh.getCell(rr, 3 + i), bg = heat(v); x.value = v || null; x.fill = fill(bg); x.font = {bold: v > 0, size: 10, color: {argb: darkOn(bg) ? 'FFFFFFFF' : 'FF2B2B2B'}}; x.alignment = {horizontal: 'center', vertical: 'middle'}; x.border = {top: {style: 'thin', color: {argb: 'FFFFFFFF'}}, left: {style: 'thin', color: {argb: 'FFFFFFFF'}}, bottom: {style: 'thin', color: {argb: 'FFFFFFFF'}}, right: {style: 'thin', color: {argb: 'FFFFFFFF'}}}; });
+            const tot = wh.getCell(rr, 3 + buckets.length); tot.value = grid[ri].reduce((p, q) => p + q, 0) || null; tot.font = {bold: true}; tot.alignment = {horizontal: 'center', vertical: 'middle'}; tot.fill = fill('#f4f8f5'); tot.border = GRID;
+            wh.getRow(rr).height = 20;
+          });
+          const tr = 5 + model.length, T = wh.getCell(tr, 1); T.value = t('x_total'); wh.mergeCells(tr, 1, tr, 2); T.font = {bold: true};
+          buckets.forEach((_, i) => { const x = wh.getCell(tr, 3 + i); x.value = grid.reduce((p, g) => p + g[i], 0) || null; x.font = {bold: true}; x.alignment = {horizontal: 'center'}; x.fill = fill('#f4f8f5'); x.border = {top: {style: 'medium', color: {argb: argb(GREEN)}}}; });
+          const all = wh.getCell(tr, 3 + buckets.length); all.value = grid.flat().reduce((p, q) => p + q, 0); all.font = {bold: true}; all.alignment = {horizontal: 'center'}; all.fill = fill('#e1f1ea'); all.border = {top: {style: 'medium', color: {argb: argb(GREEN)}}};
+          T.fill = fill('#f4f8f5'); T.border = {top: {style: 'medium', color: {argb: argb(GREEN)}}};
+          // the scale
+          const sr = tr + 2; wh.getCell(sr, 1).value = t('x_scale'); wh.getCell(sr, 1).font = {bold: true, size: 10, color: {argb: argb(GREEN)}};
+          [0, .25, .5, .75, 1].forEach((f, i) => { const v = Math.round(max * f), x = wh.getCell(sr, 3 + i), bg = heat(v); x.value = v; x.fill = fill(bg); x.font = {bold: true, size: 9, color: {argb: darkOn(bg) ? 'FFFFFFFF' : 'FF2B2B2B'}}; x.alignment = {horizontal: 'center'}; x.border = GRID; });
+          wh.pageSetup = {orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0};
+        });
+        return list.length;
+      }});
+  };
+
   // ---------- the export page ----------
-  const KINDS = [['measure', 'gauge', 'x_measure', 'x_measureD'], ['trees', 'tree', 'x_trees', 'x_treesD'], ['harvest', 'fruit', 'x_harvest', 'x_harvestD'], ['work', 'tasks', 'x_work', 'x_workD'],
+  const KINDS = [['measure', 'gauge', 'x_measure', 'x_measureD'], ['trees', 'tree', 'x_trees', 'x_treesD'], ['harvest', 'fruit', 'x_harvest', 'x_harvestD'], ['work', 'tasks', 'x_work', 'x_workD'], ['plan', 'gantt', 'x_plan', 'x_planD'],
     ['problems', 'bug', 'x_problems', 'x_problemsD'], ['noLoc', 'pin', 'x_noLoc', 'x_noLocD'], ['stock', 'box', 'x_stock', 'x_stockD'], ['usage', 'box', 'x_usage', 'x_usageD']];
   App.page('exports', {title: 'nav_exports', icon: 'download', show: u => DP.isMgmt(u), render(el) {
     if (!App.isMgmt()) { el.innerHTML = `<div class="card">${empty('lock', t('noAccess'))}</div>`; return; }
