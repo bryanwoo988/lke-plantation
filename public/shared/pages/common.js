@@ -664,7 +664,7 @@
     const {esc, t} = DP, {icon, fmt, toast, sheet, ask, menu} = DPUI;
     let msgs = null, seen = {}, draft = '', file = null, fileUrl = '', root = null, showAll = false, sentNow = false, seenSent = 0, seenT = null;
     // the reader's place in the list and whether they were typing: kept when the page around the talk is drawn again
-    let pos = null, typing = false, newBelow = false, sending = false;
+    let pos = null, typing = false, newBelow = false, sending = false, selId = null;
     const dropFile = () => { if (fileUrl) try { URL.revokeObjectURL(fileUrl); } catch (e) {} file = null; fileUrl = ''; };
     App.keep(dropFile);
     App.keep(DPStore.watch('taskMsgs', l => { msgs = l.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); paint(); }, {where: [['task', '==', taskId]]}, () => { msgs = msgs || []; paint(); }));
@@ -691,7 +691,7 @@
       const mine = m.by === me(), ps = m.gone ? [] : photoList(m);
       const head = mine ? '' : `<b class="cm-n">${esc(nameOf(m.by, m.name))}</b>`;
       if (m.gone) return `<div class="cm gone${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}<p>${icon('x')} ${esc(t('chatGone'))}</p><small>${esc(fmt.dt(m.at))}</small></div>`;
-      return `<div class="cm${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}
+      return `<div class="cm${mine ? ' mine' : ''}${selId === m.id ? ' sel' : ''}" data-cm="${esc(m.id)}">${head}
         ${ps.length ? `<div class="cm-ph">${ps.map(p => { const src = C.photoSrc(p); return `<button type="button" class="cm-img" data-cmph="${esc(p.id)}">${src ? `<img src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}</button>`; }).join('')}</div>` : ''}
         ${m.text ? `<p>${esc(m.text)}</p>` : ''}<small>${m.edited ? `<i>${esc(t('chatEdited'))}</i>` : ''}${esc(fmt.dt(m.at))}${mine ? tick(m) : ''}</small>${rxLine(m)}</div>`;
     };
@@ -777,7 +777,10 @@
       if (mine && !m._pend && Date.now() - (m.at || 0) < EDIT_MS) items.push({id: 'edit', icon: 'edit', label: t('edit')});
       if (mine && !m._pend) items.push({id: 'seen', icon: 'check2', label: t('chatSeenBy')});
       if (mine) items.push({sep: true}, {id: 'del', icon: 'trash', label: t('delete'), danger: true});
-      menu(el, items, async id => {
+      // the message the menu is for stays marked while the menu is open
+      root && root.querySelectorAll('.cm.sel').forEach(x => x.classList.remove('sel'));
+      const markSel = () => { const b = root && root.querySelector(`[data-cm="${CSS.escape(m.id)}"]`); if (b) b.classList.add('sel'); };
+      const mm = menu(el, items, async id => {
         if (id.startsWith('rx:')) { const e = id.slice(3); return DPStore.set('taskMsgs', m.id, {rx: {[me()]: cur === e ? DPStore.del() : e}}).catch(() => toast(t('saveFail'), true)); }
         if (id === 'copy') return copyText(m.text);
         if (id === 'edit') return editSheet(m);
@@ -785,6 +788,10 @@
         if (id === 'del' && await ask(t('chatDelAsk'), {danger: true, ok: t('delete')}))
           DPStore.set('taskMsgs', m.id, {gone: true, text: '', photos: DPStore.del(), ph: DPStore.del(), rx: DPStore.del(), edited: DPStore.del()}).catch(() => toast(t('saveFail'), true));
       });
+      if (!mm) return;
+      selId = m.id; markSel();
+      const iv = setInterval(() => { if (mm.isConnected) return markSel(); clearInterval(iv); selId = null; root && root.querySelectorAll('.cm.sel').forEach(x => x.classList.remove('sel')); }, 150);
+      App.keep(() => clearInterval(iv));
     }
     function wire() {
       const box = root && root.querySelector('[data-chat]'); if (!box) return;

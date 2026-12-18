@@ -99,7 +99,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     d.who = (from && from.name) || n.fromName || '';
     if (n.kind === 'taskChanged') d.what = changeText(d, w, lang);
     if ((n.kind === 'taskMsg' || n.kind === 'chatReact') && d.photo && !d.msg) d.msg = w.chatPhotoMsg || '📷';
-    return fill(w['nf_' + n.kind] || '', d).slice(0, 180);
+    return fill(w['nf_' + n.kind] || '', d).replace(/\b\d{4}-\d{2}-\d{2}(?:~\d{4}-\d{2}-\d{2})?\b/g, x => day(x, lang)).slice(0, 180);   // 2026-12-18 → 18 Dec
   }
   const appOf = u => MGMT.includes(u.role) ? 'management' : 'workers';
   const urlOf = (u, data) => `/${appOf(u)}/` + (data && data.page ? '#/' + data.page + (data.params ? '?' + new URLSearchParams(data.params).toString() : '') : '');

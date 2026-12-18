@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.52', date: '2026-12-18', items: {
+    'zh-Hans': ["通知改成分类：上面可以选「全部」「未读」「对话」「工作」「审核」「园地」「公告」，每类旁边有未读数量。", "通知按「今天」「昨天」和日期分段，每类有自己的颜色和图标，未读的会加深并有小圆点。", "通知里的日期改成好读的写法，例如「12月17日 – 12月20日」，手机上收到的通知也一样。", "对话：打开留言菜单时，被选中的留言会框起来；自己放的表情样式改得更清楚。"],
+    'zh-Hant': ["通知改成分類：上面可以選「全部」「未讀」「對話」「工作」「審覈」「園地」「公告」，每類旁邊有未讀數量。", "通知按「今天」「昨天」和日期分段，每類有自己的顏色和圖標，未讀的會加深並有小圓點。", "通知裏的日期改成好讀的寫法，例如「12月17日 – 12月20日」，手機上收到的通知也一樣。", "對話：打開留言菜單時，被選中的留言會框起來；自己放的表情樣式改得更清楚。"],
+    en: ["Notices are sorted by kind: All, Unread, Talk, Work, Checking work, Farm, News at the top, each with its unread count.", "Notices are grouped by Today, Yesterday and date; each kind has its own colour and icon, and unread ones stand out with a dot.", "Dates in notices read naturally, e.g. \"17 Dec – 20 Dec\", also on the phone.", "Talk: the message a menu is for is outlined while the menu is open; your own emoji is easier to see."],
+    ms: ["Pemberitahuan disusun ikut jenis: Semua, Belum dibaca, Perbualan, Kerja, Semakan kerja, Ladang, Berita di atas, setiap satu dengan bilangan belum dibaca.", "Pemberitahuan dikumpul ikut Hari ini, Semalam dan tarikh; setiap jenis ada warna dan ikon sendiri, yang belum dibaca lebih jelas dengan titik.", "Tarikh dalam pemberitahuan lebih mudah dibaca, contohnya \"17 Dis – 20 Dis\", juga di telefon.", "Perbualan: mesej yang menu dibuka untuknya ditandakan; emoji anda sendiri lebih jelas."],
+  }},
   {v: '1.4.51', date: '2026-12-18', items: {
     'zh-Hans': ["对话里自己发的留言会显示勾：时钟＝还没信号、还在发；一个勾＝已送出；两个灰勾＝有人看过；两个蓝勾＝这份工作的人都看过。", "点一下或按住留言会出菜单：放表情（👍❤️😂😮🙏✅）、复制；自己的留言还可以编辑（发出后 15 分钟内）、看谁看过、删除。删除后会显示「此留言已删除」。", "别人给你的留言放表情时，你会收到通知（设置里可以关）。", "往上看旧留言时，新留言进来不会把你拉到最下面，而是出现「新留言」按钮；打字时页面更新也不会把键盘关掉。"],
     'zh-Hant': ["對話裏自己發的留言會顯示勾：時鐘＝還沒信號、還在發；一個勾＝已送出；兩個灰勾＝有人看過；兩個藍勾＝這份工作的人都看過。", "點一下或按住留言會出菜單：放表情（👍❤️😂😮🙏✅）、複製；自己的留言還可以編輯（發出後 15 分鐘內）、看誰看過、刪除。刪除後會顯示「此留言已刪除」。", "別人給你的留言放表情時，你會收到通知（設置裏可以關）。", "往上看舊留言時，新留言進來不會把你拉到最下面，而是出現「新留言」按鈕；打字時頁面更新也不會把鍵盤關掉。"],

@@ -199,17 +199,53 @@
     return t('nf_' + n.kind, {...d, who: App.userOf(n.from) ? App.userName(n.from) : DP.uname(n.fromName) || ''}); };
   const NF_ICON = {taskNew: 'tasks', taskChanged: 'edit', workMoved: 'move', remind: 'bell', taskMsg: 'chat', chatReact: 'chat', taskCancelled: 'x', taskRemoved: 'x', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', todayWork: 'cal', taskOverdue: 'clock', reviewWaiting: 'review',
     problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge', loginFail: 'alert', smsLow: 'alert'};
-  function bellMenu(anchor) {
-    const list = notifs.slice(0, 30);
-    menu(anchor, list.length ? [{html: `<div class="m-h"><b style="flex:1">${esc(t('notifications'))}</b></div>`}, ...list.map(n => ({id: n.id, icon: NF_ICON[n.kind] || 'bell', label: (n.read ? '' : '● ') + notifText(n) + ' · ' + fmt.ago(n.at)})), {sep: true}, {id: '_all', icon: 'check', label: t('markAllRead')}]
-      : [{html: `<div class="empty sm"><div class="e-ic">${icon('bell')}</div><p>${esc(t('noNotifs'))}</p></div>`}], id => {
-      if (id === '_all') return notifs.filter(n => !n.read).forEach(n => DPStore.set('notifs', n.id, {read: true}));
-      const n = notifs.find(x => x.id === id); if (!n) return;
-      if (!n.read) DPStore.set('notifs', n.id, {read: true});
-      if (n.data && n.data.page) App.go(n.data.page, n.data.params || {});
-    });
+  // ---------- the notice list (Bryan 12-18: sorted by kind, like a real app) ----------
+  // tabs: all · unread · talk · the settings groups; grouped by day; one colour per kind of notice
+  const NF_CHAT = ['taskMsg', 'chatReact'];
+  const nfCat = n => { if (NF_CHAT.includes(n.kind)) return 'chat'; const k = window.DPNotif && DPNotif.kindOf ? DPNotif.kindOf(n.kind) : null; return (k && k.group) || 'work'; };
+  // a date written as 2026-12-18 in a notice reads as "18 Dec" in the person's language
+  const isoNice = s => String(s).replace(/\b\d{4}-\d{2}-\d{2}(?:~\d{4}-\d{2}-\d{2})?\b/g, x => chgDay(x));   // chgDay also joins a range with –
+  const nfText = n => isoNice(notifText(n));
+  let nfOpen = null;
+  function bellMenu() {
+    if (nfOpen) return nfOpen.close();
+    let tab = 'all';
+    const s = DPUI.sheet({title: t('notifications'), body: '<div data-nfb></div>', onClose: () => { nfOpen = null; }});
+    s.el.classList.add('nfsheet'); s.el.tabIndex = -1; s.el.focus();   // no ring on the close button when it opens
+    const dayKey = ms => { const d = new Date(ms); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+    const dayName = ms => { const now = Date.now(); if (dayKey(ms) === dayKey(now)) return t('today'); if (dayKey(ms) === dayKey(now - 86400000)) return t('yesterday'); return fmt.day(ms); };
+    const when = ms => { const s2 = (Date.now() - ms) / 1000; if (s2 < 3600) return fmt.ago(ms); return DP.intl('DateTimeFormat', {hour: '2-digit', minute: '2-digit'}).format(new Date(ms)); };
+    function draw() {
+      const box = s.q('[data-nfb]'); if (!box) return;
+      const unread = notifs.filter(n => !n.read).length;
+      const cats = ['chat', ...((window.DPNotif && DPNotif.GROUPS) || ['work', 'check', 'field', 'news', 'system'])].filter(c => notifs.some(n => nfCat(n) === c));
+      const count = c => notifs.filter(n => !n.read && nfCat(n) === c).length;
+      if (tab !== 'all' && tab !== 'unread' && !cats.includes(tab)) tab = 'all';
+      const tabs = [['all', t('nfAll'), 0], ['unread', t('nfUnread'), unread], ...cats.map(c => [c, t('ng_' + c), count(c)])];
+      const list = notifs.filter(n => tab === 'all' ? true : tab === 'unread' ? !n.read : nfCat(n) === tab);
+      let last = '', rows = '';
+      for (const n of list) {
+        const dk = dayKey(n.at || 0); if (dk !== last) { last = dk; rows += `<div class="nf-day">${esc(dayName(n.at || 0))}</div>`; }
+        const c = nfCat(n);
+        rows += `<button type="button" class="nfi${n.read ? '' : ' new'}" data-nf="${esc(n.id)}"><span class="nfi-ic nc-${c}">${icon(NF_ICON[n.kind] || 'bell')}</span>
+          <span class="nfi-b"><span class="nfi-t">${esc(nfText(n))}</span><small>${esc(t('ng_' + c))} · ${esc(when(n.at || 0))}</small></span>${n.read ? '' : '<i class="nfi-dot"></i>'}</button>`;
+      }
+      box.innerHTML = `<div class="nf-tabs chips">${tabs.map(([id, lb, k]) => `<button type="button" class="chip${tab === id ? ' on' : ''}" data-nft="${id}">${esc(lb)}${k ? ` <b>${k}</b>` : ''}</button>`).join('')}</div>
+        ${unread ? `<div class="nf-top"><button type="button" class="btn ghost sm" data-nfall>${icon('check2')}${esc(t('markAllRead'))}</button></div>` : ''}
+        <div class="nf-list">${rows || `<div class="empty sm"><div class="e-ic">${icon('bell')}</div><p>${esc(t(tab === 'unread' ? 'nfNoUnread' : 'noNotifs'))}</p></div>`}</div>`;
+      box.querySelectorAll('[data-nft]').forEach(b => b.onclick = () => { tab = b.dataset.nft; draw(); });
+      const all = box.querySelector('[data-nfall]'); if (all) all.onclick = () => notifs.filter(n => !n.read).forEach(n => DPStore.set('notifs', n.id, {read: true}));
+      box.querySelectorAll('[data-nf]').forEach(b => b.onclick = () => {
+        const n = notifs.find(x => x.id === b.dataset.nf); if (!n) return;
+        if (!n.read) DPStore.set('notifs', n.id, {read: true});
+        s.close();
+        if (n.data && n.data.page) App.go(n.data.page, n.data.params || {});
+      });
+    }
+    nfOpen = {close: s.close, draw};
+    draw();
   }
-  App.notifText = notifText;
+  App.notifText = nfText;
 
   const vcmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b || '0').split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
   // ---------- version pop-up (management app shows what's new) ----------
@@ -286,6 +322,7 @@
     unsubs.push(DPStore.watch('notifs', l => {
       notifs = l.sort((a, b) => (b.at || 0) - (a.at || 0));
       App.badge('bell', notifs.filter(n => !n.read).length);
+      if (nfOpen) nfOpen.draw();
     }, {where: [['to', '==', App.user.uid]], order: ['at', 'desc'], limit: 40}));
   }
   function buildShell() {

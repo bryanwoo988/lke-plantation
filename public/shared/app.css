@@ -1651,7 +1651,7 @@ div.dbx{padding:0}
 .chat .cm-rx{align-self:flex-start;display:inline-flex;gap:4px;margin:2px 0 -2px;padding:0;border:0;background:none;cursor:pointer}
 .chat .cm.mine .cm-rx{align-self:flex-end}
 .chat .cm-rx span{background:var(--surface);color:var(--ink);border:1px solid var(--line-2);border-radius:999px;padding:1px 8px;font-size:13px;line-height:1.5}
-.chat .cm-rx span.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.chat .cm-rx span.on{border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:var(--accent-soft)}
 .menu .cm-emo{display:flex;justify-content:space-between;gap:2px;padding:4px 4px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .menu .cm-emo button{width:40px;height:40px;padding:0;justify-content:center;font-size:24px;border-radius:50%;flex:none}
 .menu .cm-emo button.on{background:var(--accent-soft)}
@@ -1661,3 +1661,30 @@ div.dbx{padding:0}
 .chat .cm-new{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:13px;box-shadow:var(--shadow-lg);cursor:pointer}
 .chat .cm-new svg{width:16px;height:16px}
 .chat .cm img{-webkit-touch-callout:none;-webkit-user-drag:none;pointer-events:none}
+/* 1.4.52 notice list: tabs, days, one colour per kind */
+dialog.nfsheet .sh-b{padding-top:0}
+.nf-tabs{position:sticky;top:0;z-index:2;background:var(--surface);display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;flex-wrap:nowrap}
+.nf-tabs::-webkit-scrollbar{display:none}
+.nf-tabs .chip{flex:none;white-space:nowrap}
+.nf-tabs .chip b{display:inline-flex;min-width:18px;height:18px;padding:0 5px;margin-left:2px;align-items:center;justify-content:center;border-radius:999px;background:var(--bad,#d93a3a);color:#fff;font-size:11px;font-weight:700}
+.nf-top{display:flex;justify-content:flex-end;margin:-4px 0 2px}
+.nf-top .btn svg{width:16px;height:16px}
+.nf-day{font-size:12.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;padding:12px 4px 6px}
+.nf-list{display:flex;flex-direction:column;padding-bottom:8px}
+.nfi{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:10px 8px;border-radius:14px;cursor:pointer;position:relative}
+.nfi+.nfi{margin-top:2px}
+@media (hover:hover){.nfi:hover{background:var(--surface-2)}}
+.nfi.new{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.nfi-ic{flex:none;width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;--c:var(--accent);color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--surface))}
+.nfi-ic svg{width:19px;height:19px}
+.nc-chat{--c:#2f80ed}.nc-work{--c:var(--accent)}.nc-check{--c:#e08a00}.nc-field{--c:#d14b3c}.nc-news{--c:#8e5bd6}.nc-system{--c:#7a8088}
+:root[data-theme=dark] .nc-chat{--c:#6aaeff}:root[data-theme=dark] .nc-check{--c:#ffb547}:root[data-theme=dark] .nc-field{--c:#ff7a6b}:root[data-theme=dark] .nc-news{--c:#b896ff}
+.nfi-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:1px}
+.nfi-t{font-size:14.5px;line-height:1.35;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.nfi.new .nfi-t{color:var(--ink);font-weight:600}
+.nfi-b small{font-size:12px;color:var(--ink-3)}
+.nfi-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:14px}
+:root[data-theme=dark] .nfi-dot{background:var(--hi,var(--accent))}
+.chat .cm{transition:transform .12s ease,box-shadow .12s ease}
+.chat .cm.sel{transform:scale(1.02);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent),var(--shadow-lg)}
+dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
