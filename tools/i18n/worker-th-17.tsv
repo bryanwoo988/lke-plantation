@@ -8,3 +8,10 @@ lgOverdue	เลยกำหนด: ขอบแดง
 lgTapHide	แตะสีเพื่อซ่อนหรือแสดง
 lgShowAll	แสดงทั้งหมด
 colBy	แยกสีตาม
+viewTl	ไทม์ไลน์
+tlRows	แถว
+tlRow_block	แปลง
+tlSpan_month	เดือน
+tlSpan_quarter	ไตรมาส
+tlSpan_year	ปี
+tlNone	ไม่มีงานในช่วงนี้

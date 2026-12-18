@@ -9,3 +9,10 @@ lgOverdue	Overdue: red edge	逾期：红框	Lewat: bingkai merah
 lgTapHide	Tap a colour to hide or show it	点颜色可隐藏或显示	Tekan warna untuk sembunyi atau tunjuk
 lgShowAll	Show all	全部显示	Tunjuk semua
 colBy	Colour by	颜色按	Warna ikut
+viewTl	Timeline	时间线	Garis masa
+tlRows	Rows	分行	Baris
+tlRow_block	Block	区块	Blok
+tlSpan_month	Month	月	Bulan
+tlSpan_quarter	Quarter	季	Suku tahun
+tlSpan_year	Year	年	Tahun
+tlNone	No work in this period	这段时间没有工作	Tiada kerja dalam tempoh ini

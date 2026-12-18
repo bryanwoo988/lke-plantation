@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.60', date: '2026-12-18', items: {
+    'zh-Hans': ["工作页面多了第三种看法「时间线」：每一行是一个区块（也可以改成园地、工作种类或工人），横向是日期，每条色条就是一份工作从开始到截止。没做过工的区块也会列出来，一眼看出哪里很久没做。", "时间线可以看一个月、一季或一整年，左右翻页，「今天」跳回现在。颜色按、图例隐藏和上面的筛选都可以一起用；点色条就打开那份工作。"],
+    'zh-Hant': ["工作頁面多了第三種看法「時間線」：每一行是一個區塊（也可以改成園地、工作種類或工人），橫向是日期，每條色條就是一份工作從開始到截止。沒做過工的區塊也會列出來，一眼看出哪裏很久沒做。", "時間線可以看一個月、一季或一整年，左右翻頁，「今天」跳回現在。顏色按、圖例隱藏和上面的篩選都可以一起用；點色條就打開那份工作。"],
+    en: ["The Tasks page has a third view, \"Timeline\": one row per block (or per site, work type or worker), dates across, and each bar is a task from start to due. Blocks with no work are listed too, so a long gap stands out.", "Look at a month, a quarter or a whole year, page back and forth, and \"Today\" jumps back. Colour by, legend hiding and the filters all work with it; tap a bar to open that task."],
+    ms: ["Halaman Tugas ada paparan ketiga, \"Garis masa\": satu baris setiap blok (atau tapak, jenis kerja, pekerja), tarikh melintang, dan setiap bar ialah satu tugas dari mula hingga tarikh akhir. Blok tanpa kerja juga disenaraikan, jadi jurang lama mudah nampak.", "Boleh lihat sebulan, suku tahun atau setahun, selak ke depan dan belakang, \"Hari ini\" kembali ke sekarang. Warna ikut, sembunyi petunjuk dan tapis boleh digunakan bersama; ketik bar untuk buka tugas itu."],
+  }},
   {v: '1.4.59', date: '2026-12-18', items: {
     'zh-Hans': ["工作日历下面多了「颜色按」：工作种类 / 园地 / 工人 / 状态，图例跟着变。可以和筛选一起用，例如只看喷药、颜色按园地，就看得出哪个园地哪几天喷过药。", "点图例的颜色可以把那一种隐藏或再显示，「全部显示」一下就恢复。", "做完的工作不再变灰，保留原本的颜色，淡一点、前面有 ✓；逾期的改成红框，还看得出是什么工作。"],
     'zh-Hant': ["工作日曆下面多了「顏色按」：工作種類 / 園地 / 工人 / 狀態，圖例跟着變。可以和篩選一起用，例如只看噴藥、顏色按園地，就看得出哪個園地哪幾天噴過藥。", "點圖例的顏色可以把那一種隱藏或再顯示，「全部顯示」一下就恢復。", "做完的工作不再變灰，保留原本的顏色，淡一點、前面有 ✓；逾期的改成紅框，還看得出是什麼工作。"],

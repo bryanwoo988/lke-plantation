@@ -8,3 +8,10 @@ lgOverdue	দেরি: লাল কিনারা
 lgTapHide	লুকাতে বা দেখাতে রঙে চাপুন
 lgShowAll	সব দেখান
 colBy	রং অনুযায়ী
+viewTl	টাইমলাইন
+tlRows	সারি
+tlRow_block	ব্লক
+tlSpan_month	মাস
+tlSpan_quarter	ত্রৈমাসিক
+tlSpan_year	বছর
+tlNone	এই সময়ে কোনো কাজ নেই

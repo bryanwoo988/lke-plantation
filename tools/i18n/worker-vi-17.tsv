@@ -8,3 +8,10 @@ lgOverdue	Quá hạn: viền đỏ
 lgTapHide	Bấm vào màu để ẩn hoặc hiện
 lgShowAll	Hiện tất cả
 colBy	Tô màu theo
+viewTl	Dòng thời gian
+tlRows	Hàng
+tlRow_block	Lô
+tlSpan_month	Tháng
+tlSpan_quarter	Quý
+tlSpan_year	Năm
+tlNone	Không có việc trong thời gian này

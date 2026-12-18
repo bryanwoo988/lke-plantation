@@ -55,9 +55,11 @@
     const st = {view: p.view || DP.ls.get('dp.tview') || 'list', range: p.range || DP.ls.get('dp.tr') || 'week', tab: p.tab || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: '',
       mon: p.mon || DP.today().slice(0, 7), day: p.day || '', sort: DP.ls.get('dp.tsort') || '', colBy: WC.BY.includes(DP.ls.get('dp.tcolby')) ? DP.ls.get('dp.tcolby') : 'type', hide: new Set()};   // sort: '' = as before (近3个月 newest first, others earliest first), 'new' / 'old' = the person's pick, kept on this phone
     if (!RANGES[st.range]) st.range = 'week';
-    if (st.view !== 'cal') st.view = 'list';
-    App.keepState(() => ({view: st.view, range: st.range, tab: st.tab, site: st.site, type: st.type, who: st.who, mon: st.mon, day: st.day}));
-    let tasks = [], ctasks = [];
+    if (!['cal', 'tl'].includes(st.view)) st.view = 'list';
+    Object.assign(st, {tlSpan: ['month', 'quarter', 'year'].includes(p.tlSpan || DP.ls.get('dp.tlspan')) ? p.tlSpan || DP.ls.get('dp.tlspan') : 'month', tlAt: p.tlAt || DP.today(),
+      tlRows: ['block', 'site', 'type', 'who'].includes(DP.ls.get('dp.tlrows')) ? DP.ls.get('dp.tlrows') : 'block'});
+    App.keepState(() => ({view: st.view, tlSpan: st.tlSpan, tlAt: st.tlAt, range: st.range, tab: st.tab, site: st.site, type: st.type, who: st.who, mon: st.mon, day: st.day}));
+    let tasks = [], ctasks = [], ttasks = [];
     const siteHtml = () => App.siteSel(st.site, {all: true}).replace('data-site', 'data-tsite').replace('<select', `<select aria-label="${esc(t('site'))}"`);
     const typeHtml = () => `<select data-type aria-label="${esc(t('x_types'))}"><option value="">${esc(t('allTypes'))}</option>${App.types.map(ty => `<option value="${ty.id}"${ty.id === st.type ? ' selected' : ''}>${esc(L.typeName(ty))}</option>`).join('')}</select>`;
     const whoHtml = () => `<select data-who aria-label="${esc(t('assignees'))}"><option value="">${esc(t('everyone'))}</option>${App.users.filter(u => u.active !== false).map(u => `<option value="${u.id}"${u.id === st.who ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`;
@@ -65,14 +67,15 @@
     el.innerHTML = `<div class="tp-top">${DPUI.mtitle(t('nav_tasks'))}<div class="row tp-acts">${PC.xbtn().replace('class="btn line"', `class="btn line sm ico tp-x" title="${esc(t('x_export'))}" aria-label="${esc(t('x_export'))}"`)}<button class="btn primary sm tp-new" data-new>${icon('plus')}${esc(t('newTask'))}</button></div></div>
       <div class="pagehead tp-head"><p>${esc(t('tasksLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-new>${icon('plus')}${esc(t('newTask'))}</button></div></div>
       <div class="toolbar tasksbar">
-        <div class="vrow"><div class="seg" data-view role="group" aria-label="${esc(t('tasksView'))}"><button data-v="list" aria-label="${esc(t('viewList'))}" title="${esc(t('viewList'))}">${icon('list')}<span class="tp-lb">${esc(t('viewList'))}</span></button><button data-v="cal" aria-label="${esc(t('viewCal'))}" title="${esc(t('viewCal'))}">${icon('cal')}<span class="tp-lb">${esc(t('viewCal'))}</span></button></div>
+        <div class="vrow"><div class="seg" data-view role="group" aria-label="${esc(t('tasksView'))}"><button data-v="list" aria-label="${esc(t('viewList'))}" title="${esc(t('viewList'))}">${icon('list')}<span class="tp-lb">${esc(t('viewList'))}</span></button><button data-v="cal" aria-label="${esc(t('viewCal'))}" title="${esc(t('viewCal'))}">${icon('cal')}<span class="tp-lb">${esc(t('viewCal'))}</span></button><button data-v="tl" aria-label="${esc(t('viewTl'))}" title="${esc(t('viewTl'))}">${icon('gantt')}<span class="tp-lb">${esc(t('viewTl'))}</span></button></div>
         <button class="pickbtn" data-timebtn aria-label="${esc(t('timeRange'))}"></button>
         <button class="pickbtn tp-filt" data-filt aria-haspopup="dialog">${icon('filter')}<span>${esc(t('tFilter'))}</span><b data-fn hidden></b></button></div>
         <div class="frow3">${siteHtml()}${typeHtml()}${whoHtml()}</div>
       </div>
       <div class="chips tp-fchips" data-fchips hidden></div>
       <div data-lv><div class="chips" data-tabs></div><div data-up></div><div data-list></div></div>
-      <div data-cv hidden><div class="card tcal" data-tcal></div><div data-cday></div></div>`;
+      <div data-cv hidden><div class="card tcal" data-tcal></div><div data-cday></div></div>
+      <div data-tv hidden><div class="card ttl" data-ttl></div></div>`;
     const q = s => $(s, el);
     q('[data-type]').value = st.type; q('[data-who]').value = st.who;
     $$('[data-new]', el).forEach(b => b.onclick = () => App.go('newtask', {site: st.site}));
@@ -127,12 +130,18 @@
       return [DP.addDays(a0, -((new Date(a0 + 'T12:00:00').getDay() + 6) % 7)), DP.addDays(z, 6 - (new Date(z + 'T12:00:00').getDay() + 6) % 7)]; };
     function load() {
       $$('[data-v]', el).forEach(b => b.classList.toggle('on', b.dataset.v === st.view));
-      const tb = q('[data-timebtn]'); tb.hidden = st.view === 'cal'; tb.dataset.r = st.range; tb.classList.add('on');
+      const tb = q('[data-timebtn]'); tb.hidden = st.view !== 'list'; tb.dataset.r = st.range; tb.classList.add('on');
       const cr = st.range === 'custom' ? RANGES.custom() : null;
       const yr = String(new Date().getFullYear()), shortD = d => d.slice(0, 4) === yr ? DP.intl('DateTimeFormat', {day: 'numeric', month: 'short'}).format(new Date(d + 'T12:00:00')) : fmt.date(d);   // this year's dates without the year
       tb.innerHTML = `${icon('cal')}<span>${esc(cr ? shortD(cr[0]) + ' – ' + shortD(cr[1]) : t('r_' + st.range))}</span>${icon('chevD')}`;
-      q('[data-lv]').hidden = st.view === 'cal'; q('[data-cv]').hidden = st.view !== 'cal';
+      q('[data-lv]').hidden = st.view !== 'list'; q('[data-cv]').hidden = st.view !== 'cal'; q('[data-tv]').hidden = st.view !== 'tl';
       if (un) { un(); un = null; } if (unUp) { unUp(); unUp = null; } later = [];
+      if (st.view === 'tl') {
+        const [a, b] = tlRange();
+        q('[data-ttl]').innerHTML = '<div class="center"><div class="spin"></div></div>';
+        un = TaskOps.watch(DP.addDays(a, -L.MAX_DAYS), b, l => { ttasks = l.filter(x => x.status !== 'cancelled' && x.date <= b && L.dueOf(x) >= a); draw(); });
+        return;
+      }
       if (st.view === 'cal') {
         const [a, b] = grid();
         q('[data-tcal]').innerHTML = '<div class="center"><div class="spin"></div></div>'; q('[data-cday]').innerHTML = '';
@@ -147,7 +156,7 @@
       const upEnd = RANGES.upcoming()[1];
       if (st.range !== 'upcoming' && b < upEnd) unUp = TaskOps.watch(DP.addDays(b, 1), upEnd, l => { later = l.filter(x => x.status !== 'cancelled' && x.date > rangeEnd); draw(); });
     }
-    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(() => { if (!el.isConnected || !q('[data-tabs]')) return; st.view === 'cal' ? drawCal() : draw0(); }, 40); }   // many snapshots in a row draw once; not after the page was left
+    let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(() => { if (!el.isConnected || !q('[data-tabs]')) return; st.view === 'cal' ? drawCal() : st.view === 'tl' ? drawTl() : draw0(); }, 40); }   // many snapshots in a row draw once; not after the page was left
     function draw0() {
       const base = tasks.filter(fit);
       // status: the four used most, the rest under 更多 (a chosen one from 更多 shows on that button)
@@ -199,23 +208,112 @@
       q('[data-tcal]').innerHTML = `<div class="tc-h"><button type="button" class="iconbtn sm" data-tm="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b>${esc(fmt.month(st.mon))}</b><button type="button" class="iconbtn sm" data-tm="1" aria-label="${esc(t('nextMonth'))}">${icon('chevR')}</button>
           <button type="button" class="btn line sm" data-ttoday>${esc(t('today'))}</button></div>
         <div class="tw-w">${wd.map(x => `<i>${esc(x)}</i>`).join('')}</div>${weeks}
-        <div class="tc-cbrow"><span>${esc(t('colBy'))}</span><div class="seg full sm" data-colby role="group" aria-label="${esc(t('colBy'))}">${WC.BY.map(k => `<button type="button" data-cb="${k}" class="${k === by ? 'on' : ''}" aria-pressed="${k === by}">${esc(t('colBy_' + k))}</button>`).join('')}</div></div>
-        <div class="tc-lg">${keys.map(k => `<button type="button" class="${st.hide.has(k) ? 'off' : ''}" data-lk="${esc(k)}" aria-pressed="${!st.hide.has(k)}"><i style="background:${cmap.get(k)}"></i>${esc(WC.label(by, k))}</button>`).join('')}
-          ${st.hide.size ? `<button type="button" class="lg-all" data-lkall>${esc(t('lgShowAll'))}</button>` : ''}</div>
-        ${keys.length ? `<div class="tc-lg2">${anyDone ? `<span><i class="s dn"></i>${esc(t('lgDone'))}</span>` : ''}${anyOd ? `<span><i class="s od"></i>${esc(t('lgOverdue'))}</span>` : ''}<span class="muted">${esc(t('lgTapHide'))}</span></div>` : ''}`;
+        ${legendHtml(by, keys, cmap, anyDone, anyOd)}`;
       const box = q('[data-cday]'), d = st.day;
       if (!d) { box.innerHTML = `<p class="muted center-t">${esc(t('calTapDay'))}</p>`; return; }
       const dl = base.filter(x => x.date <= d && L.dueOf(x) >= d).sort((m, n) => m.date.localeCompare(n.date) || (n.createdAt || 0) - (m.createdAt || 0));
       box.innerHTML = `<div class="sec-h"><h2>${esc(PC.dayLabel(d))}${PC.dayLabel(d) !== fmt.day(d) ? ` <small class="muted">${esc(fmt.day(d))}</small>` : ''}</h2><button class="btn primary sm" data-calnew>${icon('plus')}${esc(t('newTask'))}</button></div>
         ${dl.length ? `<div class="card pad0 list">${dl.map(PC.taskRow).join('')}</div>` : `<div class="card"><p class="muted">${esc(t('noTasksDay'))}</p></div>`}`;
     }
+    // ---------------- timeline: one row per block / garden / work type / person, one bar per task, a month, a quarter or a year ----------------
+    const pad2 = n => String(n).padStart(2, '0');
+    function tlRange(at = st.tlAt, span = st.tlSpan) {
+      const y = +at.slice(0, 4), m = +at.slice(5, 7);
+      if (span === 'year') return [y + '-01-01', y + '-12-31'];
+      const m0 = span === 'quarter' ? Math.floor((m - 1) / 3) * 3 + 1 : m, n = span === 'quarter' ? 3 : 1;
+      const end = new Date(y, m0 - 1 + n, 0);
+      return [`${y}-${pad2(m0)}-01`, `${end.getFullYear()}-${pad2(end.getMonth() + 1)}-${pad2(end.getDate())}`];
+    }
+    const tlLabel = () => { const [a] = tlRange(), y = a.slice(0, 4); return st.tlSpan === 'year' ? y : st.tlSpan === 'quarter' ? `${y} Q${Math.floor((+a.slice(5, 7) - 1) / 3) + 1}` : fmt.month(a.slice(0, 7)); };
+    const dIdx = (a, d) => Math.round((Date.parse(d + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
+    // the rows and their bars; the Excel export uses the same (WorkTimeline.model)
+    function tlModel(list, {rows: by = st.tlRows, a, b, sites}) {
+      const R = new Map(), add = (key, label, sort, x, top, name) => { const r = R.get(key) || {key, label, sort, top, name: name || label, items: []}; if (x) r.items.push(x); R.set(key, r); };
+      const sOrder = id => { const i = App.sites.findIndex(x => x.id === id); return i < 0 ? 999 : i; };
+      // blocks / gardens with no work are shown too, so a gap stands out
+      if (by === 'block') for (const sId of sites) for (const bl of App.blocksOf(sId)) add(bl.id, App.siteName(sId) + ' · ' + bl.name, [sOrder(sId), 1, bl.name], null, App.siteName(sId), bl.name);
+      if (by === 'site') for (const sId of sites) add(sId, App.siteName(sId), [sOrder(sId)], null);
+      for (const x of list) {
+        if (by === 'block') { if (x.block) { const bl = App.blocks.find(z => z.id === x.block); add(x.block, App.siteName(bl ? bl.site : x.site) + ' · ' + (bl ? bl.name : x.block), [sOrder(bl ? bl.site : x.site), 1, bl ? bl.name : ''], x, App.siteName(bl ? bl.site : x.site), bl ? bl.name : x.block); }
+          else for (const sId of L.taskSites(x).filter(z => sites.includes(z))) add('site:' + sId, App.siteName(sId) + ' · ' + t('wholeSite'), [sOrder(sId), 0, ''], x, App.siteName(sId), t('wholeSite')); }
+        else if (by === 'site') L.taskSites(x).filter(z => sites.includes(z)).forEach(sId => add(sId, App.siteName(sId), [sOrder(sId)], x));
+        else if (by === 'type') add(x.type, App.typeName(x.type), [App.typeName(x.type)], x);
+        else (x.assignees && x.assignees.length ? x.assignees : ['']).filter(u => !st.who || u === st.who).forEach(u => add(u || '-', u ? App.userName(u) : '—', [u ? App.userName(u) : '~'], x));
+      }
+      const cmp = (p1, p2) => { for (let i = 0; i < Math.max(p1.length, p2.length); i++) { const u = p1[i] ?? '', v = p2[i] ?? ''; const c = typeof u === 'number' && typeof v === 'number' ? u - v : String(u).localeCompare(String(v), undefined, {numeric: true}); if (c) return c; } return 0; };
+      return [...R.values()].sort((r1, r2) => cmp(r1.sort, r2.sort)).map(r => {
+        const lanes = [], bars = r.items.slice().sort((m, n) => m.date.localeCompare(n.date) || L.dueOf(n).localeCompare(L.dueOf(m))).map(x => {
+          const s0 = x.date < a ? a : x.date, e0 = L.dueOf(x) > b ? b : L.dueOf(x);
+          let ln = lanes.findIndex(z => z < s0); if (ln < 0) { ln = lanes.length; lanes.push(''); } lanes[ln] = e0;
+          return {x, s: s0, e: e0, lane: ln, cutL: x.date < a, cutR: L.dueOf(x) > b};
+        });
+        return {...r, bars, lanes: Math.max(1, lanes.length)};
+      });
+    }
+    window.WorkTimeline = {model: tlModel, range: tlRange};
+    const legendHtml = (by, keys, cmap, anyDone, anyOd) => `<div class="tc-cbrow"><span>${esc(t('colBy'))}</span><div class="seg full sm" data-colby role="group" aria-label="${esc(t('colBy'))}">${WC.BY.map(k => `<button type="button" data-cb="${k}" class="${k === by ? 'on' : ''}" aria-pressed="${k === by}">${esc(t('colBy_' + k))}</button>`).join('')}</div></div>
+        <div class="tc-lg">${keys.map(k => `<button type="button" class="${st.hide.has(k) ? 'off' : ''}" data-lk="${esc(k)}" aria-pressed="${!st.hide.has(k)}"><i style="background:${cmap.get(k)}"></i>${esc(WC.label(by, k))}</button>`).join('')}
+          ${st.hide.size ? `<button type="button" class="lg-all" data-lkall>${esc(t('lgShowAll'))}</button>` : ''}</div>
+        ${keys.length ? `<div class="tc-lg2">${anyDone ? `<span><i class="s dn"></i>${esc(t('lgDone'))}</span>` : ''}${anyOd ? `<span><i class="s od"></i>${esc(t('lgOverdue'))}</span>` : ''}<span class="muted">${esc(t('lgTapHide'))}</span></div>` : ''}`;
+    const legendClick = (e, redraw) => {
+      const lk = e.target.closest('[data-lk]'); if (lk) { const k = lk.dataset.lk; st.hide.has(k) ? st.hide.delete(k) : st.hide.add(k); redraw(); return true; }
+      if (e.target.closest('[data-lkall]')) { st.hide.clear(); redraw(); return true; }
+      const cb = e.target.closest('[data-cb]'); if (cb) { const k = cb.dataset.cb; if (WC.BY.includes(k) && k !== st.colBy) { st.colBy = k; st.hide.clear(); DP.ls.set('dp.tcolby', k); redraw(); } return true; }
+      return false;
+    };
+    let tlScrolled = '';
+    function drawTl() {
+      const box = q('[data-ttl]'); if (!box) return;
+      const [a, b] = tlRange(), n = dIdx(a, b) + 1, td = DP.today(), by = st.colBy, kOf = x => WC.key(x, by, st.who);
+      const all0 = ttasks.filter(fit), list = all0.filter(x => !st.hide.has(kOf(x)));
+      const sites = st.site ? [st.site] : App.mySites();
+      const rows = tlModel(list, {a, b, sites});
+      const cmap = WC.colors(by, [...new Set(all0.map(kOf))]), keys = WC.order(by, [...new Set(all0.map(kOf))]);
+      const LH = 22, LW = innerWidth < 600 ? 112 : 190, cs = getComputedStyle(box), room = (box.clientWidth || 0) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - LW - 10, W = Math.max(st.tlSpan === 'year' ? (innerWidth >= 900 ? 2 : 3) : st.tlSpan === 'quarter' ? 10 : (innerWidth >= 900 ? 26 : 30), Math.floor(room / n * 10) / 10), full = n * W;
+      const days = [...Array(n)].map((_, i) => DP.addDays(a, i));
+      // header: months on top; days (a month), Mondays (a quarter) or nothing (a year) below
+      const mons = []; days.forEach((d, i) => { const m = d.slice(0, 7); if (!mons.length || mons[mons.length - 1].m !== m) mons.push({m, i, n: 0}); mons[mons.length - 1].n++; });
+      const monName = m => st.tlSpan === 'month' ? fmt.month(m) : DP.intl('DateTimeFormat', {month: st.tlSpan === 'year' && innerWidth < 600 ? 'narrow' : 'short'}).format(new Date(m + '-15T12:00:00'));
+      const wd = d => new Date(d + 'T12:00:00').getDay();
+      const sub = st.tlSpan === 'month' ? days.map((d, i) => `<span class="tl-dd${wd(d) % 6 === 0 ? ' we' : ''}${d === td ? ' td' : ''}" style="left:${i * W}px;width:${W}px">${+d.slice(8)}</span>`).join('')
+        : st.tlSpan === 'quarter' ? days.map((d, i) => wd(d) === 1 ? `<span class="tl-dd wk${d <= td && td < DP.addDays(d, 7) ? ' td' : ''}" style="left:${i * W}px">${+d.slice(8)}</span>` : '').join('') : '';
+      const ti = dIdx(a, td), todayLine = ti >= 0 && ti < n ? `<i class="tl-now" style="left:${LW + ti * W + W / 2}px"></i>` : '';
+      // weekends lightly shaded (a month or a quarter): one stripe per Saturday-Sunday
+      const shade = st.tlSpan === 'year' ? '' : days.map((d, i) => wd(d) === 6 ? `<i class="tl-we" style="left:${i * W}px;width:${W * 2}px"></i>` : '').join('');
+      const barTxt = x => st.tlRows === 'type' ? (x.block ? App.blockName(x.block) : App.siteName(x.site)) : App.typeName(x.type);
+      const tip = x => [App.typeName(x.type), x.block ? App.siteName(x.site) + ' · ' + App.blockName(x.block) : L.taskSites(x).map(App.siteName).join('、'), fmt.date(x.date) + (L.dueOf(x) !== x.date ? ' – ' + fmt.date(L.dueOf(x)) : ''), (x.assignees || []).map(App.userName).join('、'), t(L.timeState(x) === 'overdue' ? 'ts_overdue' : 'st_' + x.status)].filter(Boolean).join('\n');
+      const rowHtml = r => `<div class="tl-row" style="height:${Math.max(r.lanes * LH + 6, r.top ? 34 : 0)}px"><div class="tl-lab${r.top ? ' two' : ''}" style="width:${LW}px" title="${esc(r.label)}">${r.top ? `<span class="tl-l2"><i>${esc(r.top)}</i><b>${esc(r.name)}</b></span>` : `<b>${esc(r.label)}</b>`}${r.bars.length ? `<small>${r.bars.length}</small>` : ''}</div>
+        <div class="tl-track" style="width:${full}px">${shade}${r.bars.map(g => { const w = (dIdx(g.s, g.e) + 1) * W; return `<button type="button" class="tl-bar${isDone(g.x) ? ' dn' : ''}${by !== 'status' && L.timeState(g.x) === 'overdue' ? ' od' : ''}${g.cutL ? ' cl' : ''}${g.cutR ? ' cr' : ''}" data-task="${esc(g.x.id)}" title="${esc(tip(g.x))}" style="left:${dIdx(a, g.s) * W + 1}px;width:${Math.max(3, w - 2)}px;top:${g.lane * LH + 3}px;--tc:${cmap.get(kOf(g.x)) || '#8d877b'}">${w >= 34 ? `${isDone(g.x) ? '✓ ' : ''}${esc(barTxt(g.x))}` : ''}</button>`; }).join('')}</div></div>`;
+      const spans = ['month', 'quarter', 'year'], rowsBy = ['block', 'site', 'type', 'who'];
+      box.innerHTML = `<div class="tc-h tl-h"><button type="button" class="iconbtn sm" data-tlm="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b>${esc(tlLabel())}</b><button type="button" class="iconbtn sm" data-tlm="1" aria-label="${esc(t('nextMonth'))}">${icon('chevR')}</button>
+          <button type="button" class="btn line sm" data-tltoday>${esc(t('today'))}</button></div>
+        <div class="tl-ctl"><div class="seg sm" data-tlspan>${spans.map(k => `<button type="button" data-k="${k}" class="${k === st.tlSpan ? 'on' : ''}">${esc(t('tlSpan_' + k))}</button>`).join('')}</div>
+          <label class="tl-rows"><span>${esc(t('tlRows'))}</span><select data-tlrows>${rowsBy.map(k => `<option value="${k}"${k === st.tlRows ? ' selected' : ''}>${esc(t(k === 'block' ? 'tlRow_block' : 'colBy_' + k))}</option>`).join('')}</select></label></div>
+        ${rows.length ? `<div class="tl-scroll" data-tlscroll><div class="tl-inner" style="width:${LW + full}px">
+          <div class="tl-head"><div class="tl-corner" style="width:${LW}px"></div><div class="tl-hd" style="width:${full}px">${mons.map(o => `<span class="tl-mo" style="left:${o.i * W}px;width:${o.n * W}px">${o.n * W >= 24 ? esc(monName(o.m)) : ''}</span>`).join('')}${sub ? `<div class="tl-sub">${sub}</div>` : ''}</div></div>
+          ${rows.map(rowHtml).join('')}${todayLine}</div></div>` : `<p class="muted center-t">${esc(t('tlNone'))}</p>`}
+        ${legendHtml(by, keys, cmap, all0.some(isDone), by !== 'status' && all0.some(x => L.timeState(x) === 'overdue'))}`;
+      // open at today (or the start), once per period
+      const sc = box.querySelector('[data-tlscroll]'), key = a + st.tlSpan;
+      if (sc && tlScrolled !== key) { tlScrolled = key; sc.scrollLeft = ti >= 0 && ti < n ? Math.max(0, ti * W - (sc.clientWidth - LW) / 3) : 0; }
+      else if (sc && tlKeepX != null) sc.scrollLeft = tlKeepX;
+      if (sc) sc.onscroll = () => { tlKeepX = sc.scrollLeft; };
+    }
+    let tlKeepX = null;
+    const tlMove = k => { const [a] = tlRange(), y = +a.slice(0, 4), m = +a.slice(5, 7), step = st.tlSpan === 'year' ? 12 : st.tlSpan === 'quarter' ? 3 : 1, d = new Date(y, m - 1 + k * step, 1);
+      st.tlAt = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-01`; tlKeepX = null; load(); };
+    q('[data-ttl]').onclick = e => {
+      if (legendClick(e, drawTl)) return;
+      const m = e.target.closest('[data-tlm]'); if (m) return tlMove(+m.dataset.tlm);
+      if (e.target.closest('[data-tltoday]')) { st.tlAt = DP.today(); tlScrolled = ''; return load(); }
+      const sp = e.target.closest('[data-tlspan] [data-k]'); if (sp) { st.tlSpan = sp.dataset.k; DP.ls.set('dp.tlspan', st.tlSpan); tlScrolled = ''; return load(); }
+      const bar = e.target.closest('[data-task]'); if (bar) App.go('task', {id: bar.dataset.task});
+    };
+    q('[data-ttl]').onchange = e => { if (e.target.matches('[data-tlrows]')) { st.tlRows = e.target.value; DP.ls.set('dp.tlrows', st.tlRows); drawTl(); } };
     const moveMon = n => { const [y, m] = st.mon.split('-').map(Number), dt = new Date(y, m - 1 + n, 1); st.mon = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'); st.day = ''; load(); };
     q('[data-tcal]').onclick = e => {
       const m = e.target.closest('[data-tm]'); if (m) return moveMon(+m.dataset.tm);
-      const lk = e.target.closest('[data-lk]'); if (lk) { const k = lk.dataset.lk; st.hide.has(k) ? st.hide.delete(k) : st.hide.add(k); return drawCal(); }
-      if (e.target.closest('[data-lkall]')) { st.hide.clear(); return drawCal(); }
-      const cb = e.target.closest('[data-cb]');
-      if (cb) { const k = cb.dataset.cb; if (WC.BY.includes(k) && k !== st.colBy) { st.colBy = k; st.hide.clear(); DP.ls.set('dp.tcolby', k); drawCal(); } return; }
+      if (legendClick(e, drawCal)) return;
       if (e.target.closest('[data-ttoday]')) { const td = DP.today(); st.day = td; if (st.mon !== td.slice(0, 7)) { st.mon = td.slice(0, 7); load(); } else drawCal(); return; }
       const d = e.target.closest('[data-day]'); if (!d) return;
       st.day = d.dataset.day;
