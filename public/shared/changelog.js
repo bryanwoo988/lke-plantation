@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.53', date: '2026-12-18', items: {
+    'zh-Hans': ["对话的「谁看过」更准：之后在对话里回过话或放过表情的人，也算看过（还没更新 App 的手机也一样）。"],
+    'zh-Hant': ["對話的「誰看過」更準：之後在對話裏回過話或放過表情的人，也算看過（還沒更新 App 的手機也一樣）。"],
+    en: ["Talk, \"Who saw it\" is more accurate: someone who replied or put an emoji later also counts as having seen it (also on phones not yet updated)."],
+    ms: ["Perbualan, \"Siapa sudah lihat\" lebih tepat: sesiapa yang membalas atau meletakkan emoji selepas itu juga dikira sudah lihat (juga di telefon yang belum dikemas kini)."],
+  }},
   {v: '1.4.52', date: '2026-12-18', items: {
     'zh-Hans': ["通知改成分类：上面可以选「全部」「未读」「对话」「工作」「审核」「园地」「公告」，每类旁边有未读数量。", "通知按「今天」「昨天」和日期分段，每类有自己的颜色和图标，未读的会加深并有小圆点。", "通知里的日期改成好读的写法，例如「12月17日 – 12月20日」，手机上收到的通知也一样。", "对话：打开留言菜单时，被选中的留言会框起来；自己放的表情样式改得更清楚。"],
     'zh-Hant': ["通知改成分類：上面可以選「全部」「未讀」「對話」「工作」「審覈」「園地」「公告」，每類旁邊有未讀數量。", "通知按「今天」「昨天」和日期分段，每類有自己的顏色和圖標，未讀的會加深並有小圓點。", "通知裏的日期改成好讀的寫法，例如「12月17日 – 12月20日」，手機上收到的通知也一樣。", "對話：打開留言菜單時，被選中的留言會框起來；自己放的表情樣式改得更清楚。"],

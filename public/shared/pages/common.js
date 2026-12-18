@@ -673,7 +673,19 @@
     const nameOf = (uid, nm) => DP.uname(nm) || App.userName(uid);
     // who should see a message: the workers on the task and the one who gave it out (not the writer)
     const need = m => { const tk = getTask && getTask(); return tk ? [...new Set([...(tk.assignees || []), tk.by].filter(u => u && u !== m.by))] : []; };
-    const sawIt = m => Object.keys(seen).filter(u => u !== m.by && seen[u] && (seen[u].at || 0) >= (m.at || 0));
+    // who saw a message: their "seen" mark, or anything they did in the talk at or after it (a reply, an emoji),
+    // which also covers phones still on an older app that does not send "seen" yet. → {uid: when, or 0 if not known}
+    const sawMap = m => {
+      const out = {}, at = m.at || 0;
+      for (const u in seen) if (seen[u] && (seen[u].at || 0) >= at) out[u] = seen[u].t || 0;
+      for (const x of msgs || []) {
+        if ((x.at || 0) < at || x.id === m.id && !x.rx) continue;
+        if (x.id !== m.id && x.by && !(x.by in out)) out[x.by] = x.at || 0;
+        for (const u in x.rx || {}) if (x.rx[u] && !(u in out)) out[u] = 0;
+      }
+      delete out[m.by]; return out;
+    };
+    const sawIt = m => Object.keys(sawMap(m));
     const tick = m => {
       if (m._pend) return `<span class="cm-tk" title="${esc(t('chatSending'))}">${icon('clock')}</span>`;
       const saw = sawIt(m), n = need(m), all = n.length && n.every(u => saw.includes(u));
@@ -759,10 +771,10 @@
       };
     }
     function seenSheet(m) {
-      const saw = sawIt(m).sort((a, b) => (seen[a].t || 0) - (seen[b].t || 0)), not = need(m).filter(u => !saw.includes(u));
+      const sm = sawMap(m), saw = Object.keys(sm).sort((a, b) => (sm[a] || Infinity) - (sm[b] || Infinity)), not = need(m).filter(u => !saw.includes(u));
       const row = (u, sub) => `<div class="li"><span class="l-main"><b>${esc(App.userName(u))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
       sheet({title: t('chatSeenBy'), body: `<div class="stack">
-        <div class="field"><span>${icon('check2')} ${esc(t('chatSeenList'))} (${saw.length})</span><div class="list">${saw.length ? saw.map(u => row(u, fmt.dt(seen[u].t))).join('') : `<p class="muted sm">${esc(t('chatSeenNone'))}</p>`}</div></div>
+        <div class="field"><span>${icon('check2')} ${esc(t('chatSeenList'))} (${saw.length})</span><div class="list">${saw.length ? saw.map(u => row(u, sm[u] ? fmt.dt(sm[u]) : '')).join('') : `<p class="muted sm">${esc(t('chatSeenNone'))}</p>`}</div></div>
         ${not.length ? `<div class="field"><span>${esc(t('chatNotSeen'))} (${not.length})</span><div class="list">${not.map(u => row(u)).join('')}</div></div>` : ''}</div>`});
     }
     function rxSheet(m) {
