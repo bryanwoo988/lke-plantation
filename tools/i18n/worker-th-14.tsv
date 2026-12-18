@@ -1,0 +1,16 @@
+# 1.4.54: talk: translation, voice
+chatVoiceMsg	ส่งข้อความเสียง
+chatTranslated	แปลแล้ว
+chatShowOrig	ดูต้นฉบับ
+chatShowTr	ดูคำแปล
+chatTranslate	แปล
+chatTranslating	กำลังแปล…
+chatTrFail	แปลไม่ได้ตอนนี้ ลองใหม่ภายหลัง
+chatMic	อัดข้อความเสียง
+chatMicNo	ใช้ไมโครโฟนไม่ได้ อนุญาตให้แอปนี้ใช้ไมโครโฟนในการตั้งค่าโทรศัพท์
+chatRecording	กำลังอัด
+chatRecMax	สูงสุด 2 นาที
+chatRecShort	สั้นเกินไป กดไมโครโฟน พูด แล้วกดส่ง
+chatPlay	เล่น
+chatVoiceWait	ข้อความเสียงยังส่งอยู่ ลองอีกครั้งสักครู่
+chatVoiceBad	เล่นข้อความเสียงนี้บนโทรศัพท์นี้ไม่ได้

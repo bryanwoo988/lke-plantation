@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.54', date: '2026-12-18', items: {
+    'zh-Hans': ["对话会自动翻译：留言发出后，会翻成每个人自己的语言显示，下面有「已翻译 · 看原文」可以切换；手机通知也是用自己的语言。比较早的留言可以按「翻译」。", "对话可以发语音：没打字时，发送键会变成麦克风，点一下开始录，再点发送（最长 2 分钟，按垃圾桶取消）。没信号时会先存在手机上，有信号再传。", "不同手机录的语音，服务器会转成大家都能播放的格式。"],
+    'zh-Hant': ["對話會自動翻譯：留言發出後，會翻成每個人自己的語言顯示，下面有「已翻譯 · 看原文」可以切換；手機通知也是用自己的語言。比較早的留言可以按「翻譯」。", "對話可以發語音：沒打字時，發送鍵會變成麥克風，點一下開始錄，再點發送（最長 2 分鐘，按垃圾桶取消）。沒信號時會先存在手機上，有信號再傳。", "不同手機錄的語音，服務器會轉成大家都能播放的格式。"],
+    en: ["Talk is translated: each message shows in the reader's own language, with \"Translated · Show original\" to switch; phone notices are in each person's language too. Older messages have a \"Translate\" button.", "Voice messages: with nothing typed, the send button becomes a microphone; tap to record, tap send (2 minutes max, the bin cancels). Without signal it waits on the phone and goes when there is signal.", "Voice messages from any phone are made playable on every phone by the server."],
+    ms: ["Perbualan diterjemah: setiap mesej dipaparkan dalam bahasa pembaca, dengan \"Diterjemah · Lihat asal\" untuk bertukar; pemberitahuan telefon juga dalam bahasa masing-masing. Mesej lama ada butang \"Terjemah\".", "Mesej suara: jika tiada teks, butang hantar menjadi mikrofon; tekan untuk rakam, tekan hantar (maks 2 minit, tong sampah untuk batal). Tanpa isyarat ia menunggu di telefon dan dihantar apabila ada isyarat.", "Mesej suara dari mana-mana telefon dijadikan boleh dimainkan di semua telefon oleh pelayan."],
+  }},
   {v: '1.4.53', date: '2026-12-18', items: {
     'zh-Hans': ["对话的「谁看过」更准：之后在对话里回过话或放过表情的人，也算看过（还没更新 App 的手机也一样）。"],
     'zh-Hant': ["對話的「誰看過」更準：之後在對話裏回過話或放過表情的人，也算看過（還沒更新 App 的手機也一樣）。"],

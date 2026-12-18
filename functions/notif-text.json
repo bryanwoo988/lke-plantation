@@ -2,6 +2,7 @@
  "bn": {
   "brand": "LKE ডুরিয়ান বাগান",
   "chatPhotoMsg": "একটি ছবি পাঠিয়েছেন",
+  "chatVoiceMsg": "একটি ভয়েস বার্তা পাঠিয়েছে",
   "chg_add": "{v} যোগ হয়েছে",
   "chg_block": "ব্লক {v}",
   "chg_dates": "নতুন তারিখ {v}",
@@ -63,6 +64,7 @@
  "en": {
   "brand": "LKE Durian Farm",
   "chatPhotoMsg": "sent a photo",
+  "chatVoiceMsg": "sent a voice message",
   "chg_add": "added {v}",
   "chg_block": "block {v}",
   "chg_dates": "dates now {v}",
@@ -124,6 +126,7 @@
  "id": {
   "brand": "Kebun Durian LKE",
   "chatPhotoMsg": "mengirim foto",
+  "chatVoiceMsg": "mengirim pesan suara",
   "chg_add": "ditambah {v}",
   "chg_block": "blok {v}",
   "chg_dates": "tanggal jadi {v}",
@@ -185,6 +188,7 @@
  "km": {
   "brand": "ចម្ការធូរេន LKE",
   "chatPhotoMsg": "បានផ្ញើរូបថត",
+  "chatVoiceMsg": "បានផ្ញើសារជាសំឡេង",
   "chg_add": "បន្ថែម {v}",
   "chg_block": "ប្លុក {v}",
   "chg_dates": "ថ្ងៃថ្មី {v}",
@@ -246,6 +250,7 @@
  "ms": {
   "brand": "Ladang Durian LKE",
   "chatPhotoMsg": "menghantar foto",
+  "chatVoiceMsg": "menghantar mesej suara",
   "chg_add": "tambah {v}",
   "chg_block": "blok {v}",
   "chg_dates": "tarikh kini {v}",
@@ -307,6 +312,7 @@
  "my": {
   "brand": "LKE ဒူးရင်းခြံ",
   "chatPhotoMsg": "ဓာတ်ပုံ ပို့သည်",
+  "chatVoiceMsg": "အသံမက်ဆေ့ချ် ပို့ခဲ့သည်",
   "chg_add": "{v} ထည့်သည်",
   "chg_block": "ကွက် {v}",
   "chg_dates": "ရက်အသစ် {v}",
@@ -368,6 +374,7 @@
  "ne": {
   "brand": "LKE डुरियन बगैंचा",
   "chatPhotoMsg": "फोटो पठाउनुभयो",
+  "chatVoiceMsg": "भ्वाइस सन्देश पठायो",
   "chg_add": "{v} थपियो",
   "chg_block": "ब्लक {v}",
   "chg_dates": "नयाँ मिति {v}",
@@ -429,6 +436,7 @@
  "th": {
   "brand": "สวนทุเรียน LKE",
   "chatPhotoMsg": "ส่งรูปภาพ",
+  "chatVoiceMsg": "ส่งข้อความเสียง",
   "chg_add": "เพิ่ม {v}",
   "chg_block": "แปลง {v}",
   "chg_dates": "วันที่ใหม่ {v}",
@@ -490,6 +498,7 @@
  "vi": {
   "brand": "Vườn sầu riêng LKE",
   "chatPhotoMsg": "đã gửi một ảnh",
+  "chatVoiceMsg": "đã gửi tin nhắn thoại",
   "chg_add": "thêm {v}",
   "chg_block": "lô {v}",
   "chg_dates": "ngày mới {v}",
@@ -551,6 +560,7 @@
  "zh-Hans": {
   "brand": "LKE 榴莲园",
   "chatPhotoMsg": "发了一张照片",
+  "chatVoiceMsg": "发了一段语音",
   "chg_add": "加了 {v}",
   "chg_block": "区块改为 {v}",
   "chg_dates": "日期改为 {v}",
@@ -612,6 +622,7 @@
  "zh-Hant": {
   "brand": "LKE 榴蓮園",
   "chatPhotoMsg": "發了一張照片",
+  "chatVoiceMsg": "發了一段語音",
   "chg_add": "加了 {v}",
   "chg_block": "區塊改爲 {v}",
   "chg_dates": "日期改爲 {v}",

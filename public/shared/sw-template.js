@@ -72,8 +72,8 @@ const BG = {
     } finally { db.close(); }
   },
   async put(cfg, tok, it) {
-    const b = 'dp' + Math.random().toString(36).slice(2), meta = JSON.stringify({name: it.path, fullPath: it.path, contentType: 'image/jpeg'});
-    const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=utf-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: image/jpeg\r\n\r\n`, it.blob, `\r\n--${b}--`]);
+    const b = 'dp' + Math.random().toString(36).slice(2), meta = JSON.stringify({name: it.path, fullPath: it.path, contentType: it.type || 'image/jpeg'});
+    const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=utf-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: ${it.type || 'image/jpeg'}\r\n\r\n`, it.blob, `\r\n--${b}--`]);
     const r = await fetch('https://firebasestorage.googleapis.com/v0/b/' + encodeURIComponent(cfg.bucket) + '/o?name=' + encodeURIComponent(it.path),
       {method: 'POST', headers: {Authorization: 'Firebase ' + tok, 'X-Goog-Upload-Protocol': 'multipart', 'Content-Type': 'multipart/related; boundary=' + b}, body});
     if (!r.ok) return {status: r.status};

@@ -1,0 +1,16 @@
+# 1.4.54: talk: translation, voice
+chatVoiceMsg	đã gửi tin nhắn thoại
+chatTranslated	Đã dịch
+chatShowOrig	Xem bản gốc
+chatShowTr	Xem bản dịch
+chatTranslate	Dịch
+chatTranslating	Đang dịch…
+chatTrFail	Hiện không dịch được. Thử lại sau.
+chatMic	Ghi âm tin nhắn
+chatMicNo	Không dùng được micrô. Hãy cho phép ứng dụng dùng micrô trong cài đặt điện thoại.
+chatRecording	Đang ghi âm
+chatRecMax	Tối đa 2 phút
+chatRecShort	Quá ngắn. Bấm micrô, nói, rồi bấm gửi.
+chatPlay	Phát
+chatVoiceWait	Tin nhắn thoại vẫn đang gửi. Thử lại sau giây lát.
+chatVoiceBad	Không phát được tin nhắn thoại này trên điện thoại này.

@@ -1,0 +1,17 @@
+# key	en	zh-Hans	ms
+# 1.4.54: talk: translation, voice
+chatVoiceMsg	sent a voice message	发了一段语音	menghantar mesej suara
+chatTranslated	Translated	已翻译	Diterjemah
+chatShowOrig	Show original	看原文	Lihat asal
+chatShowTr	Show translation	看翻译	Lihat terjemahan
+chatTranslate	Translate	翻译	Terjemah
+chatTranslating	Translating…	翻译中…	Menterjemah…
+chatTrFail	Can't translate right now. Try again later.	现在没办法翻译，请稍后再试。	Tidak dapat menterjemah sekarang. Cuba lagi nanti.
+chatMic	Record a voice message	录语音	Rakam mesej suara
+chatMicNo	Can't use the microphone. Allow this app to use the microphone in the phone's settings.	不能使用麦克风。请在手机设置里允许这个 App 用麦克风。	Tidak dapat guna mikrofon. Benarkan aplikasi ini guna mikrofon dalam tetapan telefon.
+chatRecording	Recording	录音中	Merakam
+chatRecMax	2 min max	最长 2 分钟	Maks 2 minit
+chatRecShort	Too short. Tap the microphone, speak, then tap send.	太短了。点麦克风，说话，再点发送。	Terlalu pendek. Tekan mikrofon, bercakap, kemudian tekan hantar.
+chatPlay	Play	播放	Main
+chatVoiceWait	The voice message is still being sent. Try again in a moment.	语音还在上传，请稍后再试。	Mesej suara masih dihantar. Cuba lagi sebentar.
+chatVoiceBad	This voice message can't be played on this phone.	这段语音在这部手机上放不出来。	Mesej suara ini tidak dapat dimainkan pada telefon ini.

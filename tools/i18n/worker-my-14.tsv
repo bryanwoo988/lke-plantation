@@ -1,0 +1,16 @@
+# 1.4.54: talk: translation, voice
+chatVoiceMsg	အသံမက်ဆေ့ချ် ပို့ခဲ့သည်
+chatTranslated	ဘာသာပြန်ထားသည်
+chatShowOrig	မူရင်းကြည့်ရန်
+chatShowTr	ဘာသာပြန်ကြည့်ရန်
+chatTranslate	ဘာသာပြန်ရန်
+chatTranslating	ဘာသာပြန်နေသည်…
+chatTrFail	ယခု ဘာသာပြန်၍ မရပါ။ နောက်မှ ထပ်စမ်းပါ။
+chatMic	အသံမက်ဆေ့ချ် ဖမ်းရန်
+chatMicNo	မိုက်ခရိုဖုန်း သုံး၍မရပါ။ ဖုန်းဆက်တင်တွင် ဤအက်ပ်ကို မိုက်ခရိုဖုန်းသုံးခွင့်ပေးပါ။
+chatRecording	အသံဖမ်းနေသည်
+chatRecMax	အများဆုံး ၂ မိနစ်
+chatRecShort	တိုလွန်းသည်။ မိုက်ကိုနှိပ်၊ ပြောပြီး ပို့ကိုနှိပ်ပါ။
+chatPlay	ဖွင့်ရန်
+chatVoiceWait	အသံမက်ဆေ့ချ် ပို့နေဆဲဖြစ်သည်။ ခဏနေ ထပ်စမ်းပါ။
+chatVoiceBad	ဤအသံမက်ဆေ့ချ်ကို ဤဖုန်းတွင် ဖွင့်၍မရပါ။

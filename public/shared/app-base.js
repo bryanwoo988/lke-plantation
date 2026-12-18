@@ -195,7 +195,7 @@
     if (d.kindId) d.kind = window.problemKindName ? problemKindName(d.kindId) : d.kindId;
     if (n.kind === 'announce' && !d.title && d.preset) d.title = t('np_' + d.preset);
     if (n.kind === 'taskChanged') d.what = changeText(d);
-    if ((n.kind === 'taskMsg' || n.kind === 'chatReact') && d.photo && !d.msg) d.msg = t('chatPhotoMsg');
+    if ((n.kind === 'taskMsg' || n.kind === 'chatReact') && !d.msg) d.msg = d.voice ? t('chatVoiceMsg') : d.photo ? t('chatPhotoMsg') : '';
     return t('nf_' + n.kind, {...d, who: App.userOf(n.from) ? App.userName(n.from) : DP.uname(n.fromName) || ''}); };
   const NF_ICON = {taskNew: 'tasks', taskChanged: 'edit', workMoved: 'move', remind: 'bell', taskMsg: 'chat', chatReact: 'chat', taskCancelled: 'x', taskRemoved: 'x', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', todayWork: 'cal', taskOverdue: 'clock', reviewWaiting: 'review',
     problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge', loginFail: 'alert', smsLow: 'alert'};

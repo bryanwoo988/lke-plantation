@@ -665,6 +665,11 @@
     let msgs = null, seen = {}, draft = '', file = null, fileUrl = '', root = null, showAll = false, sentNow = false, seenSent = 0, seenT = null;
     // the reader's place in the list and whether they were typing: kept when the page around the talk is drawn again
     let pos = null, typing = false, newBelow = false, sending = false, selId = null;
+    // translation (Bryan 12-18): the server puts each message into the languages of the people around it (tr.<lang>);
+    // others' messages show in my language, with "original" to switch back. showOrig / trBusy / trSame: per message id
+    const showOrig = {}, trBusy = {}, trSame = {};
+    // voice: rec = the recording going on; player = the message playing now (one at a time)
+    let rec = null, player = null;
     const dropFile = () => { if (fileUrl) try { URL.revokeObjectURL(fileUrl); } catch (e) {} file = null; fileUrl = ''; };
     App.keep(dropFile);
     App.keep(DPStore.watch('taskMsgs', l => { msgs = l.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); paint(); }, {where: [['task', '==', taskId]]}, () => { msgs = msgs || []; paint(); }));
@@ -699,23 +704,44 @@
       const keys = Object.keys(by); if (!keys.length) return '';
       return `<button type="button" class="cm-rx" data-cmrx="${esc(m.id)}">${keys.map(e => `<span class="${by[e].includes(me()) ? 'on' : ''}">${esc(e)}${by[e].length > 1 ? ` ${by[e].length}` : ''}</span>`).join('')}</button>`;
     };
+    const myLang = () => DP.lang;
+    const trNow = m => (m.text && m.trOf === m.text && m.tr && m.tr[myLang()]) || '';
+    // looks like my own language already (no answer from the server yet): Chinese characters for a Chinese reader
+    const looksMine = m => /^zh/.test(myLang()) && /[\u4e00-\u9fff]/.test(m.text || '');
+    const textHtml = (m, mine) => {
+      if (mine) return `<p>${esc(m.text)}</p>`;
+      const tr = trNow(m), orig = showOrig[m.id];
+      if (tr) return `<p>${esc(orig ? m.text : tr)}</p><button type="button" class="cm-tr" data-cmtr="${orig ? 'tr' : 'orig'}">${icon('globe')}${esc(orig ? t('chatShowTr') : t('chatTranslated') + ' · ' + t('chatShowOrig'))}</button>`;
+      const same = trSame[m.id] || (m.trOf === m.text && m.src && m.src === myLang()) || looksMine(m) || !/\p{L}{2}/u.test(m.text);
+      return `<p>${esc(m.text)}</p>${same ? '' : `<button type="button" class="cm-tr" data-cmtr="ask"${trBusy[m.id] ? ' disabled' : ''}>${icon('globe')}${esc(trBusy[m.id] ? t('chatTranslating') : t('chatTranslate'))}</button>`}`;
+    };
+    const mmss = sec => { sec = Math.max(0, Math.round(sec || 0)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+    const voiceHtml = m => {
+      const on = player && player.id === m.id, a = on && player.audio, dur = (m.voice && m.voice.dur) || 0;
+      const pct = a && a.duration && isFinite(a.duration) ? Math.min(100, a.currentTime / a.duration * 100) : 0;
+      return `<div class="cm-vc"><button type="button" class="cm-play" data-cmplay aria-label="${esc(t('chatPlay'))}">${icon(on && !a.paused ? 'pause' : 'play')}</button>
+        <span class="cm-bar" data-cmseek><i style="width:${pct}%"></i></span><span class="cm-dur">${mmss(on && a.currentTime ? a.currentTime : dur)}</span></div>`;
+    };
     const bubble = m => {
       const mine = m.by === me(), ps = m.gone ? [] : photoList(m);
       const head = mine ? '' : `<b class="cm-n">${esc(nameOf(m.by, m.name))}</b>`;
       if (m.gone) return `<div class="cm gone${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}<p>${icon('x')} ${esc(t('chatGone'))}</p><small>${esc(fmt.dt(m.at))}</small></div>`;
       return `<div class="cm${mine ? ' mine' : ''}${selId === m.id ? ' sel' : ''}" data-cm="${esc(m.id)}">${head}
         ${ps.length ? `<div class="cm-ph">${ps.map(p => { const src = C.photoSrc(p); return `<button type="button" class="cm-img" data-cmph="${esc(p.id)}">${src ? `<img src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}</button>`; }).join('')}</div>` : ''}
-        ${m.text ? `<p>${esc(m.text)}</p>` : ''}<small>${m.edited ? `<i>${esc(t('chatEdited'))}</i>` : ''}${esc(fmt.dt(m.at))}${mine ? tick(m) : ''}</small>${rxLine(m)}</div>`;
+        ${m.voice ? voiceHtml(m) : ''}${m.text ? textHtml(m, mine) : ''}<small>${m.edited ? `<i>${esc(t('chatEdited'))}</i>` : ''}${esc(fmt.dt(m.at))}${mine ? tick(m) : ''}</small>${rxLine(m)}</div>`;
     };
     const html = () => {
       const l = msgs || [], shown = showAll ? l : l.slice(-60);
       return `<div class="card chat" data-chat><div class="card-h"><h3>${icon('chat')} ${esc(t('chatTitle'))}</h3>${l.length ? `<span class="pill">${l.length}</span>` : ''}</div>
         ${l.length > shown.length ? `<button type="button" class="btn sm line" data-cmall>${esc(t('showAll'))}</button>` : ''}
         <div class="cmwrap"><div class="cms">${msgs === null ? '<div class="spin"></div>' : l.length ? shown.map(bubble).join('') : `<p class="muted sm">${esc(t('chatEmpty'))}</p>`}</div>${newBelow ? `<button type="button" class="cm-new" data-cmnew>${esc(t('chatNew'))} ${icon('chevD')}</button>` : ''}</div>
-        <form class="cmform" novalidate>${fileUrl ? `<div class="cmfile"><img src="${esc(fileUrl)}" alt=""><button type="button" class="btn ghost sm ico" data-cmfx aria-label="${esc(t('delete'))}">${icon('x')}</button></div>` : ''}
+        <form class="cmform${draft.trim() || fileUrl ? ' has' : ''}${rec ? ' rec' : ''}" novalidate>${rec ? `<div class="cmrow cmrec"><button type="button" class="btn line ico" data-cmrx0 aria-label="${esc(t('cancel'))}">${icon('trash')}</button>
+          <span class="cm-recl"><i class="cm-dot"></i>${esc(t('chatRecording'))} <b data-recT>${mmss((Date.now() - rec.start) / 1000)}</b><small>${esc(t('chatRecMax'))}</small></span>
+          <button type="button" class="btn primary ico" data-cmrsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div>` : ''}${fileUrl ? `<div class="cmfile"><img src="${esc(fileUrl)}" alt=""><button type="button" class="btn ghost sm ico" data-cmfx aria-label="${esc(t('delete'))}">${icon('x')}</button></div>` : ''}
           <div class="cmrow"><label class="btn line ico cmcam" aria-label="${esc(t('addPhoto'))}">${icon('camera')}<input type="file" accept="image/*" hidden data-cmin></label>
           <textarea name="cm" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}">${esc(draft)}</textarea>
-          <button class="btn primary ico" data-cmsend${sending ? ' disabled' : ''} aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div></form></div>`;
+          <button class="btn primary ico cm-send" data-cmsend${sending ? ' disabled' : ''} aria-label="${esc(t('chatSend'))}">${icon('send')}</button>
+          <button type="button" class="btn primary ico cm-mic" data-cmmic aria-label="${esc(t('chatMic'))}">${icon('mic')}</button></div></form></div>`;
     };
     const cmsBox = () => root && root.querySelector('[data-chat] .cms');
     const keepPos = () => { const b = cmsBox(); if (b && b.clientHeight) pos = {top: b.scrollTop, end: b.scrollHeight - b.scrollTop - b.clientHeight < 40}; };
@@ -786,7 +812,7 @@
       const mine = m.by === me(), cur = (m.rx || {})[me()];
       const items = [{html: `<div class="cm-emo">${CHAT_EMO.map(e => `<button type="button" data-id="rx:${e}" class="${cur === e ? 'on' : ''}">${e}</button>`).join('')}</div>`}];
       if (m.text) items.push({id: 'copy', icon: 'copy', label: t('chatCopy')});
-      if (mine && !m._pend && Date.now() - (m.at || 0) < EDIT_MS) items.push({id: 'edit', icon: 'edit', label: t('edit')});
+      if (mine && m.text && !m._pend && Date.now() - (m.at || 0) < EDIT_MS) items.push({id: 'edit', icon: 'edit', label: t('edit')});
       if (mine && !m._pend) items.push({id: 'seen', icon: 'check2', label: t('chatSeenBy')});
       if (mine) items.push({sep: true}, {id: 'del', icon: 'trash', label: t('delete'), danger: true});
       // the message the menu is for stays marked while the menu is open
@@ -794,23 +820,107 @@
       const markSel = () => { const b = root && root.querySelector(`[data-cm="${CSS.escape(m.id)}"]`); if (b) b.classList.add('sel'); };
       const mm = menu(el, items, async id => {
         if (id.startsWith('rx:')) { const e = id.slice(3); return DPStore.set('taskMsgs', m.id, {rx: {[me()]: cur === e ? DPStore.del() : e}}).catch(() => toast(t('saveFail'), true)); }
-        if (id === 'copy') return copyText(m.text);
+        if (id === 'copy') return copyText(m.by !== me() && trNow(m) && !showOrig[m.id] ? trNow(m) : m.text);
         if (id === 'edit') return editSheet(m);
         if (id === 'seen') return seenSheet(m);
         if (id === 'del' && await ask(t('chatDelAsk'), {danger: true, ok: t('delete')}))
-          DPStore.set('taskMsgs', m.id, {gone: true, text: '', photos: DPStore.del(), ph: DPStore.del(), rx: DPStore.del(), edited: DPStore.del()}).catch(() => toast(t('saveFail'), true));
+          DPStore.set('taskMsgs', m.id, {gone: true, text: '', photos: DPStore.del(), ph: DPStore.del(), rx: DPStore.del(), edited: DPStore.del(), voice: DPStore.del(), vc: DPStore.del(), tr: DPStore.del(), trOf: DPStore.del(), src: DPStore.del()}).catch(() => toast(t('saveFail'), true));
       });
       if (!mm) return;
       selId = m.id; markSel();
       const iv = setInterval(() => { if (mm.isConnected) return markSel(); clearInterval(iv); selId = null; root && root.querySelectorAll('.cm.sel').forEach(x => x.classList.remove('sel')); }, 150);
       App.keep(() => clearInterval(iv));
     }
+    // ---- translate ----
+    async function trClick(m, what) {
+      if (what === 'orig') { showOrig[m.id] = true; return paint(); }
+      if (what === 'tr') { delete showOrig[m.id]; return paint(); }
+      if (trBusy[m.id]) return;
+      trBusy[m.id] = true; paint();
+      try {
+        const r = await DP.callFn('translateMsg', {id: m.id, lang: myLang()});
+        if (!r || !r.t) trSame[m.id] = true;   // already in my language (the server keeps the translation on the message otherwise)
+      } catch (e) { toast(t(e && e.code === 'net' ? 'remindNet' : 'chatTrFail'), true); }
+      delete trBusy[m.id]; paint();
+    }
+    // ---- voice: tap the microphone, talk, tap send (or the bin to throw it away); 2 minutes at most ----
+    const MIMES = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+    const recTick = () => { if (!rec) return; const sec = (Date.now() - rec.start) / 1000, el = root && root.querySelector('[data-recT]'); if (el) el.textContent = mmss(sec); if (sec >= 120) stopRec(true); };
+    async function startRec() {
+      if (rec || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { if (!rec) toast(t('chatMicNo'), true); return; }
+      if (player) stopPlay();
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); }
+      catch (e) { return toast(t('chatMicNo'), true); }
+      const want = MIMES.find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)) || '';
+      let mr; try { mr = new MediaRecorder(stream, want ? {mimeType: want, audioBitsPerSecond: 32000} : undefined); } catch (e) { stream.getTracks().forEach(x => x.stop()); return toast(t('chatMicNo'), true); }
+      const r = {mr, stream, chunks: [], start: Date.now(), mime: mr.mimeType || want || 'audio/webm'};
+      mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
+      mr.start(1000); rec = r; r.timer = setInterval(recTick, 250);
+      if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
+      paint();
+    }
+    function stopRec(send) {
+      const r = rec; if (!r) return; rec = null; clearInterval(r.timer);
+      const dur = Math.round((Date.now() - r.start) / 1000);
+      r.mr.onstop = () => {
+        r.stream.getTracks().forEach(x => x.stop());
+        if (!send) return;
+        if (dur < 1 || !r.chunks.length) return toast(t('chatRecShort'), true);
+        sendVoice(new Blob(r.chunks, {type: r.mime.split(';')[0]}), r.mime.split(';')[0], dur);
+      };
+      try { r.mr.state === 'inactive' ? r.mr.onstop() : r.mr.stop(); } catch (e) { r.stream.getTracks().forEach(x => x.stop()); }
+      paint();
+    }
+    App.keep(() => stopRec(false));
+    async function sendVoice(blob, type, dur) {
+      const id = DP.newId(), vid = DP.newId(), ext = /webm/.test(type) ? 'webm' : /ogg/.test(type) ? 'ogg' : 'm4a';
+      const path = `voice/${new Date().getFullYear()}/taskMsgs/${id}/${vid}.${ext}`;
+      try {
+        await DPStore.set('taskMsgs', id, {task: taskId, by: me(), name: App.user.name || '', at: Date.now(), text: '', vc: true, voice: {id: vid, url: '', path, mime: type, dur}});
+        DPPhotos.queueFile({id: vid, col: 'taskMsgs', docId: id, path, blob, type, field: 'voice'}).catch(() => toast(t('chatFail'), true));   // kept on the phone until sent
+      } catch (e) { return toast(t('chatFail'), true); }
+      sentNow = true; paint();
+    }
+    // ---- play ----
+    const vcBox = id => root && root.querySelector(`[data-cm="${CSS.escape(id)}"] .cm-vc`);
+    function showPlay() {
+      if (!player) return; const box = vcBox(player.id); if (!box) return;
+      const a = player.audio, d = a.duration && isFinite(a.duration) ? a.duration : player.dur;
+      box.querySelector('.cm-bar i').style.width = (d ? Math.min(100, a.currentTime / d * 100) : 0) + '%';
+      box.querySelector('.cm-dur').textContent = mmss(a.currentTime || 0);
+      box.querySelector('[data-cmplay]').innerHTML = icon(a.paused ? 'play' : 'pause');
+    }
+    function stopPlay() { if (!player) return; const p = player; player = null; try { p.audio.pause(); } catch (e) {} paint(); }
+    App.keep(() => { if (player) try { player.audio.pause(); } catch (e) {} player = null; });
+    async function play(m) {
+      if (player && player.id === m.id) { const a = player.audio; if (a.paused) a.play().catch(() => {}); else a.pause(); return showPlay(); }
+      if (player) stopPlay();
+      const v = m.voice || {};
+      const src = v.url || DPPhotos.srcNow(v.id) || await DPPhotos.srcOf(v.id, {});
+      if (!src) return toast(t('chatVoiceWait'), true);
+      const a = new Audio(); a.preload = 'auto'; a.src = src;
+      player = {id: m.id, audio: a, dur: v.dur || 0};
+      ['timeupdate', 'play', 'pause'].forEach(k => a.addEventListener(k, showPlay));
+      a.addEventListener('ended', () => { if (player && player.audio === a) { player = null; paint(); } });
+      a.addEventListener('error', () => { if (player && player.audio === a) { player = null; paint(); toast(t('chatVoiceBad'), true); } });
+      a.play().catch(() => {}); showPlay();
+    }
+    function seek(m, bar, e) {
+      if (!player || player.id !== m.id) return play(m);
+      const r = bar.getBoundingClientRect(), a = player.audio, d = a.duration && isFinite(a.duration) ? a.duration : player.dur;
+      if (d) a.currentTime = Math.max(0, Math.min(d, (e.clientX - r.left) / r.width * d)); showPlay();
+    }
     function wire() {
       const box = root && root.querySelector('[data-chat]'); if (!box) return;
       C.fillWaiting(box);
       const ta = box.querySelector('textarea');
       const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
-      ta.oninput = () => { draft = ta.value; grow(); }; grow();
+      const form = box.querySelector('.cmform');
+      ta.oninput = () => { draft = ta.value; grow(); form.classList.toggle('has', !!(draft.trim() || fileUrl)); }; grow();
+      const mic = box.querySelector('[data-cmmic]'); if (mic) mic.onclick = () => startRec();
+      const rx0 = box.querySelector('[data-cmrx0]'); if (rx0) rx0.onclick = () => stopRec(false);
+      const rsend = box.querySelector('[data-cmrsend]'); if (rsend) rsend.onclick = () => stopRec(true);
       ta.onfocus = () => { typing = true; }; ta.onblur = () => { setTimeout(() => { if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest('[data-chat]')) typing = false; }, 0); };
       const all = box.querySelector('[data-cmall]'); if (all) all.onclick = () => { showAll = true; paint(); };
       box.querySelector('[data-cmin]').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; dropFile(); file = f; try { fileUrl = URL.createObjectURL(f); } catch (er) {} paint(); };
@@ -821,7 +931,7 @@
       const nb = box.querySelector('[data-cmnew]'); if (nb) nb.onclick = () => { newBelow = false; nb.remove(); cms.scrollTo({top: cms.scrollHeight, behavior: 'smooth'}); };
       const stop = () => { clearTimeout(hold); hold = null; };
       cms.addEventListener('pointerdown', e => {
-        const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmrx]')) return;   // holding a photo opens the menu too (a photo-only message has nothing else)
+        const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmrx],[data-cmplay],[data-cmseek],[data-cmtr]')) return;   // holding a photo opens the menu too (a photo-only message has nothing else)
         sx = e.clientX; sy = e.clientY; stop();
         hold = setTimeout(() => { hold = null; if (Date.now() < swallow) return; swallow = Date.now() + 800; if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} openMenu(b, find(b.dataset.cm)); }, 450);
       });
@@ -833,6 +943,9 @@
         if (!b) return;
         const m = find(b.dataset.cm); if (!m) return;
         if (Date.now() < swallow) return;   // the click that ends a hold
+        if (e.target.closest('[data-cmplay]')) return play(m);
+        const sk = e.target.closest('[data-cmseek]'); if (sk) return seek(m, sk, e);
+        const tb = e.target.closest('[data-cmtr]'); if (tb) return trClick(m, tb.dataset.cmtr);
         if (ph) return C.viewer(photoList(m), ph.dataset.cmph, {title: nameOf(m.by, m.name)});
         if (rx) return rxSheet(m);
         openMenu(b, m);

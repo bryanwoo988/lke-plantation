@@ -1,0 +1,16 @@
+# 1.4.54: talk: translation, voice
+chatVoiceMsg	បានផ្ញើសារជាសំឡេង
+chatTranslated	បានបកប្រែ
+chatShowOrig	មើលដើម
+chatShowTr	មើលការបកប្រែ
+chatTranslate	បកប្រែ
+chatTranslating	កំពុងបកប្រែ…
+chatTrFail	មិនអាចបកប្រែឥឡូវនេះ។ សូមសាកម្ដងទៀតពេលក្រោយ។
+chatMic	ថតសារជាសំឡេង
+chatMicNo	មិនអាចប្រើមីក្រូហ្វូនបានទេ។ សូមអនុញ្ញាតឱ្យកម្មវិធីនេះប្រើមីក្រូហ្វូនក្នុងការកំណត់ទូរស័ព្ទ។
+chatRecording	កំពុងថត
+chatRecMax	យូរបំផុត 2 នាទី
+chatRecShort	ខ្លីពេក។ ចុចមីក្រូហ្វូន និយាយ រួចចុចផ្ញើ។
+chatPlay	ចាក់
+chatVoiceWait	សារជាសំឡេងកំពុងផ្ញើ។ សូមសាកម្ដងទៀតបន្តិចទៀត។
+chatVoiceBad	មិនអាចចាក់សារជាសំឡេងនេះនៅលើទូរស័ព្ទនេះបានទេ។

@@ -46,6 +46,6 @@ for l, d in langs.items():
 print({l: len(d) for l, d in langs.items()})
 # phone-notification texts for the server (functions/notif-text.json): nf_* and the app name, per language
 # with the built-in task types, problem kinds and announcement presets, so the server writes them in each person's language
-fn = {l: {k: v for k, v in d.items() if k.startswith(('nf_', 'tt_', 'pk_', 'np_', 'chg_')) or k in ('brand', 'chatPhotoMsg')} for l, d in langs.items()}
+fn = {l: {k: v for k, v in d.items() if k.startswith(('nf_', 'tt_', 'pk_', 'np_', 'chg_')) or k in ('brand', 'chatPhotoMsg', 'chatVoiceMsg')} for l, d in langs.items()}
 with open(os.path.join(os.path.dirname(OUT.rstrip('/')), '..', '..', 'functions', 'notif-text.json'), 'w', encoding='utf-8') as f:
     json.dump(fn, f, ensure_ascii=False, indent=1, sort_keys=True)

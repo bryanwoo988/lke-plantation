@@ -6,6 +6,7 @@
 // or 'no' (bell list only).
 const K = require('./notif-kinds.js');
 const TEXT = require('./notif-text.json');
+const TR = require('./translate.js');
 
 module.exports = ({db, FieldValue, getMessaging}) => {
   const OPEN = ['todo', 'doing', 'returned'];
@@ -98,7 +99,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const from = n.from && c.byId[n.from];
     d.who = (from && from.name) || n.fromName || '';
     if (n.kind === 'taskChanged') d.what = changeText(d, w, lang);
-    if ((n.kind === 'taskMsg' || n.kind === 'chatReact') && d.photo && !d.msg) d.msg = w.chatPhotoMsg || '📷';
+    if ((n.kind === 'taskMsg' || n.kind === 'chatReact') && !d.msg) d.msg = d.voice ? (w.chatVoiceMsg || '🎤') : d.photo ? (w.chatPhotoMsg || '📷') : d.msg;
     return fill(w['nf_' + n.kind] || '', d).replace(/\b\d{4}-\d{2}-\d{2}(?:~\d{4}-\d{2}-\d{2})?\b/g, x => day(x, lang)).slice(0, 180);   // 2026-12-18 → 18 Dec
   }
   const appOf = u => MGMT.includes(u.role) ? 'management' : 'workers';
@@ -198,7 +199,41 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const earlier = (await db.collection('taskMsgs').where('task', '==', m.task).get()).docs.map(d => d.data().by);
     const to = [...(tk.assignees || []), tk.by, ...managersOf(c, sitesOf(tk)), ...earlier];
     const msg = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 100);
-    await deliver('taskMsg', to, u => ({typeId: tk.type || '', msg, photo: !msg, page: may(c, u, 'assign') ? 'task' : 'work', params: {id: m.task, chat: '1'}}), {c, from: m.by, key: `tm_${id}`});
+    // translated first (Bryan 12-18), so each person also gets the notice in their own language
+    const tr = await translateMsg(id, m, [...to, ...mgmt(c)].map(u => (c.byId[u] || {}).lang), c);
+    const msgFor = u => tr[(u && u.lang) || ''] ? String(tr[u.lang]).replace(/\s+/g, ' ').trim().slice(0, 100) : msg;
+    await deliver('taskMsg', to, u => ({typeId: tk.type || '', msg: msgFor(u), photo: !msg && !m.vc, voice: !msg && !!m.vc, page: may(c, u, 'assign') ? 'task' : 'work', params: {id: m.task, chat: '1'}}), {c, from: m.by, key: `tm_${id}`});
+  }
+  // a message's words in the languages of the people around it: kept on the message (tr.<lang>, src = written in)
+  async function translateMsg(id, m, langs, c) {
+    const text = String(m.text || '').trim(); if (!text || m.gone) return {};
+    try {
+      const want = langs.filter(Boolean);
+      if (m.by && c && c.byId[m.by] && c.byId[m.by].lang) want.push(c.byId[m.by].lang);
+      const {tr, src} = await TR.many(text, want);
+      await db.doc(`taskMsgs/${id}`).update({tr, src, trOf: text});
+      return tr;
+    } catch (e) { console.warn('translate', id, String(e && e.message || e).slice(0, 300)); return {}; }
+  }
+  // edited: translated again into the same languages; deleted: the translations go with the words
+  async function onTaskMsgEdit(id, b, a) {
+    if (!a || !b) return;
+    if (a.gone) { if (a.tr || a.trOf || a.src) await db.doc(`taskMsgs/${id}`).update({tr: FieldValue.delete(), trOf: FieldValue.delete(), src: FieldValue.delete()}); return; }
+    if (a.text === b.text || !a.text || a.trOf === a.text) return;
+    const c = await ctx();
+    await translateMsg(id, a, Object.keys(a.tr || {}), c);
+  }
+  // a person asks for a message in their language (one not done when it was sent)
+  async function translateFor(id, lang) {
+    const s = await db.doc(`taskMsgs/${id}`).get(); if (!s.exists) return null;
+    const m = s.data(), text = String(m.text || '').trim(); if (!text || m.gone) return null;
+    if (m.trOf === text && m.tr && m.tr[lang]) return {t: m.tr[lang], src: m.src || ''};
+    if (m.trOf === text && m.src === lang) return {t: '', src: lang};
+    const r = await TR.one(text, lang), same = r.src === lang || r.t.trim() === text;
+    const upd = m.trOf === text ? {src: r.src} : {tr: {}, src: r.src, trOf: text};
+    if (!same) upd['tr.' + lang] = r.t;
+    if (m.trOf === text) await db.doc(`taskMsgs/${id}`).update(upd); else await db.doc(`taskMsgs/${id}`).set({tr: same ? {} : {[lang]: r.t}, src: r.src, trOf: text}, {merge: true});
+    return {t: same ? '' : r.t, src: r.src};
   }
   // someone put an emoji on a message (Bryan 12-18): only the one who wrote it hears, once per person and emoji
   async function onTaskMsgReact(id, b, a) {
@@ -209,7 +244,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const s = await db.doc(`tasks/${a.task}`).get(); if (!s.exists) return;
     const tk = s.data(), c = await ctx();
     const msg = String(a.text || '').replace(/\s+/g, ' ').trim().slice(0, 60);
-    for (const k of who) await deliver('chatReact', [a.by], u => ({emoji: now[k], msg, photo: !msg, page: may(c, u, 'assign') ? 'task' : 'work', params: {id: a.task, chat: '1'}}), {c, from: k, key: `rx_${id}_${k}_${now[k]}`});
+    for (const k of who) await deliver('chatReact', [a.by], u => ({emoji: now[k], msg, photo: !msg && !a.vc, voice: !msg && !!a.vc, page: may(c, u, 'assign') ? 'task' : 'work', params: {id: a.task, chat: '1'}}), {c, from: k, key: `rx_${id}_${k}_${now[k]}`});
   }
   async function onProblem(id, b, a) {
     if (!a || (b && !(b.status !== 'resolved' && a.status === 'resolved'))) return;
@@ -340,5 +375,5 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   }
   async function tick(opts) { const c = await ctx(true); const later = await sendLater(c); const m = await morning(c, opts); return {later, morning: m}; }
 
-  return {deliver, onNotice, onTask, onTaskMsg, onTaskMsgReact, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
+  return {deliver, onNotice, onTask, onTaskMsg, onTaskMsgReact, onTaskMsgEdit, translateFor, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
 };

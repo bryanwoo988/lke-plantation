@@ -1,0 +1,16 @@
+# 1.4.54: talk: translation, voice
+chatVoiceMsg	mengirim pesan suara
+chatTranslated	Diterjemahkan
+chatShowOrig	Lihat asli
+chatShowTr	Lihat terjemahan
+chatTranslate	Terjemahkan
+chatTranslating	Menerjemahkan…
+chatTrFail	Tidak bisa menerjemahkan sekarang. Coba lagi nanti.
+chatMic	Rekam pesan suara
+chatMicNo	Tidak bisa memakai mikrofon. Izinkan aplikasi ini memakai mikrofon di pengaturan HP.
+chatRecording	Merekam
+chatRecMax	Maks 2 menit
+chatRecShort	Terlalu pendek. Tekan mikrofon, bicara, lalu tekan kirim.
+chatPlay	Putar
+chatVoiceWait	Pesan suara masih dikirim. Coba lagi sebentar.
+chatVoiceBad	Pesan suara ini tidak bisa diputar di HP ini.

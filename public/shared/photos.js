@@ -55,6 +55,16 @@
     count(); bgSync(); upload();
     return {id, url: u};
   }
+  // any other file with the same keep-and-send-later care (a voice message): the record is written by the caller,
+  // with {url: '', path}; once the file is up, <field>.url is filled in. item: {id, col, docId, path, blob, type, field}
+  async function queueFile(item) {
+    const by = DP.cur.user && DP.cur.user.uid, at = Date.now();
+    local[item.id] = URL.createObjectURL(item.blob);
+    if (demo) return {id: item.id, url: local[item.id]};
+    await qPut({...item, at, by});
+    count(); bgSync(); upload();
+    return {id: item.id, url: local[item.id]};
+  }
   async function remove(col, docId, id) {
     if (!demo) { try { await qDel(id); await qDel(id + '~m'); } catch (e) {} }
     const cur = await DPStore.get(col, docId); if (!cur || !cur.photos) return;
@@ -136,14 +146,14 @@
             // the phone may already have sent the file in the background (Android); a file that is already there is not sent twice
             let url = it.url || '';
             if (!url) {
-              try { await r.put(it.blob, {contentType: 'image/jpeg'}); }
+              try { await r.put(it.blob, {contentType: it.type || 'image/jpeg'}); }
               catch (e) { if (!/unauthorized/i.test(String(e && e.code))) throw e; url = await r.getDownloadURL().catch(() => { throw e; }); }
             }
             if (!url) url = await r.getDownloadURL();
             // a marked copy fills the photo's picture; the original of a marked photo goes under "orig" (kept for marking again)
             const pid = it.pid || it.id, rec = it.asOrig ? {orig: {url, path: it.path}} : it.pid ? {url, path: it.path} : {url, path: it.path, at: it.at, by: it.by};
             // the photo may have been deleted while its file was going up: then nothing is written back
-            if (await qHas(it.id)) await DP.db.collection(it.col).doc(it.docId).set({photos: {[pid]: rec}}, {merge: true});
+            if (await qHas(it.id)) await DP.db.collection(it.col).doc(it.docId).set(it.field ? {[it.field]: {url, path: it.path}} : {photos: {[pid]: rec}}, {merge: true});
             await qDel(it.id); delete st.fails[it.id]; st.done++; if (!Object.keys(st.fails).length) st.error = '';
           } catch (e) {
             console.warn('photo upload', e);
@@ -172,5 +182,5 @@
   setInterval(() => { if (pendingN) upload(); }, 30e3);
   setTimeout(() => { count().then(n => { if (n) bgSync(); }); upload(); }, 1500);
 
-  window.DPPhotos = {add, remove, annotate, origSrc, srcOf, srcNow: id => local[id] || '', upload, count, status, onPending: f => listeners.push(f), get pending() { return pendingN; }, shrink};
+  window.DPPhotos = {add, queueFile, remove, annotate, origSrc, srcOf, srcNow: id => local[id] || '', upload, count, status, onPending: f => listeners.push(f), get pending() { return pendingN; }, shrink};
 })();

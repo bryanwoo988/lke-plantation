@@ -1,0 +1,16 @@
+# 1.4.54: talk: translation, voice
+chatVoiceMsg	একটি ভয়েস বার্তা পাঠিয়েছে
+chatTranslated	অনূদিত
+chatShowOrig	মূল দেখুন
+chatShowTr	অনুবাদ দেখুন
+chatTranslate	অনুবাদ করুন
+chatTranslating	অনুবাদ হচ্ছে…
+chatTrFail	এখন অনুবাদ করা যাচ্ছে না। পরে আবার চেষ্টা করুন।
+chatMic	ভয়েস বার্তা রেকর্ড করুন
+chatMicNo	মাইক্রোফোন ব্যবহার করা যাচ্ছে না। ফোনের সেটিংসে এই অ্যাপকে মাইক্রোফোনের অনুমতি দিন।
+chatRecording	রেকর্ড হচ্ছে
+chatRecMax	সর্বোচ্চ ২ মিনিট
+chatRecShort	খুব ছোট। মাইক্রোফোন চাপুন, কথা বলুন, তারপর পাঠান চাপুন।
+chatPlay	চালান
+chatVoiceWait	ভয়েস বার্তা এখনও পাঠানো হচ্ছে। একটু পরে আবার চেষ্টা করুন।
+chatVoiceBad	এই ভয়েস বার্তা এই ফোনে চালানো যাচ্ছে না।
