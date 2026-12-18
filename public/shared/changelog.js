@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.46', date: '2026-12-18', items: {
+    'zh-Hans': ["「我被调到别的地方」按钮移到「提交审核」上面，改成金色，比较容易看到。"],
+    'zh-Hant': ["「我被調到別的地方」按鈕移到「提交審覈」上面，改成金色，比較容易看到。"],
+    en: ["The \"I was sent somewhere else\" button is now above \"Submit for checking\" and in gold, so it is easier to see."],
+    ms: ["Butang \"Saya dihantar ke tempat lain\" kini di atas \"Hantar untuk semakan\" dan berwarna emas, lebih mudah dilihat."],
+  }},
   {v: '1.4.45', date: '2026-12-18', items: {
     'zh-Hans': ["工人做工作做到一半被叫去别的地方，可以在工作页最下面按「我被调到别的地方」，选园地（区块可以不选）和做什么工作，按确认时会记下 GPS。", "新的地方会自动开一份工作给他，日期一样，马上可以记树或开始计时；原来那里的计时会自动停。他在原来工作已经做的树和时间都留在原来的工作，两边可以互相点过去看。", "调过去的工作，工人只能「交给主管检查」，由主管或原来派工作的人按完成。换的时候 GPS 不在那个园地里，主管会看到红色提醒。", "原来派工作的人、两边园地的主管一定会收到通知（例如「Eko 从 劳勿一园 调去 劳勿二园 做绑果」）；管理层照「工作的调整」那个开关。"],
     'zh-Hant': ["工人做工作做到一半被叫去別的地方，可以在工作頁最下面按「我被調到別的地方」，選園地（區塊可以不選）和做什麼工作，按確認時會記下 GPS。", "新的地方會自動開一份工作給他，日期一樣，馬上可以記樹或開始計時；原來那裏的計時會自動停。他在原來工作已經做的樹和時間都留在原來的工作，兩邊可以互相點過去看。", "調過去的工作，工人只能「交給主管檢查」，由主管或原來派工作的人按完成。換的時候 GPS 不在那個園地裏，主管會看到紅色提醒。", "原來派工作的人、兩邊園地的主管一定會收到通知（例如「Eko 從 勞勿一園 調去 勞勿二園 做綁果」）；管理層照「工作的調整」那個開關。"],

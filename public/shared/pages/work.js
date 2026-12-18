@@ -50,8 +50,8 @@
         ${ty.kind === 'block' ? blockPart(tk, ty, mineOpen, editable) : treePart(tk, ty, entries, editable)}
         ${L.mode(ty, 'photo') !== 'off' && ty.kind !== 'tree' ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('photos'))}${L.mode(ty, 'photo') === 'required' ? ' <em class="req">*</em>' : ''}</h3></div>${PC.photos(tk, {add: editable, del: editable, col: 'tasks', id: tk.id})}</div>` : ''}
         ${ty.kind === 'tree' && PC.photoList(tk).some(x => !x.entry) ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('otherPhotos'))}</h3></div>${PC.photos(tk, {del: editable, col: 'tasks', id: tk.id, only: 'loose'})}</div>` : ''}
-        ${editable ? (canFinish(tk, ty) ? finishPart(tk, ty, v) : `<div class="note info">${icon('info')}<span>${esc(t(ty.kind === 'tree' ? 'mgrFinishes' : 'mgrFinishesBlock'))}</span></div>`) : ''}
-        ${canMove ? `<button class="btn line lg block movebtn" data-move>${icon('move')}${esc(t('moveBtn'))}</button>` : ''}`;
+        ${canMove ? `<button class="btn lg block movebtn" data-move>${icon('move')}${esc(t('moveBtn'))}</button>` : ''}
+        ${editable ? (canFinish(tk, ty) ? finishPart(tk, ty, v) : `<div class="note info">${icon('info')}<span>${esc(t(ty.kind === 'tree' ? 'mgrFinishes' : 'mgrFinishesBlock'))}</span></div>`) : ''}`;
       wire(ty, editable);
       restoreForm();
       if (mineOpen) { const tick = () => { const x = $('[data-elapsed]', el); if (x) x.textContent = dur(Date.now() - mineOpen.startAt); }; tick(); tickT = setInterval(tick, 1000); }
