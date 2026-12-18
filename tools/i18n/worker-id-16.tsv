@@ -1,2 +1,12 @@
 # 1.4.57: tasks page filter button
 tFilter	Saring
+# 1.4.58: map today's work, tree history
+mapWk	Kerja hari ini
+mapWkN	{n} orang · {a} sedang bekerja
+mapWkNow	Sedang kerja
+mapWkSince	sejak {t}
+mapWkNoGps	tanpa lokasi
+mapWkNone	Belum ada yang mulai kerja di kebun ini hari ini.
+histSolved	{k} selesai
+histWholeBlock	seluruh {b}
+histPhoto	Foto ditambah

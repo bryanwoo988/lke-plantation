@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.58', date: '2026-12-18', items: {
+    'zh-Hans': ["地图多了「今天的工人」（右上角人像按钮，主管和管理层才有）：每个人今天在哪里做工，用颜色和名字标在地图上，虚线是走过的路线（区块工作的开始/结束位置、记录过的树）；下面列出每个人做什么、几点到几点、记了几棵树，正在做的会闪。点名字就放大到那个人。", "树资料的「历史」更完整：除了这棵树自己的记录和问题，也会列出整个区块、整个园地做过的工作（施肥、喷药、除草……和用料）、问题什么时候解决、加的照片；按月份分开显示。"],
+    'zh-Hant': ["地圖多了「今天的工人」（右上角人像按鈕，主管和管理層纔有）：每個人今天在哪裏做工，用顏色和名字標在地圖上，虛線是走過的路線（區塊工作的開始/結束位置、記錄過的樹）；下面列出每個人做什麼、幾點到幾點、記了幾棵樹，正在做的會閃。點名字就放大到那個人。", "樹資料的「歷史」更完整：除了這棵樹自己的記錄和問題，也會列出整個區塊、整個園地做過的工作（施肥、噴藥、除草……和用料）、問題什麼時候解決、加的照片；按月份分開顯示。"],
+    en: ["The map has \"Today's work\" (the people button at the top right, for managers and management): where each person worked today, in colour with their name, with a dashed line for their way (start/stop places of block work, trees recorded). A list shows what each did, the times and the trees; people working now blink. Tap a name to zoom to them.", "A tree's History is fuller: besides its own records and problems it lists work on its whole block or garden (fertilizing, spraying, weeding… and materials), when problems were solved and photos added, grouped by month."],
+    ms: ["Peta ada \"Kerja hari ini\" (butang orang di atas kanan, untuk pengurus dan pengurusan): tempat setiap orang bekerja hari ini, berwarna dengan nama, garis putus untuk laluan (tempat mula/berhenti kerja blok, pokok yang direkod). Senarai menunjuk kerja, masa dan pokok; yang sedang bekerja berkelip. Tekan nama untuk zum.", "Sejarah pokok lebih lengkap: selain rekod dan masalah pokok itu, ia menyenaraikan kerja seluruh blok atau kebun (baja, racun, rumput… dan bahan), bila masalah selesai dan gambar ditambah, mengikut bulan."],
+  }},
   {v: '1.4.57', date: '2026-12-18', items: {
     'zh-Hans': ["手机上的「工作」页面上面变短了：标题和「新工作」放同一行；列表/日历、日期、「筛选」放同一排。园地、类型、工人放进「筛选」里，选了的会显示成小标签，按 × 就拿掉。", "自选日期如果是今年，就不写年份，比较短。"],
     'zh-Hant': ["手機上的「工作」頁面上面變短了：標題和「新工作」放同一行；列表/日曆、日期、「篩選」放同一排。園地、類型、工人放進「篩選」裏，選了的會顯示成小標籤，按 × 就拿掉。", "自選日期如果是今年，就不寫年份，比較短。"],

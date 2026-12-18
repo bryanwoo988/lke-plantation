@@ -1,2 +1,12 @@
 # 1.4.57: tasks page filter button
 tFilter	စစ်ထုတ်ရန်
+# 1.4.58: map today's work, tree history
+mapWk	ယနေ့ အလုပ်
+mapWkN	{n} ယောက် · {a} ယောက် လုပ်နေသည်
+mapWkNow	လုပ်နေသည်
+mapWkSince	{t} မှစ၍
+mapWkNoGps	တည်နေရာ မရှိ
+mapWkNone	ယနေ့ ဤခြံတွင် မည်သူမျှ အလုပ်မစရသေးပါ။
+histSolved	{k} ဖြေရှင်းပြီး
+histWholeBlock	{b} တစ်ခုလုံး
+histPhoto	ဓာတ်ပုံ ထည့်ခဲ့သည်

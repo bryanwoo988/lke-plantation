@@ -1,2 +1,12 @@
 # 1.4.57: tasks page filter button
 tFilter	ফিল্টার
+# 1.4.58: map today's work, tree history
+mapWk	আজকের কাজ
+mapWkN	{n} জন · {a} জন কাজ করছেন
+mapWkNow	কাজ চলছে
+mapWkSince	{t} থেকে
+mapWkNoGps	অবস্থান নেই
+mapWkNone	আজ এই বাগানে এখনও কেউ কাজ শুরু করেননি।
+histSolved	{k} সমাধান হয়েছে
+histWholeBlock	পুরো {b}
+histPhoto	ছবি যোগ হয়েছে

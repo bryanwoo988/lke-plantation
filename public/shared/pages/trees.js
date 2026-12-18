@@ -73,7 +73,8 @@
     el.innerHTML = `<div class="mapwrap"><div class="mapbox" data-map></div>
       <div class="mapfloat">${App.siteChips(site)}</div>
       <aside class="mapside ${panelOpen ? 'open' : ''}" data-side></aside>
-      <button class="mapsidebtn iconbtn" data-toggle title="${esc(t('blocks'))}">${icon('layers')}</button></div>`;
+      <button class="mapsidebtn iconbtn" data-toggle title="${esc(t('blocks'))}">${icon('layers')}</button>
+      ${App.isManager() ? `<button class="mapsidebtn iconbtn mapwkbtn" data-wk title="${esc(t('mapWk'))}" aria-label="${esc(t('mapWk'))}">${icon('users')}</button><div class="mapwk" data-wkbox hidden></div>` : ''}</div>`;
     // far out: one circle per garden with its tree count (centre + count are kept on the garden itself)
     const centre = l => { const far = DPTrees.farOff(l), p = l.filter(x => hasLoc(x) && !far.has(x.id)); return p.length ? {lat: p.reduce((a, x) => a + x.lat, 0) / p.length, lng: p.reduce((a, x) => a + x.lng, 0) / p.length, n: l.length} : null; };
     const bubbles = () => App.mySites().map(id => {
@@ -81,7 +82,7 @@
       return c ? {id, name: App.siteName(id), ...c} : {id, name: App.siteName(id), lat: s.cLat, lng: s.cLng, n: s.nTrees};
     });
     const goSite = id => {
-      App.setSite(id); site = id;
+      App.setSite(id); site = id; wkFitted = false;
       $$('[data-s]', el).forEach(b => { b.classList.toggle('on', b.dataset.s === id); if (b.dataset.s === id && b.scrollIntoView) b.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); });
       load(true);
     };
@@ -130,8 +131,96 @@
       emptyBox.hidden = !loaded || located;
       if (canSum && loaded && located && !summed.has(site)) { summed.add(site); saveSum(site, centre(trees)); }
       drawSide();
+      if (wkOn) wkDraw();   // the trees came: tree work can now be placed
     }
     App.onData(draw);
+    // ---- today's work (staff only): where each person worked today in this garden ----
+    // block work: the start / stop places of each session; tree work: the trees recorded today (their GPS, else the tree's place)
+    const WKC = ['#2a7cff', '#e8590c', '#8b5cf6', '#0ea5a4', '#ec4899', '#65a30d', '#c2410c', '#4f46e5', '#0891b2', '#a16207'];
+    let wkOn = false, wkUn = null, wkTasks = [], wkG = null, wkOpen = true, wkPeople = [], wkFitted = false, wkDay = '';
+    const wkBtn = $('[data-wk]', el), wkBox = $('[data-wkbox]', el);
+    function wkData() {
+      const today = DP.today(), dayOf = ms => ms ? DP.ymd(new Date(ms)) : '', byId = new Map(trees.map(x => [x.id, x])), P = {};
+      const add = (uid, tk, pt, at) => {
+        const r = P[uid] = P[uid] || {uid, pts: [], types: new Set(), first: Infinity, last: 0, open: false, nTrees: 0, noGps: 0};
+        r.types.add(App.typeName(tk.type)); if (at) { r.first = Math.min(r.first, at); r.last = Math.max(r.last, at); }
+        if (pt) r.pts.push({...pt, at, ty: App.typeName(tk.type)}); else r.noGps++;
+        return r;
+      };
+      for (const tk of wkTasks) {
+        if (tk.status === 'cancelled' || !L.onSite(tk, site)) continue;
+        for (const ss of L.sessionList(tk)) {
+          const open = !ss.endAt;
+          if (dayOf(ss.startAt) !== today && !(ss.endAt && dayOf(ss.endAt) === today)) continue;
+          const r = add(ss.by, tk, ss.startGps ? {lat: ss.startGps.lat, lng: ss.startGps.lng, k: 'start'} : null, ss.startAt);
+          if (ss.endAt) add(ss.by, tk, ss.endGps ? {lat: ss.endGps.lat, lng: ss.endGps.lng, k: 'end'} : null, ss.endAt);
+          if (open) r.open = true;
+        }
+        for (const e of Object.values(tk.entries || {})) {
+          if (!e || !e.by || (e.date !== today && dayOf(e.at) !== today)) continue;
+          const tr = byId.get(e.tree), g = e.gps && typeof e.gps.lat === 'number' ? e.gps : tr && hasLoc(tr) ? tr : null;
+          const r = add(e.by, tk, g ? {lat: g.lat, lng: g.lng, k: 'tree', tree: e.tree} : null, e.at || 0); r.nTrees++;
+        }
+      }
+      const now = Date.now();
+      return Object.values(P).map(r => ({...r, pts: r.pts.sort((a, b) => a.at - b.at), active: r.open || now - r.last < 30 * 60000}))
+        .sort((a, b) => (b.active - a.active) || b.last - a.last).map((r, i) => ({...r, col: WKC[i % WKC.length]}));
+    }
+    const ini = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    function wkDraw() {
+      if (!wkOn) return;
+      if (wkG) wkG.remove(); wkG = window.L.featureGroup().addTo(m.map);
+      wkPeople = wkData();
+      const many = wkPeople.length > 12;
+      for (const r of wkPeople) {
+        if (!r.pts.length) continue;
+        const name = App.userName(r.uid), ll = r.pts.map(x => [x.lat, x.lng]);
+        if (ll.length > 1) window.L.polyline(ll, {color: r.col, weight: 3, opacity: .85, dashArray: '6 6', interactive: false}).addTo(wkG);
+        r.pts.slice(0, -1).forEach(x => window.L.circleMarker([x.lat, x.lng], {radius: 5, color: '#fff', weight: 2, fillColor: r.col, fillOpacity: 1})
+          .bindTooltip(`<b>${esc(name)}</b> ${esc(fmt.time(x.at))} · ${esc(x.ty)}${x.tree ? ' · ' + esc(L.treeCode(x.tree)) : ''}`, {direction: 'top', className: 'smtip'}).addTo(wkG));
+        const z = r.pts[r.pts.length - 1];
+        const ic = window.L.divIcon({className: 'wkpin' + (r.active ? ' live' : ''), html: `<span style="--c:${r.col}">${esc(ini(name))}</span>`, iconSize: [34, 34], iconAnchor: [17, 17]});
+        window.L.marker([z.lat, z.lng], {icon: ic, zIndexOffset: 1000}).bindTooltip(many ? `<b>${esc(name)}</b> ${esc(fmt.time(z.at))}` : esc(name), {permanent: !many, direction: 'right', offset: [16, 0], className: 'smtip wktip'})
+          .on('click', () => wkFocus(r.uid)).addTo(wkG);
+      }
+      wkList();
+      if (!wkFitted && wkG.getBounds().isValid()) { wkFitted = true; m.map.fitBounds(wkG.getBounds().pad(0.25), {maxZoom: 19}); }
+    }
+    function wkFocus(uid) {
+      const r = wkPeople.find(x => x.uid === uid); if (!r || !r.pts.length) return;
+      m.map.fitBounds(window.L.latLngBounds(r.pts.map(x => [x.lat, x.lng])).pad(0.5), {maxZoom: 19});
+    }
+    function wkList() {
+      const n = wkPeople.length, act = wkPeople.filter(r => r.active).length;
+      wkBox.hidden = false; wkBox.classList.toggle('shut', !wkOpen);
+      const line = r => {
+        const tm = r.first === Infinity ? '' : r.active && r.open ? t('mapWkSince', {t: fmt.time(r.first)}) : fmt.time(r.first) + (r.last > r.first ? ' – ' + fmt.time(r.last) : '');
+        return [[...r.types].join('、'), tm, r.nTrees ? t('nTrees', {n: r.nTrees}) : '', !r.pts.length ? t('mapWkNoGps') : ''].filter(Boolean).join(' · ');
+      };
+      wkBox.innerHTML = `<button type="button" class="mw-h" data-wkh><b>${esc(t('mapWk'))}</b><span class="muted">${esc(n ? t('mapWkN', {n, a: act}) : '')}</span>${icon(wkOpen ? 'chevD' : 'chevU')}</button>
+        ${wkOpen ? `<div class="mw-l">${n ? wkPeople.map(r => `<button type="button" class="mw-r" data-wku="${esc(r.uid)}" ${r.pts.length ? '' : 'disabled'}><i style="background:${r.col}">${esc(ini(App.userName(r.uid)))}</i><span><b>${esc(App.userName(r.uid))}${r.active ? ` <em class="mw-now">${esc(t('mapWkNow'))}</em>` : ''}</b><small>${esc(line(r))}</small></span></button>`).join('')
+          : `<p class="muted sm mw-none">${esc(t('mapWkNone'))}</p>`}</div>` : ''}`;
+      wkBox.querySelector('[data-wkh]').onclick = () => { wkOpen = !wkOpen; wkList(); };
+      wkBox.querySelectorAll('[data-wku]').forEach(b => b.onclick = () => { wkFocus(b.dataset.wku); if (innerWidth < 700) { wkOpen = false; wkList(); } });
+    }
+    function wkSet(on) {
+      wkOn = on; if (wkBtn) { wkBtn.classList.toggle('on', on); wkBtn.setAttribute('aria-pressed', on); }
+      DP.ls.set('dp.mapwk', on ? '1' : '');
+      if (wkUn) { wkUn(); wkUn = null; }
+      if (!on) { if (wkG) { wkG.remove(); wkG = null; } wkBox.hidden = true; return; }
+      if (panelOpen && innerWidth < 1100) setPanel(false);
+      wkFitted = false; wkDay = DP.today(); wkTasks = [];
+      wkUn = TaskOps.watch(DP.addDays(wkDay, -L.MAX_DAYS), wkDay, l => { wkTasks = l; wkDraw(); });
+      wkDraw();
+    }
+    if (wkBtn) {
+      wkBtn.onclick = e => { e.stopPropagation(); wkSet(!wkOn); };
+      App.keep(() => { if (wkUn) wkUn(); });
+      // a new day, or a new minute for "working now": redraw now and then while it is on
+      const tick = setInterval(() => { if (!wkOn) return; if (DP.today() !== wkDay) wkSet(true); else wkDraw(); }, 60000);
+      App.keep(() => clearInterval(tick));
+      if (DP.ls.get('dp.mapwk') === '1' || p.work) setTimeout(() => wkSet(true), 0);
+    }
     function drawSide() {
       const blocks = App.blocksOf(site), count = {};
       trees.forEach(tr => { count[tr.block || ''] = (count[tr.block || ''] || 0) + 1; });
@@ -308,7 +397,13 @@
     let tree, tasks = [], probs = [], manual = [], seasons = [], ctx = {};
     const canEdit = App.can('trees');
     el.innerHTML = `<div class="loading"><div class="spin"></div></div>`;
-    App.keep(DPStore.watchDoc('trees', id, x => { tree = x; draw(); }));
+    // work on the whole block or the whole garden (fertilizing, spraying, weeding…) also belongs in this tree's history
+    let bTasks = [], sTasks = [], unB = null, curB;
+    const watchBlock = b => { if (b === curB) return; curB = b; if (unB) unB(); unB = null; bTasks = [];
+      if (b) unB = DPStore.watch('tasks', l => { bTasks = l; draw(); }, {where: [['block', '==', b], ['kind', '==', 'block']]}, () => {}); };
+    App.keep(() => unB && unB());
+    App.keep(DPStore.watch('tasks', l => { sTasks = l; draw(); }, {where: [['sites', 'array-contains', site], ['block', '==', null], ['kind', '==', 'block']]}, () => {}));
+    App.keep(DPStore.watchDoc('trees', id, x => { tree = x; if (x) watchBlock(x.block || null); draw(); }));
     App.watch('tasks', {where: [['treeIds', 'array-contains', id]]}, l => { tasks = l.filter(x => x.status !== 'cancelled'); draw(); });
     App.watch('problems', {where: [['tree', '==', id]]}, l => { probs = l; draw(); });
     App.watch('manualSeasons', {where: [['tree', '==', id]]}, l => { manual = l; draw(); });
@@ -325,20 +420,25 @@
       const box = $('[data-hist]', el); if (!box) return;
       const years = [...new Set(events.map(e => (e.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
       const tys = [...new Set(events.map(e => e.ty))];
-      const tyName = k => k === '_prob' ? t('problem') : App.typeName(k);
+      const tyName = k => k === '_prob' ? t('problem') : k === '_photo' ? t('photos') : App.typeName(k);
       if (H.year && !years.includes(H.year)) H.year = '';
       if (H.ty && !tys.includes(H.ty)) H.ty = '';
       let list = events.filter(e => (!H.year || (e.date || '').startsWith(H.year)) && (!H.ty || e.ty === H.ty));
       if (H.asc) list = list.slice().reverse();
       const shown = list.slice(0, H.n), yNow = DP.today().slice(0, 4);
       const dl = dd => dd && dd.slice(0, 4) !== yNow ? fmt.date(dd) : PC.dayLabel(dd);   // older years show the year
-      const row = ev => `<div class="tl ${ev.red ? 'red' : ''}" ${ev.task ? `data-task="${esc(ev.task)}"` : ev.prob ? `data-prob="${esc(ev.prob)}"` : ''}><span class="tl-ic">${icon(ev.ic)}</span><div class="tl-b"><b>${esc(ev.title)}</b>${ev.text ? `<p>${esc(ev.text)}</p>` : ''}<small>${esc(dl(ev.date))} · ${esc(App.userName(ev.by))}</small></div></div>`;
+      const whoOf = ev => (ev.byAll && ev.byAll.length ? ev.byAll : [ev.by]).filter(Boolean).map(u => App.userName(u)).join('、');
+      const thumb = ev => { if (!ev.photo) return ''; const ph = (tree.photos || {})[ev.photo] || {}, src = PC.photoSrc({id: ev.photo, ...ph}); return src ? `<button type="button" class="tl-ph" data-hph="${esc(ev.photo)}"><img src="${esc(src)}" alt="" loading="lazy"></button>` : ''; };
+      const row = ev => `<div class="tl ${ev.red ? 'red' : ev.ok ? 'ok' : ''}${ev.area ? ' area' : ''}" ${ev.task ? `data-task="${esc(ev.task)}"` : ev.prob ? `data-prob="${esc(ev.prob)}"` : ''}><span class="tl-ic">${icon(ev.ic)}</span><div class="tl-b"><b>${esc(ev.title)}</b>${ev.text ? `<p>${esc(ev.text)}</p>` : ''}${thumb(ev)}<small>${esc(dl(ev.date))}${whoOf(ev) ? ' · ' + esc(whoOf(ev)) : ''}</small></div></div>`;
+      // month headings, so a long history reads like a diary
+      const monName = ym => DP.intl('DateTimeFormat', {year: 'numeric', month: 'long'}).format(new Date(ym + '-15T12:00:00'));
+      const rows = list2 => { let lastM = '', out = ''; for (const ev of list2) { const ym = (ev.date || '').slice(0, 7); if (ym && ym !== lastM) { lastM = ym; out += `<div class="tl-mon">${esc(monName(ym))}</div>`; } out += row(ev); } return out; };
       box.innerHTML = `<div class="card-h"><h3>${icon('history')}${esc(t('history'))}</h3><span class="muted">${fmt.n(list.length)}</span></div>
         ${events.length ? `<div class="toolbar hist-tb">
           ${years.length > 1 ? `<select data-hy aria-label="${esc(t('year'))}"><option value="">${esc(t('allYears'))}</option>${years.map(y => `<option${y === H.year ? ' selected' : ''}>${esc(y)}</option>`).join('')}</select>` : ''}
           ${tys.length > 1 ? `<select data-ht aria-label="${esc(t('allTypes'))}"><option value="">${esc(t('allTypes'))}</option>${tys.map(k => [k, tyName(k)]).sort((a, b) => a[1].localeCompare(b[1])).map(([k, n]) => `<option value="${esc(k)}"${k === H.ty ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
           ${events.length > 1 ? `<div class="seg" data-hs><button data-a="0" class="${H.asc ? '' : 'on'}">${esc(t('newestFirst'))}</button><button data-a="1" class="${H.asc ? 'on' : ''}">${esc(t('oldestFirst'))}</button></div>` : ''}</div>` : ''}
-        ${shown.length ? `<div class="timeline">${shown.map(row).join('')}</div>
+        ${shown.length ? `<div class="timeline tree-tl">${rows(shown)}</div>
           ${list.length > shown.length ? `<div class="row hist-more"><span class="muted sm">${esc(t('histShown', {n: fmt.n(shown.length), m: fmt.n(list.length)}))}</span><button class="btn sm line" data-hmore>${esc(t('showMoreN', {n: fmt.n(Math.min(100, list.length - shown.length))}))}</button></div>` : ''}`
           : empty('history', t('noHistory'))}`;
       const hy = $('[data-hy]', box); if (hy) hy.onchange = () => { H.year = hy.value; H.n = 60; drawHist(); };
@@ -346,6 +446,7 @@
       $$('[data-hs] button', box).forEach(b => b.onclick = () => { H.asc = b.dataset.a === '1'; H.n = 60; drawHist(); });
       const hm = $('[data-hmore]', box); if (hm) hm.onclick = () => { H.n += 100; drawHist(); };
       $$('[data-task]', box).forEach(x => x.onclick = () => App.go(App.pages.task ? 'task' : 'work', {id: x.dataset.task}));
+      $$('[data-hph]', box).forEach(x => x.onclick = e => { e.stopPropagation(); const ps = PC.photoList(tree); if (ps.length) PC.viewer(ps, x.dataset.hph, {title: L.treeCode(id)}); });
       $$('[data-prob]', box).forEach(x => x.onclick = () => window.problemDetail && problemDetail(probs.find(p => p.id === x.dataset.prob)));
     }
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
@@ -383,6 +484,15 @@
       events = [
         ...tasks.flatMap(tk => Object.values(tk.entries || {}).filter(e => e.tree === id).map(e => ({at: e.at || 0, date: e.date || tk.date, ic: PC.typeIcon(tk.type), title: App.typeName(tk.type) + (tk.imported ? ' · ' + t('importedTag') : ''), text: [e.count ? t('countN', {n: e.count}) : '', e.girth ? t('girthN', {n: e.girth}) : '', e.variety || '', e.eremark || ''].filter(Boolean).join(' · '), by: e.by, task: tk.id, st: tk.status, ty: tk.type}))),
         ...probs.map(x => ({at: x.at, date: DP.ymd(new Date(x.at)), ic: 'bug', title: t('problem') + ': ' + problemKindName(x.kind), text: x.note || '', by: x.by, prob: x.id, st: 'p_' + x.status, red: x.status !== 'resolved', ty: '_prob'})),
+        ...probs.filter(x => x.status === 'resolved' && x.resolvedAt).map(x => ({at: DP.toMs(x.resolvedAt), date: DP.ymd(new Date(DP.toMs(x.resolvedAt))), ic: 'check', title: t('histSolved', {k: problemKindName(x.kind)}), text: x.resolveNote || '', by: x.resolvedBy, prob: x.id, ok: true, ty: '_prob'})),
+        // whole-block / whole-garden work: when it was done, by whom, with what
+        ...[...new Map([...bTasks, ...sTasks].map(x => [x.id, x])).values()].filter(tk => tk.status !== 'cancelled' && L.onSite(tk, site)).map(tk => {
+          const done = tk.status === 'approved' || tk.status === 'submitted', d = tk.doneDate || (done && tk.submittedAt ? DP.ymd(new Date(DP.toMs(tk.submittedAt))) : tk.date);
+          const who = [...new Set([...(tk.doneBy || []), ...L.sessionList(tk).map(x => x.by)])].filter(Boolean);
+          return {at: DP.toMs(tk.submittedAt) || tk.createdAt || 0, date: d, ic: PC.typeIcon(tk.type), title: App.typeName(tk.type) + ' · ' + (tk.block ? t('histWholeBlock', {b: App.blockName(tk.block)}) : t('wholeSite')),
+            text: [TaskMats.text(tk.mats || [], tk.matsEach), done ? '' : t('st_' + tk.status)].filter(Boolean).join(' · '), by: who[0] || tk.by, byAll: who, task: tk.id, st: tk.status, ty: tk.type, area: true};
+        }),
+        ...Object.entries(tree.photos || {}).filter(([, ph]) => ph && ph.at).map(([pid, ph]) => ({at: ph.at, date: DP.ymd(new Date(ph.at)), ic: 'image', title: t('histPhoto'), by: ph.by, photo: pid, ty: '_photo'})),
       ].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.at - a.at);
       const girths = tasks.flatMap(tk => Object.values(tk.entries || {}).filter(e => e.tree === id && e.girth).map(e => ({x: Date.parse(e.date || tk.date), y: +e.girth})));
       el.innerHTML = `<div class="hero-card ${rs.length ? 'bad' : ''}">
