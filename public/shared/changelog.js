@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.56', date: '2026-12-18', items: {
+    'zh-Hans': ["通知面板换分类时不会再忽高忽低，高度固定。", "通知的分类一排放不下时，旁边会淡出提示还能左右滑；点到的分类会完整显示，「全部」不会被挤出去。"],
+    'zh-Hant': ["通知面板換分類時不會再忽高忽低，高度固定。", "通知的分類一排放不下時，旁邊會淡出提示還能左右滑；點到的分類會完整顯示，「全部」不會被擠出去。"],
+    en: ["The notices panel keeps the same height when you switch tabs.", "When the tabs don't fit, a fade shows there are more to slide to; the tab you tap is always shown whole."],
+    ms: ["Panel pemberitahuan kekal sama tinggi apabila tukar tab.", "Jika tab tidak muat, ada pudar di tepi menunjukkan boleh luncur lagi; tab yang ditekan sentiasa nampak penuh."],
+  }},
   {v: '1.4.55', date: '2026-12-18', items: {
     'zh-Hans': ["对话里一次可以选多张照片（最多 10 张），发出去前每张都能按 × 拿掉。", "工人停止计时的按钮改叫「结束」，工作记录里也写「某某 结束」，不会再和「完成工作」搞混。", "工人语言（印尼、越南、泰、柬埔寨、缅甸、孟加拉、尼泊尔文）补上了之前还显示英文的字，比如「用料」、日历、批量补记工作等。"],
     'zh-Hant': ["對話裏一次可以選多張照片（最多 10 張），發出去前每張都能按 × 拿掉。", "工人停止計時的按鈕改叫「結束」，工作記錄裏也寫「某某 結束」，不會再和「完成工作」搞混。", "工人語言（印尼、越南、泰、柬埔寨、緬甸、孟加拉、尼泊爾文）補上了之前還顯示英文的字，比如「用料」、日曆、批量補記工作等。"],

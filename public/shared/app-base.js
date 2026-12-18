@@ -230,10 +230,17 @@
         rows += `<button type="button" class="nfi${n.read ? '' : ' new'}" data-nf="${esc(n.id)}"><span class="nfi-ic nc-${c}">${icon(NF_ICON[n.kind] || 'bell')}</span>
           <span class="nfi-b"><span class="nfi-t">${esc(nfText(n))}</span><small>${esc(t('ng_' + c))} · ${esc(when(n.at || 0))}</small></span>${n.read ? '' : '<i class="nfi-dot"></i>'}</button>`;
       }
-      box.innerHTML = `<div class="nf-tabs chips">${tabs.map(([id, lb, k]) => `<button type="button" class="chip${tab === id ? ' on' : ''}" data-nft="${id}">${esc(lb)}${k ? ` <b>${k}</b>` : ''}</button>`).join('')}</div>
+      const old = box.querySelector('.nf-tabs'), keepX = old ? old.scrollLeft : 0;   // a redraw must not move the tab row
+      box.innerHTML = `<div class="nf-tabw"><div class="nf-tabs chips">${tabs.map(([id, lb, k]) => `<button type="button" class="chip${tab === id ? ' on' : ''}" data-nft="${id}">${esc(lb)}${k ? ` <b>${k}</b>` : ''}</button>`).join('')}</div></div>
         ${unread ? `<div class="nf-top"><button type="button" class="btn ghost sm" data-nfall>${icon('check2')}${esc(t('markAllRead'))}</button></div>` : ''}
         <div class="nf-list">${rows || `<div class="empty sm"><div class="e-ic">${icon('bell')}</div><p>${esc(t(tab === 'unread' ? 'nfNoUnread' : 'noNotifs'))}</p></div>`}</div>`;
-      box.querySelectorAll('[data-nft]').forEach(b => b.onclick = () => { tab = b.dataset.nft; draw(); });
+      const row = box.querySelector('.nf-tabs'), wrap = row.parentNode;
+      const fades = () => { wrap.classList.toggle('l', row.scrollLeft > 4); wrap.classList.toggle('r', row.scrollLeft + row.clientWidth < row.scrollWidth - 4); };
+      row.scrollLeft = keepX;
+      { const on = row.querySelector('.chip.on'); if (on) { const a = on.offsetLeft - row.offsetLeft, pad = 28;   // just enough to show the chosen tab whole, no jump otherwise
+        if (a - pad < row.scrollLeft) row.scrollLeft = Math.max(0, a - pad); else if (a + on.offsetWidth + pad > row.scrollLeft + row.clientWidth) row.scrollLeft = a + on.offsetWidth + pad - row.clientWidth; } }
+      fades(); row.addEventListener('scroll', fades, {passive: true});
+      box.querySelectorAll('[data-nft]').forEach(b => b.onclick = () => { tab = b.dataset.nft; draw(); const l = s.q('.sh-b'); if (l) l.scrollTop = 0; });
       const all = box.querySelector('[data-nfall]'); if (all) all.onclick = () => notifs.filter(n => !n.read).forEach(n => DPStore.set('notifs', n.id, {read: true}));
       box.querySelectorAll('[data-nf]').forEach(b => b.onclick = () => {
         const n = notifs.find(x => x.id === b.dataset.nf); if (!n) return;

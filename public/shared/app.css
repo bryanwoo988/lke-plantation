@@ -1668,7 +1668,13 @@ div.dbx{padding:0}
 .chat .cm img{-webkit-touch-callout:none;-webkit-user-drag:none;pointer-events:none}
 /* 1.4.52 notice list: tabs, days, one colour per kind */
 dialog.nfsheet .sh-b{padding-top:0}
-.nf-tabs{position:sticky;top:0;z-index:2;background:var(--surface);display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;flex-wrap:nowrap}
+dialog.nfsheet[open]{height:min(85vh,760px);height:min(85dvh,760px)}
+.nf-tabw{position:sticky;top:0;z-index:2;background:var(--surface)}
+.nf-tabw::before,.nf-tabw::after{content:"";position:absolute;top:0;bottom:6px;width:34px;pointer-events:none;opacity:0;transition:opacity .15s}
+.nf-tabw::before{left:0;background:linear-gradient(90deg,var(--surface),transparent)}
+.nf-tabw::after{right:0;background:linear-gradient(270deg,var(--surface),transparent)}
+.nf-tabw.l::before,.nf-tabw.r::after{opacity:1}
+.nf-tabs{display:flex;position:relative;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none;flex-wrap:nowrap}
 .nf-tabs::-webkit-scrollbar{display:none}
 .nf-tabs .chip{flex:none;white-space:nowrap}
 .nf-tabs .chip b{display:inline-flex;min-width:18px;height:18px;padding:0 5px;margin-left:2px;align-items:center;justify-content:center;border-radius:999px;background:var(--bad,#d93a3a);color:#fff;font-size:11px;font-weight:700}
