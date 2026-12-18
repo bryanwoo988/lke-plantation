@@ -977,7 +977,7 @@
       async run(c, format) {
         const [a, b] = TL.range(c.at, c.span), view = c.scope === 'view';
         const site = view ? pre.site || '' : '', type = view ? pre.type || '' : '', who = view ? pre.who || '' : '', hide = new Set(view ? hidden : []);
-        const list = (await DPStore.list('tasks', TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b))).filter(x => x.status !== 'cancelled' && !x.deleted && x.date <= b && L.dueOf(x) >= a &&
+        const list = (await DPStore.list('tasks', {...TaskOps.query(DP.addDays(a, -L.MAX_DAYS), b), noRows: true})).filter(x => x.status !== 'cancelled' && !x.deleted && x.date <= b && L.dueOf(x) >= a &&
           (!site || L.onSite(x, site)) && (!type || x.type === type) && (!who || (x.assignees || []).includes(who)) && !hide.has(WC.key(x, pre.colBy, pre.who)))
           .sort((m, n) => m.date.localeCompare(n.date) || App.typeName(m.type).localeCompare(App.typeName(n.type)));
         if (!list.length) return 0;

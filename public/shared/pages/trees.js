@@ -67,6 +67,14 @@
   };
 
   // ---------- map ----------
+  // whole-block / whole-garden work for the tree history: one read per block or garden, kept 5 minutes
+  const AREA = new Map();
+  const areaTasks = (key, q) => {
+    const c = AREA.get(key);
+    if (c && Date.now() - c.at < 3e5) return c.p;
+    const p = DPStore.list('tasks', {...q, noRows: true}).catch(e => { console.warn('area tasks', e); AREA.delete(key); return []; });
+    AREA.set(key, {at: Date.now(), p}); return p;
+  };
   App.page('map', {title: 'nav_map', icon: 'map', full: true, render(el, p) {
     let site = p.site || App.site(); let ctx = {}, trees = [], m = null, loaded = false, panelOpen = innerWidth >= 1100;
     const canEdit = App.can('trees');
@@ -157,7 +165,7 @@
           if (open) r.open = true;
         }
         for (const e of Object.values(tk.entries || {})) {
-          if (!e || !e.by || (e.date !== today && dayOf(e.at) !== today)) continue;
+          if (!e || e.moved || !e.by || (e.date !== today && dayOf(e.at) !== today)) continue;
           const tr = byId.get(e.tree), g = e.gps && typeof e.gps.lat === 'number' ? e.gps : tr && hasLoc(tr) ? tr : null;
           const r = add(e.by, tk, g ? {lat: g.lat, lng: g.lng, k: 'tree', tree: e.tree} : null, e.at || 0); r.nTrees++;
         }
@@ -210,7 +218,12 @@
       if (!on) { if (wkG) { wkG.remove(); wkG = null; } wkBox.hidden = true; return; }
       if (panelOpen && innerWidth < 1100) setPanel(false);
       wkFitted = false; wkDay = DP.today(); wkTasks = [];
-      wkUn = TaskOps.watch(DP.addDays(wkDay, -L.MAX_DAYS), wkDay, l => { wkTasks = l; wkDraw(); });
+      // the tasks without their tree rows, and only today's tree rows in this garden (a long harvest task can hold thousands)
+      let tl = [], rows = [];
+      const mergeToday = () => { const m = {}; for (const r of rows) (m[r.task] = m[r.task] || []).push(r); wkTasks = tl.map(tk => m[tk.id] ? {...tk, entries: {...(tk.entries || {}), ...Object.fromEntries(m[tk.id].map(r => [r.eid, r]))}} : tk); wkDraw(); };
+      const u1 = TaskOps.watch(DP.addDays(wkDay, -L.MAX_DAYS), wkDay, l => { tl = l; mergeToday(); }, {noRows: true});
+      const u2 = DPStore.watch('taskEntries', l => { rows = l; mergeToday(); }, {where: [['site', '==', site], ['date', '==', wkDay]]}, () => {});
+      wkUn = () => { u1(); u2(); };
       wkDraw();
     }
     if (wkBtn) {
@@ -398,11 +411,11 @@
     const canEdit = App.can('trees');
     el.innerHTML = `<div class="loading"><div class="spin"></div></div>`;
     // work on the whole block or the whole garden (fertilizing, spraying, weeding…) also belongs in this tree's history
-    let bTasks = [], sTasks = [], unB = null, curB;
-    const watchBlock = b => { if (b === curB) return; curB = b; if (unB) unB(); unB = null; bTasks = [];
-      if (b) unB = DPStore.watch('tasks', l => { bTasks = l; draw(); }, {where: [['block', '==', b], ['kind', '==', 'block']]}, () => {}); };
-    App.keep(() => unB && unB());
-    App.keep(DPStore.watch('tasks', l => { sTasks = l; draw(); }, {where: [['sites', 'array-contains', site], ['block', '==', null], ['kind', '==', 'block']]}, () => {}));
+    // read once and kept a few minutes, so going from tree to tree in the same block reads them only once
+    let bTasks = [], sTasks = [], curB;
+    const watchBlock = b => { if (b === curB) return; curB = b; bTasks = [];
+      if (b) areaTasks('b:' + b, {where: [['block', '==', b], ['kind', '==', 'block']]}).then(l => { if (curB === b) { bTasks = l; draw(); } }); };
+    areaTasks('s:' + site, {where: [['sites', 'array-contains', site], ['block', '==', null], ['kind', '==', 'block']]}).then(l => { sTasks = l; draw(); });
     App.keep(DPStore.watchDoc('trees', id, x => { tree = x; if (x) watchBlock(x.block || null); draw(); }));
     App.watch('tasks', {where: [['treeIds', 'array-contains', id]]}, l => { tasks = l.filter(x => x.status !== 'cancelled'); draw(); });
     App.watch('problems', {where: [['tree', '==', id]]}, l => { probs = l; draw(); });

@@ -132,7 +132,7 @@
     };
     $$('[data-xp]', el).forEach(b => b.onclick = e => DPUI.menu(e.currentTarget, [{id: 'plan', label: t('x_plan')}, {id: 'work', label: t('x_work')}], k => {
       if (k === 'work') PX.work({site: st.site});
-      if (k === 'plan') PX.plan({site: st.site, type: st.type, who: st.who, hide: [...st.hide], colBy: st.colBy, rows: st.tlRows, span: st.view === 'tl' ? st.tlSpan : 'month', at: st.view === 'tl' ? st.tlAt : st.view === 'cal' ? st.mon + '-01' : DP.today()});
+      if (k === 'plan') PX.plan({site: st.site, type: st.type, who: st.who, hide: st.view === 'list' ? [] : [...st.hide], colBy: st.colBy, rows: st.tlRows, span: st.view === 'tl' ? st.tlSpan : 'month', at: st.view === 'tl' ? st.tlAt : st.view === 'cal' ? st.mon + '-01' : DP.today()});
     }));
     q('[data-view]').onclick = e => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== st.view) { st.view = b.dataset.v; DP.ls.set('dp.tview', st.view); load(); } };
     // the time choice is one button (e.g. 本周) that opens the list of choices
@@ -176,7 +176,7 @@
       if (st.view === 'tl') {
         const [a, b] = tlRange(st.tlAt, st.tlSpan);
         q('[data-ttl]').innerHTML = '<div class="center"><div class="spin"></div></div>';
-        un = TaskOps.watch(DP.addDays(a, -L.MAX_DAYS), b, l => { ttasks = l.filter(x => x.status !== 'cancelled' && x.date <= b && L.dueOf(x) >= a); draw(); });
+        un = TaskOps.watch(DP.addDays(a, -L.MAX_DAYS), b, l => { ttasks = l.filter(x => x.status !== 'cancelled' && x.date <= b && L.dueOf(x) >= a); draw(); }, {noRows: true});
         return;
       }
       if (st.view === 'cal') {

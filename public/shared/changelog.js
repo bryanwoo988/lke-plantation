@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.62', date: '2026-12-18', items: {
+    'zh-Hans': ["时间线、彩色 Excel 导出和地图「今天的工人」变快、省流量：不再把绑果和收成工作里成千上万笔树记录一起下载，地图只拿今天的树记录。", "树的历史里，整个区块和整个园地的工作只读一次，看同一区的下一棵树不用再下载。", "修正：在列表模式导出彩色 Excel，不会再漏掉在日历图例里隐藏了的工作。"],
+    'zh-Hant': ["時間線、彩色 Excel 導出和地圖「今天的工人」變快、省流量：不再把綁果和收成工作裏成千上萬筆樹記錄一起下載，地圖只拿今天的樹記錄。", "樹的歷史裏，整個區塊和整個園地的工作只讀一次，看同一區的下一棵樹不用再下載。", "修正：在列表模式導出彩色 Excel，不會再漏掉在日曆圖例裏隱藏了的工作。"],
+    en: ["The timeline, the coloured Excel export and the map's \"Today's workers\" are faster and use less data: they no longer download the thousands of tree rows inside tying and harvest work, and the map only fetches today's tree rows.", "In a tree's history, whole-block and whole-garden work is read once, so the next tree in the same block needs no new download.", "Fix: exporting the coloured Excel from the list view no longer leaves out work hidden in the calendar legend."],
+    ms: ["Garis masa, eksport Excel berwarna dan \"Pekerja hari ini\" di peta lebih pantas dan jimat data: tidak lagi memuat turun ribuan baris pokok dalam kerja ikat dan tuaian, dan peta hanya mengambil baris pokok hari ini.", "Dalam sejarah pokok, kerja seluruh blok dan seluruh kebun dibaca sekali sahaja, jadi pokok seterusnya dalam blok yang sama tidak perlu dimuat turun semula.", "Pembetulan: eksport Excel berwarna dari paparan senarai tidak lagi tertinggal kerja yang disembunyikan dalam petunjuk kalendar."],
+  }},
   {v: '1.4.61', date: '2026-12-18', items: {
     'zh-Hans': ["工作页面的下载图标多了「工作时间线（彩色 Excel）」，导出资料页也有。可以选月、季或年，分行和颜色按什么都可以选。有筛选时会问要只导出现在看到的，还是导出全部。", "Excel 有三页：彩色时间线（已完成深色、未完成浅色、逾期红框、周末灰底、今天黄色，鼠标移到工作开始那一格看详细资料），可以筛选的工作清单，以及每个区块的工作天数统计热力图。CSV 只有工作清单。"],
     'zh-Hant': ["工作頁面的下載圖標多了「工作時間線（彩色 Excel）」，導出資料頁也有。可以選月、季或年，分行和顏色按什麼都可以選。有篩選時會問要只導出現在看到的，還是導出全部。", "Excel 有三頁：彩色時間線（已完成深色、未完成淺色、逾期紅框、週末灰底、今天黃色，鼠標移到工作開始那一格看詳細資料），可以篩選的工作清單，以及每個區塊的工作天數統計熱力圖。CSV 只有工作清單。"],

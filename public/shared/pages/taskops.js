@@ -15,13 +15,15 @@
   }
   // the same, live: a manager who has only some gardens also sees work given to him in another garden
   // (e.g. 补录 by Super Admin), so his own work never goes missing from his list
-  function watch(from, to, cb) {
+  // {noRows: true}: without the tree rows (timeline, export), much less to download for tying / harvest work
+  function watch(from, to, cb, {noRows = false} = {}) {
+    const nr = q => noRows ? {...q, noRows: true} : q;
     const s = App.isManager() && !App.isMgmt() ? App.mySites() : [];
-    if (!s.length || s.length > 30) return App.watch('tasks', query(from, to), cb);
+    if (!s.length || s.length > 30) return App.watch('tasks', nr(query(from, to)), cb);
     let a = null, b = null;
     const both = () => { if (!a || !b) return; const m = new Map(a.map(x => [x.id, x])); b.forEach(x => m.set(x.id, x)); cb([...m.values()]); };
-    const u1 = App.watch('tasks', query(from, to), l => { a = l; both(); });
-    const u2 = App.watch('tasks', {where: [['date', '>=', from], ['date', '<=', to], ['assignees', 'array-contains', me()]]}, l => { b = l; both(); });
+    const u1 = App.watch('tasks', nr(query(from, to)), l => { a = l; both(); });
+    const u2 = App.watch('tasks', nr({where: [['date', '>=', from], ['date', '<=', to], ['assignees', 'array-contains', me()]]}), l => { b = l; both(); });
     return () => { u1(); u2(); };
   }
 
