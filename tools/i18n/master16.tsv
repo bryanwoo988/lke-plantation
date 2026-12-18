@@ -1,0 +1,11 @@
+# key	en	zh-Hans	ms
+# 1.4.59: calendar colour by
+colBy_type	Work type	工作种类	Jenis kerja
+colBy_site	Site	园地	Tapak
+colBy_who	Worker	工人	Pekerja
+colBy_status	State	状态	Status
+lgDone	Done: lighter, with ✓	做完：淡色、有 ✓	Siap: lebih pudar, ada ✓
+lgOverdue	Overdue: red edge	逾期：红框	Lewat: bingkai merah
+lgTapHide	Tap a colour to hide or show it	点颜色可隐藏或显示	Tekan warna untuk sembunyi atau tunjuk
+lgShowAll	Show all	全部显示	Tunjuk semua
+colBy	Colour by	颜色按	Warna ikut

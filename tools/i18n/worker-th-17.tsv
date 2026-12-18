@@ -1,0 +1,10 @@
+# 1.4.59: calendar colour by
+colBy_type	ประเภทงาน
+colBy_site	สวน
+colBy_who	คนงาน
+colBy_status	สถานะ
+lgDone	เสร็จ: สีจางลง มี ✓
+lgOverdue	เลยกำหนด: ขอบแดง
+lgTapHide	แตะสีเพื่อซ่อนหรือแสดง
+lgShowAll	แสดงทั้งหมด
+colBy	แยกสีตาม

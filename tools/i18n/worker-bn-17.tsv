@@ -1,0 +1,10 @@
+# 1.4.59: calendar colour by
+colBy_type	কাজের ধরন
+colBy_site	বাগান
+colBy_who	শ্রমিক
+colBy_status	অবস্থা
+lgDone	শেষ: হালকা রঙ, ✓ সহ
+lgOverdue	দেরি: লাল কিনারা
+lgTapHide	লুকাতে বা দেখাতে রঙে চাপুন
+lgShowAll	সব দেখান
+colBy	রং অনুযায়ী

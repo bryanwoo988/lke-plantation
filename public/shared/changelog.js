@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.59', date: '2026-12-18', items: {
+    'zh-Hans': ["工作日历下面多了「颜色按」：工作种类 / 园地 / 工人 / 状态，图例跟着变。可以和筛选一起用，例如只看喷药、颜色按园地，就看得出哪个园地哪几天喷过药。", "点图例的颜色可以把那一种隐藏或再显示，「全部显示」一下就恢复。", "做完的工作不再变灰，保留原本的颜色，淡一点、前面有 ✓；逾期的改成红框，还看得出是什么工作。"],
+    'zh-Hant': ["工作日曆下面多了「顏色按」：工作種類 / 園地 / 工人 / 狀態，圖例跟着變。可以和篩選一起用，例如只看噴藥、顏色按園地，就看得出哪個園地哪幾天噴過藥。", "點圖例的顏色可以把那一種隱藏或再顯示，「全部顯示」一下就恢復。", "做完的工作不再變灰，保留原本的顏色，淡一點、前面有 ✓；逾期的改成紅框，還看得出是什麼工作。"],
+    en: ["The task calendar has \"Colour by\": work type / site / worker / state, and the legend follows. It works with the filters too, e.g. only spraying, coloured by site, shows which site was sprayed on which days.", "Tap a colour in the legend to hide or show it; \"Show all\" brings everything back.", "Done work keeps its colour, lighter and with ✓, instead of turning grey; overdue work gets a red edge so you still see what it is."],
+    ms: ["Kalendar tugas ada \"Warna ikut\": jenis kerja / tapak / pekerja / status, dan petunjuk ikut berubah. Boleh guna bersama tapis, cth. hanya meracun, warna ikut tapak, nampak tapak mana diracun hari apa.", "Tekan warna dalam petunjuk untuk sembunyi atau tunjuk; \"Tunjuk semua\" kembalikan semuanya.", "Kerja siap kekal berwarna, lebih pudar dengan ✓, bukan kelabu; kerja lewat ada bingkai merah supaya masih nampak jenisnya."],
+  }},
   {v: '1.4.58', date: '2026-12-18', items: {
     'zh-Hans': ["地图多了「今天的工人」（右上角人像按钮，主管和管理层才有）：每个人今天在哪里做工，用颜色和名字标在地图上，虚线是走过的路线（区块工作的开始/结束位置、记录过的树）；下面列出每个人做什么、几点到几点、记了几棵树，正在做的会闪。点名字就放大到那个人。", "树资料的「历史」更完整：除了这棵树自己的记录和问题，也会列出整个区块、整个园地做过的工作（施肥、喷药、除草……和用料）、问题什么时候解决、加的照片；按月份分开显示。"],
     'zh-Hant': ["地圖多了「今天的工人」（右上角人像按鈕，主管和管理層纔有）：每個人今天在哪裏做工，用顏色和名字標在地圖上，虛線是走過的路線（區塊工作的開始/結束位置、記錄過的樹）；下面列出每個人做什麼、幾點到幾點、記了幾棵樹，正在做的會閃。點名字就放大到那個人。", "樹資料的「歷史」更完整：除了這棵樹自己的記錄和問題，也會列出整個區塊、整個園地做過的工作（施肥、噴藥、除草……和用料）、問題什麼時候解決、加的照片；按月份分開顯示。"],

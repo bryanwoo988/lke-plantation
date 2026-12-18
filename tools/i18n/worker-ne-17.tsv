@@ -1,0 +1,10 @@
+# 1.4.59: calendar colour by
+colBy_type	कामको प्रकार
+colBy_site	बगैंचा
+colBy_who	कामदार
+colBy_status	अवस्था
+lgDone	सकियो: हल्का रङ, ✓ सहित
+lgOverdue	ढिलो: रातो किनारा
+lgTapHide	लुकाउन वा देखाउन रङ थिच्नुहोस्
+lgShowAll	सबै देखाउनुहोस्
+colBy	रङ अनुसार

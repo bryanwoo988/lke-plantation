@@ -1,0 +1,10 @@
+# 1.4.59: calendar colour by
+colBy_type	Loại việc
+colBy_site	Vườn
+colBy_who	Công nhân
+colBy_status	Trạng thái
+lgDone	Xong: nhạt hơn, có ✓
+lgOverdue	Quá hạn: viền đỏ
+lgTapHide	Bấm vào màu để ẩn hoặc hiện
+lgShowAll	Hiện tất cả
+colBy	Tô màu theo

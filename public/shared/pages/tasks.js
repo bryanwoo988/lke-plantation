@@ -27,9 +27,33 @@
   const XCOL = ['#0a7a5c', '#5b6ee1', '#b8860b', '#c2185b', '#00897b', '#6d4c41', '#7b1fa2', '#3f7fbf'];
   const typeCol = id => { const ty = App.typeOf(id) || {}; if (TCOL[ty.builtin || id]) return TCOL[ty.builtin || id]; const i = App.types.filter(x => !TCOL[x.builtin || x.id]).findIndex(x => x.id === id); return XCOL[(i < 0 ? 0 : i) % XCOL.length]; };
   const isDone = x => x.status === 'submitted' || x.status === 'approved';
+  // one colour scheme for the calendar, the timeline and the Excel export: colour by work type, garden, person or state
+  const PAL = ['#2a7cff', '#e8590c', '#8b5cf6', '#0ea5a4', '#d6458f', '#65a30d', '#b8860b', '#4f46e5', '#0891b2', '#c2410c', '#7b1fa2', '#00897b'];
+  const STC = {todo: '#5b6ee1', doing: '#e0a100', returned: '#e8590c', submitted: '#8b5cf6', approved: '#2e9e5b', overdue: '#e0393e'};
+  const WC = window.WorkColors = {
+    BY: ['type', 'site', 'who', 'status'],
+    key: (x, by, who) => by === 'site' ? L.taskSites(x)[0] || '' : by === 'who' ? (who && (x.assignees || []).includes(who) ? who : (x.assignees || [])[0] || '') : by === 'status' ? (L.timeState(x) === 'overdue' ? 'overdue' : x.status) : x.type,
+    // colours for the keys on screen: gardens / people keep their own colour where they can, and two never share one
+    colors(by, keys) {
+      const m = new Map();
+      if (by === 'type') { keys.forEach(k => m.set(k, typeCol(k))); return m; }
+      if (by === 'status') { keys.forEach(k => m.set(k, STC[k] || '#8d877b')); return m; }
+      const list = by === 'site' ? App.sites : App.users, gi = k => { const i = list.findIndex(x => x.id === k); return i < 0 ? 999 : i; };
+      const used = new Set();
+      for (const k of keys.slice().sort((a, b) => gi(a) - gi(b))) {
+        if (!k) { m.set(k, '#8d877b'); continue; }
+        let c = PAL[gi(k) % PAL.length]; if (used.has(c)) c = PAL.find(x => !used.has(x)) || c;
+        used.add(c); m.set(k, c);
+      }
+      return m;
+    },
+    label: (by, k) => by === 'site' ? App.siteName(k) : by === 'who' ? (k ? App.userName(k) : '—') : by === 'status' ? t(k === 'overdue' ? 'ts_overdue' : 'st_' + k) : App.typeName(k),
+    order: (by, keys) => by === 'status' ? ['overdue', 'todo', 'doing', 'returned', 'submitted', 'approved'].filter(k => keys.includes(k)) : keys.slice().sort((a, b) => WC.label(by, a).localeCompare(WC.label(by, b), undefined, {numeric: true})),
+    isDone,
+  };
   App.page('tasks', {title: 'nav_tasks', icon: 'tasks', perm: 'assign', render(el, p) {
     const st = {view: p.view || DP.ls.get('dp.tview') || 'list', range: p.range || DP.ls.get('dp.tr') || 'week', tab: p.tab || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: '',
-      mon: p.mon || DP.today().slice(0, 7), day: p.day || '', sort: DP.ls.get('dp.tsort') || ''};   // sort: '' = as before (近3个月 newest first, others earliest first), 'new' / 'old' = the person's pick, kept on this phone
+      mon: p.mon || DP.today().slice(0, 7), day: p.day || '', sort: DP.ls.get('dp.tsort') || '', colBy: WC.BY.includes(DP.ls.get('dp.tcolby')) ? DP.ls.get('dp.tcolby') : 'type', hide: new Set()};   // sort: '' = as before (近3个月 newest first, others earliest first), 'new' / 'old' = the person's pick, kept on this phone
     if (!RANGES[st.range]) st.range = 'week';
     if (st.view !== 'cal') st.view = 'list';
     App.keepState(() => ({view: st.view, range: st.range, tab: st.tab, site: st.site, type: st.type, who: st.who, mon: st.mon, day: st.day}));
@@ -145,9 +169,10 @@
     // Tapping a day shows that day's work below, with 新工作 starting that day (no range picking here).
     const LANES = 3;
     function drawCal() {
-      const [a, b] = grid(), td = DP.today(), base = ctasks.filter(fit);
+      const [a, b] = grid(), td = DP.today(), by = st.colBy, kOf = x => WC.key(x, by, st.who), all0 = ctasks.filter(fit), base = all0.filter(x => !st.hide.has(kOf(x)));
       if (!st.day || st.day < a || st.day > b) st.day = td.slice(0, 7) === st.mon ? td : '';
-      const col = x => L.timeState(x) === 'overdue' ? 'var(--bad)' : isDone(x) ? 'var(--grey)' : typeCol(x.type);
+      const cmap = WC.colors(by, [...new Set(all0.map(kOf))]), col = x => cmap.get(kOf(x)) || '#8d877b';
+      const cls = x => (isDone(x) ? ' dn' : '') + (by !== 'status' && L.timeState(x) === 'overdue' ? ' od' : '');
       const wd = [...Array(7)].map((_, i) => new Intl.DateTimeFormat(DP.locale(), {weekday: 'narrow'}).format(new Date(Date.UTC(2024, 0, 1 + i, 12))));
       const dn = (x, y) => Math.round((Date.parse(y + 'T12:00:00') - Date.parse(x + 'T12:00:00')) / 864e5);
       let weeks = '';
@@ -160,7 +185,7 @@
           let ln = lanes.findIndex(z => z < g.s); if (ln < 0) { ln = lanes.length; lanes.push(''); } lanes[ln] = g.e;
           const c1 = dn(w, g.s), c2 = dn(w, g.e);
           if (ln >= LANES) { for (let i = c1; i <= c2; i++) hidden[i]++; continue; }
-          bars += `<span class="tb${g.x.date < w ? ' cl' : ''}${L.dueOf(g.x) > we ? ' cr' : ''}" style="grid-column:${c1 + 1}/${c2 + 2};grid-row:${ln + 2};--tc:${col(g.x)}">${esc(App.typeName(g.x.type))}</span>`;
+          bars += `<span class="tb${g.x.date < w ? ' cl' : ''}${L.dueOf(g.x) > we ? ' cr' : ''}${cls(g.x)}" style="grid-column:${c1 + 1}/${c2 + 2};grid-row:${ln + 2};--tc:${col(g.x)}">${isDone(g.x) ? '✓ ' : ''}${esc(App.typeName(g.x.type))}</span>`;
         }
         const nL = Math.max(2, Math.min(LANES, lanes.length)), more = hidden.some(Boolean);
         const days = [...Array(7)].map((_, i) => DP.addDays(w, i));
@@ -168,11 +193,16 @@
           ${days.map((d, i) => `<button type="button" class="tw-d${d.slice(0, 7) !== st.mon ? ' out' : ''}${d === td ? ' td' : ''}${d === st.day ? ' sel' : ''}" data-day="${d}" style="grid-column:${i + 1}" aria-label="${esc(fmt.day(d))}"><span>${+d.slice(8)}</span></button>`).join('')}
           ${bars}${more ? hidden.map((n, i) => n ? `<span class="tm" style="grid-column:${i + 1};grid-row:${nL + 2}">+${n}</span>` : '').join('') : ''}</div>`;
       }
-      const inMon = base.filter(x => x.date <= b && L.dueOf(x) >= a), tys = App.types.filter(ty => inMon.some(x => x.type === ty.id));
+      // the legend: every colour in this month; tap one to hide / show it (a quick filter of its own)
+      const inMon = all0.filter(x => x.date <= b && L.dueOf(x) >= a), keys = WC.order(by, [...new Set(inMon.map(kOf))]);
+      const anyDone = inMon.some(isDone), anyOd = by !== 'status' && inMon.some(x => L.timeState(x) === 'overdue');
       q('[data-tcal]').innerHTML = `<div class="tc-h"><button type="button" class="iconbtn sm" data-tm="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b>${esc(fmt.month(st.mon))}</b><button type="button" class="iconbtn sm" data-tm="1" aria-label="${esc(t('nextMonth'))}">${icon('chevR')}</button>
           <button type="button" class="btn line sm" data-ttoday>${esc(t('today'))}</button></div>
         <div class="tw-w">${wd.map(x => `<i>${esc(x)}</i>`).join('')}</div>${weeks}
-        <div class="tc-lg">${tys.map(ty => `<span><i style="background:${typeCol(ty.id)}"></i>${esc(L.typeName(ty))}</span>`).join('')}<span><i style="background:var(--bad)"></i>${esc(t('ts_overdue'))}</span><span><i style="background:var(--grey)"></i>${esc(t('calDoneLegend'))}</span></div>`;
+        <div class="tc-cbrow"><span>${esc(t('colBy'))}</span><div class="seg full sm" data-colby role="group" aria-label="${esc(t('colBy'))}">${WC.BY.map(k => `<button type="button" data-cb="${k}" class="${k === by ? 'on' : ''}" aria-pressed="${k === by}">${esc(t('colBy_' + k))}</button>`).join('')}</div></div>
+        <div class="tc-lg">${keys.map(k => `<button type="button" class="${st.hide.has(k) ? 'off' : ''}" data-lk="${esc(k)}" aria-pressed="${!st.hide.has(k)}"><i style="background:${cmap.get(k)}"></i>${esc(WC.label(by, k))}</button>`).join('')}
+          ${st.hide.size ? `<button type="button" class="lg-all" data-lkall>${esc(t('lgShowAll'))}</button>` : ''}</div>
+        ${keys.length ? `<div class="tc-lg2">${anyDone ? `<span><i class="s dn"></i>${esc(t('lgDone'))}</span>` : ''}${anyOd ? `<span><i class="s od"></i>${esc(t('lgOverdue'))}</span>` : ''}<span class="muted">${esc(t('lgTapHide'))}</span></div>` : ''}`;
       const box = q('[data-cday]'), d = st.day;
       if (!d) { box.innerHTML = `<p class="muted center-t">${esc(t('calTapDay'))}</p>`; return; }
       const dl = base.filter(x => x.date <= d && L.dueOf(x) >= d).sort((m, n) => m.date.localeCompare(n.date) || (n.createdAt || 0) - (m.createdAt || 0));
@@ -182,6 +212,10 @@
     const moveMon = n => { const [y, m] = st.mon.split('-').map(Number), dt = new Date(y, m - 1 + n, 1); st.mon = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'); st.day = ''; load(); };
     q('[data-tcal]').onclick = e => {
       const m = e.target.closest('[data-tm]'); if (m) return moveMon(+m.dataset.tm);
+      const lk = e.target.closest('[data-lk]'); if (lk) { const k = lk.dataset.lk; st.hide.has(k) ? st.hide.delete(k) : st.hide.add(k); return drawCal(); }
+      if (e.target.closest('[data-lkall]')) { st.hide.clear(); return drawCal(); }
+      const cb = e.target.closest('[data-cb]');
+      if (cb) { const k = cb.dataset.cb; if (WC.BY.includes(k) && k !== st.colBy) { st.colBy = k; st.hide.clear(); DP.ls.set('dp.tcolby', k); drawCal(); } return; }
       if (e.target.closest('[data-ttoday]')) { const td = DP.today(); st.day = td; if (st.mon !== td.slice(0, 7)) { st.mon = td.slice(0, 7); load(); } else drawCal(); return; }
       const d = e.target.closest('[data-day]'); if (!d) return;
       st.day = d.dataset.day;
