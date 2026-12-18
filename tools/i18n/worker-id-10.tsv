@@ -1,0 +1,18 @@
+# 1.4.49: a manager's reminder
+nk_remind	Pengingat dari manajer
+nf_remind	{who} mengingatkan Anda ({type}): {msg}
+remindBtn	Ingatkan pekerja
+remindWho	Kirim ke
+remindText	Pesan
+remindPh	cth. Ingat tekan Mulai dan Selesai di aplikasi hari ini
+remindNote	Pasti muncul di HP mereka, juga di jam tenang. Pekerja yang sama bisa diingatkan sekali tiap 10 menit.
+remindNoPhone	HP ini tidak bisa menerima notifikasi: pakai WhatsApp
+remindSend	Kirim pengingat
+remindSent	{n} orang sudah diingatkan
+remindSoon	Sudah diingatkan kurang dari 10 menit lalu: {names}
+remindNeed	Tulis pesan
+remindPick	Pilih minimal satu orang
+remindFail	Gagal mengirim. Coba lagi.
+remindNet	Perlu internet untuk mengirim.
+h_remind	{who} mengingatkan {to}: {msg}
+remindFrom	{who} mengingatkan Anda ({t}): {msg}

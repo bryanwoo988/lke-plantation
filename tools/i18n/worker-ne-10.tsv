@@ -1,0 +1,18 @@
+# 1.4.49: a manager's reminder
+nk_remind	म्यानेजरको सम्झना
+nf_remind	{who} ले तपाईंलाई सम्झाउनुभयो ({type}): {msg}
+remindBtn	कामदारलाई सम्झाउनुहोस्
+remindWho	कसलाई पठाउने
+remindText	सन्देश
+remindPh	जस्तै: आज एपमा सुरु र सकियो थिच्न नबिर्सनुहोस्
+remindNote	उनीहरूको फोनमा पक्कै देखिन्छ, शान्त समयमा पनि। एउटै कामदारलाई १० मिनेटमा एक पटक मात्र सम्झाउन सकिन्छ।
+remindNoPhone	यो फोनमा सूचना आउँदैन: WhatsApp प्रयोग गर्नुहोस्
+remindSend	सम्झना पठाउनुहोस्
+remindSent	{n} जनालाई सम्झाइयो
+remindSoon	१० मिनेटभित्र सम्झाइसकिएको: {names}
+remindNeed	सन्देश लेख्नुहोस्
+remindPick	कम्तीमा एक जना छान्नुहोस्
+remindFail	पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।
+remindNet	पठाउन इन्टरनेट चाहिन्छ।
+h_remind	{who} ले {to} लाई सम्झाउनुभयो: {msg}
+remindFrom	{who} ले तपाईंलाई सम्झाउनुभयो ({t}): {msg}

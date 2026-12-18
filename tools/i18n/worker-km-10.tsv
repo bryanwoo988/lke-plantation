@@ -1,0 +1,18 @@
+# 1.4.49: a manager's reminder
+nk_remind	ការរំលឹកពីអ្នកគ្រប់គ្រង
+nf_remind	{who} រំលឹកអ្នក ({type}): {msg}
+remindBtn	រំលឹកកម្មករ
+remindWho	ផ្ញើទៅ
+remindText	សារ
+remindPh	ឧ. ថ្ងៃនេះកុំភ្លេចចុចចាប់ផ្ដើម និងរួចរាល់ក្នុងកម្មវិធី
+remindNote	វានឹងលោតឡើងលើទូរស័ព្ទរបស់ពួកគេជានិច្ច សូម្បីម៉ោងស្ងាត់។ កម្មករម្នាក់អាចរំលឹកបានម្ដងក្នុង 10 នាទី។
+remindNoPhone	ទូរស័ព្ទនេះមិនទទួលការជូនដំណឹងទេ: ប្រើ WhatsApp
+remindSend	ផ្ញើការរំលឹក
+remindSent	បានរំលឹក {n} នាក់
+remindSoon	ទើបរំលឹកមិនដល់ 10 នាទី: {names}
+remindNeed	សរសេរសារ
+remindPick	ជ្រើសយ៉ាងហោចណាស់ម្នាក់
+remindFail	ផ្ញើមិនបាន។ សាកម្ដងទៀត។
+remindNet	ត្រូវការអ៊ីនធឺណិតដើម្បីផ្ញើ។
+h_remind	{who} បានរំលឹក {to}: {msg}
+remindFrom	{who} រំលឹកអ្នក ({t}): {msg}

@@ -1,0 +1,18 @@
+# 1.4.49: a manager's reminder
+nk_remind	ম্যানেজারের রিমাইন্ডার
+nf_remind	{who} আপনাকে মনে করিয়ে দিচ্ছেন ({type}): {msg}
+remindBtn	শ্রমিকদের মনে করান
+remindWho	কাকে পাঠাবেন
+remindText	বার্তা
+remindPh	যেমন: আজ অ্যাপে শুরু ও শেষ চাপতে ভুলবেন না
+remindNote	তাদের ফোনে অবশ্যই দেখাবে, চুপ থাকার সময়েও। একই শ্রমিককে ১০ মিনিটে একবারই মনে করানো যায়।
+remindNoPhone	এই ফোনে নোটিফিকেশন যায় না: WhatsApp ব্যবহার করুন
+remindSend	রিমাইন্ডার পাঠান
+remindSent	{n} জনকে মনে করানো হয়েছে
+remindSoon	১০ মিনিটের মধ্যে মনে করানো হয়েছে: {names}
+remindNeed	বার্তা লিখুন
+remindPick	অন্তত একজন বাছুন
+remindFail	পাঠানো গেল না। আবার চেষ্টা করুন।
+remindNet	পাঠাতে ইন্টারনেট লাগবে।
+h_remind	{who} {to}-কে মনে করিয়েছেন: {msg}
+remindFrom	{who} আপনাকে মনে করিয়ে দিচ্ছেন ({t}): {msg}

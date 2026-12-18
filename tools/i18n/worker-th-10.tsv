@@ -1,0 +1,18 @@
+# 1.4.49: a manager's reminder
+nk_remind	การเตือนจากผู้จัดการ
+nf_remind	{who} เตือนคุณ ({type}): {msg}
+remindBtn	เตือนคนงาน
+remindWho	ส่งถึง
+remindText	ข้อความ
+remindPh	เช่น วันนี้อย่าลืมกดเริ่มและเสร็จในแอป
+remindNote	จะเด้งขึ้นที่โทรศัพท์ของเขาแน่นอน แม้ในช่วงเวลาเงียบ คนงานคนเดียวกันเตือนได้ครั้งเดียวใน 10 นาที
+remindNoPhone	โทรศัพท์นี้รับการแจ้งเตือนไม่ได้: ใช้ WhatsApp
+remindSend	ส่งการเตือน
+remindSent	เตือนแล้ว {n} คน
+remindSoon	เพิ่งเตือนไปไม่ถึง 10 นาที: {names}
+remindNeed	เขียนข้อความ
+remindPick	เลือกอย่างน้อยหนึ่งคน
+remindFail	ส่งไม่สำเร็จ ลองใหม่
+remindNet	ต้องมีอินเทอร์เน็ตถึงจะส่งได้
+h_remind	{who} เตือน {to}: {msg}
+remindFrom	{who} เตือนคุณ ({t}): {msg}

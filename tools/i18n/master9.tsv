@@ -1,0 +1,19 @@
+# key	en	zh-Hans	ms
+# 1.4.49: a manager reminds the workers of a task with a short message
+nk_remind	Reminder from a manager	主管的提醒	Peringatan daripada pengurus
+nf_remind	{who} reminds you ({type}): {msg}	{who} 提醒你（{type}）：{msg}	{who} mengingatkan anda ({type}): {msg}
+remindBtn	Remind workers	提醒工人	Ingatkan pekerja
+remindWho	Send to	发给谁	Hantar kepada
+remindText	Message	要说的话	Mesej
+remindPh	e.g. Remember to press Start and Finish in the app today	例如：今天记得用 App 按开始和结束	cth. Ingat tekan Mula dan Selesai dalam app hari ini
+remindNote	It always pops up on their phone, also in quiet hours. The same worker can be reminded once every 10 minutes.	一定会在他们手机上弹出，安静时段也会。同一个工人 10 分钟内只能提醒一次。	Ia pasti muncul di telefon mereka, juga dalam waktu senyap. Pekerja yang sama boleh diingatkan sekali setiap 10 minit.
+remindNoPhone	This phone can't get notices: use WhatsApp	这个人的手机收不到通知，请用 WhatsApp	Telefon ini tidak menerima pemberitahuan: guna WhatsApp
+remindSend	Send reminder	发送提醒	Hantar peringatan
+remindSent	Reminded {n} people	已经提醒 {n} 个人	{n} orang sudah diingatkan
+remindSoon	Reminded less than 10 minutes ago: {names}	10 分钟内已经提醒过：{names}	Sudah diingatkan kurang 10 minit lalu: {names}
+remindNeed	Write a message	请写要说的话	Tulis mesej
+remindPick	Pick at least one person	至少选一个人	Pilih sekurang-kurangnya seorang
+remindFail	Could not send. Try again.	发送不成功，请再试一次。	Tidak dapat dihantar. Cuba lagi.
+remindNet	Sending needs internet.	要有网络才能发送。	Perlu internet untuk menghantar.
+h_remind	{who} reminded {to}: {msg}	{who} 提醒 {to}：{msg}	{who} mengingatkan {to}: {msg}
+remindFrom	{who} reminds you ({t}): {msg}	{who} 提醒你（{t}）：{msg}	{who} mengingatkan anda ({t}): {msg}

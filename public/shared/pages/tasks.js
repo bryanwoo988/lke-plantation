@@ -196,6 +196,7 @@
           ${PC.statusPill(tk.status)}
         </div>
         ${PC.moveNotes(tk, 'task')}
+        ${early && (tk.assignees || []).length ? `<button class="btn line block remindbtn" data-remind>${icon('bell')}${esc(t('remindBtn'))}</button>` : ''}
         ${flags.length ? `<div class="note red">${icon('flag')}<span>${flags.map(f => esc(t('flag_' + f))).join('<br>')}</span></div>` : ''}
         ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
         <div class="cols" style="margin-top:16px">
@@ -241,6 +242,7 @@
       on('[data-cancel]', async () => { if (await DPUI.ask(t('cancelTaskAsk'), {danger: true, ok: t('cancelTask')})) { await TaskOps.cancel(tk); App.back('tasks'); } });
       on('[data-edit]', () => editTaskSheet(tk));
       on('[data-copy]', () => { COPY = tk; App.go('newtask', {copy: tk.id}); });
+      on('[data-remind]', () => remindSheet(tk));
       on('[data-vedit]', () => valuesSheet(tk));
       on('[data-matedit]', () => TaskMats.editSheet(tk));
       PC.wireSessPins(el, tk);
@@ -277,8 +279,31 @@
     for (const s of L.sessionList(tk)) { ev.push({at: s.startAt, ic: 'play', txt: t('h_start', {who: App.userName(s.by)})}); if (s.endAt) ev.push({at: s.endAt, ic: 'flag', txt: t('h_finish', {who: App.userName(s.by)})}); }
     if (tk.submittedAt) ev.push({at: tk.submittedAt, ic: 'send', txt: t('h_submitted', {who: App.userName(tk.submittedBy)})});
     if (tk.review) ev.push({at: tk.review.at, ic: tk.review.result === 'approved' ? 'check' : 'undo', txt: t('h_' + tk.review.result, {who: DP.uname(tk.review.byName) || ''}) + (tk.review.reason ? ' · ' + tk.review.reason : '')});
+    for (const r of tk.reminds || []) ev.push({at: r.at, ic: 'bell', txt: t('h_remind', {who: DP.uname(r.name) || App.userName(r.by), to: (r.to || []).map(App.userName).join(', '), msg: r.text || ''})});
     for (const e of edits) ev.push({at: e.at, ic: 'edit', txt: t('h_edit', {who: DP.uname(e.byName) || ''}) + ' · ' + Object.keys(e.to).map(k => `${t('f_' + k)}: ${e.from[k] ?? '—'} → ${e.to[k]}`).join(', ')});
     return ev.filter(x => x.at).sort((a, b) => b.at - a.at).map(x => `<div class="tl"><span class="tl-ic">${icon(x.ic)}</span><div class="tl-b">${esc(x.txt)}<small>${esc(fmt.dt(x.at))}</small></div></div>`).join('');
+  }
+  // a short message to the workers of this task, always on their phone (Bryan 12-18)
+  function remindSheet(tk) {
+    const ppl = (tk.assignees || []).filter(id => id !== App.user.uid).map(id => App.userOf(id) || {id, name: App.userName(id)});
+    const s = sheet({title: t('remindBtn'), sub: App.typeName(tk.type), body: `<div class="stack">
+        <div class="field"><span>${esc(t('remindWho'))}<em>*</em></span><div class="list remindwho">${ppl.map(u => `<label class="li"><input type="checkbox" name="rw" value="${esc(u.id)}" checked>
+          <span class="l-main"><b>${esc(u.name || '')}</b>${(u.pushTokens || []).length ? '' : `<small class="bad">${esc(t('remindNoPhone'))}</small>`}</span>${(u.pushTokens || []).length ? '' : PC.contact(u)}</label>`).join('')}</div></div>
+        <label class="field"><span>${esc(t('remindText'))}<em>*</em></span><textarea name="rt" maxlength="200" placeholder="${esc(t('remindPh'))}"></textarea></label>
+        <p class="muted sm">${esc(t('remindNote'))}</p></div>`,
+      foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-go>${icon('bell')}${esc(t('remindSend'))}</button>`});
+    s.q('[data-go]').onclick = async e => {
+      const to = [...s.el.querySelectorAll('[name=rw]:checked')].map(x => x.value), text = s.q('[name=rt]').value.trim();
+      if (!to.length) return toast(t('remindPick'), true);
+      if (!text) { s.q('[name=rt]').focus(); return toast(t('remindNeed'), true); }
+      const b = e.currentTarget; b.disabled = true;
+      try {
+        const r = await DP.callFn('remindWork', {task: tk.id, to, text});
+        s.close();
+        if (r.sent.length) toast(t('remindSent', {n: r.sent.length}));
+        if (r.soon.length) toast(t('remindSoon', {names: r.soon.map(App.userName).join(', ')}), true);
+      } catch (er) { b.disabled = false; toast(t(er && er.code === 'net' ? 'remindNet' : 'remindFail'), true); }
+    };
   }
   function returnSheet(tk) {
     const s = sheet({title: t('returnTask'), sub: App.typeName(tk.type), body: `<label class="field"><span>${esc(t('returnReason'))}<em>*</em></span><textarea name="r" placeholder="${esc(t('returnReasonPh'))}"></textarea></label>`,

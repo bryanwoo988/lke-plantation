@@ -41,6 +41,7 @@
         </div>
         ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
         ${movedMe ? (() => { const m = (tk.moves || []).filter(x => x.by === me).pop(); return `<div class="note info movenote">${icon('move')}<span>${esc(t('youMoved', {s: App.siteName(m.site)}))}</span><a class="btn sm primary" href="#/work?id=${esc(m.to)}">${esc(t('openMoved'))}</a></div>`; })() : PC.moveNotes(tk, App.can('assign') ? 'task' : 'work')}
+        ${(() => { const r = (tk.reminds || []).filter(x => (x.to || []).includes(me)).pop(); return r && editable ? `<div class="note amber">${icon('bell')}<span>${esc(t('remindFrom', {who: DP.uname(r.name) || App.userName(r.by), t: fmt.dt(r.at), msg: r.text || ''}))}</span></div>` : ''; })()}
         ${tk.status === 'submitted' ? `<div class="note info">${icon('send')}<span>${esc(t('waitingCheck'))}</span></div>` : ''}
         ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
         ${tk.note || (tk.plan || {}).amount || (tk.planTrees || []).length ? `<div class="card instr"><div class="card-h"><h3>${icon('info')} ${esc(t('instructions'))}</h3></div>

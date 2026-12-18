@@ -1,0 +1,18 @@
+# 1.4.49: a manager's reminder
+nk_remind	မန်နေဂျာ၏ သတိပေးချက်
+nf_remind	{who} က သင့်ကို သတိပေးသည် ({type})- {msg}
+remindBtn	အလုပ်သမားများကို သတိပေးရန်
+remindWho	ပို့မည့်သူ
+remindText	စာ
+remindPh	ဥပမာ- ဒီနေ့ App မှာ စတင်နှင့် ပြီးပါပြီ နှိပ်ရန် မမေ့ပါနှင့်
+remindNote	သူတို့ဖုန်းပေါ်တွင် အမြဲ ပေါ်လာမည်၊ အသံတိတ်ချိန်တွင်လည်း။ အလုပ်သမားတစ်ဦးကို ၁၀ မိနစ်လျှင် တစ်ကြိမ်သာ သတိပေးနိုင်သည်။
+remindNoPhone	ဤဖုန်းသည် အသိပေးချက် မရနိုင်ပါ- WhatsApp သုံးပါ
+remindSend	သတိပေးချက် ပို့ရန်
+remindSent	{n} ဦးကို သတိပေးပြီး
+remindSoon	၁၀ မိနစ်အတွင်း သတိပေးပြီးသား- {names}
+remindNeed	စာ ရေးပါ
+remindPick	အနည်းဆုံး တစ်ဦး ရွေးပါ
+remindFail	မပို့နိုင်ပါ။ ထပ်စမ်းပါ။
+remindNet	ပို့ရန် အင်တာနက် လိုသည်။
+h_remind	{who} က {to} ကို သတိပေးသည်- {msg}
+remindFrom	{who} က သင့်ကို သတိပေးသည် ({t})- {msg}

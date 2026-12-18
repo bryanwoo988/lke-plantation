@@ -1,0 +1,18 @@
+# 1.4.49: a manager's reminder
+nk_remind	Nhắc nhở từ quản lý
+nf_remind	{who} nhắc bạn ({type}): {msg}
+remindBtn	Nhắc công nhân
+remindWho	Gửi cho
+remindText	Lời nhắn
+remindPh	VD: Hôm nay nhớ bấm Bắt đầu và Hoàn thành trên ứng dụng
+remindNote	Luôn hiện trên điện thoại của họ, cả trong giờ yên lặng. Mỗi công nhân chỉ nhắc được một lần trong 10 phút.
+remindNoPhone	Điện thoại này không nhận được thông báo: dùng WhatsApp
+remindSend	Gửi lời nhắc
+remindSent	Đã nhắc {n} người
+remindSoon	Đã nhắc chưa đến 10 phút trước: {names}
+remindNeed	Hãy viết lời nhắn
+remindPick	Chọn ít nhất một người
+remindFail	Không gửi được. Thử lại.
+remindNet	Cần có mạng để gửi.
+h_remind	{who} đã nhắc {to}: {msg}
+remindFrom	{who} nhắc bạn ({t}): {msg}

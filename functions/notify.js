@@ -62,7 +62,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
       if (uid === from) continue;
       const u = c.byId[uid], d = typeof data === 'function' ? data(u, c) : data, r = K.forPerson(c.cfg, kind, u, d);
       if (!r) continue;
-      const push = !r.push ? 'no' : K.inQuiet(K.quietOf(u), m) ? 'later' : 'now';
+      const push = !r.push ? 'no' : !opt.loud && K.inQuiet(K.quietOf(u), m) ? 'later' : 'now';   // loud: a manager's own reminder rings also in quiet hours
       const ref = opt.key ? db.collection('notifs').doc(`${opt.key}_${uid}`.replace(/[^\w-]/g, '_').slice(0, 300)) : db.collection('notifs').doc();
       // create, not set: when the same event arrives twice the first notice stays as it is (still read, no second alert)
       jobs.push(ref.create({to: uid, kind, data: d || {}, from, fromName: (fromUser && fromUser.name) || opt.fromName || '', at: Date.now(), read: false, srv: true, push, must: r.must})

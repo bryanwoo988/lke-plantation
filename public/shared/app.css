@@ -1624,3 +1624,4 @@ div.dbx{padding:0}
 
 /* the work page: the same space between every card, note and button (Bryan 12-18: they touched) */
 .workpage>*+*{margin-top:14px}
+.remindwho .li{cursor:pointer;gap:12px}.remindwho input{width:20px;height:20px;flex:none}

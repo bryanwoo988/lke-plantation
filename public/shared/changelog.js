@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.49', date: '2026-12-18', items: {
+    'zh-Hans': ["工作详情页多了「提醒工人」按钮：选要提醒的工人（默认全部），写一段话，工人手机一定会弹出通知，安静时段也会。昨天开始、还没完成的工作也可以用。", "手机收不到通知的工人会标出来，旁边有 WhatsApp 按钮。同一个工人 10 分钟内只能被提醒一次。提醒会记在工作的历史里，工人打开工作也会看到。"],
+    'zh-Hant': ["工作詳情頁多了「提醒工人」按鈕：選要提醒的工人（默認全部），寫一段話，工人手機一定會彈出通知，安靜時段也會。昨天開始、還沒完成的工作也可以用。", "手機收不到通知的工人會標出來，旁邊有 WhatsApp 按鈕。同一個工人 10 分鐘內只能被提醒一次。提醒會記在工作的歷史裏，工人打開工作也會看到。"],
+    en: ["The task page has a new \"Remind workers\" button: pick the workers (all by default), write a message, and it always pops up on their phones, also in quiet hours. Works on any unfinished task.", "Workers whose phone can't get notices are marked, with a WhatsApp button. The same worker can be reminded once every 10 minutes. Reminders show in the task history and on the worker's task page."],
+    ms: ["Halaman tugas ada butang baru \"Ingatkan pekerja\": pilih pekerja (semua secara lalai), tulis mesej, dan ia pasti muncul di telefon mereka, juga dalam waktu senyap. Boleh untuk tugas yang belum siap.", "Pekerja yang telefonnya tidak menerima pemberitahuan ditanda, dengan butang WhatsApp. Pekerja yang sama boleh diingatkan sekali setiap 10 minit. Peringatan dicatat dalam sejarah tugas."],
+  }},
   {v: '1.4.48', date: '2026-12-18', items: {
     'zh-Hans': ["工作页的每个卡片之间都留出一样的空隙（例如计时和照片），不会再贴在一起。"],
     'zh-Hant': ["工作頁的每個卡片之間都留出一樣的空隙（例如計時和照片），不會再貼在一起。"],

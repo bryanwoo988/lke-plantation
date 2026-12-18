@@ -291,6 +291,37 @@ exports.moveWork = onCall(async req => {
   return {id: nref.id};
 });
 
+// A manager reminds the workers of a task with a short message of their own (Bryan 12-18), e.g. "remember to press
+// start in the app". Always reaches the phone (must, also in quiet hours). The same worker at most once in 10 minutes.
+// The task keeps a line of it for its history.
+exports.remindWork = onCall(async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'login');
+  const uid = req.auth.uid, d = req.data || {};
+  const msg = typeof d.text === 'string' ? d.text.trim() : '';
+  if (typeof d.task !== 'string' || !d.task || d.task.length > 40 || !msg || msg.length > 200 || !Array.isArray(d.to) || !d.to.length || d.to.length > 50) fail('bad-input');
+  const [meS, tkS, setS] = await Promise.all([db.doc(`users/${uid}`).get(), db.doc(`tasks/${d.task}`).get(), db.doc('settings/app').get()]);
+  const me = meS.data();
+  if (!me || me.active === false || me.deleted || !['superadmin', 'management', 'manager'].includes(me.role)) throw new HttpsError('permission-denied', 'role');
+  if (me.role !== 'superadmin') {   // the same "give out work" permission as the app (a person's own switch first)
+    const over = (me.permOver || {}).assign, rp = (me.rolePerms || {}).assign, table = ((setS.data() || {}).perms || {}).assign;
+    const ok = over != null ? over : rp != null ? rp : Array.isArray(table) ? table.includes(me.role) : true;
+    if (!ok) throw new HttpsError('permission-denied', 'perm');
+  }
+  if (!tkS.exists) fail('no-task');
+  const tk = tkS.data(), sites = Array.isArray(tk.sites) && tk.sites.length ? tk.sites : [tk.site];
+  if (!['todo', 'doing', 'returned'].includes(tk.status)) fail('task-closed');
+  if (me.role === 'manager' && (me.sites || []).length && tk.by !== uid && !sites.some(x => me.sites.includes(x))) throw new HttpsError('permission-denied', 'site');
+  const now = Date.now(), last = {};
+  for (const r of tk.reminds || []) for (const x of r.to || []) last[x] = Math.max(last[x] || 0, r.at || 0);
+  const want = [...new Set(d.to)].filter(x => (tk.assignees || []).includes(x) && x !== uid);
+  const soon = want.filter(x => now - (last[x] || 0) < 10 * 60e3), to = want.filter(x => !soon.includes(x));
+  if (to.length) {
+    await tkS.ref.update({reminds: FieldValue.arrayUnion({by: uid, name: me.name || '', at: now, to, text: msg})});
+    await N.deliver('remind', to, {typeId: tk.type || '', msg, page: 'work', params: {id: d.task}}, {from: uid, key: `rm_${d.task}_${now}`, loud: true});
+  }
+  return {sent: to, soon};
+});
+
 exports.pushNotice = onDocumentCreated('notifs/{id}', async ev => { await N.onNotice(ev.data && ev.data.data()); });
 const both = ev => [ev.params.id, ev.data.before.exists ? ev.data.before.data() : null, ev.data.after.exists ? ev.data.after.data() : null];
 exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => N.onTask(...both(ev)));

@@ -13,6 +13,8 @@
     // and the garden's managers must get it (lock: the table can't change that); management and Super Admin get it
     // while the company switch 'mgmtChanges' is on (on unless switched off)
     {id: 'taskChanged', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'must', management: 'on'}, lock: ['worker', 'manager'], sw: 'mgmtChanges'},
+    // a manager's own short reminder to the workers of a task (Bryan 12-18): always reaches the phone
+    {id: 'remind', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'must', management: 'must'}, lock: ROLES},
     {id: 'taskCancelled', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'must', management: 'on'}, lock: ['worker', 'manager'], sw: 'mgmtChanges'},
     {id: 'taskReturned', group: 'work', roles: ROLES, def: {worker: 'must', manager: 'on', management: 'on'}},
     {id: 'taskApproved', group: 'work', roles: ROLES, def: {worker: 'on', manager: 'on', management: 'on'}},
