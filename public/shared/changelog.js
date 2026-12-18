@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.61', date: '2026-12-18', items: {
+    'zh-Hans': ["工作页面的下载图标多了「工作时间线（彩色 Excel）」，导出资料页也有。可以选月、季或年，分行和颜色按什么都可以选。有筛选时会问要只导出现在看到的，还是导出全部。", "Excel 有三页：彩色时间线（已完成深色、未完成浅色、逾期红框、周末灰底、今天黄色，鼠标移到工作开始那一格看详细资料），可以筛选的工作清单，以及每个区块的工作天数统计热力图。CSV 只有工作清单。"],
+    'zh-Hant': ["工作頁面的下載圖標多了「工作時間線（彩色 Excel）」，導出資料頁也有。可以選月、季或年，分行和顏色按什麼都可以選。有篩選時會問要只導出現在看到的，還是導出全部。", "Excel 有三頁：彩色時間線（已完成深色、未完成淺色、逾期紅框、週末灰底、今天黃色，鼠標移到工作開始那一格看詳細資料），可以篩選的工作清單，以及每個區塊的工作天數統計熱力圖。CSV 只有工作清單。"],
+    en: ["The download icon on the Tasks page now has \"Work timeline (coloured Excel)\", and so does the Export page. Pick a month, quarter or year, how to split rows and what to colour by. With filters on, it asks whether to export only what you see or everything.", "The Excel has three sheets: a coloured timeline (done in full colour, not done light, overdue with a red border, weekends grey, today yellow; point at the cell where a task starts for details), a work list with filters, and a heat map of work-days per block. CSV gives the work list only."],
+    ms: ["Ikon muat turun di halaman Tugas kini ada \"Garis masa kerja (Excel berwarna)\", begitu juga halaman Eksport. Pilih bulan, suku tahun atau tahun, cara baris dan warna ikut apa. Jika ada tapis, ia bertanya sama ada eksport yang dilihat sahaja atau semua.", "Excel ada tiga helaian: garis masa berwarna (siap warna penuh, belum siap cerah, lewat bingkai merah, hujung minggu kelabu, hari ini kuning; halakan tetikus pada sel mula tugas untuk butiran), senarai kerja dengan tapis, dan peta haba hari kerja setiap blok. CSV hanya senarai kerja."],
+  }},
   {v: '1.4.60', date: '2026-12-18', items: {
     'zh-Hans': ["工作页面多了第三种看法「时间线」：每一行是一个区块（也可以改成园地、工作种类或工人），横向是日期，每条色条就是一份工作从开始到截止。没做过工的区块也会列出来，一眼看出哪里很久没做。", "时间线可以看一个月、一季或一整年，左右翻页，「今天」跳回现在。颜色按、图例隐藏和上面的筛选都可以一起用；点色条就打开那份工作。"],
     'zh-Hant': ["工作頁面多了第三種看法「時間線」：每一行是一個區塊（也可以改成園地、工作種類或工人），橫向是日期，每條色條就是一份工作從開始到截止。沒做過工的區塊也會列出來，一眼看出哪裏很久沒做。", "時間線可以看一個月、一季或一整年，左右翻頁，「今天」跳回現在。顏色按、圖例隱藏和上面的篩選都可以一起用；點色條就打開那份工作。"],
