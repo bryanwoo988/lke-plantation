@@ -1085,6 +1085,7 @@ DP.words("id", {
 "syncWrites": "{n} perubahan menunggu",
 "syncWritesSub": "Laporan, tugas, dan perubahan lain",
 "synced": "Semua tersimpan",
+"tFilter": "Saring",
 "takePhoto": "Ambil foto",
 "takenBy": "Diambil oleh",
 "tapAgain": "Sudah siap. Ketuk sekali lagi.",

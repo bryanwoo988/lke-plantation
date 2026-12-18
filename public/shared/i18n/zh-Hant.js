@@ -1212,6 +1212,7 @@ DP.words("zh-Hant", {
 "syncWrites": "{n} 個更改在等着上傳",
 "syncWritesSub": "報告、工作進度和其他更改",
 "synced": "已同步",
+"tFilter": "篩選",
 "takePhoto": "拍照",
 "takenBy": "領取人",
 "tapAgain": "準備好了，請再按一次",

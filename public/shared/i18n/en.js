@@ -1212,6 +1212,7 @@ DP.words("en", {
 "syncWrites": "{n} change(s) waiting",
 "syncWritesSub": "Reports, task updates and other changes",
 "synced": "All saved",
+"tFilter": "Filter",
 "takePhoto": "Take photo",
 "takenBy": "Taken by",
 "tapAgain": "Ready. Please tap once more.",

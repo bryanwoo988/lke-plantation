@@ -34,20 +34,42 @@
     if (st.view !== 'cal') st.view = 'list';
     App.keepState(() => ({view: st.view, range: st.range, tab: st.tab, site: st.site, type: st.type, who: st.who, mon: st.mon, day: st.day}));
     let tasks = [], ctasks = [];
-    el.innerHTML = DPUI.mtitle(t('nav_tasks')) + `<div class="pagehead"><p>${esc(t('tasksLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-new>${icon('plus')}${esc(t('newTask'))}</button></div></div>
+    const siteHtml = () => App.siteSel(st.site, {all: true}).replace('data-site', 'data-tsite').replace('<select', `<select aria-label="${esc(t('site'))}"`);
+    const typeHtml = () => `<select data-type aria-label="${esc(t('x_types'))}"><option value="">${esc(t('allTypes'))}</option>${App.types.map(ty => `<option value="${ty.id}"${ty.id === st.type ? ' selected' : ''}>${esc(L.typeName(ty))}</option>`).join('')}</select>`;
+    const whoHtml = () => `<select data-who aria-label="${esc(t('assignees'))}"><option value="">${esc(t('everyone'))}</option>${App.users.filter(u => u.active !== false).map(u => `<option value="${u.id}"${u.id === st.who ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`;
+    // phone: title and 新工作 on one line; the three filters sit behind one 筛选 button, chosen ones show as chips
+    el.innerHTML = `<div class="tp-top">${DPUI.mtitle(t('nav_tasks'))}<div class="row tp-acts">${PC.xbtn().replace('class="btn line"', `class="btn line sm ico tp-x" title="${esc(t('x_export'))}" aria-label="${esc(t('x_export'))}"`)}<button class="btn primary sm tp-new" data-new>${icon('plus')}${esc(t('newTask'))}</button></div></div>
+      <div class="pagehead tp-head"><p>${esc(t('tasksLead'))}</p><div class="row">${PC.xbtn()}<button class="btn primary" data-new>${icon('plus')}${esc(t('newTask'))}</button></div></div>
       <div class="toolbar tasksbar">
-        <div class="vrow"><div class="seg" data-view role="group" aria-label="${esc(t('tasksView'))}"><button data-v="list">${icon('list')}${esc(t('viewList'))}</button><button data-v="cal">${icon('cal')}${esc(t('viewCal'))}</button></div>
-        <button class="pickbtn" data-timebtn aria-label="${esc(t('timeRange'))}"></button></div>
-        <div class="frow3">${App.siteSel(st.site, {all: true}).replace('data-site', 'data-tsite').replace('<select', `<select aria-label="${esc(t('site'))}"`)}
-        <select data-type aria-label="${esc(t('x_types'))}"><option value="">${esc(t('allTypes'))}</option>${App.types.map(ty => `<option value="${ty.id}">${esc(L.typeName(ty))}</option>`).join('')}</select>
-        <select data-who aria-label="${esc(t('assignees'))}"><option value="">${esc(t('everyone'))}</option>${App.users.filter(u => u.active !== false).map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div>
+        <div class="vrow"><div class="seg" data-view role="group" aria-label="${esc(t('tasksView'))}"><button data-v="list" aria-label="${esc(t('viewList'))}" title="${esc(t('viewList'))}">${icon('list')}<span class="tp-lb">${esc(t('viewList'))}</span></button><button data-v="cal" aria-label="${esc(t('viewCal'))}" title="${esc(t('viewCal'))}">${icon('cal')}<span class="tp-lb">${esc(t('viewCal'))}</span></button></div>
+        <button class="pickbtn" data-timebtn aria-label="${esc(t('timeRange'))}"></button>
+        <button class="pickbtn tp-filt" data-filt aria-haspopup="dialog">${icon('filter')}<span>${esc(t('tFilter'))}</span><b data-fn hidden></b></button></div>
+        <div class="frow3">${siteHtml()}${typeHtml()}${whoHtml()}</div>
       </div>
+      <div class="chips tp-fchips" data-fchips hidden></div>
       <div data-lv><div class="chips" data-tabs></div><div data-up></div><div data-list></div></div>
       <div data-cv hidden><div class="card tcal" data-tcal></div><div data-cday></div></div>`;
     const q = s => $(s, el);
     q('[data-type]').value = st.type; q('[data-who]').value = st.who;
-    q('[data-new]').onclick = () => App.go('newtask', {site: st.site});
-    PC.wireX(el, () => PX.work({site: st.site}));
+    $$('[data-new]', el).forEach(b => b.onclick = () => App.go('newtask', {site: st.site}));
+    // the chosen filters as chips (phone), each with × to drop it; the 筛选 button shows how many are on
+    const fchips = () => {
+      const on = [st.site && ['site', App.siteLabel(st.site)], st.type && ['type', L.typeName(App.typeOf(st.type) || {id: st.type})], st.who && ['who', (App.users.find(u => u.id === st.who) || {}).name || st.who]].filter(Boolean);
+      const box = q('[data-fchips]'); box.hidden = !on.length;
+      box.innerHTML = on.map(([k, lb]) => `<button type="button" class="chip on sm" data-fx="${k}">${esc(lb)}${icon('x')}</button>`).join('');
+      const n = q('[data-fn]'); n.hidden = !on.length; n.textContent = on.length; q('[data-filt]').classList.toggle('has', !!on.length);
+    };
+    const setF = (k, v) => { st[k] = v; if (k === 'site') DP.ls.set('dp.tsite', v); const sel = q(k === 'site' ? '[data-tsite]' : k === 'type' ? '[data-type]' : '[data-who]'); if (sel) sel.value = v; fchips(); draw(); };
+    q('[data-fchips]').onclick = e => { const b = e.target.closest('[data-fx]'); if (b) setF(b.dataset.fx, ''); };
+    q('[data-filt]').onclick = () => {
+      const f = sheet({title: t('tFilter'), body: `<div class="stack">${App.mySites().length ? `<label class="field"><span>${esc(t('site'))}</span>${siteHtml()}</label>` : ''}<label class="field"><span>${esc(t('x_types'))}</span>${typeHtml()}</label><label class="field"><span>${esc(t('assignees'))}</span>${whoHtml()}</label></div>`,
+        foot: `<button class="btn ghost" data-fclr>${esc(t('clear'))}</button><button class="btn primary" data-x>${esc(t('done'))}</button>`});
+      const ss = f.q('[data-tsite]'); if (ss) ss.onchange = e => setF('site', e.target.value);
+      f.q('[data-type]').onchange = e => setF('type', e.target.value);
+      f.q('[data-who]').onchange = e => setF('who', e.target.value);
+      f.q('[data-fclr]').onclick = () => { setF('site', ''); setF('type', ''); setF('who', ''); f.close(); };
+    };
+    $$('[data-xp]', el).forEach(b => b.onclick = () => PX.work({site: st.site}));
     q('[data-view]').onclick = e => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== st.view) { st.view = b.dataset.v; DP.ls.set('dp.tview', st.view); load(); } };
     // the time choice is one button (e.g. 本周) that opens the list of choices
     const setRange = k => { st.range = k; DP.ls.set('dp.tr', st.range); load(); };
@@ -60,9 +82,10 @@
         DP.ls.set('dp.trc', JSON.stringify([a, b])); s.close(); setRange('custom'); };
     };
     q('[data-timebtn]').onclick = e => DPUI.menu(e.currentTarget, Object.keys(RANGES).map(k => ({id: k, label: t('r_' + k), on: k === st.range})), k => { if (!k || !RANGES[k]) return; if (k === 'custom') return pickDays(); setRange(k); });
-    q('[data-tsite]').onchange = e => { st.site = e.target.value; DP.ls.set('dp.tsite', st.site); draw(); };
-    q('[data-type]').onchange = e => { st.type = e.target.value; draw(); };
-    q('[data-who]').onchange = e => { st.who = e.target.value; draw(); };
+    q('[data-tsite]').onchange = e => setF('site', e.target.value);
+    q('[data-type]').onchange = e => setF('type', e.target.value);
+    q('[data-who]').onchange = e => setF('who', e.target.value);
+    fchips();
     q('[data-tabs]').onclick = e => {
       const b = e.target.closest('[data-tab]'); if (b) { st.tab = b.dataset.tab; draw(); return; }
       const m = e.target.closest('[data-moretabs]'); if (m) DPUI.menu(m, TABS.filter(k => !TOP_TABS.includes(k)).map(k => ({id: k, label: tabName(k) + ' · ' + count(k), on: k === st.tab})), k => { if (k && TABS.includes(k)) { st.tab = k; draw(); } });
@@ -82,7 +105,8 @@
       $$('[data-v]', el).forEach(b => b.classList.toggle('on', b.dataset.v === st.view));
       const tb = q('[data-timebtn]'); tb.hidden = st.view === 'cal'; tb.dataset.r = st.range; tb.classList.add('on');
       const cr = st.range === 'custom' ? RANGES.custom() : null;
-      tb.innerHTML = `${icon('cal')}<span>${esc(cr ? fmt.date(cr[0]) + ' – ' + fmt.date(cr[1]) : t('r_' + st.range))}</span>${icon('chevD')}`;
+      const yr = String(new Date().getFullYear()), shortD = d => d.slice(0, 4) === yr ? DP.intl('DateTimeFormat', {day: 'numeric', month: 'short'}).format(new Date(d + 'T12:00:00')) : fmt.date(d);   // this year's dates without the year
+      tb.innerHTML = `${icon('cal')}<span>${esc(cr ? shortD(cr[0]) + ' – ' + shortD(cr[1]) : t('r_' + st.range))}</span>${icon('chevD')}`;
       q('[data-lv]').hidden = st.view === 'cal'; q('[data-cv]').hidden = st.view !== 'cal';
       if (un) { un(); un = null; } if (unUp) { unUp(); unUp = null; } later = [];
       if (st.view === 'cal') {

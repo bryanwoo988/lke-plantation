@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.57', date: '2026-12-18', items: {
+    'zh-Hans': ["手机上的「工作」页面上面变短了：标题和「新工作」放同一行；列表/日历、日期、「筛选」放同一排。园地、类型、工人放进「筛选」里，选了的会显示成小标签，按 × 就拿掉。", "自选日期如果是今年，就不写年份，比较短。"],
+    'zh-Hant': ["手機上的「工作」頁面上面變短了：標題和「新工作」放同一行；列表/日曆、日期、「篩選」放同一排。園地、類型、工人放進「篩選」裏，選了的會顯示成小標籤，按 × 就拿掉。", "自選日期如果是今年，就不寫年份，比較短。"],
+    en: ["On the phone the Tasks page top is shorter: the title and \"New task\" share one line; list/calendar, dates and \"Filter\" share one row. Site, type and person are inside \"Filter\"; chosen ones show as small chips, tap × to drop one.", "Picked dates in this year are shown without the year."],
+    ms: ["Di telefon, bahagian atas halaman Tugas lebih pendek: tajuk dan \"Tugas baharu\" satu baris; senarai/kalendar, tarikh dan \"Tapis\" satu baris. Tapak, jenis dan pekerja ada dalam \"Tapis\"; yang dipilih jadi label kecil, tekan × untuk buang.", "Tarikh pilihan dalam tahun ini ditunjuk tanpa tahun."],
+  }},
   {v: '1.4.56', date: '2026-12-18', items: {
     'zh-Hans': ["通知面板换分类时不会再忽高忽低，高度固定。", "通知的分类一排放不下时，旁边会淡出提示还能左右滑；点到的分类会完整显示，「全部」不会被挤出去。"],
     'zh-Hant': ["通知面板換分類時不會再忽高忽低，高度固定。", "通知的分類一排放不下時，旁邊會淡出提示還能左右滑；點到的分類會完整顯示，「全部」不會被擠出去。"],

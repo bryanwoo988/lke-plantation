@@ -1085,6 +1085,7 @@ DP.words("vi", {
 "syncWrites": "{n} thay đổi đang chờ",
 "syncWritesSub": "Báo cáo, công việc và các thay đổi khác",
 "synced": "Đã lưu hết",
+"tFilter": "Lọc",
 "takePhoto": "Chụp ảnh",
 "takenBy": "Người lấy",
 "tapAgain": "Đã sẵn sàng. Hãy bấm thêm lần nữa.",

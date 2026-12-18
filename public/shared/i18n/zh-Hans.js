@@ -1212,6 +1212,7 @@ DP.words("zh-Hans", {
 "syncWrites": "{n} 个更改在等着上传",
 "syncWritesSub": "报告、工作进度和其他更改",
 "synced": "已同步",
+"tFilter": "筛选",
 "takePhoto": "拍照",
 "takenBy": "领取人",
 "tapAgain": "准备好了，请再按一次",

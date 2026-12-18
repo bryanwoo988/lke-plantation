@@ -1212,6 +1212,7 @@ DP.words("ms", {
 "syncWrites": "{n} perubahan menunggu",
 "syncWritesSub": "Laporan, kemas kini tugas dan perubahan lain",
 "synced": "Semua disimpan",
+"tFilter": "Tapis",
 "takePhoto": "Ambil gambar",
 "takenBy": "Diambil oleh",
 "tapAgain": "Sudah sedia. Sila tekan sekali lagi.",
