@@ -106,7 +106,7 @@ announcements	សេចក្តីប្រកាស
 seeAllN	មើលទាំងអស់ {n}
 start	ចាប់ផ្តើម
 startAgain	ចាប់ផ្តើមម្តងទៀត
-finish	បញ្ចប់
+finish	ឈប់
 gpsNote	កត់ម៉ោង និងទីតាំងរបស់អ្នក
 started	បានចាប់ផ្តើម
 startedNoGps	បានចាប់ផ្តើម ប៉ុន្តែគ្មាន GPS
@@ -223,7 +223,7 @@ tt_spray	បាញ់ថ្នាំ
 h_created	{who} បានបង្កើត
 h_edit	{who} បានកែ
 h_start	{who} បានចាប់ផ្តើម
-h_finish	{who} បានបញ្ចប់
+h_finish	{who} បានឈប់
 h_submitted	{who} បានផ្ញើ
 h_approved	{who} បានអនុម័ត
 h_returned	{who} បានបញ្ជូនត្រឡប់

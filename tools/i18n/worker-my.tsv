@@ -106,7 +106,7 @@ announcements	ကြေညာချက်များ
 seeAllN	အားလုံး {n} ခု ကြည့်ရန်
 start	စတင်
 startAgain	ပြန်စတင်
-finish	ပြီးဆုံး
+finish	ရပ်ရန်
 gpsNote	အချိန်နှင့် သင့်တည်နေရာကို မှတ်သည်
 started	စတင်ပြီး
 startedNoGps	စတင်ပြီး၊ သို့သော် GPS မရှိ
@@ -223,7 +223,7 @@ tt_spray	ဆေးဖြန်း
 h_created	{who} ဖန်တီးသည်
 h_edit	{who} ပြင်သည်
 h_start	{who} စတင်သည်
-h_finish	{who} ပြီးဆုံးသည်
+h_finish	{who} ရပ်လိုက်သည်
 h_submitted	{who} ပို့သည်
 h_approved	{who} အတည်ပြုသည်
 h_returned	{who} ပြန်ပို့သည်

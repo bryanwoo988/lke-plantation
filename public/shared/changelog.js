@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.55', date: '2026-12-18', items: {
+    'zh-Hans': ["对话里一次可以选多张照片（最多 10 张），发出去前每张都能按 × 拿掉。", "工人停止计时的按钮改叫「结束」，工作记录里也写「某某 结束」，不会再和「完成工作」搞混。", "工人语言（印尼、越南、泰、柬埔寨、缅甸、孟加拉、尼泊尔文）补上了之前还显示英文的字，比如「用料」、日历、批量补记工作等。"],
+    'zh-Hant': ["對話裏一次可以選多張照片（最多 10 張），發出去前每張都能按 × 拿掉。", "工人停止計時的按鈕改叫「結束」，工作記錄裏也寫「某某 結束」，不會再和「完成工作」搞混。", "工人語言（印尼、越南、泰、柬埔寨、緬甸、孟加拉、尼泊爾文）補上了之前還顯示英文的字，比如「用料」、日曆、批量補記工作等。"],
+    en: ["In talk you can now pick several photos at once (up to 10), and remove any with × before sending.", "The worker's button to stop the timer is now called \"Stop\", and the work history says \"… stopped\", so it is not mixed up with finishing the task.", "The worker languages (Indonesian, Vietnamese, Thai, Khmer, Myanmar, Bengali, Nepali) now have the words that still showed in English, like \"Materials used\", the calendar and filling in past work."],
+    ms: ["Dalam perbualan kini boleh pilih beberapa gambar sekali gus (sehingga 10), dan buang mana-mana dengan × sebelum hantar.", "Butang pekerja untuk menghentikan masa kini dipanggil \"Berhenti\", dan sejarah kerja menulis \"… berhenti\", supaya tidak keliru dengan menyelesaikan tugas.", "Bahasa pekerja (Indonesia, Vietnam, Thai, Khmer, Myanmar, Bengali, Nepal) kini ada perkataan yang dahulu masih dalam bahasa Inggeris, seperti \"Bahan yang digunakan\", kalendar dan merekod kerja lama."],
+  }},
   {v: '1.4.54', date: '2026-12-18', items: {
     'zh-Hans': ["对话会自动翻译：留言发出后，会翻成每个人自己的语言显示，下面有「已翻译 · 看原文」可以切换；手机通知也是用自己的语言。比较早的留言可以按「翻译」。", "对话可以发语音：没打字时，发送键会变成麦克风，点一下开始录，再点发送（最长 2 分钟，按垃圾桶取消）。没信号时会先存在手机上，有信号再传。", "不同手机录的语音，服务器会转成大家都能播放的格式。"],
     'zh-Hant': ["對話會自動翻譯：留言發出後，會翻成每個人自己的語言顯示，下面有「已翻譯 · 看原文」可以切換；手機通知也是用自己的語言。比較早的留言可以按「翻譯」。", "對話可以發語音：沒打字時，發送鍵會變成麥克風，點一下開始錄，再點發送（最長 2 分鐘，按垃圾桶取消）。沒信號時會先存在手機上，有信號再傳。", "不同手機錄的語音，服務器會轉成大家都能播放的格式。"],

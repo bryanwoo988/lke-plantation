@@ -106,7 +106,7 @@ announcements	Thông báo chung
 seeAllN	Xem tất cả {n}
 start	Bắt đầu
 startAgain	Bắt đầu lại
-finish	Kết thúc
+finish	Dừng
 gpsNote	Lưu giờ và vị trí của bạn
 started	Đã bắt đầu
 startedNoGps	Đã bắt đầu, nhưng không có GPS
@@ -223,7 +223,7 @@ tt_spray	Phun thuốc
 h_created	{who} tạo
 h_edit	{who} sửa
 h_start	{who} bắt đầu
-h_finish	{who} kết thúc
+h_finish	{who} dừng
 h_submitted	{who} gửi
 h_approved	{who} duyệt
 h_returned	{who} trả lại

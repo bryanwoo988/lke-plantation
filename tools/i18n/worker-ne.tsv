@@ -106,7 +106,7 @@ announcements	सूचनाहरू
 seeAllN	सबै {n} हेर्नुहोस्
 start	सुरु
 startAgain	फेरि सुरु
-finish	सकियो
+finish	रोक्नुहोस्
 gpsNote	समय र तपाईंको स्थान राख्छ
 started	सुरु भयो
 startedNoGps	सुरु भयो, तर GPS छैन
@@ -223,7 +223,7 @@ tt_spray	औषधि छर्ने
 h_created	{who} ले बनाउनुभयो
 h_edit	{who} ले सम्पादन गर्नुभयो
 h_start	{who} ले सुरु गर्नुभयो
-h_finish	{who} ले सक्नुभयो
+h_finish	{who} ले रोक्नुभयो
 h_submitted	{who} ले पठाउनुभयो
 h_approved	{who} ले स्वीकृत गर्नुभयो
 h_returned	{who} ले फिर्ता पठाउनुभयो

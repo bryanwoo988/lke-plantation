@@ -106,7 +106,7 @@ announcements	ประกาศ
 seeAllN	ดูทั้งหมด {n}
 start	เริ่ม
 startAgain	เริ่มอีกครั้ง
-finish	เสร็จ
+finish	หยุด
 gpsNote	บันทึกเวลาและตำแหน่งของคุณ
 started	เริ่มแล้ว
 startedNoGps	เริ่มแล้ว แต่ไม่มี GPS
@@ -223,7 +223,7 @@ tt_spray	ฉีดยา
 h_created	{who} สร้าง
 h_edit	{who} แก้ไข
 h_start	{who} เริ่ม
-h_finish	{who} เสร็จ
+h_finish	{who} หยุด
 h_submitted	{who} ส่ง
 h_approved	{who} อนุมัติ
 h_returned	{who} ส่งกลับ

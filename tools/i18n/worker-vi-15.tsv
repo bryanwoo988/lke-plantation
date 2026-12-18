@@ -1,0 +1,122 @@
+# 1.4.55: words still in English (materials, tasks, etc)
+itemAlias	Tên khác hoặc tên tiếng Anh
+itemAliasPh	Ví dụ: Alanda (không bắt buộc)
+f_mats	Vật tư đã dùng
+matEach_day	Lượng mỗi ngày
+matEach_total	Tổng tất cả các ngày
+matNamePh	Gõ để tìm vật tư
+matsAdd	Thêm vật tư
+matsCopy	Chép công thức lần trước
+matNoItems	Chưa có vật tư. Hãy thêm trong Sổ sử dụng trước.
+matPrev	{d} ngày × {k} loại = {n} bản ghi
+matPrevBlocks	(ghi một lần cho mỗi {b} lô)
+matNewItem	Thêm vật tư mới “{n}”
+matNoMatch	Không tìm thấy vật tư
+matsCopied	Đã chép công thức lần trước. Vẫn có thể sửa.
+matsWritten	Đã lưu vào Sổ sử dụng ({n} bản ghi)
+matsLater	Sẽ lưu vào Sổ sử dụng khi làm xong việc
+matsNone	Chưa điền vật tư
+matHalf	Có một dòng chưa xong: điền cả vật tư và số lượng.
+copyRecord	Chép
+dateTo	Đến ngày
+dateToHint	Chỉ khi nhiều ngày: mỗi ngày một bản ghi
+dateToBefore	Ngày kết thúc trước ngày bắt đầu
+dateToMax	Tối đa {n} ngày một lần
+usageDaysLine	{n} ngày × {q} {u} = {n} bản ghi, tổng {total} {u}
+usageSavedN	Đã lưu {n} bản ghi
+namesPerLang	Tên theo từng ngôn ngữ
+x_measureImport	Nhập số đo
+tasksView	Hiển thị
+viewList	Danh sách
+viewCal	Lịch
+timeRange	Thời gian
+x_types	Loại công việc
+moreTabs	Thêm
+calDoneLegend	Xong
+calTapDay	Bấm vào một ngày để xem việc ngày đó
+noTasksDay	Ngày này không có việc
+copyTask	Chép
+wholeSite	Cả vườn
+noOutlineNote	Chưa vẽ ranh giới lô ở đây, nên ứng dụng không kiểm tra được việc có bắt đầu ngoài lô hay không.
+finishAsk	Hoàn thành việc này ngay? Sau đó không thể thêm bản ghi nữa.
+sitesPick	Vườn (có thể chọn nhiều)
+sitesEditNote	Thêm vườn nếu có người được điều đi nơi khác. Vật tư được ghi vào vườn đầu tiên.
+workerFinish	Công nhân được tự hoàn thành
+sitesOneLeft	Giữ lại ít nhất một vườn
+copiedFrom	Chép từ: {x}. Sửa gì cũng được, chưa lưu cho đến khi bạn gửi.
+wholeSiteNote	Không chọn = cả vườn (một việc). Chọn lô để mỗi lô một việc.
+nextStep	Bước tiếp
+workDates	Ngày
+stillNeed	Cần điền: {x}
+readyToSend	Đã điền đủ. Có thể gửi
+backfillDone	Đã làm xong (ghi lại việc cũ)
+backfillDoneNote	Lưu là đã xong vào những ngày đó, do những người đã chọn. Vật tư được ghi vào Sổ sử dụng vào các ngày đó.
+pickTypeShort	chọn việc
+backfillSaved	Đã ghi {n} việc. Biểu mẫu đã xóa để nhập việc tiếp.
+x_yieldImport	Nhập sản lượng cũ
+x_harvest	Sổ thu hoạch
+x_treeUpdate	Cập nhật thông tin cây
+showMoreN	Xem thêm {n}
+orderDrop	Rời đi không lưu
+dbReopenAsk	Kết nối dữ liệu trên điện thoại bị ngắt. Khi tải lên xong, hãy đóng ứng dụng rồi mở lại
+dbReconnect	Kết nối dữ liệu trên điện thoại bị ngắt. Đang mở lại ứng dụng…
+editName	Đổi tên của tôi
+chatMaxPh	Tối đa {n} ảnh mỗi lần
+matPerDay	Mỗi ngày
+matLastTotal	Lần trước: tổng {q} {u}. Bấm để dùng.
+matLastDay	Lần trước: {q} {u} mỗi ngày. Bấm để dùng.
+matLineTotal	Tổng {q} {u} ÷ {d} ngày = {s} {u} mỗi ngày
+matLineDay	{q} {u} mỗi ngày × {d} ngày = {s} {u}
+matsEditDone	Sổ sử dụng sẽ đổi theo, không bị tính hai lần.
+finishLeadTree	Xem số cây và ảnh, rồi bấm Hoàn thành khi đã làm xong hết.
+finishedToast	Đã hoàn thành
+workerFinishOn	Bật: công nhân cũng được bấm Hoàn thành khi làm xong.
+workerFinishOff	Tắt: chỉ quản lý bấm Hoàn thành, sau khi kiểm tra.
+pickPeopleShort	chọn người làm
+sitesManyNote	Một việc cho tất cả các vườn đã chọn. Mỗi cây được tính ở vườn của nó.
+sitesPickNote	Bấm vườn khác để thêm vào việc này.
+calTapEnd	Giờ bấm ngày kết thúc. Việc một ngày thì không cần bấm nữa
+calTapStart	Bấm ngày bắt đầu
+nav_tievs	Buộc trái so với thu hoạch
+tievsLead	Số trái đã buộc so với số trái thật sự thu hoạch, theo từng ngày, để kiểm tra số buộc. Màu đỏ: thu hoạch nhiều hơn số đã buộc.
+thisYear	Năm nay
+lastYear	Năm ngoái
+last90	90 ngày qua
+customDates	Chọn ngày
+tievsNone	Không có buộc trái hay thu hoạch trong thời gian này
+tievsNoneHint	Chọn vụ hoặc ngày khác, hoặc nhập sản lượng cũ.
+tievsDiff	Chênh lệch {n}
+tievsRed	Cây thu hoạch nhiều hơn số đã buộc
+tievsNoPost	{n} cây đã buộc, chưa thu hoạch
+tievsDaily	Theo ngày
+tievsDayTapOff	Bấm lại ngày đó để đóng.
+tievsDayTap	Bấm một ngày để xem các cây.
+tievsCum	Đến ngày này: buộc trái {a}, thu hoạch {b}
+tievsOnlyRed	Chỉ màu đỏ
+x_moreRows	Còn {n} dòng nữa.
+tievsNote	Số liệu lấy từ sổ buộc trái và thu hoạch trong ứng dụng và sản lượng cũ đã nhập. Vụ có thể bắt đầu trước ngày đã chọn, nên buộc trái ngay trước khoảng này không được tính.
+tievsBy_tree	Cây
+tievsBy_block	Lô
+tievsBy_site	Vườn
+tievsBy_worker	Người ghi
+x_trees	Danh sách cây
+dropTreeFile	Thả tệp vào đây, hoặc bấm để chọn
+dropTreeHint	Excel hoặc CSV (số cây, vĩ độ, kinh độ), hoặc tệp bản đồ: KML, KMZ, GPX, GeoJSON.
+xNotTree	{sheet} dòng {row}: "{code}" không phải số cây
+kmzOld	Trình duyệt này không mở được KMZ. Hãy cập nhật, hoặc lưu bản đồ thành KML.
+impNothing	Không thấy cây hay ranh giới lô trong tệp này
+impBlocksN	Nhập {n} lô
+impNotYet	Chưa lưu
+impNotYetHint	Đây chỉ là xem trước tệp. Bấm nút Nhập để lưu.
+impGeoSite	Vườn cho các điểm chỉ có số, và cho ranh giới lô
+impGeoSiteHint	Điểm có tên như AB 12 sẽ vào vườn của nó.
+impNeedSite	Hãy tạo vườn trước: nhập cây có tên như AB 12, hoặc thêm vườn trong Cài đặt.
+impBlocks	Ranh giới lô
+x_result	Kết quả
+impBlockUpd	Thay ranh giới
+impNeedNet	Nhập cần có mạng. Hãy kết nối rồi thử lại.
+impBlocksAsk	Lưu {n} ranh giới lô vào {s}?
+impSaving	Đang lưu…
+impFailed	Chưa lưu hết cây (đã lưu {n} / {m}). Hãy bấm nhập lại.
+impBlocksDone	Đã lưu {n} ranh giới lô
+loading	Đang tải…

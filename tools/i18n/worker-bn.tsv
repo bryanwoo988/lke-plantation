@@ -106,7 +106,7 @@ announcements	ঘোষণা
 seeAllN	সব {n}টি দেখুন
 start	শুরু
 startAgain	আবার শুরু
-finish	শেষ
+finish	থামুন
 gpsNote	সময় ও আপনার অবস্থান রাখা হয়
 started	শুরু হয়েছে
 startedNoGps	শুরু হয়েছে, কিন্তু GPS নেই
@@ -223,7 +223,7 @@ tt_spray	ওষুধ স্প্রে
 h_created	{who} তৈরি করেছেন
 h_edit	{who} সম্পাদনা করেছেন
 h_start	{who} শুরু করেছেন
-h_finish	{who} শেষ করেছেন
+h_finish	{who} থেমেছেন
 h_submitted	{who} পাঠিয়েছেন
 h_approved	{who} অনুমোদন করেছেন
 h_returned	{who} ফেরত পাঠিয়েছেন

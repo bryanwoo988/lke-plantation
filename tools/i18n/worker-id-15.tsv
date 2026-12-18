@@ -1,0 +1,122 @@
+# 1.4.55: words still in English (materials, tasks, etc)
+itemAlias	Nama lain atau nama Inggris
+itemAliasPh	Contoh: Alanda (boleh kosong)
+f_mats	Bahan yang dipakai
+matEach_day	Jumlah per hari
+matEach_total	Total semua hari
+matNamePh	Ketik untuk cari barang
+matsAdd	Tambah barang
+matsCopy	Salin resep terakhir
+matNoItems	Belum ada barang. Tambahkan dulu di Catatan Pemakaian.
+matPrev	{d} hari × {k} barang = {n} catatan
+matPrevBlocks	(dicatat sekali untuk setiap {b} blok)
+matNewItem	Tambah barang baru “{n}”
+matNoMatch	Barang tidak ditemukan
+matsCopied	Resep terakhir disalin. Masih bisa diubah.
+matsWritten	Disimpan di Catatan Pemakaian ({n} catatan)
+matsLater	Disimpan di Catatan Pemakaian setelah pekerjaan selesai
+matsNone	Tidak ada bahan yang diisi
+matHalf	Ada satu baris belum lengkap: isi barang dan jumlahnya.
+copyRecord	Salin
+dateTo	Sampai tanggal
+dateToHint	Hanya untuk beberapa hari: satu catatan per hari
+dateToBefore	Tanggal akhir sebelum tanggal mulai
+dateToMax	Paling banyak {n} hari sekaligus
+usageDaysLine	{n} hari × {q} {u} = {n} catatan, total {total} {u}
+usageSavedN	Tersimpan {n} catatan
+namesPerLang	Nama dalam tiap bahasa
+x_measureImport	Impor pengukuran
+tasksView	Tampilkan sebagai
+viewList	Daftar
+viewCal	Kalender
+timeRange	Waktu
+x_types	Jenis pekerjaan
+moreTabs	Lainnya
+calDoneLegend	Selesai
+calTapDay	Ketuk satu hari untuk lihat pekerjaannya
+noTasksDay	Tidak ada pekerjaan hari ini
+copyTask	Salin
+wholeSite	Seluruh kebun
+noOutlineNote	Batas blok di sini belum digambar, jadi aplikasi tidak bisa cek apakah kerja dimulai di luar blok.
+finishAsk	Selesaikan pekerjaan ini sekarang? Setelah ini tidak bisa tambah catatan lagi.
+sitesPick	Kebun (boleh pilih lebih dari satu)
+sitesEditNote	Tambah kebun jika ada yang dikirim ke tempat lain. Pemakaian dicatat di kebun pertama.
+workerFinish	Pekerja boleh menyelesaikan sendiri
+sitesOneLeft	Sisakan minimal satu kebun
+copiedFrom	Disalin dari: {x}. Ubah apa saja yang perlu, belum ada yang disimpan sampai Anda kirim.
+wholeSiteNote	Tidak dipilih = seluruh kebun (satu pekerjaan). Pilih blok untuk satu pekerjaan per blok.
+nextStep	Langkah berikutnya
+workDates	Tanggal
+stillNeed	Perlu diisi: {x}
+readyToSend	Semua sudah diisi. Siap dikirim
+backfillDone	Sudah selesai (catat pekerjaan lama)
+backfillDoneNote	Disimpan sebagai selesai pada tanggal itu, oleh orang yang dipilih. Bahan masuk ke Catatan Pemakaian pada hari itu.
+pickTypeShort	pilih pekerjaan
+backfillSaved	{n} pekerjaan dicatat. Formulir dikosongkan untuk berikutnya.
+x_yieldImport	Impor hasil panen lama
+x_harvest	Catatan panen
+x_treeUpdate	Perbarui data pohon
+showMoreN	Tampilkan {n} lagi
+orderDrop	Keluar tanpa menyimpan
+dbReopenAsk	Koneksi ke data di HP ini terputus. Setelah unggahan selesai, tutup aplikasi lalu buka lagi
+dbReconnect	Koneksi ke data di HP ini terputus. Membuka aplikasi lagi…
+editName	Ganti nama saya
+chatMaxPh	Paling banyak {n} foto sekaligus
+matPerDay	Per hari
+matLastTotal	Terakhir: total {q} {u}. Ketuk untuk pakai.
+matLastDay	Terakhir: {q} {u} per hari. Ketuk untuk pakai.
+matLineTotal	Total {q} {u} ÷ {d} hari = {s} {u} per hari
+matLineDay	{q} {u} per hari × {d} hari = {s} {u}
+matsEditDone	Catatan Pemakaian ikut berubah, tidak terhitung dua kali.
+finishLeadTree	Lihat nomor pohon dan fotonya, lalu tekan Selesai jika semua sudah dikerjakan.
+finishedToast	Selesai
+workerFinishOn	Nyala: pekerja juga boleh menekan Selesai setelah pekerjaan beres.
+workerFinishOff	Mati: hanya mandor yang menekan Selesai, setelah memeriksa pekerjaan.
+pickPeopleShort	pilih siapa yang bekerja
+sitesManyNote	Satu pekerjaan untuk semua kebun yang dipilih. Setiap pohon dihitung di kebunnya sendiri.
+sitesPickNote	Ketuk kebun lain untuk menambahkannya ke pekerjaan ini.
+calTapEnd	Sekarang ketuk tanggal akhir. Untuk pekerjaan satu hari, tidak perlu ketuk lagi
+calTapStart	Ketuk tanggal mulai
+nav_tievs	Ikat buah vs panen
+tievsLead	Buah yang diikat dibanding buah yang benar-benar dipanen, per hari, untuk memeriksa hitungan ikat. Merah: lebih banyak dipanen daripada diikat.
+thisYear	Tahun ini
+lastYear	Tahun lalu
+last90	90 hari terakhir
+customDates	Pilih tanggal
+tievsNone	Tidak ada catatan ikat buah atau panen pada periode ini
+tievsNoneHint	Pilih musim atau tanggal lain, atau impor hasil panen lama.
+tievsDiff	Selisih {n}
+tievsRed	Pohon dengan panen lebih banyak daripada ikat buah
+tievsNoPost	{n} pohon sudah diikat, belum dipanen
+tievsDaily	Per hari
+tievsDayTapOff	Ketuk hari itu lagi untuk menutup.
+tievsDayTap	Ketuk satu hari untuk melihat pohonnya.
+tievsCum	Sampai hari ini: ikat buah {a}, panen {b}
+tievsOnlyRed	Hanya yang merah
+x_moreRows	Dan {n} baris lagi.
+tievsNote	Angka berasal dari catatan ikat buah dan panen di aplikasi serta hasil panen lama yang diimpor. Musim bisa mulai sebelum tanggal yang dipilih, jadi ikat buah sesaat sebelum periode ini tidak dihitung.
+tievsBy_tree	Pohon
+tievsBy_block	Blok
+tievsBy_site	Kebun
+tievsBy_worker	Dicatat oleh
+x_trees	Daftar pohon
+dropTreeFile	Taruh file di sini, atau ketuk untuk memilih
+dropTreeHint	Excel atau CSV (nomor pohon, lintang, bujur), atau file peta: KML, KMZ, GPX, GeoJSON.
+xNotTree	{sheet} baris {row}: "{code}" bukan nomor pohon
+kmzOld	Browser ini tidak bisa membuka KMZ. Perbarui browser, atau simpan peta sebagai KML.
+impNothing	Tidak ada pohon atau batas blok di file ini
+impBlocksN	Impor {n} blok
+impNotYet	Belum disimpan
+impNotYetHint	Ini hanya pratinjau file. Tekan tombol Impor untuk menyimpannya.
+impGeoSite	Kebun untuk titik yang hanya bernama angka, dan untuk batas blok
+impGeoSiteHint	Titik bernama seperti AB 12 masuk ke kebunnya sendiri.
+impNeedSite	Buat kebun dulu: impor pohon bernama seperti AB 12, atau tambah kebun di Pengaturan.
+impBlocks	Batas blok
+x_result	Hasil
+impBlockUpd	Ganti batas
+impNeedNet	Impor perlu internet. Sambungkan lalu coba lagi.
+impBlocksAsk	Simpan {n} batas blok di {s}?
+impSaving	Menyimpan…
+impFailed	Tidak semua pohon tersimpan ({n} dari {m}). Tekan impor sekali lagi.
+impBlocksDone	{n} batas blok tersimpan
+loading	Memuat…

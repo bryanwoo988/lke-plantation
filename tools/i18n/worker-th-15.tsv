@@ -1,0 +1,122 @@
+# 1.4.55: words still in English (materials, tasks, etc)
+itemAlias	ชื่ออื่นหรือชื่อภาษาอังกฤษ
+itemAliasPh	เช่น Alanda (ไม่ใส่ก็ได้)
+f_mats	วัสดุที่ใช้
+matEach_day	ปริมาณต่อวัน
+matEach_total	รวมทุกวัน
+matNamePh	พิมพ์เพื่อค้นหาของ
+matsAdd	เพิ่มของ
+matsCopy	คัดลอกสูตรครั้งก่อน
+matNoItems	ยังไม่มีของ กรุณาเพิ่มในบันทึกการใช้ก่อน
+matPrev	{d} วัน × {k} รายการ = {n} บันทึก
+matPrevBlocks	(บันทึกครั้งเดียวต่อแปลง ทั้งหมด {b} แปลง)
+matNewItem	เพิ่มของใหม่ “{n}”
+matNoMatch	ไม่พบของนี้
+matsCopied	คัดลอกสูตรครั้งก่อนแล้ว ยังแก้ไขได้
+matsWritten	บันทึกในบันทึกการใช้แล้ว ({n} บันทึก)
+matsLater	จะบันทึกในบันทึกการใช้เมื่องานเสร็จ
+matsNone	ยังไม่ได้ใส่วัสดุ
+matHalf	มีหนึ่งแถวยังไม่ครบ: ใส่ทั้งของและปริมาณ
+copyRecord	คัดลอก
+dateTo	ถึงวันที่
+dateToHint	เฉพาะหลายวัน: วันละหนึ่งบันทึก
+dateToBefore	วันสิ้นสุดอยู่ก่อนวันเริ่ม
+dateToMax	ครั้งละไม่เกิน {n} วัน
+usageDaysLine	{n} วัน × {q} {u} = {n} บันทึก รวม {total} {u}
+usageSavedN	บันทึกแล้ว {n} รายการ
+namesPerLang	ชื่อในแต่ละภาษา
+x_measureImport	นำเข้าการวัด
+tasksView	แสดงแบบ
+viewList	รายการ
+viewCal	ปฏิทิน
+timeRange	เวลา
+x_types	ประเภทงาน
+moreTabs	เพิ่มเติม
+calDoneLegend	เสร็จแล้ว
+calTapDay	แตะวันเพื่อดูงานของวันนั้น
+noTasksDay	ไม่มีงานในวันนี้
+copyTask	คัดลอก
+wholeSite	ทั้งสวน
+noOutlineNote	ที่นี่ยังไม่ได้วาดขอบแปลง แอปจึงตรวจไม่ได้ว่าเริ่มงานนอกแปลงหรือไม่
+finishAsk	ทำงานนี้ให้เสร็จเลยไหม? หลังจากนี้เพิ่มบันทึกไม่ได้อีก
+sitesPick	สวน (เลือกได้มากกว่าหนึ่ง)
+sitesEditNote	เพิ่มสวนถ้ามีคนถูกส่งไปที่อื่น วัสดุจะบันทึกไว้ที่สวนแรก
+workerFinish	คนงานกดเสร็จเองได้
+sitesOneLeft	ต้องเหลืออย่างน้อยหนึ่งสวน
+copiedFrom	คัดลอกจาก: {x} แก้ได้ตามต้องการ ยังไม่บันทึกจนกว่าจะส่ง
+wholeSiteNote	ไม่เลือก = ทั้งสวน (งานเดียว) เลือกแปลงเพื่อแยกงานแปลงละหนึ่ง
+nextStep	ขั้นต่อไป
+workDates	วันที่
+stillNeed	ต้องใส่: {x}
+readyToSend	ใส่ครบแล้ว ส่งได้
+backfillDone	ทำเสร็จแล้ว (บันทึกงานย้อนหลัง)
+backfillDoneNote	บันทึกว่าเสร็จในวันเหล่านั้น โดยคนที่เลือก วัสดุจะเข้าบันทึกการใช้ในวันเหล่านั้น
+pickTypeShort	เลือกงาน
+backfillSaved	บันทึกแล้ว {n} งาน ล้างฟอร์มสำหรับงานถัดไปแล้ว
+x_yieldImport	นำเข้าผลผลิตเก่า
+x_harvest	บันทึกการเก็บเกี่ยว
+x_treeUpdate	อัปเดตข้อมูลต้นไม้
+showMoreN	แสดงเพิ่มอีก {n}
+orderDrop	ออกโดยไม่บันทึก
+dbReopenAsk	การเชื่อมต่อข้อมูลในโทรศัพท์หยุด เมื่ออัปโหลดเสร็จ กรุณาปิดแอปแล้วเปิดใหม่
+dbReconnect	การเชื่อมต่อข้อมูลในโทรศัพท์หยุด กำลังเปิดแอปใหม่…
+editName	เปลี่ยนชื่อของฉัน
+chatMaxPh	ส่งได้ครั้งละไม่เกิน {n} รูป
+matPerDay	ต่อวัน
+matLastTotal	ครั้งก่อน: รวม {q} {u} แตะเพื่อใช้
+matLastDay	ครั้งก่อน: วันละ {q} {u} แตะเพื่อใช้
+matLineTotal	รวม {q} {u} ÷ {d} วัน = วันละ {s} {u}
+matLineDay	วันละ {q} {u} × {d} วัน = {s} {u}
+matsEditDone	บันทึกการใช้จะเปลี่ยนตาม ไม่นับซ้ำ
+finishLeadTree	ดูเลขต้นและรูป แล้วกดเสร็จเมื่อทำครบแล้ว
+finishedToast	เสร็จแล้ว
+workerFinishOn	เปิด: คนงานกดเสร็จเองได้เมื่อทำงานเสร็จ
+workerFinishOff	ปิด: หัวหน้าเท่านั้นที่กดเสร็จ หลังตรวจงานแล้ว
+pickPeopleShort	เลือกคนทำ
+sitesManyNote	งานเดียวสำหรับทุกสวนที่เลือก แต่ละต้นนับในสวนของตัวเอง
+sitesPickNote	แตะสวนอื่นเพื่อเพิ่มเข้างานนี้
+calTapEnd	แตะวันสิ้นสุด ถ้าเป็นงานวันเดียวไม่ต้องแตะอีก
+calTapStart	แตะวันเริ่ม
+nav_tievs	ผูกผลเทียบเก็บเกี่ยว
+tievsLead	ผลที่ผูกเทียบกับผลที่เก็บได้จริง รายวัน เพื่อตรวจจำนวนผูก สีแดง: เก็บได้มากกว่าที่ผูก
+thisYear	ปีนี้
+lastYear	ปีที่แล้ว
+last90	90 วันที่ผ่านมา
+customDates	เลือกวันที่
+tievsNone	ช่วงนี้ไม่มีบันทึกผูกผลหรือเก็บเกี่ยว
+tievsNoneHint	เลือกฤดูหรือวันที่อื่น หรือนำเข้าผลผลิตเก่า
+tievsDiff	ต่างกัน {n}
+tievsRed	ต้นที่เก็บได้มากกว่าที่ผูก
+tievsNoPost	{n} ต้นผูกแล้ว ยังไม่ได้เก็บ
+tievsDaily	รายวัน
+tievsDayTapOff	แตะวันนั้นอีกครั้งเพื่อปิด
+tievsDayTap	แตะวันเพื่อดูแต่ละต้น
+tievsCum	ถึงวันนี้: ผูกผล {a} เก็บเกี่ยว {b}
+tievsOnlyRed	เฉพาะสีแดง
+x_moreRows	และอีก {n} แถว
+tievsNote	ตัวเลขมาจากบันทึกผูกผลและเก็บเกี่ยวในแอป และผลผลิตเก่าที่นำเข้า ฤดูอาจเริ่มก่อนวันที่เลือก จึงไม่นับการผูกผลที่อยู่ก่อนช่วงนี้
+tievsBy_tree	ต้น
+tievsBy_block	แปลง
+tievsBy_site	สวน
+tievsBy_worker	ผู้บันทึก
+x_trees	รายชื่อต้นไม้
+dropTreeFile	วางไฟล์ที่นี่ หรือแตะเพื่อเลือก
+dropTreeHint	Excel หรือ CSV (เลขต้น ละติจูด ลองจิจูด) หรือไฟล์แผนที่: KML, KMZ, GPX, GeoJSON
+xNotTree	{sheet} แถว {row}: "{code}" ไม่ใช่เลขต้น
+kmzOld	เบราว์เซอร์นี้เปิด KMZ ไม่ได้ กรุณาอัปเดต หรือบันทึกแผนที่เป็น KML
+impNothing	ไม่พบต้นไม้หรือขอบแปลงในไฟล์นี้
+impBlocksN	นำเข้า {n} แปลง
+impNotYet	ยังไม่ได้บันทึก
+impNotYetHint	นี่เป็นแค่ตัวอย่างไฟล์ กดปุ่มนำเข้าเพื่อบันทึก
+impGeoSite	สวนสำหรับจุดที่มีแค่ตัวเลข และสำหรับขอบแปลง
+impGeoSiteHint	จุดที่ชื่อแบบ AB 12 จะเข้าสวนของตัวเอง
+impNeedSite	สร้างสวนก่อน: นำเข้าต้นไม้ที่ชื่อแบบ AB 12 หรือเพิ่มสวนในการตั้งค่า
+impBlocks	ขอบแปลง
+x_result	ผลลัพธ์
+impBlockUpd	แทนขอบเดิม
+impNeedNet	การนำเข้าต้องใช้อินเทอร์เน็ต กรุณาเชื่อมต่อแล้วลองใหม่
+impBlocksAsk	บันทึกขอบแปลง {n} แปลงใน {s}?
+impSaving	กำลังบันทึก…
+impFailed	บันทึกต้นไม้ไม่ครบ (บันทึกแล้ว {n} จาก {m}) กรุณากดนำเข้าอีกครั้ง
+impBlocksDone	บันทึกขอบแปลง {n} แปลงแล้ว
+loading	กำลังโหลด…

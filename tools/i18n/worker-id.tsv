@@ -106,7 +106,7 @@ announcements	Pengumuman
 seeAllN	Lihat semua {n}
 start	Mulai
 startAgain	Mulai lagi
-finish	Selesai
+finish	Berhenti
 gpsNote	Menyimpan jam dan lokasi Anda
 started	Sudah mulai
 startedNoGps	Sudah mulai, tapi tanpa GPS
@@ -223,7 +223,7 @@ tt_spray	Semprot
 h_created	Dibuat oleh {who}
 h_edit	Diubah oleh {who}
 h_start	{who} mulai
-h_finish	{who} selesai
+h_finish	{who} berhenti
 h_submitted	{who} mengirim
 h_approved	Disetujui oleh {who}
 h_returned	Dikembalikan oleh {who}

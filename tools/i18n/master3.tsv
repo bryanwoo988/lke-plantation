@@ -106,7 +106,7 @@ w_rain	Rain	下雨	Hujan
 h_created	Created by {who}	{who} 建立	Dicipta oleh {who}
 h_edit	Edited by {who}	{who} 修改	Disunting oleh {who}
 h_start	{who} started	{who} 开始	{who} mula
-h_finish	{who} finished	{who} 完成	{who} siap
+h_finish	{who} stopped	{who} 结束	{who} berhenti
 h_submitted	{who} submitted	{who} 提交	{who} hantar
 h_approved	Approved by {who}	{who} 通过	Diluluskan oleh {who}
 h_returned	Sent back by {who}	{who} 退回	Dipulangkan oleh {who}

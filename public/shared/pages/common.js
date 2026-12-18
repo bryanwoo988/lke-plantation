@@ -662,7 +662,7 @@
   const CHAT_EMO = ['👍', '❤️', '😂', '😮', '🙏', '✅'], EDIT_MS = 15 * 60000;
   C.chat = (taskId, getTask) => {
     const {esc, t} = DP, {icon, fmt, toast, sheet, ask, menu} = DPUI;
-    let msgs = null, seen = {}, draft = '', file = null, fileUrl = '', root = null, showAll = false, sentNow = false, seenSent = 0, seenT = null;
+    let msgs = null, seen = {}, draft = '', files = [], root = null, showAll = false, sentNow = false, seenSent = 0, seenT = null;
     // the reader's place in the list and whether they were typing: kept when the page around the talk is drawn again
     let pos = null, typing = false, newBelow = false, sending = false, selId = null;
     // translation (Bryan 12-18): the server puts each message into the languages of the people around it (tr.<lang>);
@@ -670,8 +670,9 @@
     const showOrig = {}, trBusy = {}, trSame = {};
     // voice: rec = the recording going on; player = the message playing now (one at a time)
     let rec = null, player = null;
-    const dropFile = () => { if (fileUrl) try { URL.revokeObjectURL(fileUrl); } catch (e) {} file = null; fileUrl = ''; };
-    App.keep(dropFile);
+    const MAXPH = 10;
+    const dropFile = i => { for (const f of (i == null ? files : [files[i]])) try { URL.revokeObjectURL(f.url); } catch (e) {} if (i == null) files = []; else files.splice(i, 1); };
+    App.keep(() => dropFile());
     App.keep(DPStore.watch('taskMsgs', l => { msgs = l.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); paint(); }, {where: [['task', '==', taskId]]}, () => { msgs = msgs || []; paint(); }));
     App.keep(DPStore.watchDoc('chatSeen', taskId, d => { seen = (d && d.seen) || {}; paint(); }, () => {}));
     const me = () => App.user.uid;
@@ -727,7 +728,7 @@
       const head = mine ? '' : `<b class="cm-n">${esc(nameOf(m.by, m.name))}</b>`;
       if (m.gone) return `<div class="cm gone${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}<p>${icon('x')} ${esc(t('chatGone'))}</p><small>${esc(fmt.dt(m.at))}</small></div>`;
       return `<div class="cm${mine ? ' mine' : ''}${selId === m.id ? ' sel' : ''}" data-cm="${esc(m.id)}">${head}
-        ${ps.length ? `<div class="cm-ph">${ps.map(p => { const src = C.photoSrc(p); return `<button type="button" class="cm-img" data-cmph="${esc(p.id)}">${src ? `<img src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}</button>`; }).join('')}</div>` : ''}
+        ${ps.length ? `<div class="cm-ph${ps.length > 1 ? ' many' : ''}">${ps.map(p => { const src = C.photoSrc(p); return `<button type="button" class="cm-img" data-cmph="${esc(p.id)}">${src ? `<img src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}</button>`; }).join('')}</div>` : ''}
         ${m.voice ? voiceHtml(m) : ''}${m.text ? textHtml(m, mine) : ''}<small>${m.edited ? `<i>${esc(t('chatEdited'))}</i>` : ''}${esc(fmt.dt(m.at))}${mine ? tick(m) : ''}</small>${rxLine(m)}</div>`;
     };
     const html = () => {
@@ -735,10 +736,10 @@
       return `<div class="card chat" data-chat><div class="card-h"><h3>${icon('chat')} ${esc(t('chatTitle'))}</h3>${l.length ? `<span class="pill">${l.length}</span>` : ''}</div>
         ${l.length > shown.length ? `<button type="button" class="btn sm line" data-cmall>${esc(t('showAll'))}</button>` : ''}
         <div class="cmwrap"><div class="cms">${msgs === null ? '<div class="spin"></div>' : l.length ? shown.map(bubble).join('') : `<p class="muted sm">${esc(t('chatEmpty'))}</p>`}</div>${newBelow ? `<button type="button" class="cm-new" data-cmnew>${esc(t('chatNew'))} ${icon('chevD')}</button>` : ''}</div>
-        <form class="cmform${draft.trim() || fileUrl ? ' has' : ''}${rec ? ' rec' : ''}" novalidate>${rec ? `<div class="cmrow cmrec"><button type="button" class="btn line ico" data-cmrx0 aria-label="${esc(t('cancel'))}">${icon('trash')}</button>
+        <form class="cmform${draft.trim() || files.length ? ' has' : ''}${rec ? ' rec' : ''}" novalidate>${rec ? `<div class="cmrow cmrec"><button type="button" class="btn line ico" data-cmrx0 aria-label="${esc(t('cancel'))}">${icon('trash')}</button>
           <span class="cm-recl"><i class="cm-dot"></i>${esc(t('chatRecording'))} <b data-recT>${mmss((Date.now() - rec.start) / 1000)}</b><small>${esc(t('chatRecMax'))}</small></span>
-          <button type="button" class="btn primary ico" data-cmrsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div>` : ''}${fileUrl ? `<div class="cmfile"><img src="${esc(fileUrl)}" alt=""><button type="button" class="btn ghost sm ico" data-cmfx aria-label="${esc(t('delete'))}">${icon('x')}</button></div>` : ''}
-          <div class="cmrow"><label class="btn line ico cmcam" aria-label="${esc(t('addPhoto'))}">${icon('camera')}<input type="file" accept="image/*" hidden data-cmin></label>
+          <button type="button" class="btn primary ico" data-cmrsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div>` : ''}${files.length ? `<div class="cmfiles">${files.map((f, i) => `<span class="cmfile"><img src="${esc(f.url)}" alt=""><button type="button" class="phx" data-cmfx="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}</div>` : ''}
+          <div class="cmrow"><label class="btn line ico cmcam" aria-label="${esc(t('addPhoto'))}">${icon('camera')}<input type="file" accept="image/*" multiple hidden data-cmin></label>
           <textarea name="cm" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}">${esc(draft)}</textarea>
           <button class="btn primary ico cm-send" data-cmsend${sending ? ' disabled' : ''} aria-label="${esc(t('chatSend'))}">${icon('send')}</button>
           <button type="button" class="btn primary ico cm-mic" data-cmmic aria-label="${esc(t('chatMic'))}">${icon('mic')}</button></div></form></div>`;
@@ -917,18 +918,23 @@
       const ta = box.querySelector('textarea');
       const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
       const form = box.querySelector('.cmform');
-      ta.oninput = () => { draft = ta.value; grow(); form.classList.toggle('has', !!(draft.trim() || fileUrl)); }; grow();
+      ta.oninput = () => { draft = ta.value; grow(); form.classList.toggle('has', !!(draft.trim() || files.length)); }; grow();
       const mic = box.querySelector('[data-cmmic]'); if (mic) mic.onclick = () => startRec();
       const rx0 = box.querySelector('[data-cmrx0]'); if (rx0) rx0.onclick = () => stopRec(false);
       const rsend = box.querySelector('[data-cmrsend]'); if (rsend) rsend.onclick = () => stopRec(true);
       ta.onfocus = () => { typing = true; }; ta.onblur = () => { setTimeout(() => { if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest('[data-chat]')) typing = false; }, 0); };
       const all = box.querySelector('[data-cmall]'); if (all) all.onclick = () => { showAll = true; paint(); };
-      box.querySelector('[data-cmin]').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; dropFile(); file = f; try { fileUrl = URL.createObjectURL(f); } catch (er) {} paint(); };
-      const fx = box.querySelector('[data-cmfx]'); if (fx) fx.onclick = () => { dropFile(); paint(); };
+      box.querySelector('[data-cmin]').onchange = e => {
+        const add = [...(e.target.files || [])]; e.target.value = ''; if (!add.length) return;
+        const room = MAXPH - files.length; if (add.length > room) toast(t('chatMaxPh', {n: MAXPH}), true);
+        for (const f of add.slice(0, Math.max(0, room))) { let url = ''; try { url = URL.createObjectURL(f); } catch (er) {} files.push({file: f, url}); }
+        paint();
+      };
+      box.querySelectorAll('[data-cmfx]').forEach(b => b.onclick = () => { dropFile(+b.dataset.cmfx); paint(); });
       // messages: a photo opens the viewer, the emoji line lists who; anything else on a message opens its menu (tap, hold or right-click)
       const cms = box.querySelector('.cms'); let hold = null, sx = 0, sy = 0, swallow = 0;
       cms.addEventListener('scroll', () => { keepPos(); if (newBelow && pos && pos.end) { newBelow = false; const nb = box.querySelector('[data-cmnew]'); if (nb) nb.remove(); } }, {passive: true});
-      const nb = box.querySelector('[data-cmnew]'); if (nb) nb.onclick = () => { newBelow = false; nb.remove(); cms.scrollTo({top: cms.scrollHeight, behavior: 'smooth'}); };
+      const nb = box.querySelector('[data-cmnew]'); if (nb) nb.onclick = () => { newBelow = false; nb.remove(); toBottom(); keepPos(); };
       const stop = () => { clearTimeout(hold); hold = null; };
       cms.addEventListener('pointerdown', e => {
         const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmrx],[data-cmplay],[data-cmseek],[data-cmtr]')) return;   // holding a photo opens the menu too (a photo-only message has nothing else)
@@ -952,12 +958,12 @@
       });
       box.querySelector('.cmform').onsubmit = async e => {
         e.preventDefault();
-        const text = ta.value.trim(); if (!text && !file) return ta.focus();
+        const text = ta.value.trim(); if (!text && !files.length) return ta.focus();
         if (sending) return;
-        const id = DP.newId(), f = file; sending = true;
+        const id = DP.newId(), fs = files.map(x => x.file); sending = true;
         try {
-          await DPStore.set('taskMsgs', id, {task: taskId, by: me(), name: App.user.name || '', at: Date.now(), text, ...(f ? {ph: true} : {})});
-          if (f) DPPhotos.add('taskMsgs', id, f).catch(() => toast(t('photoFail'), true));   // uploads in the background, also without signal
+          await DPStore.set('taskMsgs', id, {task: taskId, by: me(), name: App.user.name || '', at: Date.now(), text, ...(fs.length ? {ph: true} : {})});
+          if (fs.length) (async () => { for (const f of fs) await DPPhotos.add('taskMsgs', id, f).catch(() => toast(t('photoFail'), true)); })();   // in order, in the background, also without signal   // uploads in the background, also without signal
         } catch (er) { sending = false; return toast(t('chatFail'), true); }
         sending = false; draft = ''; dropFile(); ta.value = ''; sentNow = true; paint();
       };

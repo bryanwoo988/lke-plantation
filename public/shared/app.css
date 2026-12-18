@@ -1638,7 +1638,12 @@ div.dbx{padding:0}
 .chat .cmform{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .chat .cmrow{display:flex;gap:8px;align-items:flex-end}
 .chat .cmrow textarea{flex:1;min-height:44px;resize:none;padding:11px 12px;line-height:1.35}
-.chat .cmfile{display:flex;align-items:flex-start;gap:6px}.chat .cmfile img{width:90px;height:90px;object-fit:cover;border-radius:10px}
+.chat .cmfiles{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 2px}
+.chat .cmfile{position:relative;flex:none}.chat .cmfile img{display:block;width:76px;height:76px;object-fit:cover;border-radius:10px}
+.chat .cmfile .phx{position:absolute;top:-4px;right:-4px;width:24px;height:24px;border-radius:50%;border:2px solid var(--card,#fff);background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+.chat .cmfile .phx svg{width:14px;height:14px}
+.chat .cm-ph.many{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+.chat .cm-ph.many .cm-img img{width:118px;height:118px;max-height:none}
 /* 1.4.51 chat: ticks, edited, deleted, emoji, menu */
 .chat .cm{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
 .chat .cm small i{font-style:italic;margin-right:2px}
@@ -1700,7 +1705,7 @@ dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
 .chat .cm-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:currentColor;opacity:.75;transition:width .2s linear}
 .chat .cm-dur{flex:none;font-size:12px;font-variant-numeric:tabular-nums;opacity:.8;min-width:32px;text-align:right}
 .chat .cmform.has .cm-mic,.chat .cmform:not(.has) .cm-send{display:none}
-.chat .cmform.rec>.cmrow:not(.cmrec),.chat .cmform.rec .cmfile{display:none}
+.chat .cmform.rec>.cmrow:not(.cmrec),.chat .cmform.rec .cmfiles{display:none}
 .chat .cmrec{align-items:center}
 .chat .cm-recl{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:14px;background:var(--surface-2);font-size:14px;color:var(--ink)}
 .chat .cm-recl b{font-variant-numeric:tabular-nums}.chat .cm-recl small{margin-left:auto;color:var(--ink-3);font-size:11.5px}
