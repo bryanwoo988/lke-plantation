@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.47', date: '2026-12-18', items: {
+    'zh-Hans': ["「我被调到别的地方」按钮和上下的卡片之间留出空隙，不会再贴在一起。"],
+    'zh-Hant': ["「我被調到別的地方」按鈕和上下的卡片之間留出空隙，不會再貼在一起。"],
+    en: ["The \"I was sent somewhere else\" button now has space above and below it."],
+    ms: ["Butang \"Saya dihantar ke tempat lain\" kini ada ruang di atas dan bawahnya."],
+  }},
   {v: '1.4.46', date: '2026-12-18', items: {
     'zh-Hans': ["「我被调到别的地方」按钮移到「提交审核」上面，改成金色，比较容易看到。"],
     'zh-Hant': ["「我被調到別的地方」按鈕移到「提交審覈」上面，改成金色，比較容易看到。"],

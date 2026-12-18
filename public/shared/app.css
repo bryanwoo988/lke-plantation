@@ -1620,4 +1620,4 @@ div.dbx{padding:0}
 .nf-link{margin-bottom:16px}
 .nf-row select:disabled{opacity:.8;cursor:not-allowed;background-image:none;padding-right:8px}
 .movenote{align-items:center;flex-wrap:wrap}.movenote>span{flex:1;min-width:180px}.movenote .btn{flex:none}
-.movebtn{background:var(--gold);color:#2a2108;font-weight:700;box-shadow:0 4px 14px rgba(201,154,30,.35)}.movebtn .ic,.movebtn svg{color:#2a2108}
+.movebtn{margin:16px 0 !important;background:var(--gold);color:#2a2108;font-weight:700;box-shadow:0 4px 14px rgba(201,154,30,.35)}.movebtn .ic,.movebtn svg{color:#2a2108}
