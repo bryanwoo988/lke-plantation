@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.48', date: '2026-12-18', items: {
+    'zh-Hans': ["工作页的每个卡片之间都留出一样的空隙（例如计时和照片），不会再贴在一起。"],
+    'zh-Hant': ["工作頁的每個卡片之間都留出一樣的空隙（例如計時和照片），不會再貼在一起。"],
+    en: ["Every card on the task page now has the same space between them (e.g. the timer and photos); none touch."],
+    ms: ["Setiap kad di halaman tugas kini ada ruang yang sama di antaranya (cth. pemasa dan foto); tiada yang bercantum."],
+  }},
   {v: '1.4.47', date: '2026-12-18', items: {
     'zh-Hans': ["「我被调到别的地方」按钮和上下的卡片之间留出空隙，不会再贴在一起。"],
     'zh-Hant': ["「我被調到別的地方」按鈕和上下的卡片之間留出空隙，不會再貼在一起。"],

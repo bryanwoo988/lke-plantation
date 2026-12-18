@@ -1621,3 +1621,6 @@ div.dbx{padding:0}
 .nf-row select:disabled{opacity:.8;cursor:not-allowed;background-image:none;padding-right:8px}
 .movenote{align-items:center;flex-wrap:wrap}.movenote>span{flex:1;min-width:180px}.movenote .btn{flex:none}
 .movebtn{margin:16px 0 !important;background:var(--gold);color:#2a2108;font-weight:700;box-shadow:0 4px 14px rgba(201,154,30,.35)}.movebtn .ic,.movebtn svg{color:#2a2108}
+
+/* the work page: the same space between every card, note and button (Bryan 12-18: they touched) */
+.workpage>*+*{margin-top:14px}
