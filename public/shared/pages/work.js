@@ -19,7 +19,7 @@
     App.keep(DPStore.watchDoc('tasks', p.id, d => { tk = d; if (!busy) draw(); }));
     PC.trees(App.site()); // warm the tree list for this garden
 
-    let showAll = false;   // the newest 50 rows first (a phone redraws them after every tree)
+    let showAll = false, showPlan = false;   // the newest 50 rows first (a phone redraws them after every tree)
     function draw() {
       clearInterval(tickT);
       if (tk === undefined) { el.innerHTML = '<div class="loading"><div class="spin"></div></div>'; return; }
@@ -45,9 +45,8 @@
         ${(() => { const r = (tk.reminds || []).filter(x => (x.to || []).includes(me)).pop(); return r && editable ? `<div class="note amber">${icon('bell')}<span>${esc(t('remindFrom', {who: DP.uname(r.name) || App.userName(r.by), t: fmt.dt(r.at), msg: r.text || ''}))}</span></div>` : ''; })()}
         ${tk.status === 'submitted' ? `<div class="note info">${icon('send')}<span>${esc(t('waitingCheck'))}</span></div>` : ''}
         ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
-        ${tk.note || (tk.plan || {}).amount || (tk.planTrees || []).length ? `<div class="card instr"><div class="card-h"><h3>${icon('info')} ${esc(t('instructions'))}</h3></div>
-          ${PC.noteHtml(tk, {cls: 'big-text'})}${(tk.plan || {}).amount ? `<p><b>${esc(t('planAmount'))}:</b> ${esc(tk.plan.amount)}</p>` : ''}
-          ${(tk.planTrees || []).length ? `<p><b>${esc(t('planTrees'))}:</b> ${esc(tk.planTrees.map(L.treeCode).join(', '))}</p>` : ''}</div>` : ''}
+        ${tk.note || (tk.plan || {}).amount ? `<div class="card instr"><div class="card-h"><h3>${icon('info')} ${esc(t('instructions'))}</h3></div>
+          ${PC.noteHtml(tk, {cls: 'big-text'})}${(tk.plan || {}).amount ? `<p><b>${esc(t('planAmount'))}:</b> ${esc(tk.plan.amount)}</p>` : ''}</div>` : ''}
         ${showRecipe ? `<div class="card"><div class="card-h"><h3>${icon('box')} ${esc(stockItem.name)}</h3></div><p class="pre">${esc(stockItem.recipe || t('noRecipe'))}</p></div>` : ''}
         ${ty.kind === 'block' ? blockPart(tk, ty, mineOpen, editable) : treePart(tk, ty, entries, editable)}
         ${L.mode(ty, 'photo') !== 'off' && ty.kind !== 'tree' ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('photos'))}${L.mode(ty, 'photo') === 'required' ? ' <em class="req">*</em>' : ''}</h3></div>${PC.photos(tk, {add: editable, del: editable, col: 'tasks', id: tk.id})}</div>` : ''}
@@ -74,15 +73,31 @@
           ${PC.sessWho(s)}<small>${[s.percent != null ? s.percent + '%' : '', L.isOutside(tk, s.startBlock) ? esc(t('notInBlock')) : '', !s.startGps ? esc(t('noGps')) + (s.startGpsErr && s.startGpsErr !== 'nogps' ? ' (' + esc(t('gpsWhy_' + s.startGpsErr)) + ')' : '') : ''].filter(Boolean).join(' · ')}</small></div>${PC.sessPin(tk, s)}</div>`).join('')}</div>` : ''}
       </div>`;
     }
+    // the trees the manager planned, as a checklist: done ones ticked, the next one marked; a tap puts its number in the form
+    // (it does not save: the worker still checks and presses save, so a wrong tap makes no record — Bryan 12-19, way A)
+    const PLAN_SHOW = 30;
+    function planPart(tk, entries, editable) {
+      const plan = tk.planTrees || []; if (!plan.length) return '';
+      const done = new Set(entries.map(e => e.tree)), n = plan.filter(id => done.has(id)).length, next = plan.find(id => !done.has(id));
+      const list = showPlan || plan.length <= PLAN_SHOW + 6 ? plan : plan.slice(0, PLAN_SHOW);
+      const Tag = editable ? 'button type="button"' : 'span', End = editable ? 'button' : 'span';
+      return `<div class="card plan"><div class="card-h"><h3>${icon('tree')} ${esc(t('treesToDo'))}</h3><span class="pill ${n === plan.length ? 'green' : 'brand'}">${n}/${plan.length}</span></div>
+        <div class="ptrees">${list.map(id => { const d = done.has(id), nx = id === next;
+          return `<${Tag} class="ptree${d ? ' done' : ''}${nx ? ' next' : ''}"${editable ? ` data-ptree="${esc(id)}"` : ''}${d ? ` aria-label="${esc(L.treeCode(id) + ' · ' + t('done'))}"` : ''}>${d ? icon('check') : ''}<b>${esc(L.treeCode(id))}</b>${nx ? `<small>${esc(t('nextTree'))}</small>` : ''}</${End}>`; }).join('')}</div>
+        ${list.length < plan.length ? `<button type="button" class="btn sm line" data-planall>${esc(t('showAll'))} (${plan.length})</button>` : ''}</div>`;
+    }
+    // the last trees this person wrote down in this work, newest first (to go back to one quickly)
+    const recentTrees = entries => { const out = []; for (const e of entries.slice().reverse()) { if (e.by === App.user.uid && e.tree && !out.includes(e.tree)) out.push(e.tree); if (out.length >= 5) break; } return out; };
     function treePart(tk, ty, entries, editable) {
       const f = k => L.mode(ty, k);
       const canDel = App.can('assign') || App.can('review');   // Bryan: workers don't delete tree records, only managers (the database says the same)
       const mine = entries, myN = entries.filter(e => e.by === App.user.uid).length, others = entries.some(e => e.by !== App.user.uid);   // everyone on the task sees every tree row; only your own can be deleted
       const total = mine.reduce((a, e) => a + (Number(e.count) || 0), 0);
-      return `${editable ? `<form class="card stack entryform" novalidate>
+      return `${planPart(tk, entries, editable)}${editable ? `<form class="card stack entryform" novalidate>
           <div class="card-h"><h3>${icon('tree')} ${esc(t('addTreeRow'))}</h3></div>
           ${L.taskSites(tk).length > 1 ? `<div class="field"><span>${esc(t('workSiteNow'))}</span><div class="chips wrap" data-wsite>${L.taskSites(tk).map(x => `<button type="button" class="chip ${x === nowSite(tk) ? 'on' : ''}" data-ws="${esc(x)}">${esc(App.siteName(x))}</button>`).join('')}</div></div>` : ''}
           <label class="field"><span>${esc(t('treeNo'))}<em>*</em></span>${PC.treeInput('tree', nowSite(tk))}</label>
+          ${(() => { const r = recentTrees(entries); return r.length ? `<div class="field recent"><span>${esc(t('recentTrees'))}</span><div class="tchips">${r.map(id => `<button type="button" class="tchip" data-rtree="${esc(id)}">${esc(L.treeCode(id))}</button>`).join('')}</div></div>` : ''; })()}
           ${f('count') !== 'off' ? `<label class="field"><span>${esc(t(tk.type === 'tie' ? 'f_countTie' : tk.type === 'harvest' ? 'f_countHarvest' : 'f_count'))}${f('count') === 'required' ? '<em>*</em>' : ''}</span><div class="stepper"><button type="button" data-st="-1">${icon('minus')}</button><input name="count" type="number" inputmode="numeric" min="0" step="1"><button type="button" data-st="1">${icon('plus')}</button></div></label>` : ''}
           ${f('girth') !== 'off' ? `<label class="field"><span>${esc(t('f_girth'))} (cm)${f('girth') === 'required' ? '<em>*</em>' : ''}</span><input name="girth" type="number" inputmode="decimal" step="0.1" min="0"></label>` : ''}
           ${f('variety') !== 'off' ? `<label class="field"><span>${esc(t('f_variety'))}${f('variety') === 'required' ? '<em>*</em>' : ''}</span><select name="variety"><option value=""></option>${App.settings.varieties.map(v => `<option value="${esc(v)}">${esc(L.varName(v))}</option>`).join('')}</select><small data-varnote></small></label>` : ''}
@@ -150,6 +165,7 @@
     function wire(ty, editable) {
       const on = (s, f) => { const b = $(s, el); if (b) b.onclick = f; };
       on('[data-showall]', () => { showAll = true; draw(); });
+      on('[data-planall]', () => { showPlan = true; draw(); });
       on('[data-back]', () => App.back('home'));
       on('[data-move]', () => moveSheet(tk));
       PC.wirePhotos(el, tk, {col: 'tasks', id: tk.id});
@@ -187,12 +203,20 @@
         let tree = null, gps = null;
         // work in several gardens: the garden picked here turns a bare tree number into that garden's tree
         $$('[data-ws]', ef).forEach(b => b.onclick = () => { WSITE[tk.id] = b.dataset.ws; $$('[data-ws]', ef).forEach(x => x.classList.toggle('on', x === b));
-          const i = ef.elements.tree; if (i) { i.placeholder = t('treeNoPh', {s: b.dataset.ws}); if (i.value) i.dispatchEvent(new Event('input', {bubbles: true})); } });
+          ti.site(); });
         const ti = PC.wireTreeInput(ef, 'tree', () => nowSite(tk), tr => {
           tree = tr;
           const vn = $('[data-varnote]', ef); if (vn) vn.textContent = tr && tr.variety ? t('profileVariety', {v: L.varName(tr.variety)}) : '';
           if (tr && ef.elements.variety && !ef.elements.variety.value && tr.variety) ef.elements.variety.value = App.settings.varieties.includes(tr.variety) ? tr.variety : '';
         });
+        const pickTree = id => {
+          const s = L.siteOfTree(id);
+          if (L.taskSites(tk).includes(s) && s !== nowSite(tk)) { WSITE[tk.id] = s; $$('[data-ws]', ef).forEach(x => x.classList.toggle('on', x.dataset.ws === s)); }
+          ti.put(id); keepForm.tree = ef.elements.tree.value;
+          ef.scrollIntoView({behavior: 'smooth', block: 'start'});
+        };
+        $$('[data-ptree]', el).forEach(b => b.onclick = () => pickTree(b.dataset.ptree));
+        $$('[data-rtree]', ef).forEach(b => b.onclick = () => pickTree(b.dataset.rtree));
         $$('[data-st]', ef).forEach(b => b.onclick = () => { const i = ef.elements.count; i.value = Math.max(0, (Number(i.value) || 0) + Number(b.dataset.st)); });
         on('[data-gps]', async e => {
           const b = e.currentTarget, out = $('[data-gpsout]', ef); b.disabled = true; out.textContent = t('readingGps');

@@ -470,22 +470,33 @@
 
   // ---------- tree-number box: type a number, see which tree it is ----------
   // returns {el html, wire(root, onTree)}; site is the default prefix
-  C.treeInput = (name = 'tree', site = '', ph = '') => `<div class="treein"><div class="inwrap">${icon('tree')}<input name="${name}" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="${esc(ph || t('treeNoPh', {s: site || 'LG'}))}"></div><div class="treeok" data-treeok></div></div>`;
+  // tree number: the garden's code stays in front, the worker types only the number on the number keyboard (Bryan
+  // 12-19: tree numbers have no letters; the code in front is the garden). With no garden known, the whole code is typed.
+  C.treeInput = (name = 'tree', site = '', ph = '') => site
+    ? `<div class="treein num"><div class="inwrap"><span class="tin-pre" data-tpre>${esc(site)}</span><input name="${name}" autocomplete="off" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" maxlength="6"${ph ? ` placeholder="${esc(ph)}"` : ''}></div><div class="treeok" data-treeok></div></div>`
+    : `<div class="treein"><div class="inwrap">${icon('tree')}<input name="${name}" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="${esc(ph || t('treeNoPh', {s: 'LG'}))}"></div><div class="treeok" data-treeok></div></div>`;
   C.wireTreeInput = (root, name, getSite, onTree) => {
-    const inp = root.querySelector(`[name="${name}"]`), ok = inp.closest('.treein').querySelector('[data-treeok]');
+    const inp = root.querySelector(`[name="${name}"]`), box = inp.closest('.treein'), ok = box.querySelector('[data-treeok]'), pre = box.querySelector('[data-tpre]');
     let tm = null, cur = null;
+    // only digits in a number box (a pasted "RA 12" keeps its 12)
+    const val = () => pre ? inp.value.replace(/\D+/g, '') : inp.value.trim();
     const check = async () => {
-      const v = inp.value.trim();
+      if (pre && inp.value !== val()) inp.value = val();
+      const v = val();
       if (!v) { ok.innerHTML = ''; cur = null; onTree(null); return; }
       const tr = await C.findTree(v, getSite());
-      if (inp.value.trim() !== v) return;
+      if (val() !== v) return;
       cur = tr;
       ok.innerHTML = tr ? `<span class="good">${icon('check')}<b>${esc(L.treeCode(tr.id))}</b> · ${esc(C.treeSub(tr) || App.siteName(tr.site))}</span>`
         : `<span class="bad">${icon('alert')}${esc(t('treeNotFound', {id: L.treeCode(L.treeKey(v, getSite()))}))}</span>`;
       onTree(tr);
     };
-    inp.oninput = () => { clearTimeout(tm); tm = setTimeout(check, 250); };
-    return {get: () => cur, check, clear() { inp.value = ''; ok.innerHTML = ''; cur = null; }};
+    inp.oninput = () => { if (pre && /\D/.test(inp.value)) inp.value = val(); clearTimeout(tm); tm = setTimeout(check, 250); };
+    return {get: () => cur, check, clear() { inp.value = ''; ok.innerHTML = ''; cur = null; },
+      // another garden chosen: its code in front, and the number looked up again there
+      site() { if (pre) pre.textContent = getSite() || ''; if (val()) check(); },
+      // a tree tapped in a list (planned or just done): its number in the box, checked at once
+      put(id) { const s = L.siteOfTree(id), no = String(id).split('-').slice(1).join('-'); inp.value = pre ? no : L.treeCode(id); if (pre && s) pre.textContent = s; return check(); }};
   };
 
   // ---------- trend charts (interactive SVG, drawn at real pixel size) ----------

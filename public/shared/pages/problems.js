@@ -24,7 +24,7 @@
       </div></form>`;
     const f = $('form', el);
     const box = $('[data-pickbox]', el); const redraw = () => { box.innerHTML = pick.html(); pick.wire(box.firstElementChild, redraw); }; redraw();
-    $('select[data-site]', el).onchange = e => { site = e.target.value; App.setSite(site); };
+    $('select[data-site]', el).onchange = e => { site = e.target.value; App.setSite(site); ti.site(); };
     const ti = PC.wireTreeInput(f, 'tree', () => site, tr => { tree = tr; });
     if (p.tree) { f.elements.tree.value = DPLogic.treeCode(p.tree); ti.check(); }
     $('[data-kinds]', el).onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; kind = b.dataset.k; $$('[data-k]', el).forEach(x => x.classList.toggle('on', x === b)); };

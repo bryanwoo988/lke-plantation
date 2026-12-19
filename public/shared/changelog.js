@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.81', date: '2026-12-19', items: {
+    'zh-Hans': ["树号：园代号固定显示在前面，只用数字键盘打号码，字更大。", "经理计划的树变成可以点的清单：做过的打勾，下一棵标黄；点一下就把号码填进表格（还要按保存）。", "表格里多了「刚做过」：你最近记录的 5 棵树，点一下就填进去。", "修好：计划树写「1-50」这样的范围时，以前会变成一棵错的树，现在会变成 1 到 50 每一棵。"],
+    'zh-Hant': ["樹號：園代號固定顯示在前面，只用數字鍵盤打號碼，字更大。", "經理計劃的樹變成可以點的清單：做過的打勾，下一棵標黃；點一下就把號碼填進表格（還要按保存）。", "表格裏多了「剛做過」：你最近記錄的 5 棵樹，點一下就填進去。", "修好：計劃樹寫「1-50」這樣的範圍時，以前會變成一棵錯的樹，現在會變成 1 到 50 每一棵。"],
+    en: ["Tree number: the garden's code stays in front; type only the number on the number keyboard, in bigger digits.", "The manager's planned trees are now a checklist: done ones are ticked, the next one is marked; tap one to put its number in the form (then press save).", "The form now shows \"Just done\": the last 5 trees you recorded, one tap to fill in.", "Fixed: a range like \"1-50\" in planned trees used to become one wrong tree; it now means every tree from 1 to 50."],
+    ms: ["Nombor pokok: kod kebun kekal di depan; taip nombor sahaja dengan papan kekunci nombor, dalam digit lebih besar.", "Pokok yang dirancang pengurus kini senarai semak: yang siap ditanda, yang seterusnya ditonjolkan; ketik untuk mengisi nombornya dalam borang (kemudian tekan simpan).", "Borang kini menunjukkan \"Baru dibuat\": 5 pokok terakhir yang anda rekod, ketik sekali untuk mengisi.", "Dibaiki: julat seperti \"1-50\" dalam pokok dirancang dahulu menjadi satu pokok yang salah; kini bermaksud setiap pokok dari 1 hingga 50."],
+  }},
   {v: '1.4.80', date: '2026-12-19', items: {
     'zh-Hans': ["第一次打开时，按手机的语言自动选好，并先显示一整页大字的语言选择，每种语言用它自己的文字写；选一次以后就不再问。", "经理写的工作说明会自动翻译成每个人的语言（像聊天一样），也可以点一下看原文。"],
     'zh-Hant': ["第一次打開時，按手機的語言自動選好，並先顯示一整頁大字的語言選擇，每種語言用它自己的文字寫；選一次以後就不再問。", "經理寫的工作說明會自動翻譯成每個人的語言（像聊天一樣），也可以點一下看原文。"],
