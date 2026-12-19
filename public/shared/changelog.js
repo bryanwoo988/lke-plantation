@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.67', date: '2026-12-19', items: {
+    'zh-Hans': ["修好：下拉选单（例如总览的园地、用量记录的月份）打开时，如果刚好有新资料进来（别人改了资料），选单会自己收回去。现在选单打开时新资料会先等一下，选好或关掉后才更新画面。"],
+    'zh-Hant': ["修好：下拉選單（例如總覽的園地、用量記錄的月份）打開時，如果剛好有新資料進來（別人改了資料），選單會自己收回去。現在選單打開時新資料會先等一下，選好或關掉後才更新畫面。"],
+    en: ["Fixed: a dropdown (e.g. the garden on the dashboard, the month in Usage Records) closed by itself when new data arrived while it was open (someone else changed something). New data now waits until you pick or close the dropdown."],
+    ms: ["Dibaiki: senarai juntai (cth. kebun di papan pemuka, bulan dalam Rekod Penggunaan) tertutup sendiri apabila data baharu masuk semasa ia terbuka (orang lain menukar sesuatu). Data baharu kini menunggu sehingga anda memilih atau menutup senarai itu."],
+  }},
   {v: '1.4.66', date: '2026-12-19', items: {
     'zh-Hans': ["手机上的页面顶部更短：树、产量、绑果对收成、测量、问题、人员、公告等页面，标题、说明和按钮放在同一行。说明文字按标题旁的 ⓘ 才显示；按钮多的页面（例如「树」）把次要按钮收进「⋯」。", "手机上的筛选（园地、区块、月份、日期）两个一行，不再一个占一整行。"],
     'zh-Hant': ["手機上的頁面頂部更短：樹、產量、綁果對收成、測量、問題、人員、公告等頁面，標題、說明和按鈕放在同一行。說明文字按標題旁的 ⓘ 才顯示；按鈕多的頁面（例如「樹」）把次要按鈕收進「⋯」。", "手機上的篩選（園地、區塊、月份、日期）兩個一行，不再一個佔一整行。"],

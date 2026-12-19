@@ -10,6 +10,43 @@
     stockItems: [], cur: {id: null, params: {}},
   };
   App.page = (id, def) => { App.pages[id] = {id, ...def}; };
+
+  // A dropdown that is open while new data arrives: the page drew its part again, the <select> was replaced and the
+  // phone's picker closed by itself (and a menu lost its button). So while a dropdown or a menu is open, what the
+  // database sends waits; it is passed on as soon as a choice is made or the dropdown is closed (at most 20 s).
+  const Calm = (() => {
+    let picked = null, since = 0;
+    const opened = e => { if (e.target && e.target.closest && e.target.closest('select')) { picked = null; since = Date.now(); } };
+    document.addEventListener('pointerdown', opened, true);
+    document.addEventListener('focusin', opened, true);
+    document.addEventListener('change', e => { if (e.target && e.target.tagName === 'SELECT') picked = e.target; }, true);
+    const busy = () => {
+      const a = document.activeElement;
+      if (a && a.tagName === 'SELECT' && a !== picked && Date.now() - since < 20000) return true;
+      const m = document.querySelector('.menu');
+      if (m) { if (!m._calmAt) m._calmAt = Date.now(); return Date.now() - m._calmAt < 20000; }
+      return false;
+    };
+    const held = new Map(); let tm = null;
+    const flush = () => {
+      if (busy()) return;
+      clearInterval(tm); tm = null;
+      const l = [...held.values()]; held.clear();
+      l.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+    };
+    const wrap = cb => { const key = {}; const f = (...a) => { if (!busy() && !held.size) return cb(...a); held.delete(key); held.set(key, () => cb(...a)); if (!tm) tm = setInterval(flush, 150); }; f.key = key; return f; };
+    const drop = f => held.delete(f.key);
+    return {wrap, drop, busy};
+  })();
+  App.calmBusy = Calm.busy;
+  for (const k of ['watch', 'watchDoc']) {
+    const orig = DPStore[k];
+    DPStore[k] = function (...a) {
+      const i = k === 'watch' ? 1 : 2, f = Calm.wrap(a[i]); a[i] = f;
+      const un = orig.apply(this, a);
+      return () => { Calm.drop(f); return un(); };
+    };
+  }
   // a page's name: a word key, or a function when the name depends on a setting (仓库 / 用量记录)
   App.pageTitle = p => typeof p.title === 'function' ? p.title({}) : t(p.title);
   App.usageMode = () => (App.settings.stockMode || 'usage') !== 'stock';
