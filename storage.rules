@@ -5,14 +5,14 @@ service firebase.storage {
   match /b/{bucket}/o {
     match /photos/{year}/{col}/{rec}/{file} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && col in ['tasks', 'problems', 'posts', 'measurements', 'announcements', 'trees', 'taskMsgs']
+      allow create: if request.auth != null && col in ['tasks', 'problems', 'posts', 'measurements', 'announcements', 'trees', 'taskMsgs', 'dmMsgs']
         && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
       allow delete: if false;
     }
     // voice messages under a task's talk (made playable on every phone by the server)
     match /voice/{year}/{col}/{rec}/{file} {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && col == 'taskMsgs' && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('audio/.*');
+      allow create: if request.auth != null && col in ['taskMsgs', 'dmMsgs'] && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('audio/.*');
       allow delete: if false;
     }
     match /{all=**} { allow read, write: if false; }

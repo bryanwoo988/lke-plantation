@@ -10,6 +10,8 @@
     stockItems: [], cur: {id: null, params: {}},
   };
   App.page = (id, def) => { App.pages[id] = {id, ...def}; };
+  // private talks with someone new in them (their last message is newer than what I saw)
+  App.dmUnread = () => (App.dms || []).filter(d => { const l = d.last, me = App.user && App.user.uid; return l && l.by && l.by !== me && (l.at || 0) > (((d.seen || {})[me] || {}).at || 0); }).length;
 
   // A dropdown that is open while new data arrives: the page drew its part again, the <select> was replaced and the
   // phone's picker closed by itself (and a menu lost its button). So while a dropdown or a menu is open, what the
@@ -252,7 +254,7 @@
 
   // ---------- badges (things waiting) ----------
   const badges = {};
-  App.badge = (id, n) => { badges[id] = n; if (shell) shell.badge(id, n); if (id !== 'more' && shell) shell.badge('more', Object.entries(badges).filter(([k]) => k !== 'more' && k !== 'bell' && !App.cfg.dock.includes(k)).reduce((a, [, v]) => a + (v || 0), 0)); };
+  App.badge = (id, n) => { badges[id] = n; if (shell) shell.badge(id, n); if (id !== 'more' && shell) shell.badge('more', Object.entries(badges).filter(([k]) => k !== 'more' && k !== 'bell' && k !== 'msgs' && !App.cfg.dock.includes(k)).reduce((a, [, v]) => a + (v || 0), 0)); };
 
   // ---------- profile menu ----------
   function meMenu(anchor) {
@@ -282,13 +284,13 @@
     if (d.kindId) d.kind = window.problemKindName ? problemKindName(d.kindId) : d.kindId;
     if (n.kind === 'announce' && !d.title && d.preset) d.title = t('np_' + d.preset);
     if (n.kind === 'taskChanged') d.what = changeText(d);
-    if ((n.kind === 'taskMsg' || n.kind === 'chatReact') && !d.msg) d.msg = d.voice ? t('chatVoiceMsg') : d.photo ? t('chatPhotoMsg') : '';
+    if ((n.kind === 'taskMsg' || n.kind === 'chatReact' || n.kind === 'dm') && !d.msg) d.msg = d.voice ? t('chatVoiceMsg') : d.photo ? t('chatPhotoMsg') : '';
     return t('nf_' + n.kind, {...d, who: App.userOf(n.from) ? App.userName(n.from) : DP.uname(n.fromName) || ''}); };
-  const NF_ICON = {taskNew: 'tasks', taskChanged: 'edit', workMoved: 'move', remind: 'bell', taskMsg: 'chat', chatReact: 'chat', taskCancelled: 'x', taskRemoved: 'x', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', todayWork: 'cal', taskOverdue: 'clock', reviewWaiting: 'review',
+  const NF_ICON = {taskNew: 'tasks', taskChanged: 'edit', workMoved: 'move', remind: 'bell', taskMsg: 'chat', chatReact: 'chat', dm: 'chat', taskCancelled: 'x', taskRemoved: 'x', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', todayWork: 'cal', taskOverdue: 'clock', reviewWaiting: 'review',
     problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge', loginFail: 'alert', smsLow: 'alert'};
   // ---------- the notice list (Bryan 12-18: sorted by kind, like a real app) ----------
   // tabs: all · unread · talk · the settings groups; grouped by day; one colour per kind of notice
-  const NF_CHAT = ['taskMsg', 'chatReact'];
+  const NF_CHAT = ['taskMsg', 'chatReact', 'dm'];
   const nfCat = n => { if (NF_CHAT.includes(n.kind)) return 'chat'; const k = window.DPNotif && DPNotif.kindOf ? DPNotif.kindOf(n.kind) : null; return (k && k.group) || 'work'; };
   // a date written as 2026-12-18 in a notice reads as "18 Dec" in the person's language
   const isoNice = s => String(s).replace(/\b\d{4}-\d{2}-\d{2}(?:~\d{4}-\d{2}-\d{2})?\b/g, x => chgDay(x));   // chgDay also joins a range with –
@@ -340,6 +342,8 @@
     draw();
   }
   App.notifText = nfText;
+  // notices about something now on the screen (a private talk being read) count as read
+  App.readNotifs = pred => notifs.filter(n => !n.read && pred(n)).forEach(n => DPStore.set('notifs', n.id, {read: true}));
 
   const vcmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b || '0').split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
   // ---------- version pop-up (management app shows what's new) ----------
@@ -417,7 +421,11 @@
       notifs = l.sort((a, b) => (b.at || 0) - (a.at || 0));
       App.badge('bell', notifs.filter(n => !n.read).length);
       if (nfOpen) nfOpen.draw();
+      (App.nfSubs || []).forEach(f => { try { f(); } catch (e) { console.error(e); } });
     }, {where: [['to', '==', App.user.uid]], order: ['at', 'desc'], limit: 40}));
+    // private talks (Bryan 12-19): the list of my talks, kept live for the unread number on the message button
+    App.dms = [];
+    unsubs.push(DPStore.watch('dms', l => { App.dms = l; App.badge('msgs', App.dmUnread()); (App.dmSubs || []).forEach(f => { try { f(); } catch (e) { console.error(e); } }); }, {where: [['members', 'array-contains', App.user.uid]]}, () => {}));
   }
   function buildShell() {
     const nav = App.cfg.nav.map(n => ({...n, ...App.pages[n.id]})).filter(allowed).map(p => ({id: p.id, icon: p.icon, label: App.pageTitle(p), short: p.short ? t(p.short) : null, group: p.group ? t(p.group) : ''}));
@@ -425,7 +433,7 @@
     App.cfg.dock = dock;
     shell = DPUI.shell(root, {sub: t(App.cfg.sub), nav: [...nav, {id: 'more', icon: 'grid', label: t('nav_more'), hideSide: true}],
       dock, fab: App.cfg.fab ? {...App.cfg.fab(App.user), label: t('add')} : null, langs: App.cfg.langs, user: App.user, alias: App.cfg.alias || {},
-      onNav: id => { if (App.cur && App.cur.id === id && !Object.keys(App.cur.params || {}).length) { window.scrollTo({top: 0, behavior: 'smooth'}); return; } App.go(id); }, onMe: meMenu, onBell: bellMenu, onRefresh: () => App.refreshAll(), onSync: () => App.syncSheet()});
+      onNav: id => { if (App.cur && App.cur.id === id && !Object.keys(App.cur.params || {}).length) { window.scrollTo({top: 0, behavior: 'smooth'}); return; } App.go(id); }, onMe: meMenu, onBell: bellMenu, onMsgs: () => App.go('msgs'), onRefresh: () => App.refreshAll(), onSync: () => App.syncSheet()});
     shell.updateBar(DP.sw.ready);
     if (sessionStorage.getItem('dp.refreshed')) { sessionStorage.removeItem('dp.refreshed'); setTimeout(() => toast(t('refreshedV', {v: window.APP_VERSION})), 700); }
     Object.entries(badges).forEach(([k, n]) => shell.badge(k, n));

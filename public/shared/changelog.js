@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.68', date: '2026-12-19', items: {
+    'zh-Hans': ["新功能：私聊。顶部铃铛旁边的「消息」可以和一个人私下聊天，只有你们两个人看得到（超级管理员也看不到）。可以发文字、照片、语音，会自动翻译成对方的语言，有已读、表情、修改和删除。", "谁可以和谁私聊：经理和工人（不限园地）、经理和经理、经理和管理层、管理层和管理层；超级管理员可以和所有人聊。", "人员页里每个人旁边也有「发消息」按钮。新私聊会推送通知，可在「我的通知」里关掉。"],
+    'zh-Hant': ["新功能：私聊。頂部鈴鐺旁邊的「消息」可以和一個人私下聊天，只有你們兩個人看得到（超級管理員也看不到）。可以發文字、照片、語音，會自動翻譯成對方的語言，有已讀、表情、修改和刪除。", "誰可以和誰私聊：經理和工人（不限園地）、經理和經理、經理和管理層、管理層和管理層；超級管理員可以和所有人聊。", "人員頁裏每個人旁邊也有「發消息」按鈕。新私聊會推送通知，可在「我的通知」裏關掉。"],
+    en: ["New: private messages. \"Messages\" next to the bell opens a chat with one person that only the two of you can read (not even Super Admin). Text, photos and voice, translated into the other person's language, with read ticks, emoji, edit and delete.", "Who can message whom: managers and workers (any garden), managers with managers, managers with management, management with management; Super Admin with everyone.", "People also has a \"Message\" button next to each person. A new private message sends a phone alert; you can switch it off in My notifications."],
+    ms: ["Baharu: mesej peribadi. \"Mesej\" di sebelah loceng membuka sembang dengan seorang yang hanya anda berdua boleh baca (Pentadbir super pun tidak). Teks, gambar dan suara, diterjemah ke bahasa orang itu, dengan tanda dibaca, emoji, sunting dan padam.", "Siapa boleh hantar mesej kepada siapa: pengurus dan pekerja (mana-mana kebun), pengurus dengan pengurus, pengurus dengan pengurusan, pengurusan dengan pengurusan; Pentadbir super dengan semua orang.", "Halaman Orang juga ada butang \"Mesej\" di sebelah setiap orang. Mesej peribadi baharu menghantar amaran telefon; boleh dimatikan dalam Notifikasi saya."],
+  }},
   {v: '1.4.67', date: '2026-12-19', items: {
     'zh-Hans': ["修好：下拉选单（例如总览的园地、用量记录的月份）打开时，如果刚好有新资料进来（别人改了资料），选单会自己收回去。现在选单打开时新资料会先等一下，选好或关掉后才更新画面。"],
     'zh-Hant': ["修好：下拉選單（例如總覽的園地、用量記錄的月份）打開時，如果剛好有新資料進來（別人改了資料），選單會自己收回去。現在選單打開時新資料會先等一下，選好或關掉後才更新畫面。"],

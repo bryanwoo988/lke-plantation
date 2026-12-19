@@ -1871,3 +1871,24 @@ dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
   .toolbar>input[type=date]{flex:1 1 140px;min-width:0;width:auto}
   .toolbar>.inwrap.grow{flex:1 1 100%;min-width:0}
 }
+/* private talk (1.4.68) */
+.cb.dm{background:var(--info-soft,#e3eefc);color:var(--info,#1f6fd1)}
+.cb.dm svg.i{width:17px;height:17px}
+.cbtns.big .cb.dm{background:var(--info,#1f6fd1);color:#fff}
+.dml .li{text-decoration:none;color:var(--ink)}
+.dml .l-main{min-width:0}
+.dml-t{display:flex;align-items:baseline;gap:8px;min-width:0}
+.dml-t b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dml-t small{flex:none;color:var(--ink-3);font-size:12px}
+.dml-m{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-3)}
+.dml .unread b,.dml .unread .dml-m{color:var(--ink);font-weight:800}
+.dml-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-left:4px}
+.dmh{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.dmh-n{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.dmh-n b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dmh-n small{color:var(--ink-3);font-size:12.5px}
+.chat.dmchat .cms{max-height:none;height:calc(100dvh - var(--dock-h,64px) - 290px);min-height:240px}
+@media (min-width:900px){.chat.dmchat .cms{height:calc(100dvh - 300px)}}
+.dm-noform .cmform{display:none}
+.dm-ro{margin:-4px 0 10px;display:flex;align-items:center;gap:6px}
+.dm-ro svg{width:15px;height:15px}

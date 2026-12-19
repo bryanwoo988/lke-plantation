@@ -61,7 +61,7 @@
     const sel = new Set(u ? ((u.sites || []).length ? u.sites.filter(x => pick.includes(x)) : pick) : (ALLR.includes(role0) ? pick : []));
     const custom = r => (App.settings.roles || []).filter(x => x.base === r);
     const s = sheet({title: u ? DP.uname(u.name) : t('addPerson'), sub: u ? L.roleLabel(u, App.settings) : t('addPersonHint'), wide: true, body: `
-      ${u && PC.canContact(u) ? `<div class="crow">${PC.contact(u, {label: true})}</div>` : ''}
+      ${u && (PC.canContact(u) || PC.canDm(u)) ? `<div class="crow">${PC.contact(u, {label: true})}</div>` : ''}
       ${u && !editable ? `<div class="warnrow">${icon('lock')}<span>${esc(u.id === me.uid ? t('cantEditSelf') : t('cantEditHigher'))}</span></div>` : ''}
       <div class="grid2">
         <label class="field phf"><span>${esc(t('name'))}<em>*</em></span><input name="name" value="${esc(u ? u.name : '')}" ${editable && nameOk ? '' : 'disabled'} autocomplete="off"></label>

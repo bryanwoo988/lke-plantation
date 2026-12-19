@@ -16,10 +16,12 @@
     const s = u.sites || [], mine = App.mySites();
     return !s.length || s.some(x => mine.includes(x));
   };
-  C.contact = (u, {label = false} = {}) => {
-    if (!C.canContact(u)) return '';
+  // noDm: without the private-message button (inside that talk itself)
+  C.contact = (u, {label = false, noDm = false} = {}) => {
+    const dm = !noDm && C.dmBtn ? C.dmBtn(u, {label}) : '';
+    if (!C.canContact(u)) return dm ? `<span class="cbtns${label ? ' big' : ''}">${dm}</span>` : '';
     const n = DP.uname(u.name), digits = String(u.phone).replace(/\D/g, '');
-    return `<span class="cbtns${label ? ' big' : ''}"><a class="cb wa" href="https://wa.me/${digits}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp ${esc(n)}">${WA}${label ? '<span>WhatsApp</span>' : ''}</a><a class="cb tel" href="tel:${esc(u.phone)}" title="${esc(t('call'))}" aria-label="${esc(t('call'))} ${esc(n)}">${icon('phone')}${label ? `<span>${esc(t('call'))}</span>` : ''}</a></span>`;
+    return `<span class="cbtns${label ? ' big' : ''}">${dm}<a class="cb wa" href="https://wa.me/${digits}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp ${esc(n)}">${WA}${label ? '<span>WhatsApp</span>' : ''}</a><a class="cb tel" href="tel:${esc(u.phone)}" title="${esc(t('call'))}" aria-label="${esc(t('call'))} ${esc(n)}">${icon('phone')}${label ? `<span>${esc(t('call'))}</span>` : ''}</a></span>`;
   };
   C.personLine = id => `<span class="pline"><span>${esc(App.userName(id))}</span>${C.contact(App.userOf(id))}</span>`;
   // a tap on WhatsApp / call opens it and does not also open the row it sits in
@@ -660,8 +662,12 @@
   // getTask (optional) gives the task, for the ticks: ✓ sent, ✓✓ someone saw it, blue ✓✓ everyone on the task saw it.
   // Tap or hold a message for the menu: emoji, copy, edit (own, 15 min), who saw it (own), delete (own; it stays as "deleted").
   const CHAT_EMO = ['👍', '❤️', '😂', '😮', '🙏', '✅'], EDIT_MS = 15 * 60000;
-  C.chat = (taskId, getTask) => {
+  // o (private talk, Bryan 12-19): col / seenCol = where the messages and the seen marks are kept, key = the field that
+  // ties a message to its talk, extra = more fields on each new message, where = more for the list (the rules need it),
+  // need(m) = who should see a message, title = the card's title ('' for none)
+  C.chat = (taskId, getTask, o = {}) => {
     const {esc, t} = DP, {icon, fmt, toast, sheet, ask, menu} = DPUI;
+    const COL = o.col || 'taskMsgs', SEEN = o.seenCol || 'chatSeen', KEY = o.key || 'task', EXTRA = o.extra || {};
     let msgs = null, seen = {}, draft = '', files = [], root = null, showAll = false, sentNow = false, seenSent = 0, seenT = null;
     // the reader's place in the list and whether they were typing: kept when the page around the talk is drawn again
     let pos = null, typing = false, newBelow = false, sending = false, selId = null;
@@ -673,12 +679,12 @@
     const MAXPH = 10;
     const dropFile = i => { for (const f of (i == null ? files : [files[i]])) try { URL.revokeObjectURL(f.url); } catch (e) {} if (i == null) files = []; else files.splice(i, 1); };
     App.keep(() => dropFile());
-    App.keep(DPStore.watch('taskMsgs', l => { msgs = l.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); paint(); }, {where: [['task', '==', taskId]]}, () => { msgs = msgs || []; paint(); }));
-    App.keep(DPStore.watchDoc('chatSeen', taskId, d => { seen = (d && d.seen) || {}; paint(); }, () => {}));
+    App.keep(DPStore.watch(COL, l => { msgs = l.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); paint(); }, {where: [[KEY, '==', taskId], ...(o.where || [])]}, () => { msgs = msgs || []; paint(); }));
+    App.keep(DPStore.watchDoc(SEEN, taskId, d => { seen = (d && d.seen) || {}; paint(); }, () => {}));
     const me = () => App.user.uid;
     const nameOf = (uid, nm) => DP.uname(nm) || App.userName(uid);
     // who should see a message: the workers on the task and the one who gave it out (not the writer)
-    const need = m => { const tk = getTask && getTask(); return tk ? [...new Set([...(tk.assignees || []), tk.by].filter(u => u && u !== m.by))] : []; };
+    const need = m => { if (o.need) return o.need(m); const tk = getTask && getTask(); return tk ? [...new Set([...(tk.assignees || []), tk.by].filter(u => u && u !== m.by))] : []; };
     // who saw a message: their "seen" mark, or anything they did in the talk at or after it (a reply, an emoji),
     // which also covers phones still on an older app that does not send "seen" yet. → {uid: when, or 0 if not known}
     const sawMap = m => {
@@ -733,7 +739,7 @@
     };
     const html = () => {
       const l = msgs || [], shown = showAll ? l : l.slice(-60);
-      return `<div class="card chat" data-chat><div class="card-h"><h3>${icon('chat')} ${esc(t('chatTitle'))}</h3>${l.length ? `<span class="pill">${l.length}</span>` : ''}</div>
+      return `<div class="card chat${o.cls ? ' ' + o.cls : ''}" data-chat>${o.title === '' ? '' : `<div class="card-h"><h3>${icon('chat')} ${esc(o.title || t('chatTitle'))}</h3>${l.length ? `<span class="pill">${l.length}</span>` : ''}</div>`}
         ${l.length > shown.length ? `<button type="button" class="btn sm line" data-cmall>${esc(t('showAll'))}</button>` : ''}
         <div class="cmwrap"><div class="cms">${msgs === null ? '<div class="spin"></div>' : l.length ? shown.map(bubble).join('') : `<p class="muted sm">${esc(t('chatEmpty'))}</p>`}</div>${newBelow ? `<button type="button" class="cm-new" data-cmnew>${esc(t('chatNew'))} ${icon('chevD')}</button>` : ''}</div>
         <form class="cmform${draft.trim() || files.length ? ' has' : ''}${rec ? ' rec' : ''}" novalidate>${rec ? `<div class="cmrow cmrec"><button type="button" class="btn line ico" data-cmrx0 aria-label="${esc(t('cancel'))}">${icon('trash')}</button>
@@ -772,7 +778,7 @@
         const newest = Math.max(...msgs.filter(m => !m._pend).map(m => m.at || 0)), mine = (seen[me()] && seen[me()].at) || 0;
         if (!newest || newest <= mine || newest <= seenSent) return;
         seenSent = newest;
-        DPStore.set('chatSeen', taskId, {seen: {[me()]: {at: newest, t: Date.now()}}}).catch(() => { seenSent = 0; });
+        DPStore.set(SEEN, taskId, {seen: {[me()]: {at: newest, t: Date.now()}}}).catch(() => { seenSent = 0; });
       }, 600);
     }
     const onLook = () => markSeen();
@@ -794,7 +800,7 @@
         if (!text && !photoList(m).length) return ta.focus();
         if (Date.now() - (m.at || 0) > EDIT_MS) { s.close(); return toast(t('chatEditLate'), true); }
         s.close();
-        if (text !== (m.text || '')) DPStore.set('taskMsgs', m.id, {text, edited: Date.now()}).catch(() => toast(t('saveFail'), true));
+        if (text !== (m.text || '')) DPStore.set(COL, m.id, {text, edited: Date.now()}).catch(() => toast(t('saveFail'), true));
       };
     }
     function seenSheet(m) {
@@ -820,12 +826,12 @@
       root && root.querySelectorAll('.cm.sel').forEach(x => x.classList.remove('sel'));
       const markSel = () => { const b = root && root.querySelector(`[data-cm="${CSS.escape(m.id)}"]`); if (b) b.classList.add('sel'); };
       const mm = menu(el, items, async id => {
-        if (id.startsWith('rx:')) { const e = id.slice(3); return DPStore.set('taskMsgs', m.id, {rx: {[me()]: cur === e ? DPStore.del() : e}}).catch(() => toast(t('saveFail'), true)); }
+        if (id.startsWith('rx:')) { const e = id.slice(3); return DPStore.set(COL, m.id, {rx: {[me()]: cur === e ? DPStore.del() : e}}).catch(() => toast(t('saveFail'), true)); }
         if (id === 'copy') return copyText(m.by !== me() && trNow(m) && !showOrig[m.id] ? trNow(m) : m.text);
         if (id === 'edit') return editSheet(m);
         if (id === 'seen') return seenSheet(m);
         if (id === 'del' && await ask(t('chatDelAsk'), {danger: true, ok: t('delete')}))
-          DPStore.set('taskMsgs', m.id, {gone: true, text: '', photos: DPStore.del(), ph: DPStore.del(), rx: DPStore.del(), edited: DPStore.del(), voice: DPStore.del(), vc: DPStore.del(), tr: DPStore.del(), trOf: DPStore.del(), src: DPStore.del()}).catch(() => toast(t('saveFail'), true));
+          DPStore.set(COL, m.id, {gone: true, text: '', photos: DPStore.del(), ph: DPStore.del(), rx: DPStore.del(), edited: DPStore.del(), voice: DPStore.del(), vc: DPStore.del(), tr: DPStore.del(), trOf: DPStore.del(), src: DPStore.del()}).catch(() => toast(t('saveFail'), true));
       });
       if (!mm) return;
       selId = m.id; markSel();
@@ -839,7 +845,7 @@
       if (trBusy[m.id]) return;
       trBusy[m.id] = true; paint();
       try {
-        const r = await DP.callFn('translateMsg', {id: m.id, lang: myLang()});
+        const r = await DP.callFn('translateMsg', {id: m.id, lang: myLang(), ...(COL === 'taskMsgs' ? {} : {col: COL})});
         if (!r || !r.t) trSame[m.id] = true;   // already in my language (the server keeps the translation on the message otherwise)
       } catch (e) { toast(t(e && e.code === 'net' ? 'remindNet' : 'chatTrFail'), true); }
       delete trBusy[m.id]; paint();
@@ -876,10 +882,10 @@
     App.keep(() => stopRec(false));
     async function sendVoice(blob, type, dur) {
       const id = DP.newId(), vid = DP.newId(), ext = /webm/.test(type) ? 'webm' : /ogg/.test(type) ? 'ogg' : 'm4a';
-      const path = `voice/${new Date().getFullYear()}/taskMsgs/${id}/${vid}.${ext}`;
+      const path = `voice/${new Date().getFullYear()}/${COL}/${id}/${vid}.${ext}`;
       try {
-        await DPStore.set('taskMsgs', id, {task: taskId, by: me(), name: App.user.name || '', at: Date.now(), text: '', vc: true, voice: {id: vid, url: '', path, mime: type, dur}});
-        DPPhotos.queueFile({id: vid, col: 'taskMsgs', docId: id, path, blob, type, field: 'voice'}).catch(() => toast(t('chatFail'), true));   // kept on the phone until sent
+        await DPStore.set(COL, id, {[KEY]: taskId, ...EXTRA, by: me(), name: App.user.name || '', at: Date.now(), text: '', vc: true, voice: {id: vid, url: '', path, mime: type, dur}});
+        DPPhotos.queueFile({id: vid, col: COL, docId: id, path, blob, type, field: 'voice'}).catch(() => toast(t('chatFail'), true));   // kept on the phone until sent
       } catch (e) { return toast(t('chatFail'), true); }
       sentNow = true; paint();
     }
@@ -962,8 +968,8 @@
         if (sending) return;
         const id = DP.newId(), fs = files.map(x => x.file); sending = true;
         try {
-          await DPStore.set('taskMsgs', id, {task: taskId, by: me(), name: App.user.name || '', at: Date.now(), text, ...(fs.length ? {ph: true} : {})});
-          if (fs.length) (async () => { for (const f of fs) await DPPhotos.add('taskMsgs', id, f).catch(() => toast(t('photoFail'), true)); })();   // in order, in the background, also without signal   // uploads in the background, also without signal
+          await DPStore.set(COL, id, {[KEY]: taskId, ...EXTRA, by: me(), name: App.user.name || '', at: Date.now(), text, ...(fs.length ? {ph: true} : {})});
+          if (fs.length) (async () => { for (const f of fs) await DPPhotos.add(COL, id, f).catch(() => toast(t('photoFail'), true)); })();   // in order, in the background, also without signal   // uploads in the background, also without signal
         } catch (er) { sending = false; return toast(t('chatFail'), true); }
         sending = false; draft = ''; dropFile(); ta.value = ''; sentNow = true; paint();
       };

@@ -1,0 +1,13 @@
+# key	en	zh-Hans	ms
+# 1.4.68: private messages between two people
+nav_msgs	Messages	消息	Mesej
+dmLead	Private chats with one person. Only the two of you can read them.	和一个人私下聊天，只有你们两个人看得到。	Sembang peribadi dengan seorang. Hanya anda berdua boleh membacanya.
+dmNew	New message	新消息	Mesej baharu
+dmBtn	Message	发消息	Mesej
+dmYou	You	你	Anda
+dmEmpty	No messages yet	还没有消息	Belum ada mesej
+dmEmptySub	Tap “New message” to talk to someone.	按「新消息」开始和别人聊天。	Tekan “Mesej baharu” untuk berbual dengan seseorang.
+dmNobody	There is nobody you can message.	没有可以发消息的人。	Tiada sesiapa yang boleh anda hantar mesej.
+dmReadOnly	You can no longer send messages to this person. Earlier messages stay here.	你已经不能再发消息给这个人，之前的消息还在。	Anda tidak lagi boleh menghantar mesej kepada orang ini. Mesej lama kekal di sini.
+nf_dm	{who}: {msg}	{who}：{msg}	{who}: {msg}
+nk_dm	Private messages	私聊消息	Mesej peribadi

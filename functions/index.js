@@ -330,17 +330,23 @@ exports.noticeTaskMsgReacts = onDocumentUpdated({document: 'taskMsgs/{id}', memo
   const [id, b, a] = [ev.params.id, ev.data.before.data(), ev.data.after.data()];
   return Promise.all([N.onTaskMsgReact(id, b, a), N.onTaskMsgEdit(id, b, a), voiceFix(id, b, a)]);
 });
+// private talk between two people (Bryan 12-19)
+exports.noticeDmMsgs = onDocumentCreated('dmMsgs/{id}', ev => N.onDmMsg(ev.params.id, ev.data && ev.data.data()));
+exports.noticeDmMsgEdits = onDocumentUpdated({document: 'dmMsgs/{id}', memory: '512MiB', timeoutSeconds: 120}, ev => {
+  const [id, b, a] = [ev.params.id, ev.data.before.data(), ev.data.after.data()];
+  return Promise.all([N.onDmMsgReact(id, b, a), N.onDmMsgEdit(id, b, a), voiceFix(id, b, a, 'dmMsgs')]);
+});
 // a voice message whose file is up: make the copy every phone plays (voice.js); the phone's own file stays until then
-async function voiceFix(id, b, a) {
+async function voiceFix(id, b, a, col = 'taskMsgs') {
   const v = a && a.voice;
   if (!v || !v.url || !v.path || v.aac || a.gone || (b && b.voice && b.voice.url === v.url)) return;
   try {
     const {getStorage, getDownloadURL} = require('firebase-admin/storage');
     const out = await require('./voice.js').toAac(getStorage().bucket(), v.path, getDownloadURL);
     if (!out) return;
-    const cur = (await db.doc(`taskMsgs/${id}`).get()).data();
+    const cur = (await db.doc(`${col}/${id}`).get()).data();
     if (!cur || cur.gone || !cur.voice || cur.voice.path !== v.path) return;   // deleted or changed meanwhile
-    await db.doc(`taskMsgs/${id}`).update(out.url ? {'voice.url': out.url, 'voice.path': out.path, 'voice.aac': true, 'voice.mime': 'audio/mp4'} : {'voice.aac': true});
+    await db.doc(`${col}/${id}`).update(out.url ? {'voice.url': out.url, 'voice.path': out.path, 'voice.aac': true, 'voice.mime': 'audio/mp4'} : {'voice.aac': true});
   } catch (e) { console.warn('voice', id, String(e && e.message || e).slice(0, 300)); }
 }
 // "translate" under a message, for a language not done when it was sent
@@ -348,9 +354,9 @@ exports.translateMsg = onCall(async req => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'sign in');
   const me = (await db.doc(`users/${req.auth.uid}`).get()).data();
   if (!me || me.active === false || me.deleted) throw new HttpsError('permission-denied', 'no');
-  const {id} = req.data || {}, lang = String((req.data || {}).lang || me.lang || '');
+  const {id} = req.data || {}, lang = String((req.data || {}).lang || me.lang || ''), col = (req.data || {}).col === 'dmMsgs' ? 'dmMsgs' : 'taskMsgs';
   if (typeof id !== 'string' || !id || !LANGS.includes(lang)) fail('bad');
-  try { return (await N.translateFor(id, lang)) || {t: '', src: ''}; }
+  try { return (await N.translateFor(id, lang, col, req.auth.uid)) || {t: '', src: ''}; }
   catch (e) { console.warn('translateMsg', String(e && e.message || e).slice(0, 300)); throw new HttpsError('unavailable', 'translate'); }
 });
 exports.noticeProblems = onDocumentWritten('problems/{id}', ev => N.onProblem(...both(ev)));

@@ -1,0 +1,12 @@
+# 1.4.68: private messages
+nav_msgs	Tin nhắn
+dmLead	Trò chuyện riêng với một người. Chỉ hai bạn đọc được.
+dmNew	Tin nhắn mới
+dmBtn	Nhắn tin
+dmYou	Bạn
+dmEmpty	Chưa có tin nhắn
+dmEmptySub	Bấm “Tin nhắn mới” để trò chuyện với ai đó.
+dmNobody	Không có ai để nhắn tin.
+dmReadOnly	Bạn không thể nhắn tin cho người này nữa. Tin nhắn cũ vẫn còn ở đây.
+nf_dm	{who}: {msg}
+nk_dm	Tin nhắn riêng

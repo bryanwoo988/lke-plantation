@@ -148,6 +148,49 @@ service cloud.firestore {
         (resource.data.get('gone', false) != true && onlyChanges(['rx']) && rxOk() && chatOk(resource.data.task)));
       allow delete: if false;
     }
+    // private talk between two people (Bryan 12-19). Only the two can read it, nobody else, Super Admin included.
+    // Who may talk to whom: Super Admin with everyone; managers and management among themselves;
+    // managers with workers (any garden). Workers don't talk to workers or to management.
+    // dms/{a_b}: members = [a, b] (sorted), last = the newest message (written by the server), seen.<uid> as in chatSeen
+    // dmMsgs/{id}: like taskMsgs, with dm = the pair and members = the two
+    function dmRoles(a, b) {
+      return a == 'superadmin' || b == 'superadmin' ||
+        (a in ['manager', 'management'] && b in ['manager', 'management']) ||
+        (a == 'manager' && b == 'worker') || (a == 'worker' && b == 'manager');
+    }
+    function dmPair(p, m) { return m is list && m.size() == 2 && m[0] < m[1] && uid() in m && p == m[0] + '_' + m[1]; }
+    function dmOk(p, m) {
+      let o = get(/databases/$(database)/documents/users/$(m[0] == uid() ? m[1] : m[0])).data;
+      return dmPair(p, m) && o.get('active', false) == true && o.get('deleted', false) != true && dmRoles(me().role, o.get('role', ''));
+    }
+    match /dms/{p} {
+      // a talk not started yet reads as empty for the two it is for
+      allow get: if signedIn() && (resource == null ? uid() in p.split('_') : uid() in resource.data.members);
+      allow list: if signedIn() && uid() in resource.data.members;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['members', 'updatedAt', 'updatedBy']) && dmOk(p, request.resource.data.members);
+      allow update: if signedIn() && uid() in resource.data.members && onlyChanges(['seen']) &&
+        request.resource.data.seen.diff(resource.data.get('seen', {})).affectedKeys().hasOnly([uid()]);
+    }
+    match /dmMsgs/{d} {
+      allow read: if signedIn() && uid() in resource.data.members;
+      allow create: if signedIn() && request.resource.data.by == uid() && request.resource.data.dm is string &&
+        dmOk(request.resource.data.dm, request.resource.data.members) &&
+        request.resource.data.at is number && request.resource.data.at < request.time.toMillis() + 600000 &&
+        request.resource.data.text is string && request.resource.data.text.size() <= 1000 &&
+        (request.resource.data.text.size() > 0 || request.resource.data.get('ph', false) == true || request.resource.data.get('vc', false) == true) &&
+        request.resource.data.get('gone', false) == false && !('tr' in request.resource.data);
+      allow update: if signedIn() && uid() in resource.data.members && (
+        (resource.data.by == uid() && resource.data.get('gone', false) != true && onlyChanges(['photos', 'voice'])) ||
+        (resource.data.by == uid() && resource.data.get('gone', false) != true && onlyChanges(['text', 'edited']) &&
+          request.resource.data.text is string && request.resource.data.text.size() <= 1000 &&
+          (request.resource.data.text.size() > 0 || resource.data.get('ph', false) == true || resource.data.get('vc', false) == true) &&
+          request.time.toMillis() - resource.data.at < 960000) ||
+        (resource.data.by == uid() && onlyChanges(['gone', 'text', 'photos', 'ph', 'rx', 'edited', 'voice', 'vc', 'tr', 'trOf', 'src']) &&
+          request.resource.data.gone == true && request.resource.data.text == '' && !('photos' in request.resource.data) &&
+          !('voice' in request.resource.data) && !('tr' in request.resource.data)) ||
+        (resource.data.get('gone', false) != true && onlyChanges(['rx']) && rxOk()));
+      allow delete: if false;
+    }
     // who has seen a task's talk: seen.<uid> = {at: the newest message they saw, t: when}; each person writes only their own
     match /chatSeen/{t} {
       allow read: if signedIn();

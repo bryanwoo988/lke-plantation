@@ -1,0 +1,12 @@
+# 1.4.68: private messages
+nav_msgs	Pesan
+dmLead	Obrolan pribadi dengan satu orang. Hanya kalian berdua yang bisa membacanya.
+dmNew	Pesan baru
+dmBtn	Kirim pesan
+dmYou	Anda
+dmEmpty	Belum ada pesan
+dmEmptySub	Ketuk “Pesan baru” untuk mengobrol dengan seseorang.
+dmNobody	Tidak ada orang yang bisa Anda kirimi pesan.
+dmReadOnly	Anda tidak bisa lagi mengirim pesan ke orang ini. Pesan sebelumnya tetap di sini.
+nf_dm	{who}: {msg}
+nk_dm	Pesan pribadi

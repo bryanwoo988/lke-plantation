@@ -432,6 +432,7 @@
           <div class="top-act">
             <span class="sync m" data-sync></span>
             <button class="iconbtn langbtn" data-langmenu title="${esc(t('language'))}" aria-label="${esc(t('language'))}">${icon('globe')}</button>
+            <button class="iconbtn" data-msgs title="${esc(t('nav_msgs'))}" aria-label="${esc(t('nav_msgs'))}">${icon('chat')}<b class="badge" data-badge="msgs"></b></button>
             <button class="iconbtn" data-bell title="${esc(t('notifications'))}">${icon('bell')}<b class="badge" data-badge="bell"></b></button>
             <button class="me" data-me>${av(u)}<span class="nm">${esc(DP.uname(u.name))}<small>${esc(roleName(u.role))}</small></span></button>
           </div>
@@ -451,6 +452,7 @@
       const lm = e.target.closest('[data-langmenu]'); if (lm) return langMenu(lm, o.langs);
       const me = e.target.closest('[data-me]'); if (me) return o.onMe(me);
       const bell = e.target.closest('[data-bell]'); if (bell) return o.onBell && o.onBell(bell);
+      if (e.target.closest('[data-msgs]')) return o.onMsgs && o.onMsgs();
       if (e.target.closest('[data-refresh],[data-upbar]')) return o.onRefresh && o.onRefresh();
       if (e.target.closest('[data-sync]')) return o.onSync && o.onSync();
     };
