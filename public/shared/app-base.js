@@ -101,6 +101,55 @@
     };
     requestAnimationFrame(step);
   }
+  // phone: a page's title, its explanation and its buttons take one row instead of three or four (1.4.66).
+  // The page's own buttons are moved, not copied, so every handler keeps working; with three or more
+  // plain buttons they go behind a "more" button (they stay in place, unseen, so a menu they open still opens under it).
+  const phoneMq = matchMedia('(max-width:599px)');
+  let plusRef = null;
+  const plusSvg = () => { if (!plusRef) { const d = document.createElement('div'); d.innerHTML = DPUI.icon('plus'); plusRef = d.firstElementChild.outerHTML; } return plusRef; };
+  function phoneHead(el) {
+    if (!phoneMq.matches) return;
+    const mt = el.querySelector(':scope > .mtitle'), ph = el.querySelector(':scope > .pagehead:not(.tp-head):not([data-ph])');
+    if (!mt || !ph || mt.nextElementSibling !== ph || ph.querySelector('[data-back]')) return;
+    ph.dataset.ph = '1';
+    const lead = ph.querySelector(':scope > p');
+    const btns = [...ph.querySelectorAll('button.btn')];
+    const prim = btns.filter(b => b.matches('.primary')), sec = btns.filter(b => !b.matches('.primary'));
+    const top = document.createElement('div'); top.className = 'ph-top';
+    const head = document.createElement('div'); head.className = 'ph-t';
+    mt.replaceWith(top); head.appendChild(mt); top.appendChild(head);
+    const acts = document.createElement('div'); acts.className = 'ph-acts'; top.appendChild(acts);
+    const label = b => (b.textContent || '').trim();
+    if (lead && lead.textContent.trim()) {
+      const ib = document.createElement('button'); ib.type = 'button'; ib.className = 'ph-i'; ib.innerHTML = DPUI.icon('info');
+      ib.title = ib.ariaLabel = lead.textContent.trim(); ib.setAttribute('aria-expanded', 'false');
+      const lp = document.createElement('p'); lp.className = 'ph-lead'; lp.hidden = true; lp.textContent = lead.textContent;
+      ib.onclick = () => { lp.hidden = !lp.hidden; ib.setAttribute('aria-expanded', String(!lp.hidden)); ib.classList.toggle('on', !lp.hidden); };
+      head.appendChild(ib); top.after(lp);
+    }
+    if (sec.length >= 3) {
+      const wrap = document.createElement('span'); wrap.className = 'ph-more';
+      const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'btn line sm ph-ic'; mb.innerHTML = DPUI.icon('more'); mb.title = mb.ariaLabel = t('nav_more');
+      const src = document.createElement('span'); src.className = 'ph-src'; src.setAttribute('aria-hidden', 'true');
+      sec.forEach(b => { b.tabIndex = -1; src.appendChild(b); });
+      wrap.append(mb, src); acts.appendChild(wrap);
+      mb.onclick = () => DPUI.menu(mb, sec.map((b, i) => ({id: String(i), html: `<button data-id="${i}">${b.querySelector('svg') ? b.querySelector('svg').outerHTML : ''}<span style="flex:1">${esc(label(b))}</span></button>`})), id => sec[+id].click());
+    } else sec.forEach(b => { b.classList.add('sm', 'ph-ic'); if (!b.title) b.title = label(b); if (!b.ariaLabel) b.ariaLabel = label(b); acts.appendChild(b); });
+    prim.forEach(b => { b.classList.add('sm'); acts.appendChild(b); });
+    // too long for one row (English, Malay): first the short "Add" on a + button, then the main button shows only its icon;
+    // a title that still does not fit goes onto two lines, next to the buttons
+    const h1 = mt.querySelector('h1');
+    if (h1) {
+      h1.style.whiteSpace = 'nowrap';
+      const rg = document.createRange(); rg.selectNodeContents(h1);
+      const over = () => rg.getBoundingClientRect().width > h1.getBoundingClientRect().width + 0.05;
+      if (over()) prim.forEach(b => { const ic = b.querySelector('svg'); if (ic && ic.outerHTML === plusSvg()) { b.ariaLabel = b.title = label(b); b.innerHTML = ic.outerHTML + esc(t('add')); } });
+      if (over()) prim.forEach(b => { if (!b.ariaLabel) b.ariaLabel = b.title = label(b); b.classList.add('ph-ic'); });
+      if (over()) h1.classList.add('ph-sm');
+      h1.style.whiteSpace = '';
+    }
+    if (!ph.querySelector('button, select, input, a')) ph.remove(); else ph.classList.add('ph-rest');
+  }
   function allowed(p) { return p && (!p.perm || App.can(p.perm)) && (!p.show || p.show(App.user)); }
   function render(keep) {
     if (!shell) return;
@@ -122,6 +171,7 @@
     shell.full(!!p.full);
     const el = shell.content; el.innerHTML = '';
     try { p.render(el, params); } catch (e) { console.error(e); el.innerHTML = DPUI.empty('alert', t('errPage'), String(e.message || e)); }
+    try { phoneHead(el); } catch (e) { console.error(e); }
     if (App.drawSync) try { App.drawSync(); } catch (e) {}   // the upload line is filled right away, not at the next 2-second tick
     if (was > 0) restoreScroll(was);
   }

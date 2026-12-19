@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.66', date: '2026-12-19', items: {
+    'zh-Hans': ["手机上的页面顶部更短：树、产量、绑果对收成、测量、问题、人员、公告等页面，标题、说明和按钮放在同一行。说明文字按标题旁的 ⓘ 才显示；按钮多的页面（例如「树」）把次要按钮收进「⋯」。", "手机上的筛选（园地、区块、月份、日期）两个一行，不再一个占一整行。"],
+    'zh-Hant': ["手機上的頁面頂部更短：樹、產量、綁果對收成、測量、問題、人員、公告等頁面，標題、說明和按鈕放在同一行。說明文字按標題旁的 ⓘ 才顯示；按鈕多的頁面（例如「樹」）把次要按鈕收進「⋯」。", "手機上的篩選（園地、區塊、月份、日期）兩個一行，不再一個佔一整行。"],
+    en: ["Shorter page tops on phones: on Trees, Yield, Pre-harvest vs post-harvest, Measurements, Problems, People, News and more, the title, explanation and buttons share one row. Tap ⓘ next to the title to read the explanation; pages with many buttons (e.g. Trees) keep the extra ones under \"⋯\".", "On phones, filters (garden, block, month, dates) now sit two to a row instead of one per row."],
+    ms: ["Bahagian atas halaman lebih pendek di telefon: di Pokok, Hasil, Pra-tuai lwn pasca-tuai, Ukuran, Masalah, Orang, Berita dan lain-lain, tajuk, penerangan dan butang dalam satu baris. Tekan ⓘ di sebelah tajuk untuk membaca penerangan; halaman yang banyak butang (cth. Pokok) menyimpan butang tambahan di bawah \"⋯\".", "Di telefon, penapis (kebun, blok, bulan, tarikh) kini dua sebaris, bukan satu sebaris."],
+  }},
   {v: '1.4.65', date: '2026-12-19', items: {
     'zh-Hans': ["手机上的「用量记录」页面简化：标题、导出和新增放在同一行；列表/每月合计、月份和「筛选」放在第二行。园地和类别移进「筛选」，选了会显示成小标签，按 × 就能去掉。"],
     'zh-Hant': ["手機上的「用量記錄」頁面簡化：標題、導出和新增放在同一行；列表/每月合計、月份和「篩選」放在第二行。園地和類別移進「篩選」，選了會顯示成小標籤，按 × 就能去掉。"],
