@@ -1892,3 +1892,16 @@ dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
 .dm-noform .cmform{display:none}
 .dm-ro{margin:-4px 0 10px;display:flex;align-items:center;gap:6px}
 .dm-ro svg{width:15px;height:15px}
+/* phone top bar: the farm name shrinks/ellipsizes instead of running under the buttons */
+@media (max-width:999px){
+  .top>.brand{min-width:0;gap:10px}
+  .top>.brand>div{min-width:0;flex:1 1 auto}
+  .top>.brand b,.top>.brand small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top>.brand b{font-size:15px}
+  .top>.brand .logo{width:38px;height:38px;border-radius:11px}
+  .top .iconbtn{width:38px;height:38px;border-radius:12px}
+  .top .me{height:38px}.top .me .av{width:30px;height:30px}
+  .top-act{gap:6px}
+  .dmh{position:sticky;top:calc(var(--top-h) + var(--safe-t));z-index:5;background:var(--bg);margin:0 -14px 12px;padding:6px 14px}
+}
+@media (max-width:380px){.top-act{gap:4px}.dmh{margin:0 -10px 12px;padding:6px 10px}}
