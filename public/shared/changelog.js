@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.72', date: '2026-12-19', items: {
+    'zh-Hans': ["登录页：照片转成绿色的渐变往下移了一点，照片显示得更多，「LKE GROUP」招牌仍然清楚。"],
+    'zh-Hant': ["登錄頁：照片轉成綠色的漸變往下移了一點，照片顯示得更多，「LKE GROUP」招牌仍然清楚。"],
+    en: ["Sign-in page: the photo now fades into the green a little lower, so more of the photo shows and the LKE GROUP sign stays clear."],
+    ms: ["Halaman log masuk: gambar kini pudar ke hijau sedikit lebih rendah, jadi lebih banyak gambar kelihatan dan papan tanda LKE GROUP kekal jelas."],
+  }},
   {v: '1.4.71', date: '2026-12-19', items: {
     'zh-Hans': ["首页的公告卡片和下面的三个数字卡片之间留出了空隙，不再黏在一起。"],
     'zh-Hant': ["首頁的公告卡片和下面的三個數字卡片之間留出了空隙，不再黏在一起。"],

@@ -367,7 +367,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
    photo) sits just above the logo; it fades into the green only below the sign, so the sign is clear and untinted,
    and the green is only what the logo and name stand on (Bryan 12-17) */
 .login{--lgtop:112px}
-.login .ph img{height:calc((100% - var(--lgtop) - 18px) / .83);bottom:auto;object-position:62% 75%;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 83%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 83%,transparent 100%)}
+.login .ph img{height:calc((100% - var(--lgtop) + 6px) / .83);bottom:auto;object-position:62% 75%;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 89%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 89%,transparent 100%)}
 @keyframes lkb{from{transform:scale(1.02)}to{transform:scale(1.11)}}
 .login .lshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,22,16,.4) 0,rgba(0,22,16,0) 18%)}   /* only for the phone bar and language button: no tint on the photo */
 .login .lside{position:relative;z-index:1;flex:1 0 auto;width:100%;display:flex;flex-direction:column;align-items:center}
