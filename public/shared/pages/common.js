@@ -437,8 +437,8 @@
   C.timePill = (tk, all = false) => { const s = L.timeState(tk); return s === 'overdue' ? DPUI.pill(t('ts_overdue'), 'red') : s === 'late' ? DPUI.pill(t('ts_late'), 'amber') : all && s === 'ontime' && L.multiDay(tk) ? DPUI.pill(t('ts_ontime'), 'green') : all && s === 'running' && L.multiDay(tk) ? DPUI.pill(t('ts_running'), 'blue') : ''; };
   C.taskRow = tk => {
     const flags = L.taskFlags(tk), late = L.timeState(tk) === 'overdue';
-    return `<button class="li tap" data-task="${esc(tk.id)}"><span class="l-ic ${flags.length || late ? 'red' : 'brand'}">${icon(C.typeIcon(tk.type))}</span>
-      <span class="l-main"><b>${esc(App.typeName(tk.type))}${tk.imported ? ` <span class="pill grey sm">${esc(t('importedTag'))}</span>` : ''}${flags.length ? ` <span class="pill red sm">${icon('flag')}${esc(t('flagged'))}</span>` : ''}</b><small>${esc(C.taskWhere(tk))} · ${esc((tk.assignees || []).map(App.userName).join('、') || t('unassigned'))}</small>${L.multiDay(tk) || late ? `<small class="${late ? 'txt-bad' : ''}">${esc(t('dueOn', {d: C.dayLabel(L.dueOf(tk))}))}</small>` : ''}</span>
+    return `<button class="li tap trw" data-task="${esc(tk.id)}"><span class="l-ic ${flags.length || late ? 'red' : 'brand'}">${icon(C.typeIcon(tk.type))}</span>
+      <span class="l-main"><b>${esc(App.typeName(tk.type))}${tk.imported ? ` <span class="pill grey sm">${esc(t('importedTag'))}</span>` : ''}${flags.length ? ` <span class="pill red sm">${icon('flag')}${esc(t('flagged'))}</span>` : ''}</b><small>${esc(C.taskWhere(tk))} · ${esc((tk.assignees || []).map(App.userName).join('、') || t('unassigned'))}</small>${L.multiDay(tk) || late ? `<small class="${late ? 'txt-bad' : ''}">${esc(t('dueOn', {d: C.dayLabel(L.dueOf(tk))}))}</small>` : ''}<span class="l-pills">${C.timePill(tk)}${C.statusPill(tk.status)}</span></span>
       <span class="l-end">${C.timePill(tk)}${C.statusPill(tk.status)}${icon('chevR')}</span></button>`;
   };
 

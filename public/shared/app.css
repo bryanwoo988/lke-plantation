@@ -1832,3 +1832,9 @@ dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
 /* space between blocks that sit one under the other outside a .stack */
 .gapb{margin-bottom:14px}
 .gapt{margin-top:14px}
+/* task rows on a narrow phone: the state pills go under the text, so the text keeps its width */
+.li.trw .l-pills{display:none}
+@media (max-width:520px){.li.trw .l-end .pill{display:none}.li.trw .l-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.li.trw .l-pills:empty{display:none}}
+/* home: the progress line of a garden may wrap on a narrow phone instead of being cut */
+.hbar.tap>span small{white-space:normal}
+@media (max-width:520px){.hbar.tap{grid-template-columns:1fr 34%}}

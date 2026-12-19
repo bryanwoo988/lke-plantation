@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.64', date: '2026-12-19', items: {
+    'zh-Hans': ["小手机（360px）上，工作列表的「逾期未完成」「待做」等标签移到工作资料下面，字不会再被挤成窄窄一条（马来文最明显）。", "首页「今天进度」的园地进度说明太长时会换行，不会被切掉。"],
+    'zh-Hant': ["小手機（360px）上，工作列表的「逾期未完成」「待做」等標籤移到工作資料下面，字不會再被擠成窄窄一條（馬來文最明顯）。", "首頁「今天進度」的園地進度說明太長時會換行，不會被切掉。"],
+    en: ["On small phones (360px), the \"Overdue\" / \"To do\" labels in the task list now sit under the task details, so the text is no longer squeezed into a thin column (worst in Malay).", "On Home, a long \"Today's progress\" line for a garden now wraps instead of being cut off."],
+    ms: ["Di telefon kecil (360px), label \"Lewat, belum siap\" / \"Belum buat\" dalam senarai tugas kini di bawah butiran tugas, jadi teks tidak lagi dihimpit menjadi lajur sempit.", "Di Utama, baris \"Kemajuan hari ini\" yang panjang untuk sesuatu kebun kini berbalut, tidak terpotong."],
+  }},
   {v: '1.4.63', date: '2026-12-19', items: {
     'zh-Hans': ["版面整理：首页、我的记录、版本、我的资料、公告和测量页面上贴在一起的卡片和按钮，现在中间都留了空隙。"],
     'zh-Hant': ["版面整理：首頁、我的記錄、版本、我的資料、公告和測量頁面上貼在一起的卡片和按鈕，現在中間都留了空隙。"],
