@@ -35,6 +35,8 @@
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === st.tab));
       $('[data-mo]', el).innerHTML = st.tab === 'moves' ? PC.monthSel(st.month, monthsBack()) : '';
       const mo = $('[data-month]', el); if (mo) mo.onchange = e => { st.month = e.target.value; draw(); };
+      // a narrow phone: "Dec 2026" instead of "December 2026", so the year is not cut off
+      if (mo && innerWidth < 600) { const sh = DP.intl('DateTimeFormat', {month: 'short', year: 'numeric'}); [...mo.options].forEach(o => { if (/^\d{4}-\d{2}$/.test(o.value)) o.textContent = sh.format(new Date(o.value + '-15T12:00:00')); }); }
       const items = App.stockItems;
       if (!items.length) { $('[data-body]', el).innerHTML = `<div class="card">${empty('box', t('noStockItems'), t('noStockItemsHint'), `<button class="btn primary" data-additem>${icon('plus')}${esc(t('addItem'))}</button>`)}</div>`; $('[data-additem]', el).onclick = () => itemSheet(null); return; }
       if (st.tab === 'bal') {
@@ -67,15 +69,31 @@
     const st = {tab: p.tab === 'sum' ? 'sum' : 'list', month: p.month || PC.monthOf(), site: p.site || '', kind: p.kind || '', item: p.item || ''};
     App.keepState(() => ({tab: st.tab, month: st.month, site: st.site, kind: st.kind, item: st.item}));
     let uses = [];
-    el.innerHTML = DPUI.mtitle(t('nav_usage')) + `<div class="pagehead"><p>${esc(t('usageLead'))}</p><div class="row">${PC.xbtn()}<button class="btn line" data-items>${icon('settings')}${esc(t('stockItems'))}</button><button class="btn primary" data-add>${icon('plus')}${esc(t('usageAdd'))}</button></div></div>
-      <div class="toolbar"><div class="seg" data-tabs><button data-t="list">${esc(t('usageList'))}</button><button data-t="sum">${esc(t('usageSum'))}</button></div><span data-mo></span>${App.siteSel(st.site, {all: true})}</div>
+    // phone (like the tasks page): title, export, items and 新增用量 on one line; list / totals as icons, the month and one 筛选 button
+    // on the next; garden and kind sit behind 筛选 and show as chips with ×. The computer keeps the full bar.
+    const ico = (attr, ic, label) => `<button class="btn line sm ico tp-x" ${attr} title="${esc(label)}" aria-label="${esc(label)}">${icon(ic)}${esc(label)}</button>`;
+    el.innerHTML = `<div class="tp-top">${DPUI.mtitle(t('nav_usage'))}<div class="row tp-acts">${App.isMgmt() ? ico('data-xp', 'download', t('x_export')) : ''}${ico('data-items', 'settings', t('stockItems'))}<button class="btn primary sm tp-new" data-add aria-label="${esc(t('usageAdd'))}">${icon('plus')}${esc(t('add'))}</button></div></div>
+      <div class="pagehead tp-head"><p>${esc(t('usageLead'))}</p><div class="row">${PC.xbtn()}<button class="btn line" data-items>${icon('settings')}${esc(t('stockItems'))}</button><button class="btn primary" data-add>${icon('plus')}${esc(t('usageAdd'))}</button></div></div>
+      <div class="toolbar usebar"><div class="seg" data-tabs><button data-t="list" title="${esc(t('usageList'))}" aria-label="${esc(t('usageList'))}">${icon('list')}<span class="tp-lb">${esc(t('usageList'))}</span></button><button data-t="sum" title="${esc(t('usageSum'))}" aria-label="${esc(t('usageSum'))}">${icon('chart')}<span class="tp-lb">${esc(t('usageSum'))}</span></button></div><span class="usemo" data-mo></span><span class="usesite">${App.siteSel(st.site, {all: true})}</span>
+        <button class="pickbtn tp-filt" data-filt aria-haspopup="dialog">${icon('filter')}<span>${esc(t('tFilter'))}</span><b data-fn hidden></b></button></div>
+      <div class="chips tp-fchips" data-fchips hidden></div>
       <div class="chips usekinds" data-kinds></div><div data-body></div>`;
     $('[data-tabs]', el).onclick = e => { const b = e.target.closest('[data-t]'); if (b) { st.tab = b.dataset.t; draw(); } };
-    const ss = $('select[data-site]', el); ss.value = st.site; ss.onchange = e => { st.site = e.target.value; draw(); };
-    $('[data-add]', el).onclick = () => moveSheet('out', st.site);
-    $('[data-items]', el).onclick = () => itemsSheet();
+    const ss = $('.usesite select[data-site]', el); ss.value = st.site; ss.onchange = e => { st.site = e.target.value; draw(); };
+    $$('[data-add]', el).forEach(b => b.onclick = () => moveSheet('out', st.site));
+    $$('[data-items]', el).forEach(b => b.onclick = () => itemsSheet());
     $('[data-kinds]', el).onclick = e => { const b = e.target.closest('[data-k]'); if (b) { st.kind = b.dataset.k; draw(); } };
-    PC.wireX(el, () => PX.usage());
+    $$('[data-xp]', el).forEach(b => b.onclick = () => PX.usage());
+    $('[data-fchips]', el).onclick = e => { const b = e.target.closest('[data-fx]'); if (!b) return; st[b.dataset.fx] = ''; if (b.dataset.fx === 'site') ss.value = ''; draw(); };
+    $('[data-filt]', el).onclick = () => {
+      const ks = kindsList();
+      const f = sheet({title: t('tFilter'), body: `<div class="stack">${App.mySites().length > 1 ? `<label class="field"><span>${esc(t('site'))}</span>${App.siteSel(st.site, {all: true})}</label>` : ''}
+        ${ks.length > 1 ? `<div class="field"><span>${esc(t('kind'))}</span><div class="chips wrap" data-fk>${['', ...ks].map(k => `<button type="button" class="chip ${st.kind === k ? 'on' : ''}" data-k="${esc(k)}">${esc(k ? stockKindName(k) : t('all'))}</button>`).join('')}</div></div>` : ''}</div>`,
+        foot: `<button class="btn ghost" data-fclr>${esc(t('clear'))}</button><button class="btn primary" data-x>${esc(t('done'))}</button>`});
+      const fs = f.q('select[data-site]'); if (fs) { fs.value = st.site; fs.onchange = e => { st.site = e.target.value; ss.value = st.site; draw(); }; }
+      const fk = f.q('[data-fk]'); if (fk) fk.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; st.kind = b.dataset.k; $$('[data-k]', fk).forEach(x => x.classList.toggle('on', x === b)); draw(); };
+      f.q('[data-fclr]').onclick = () => { st.site = ''; st.kind = ''; ss.value = ''; draw(); f.close(); };
+    };
     // only the month shown is read (usage records pile up over the years); the oldest record sets how far back the month list goes
     let unM = null, wMonth = '';
     const watchMonth = () => { if (wMonth === st.month) return; wMonth = st.month; if (unM) unM(); const [a, b] = PC.monthRange(st.month);
@@ -86,8 +104,14 @@
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === st.tab));
       $('[data-mo]', el).innerHTML = PC.monthSel(st.month, monthsBack());
       const mo = $('[data-month]', el); if (mo) mo.onchange = e => { st.month = e.target.value; draw(); };
+      // a narrow phone: "Dec 2026" instead of "December 2026", so the year is not cut off
+      if (mo && innerWidth < 600) { const sh = DP.intl('DateTimeFormat', {month: 'short', year: 'numeric'}); [...mo.options].forEach(o => { if (/^\d{4}-\d{2}$/.test(o.value)) o.textContent = sh.format(new Date(o.value + '-15T12:00:00')); }); }
       watchMonth();
       const ks = kindsList();
+      // the chosen garden / kind as chips (phone); the 筛选 button shows how many are on
+      const on = [st.site && ['site', App.siteName(st.site)], st.kind && ['kind', stockKindName(st.kind)]].filter(Boolean), fc = $('[data-fchips]', el);
+      fc.hidden = !on.length; fc.innerHTML = on.map(([k, lb]) => `<button type="button" class="chip on sm" data-fx="${k}">${esc(lb)}${icon('x')}</button>`).join('');
+      const fn = $('[data-fn]', el); fn.hidden = !on.length; fn.textContent = on.length; $('[data-filt]', el).classList.toggle('has', !!on.length);
       $('[data-kinds]', el).innerHTML = ks.length > 1 ? ['', ...ks].map(k => `<button class="chip ${st.kind === k ? 'on' : ''}" data-k="${esc(k)}">${esc(k ? stockKindName(k) : t('all'))}</button>`).join('') : '';
       const [a, b] = PC.monthRange(st.month);
       const it = st.item && itemOf(st.item);

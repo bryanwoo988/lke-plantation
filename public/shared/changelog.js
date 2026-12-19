@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.65', date: '2026-12-19', items: {
+    'zh-Hans': ["手机上的「用量记录」页面简化：标题、导出和新增放在同一行；列表/每月合计、月份和「筛选」放在第二行。园地和类别移进「筛选」，选了会显示成小标签，按 × 就能去掉。"],
+    'zh-Hant': ["手機上的「用量記錄」頁面簡化：標題、導出和新增放在同一行；列表/每月合計、月份和「篩選」放在第二行。園地和類別移進「篩選」，選了會顯示成小標籤，按 × 就能去掉。"],
+    en: ["Usage Records on phones is simpler: the title, export and Add sit on one row; list/monthly totals, month and \"Filter\" on the second. Garden and type are now inside Filter and show as small tags you can remove with ×."],
+    ms: ["Rekod Penggunaan di telefon lebih ringkas: tajuk, eksport dan Tambah dalam satu baris; senarai/jumlah bulanan, bulan dan \"Tapis\" di baris kedua. Kebun dan jenis kini dalam Tapis dan dipaparkan sebagai tag kecil yang boleh dibuang dengan ×."],
+  }},
   {v: '1.4.64', date: '2026-12-19', items: {
     'zh-Hans': ["小手机（360px）上，工作列表的「逾期未完成」「待做」等标签移到工作资料下面，字不会再被挤成窄窄一条（马来文最明显）。", "首页「今天进度」的园地进度说明太长时会换行，不会被切掉。"],
     'zh-Hant': ["小手機（360px）上，工作列表的「逾期未完成」「待做」等標籤移到工作資料下面，字不會再被擠成窄窄一條（馬來文最明顯）。", "首頁「今天進度」的園地進度說明太長時會換行，不會被切掉。"],

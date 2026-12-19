@@ -1838,3 +1838,12 @@ dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
 /* home: the progress line of a garden may wrap on a narrow phone instead of being cut */
 .hbar.tap>span small{white-space:normal}
 @media (max-width:520px){.hbar.tap{grid-template-columns:1fr 34%}}
+/* usage records on the phone: three rows at the top instead of seven (1.4.65) */
+@media (max-width:599px){
+  .usebar{flex-wrap:nowrap;margin-bottom:12px;gap:8px}
+  .usebar .usesite,.usekinds{display:none}
+  .usebar .seg .tp-lb{display:none}
+  .usebar .seg button{padding:0 10px}
+  .usebar .usemo{flex:1 1 auto;min-width:0}
+  .usebar .usemo select{width:100%;min-width:0;padding-left:10px;padding-right:24px;background-position:right 8px center;text-overflow:ellipsis}
+}
