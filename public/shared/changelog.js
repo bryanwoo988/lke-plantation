@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.63', date: '2026-12-19', items: {
+    'zh-Hans': ["版面整理：首页、我的记录、版本、我的资料、公告和测量页面上贴在一起的卡片和按钮，现在中间都留了空隙。"],
+    'zh-Hant': ["版面整理：首頁、我的記錄、版本、我的資料、公告和測量頁面上貼在一起的卡片和按鈕，現在中間都留了空隙。"],
+    en: ["Layout: cards and buttons that touched each other on Home, My records, Version, My profile, News and Measurements now have space between them."],
+    ms: ["Susun atur: kad dan butang yang bercantum di Utama, Rekod saya, Versi, Profil saya, Pengumuman dan Ukuran kini ada ruang di antaranya."],
+  }},
   {v: '1.4.62', date: '2026-12-18', items: {
     'zh-Hans': ["时间线、彩色 Excel 导出和地图「今天的工人」变快、省流量：不再把绑果和收成工作里成千上万笔树记录一起下载，地图只拿今天的树记录。", "树的历史里，整个区块和整个园地的工作只读一次，看同一区的下一棵树不用再下载。", "修正：在列表模式导出彩色 Excel，不会再漏掉在日历图例里隐藏了的工作。"],
     'zh-Hant': ["時間線、彩色 Excel 導出和地圖「今天的工人」變快、省流量：不再把綁果和收成工作裏成千上萬筆樹記錄一起下載，地圖只拿今天的樹記錄。", "樹的歷史裏，整個區塊和整個園地的工作只讀一次，看同一區的下一棵樹不用再下載。", "修正：在列表模式導出彩色 Excel，不會再漏掉在日曆圖例裏隱藏了的工作。"],

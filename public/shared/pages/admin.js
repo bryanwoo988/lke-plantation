@@ -548,7 +548,7 @@
           <div class="fieldcol"><b>${esc(t('appearance'))}</b>${DPUI.themePicker()}</div>
           ${u.photo ? `<div class="row end"><button class="btn sm ghost" data-rmphoto>${esc(t('removePhoto'))}</button></div>` : ''}
           ${App.isMgmt() ? `<label class="fieldrow"><span><b>${esc(t('name'))}</b><small>${esc(u.name)}</small></span><button class="btn sm line" data-name>${icon('edit')}${esc(t('editName'))}</button></label>` : `<p class="muted sm">${esc(t('nameByMgmt'))}</p>`}</div>
-        <button class="btn line danger block" data-out>${icon('logout')}${esc(t('logout'))}</button>`;
+        <button class="btn line danger block gapt" data-out>${icon('logout')}${esc(t('logout'))}</button>`;
       $('[data-lang]', el).onchange = e => DP.setLang(e.target.value);
       DPUI.bindThemePicker(el, draw);
       $('.pav input', el).onchange = async e => {

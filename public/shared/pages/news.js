@@ -16,7 +16,7 @@
     App.keepState(() => ({tab: st.tab}));
     let news = [], posts = [];
     el.innerHTML = DPUI.mtitle(t('nav_news')) + `<div class="pagehead"><p>${esc(t('newsLead'))}</p>${canPost ? `<div class="row"><button class="btn line" data-post>${icon('camera')}${esc(t('newPost'))}</button><button class="btn primary" data-new>${icon('megaphone')}${esc(t('newAnnouncement'))}</button></div>` : ''}</div>
-      ${canPost ? `<div class="seg" data-tabs><button data-t="news">${esc(t('announcements'))}</button><button data-t="posts">${esc(t('sitePhotos'))}</button></div>` : ''}<div data-body></div>`;
+      ${canPost ? `<div class="seg gapb" data-tabs><button data-t="news">${esc(t('announcements'))}</button><button data-t="posts">${esc(t('sitePhotos'))}</button></div>` : ''}<div data-body></div>`;
     const on = (q, f) => { const b = $(q, el); if (b) b.onclick = f; };
     on('[data-new]', () => newsSheet()); on('[data-post]', () => postSheet());
     on('[data-tabs]', e => { const b = e.target.closest('[data-t]'); if (b) { st.tab = b.dataset.t; draw(); } });

@@ -1829,3 +1829,6 @@ dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
 .xper{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .xper b{min-width:120px;text-align:center;font-size:15px}
 .fieldcol > [data-seg]{align-self:flex-start;max-width:100%;flex-wrap:wrap}
+/* space between blocks that sit one under the other outside a .stack */
+.gapb{margin-bottom:14px}
+.gapt{margin-top:14px}

@@ -266,7 +266,7 @@
   }
   const curRel = () => { const c = (window.CHANGELOG || []).find(x => x.v === window.APP_VERSION); return c ? fmt.release(c) : ''; };
   App.releaseText = curRel;
-  App.changelogHtml = list => list.map(c => `<div class="card flat"><div class="card-h"><h3>v${esc(c.v)}</h3><span class="muted">${esc(fmt.release(c))}</span></div><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${(c.items[DP.lang] || c.items['zh-Hans'] || c.items.en || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  App.changelogHtml = list => '<div class="stack">' + list.map(c => `<div class="card flat"><div class="card-h"><h3>v${esc(c.v)}</h3><span class="muted">${esc(fmt.release(c))}</span></div><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">${(c.items[DP.lang] || c.items['zh-Hans'] || c.items.en || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('') + '</div>';
 
   // ---------- start-up ----------
   const root = document.getElementById('root');

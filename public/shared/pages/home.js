@@ -52,7 +52,7 @@
       if (mgr) {
         const td = all.filter(x => L.inRange(x, today, today)), by = {};
         td.forEach(x => DPLogic.taskSites(x).forEach(s => (by[s] = by[s] || []).push(x)));   // work in several gardens shows under each
-        h += `<div class="kpis three"><button class="kpi ${reviews ? 'warn' : ''}" data-go="tasks"><small>${icon('review')}${esc(t('waitingReview'))}</small><b class="num">${reviews}</b></button>
+        h += `<div class="kpis three gapb"><button class="kpi ${reviews ? 'warn' : ''}" data-go="tasks"><small>${icon('review')}${esc(t('waitingReview'))}</small><b class="num">${reviews}</b></button>
           <button class="kpi ${probs.length ? 'bad' : ''}" data-go="problems"><small>${icon('bug')}${esc(t('openProblems'))}</small><b class="num">${probs.length}</b></button>
           <button class="kpi" data-go="tasks"><small>${icon('tasks')}${esc(t('todayTasks'))}</small><b class="num">${td.filter(x => ['submitted', 'approved'].includes(x.status)).length}<small>/${td.length}</small></b></button></div>
           <div class="card"><div class="card-h"><h3>${icon('tasks')}${esc(t('todayProgress'))}</h3><button class="btn sm primary" data-go="newtask">${icon('plus')}${esc(t('newTask'))}</button></div>
@@ -82,7 +82,7 @@
       const r = L.ranking(list, [App.user], {points: App.settings.points || {}})[0] || {done: 0, trees: 0, points: 0, prunePerDay: 0, days: 0};
       const byDay = {}; list.forEach(x => (byDay[x.date] = byDay[x.date] || []).push(x));
       const days = Object.keys(byDay).sort().reverse();
-      $('[data-body]', el).innerHTML = `<div class="kpis"><div class="kpi"><small>${esc(t('tasksApproved'))}</small><b class="num">${r.done}</b></div><div class="kpi"><small>${esc(t('treesRecorded'))}</small><b class="num">${fmt.n(r.trees)}</b></div><div class="kpi"><small>${esc(t('points'))}</small><b class="num">${fmt.n(r.points)}</b></div><div class="kpi"><small>${esc(t('daysWorked'))}</small><b class="num">${r.days}</b></div></div>
+      $('[data-body]', el).innerHTML = `<div class="kpis gapb"><div class="kpi"><small>${esc(t('tasksApproved'))}</small><b class="num">${r.done}</b></div><div class="kpi"><small>${esc(t('treesRecorded'))}</small><b class="num">${fmt.n(r.trees)}</b></div><div class="kpi"><small>${esc(t('points'))}</small><b class="num">${fmt.n(r.points)}</b></div><div class="kpi"><small>${esc(t('daysWorked'))}</small><b class="num">${r.days}</b></div></div>
         ${days.length ? days.map(d => `<div class="sec-h"><h3>${esc(PC.dayLabel(d))}</h3></div><div class="card pad0 list">${byDay[d].map(tk => `<button class="li tap" data-work="${esc(tk.id)}"><span class="l-ic brand">${icon(PC.typeIcon(tk.type))}</span><span class="l-main"><b>${esc(App.typeName(tk.type))}</b><small>${esc(PC.taskWhere(tk))}</small></span><span class="l-end">${PC.statusPill(tk.status)}${icon('chevR')}</span></button>`).join('')}</div>`).join('') : `<div class="card">${empty('history', t('noRecords'))}</div>`}`;
       $$('[data-work]', el).forEach(b => b.onclick = () => App.go('work', {id: b.dataset.work}));
     }
