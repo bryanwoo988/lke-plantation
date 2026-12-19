@@ -3,3 +3,11 @@ pickLang	Choose your language	选择你的语言	Pilih bahasa anda
 treesToDo	Trees to do	要做的树	Pokok untuk dibuat
 nextTree	Next	下一棵	Seterusnya
 recentTrees	Just done	刚做过	Baru dibuat
+hGps	Records time and place	记下时间和位置	Rekod masa dan tempat
+hTreeSave	Save, then the next tree	保存，再做下一棵	Simpan, kemudian pokok seterusnya
+hAllDone	Press only when all are done; no trees can be added after	全部做完才按，按了不能再加树	Tekan bila semua siap; selepas itu tiada pokok boleh ditambah
+hSubmit	The manager will check	经理会检查	Pengurus akan menyemak
+hMgrTree	Save each tree when done; the manager finishes the work	每棵做完就保存，经理来完成	Simpan setiap pokok bila siap; pengurus akan menamatkan kerja
+hMgrBlock	Press start and finish; the manager finishes the work	按开始和结束，经理来完成	Tekan mula dan tamat; pengurus akan menamatkan kerja
+hNotSent	Not sent yet; please send again	还没送出，请再送一次	Belum dihantar; sila hantar semula
+hWaiting	Waiting for the manager's check	等经理检查	Menunggu semakan pengurus

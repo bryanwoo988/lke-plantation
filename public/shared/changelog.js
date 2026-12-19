@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.82', date: '2026-12-19', items: {
+    'zh-Hans': ["每种状态都有自己固定的图标：待做 ○、进行中 ▶、待审核 ⏳、已通过 ✓、已退回 ↩、已取消 ✕、逾期 ⏰，不用读字也认得出。", "几天的工作不再同时显示「进行中」和「待做」：日期改成带日历图标的「截止 …」小框。", "工作页上的长段小字说明改成图标加短句，例如「记下时间和位置」「保存，再做下一棵」。", "工作交出以后，计划树清单不再标「下一棵」。"],
+    'zh-Hant': ["每種狀態都有自己固定的圖標：待做 ○、進行中 ▶、待審覈 ⏳、已通過 ✓、已退回 ↩、已取消 ✕、逾期 ⏰，不用讀字也認得出。", "幾天的工作不再同時顯示「進行中」和「待做」：日期改成帶日曆圖標的「截止 …」小框。", "工作頁上的長段小字說明改成圖標加短句，例如「記下時間和位置」「保存，再做下一棵」。", "工作交出以後，計劃樹清單不再標「下一棵」。"],
+    en: ["Each state has its own fixed icon: to do ○, in progress ▶, waiting check ⏳, approved ✓, returned ↩, cancelled ✕, overdue ⏰ — recognisable without reading.", "Work of several days no longer shows \"in progress\" next to \"to do\": its dates are an outlined \"Due …\" chip with a calendar icon.", "Long small-print notes on the work page are now an icon and a few words, e.g. \"Records time and place\", \"Save, then the next tree\".", "After the work is sent in, the planned-tree list no longer marks a next tree."],
+    ms: ["Setiap status ada ikon tetapnya: belum ○, sedang dibuat ▶, menunggu semakan ⏳, diluluskan ✓, dikembalikan ↩, dibatalkan ✕, lewat ⏰ — dikenali tanpa membaca.", "Kerja beberapa hari tidak lagi menunjukkan \"sedang dibuat\" di sebelah \"belum\": tarikhnya kini cip \"Tamat …\" berbingkai dengan ikon kalendar.", "Nota panjang bertulisan kecil di halaman kerja kini ikon dan beberapa perkataan, cth. \"Rekod masa dan tempat\", \"Simpan, kemudian pokok seterusnya\".", "Selepas kerja dihantar, senarai pokok dirancang tidak lagi menanda pokok seterusnya."],
+  }},
   {v: '1.4.81', date: '2026-12-19', items: {
     'zh-Hans': ["树号：园代号固定显示在前面，只用数字键盘打号码，字更大。", "经理计划的树变成可以点的清单：做过的打勾，下一棵标黄；点一下就把号码填进表格（还要按保存）。", "表格里多了「刚做过」：你最近记录的 5 棵树，点一下就填进去。", "修好：计划树写「1-50」这样的范围时，以前会变成一棵错的树，现在会变成 1 到 50 每一棵。"],
     'zh-Hant': ["樹號：園代號固定顯示在前面，只用數字鍵盤打號碼，字更大。", "經理計劃的樹變成可以點的清單：做過的打勾，下一棵標黃；點一下就把號碼填進表格（還要按保存）。", "表格裏多了「剛做過」：你最近記錄的 5 棵樹，點一下就填進去。", "修好：計劃樹寫「1-50」這樣的範圍時，以前會變成一棵錯的樹，現在會變成 1 到 50 每一棵。"],

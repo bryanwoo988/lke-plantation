@@ -3,3 +3,11 @@ pickLang	Chọn ngôn ngữ của bạn
 treesToDo	Cây cần làm
 nextTree	Cây tiếp theo
 recentTrees	Vừa làm xong
+hGps	Ghi lại giờ và vị trí
+hTreeSave	Lưu, rồi làm cây tiếp theo
+hAllDone	Chỉ bấm khi làm xong hết; bấm rồi không thêm cây được
+hSubmit	Quản lý sẽ kiểm tra
+hMgrTree	Làm xong cây nào thì lưu cây đó; quản lý sẽ hoàn tất
+hMgrBlock	Bấm bắt đầu và kết thúc; quản lý sẽ hoàn tất
+hNotSent	Chưa gửi được; hãy gửi lại
+hWaiting	Đang chờ quản lý kiểm tra

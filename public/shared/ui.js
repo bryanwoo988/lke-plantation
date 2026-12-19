@@ -44,7 +44,6 @@
     hourglass: '<path d="M6 3h12M6 21h12"/><path d="M7.5 3v1.5a4.5 4.5 0 0 0 9 0V3M7.5 21v-1.5a4.5 4.5 0 0 1 9 0V21M12 9v6"/>',
     alarm: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4.5M12 16.8v.01M3.5 5.5 6.5 3M20.5 5.5 17.5 3"/>',
     calCheck: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/>',
-    speak: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.5a8 8 0 0 1 0 11"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
     edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',

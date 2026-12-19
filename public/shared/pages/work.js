@@ -43,7 +43,7 @@
         ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
         ${movedMe ? (() => { const m = (tk.moves || []).filter(x => x.by === me).pop(); return `<div class="note info movenote">${icon('move')}<span>${esc(t('youMoved', {s: App.siteName(m.site)}))}</span><a class="btn sm primary" href="#/work?id=${esc(m.to)}">${esc(t('openMoved'))}</a></div>`; })() : PC.moveNotes(tk, App.can('assign') ? 'task' : 'work')}
         ${(() => { const r = (tk.reminds || []).filter(x => (x.to || []).includes(me)).pop(); return r && editable ? `<div class="note amber">${icon('bell')}<span>${esc(t('remindFrom', {who: DP.uname(r.name) || App.userName(r.by), t: fmt.dt(r.at), msg: r.text || ''}))}</span></div>` : ''; })()}
-        ${tk.status === 'submitted' ? `<div class="note info">${icon('send')}<span>${esc(t('waitingCheck'))}</span></div>` : ''}
+        ${tk.status === 'submitted' ? `<div class="note info">${icon('hourglass')}<span>${esc(t('hWaiting'))}</span></div>` : ''}
         ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
         ${tk.note || (tk.plan || {}).amount ? `<div class="card instr"><div class="card-h"><h3>${icon('info')} ${esc(t('instructions'))}</h3></div>
           ${PC.noteHtml(tk, {cls: 'big-text'})}${(tk.plan || {}).amount ? `<p><b>${esc(t('planAmount'))}:</b> ${esc(tk.plan.amount)}</p>` : ''}</div>` : ''}
@@ -53,7 +53,7 @@
         ${ty.kind === 'tree' && PC.photoList(tk).some(x => !x.entry) ? `<div class="card"><div class="card-h"><h3>${icon('camera')} ${esc(t('otherPhotos'))}</h3></div>${PC.photos(tk, {del: editable, col: 'tasks', id: tk.id, only: 'loose'})}</div>` : ''}
         ${chat.html()}
         ${canMove ? `<button class="btn lg block movebtn" data-move>${icon('move')}${esc(t('moveBtn'))}</button>` : ''}
-        ${editable ? (canFinish(tk, ty) ? finishPart(tk, ty, v) : `<div class="note info">${icon('info')}<span>${esc(t(ty.kind === 'tree' ? 'mgrFinishes' : 'mgrFinishesBlock'))}</span></div>`) : ''}</div>`;
+        ${editable ? (canFinish(tk, ty) ? finishPart(tk, ty, v) : `<div class="note info">${icon(ty.kind === 'tree' ? 'tree' : 'play')}<span>${esc(t(ty.kind === 'tree' ? 'hMgrTree' : 'hMgrBlock'))}</span></div>`) : ''}</div>`;
       wire(ty, editable);
       restoreForm();
       chat.mount(el); if (chatJump) { chatJump = false; setTimeout(() => chat.focus(), 300); }
@@ -68,7 +68,7 @@
         ${editable ? (open ? `<div class="bigact running"><div><small>${esc(t('workingSince', {t: fmt.time(open.startAt)}))}</small><b data-elapsed>0:00:00</b></div>
             ${L.mode(ty, 'percent') !== 'off' ? `<div class="field"><span>${esc(t('howMuchDone'))}</span><div class="seg full" data-pct2>${[25, 50, 75, 100].map(n => `<button type="button" data-v="${n}">${n}%</button>`).join('')}</div></div>` : ''}
             <button class="btn danger lg block" data-finish>${icon('flag')}${esc(t('finish'))}</button></div>`
-          : `<button class="btn primary lg block bigbtn" data-start>${icon('play')}<span>${esc(t(ss.length ? 'startAgain' : 'start'))}<small>${esc(t('gpsNote'))}</small></span></button>`) : ''}
+          : `<button class="btn primary lg block bigbtn" data-start>${icon('play')}<span>${esc(t(ss.length ? 'startAgain' : 'start'))}<small>${icon('pin')}${esc(t('hGps'))}</small></span></button>`) : ''}
         ${ss.length ? `<div class="timeline" style="margin-top:14px">${ss.map(s => `<div class="tl"><span class="tl-ic">${icon(s.endAt ? 'check' : 'clock')}</span><div class="tl-b"><b>${esc(fmt.time(s.startAt))} – ${s.endAt ? esc(fmt.time(s.endAt)) : '…'}</b>
           ${PC.sessWho(s)}<small>${[s.percent != null ? s.percent + '%' : '', L.isOutside(tk, s.startBlock) ? esc(t('notInBlock')) : '', !s.startGps ? esc(t('noGps')) + (s.startGpsErr && s.startGpsErr !== 'nogps' ? ' (' + esc(t('gpsWhy_' + s.startGpsErr)) + ')' : '') : ''].filter(Boolean).join(' · ')}</small></div>${PC.sessPin(tk, s)}</div>`).join('')}</div>` : ''}
       </div>`;
@@ -78,7 +78,7 @@
     const PLAN_SHOW = 30;
     function planPart(tk, entries, editable) {
       const plan = tk.planTrees || []; if (!plan.length) return '';
-      const done = new Set(entries.map(e => e.tree)), n = plan.filter(id => done.has(id)).length, next = plan.find(id => !done.has(id));
+      const done = new Set(entries.map(e => e.tree)), n = plan.filter(id => done.has(id)).length, next = editable && plan.find(id => !done.has(id));
       const list = showPlan || plan.length <= PLAN_SHOW + 6 ? plan : plan.slice(0, PLAN_SHOW);
       const Tag = editable ? 'button type="button"' : 'span', End = editable ? 'button' : 'span';
       return `<div class="card plan"><div class="card-h"><h3>${icon('tree')} ${esc(t('treesToDo'))}</h3><span class="pill ${n === plan.length ? 'green' : 'brand'}">${n}/${plan.length}</span></div>
@@ -107,9 +107,9 @@
             ${rowUrl ? `<div class="rphoto"><img src="${esc(rowUrl)}" alt=""><button type="button" class="btn line sm" data-rpx>${icon('x')}${esc(t('treePhotoAgain'))}</button></div>`
               : `<label class="btn line lg block rpbtn">${icon('camera')}<span>${esc(t('treePhotoTake'))}</span><input type="file" accept="image/*" capture="environment" hidden data-rpin></label>`}</div>` : ''}
           <button class="btn primary lg block" data-rowsave>${icon('send')}${esc(t('treeSubmit'))}</button>
-          <p class="muted sm center-t" style="padding:2px 0 0">${esc(t('treeSubmitNote'))}</p>
+          <p class="hint mid">${icon('tree')}<span>${esc(t('hTreeSave'))}</span></p>
         </form>` : ''}
-        ${(() => { const fl = TaskOps.failedRows(tk.id); return fl.length ? `<div class="card"><div class="note red">${icon('warn')}<span>${esc(t('rowsRefusedNote'))}</span></div>
+        ${(() => { const fl = TaskOps.failedRows(tk.id); return fl.length ? `<div class="card"><div class="note red">${icon('cloudOff')}<span>${esc(t('hNotSent'))}</span></div>
           <div class="list">${fl.map(x => `<div class="li"><span class="l-ic red">${icon('tree')}</span><span class="l-main"><b>${esc(L.treeCode(x.row.tree))}</b><small>${esc(fmt.time(x.at))}${x.code ? ' · ' + esc(t('errCode', {c: x.code})) : ''}</small></span>
             <button class="btn sm primary" data-rretry="${esc(x.eid)}">${esc(t('sendAgain'))}</button><button class="btn ghost sm ico" data-rdrop="${esc(x.eid)}" aria-label="${esc(t('delete'))}">${icon('trash')}</button></div>`).join('')}</div></div>` : ''; })()}
         <div class="card pad0"><div class="card-h"><h3>${esc(t('rowsDone'))}</h3><span class="pill">${mine.length}</span>${others && myN ? `<span class="pill">${esc(t('myTreesN', {n: myN}))}</span>` : ''}${mine.some(e => e.date === DP.today()) ? `<span class="pill green">${esc(t('treesToday', {n: mine.filter(e => e.date === DP.today()).length}))}</span>` : ''}${f('count') !== 'off' ? `<span class="pill brand">${esc(t('totalFruits', {n: fmt.n(total)}))}</span>` : ''}</div>
@@ -123,10 +123,10 @@
     function finishPart(tk, ty, v) {
       const fs = (L.TASK_FIELDS[ty.kind] || []).filter(f => !['photo', 'percent'].includes(f) && L.mode(ty, f) !== 'off');
       const tree = ty.kind === 'tree' && !tk.movedFrom;
-      return `<form class="card stack submitform" novalidate><div class="card-h"><h3>${icon(tree ? 'check' : 'send')} ${esc(t(tree ? 'allTreesDone' : 'sendForCheck'))}</h3></div>${tree ? `<p class="muted">${esc(t('allTreesDoneNote'))}</p>` : ''}
+      return `<form class="card stack submitform" novalidate><div class="card-h"><h3>${icon(tree ? 'check' : 'send')} ${esc(t(tree ? 'allTreesDone' : 'sendForCheck'))}</h3></div>${tree ? `<p class="hint">${icon('flag')}<span>${esc(t('hAllDone'))}</span></p>` : ''}
         ${TaskInputs(ty, fs, L.customOf(ty).filter(c => c.mode !== 'off'), {...v, product: v.product ?? (tk.plan || {}).product ?? ''}, f => L.mode(ty, f) === 'required')}
         ${L.mode(ty, 'mats') !== 'off' ? '<div data-wmats></div>' : ''}
-        <p class="muted">${esc(t('submitNote'))}</p>
+        <p class="hint">${icon('eye')}<span>${esc(t('hSubmit'))}</span></p>
         <button class="btn primary lg block" data-submit>${icon(tree ? 'check' : 'send')}${esc(t(tree ? 'finishTask' : 'submit'))}</button></form>`;
     }
     // keep what was typed when the screen redraws
