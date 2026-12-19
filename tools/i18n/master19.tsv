@@ -1,0 +1,9 @@
+# 1.4.76: video in chats (30 s, kept 90 days)
+chatVideoMsg	sent a video	发了一段视频	menghantar video
+addMedia	Photo or video	照片或视频	Gambar atau video
+chatVideoLong	Videos can be 30 seconds at most. Trim it in your Photos app first.	视频最长 30 秒，请先在相册里剪短再发。	Video paling lama 30 saat. Potong dahulu dalam aplikasi Foto.
+chatVideoBig	This video is too big (100 MB at most).	这个视频太大（最多 100MB）。	Video ini terlalu besar (paling banyak 100 MB).
+chatVideoBad	This video can't be opened.	这个视频打不开。	Video ini tidak dapat dibuka.
+chatVideoExp	Video expired (videos are kept 90 days)	视频已过期（视频只保留 90 天）	Video tamat tempoh (video disimpan 90 hari)
+chatVideoWait	Video uploading…	视频上传中…	Video sedang dimuat naik…
+chatMaxVd	At most {n} videos at a time.	一次最多 {n} 段视频。	Paling banyak {n} video sekali.

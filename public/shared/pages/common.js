@@ -676,7 +676,23 @@
     const showOrig = {}, trBusy = {}, trSame = {};
     // voice: rec = the recording going on; player = the message playing now (one at a time)
     let rec = null, player = null;
-    const MAXPH = 10;
+    const MAXPH = 10, MAXVD = 3, VD_SEC = 30, VD_MB = 100;
+    // video (Bryan 12-19): 30 seconds at most, sent like a voice message (kept on the phone until it is up); the server
+    // takes the file away after 90 days. video = {id, url, path, mime, dur, w, h, poster (a small picture, data url)}
+    const vidMeta = file => new Promise((res, rej) => {
+      const v = document.createElement('video'), url = URL.createObjectURL(file); let done = false;
+      const end = (ok, x) => { if (done) return; done = true; clearTimeout(tm); try { v.removeAttribute('src'); v.load(); } catch (e) {} URL.revokeObjectURL(url); ok ? res(x) : rej(x); };
+      const tm = setTimeout(() => end(false, new Error('video')), 15000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.onloadedmetadata = () => { const d = v.duration; if (!isFinite(d) || !d) return end(false, new Error('video')); if (d > VD_SEC + 0.6) return end(true, {dur: d, long: true}); try { v.currentTime = Math.min(0.3, d / 3); } catch (e) { end(true, {dur: d, w: v.videoWidth, h: v.videoHeight, poster: ''}); } };
+      v.onseeked = () => {
+        let poster = '';
+        try { const k = Math.min(1, 360 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); poster = c.toDataURL('image/jpeg', 0.6); } catch (e) {}
+        end(true, {dur: v.duration, w: v.videoWidth, h: v.videoHeight, poster: poster.length < 200000 ? poster : ''});
+      };
+      v.onerror = () => end(false, new Error('video'));
+      v.src = url;
+    });
     const dropFile = i => { for (const f of (i == null ? files : [files[i]])) try { URL.revokeObjectURL(f.url); } catch (e) {} if (i == null) files = []; else files.splice(i, 1); };
     App.keep(() => dropFile());
     App.keep(DPStore.watch(COL, l => { msgs = l.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); paint(); }, {where: [[KEY, '==', taskId], ...(o.where || [])]}, () => { msgs = msgs || []; paint(); }));
@@ -729,13 +745,20 @@
       return `<div class="cm-vc"><button type="button" class="cm-play" data-cmplay aria-label="${esc(t('chatPlay'))}">${icon(on && !a.paused ? 'pause' : 'play')}</button>
         <span class="cm-bar" data-cmseek><i style="width:${pct}%"></i></span><span class="cm-dur">${mmss(on && a.currentTime ? a.currentTime : dur)}</span></div>`;
     };
+    const videoHtml = m => {
+      const v = m.video || {}, ar = v.w && v.h ? `aspect-ratio:${v.w}/${v.h}` : 'aspect-ratio:16/9';
+      if (v.exp) return `<div class="cm-vd exp">${icon('video')}<span>${esc(t('chatVideoExp'))}</span></div>`;
+      const src = v.url || DPPhotos.srcNow(v.id);
+      if (!src) return `<div class="cm-vd wait" style="${ar}">${v.poster ? `<img src="${esc(v.poster)}" alt="">` : ''}<span>${icon('clock')}${esc(t('chatVideoWait'))}</span></div>`;
+      return `<div class="cm-vd" style="${ar}"><video data-cmvd="${esc(m.id)}" src="${esc(src)}"${v.poster ? ` poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video></div>`;
+    };
     const bubble = m => {
       const mine = m.by === me(), ps = m.gone ? [] : photoList(m);
       const head = mine ? '' : `<b class="cm-n">${esc(nameOf(m.by, m.name))}</b>`;
       if (m.gone) return `<div class="cm gone${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}<p>${icon('x')} ${esc(t('chatGone'))}</p><small>${esc(fmt.dt(m.at))}</small></div>`;
       return `<div class="cm${mine ? ' mine' : ''}${selId === m.id ? ' sel' : ''}" data-cm="${esc(m.id)}">${head}
         ${ps.length ? `<div class="cm-ph${ps.length > 1 ? ' many' : ''}">${ps.map(p => { const src = C.photoSrc(p); return `<button type="button" class="cm-img" data-cmph="${esc(p.id)}">${src ? `<img src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}</button>`; }).join('')}</div>` : ''}
-        ${m.voice ? voiceHtml(m) : ''}${m.text ? textHtml(m, mine) : ''}<small>${m.edited ? `<i>${esc(t('chatEdited'))}</i>` : ''}${esc(fmt.dt(m.at))}${mine ? tick(m) : ''}</small>${rxLine(m)}</div>`;
+        ${m.voice ? voiceHtml(m) : ''}${m.video ? videoHtml(m) : ''}${m.text ? textHtml(m, mine) : ''}<small>${m.edited ? `<i>${esc(t('chatEdited'))}</i>` : ''}${esc(fmt.dt(m.at))}${mine ? tick(m) : ''}</small>${rxLine(m)}</div>`;
     };
     const html = () => {
       const l = msgs || [], shown = showAll ? l : l.slice(-60);
@@ -744,8 +767,8 @@
         <div class="cmwrap"><div class="cms">${msgs === null ? '<div class="spin"></div>' : l.length ? shown.map(bubble).join('') : `<p class="muted sm">${esc(t('chatEmpty'))}</p>`}</div>${newBelow ? `<button type="button" class="cm-new" data-cmnew>${esc(t('chatNew'))} ${icon('chevD')}</button>` : ''}</div>
         <form class="cmform${draft.trim() || files.length ? ' has' : ''}${rec ? ' rec' : ''}" novalidate>${rec ? `<div class="cmrow cmrec"><button type="button" class="btn line ico" data-cmrx0 aria-label="${esc(t('cancel'))}">${icon('trash')}</button>
           <span class="cm-recl"><i class="cm-dot"></i>${esc(t('chatRecording'))} <b data-recT>${mmss((Date.now() - rec.start) / 1000)}</b><small>${esc(t('chatRecMax'))}</small></span>
-          <button type="button" class="btn primary ico" data-cmrsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div>` : ''}${files.length ? `<div class="cmfiles">${files.map((f, i) => `<span class="cmfile"><img src="${esc(f.url)}" alt=""><button type="button" class="phx" data-cmfx="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}</div>` : ''}
-          <div class="cmrow"><label class="btn line ico cmcam" aria-label="${esc(t('addPhoto'))}">${icon('camera')}<input type="file" accept="image/*" multiple hidden data-cmin></label>
+          <button type="button" class="btn primary ico" data-cmrsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div>` : ''}${files.length ? `<div class="cmfiles">${files.map((f, i) => `<span class="cmfile${f.vd ? ' vd' : ''}">${f.vd ? `${f.vd.poster ? `<img src="${esc(f.vd.poster)}" alt="">` : '<i class="cmvd0"></i>'}<b class="cmvdt">${icon('video')}${mmss(f.vd.dur)}</b>` : `<img src="${esc(f.url)}" alt="">`}<button type="button" class="phx" data-cmfx="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}</div>` : ''}
+          <div class="cmrow"><label class="btn line ico cmcam" aria-label="${esc(t('addMedia'))}">${icon('camera')}<input type="file" accept="image/*,video/*" multiple hidden data-cmin></label>
           <textarea name="cm" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}">${esc(draft)}</textarea>
           <button class="btn primary ico cm-send" data-cmsend${sending ? ' disabled' : ''} aria-label="${esc(t('chatSend'))}">${icon('send')}</button>
           <button type="button" class="btn primary ico cm-mic" data-cmmic aria-label="${esc(t('chatMic'))}">${icon('mic')}</button></div></form></div>`;
@@ -754,8 +777,12 @@
     const keepPos = () => { const b = cmsBox(); if (b && b.clientHeight) pos = {top: b.scrollTop, end: b.scrollHeight - b.scrollTop - b.clientHeight < 40}; };
     const toBottom = () => { const b = cmsBox(); if (b) b.scrollTop = b.scrollHeight; };
     let lastCount = -1;
+    let paintLater = false;
+    const vdBusy = box => [...box.querySelectorAll('video')].some(v => !v.paused || v.webkitDisplayingFullscreen || document.fullscreenElement === v);
     function paint() {
       const box = root && root.querySelector('[data-chat]'); if (!box) return;
+      if (vdBusy(box)) { paintLater = true; return; }   // a new message or "seen" would stop the video: drawn when it stops
+      paintLater = false;
       const ta = box.querySelector('textarea'), focused = ta && document.activeElement === ta;
       // keep the reader's place: go to the bottom only when they were there already or just sent; a message coming in
       // while they read further up shows "new messages ↓" instead of pulling the list away
@@ -831,7 +858,7 @@
         if (id === 'edit') return editSheet(m);
         if (id === 'seen') return seenSheet(m);
         if (id === 'del' && await ask(t('chatDelAsk'), {danger: true, ok: t('delete')}))
-          DPStore.set(COL, m.id, {gone: true, text: '', photos: DPStore.del(), ph: DPStore.del(), rx: DPStore.del(), edited: DPStore.del(), voice: DPStore.del(), vc: DPStore.del(), tr: DPStore.del(), trOf: DPStore.del(), src: DPStore.del()}).catch(() => toast(t('saveFail'), true));
+          DPStore.set(COL, m.id, {gone: true, text: '', photos: DPStore.del(), ph: DPStore.del(), rx: DPStore.del(), edited: DPStore.del(), voice: DPStore.del(), vc: DPStore.del(), video: DPStore.del(), vd: DPStore.del(), tr: DPStore.del(), trOf: DPStore.del(), src: DPStore.del()}).catch(() => toast(t('saveFail'), true));
       });
       if (!mm) return;
       selId = m.id; markSel();
@@ -889,6 +916,13 @@
       } catch (e) { return toast(t('chatFail'), true); }
       sentNow = true; paint();
     }
+    async function sendVideo(f) {
+      const id = DP.newId(), vid = DP.newId(), type = f.file.type || 'video/mp4', ext = /quicktime/.test(type) ? 'mov' : /webm/.test(type) ? 'webm' : 'mp4';
+      const path = `videos/${new Date().getFullYear()}/${COL}/${id}/${vid}.${ext}`, d = f.vd;
+      await DPStore.set(COL, id, {[KEY]: taskId, ...EXTRA, by: me(), name: App.user.name || '', at: Date.now(), text: '', vd: true,
+        video: {id: vid, url: '', path, mime: type, dur: Math.round(d.dur * 10) / 10, w: d.w || 0, h: d.h || 0, size: f.file.size, poster: d.poster || ''}});
+      DPPhotos.queueFile({id: vid, col: COL, docId: id, path, blob: f.file, type, field: 'video'}).catch(() => toast(t('chatFail'), true));
+    }
     // ---- play ----
     const vcBox = id => root && root.querySelector(`[data-cm="${CSS.escape(id)}"] .cm-vc`);
     function showPlay() {
@@ -921,6 +955,7 @@
     function wire() {
       const box = root && root.querySelector('[data-chat]'); if (!box) return;
       C.fillWaiting(box);
+      box.querySelectorAll('video[data-cmvd]').forEach(v => { const go = () => { if (paintLater) setTimeout(() => { if (paintLater) paint(); }, 50); }; ['pause', 'ended', 'webkitendfullscreen'].forEach(k => v.addEventListener(k, go)); });
       const ta = box.querySelector('textarea');
       const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
       const form = box.querySelector('.cmform');
@@ -931,10 +966,21 @@
       ta.onfocus = () => { typing = true; }; ta.onblur = () => { setTimeout(() => { if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest('[data-chat]')) typing = false; }, 0); };
       const all = box.querySelector('[data-cmall]'); if (all) all.onclick = () => { showAll = true; paint(); };
       box.querySelector('[data-cmin]').onchange = e => {
-        const add = [...(e.target.files || [])]; e.target.value = ''; if (!add.length) return;
-        const room = MAXPH - files.length; if (add.length > room) toast(t('chatMaxPh', {n: MAXPH}), true);
+        const pick = [...(e.target.files || [])]; e.target.value = ''; if (!pick.length) return;
+        const isVd = f => /^video\//.test(f.type) || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name || '');
+        const add = pick.filter(f => !isVd(f)), vds = pick.filter(isVd);
+        const room = MAXPH - files.filter(x => !x.vd).length; if (add.length > room) toast(t('chatMaxPh', {n: MAXPH}), true);
         for (const f of add.slice(0, Math.max(0, room))) { let url = ''; try { url = URL.createObjectURL(f); } catch (er) {} files.push({file: f, url}); }
-        paint();
+        if (add.length) paint();
+        (async () => {
+          for (const f of vds) {
+            if (files.filter(x => x.vd).length >= MAXVD) { toast(t('chatMaxVd', {n: MAXVD}), true); break; }
+            if (f.size > VD_MB * 1024 * 1024) { toast(t('chatVideoBig'), true); continue; }
+            let d; try { d = await vidMeta(f); } catch (er) { toast(t('chatVideoBad'), true); continue; }
+            if (d.long) { toast(t('chatVideoLong'), true); continue; }
+            files.push({file: f, url: '', vd: d}); paint();
+          }
+        })();
       };
       box.querySelectorAll('[data-cmfx]').forEach(b => b.onclick = () => { dropFile(+b.dataset.cmfx); paint(); });
       // messages: a photo opens the viewer, the emoji line lists who; anything else on a message opens its menu (tap, hold or right-click)
@@ -943,18 +989,19 @@
       const nb = box.querySelector('[data-cmnew]'); if (nb) nb.onclick = () => { newBelow = false; nb.remove(); toBottom(); keepPos(); };
       const stop = () => { clearTimeout(hold); hold = null; };
       cms.addEventListener('pointerdown', e => {
-        const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmrx],[data-cmplay],[data-cmseek],[data-cmtr]')) return;   // holding a photo opens the menu too (a photo-only message has nothing else)
+        const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmrx],[data-cmplay],[data-cmseek],[data-cmtr],[data-cmvd]')) return;   // holding a photo opens the menu too (a photo-only message has nothing else)
         sx = e.clientX; sy = e.clientY; stop();
         hold = setTimeout(() => { hold = null; if (Date.now() < swallow) return; swallow = Date.now() + 800; if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} openMenu(b, find(b.dataset.cm)); }, 450);
       });
       cms.addEventListener('pointermove', e => { if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop(); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => cms.addEventListener(k, stop));
-      cms.addEventListener('contextmenu', e => { const b = e.target.closest('[data-cm]'); if (!b) return; e.preventDefault(); stop(); if (Date.now() < swallow) return; swallow = Date.now() + 800; openMenu(b, find(b.dataset.cm)); });
+      cms.addEventListener('contextmenu', e => { const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmvd]')) return; e.preventDefault(); stop(); if (Date.now() < swallow) return; swallow = Date.now() + 800; openMenu(b, find(b.dataset.cm)); });
       cms.addEventListener('click', e => {
         const ph = e.target.closest('[data-cmph]'), rx = e.target.closest('[data-cmrx]'), b = e.target.closest('[data-cm]');
         if (!b) return;
         const m = find(b.dataset.cm); if (!m) return;
         if (Date.now() < swallow) return;   // the click that ends a hold
+        if (e.target.closest('[data-cmvd],.cm-vd')) return;   // the video's own controls
         if (e.target.closest('[data-cmplay]')) return play(m);
         const sk = e.target.closest('[data-cmseek]'); if (sk) return seek(m, sk, e);
         const tb = e.target.closest('[data-cmtr]'); if (tb) return trClick(m, tb.dataset.cmtr);
@@ -966,10 +1013,11 @@
         e.preventDefault();
         const text = ta.value.trim(); if (!text && !files.length) return ta.focus();
         if (sending) return;
-        const id = DP.newId(), fs = files.map(x => x.file); sending = true;
+        const id = DP.newId(), fs = files.filter(x => !x.vd).map(x => x.file), vds = files.filter(x => x.vd); sending = true;
         try {
-          await DPStore.set(COL, id, {[KEY]: taskId, ...EXTRA, by: me(), name: App.user.name || '', at: Date.now(), text, ...(fs.length ? {ph: true} : {})});
-          if (fs.length) (async () => { for (const f of fs) await DPPhotos.add(COL, id, f).catch(() => toast(t('photoFail'), true)); })();   // in order, in the background, also without signal   // uploads in the background, also without signal
+          if (text || fs.length) await DPStore.set(COL, id, {[KEY]: taskId, ...EXTRA, by: me(), name: App.user.name || '', at: Date.now(), text, ...(fs.length ? {ph: true} : {})});
+          if (fs.length) (async () => { for (const f of fs) await DPPhotos.add(COL, id, f).catch(() => toast(t('photoFail'), true)); })();   // in order, in the background, also without signal
+          for (const f of vds) await sendVideo(f);   // each video is a message of its own
         } catch (er) { sending = false; return toast(t('chatFail'), true); }
         sending = false; draft = ''; dropFile(); ta.value = ''; sentNow = true; paint();
       };

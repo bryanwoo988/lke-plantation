@@ -1,0 +1,9 @@
+# 1.4.76: video in chats
+chatVideoMsg	भिडियो पठायो
+addMedia	फोटो वा भिडियो
+chatVideoLong	भिडियो बढीमा ३० सेकेन्डको हुनुपर्छ। पहिले फोटो एपमा छोट्याउनुहोस्।
+chatVideoBig	यो भिडियो धेरै ठूलो छ (बढीमा १०० MB)।
+chatVideoBad	यो भिडियो खोल्न सकिएन।
+chatVideoExp	भिडियोको म्याद सकियो (भिडियो ९० दिन राखिन्छ)
+chatVideoWait	भिडियो अपलोड हुँदैछ…
+chatMaxVd	एक पटकमा बढीमा {n} भिडियो।

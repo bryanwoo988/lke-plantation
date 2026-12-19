@@ -130,20 +130,20 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.by == uid() && request.resource.data.task is string &&
         request.resource.data.at is number && request.resource.data.at < request.time.toMillis() + 600000 &&
         request.resource.data.text is string && request.resource.data.text.size() <= 1000 &&
-        (request.resource.data.text.size() > 0 || request.resource.data.get('ph', false) == true || request.resource.data.get('vc', false) == true) &&
+        (request.resource.data.text.size() > 0 || request.resource.data.get('ph', false) == true || request.resource.data.get('vc', false) == true || request.resource.data.get('vd', false) == true) &&
         request.resource.data.get('gone', false) == false && !('tr' in request.resource.data) && chatOk(request.resource.data.task);
       allow update: if signedIn() && (
         // the photo's / voice's address once it is uploaded
-        (resource.data.by == uid() && resource.data.get('gone', false) != true && onlyChanges(['photos', 'voice'])) ||
+        (resource.data.by == uid() && resource.data.get('gone', false) != true && onlyChanges(['photos', 'voice', 'video'])) ||
         // edit own text within 15 minutes (a minute more for slow phones)
         (resource.data.by == uid() && resource.data.get('gone', false) != true && onlyChanges(['text', 'edited']) &&
           request.resource.data.text is string && request.resource.data.text.size() <= 1000 &&
-          (request.resource.data.text.size() > 0 || resource.data.get('ph', false) == true || resource.data.get('vc', false) == true) &&
+          (request.resource.data.text.size() > 0 || resource.data.get('ph', false) == true || resource.data.get('vc', false) == true || resource.data.get('vd', false) == true) &&
           request.time.toMillis() - resource.data.at < 960000) ||
         // delete own: the message stays as "deleted", its words and photos go
-        (resource.data.by == uid() && onlyChanges(['gone', 'text', 'photos', 'ph', 'rx', 'edited', 'voice', 'vc', 'tr', 'trOf', 'src']) &&
+        (resource.data.by == uid() && onlyChanges(['gone', 'text', 'photos', 'ph', 'rx', 'edited', 'voice', 'vc', 'video', 'vd', 'tr', 'trOf', 'src']) &&
           request.resource.data.gone == true && request.resource.data.text == '' && !('photos' in request.resource.data) &&
-          !('voice' in request.resource.data) && !('tr' in request.resource.data)) ||
+          !('voice' in request.resource.data) && !('video' in request.resource.data) && !('tr' in request.resource.data)) ||
         // emoji
         (resource.data.get('gone', false) != true && onlyChanges(['rx']) && rxOk() && chatOk(resource.data.task)));
       allow delete: if false;
@@ -177,17 +177,17 @@ service cloud.firestore {
         dmOk(request.resource.data.dm, request.resource.data.members) &&
         request.resource.data.at is number && request.resource.data.at < request.time.toMillis() + 600000 &&
         request.resource.data.text is string && request.resource.data.text.size() <= 1000 &&
-        (request.resource.data.text.size() > 0 || request.resource.data.get('ph', false) == true || request.resource.data.get('vc', false) == true) &&
+        (request.resource.data.text.size() > 0 || request.resource.data.get('ph', false) == true || request.resource.data.get('vc', false) == true || request.resource.data.get('vd', false) == true) &&
         request.resource.data.get('gone', false) == false && !('tr' in request.resource.data);
       allow update: if signedIn() && uid() in resource.data.members && (
-        (resource.data.by == uid() && resource.data.get('gone', false) != true && onlyChanges(['photos', 'voice'])) ||
+        (resource.data.by == uid() && resource.data.get('gone', false) != true && onlyChanges(['photos', 'voice', 'video'])) ||
         (resource.data.by == uid() && resource.data.get('gone', false) != true && onlyChanges(['text', 'edited']) &&
           request.resource.data.text is string && request.resource.data.text.size() <= 1000 &&
-          (request.resource.data.text.size() > 0 || resource.data.get('ph', false) == true || resource.data.get('vc', false) == true) &&
+          (request.resource.data.text.size() > 0 || resource.data.get('ph', false) == true || resource.data.get('vc', false) == true || resource.data.get('vd', false) == true) &&
           request.time.toMillis() - resource.data.at < 960000) ||
-        (resource.data.by == uid() && onlyChanges(['gone', 'text', 'photos', 'ph', 'rx', 'edited', 'voice', 'vc', 'tr', 'trOf', 'src']) &&
+        (resource.data.by == uid() && onlyChanges(['gone', 'text', 'photos', 'ph', 'rx', 'edited', 'voice', 'vc', 'video', 'vd', 'tr', 'trOf', 'src']) &&
           request.resource.data.gone == true && request.resource.data.text == '' && !('photos' in request.resource.data) &&
-          !('voice' in request.resource.data) && !('tr' in request.resource.data)) ||
+          !('voice' in request.resource.data) && !('video' in request.resource.data) && !('tr' in request.resource.data)) ||
         (resource.data.get('gone', false) != true && onlyChanges(['rx']) && rxOk()));
       allow delete: if false;
     }

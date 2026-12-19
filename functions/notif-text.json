@@ -2,6 +2,7 @@
  "bn": {
   "brand": "LKE ডুরিয়ান বাগান",
   "chatPhotoMsg": "একটি ছবি পাঠিয়েছেন",
+  "chatVideoMsg": "একটি ভিডিও পাঠিয়েছে",
   "chatVoiceMsg": "একটি ভয়েস বার্তা পাঠিয়েছে",
   "chg_add": "{v} যোগ হয়েছে",
   "chg_block": "ব্লক {v}",
@@ -65,6 +66,7 @@
  "en": {
   "brand": "LKE Durian Farm",
   "chatPhotoMsg": "sent a photo",
+  "chatVideoMsg": "sent a video",
   "chatVoiceMsg": "sent a voice message",
   "chg_add": "added {v}",
   "chg_block": "block {v}",
@@ -128,6 +130,7 @@
  "id": {
   "brand": "Kebun Durian LKE",
   "chatPhotoMsg": "mengirim foto",
+  "chatVideoMsg": "mengirim video",
   "chatVoiceMsg": "mengirim pesan suara",
   "chg_add": "ditambah {v}",
   "chg_block": "blok {v}",
@@ -191,6 +194,7 @@
  "km": {
   "brand": "ចម្ការធូរេន LKE",
   "chatPhotoMsg": "បានផ្ញើរូបថត",
+  "chatVideoMsg": "បានផ្ញើវីដេអូ",
   "chatVoiceMsg": "បានផ្ញើសារជាសំឡេង",
   "chg_add": "បន្ថែម {v}",
   "chg_block": "ប្លុក {v}",
@@ -254,6 +258,7 @@
  "ms": {
   "brand": "Ladang Durian LKE",
   "chatPhotoMsg": "menghantar foto",
+  "chatVideoMsg": "menghantar video",
   "chatVoiceMsg": "menghantar mesej suara",
   "chg_add": "tambah {v}",
   "chg_block": "blok {v}",
@@ -317,6 +322,7 @@
  "my": {
   "brand": "LKE ဒူးရင်းခြံ",
   "chatPhotoMsg": "ဓာတ်ပုံ ပို့သည်",
+  "chatVideoMsg": "ဗီဒီယို ပို့ခဲ့သည်",
   "chatVoiceMsg": "အသံမက်ဆေ့ချ် ပို့ခဲ့သည်",
   "chg_add": "{v} ထည့်သည်",
   "chg_block": "ကွက် {v}",
@@ -380,6 +386,7 @@
  "ne": {
   "brand": "LKE डुरियन बगैंचा",
   "chatPhotoMsg": "फोटो पठाउनुभयो",
+  "chatVideoMsg": "भिडियो पठायो",
   "chatVoiceMsg": "भ्वाइस सन्देश पठायो",
   "chg_add": "{v} थपियो",
   "chg_block": "ब्लक {v}",
@@ -443,6 +450,7 @@
  "th": {
   "brand": "สวนทุเรียน LKE",
   "chatPhotoMsg": "ส่งรูปภาพ",
+  "chatVideoMsg": "ส่งวิดีโอ",
   "chatVoiceMsg": "ส่งข้อความเสียง",
   "chg_add": "เพิ่ม {v}",
   "chg_block": "แปลง {v}",
@@ -506,6 +514,7 @@
  "vi": {
   "brand": "Vườn sầu riêng LKE",
   "chatPhotoMsg": "đã gửi một ảnh",
+  "chatVideoMsg": "đã gửi một video",
   "chatVoiceMsg": "đã gửi tin nhắn thoại",
   "chg_add": "thêm {v}",
   "chg_block": "lô {v}",
@@ -569,6 +578,7 @@
  "zh-Hans": {
   "brand": "LKE 榴莲园",
   "chatPhotoMsg": "发了一张照片",
+  "chatVideoMsg": "发了一段视频",
   "chatVoiceMsg": "发了一段语音",
   "chg_add": "加了 {v}",
   "chg_block": "区块改为 {v}",
@@ -632,6 +642,7 @@
  "zh-Hant": {
   "brand": "LKE 榴蓮園",
   "chatPhotoMsg": "發了一張照片",
+  "chatVideoMsg": "發了一段視頻",
   "chatVoiceMsg": "發了一段語音",
   "chg_add": "加了 {v}",
   "chg_block": "區塊改爲 {v}",

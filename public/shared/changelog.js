@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.76', date: '2026-12-19', items: {
+    'zh-Hans': ["聊天可以发视频：私聊和工作聊天都可以，每段最长 30 秒，视频保存 90 天后自动删除（消息会留着，显示「视频已过期」）。", "私聊：发出的消息在送到后会马上从时钟变成勾。"],
+    'zh-Hant': ["聊天可以發視頻：私聊和工作聊天都可以，每段最長 30 秒，視頻保存 90 天后自動刪除（消息會留着，顯示「視頻已過期」）。", "私聊：發出的消息在送到後會馬上從時鐘變成勾。"],
+    en: ["Chats can send videos: in private chats and task chats, up to 30 seconds each. Videos are kept for 90 days, then deleted (the message stays and says the video has expired).", "Private chats: a sent message now turns from a clock into a tick as soon as it is delivered."],
+    ms: ["Sembang boleh hantar video: dalam sembang peribadi dan sembang kerja, sehingga 30 saat setiap satu. Video disimpan 90 hari, kemudian dipadam (mesej kekal dan menunjukkan video sudah tamat tempoh).", "Sembang peribadi: mesej yang dihantar kini bertukar dari jam ke tanda semak sebaik sahaja sampai."],
+  }},
   {v: '1.4.75', date: '2026-12-19', items: {
     'zh-Hans': ["登录页：在较矮的手机上，照片放大了一点，「LKE GROUP」大楼更大、更靠右下角。"],
     'zh-Hant': ["登錄頁：在較矮的手機上，照片放大了一點，「LKE GROUP」大樓更大、更靠右下角。"],

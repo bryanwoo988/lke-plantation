@@ -87,7 +87,7 @@ const BG = {
     const cfg = await BG.cfg(); if (!cfg || !cfg.apiKey || !cfg.bucket) return;
     const db = await BG.open('dp-photos', 1, r => r.result.createObjectStore('q', {keyPath: 'id'}));
     try {
-      const all = (await BG.req(db.transaction('q').objectStore('q').getAll())).filter(x => !x.url && x.blob && x.path);
+      const all = (await BG.req(db.transaction('q').objectStore('q').getAll())).filter(x => !x.url && x.blob && x.path && !/^videos\//.test(x.path));   // videos (big) go up while the app is open
       if (!all.length) return;
       const tok = await BG.token(cfg); if (!tok) return;
       for (const it of all) {

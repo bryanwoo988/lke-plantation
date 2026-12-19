@@ -1,0 +1,9 @@
+# 1.4.76: video in chats
+chatVideoMsg	mengirim video
+addMedia	Foto atau video
+chatVideoLong	Video paling lama 30 detik. Potong dulu di aplikasi Foto.
+chatVideoBig	Video ini terlalu besar (maksimal 100 MB).
+chatVideoBad	Video ini tidak bisa dibuka.
+chatVideoExp	Video kedaluwarsa (video disimpan 90 hari)
+chatVideoWait	Video sedang diunggah…
+chatMaxVd	Maksimal {n} video sekaligus.

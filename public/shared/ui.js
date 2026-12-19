@@ -34,6 +34,7 @@
     pause: '<path d="M8 5v14M16 5v14"/>',
     mic: '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/>',
         check2: '<path d="m1.5 12.5 4.5 4.5L15.5 7.5"/><path d="m11 16.5.5.5L21 7.5"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/>',
     play: '<path d="M7 4.5v15l12-7.5z"/>', flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',

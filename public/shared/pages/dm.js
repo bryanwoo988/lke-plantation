@@ -20,7 +20,7 @@
   const when = at => { if (!at) return ''; return DP.today() === new Date(at - new Date(at).getTimezoneOffset() * 60e3).toISOString().slice(0, 10) ? fmt.time(at) : fmt.dt(at); };
   const lastText = d => {
     const l = d.last || {}; if (!l.by) return '';
-    const txt = l.gone ? t('chatGone') : (l.by !== me() && l.tr && l.tr[DP.lang]) || l.text || (l.vc ? t('chatVoiceMsg') : l.ph ? t('chatPhotoMsg') : '');
+    const txt = l.gone ? t('chatGone') : (l.by !== me() && l.tr && l.tr[DP.lang]) || l.text || (l.vc ? t('chatVoiceMsg') : l.vd ? t('chatVideoMsg') : l.ph ? t('chatPhotoMsg') : '');
     return (l.by === me() ? t('dmYou') + ': ' : '') + txt;
   };
   const unread = d => { const l = d.last || {}; return l.by && l.by !== me() && (l.at || 0) > (((d.seen || {})[me()] || {}).at || 0); };

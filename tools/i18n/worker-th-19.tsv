@@ -1,0 +1,9 @@
+# 1.4.76: video in chats
+chatVideoMsg	ส่งวิดีโอ
+addMedia	รูปภาพหรือวิดีโอ
+chatVideoLong	วิดีโอยาวได้ไม่เกิน 30 วินาที โปรดตัดในแอปรูปภาพก่อน
+chatVideoBig	วิดีโอนี้ใหญ่เกินไป (สูงสุด 100 MB)
+chatVideoBad	เปิดวิดีโอนี้ไม่ได้
+chatVideoExp	วิดีโอหมดอายุแล้ว (เก็บวิดีโอไว้ 90 วัน)
+chatVideoWait	กำลังอัปโหลดวิดีโอ…
+chatMaxVd	ครั้งละไม่เกิน {n} วิดีโอ

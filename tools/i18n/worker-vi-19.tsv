@@ -1,0 +1,9 @@
+# 1.4.76: video in chats
+chatVideoMsg	đã gửi một video
+addMedia	Ảnh hoặc video
+chatVideoLong	Video dài tối đa 30 giây. Hãy cắt ngắn trong ứng dụng Ảnh trước.
+chatVideoBig	Video này quá lớn (tối đa 100 MB).
+chatVideoBad	Không mở được video này.
+chatVideoExp	Video đã hết hạn (video chỉ giữ 90 ngày)
+chatVideoWait	Đang tải video lên…
+chatMaxVd	Tối đa {n} video mỗi lần.

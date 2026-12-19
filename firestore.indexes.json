@@ -125,6 +125,34 @@
           "order": "ASCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "taskMsgs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "vd",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "at",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "dmMsgs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "vd",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "at",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": [

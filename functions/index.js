@@ -328,13 +328,26 @@ exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => N.onTask(...both(ev)
 exports.noticeTaskMsgs = onDocumentCreated('taskMsgs/{id}', ev => N.onTaskMsg(ev.params.id, ev.data && ev.data.data()));
 exports.noticeTaskMsgReacts = onDocumentUpdated({document: 'taskMsgs/{id}', memory: '512MiB', timeoutSeconds: 120}, ev => {
   const [id, b, a] = [ev.params.id, ev.data.before.data(), ev.data.after.data()];
-  return Promise.all([N.onTaskMsgReact(id, b, a), N.onTaskMsgEdit(id, b, a), voiceFix(id, b, a)]);
+  return Promise.all([N.onTaskMsgReact(id, b, a), N.onTaskMsgEdit(id, b, a), voiceFix(id, b, a), videoGone(id, b, a)]);
 });
 // private talk between two people (Bryan 12-19)
 exports.noticeDmMsgs = onDocumentCreated('dmMsgs/{id}', ev => N.onDmMsg(ev.params.id, ev.data && ev.data.data()));
 exports.noticeDmMsgEdits = onDocumentUpdated({document: 'dmMsgs/{id}', memory: '512MiB', timeoutSeconds: 120}, ev => {
   const [id, b, a] = [ev.params.id, ev.data.before.data(), ev.data.after.data()];
-  return Promise.all([N.onDmMsgReact(id, b, a), N.onDmMsgEdit(id, b, a), voiceFix(id, b, a, 'dmMsgs')]);
+  return Promise.all([N.onDmMsgReact(id, b, a), N.onDmMsgEdit(id, b, a), voiceFix(id, b, a, 'dmMsgs'), videoGone(id, b, a)]);
+});
+// a video message deleted or expired: its file goes from Storage (the message stays, as "deleted" or "expired")
+async function videoGone(id, b, a) {
+  const p = b && b.video && b.video.path;
+  if (!p || (a && !a.gone && a.video && a.video.path === p)) return;
+  try { const {getStorage} = require('firebase-admin/storage'); await getStorage().bucket().file(p).delete({ignoreNotFound: true}); }
+  catch (e) { console.warn('video delete', id, String(e && e.message || e).slice(0, 200)); }
+}
+// videos are kept 90 days (Bryan 12-19): every night the older ones are taken away; the message shows "video expired" (videos.js)
+exports.expireVideos = onSchedule({schedule: 'every day 03:17', timeZone: 'Asia/Kuala_Lumpur', maxInstances: 1, timeoutSeconds: 540}, async () => {
+  const {getStorage} = require('firebase-admin/storage');
+  const n = await require('./videos.js').expire(db, getStorage().bucket());
+  if (n) console.log('videos expired', n);
 });
 // a voice message whose file is up: make the copy every phone plays (voice.js); the phone's own file stays until then
 async function voiceFix(id, b, a, col = 'taskMsgs') {
