@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.77', date: '2026-12-19', items: {
+    'zh-Hans': ["聊天发视频：在 iPhone 上选好视频后，会马上出现在输入框上方（读取时会转圈）；就算拿不到预览图，也照样可以发出。"],
+    'zh-Hant': ["聊天發視頻：在 iPhone 上選好視頻後，會馬上出現在輸入框上方（讀取時會轉圈）；就算拿不到預覽圖，也照樣可以發出。"],
+    en: ["Videos in chats: on iPhone, a chosen video now shows above the message box at once (with a spinner while it is read), and it can be sent even when no preview picture can be made."],
+    ms: ["Video dalam sembang: di iPhone, video yang dipilih kini terus muncul di atas kotak mesej (dengan ikon berpusing semasa dibaca), dan boleh dihantar walaupun gambar pratonton tidak dapat dibuat."],
+  }},
   {v: '1.4.76', date: '2026-12-19', items: {
     'zh-Hans': ["聊天可以发视频：私聊和工作聊天都可以，每段最长 30 秒，视频保存 90 天后自动删除（消息会留着，显示「视频已过期」）。", "私聊：发出的消息在送到后会马上从时钟变成勾。"],
     'zh-Hant': ["聊天可以發視頻：私聊和工作聊天都可以，每段最長 30 秒，視頻保存 90 天后自動刪除（消息會留着，顯示「視頻已過期」）。", "私聊：發出的消息在送到後會馬上從時鐘變成勾。"],

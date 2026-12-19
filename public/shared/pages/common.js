@@ -679,19 +679,33 @@
     const MAXPH = 10, MAXVD = 3, VD_SEC = 30, VD_MB = 100;
     // video (Bryan 12-19): 30 seconds at most, sent like a voice message (kept on the phone until it is up); the server
     // takes the file away after 90 days. video = {id, url, path, mime, dur, w, h, poster (a small picture, data url)}
+    // a chosen video: its length (over 30 s is refused) and a small picture of it. The iPhone often shows no frame after a seek
+    // in a video that is not on the screen, so after a moment it is played a little, muted; and with still no picture, it goes without one
     const vidMeta = file => new Promise((res, rej) => {
-      const v = document.createElement('video'), url = URL.createObjectURL(file); let done = false;
-      const end = (ok, x) => { if (done) return; done = true; clearTimeout(tm); try { v.removeAttribute('src'); v.load(); } catch (e) {} URL.revokeObjectURL(url); ok ? res(x) : rej(x); };
-      const tm = setTimeout(() => end(false, new Error('video')), 15000);
-      v.muted = true; v.playsInline = true; v.preload = 'auto';
-      v.onloadedmetadata = () => { const d = v.duration; if (!isFinite(d) || !d) return end(false, new Error('video')); if (d > VD_SEC + 0.6) return end(true, {dur: d, long: true}); try { v.currentTime = Math.min(0.3, d / 3); } catch (e) { end(true, {dur: d, w: v.videoWidth, h: v.videoHeight, poster: ''}); } };
-      v.onseeked = () => {
-        let poster = '';
-        try { const k = Math.min(1, 360 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); poster = c.toDataURL('image/jpeg', 0.6); } catch (e) {}
-        end(true, {dur: v.duration, w: v.videoWidth, h: v.videoHeight, poster: poster.length < 200000 ? poster : ''});
+      const v = document.createElement('video'), url = URL.createObjectURL(file); let done = false, dur = 0, tp = 0;
+      v.style.cssText = 'position:fixed;left:-9999px;top:0;width:4px;height:4px;opacity:0;pointer-events:none';
+      const end = (ok, x) => { if (done) return; done = true; clearTimeout(tm); clearTimeout(tp); try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (e) {} URL.revokeObjectURL(url); ok ? res(x) : rej(x); };
+      const tm = setTimeout(() => end(false, new Error('video')), 15000);   // not even its length
+      const plain = () => end(true, {dur, w: v.videoWidth || 0, h: v.videoHeight || 0, poster: ''});
+      const grab = () => {
+        if (done) return; let poster = '';
+        try { if (v.videoWidth) { const k = Math.min(1, 360 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); poster = c.toDataURL('image/jpeg', 0.6); } } catch (e) {}
+        end(true, {dur, w: v.videoWidth || 0, h: v.videoHeight || 0, poster: poster.length < 200000 ? poster : ''});
       };
+      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
+      v.onloadedmetadata = () => {
+        dur = v.duration; if (!isFinite(dur) || !dur) return end(false, new Error('video'));
+        if (dur > VD_SEC + 0.6) return end(true, {dur, long: true});
+        tp = setTimeout(() => {   // the seek showed nothing: play a moment
+          v.addEventListener('timeupdate', () => { try { v.pause(); } catch (e) {} grab(); }, {once: true});
+          try { const p = v.play(); if (p && p.catch) p.catch(plain); } catch (e) { plain(); }
+          tp = setTimeout(plain, 2500);
+        }, 2500);
+        try { v.currentTime = Math.min(0.3, dur / 3); } catch (e) {}
+      };
+      v.onseeked = grab;
       v.onerror = () => end(false, new Error('video'));
-      v.src = url;
+      document.body.appendChild(v); v.src = url; try { v.load(); } catch (e) {}
     });
     const dropFile = i => { for (const f of (i == null ? files : [files[i]])) try { URL.revokeObjectURL(f.url); } catch (e) {} if (i == null) files = []; else files.splice(i, 1); };
     App.keep(() => dropFile());
@@ -767,7 +781,7 @@
         <div class="cmwrap"><div class="cms">${msgs === null ? '<div class="spin"></div>' : l.length ? shown.map(bubble).join('') : `<p class="muted sm">${esc(t('chatEmpty'))}</p>`}</div>${newBelow ? `<button type="button" class="cm-new" data-cmnew>${esc(t('chatNew'))} ${icon('chevD')}</button>` : ''}</div>
         <form class="cmform${draft.trim() || files.length ? ' has' : ''}${rec ? ' rec' : ''}" novalidate>${rec ? `<div class="cmrow cmrec"><button type="button" class="btn line ico" data-cmrx0 aria-label="${esc(t('cancel'))}">${icon('trash')}</button>
           <span class="cm-recl"><i class="cm-dot"></i>${esc(t('chatRecording'))} <b data-recT>${mmss((Date.now() - rec.start) / 1000)}</b><small>${esc(t('chatRecMax'))}</small></span>
-          <button type="button" class="btn primary ico" data-cmrsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div>` : ''}${files.length ? `<div class="cmfiles">${files.map((f, i) => `<span class="cmfile${f.vd ? ' vd' : ''}">${f.vd ? `${f.vd.poster ? `<img src="${esc(f.vd.poster)}" alt="">` : '<i class="cmvd0"></i>'}<b class="cmvdt">${icon('video')}${mmss(f.vd.dur)}</b>` : `<img src="${esc(f.url)}" alt="">`}<button type="button" class="phx" data-cmfx="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}</div>` : ''}
+          <button type="button" class="btn primary ico" data-cmrsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div>` : ''}${files.length ? `<div class="cmfiles">${files.map((f, i) => `<span class="cmfile${f.vd ? ' vd' : ''}">${f.vd ? f.vd.wait ? `<i class="cmvd0 wait" role="img" aria-label="${esc(t('loading'))}">${icon('refresh')}</i>` : `${f.vd.poster ? `<img src="${esc(f.vd.poster)}" alt="">` : `<i class="cmvd0">${icon('video')}</i>`}<b class="cmvdt">${icon('video')}${mmss(f.vd.dur)}</b>` : `<img src="${esc(f.url)}" alt="">`}<button type="button" class="phx" data-cmfx="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}</div>` : ''}
           <div class="cmrow"><label class="btn line ico cmcam" aria-label="${esc(t('addMedia'))}">${icon('camera')}<input type="file" accept="image/*,video/*" multiple hidden data-cmin></label>
           <textarea name="cm" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}">${esc(draft)}</textarea>
           <button class="btn primary ico cm-send" data-cmsend${sending ? ' disabled' : ''} aria-label="${esc(t('chatSend'))}">${icon('send')}</button>
@@ -976,9 +990,12 @@
           for (const f of vds) {
             if (files.filter(x => x.vd).length >= MAXVD) { toast(t('chatMaxVd', {n: MAXVD}), true); break; }
             if (f.size > VD_MB * 1024 * 1024) { toast(t('chatVideoBig'), true); continue; }
-            let d; try { d = await vidMeta(f); } catch (er) { toast(t('chatVideoBad'), true); continue; }
-            if (d.long) { toast(t('chatVideoLong'), true); continue; }
-            files.push({file: f, url: '', vd: d}); paint();
+            const x = {file: f, url: '', vd: {wait: true}}; files.push(x); paint();   // shown at once, "reading" until its length is known
+            let d; try { x.ready = vidMeta(f); d = await x.ready; } catch (er) { d = null; }
+            delete x.ready; const i = files.indexOf(x);
+            if (!d || d.long) { if (i >= 0) files.splice(i, 1); toast(t(d ? 'chatVideoLong' : 'chatVideoBad'), true); }
+            else x.vd = d;
+            paint();
           }
         })();
       };
@@ -1013,6 +1030,8 @@
         e.preventDefault();
         const text = ta.value.trim(); if (!text && !files.length) return ta.focus();
         if (sending) return;
+        const reading = files.filter(x => x.ready).map(x => x.ready.catch(() => {}));
+        if (reading.length) { sending = true; await Promise.all(reading); sending = false; if (!ta.value.trim() && !files.length) return; }   // a video still being read goes with the rest
         const id = DP.newId(), fs = files.filter(x => !x.vd).map(x => x.file), vds = files.filter(x => x.vd); sending = true;
         try {
           if (text || fs.length) await DPStore.set(COL, id, {[KEY]: taskId, ...EXTRA, by: me(), name: App.user.name || '', at: Date.now(), text, ...(fs.length ? {ph: true} : {})});
