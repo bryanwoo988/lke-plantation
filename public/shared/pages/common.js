@@ -454,13 +454,21 @@
 
   // ---------- task bits ----------
   C.typeIcon = id => App.typeOf(id).icon || 'tasks';
-  C.statusPill = s => DPUI.pill(t('st_' + s), L.statusPill(s));
+  // a state: its own icon + colour + word, never colour alone (PRODUCT.md: not only colour)
+  const ST_IC = {todo: 'stTodo', doing: 'play', submitted: 'hourglass', approved: 'check', returned: 'undo', cancelled: 'x'};
+  const ipill = (ic, txt, c) => `<span class="pill ${c}">${icon(ic)}${esc(txt)}</span>`;
+  C.statusPill = s => ipill(ST_IC[s] || 'info', t('st_' + s), L.statusPill(s) || 'grey');
   C.taskWhere = tk => [App.taskSiteNames(tk), tk.block ? App.blockName(tk.block) : tk.kind === 'block' ? t('wholeSite') : '', tk.kind !== 'block' && L.treeCount(tk) ? t('nTrees', {n: L.treeCount(tk)}) : ''].filter(Boolean).join(' · ');
   C.people = uids => `<span class="avs">${(uids || []).slice(0, 4).map(u => DPUI.av(App.userOf(u) || {name: '?', id: u}, 'sm')).join('')}${(uids || []).length > 4 ? `<span class="av sm more">+${uids.length - 4}</span>` : ''}</span>`;
   // start → due: "今天", or "12月15日 → 12月21日" for a task over several days
   C.daysText = tk => L.multiDay(tk) ? C.dayLabel(tk.date) + ' → ' + C.dayLabel(L.dueOf(tk)) : C.dayLabel(tk.date);
   // 逾期未完成 (red) / 逾期完成 (orange); with all, also 准时完成 (green) and 进行中
-  C.timePill = (tk, all = false) => { const s = L.timeState(tk); return s === 'overdue' ? DPUI.pill(t('ts_overdue'), 'red') : s === 'late' ? DPUI.pill(t('ts_late'), 'amber') : all && s === 'ontime' && L.multiDay(tk) ? DPUI.pill(t('ts_ontime'), 'green') : all && s === 'running' && L.multiDay(tk) ? DPUI.pill(t('ts_running'), 'blue') : ''; };
+  // the dates of the work, not a second state: overdue / finished late / on time get their icon; a running work of
+  // several days shows its last day in an outlined chip (it read "进行中" next to "待做" before — Bryan 12-19)
+  C.timePill = (tk, all = false) => { const s = L.timeState(tk);
+    return s === 'overdue' ? ipill('alarm', t('ts_overdue'), 'red') : s === 'late' ? ipill('clock', t('ts_late'), 'amber')
+      : all && s === 'ontime' && L.multiDay(tk) ? ipill('calCheck', t('ts_ontime'), 'green')
+      : all && s === 'running' && L.multiDay(tk) ? `<span class="pill line">${icon('cal')}${esc(t('dueOn', {d: C.dayLabel(L.dueOf(tk))}))}</span>` : ''; };
   C.taskRow = tk => {
     const flags = L.taskFlags(tk), late = L.timeState(tk) === 'overdue';
     return `<button class="li tap trw" data-task="${esc(tk.id)}"><span class="l-ic ${flags.length || late ? 'red' : 'brand'}">${icon(C.typeIcon(tk.type))}</span>

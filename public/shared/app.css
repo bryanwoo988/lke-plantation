@@ -143,6 +143,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin:0;
 .pill.blue{background:var(--info-soft);color:var(--info)}
 .pill.gold{background:var(--gold-soft);color:var(--gold)}
 .pill.brand{background:var(--accent-soft);color:var(--accent)}
+.pill>svg.i{width:14px;height:14px;flex:none;stroke-width:2.4}
+.pill.line{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1.5px var(--line-2)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink-3);flex:none}
 .dot.green{background:var(--good)}.dot.red{background:var(--bad)}.dot.amber{background:var(--warn)}.dot.blue{background:var(--info)}
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;font-weight:800;line-height:1}
@@ -570,7 +572,7 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
    ====================================================================== */
 .sm{font-size:13px}.muted.sm{font-size:12.5px}
 .row.sp{justify-content:space-between}.row.center{justify-content:center}
-.pill.sm{height:20px;padding:0 8px;font-size:11.5px}.pill.grey{background:var(--surface-2);color:var(--ink-3)}
+.pill.sm{height:20px;padding:0 8px;font-size:11.5px}.pill.grey{background:var(--surface-2);color:var(--ink-2)}
 .pill svg.i{width:14px;height:14px}
 .loading{display:grid;place-items:center;padding:60px 0}
 .empty.sm p{font-size:13px}
