@@ -48,7 +48,7 @@
       const later = mine.filter(x => x.date > today && x.status === 'todo').sort((a, b) => a.date.localeCompare(b.date)); // work that starts on a later day
       const doneToday = mine.filter(x => x.date === today && ['submitted', 'approved'].includes(x.status));
       let h = '';
-      if (news.length) h += `<div class="stack">${news.slice(0, 2).map(n => `<button class="card news-c tap" data-go="news">${PC.newsCard(n)}</button>`).join('')}</div>`;
+      if (news.length) h += `<div class="stack gapb">${news.slice(0, 2).map(n => `<button class="card news-c tap" data-go="news">${PC.newsCard(n)}</button>`).join('')}</div>`;
       if (mgr) {
         const td = all.filter(x => L.inRange(x, today, today)), by = {};
         td.forEach(x => DPLogic.taskSites(x).forEach(s => (by[s] = by[s] || []).push(x)));   // work in several gardens shows under each

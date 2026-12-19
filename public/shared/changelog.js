@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.71', date: '2026-12-19', items: {
+    'zh-Hans': ["首页的公告卡片和下面的三个数字卡片之间留出了空隙，不再黏在一起。"],
+    'zh-Hant': ["首頁的公告卡片和下面的三個數字卡片之間留出了空隙，不再黏在一起。"],
+    en: ["On Home, the announcement card and the three number cards below it now have space between them instead of touching."],
+    ms: ["Di Laman utama, kad pengumuman dan tiga kad nombor di bawahnya kini ada ruang di antaranya, tidak lagi bercantum."],
+  }},
   {v: '1.4.70', date: '2026-12-19', items: {
     'zh-Hans': ["手机上，「语言」移到了右上角头像的菜单里（点头像 → 语言），顶部只剩消息、通知和头像三个按钮。电脑版不变。"],
     'zh-Hant': ["手機上，「語言」移到了右上角頭像的菜單裏（點頭像 → 語言），頂部只剩消息、通知和頭像三個按鈕。電腦版不變。"],
