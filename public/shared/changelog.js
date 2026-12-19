@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.83', date: '2026-12-19', items: {
+    'zh-Hans': ["经理退回工作时写的原因，会自动翻译成每个工人的语言，手机通知里也是；可以点一下看原文。", "经理的「提醒」也会先翻译成每个工人的语言再发出。"],
+    'zh-Hant': ["經理退回工作時寫的原因，會自動翻譯成每個工人的語言，手機通知裏也是；可以點一下看原文。", "經理的「提醒」也會先翻譯成每個工人的語言再發出。"],
+    en: ["A manager's reason for returning work is translated into each worker's language, also in the phone notice; tap to see the original.", "A manager's reminder is also translated into each worker's language before it is sent."],
+    ms: ["Sebab pengurus memulangkan kerja diterjemahkan ke bahasa setiap pekerja, juga dalam notifikasi telefon; ketik untuk melihat teks asal.", "Peringatan pengurus juga diterjemahkan ke bahasa setiap pekerja sebelum dihantar."],
+  }},
   {v: '1.4.82', date: '2026-12-19', items: {
     'zh-Hans': ["每种状态都有自己固定的图标：待做 ○、进行中 ▶、待审核 ⏳、已通过 ✓、已退回 ↩、已取消 ✕、逾期 ⏰，不用读字也认得出。", "几天的工作不再同时显示「进行中」和「待做」：日期改成带日历图标的「截止 …」小框。", "工作页上的长段小字说明改成图标加短句，例如「记下时间和位置」「保存，再做下一棵」。", "工作交出以后，计划树清单不再标「下一棵」。"],
     'zh-Hant': ["每種狀態都有自己固定的圖標：待做 ○、進行中 ▶、待審覈 ⏳、已通過 ✓、已退回 ↩、已取消 ✕、逾期 ⏰，不用讀字也認得出。", "幾天的工作不再同時顯示「進行中」和「待做」：日期改成帶日曆圖標的「截止 …」小框。", "工作頁上的長段小字說明改成圖標加短句，例如「記下時間和位置」「保存，再做下一棵」。", "工作交出以後，計劃樹清單不再標「下一棵」。"],

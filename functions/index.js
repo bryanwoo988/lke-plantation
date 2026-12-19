@@ -316,8 +316,12 @@ exports.remindWork = onCall(async req => {
   const want = [...new Set(d.to)].filter(x => (tk.assignees || []).includes(x) && x !== uid);
   const soon = want.filter(x => now - (last[x] || 0) < 10 * 60e3), to = want.filter(x => !soon.includes(x));
   if (to.length) {
-    await tkS.ref.update({reminds: FieldValue.arrayUnion({by: uid, name: me.name || '', at: now, to, text: msg})});
-    await N.deliver('remind', to, {typeId: tk.type || '', msg, page: 'work', params: {id: d.task}}, {from: uid, key: `rm_${d.task}_${now}`, loud: true});
+    // in each worker's own language, kept with the line and used in the phone notice (Bryan 12-19)
+    const c = await N.ctx(), langs = to.map(x => (c.byId[x] || {}).lang).filter(Boolean);
+    let tr = {}, src = '';
+    try { ({tr, src} = await require('./translate.js').many(msg, langs)); } catch (e) { console.warn('translate remind', d.task, String(e && e.message || e).slice(0, 300)); }
+    await tkS.ref.update({reminds: FieldValue.arrayUnion({by: uid, name: me.name || '', at: now, to, text: msg, tr, src: src || ''})});
+    await N.deliver('remind', to, u => ({typeId: tk.type || '', msg: tr[(u && u.lang) || ''] || msg, page: 'work', params: {id: d.task}}), {c, from: uid, key: `rm_${d.task}_${now}`, loud: true});
   }
   return {sent: to, soon};
 });

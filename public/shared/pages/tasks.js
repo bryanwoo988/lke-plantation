@@ -359,7 +359,7 @@
         ${PC.moveNotes(tk, 'task')}
         ${early && (tk.assignees || []).length ? `<button class="btn line block remindbtn" data-remind>${icon('bell')}${esc(t('remindBtn'))}</button>` : ''}
         ${flags.length ? `<div class="note red">${icon('flag')}<span>${flags.map(f => esc(t('flag_' + f))).join('<br>')}</span></div>` : ''}
-        ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: tk.review.reason || ''}))}</span></div>` : ''}
+        ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: '\u0000'})).replace('\u0000', PC.trHtml('rv:' + tk.id + ':' + (tk.returnedCount || 0), tk.review.reason || '', PC.reasonTr(tk.review), {inline: true}))}</span></div>` : ''}
         <div class="cols" style="margin-top:16px">
           <div class="stack">
             <div class="card"><div class="card-h"><h3>${esc(t('details'))}</h3></div>
@@ -441,7 +441,7 @@
     const ev = [tk.movedFrom ? {at: tk.createdAt, ic: 'move', txt: t('moveTitle') + ' · ' + (DP.uname(tk.movedFrom.name) || App.userName(tk.movedFrom.by))} : {at: tk.createdAt, ic: 'plus', txt: t('h_created', {who: DP.uname(tk.byName) || App.userName(tk.by)})}];
     for (const s of L.sessionList(tk)) { ev.push({at: s.startAt, ic: 'play', txt: t('h_start', {who: App.userName(s.by)})}); if (s.endAt) ev.push({at: s.endAt, ic: 'flag', txt: t('h_finish', {who: App.userName(s.by)})}); }
     if (tk.submittedAt) ev.push({at: tk.submittedAt, ic: 'send', txt: t('h_submitted', {who: App.userName(tk.submittedBy)})});
-    if (tk.review) ev.push({at: tk.review.at, ic: tk.review.result === 'approved' ? 'check' : 'undo', txt: t('h_' + tk.review.result, {who: DP.uname(tk.review.byName) || ''}) + (tk.review.reason ? ' · ' + tk.review.reason : '')});
+    if (tk.review) ev.push({at: tk.review.at, ic: tk.review.result === 'approved' ? 'check' : 'undo', txt: t('h_' + tk.review.result, {who: DP.uname(tk.review.byName) || ''}) + (tk.review.reason ? ' · ' + (PC.reasonTr(tk.review) || tk.review.reason) : '')});
     for (const r of tk.reminds || []) ev.push({at: r.at, ic: 'bell', txt: t('h_remind', {who: DP.uname(r.name) || App.userName(r.by), to: (r.to || []).map(App.userName).join(', '), msg: r.text || ''})});
     for (const e of edits) ev.push({at: e.at, ic: 'edit', txt: t('h_edit', {who: DP.uname(e.byName) || ''}) + ' · ' + Object.keys(e.to).map(k => `${t('f_' + k)}: ${e.from[k] ?? '—'} → ${e.to[k]}`).join(', ')});
     return ev.filter(x => x.at).sort((a, b) => b.at - a.at).map(x => `<div class="tl"><span class="tl-ic">${icon(x.ic)}</span><div class="tl-b">${esc(x.txt)}<small>${esc(fmt.dt(x.at))}</small></div></div>`).join('');

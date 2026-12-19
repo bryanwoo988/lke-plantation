@@ -1975,3 +1975,5 @@ button.ptree:focus-visible,.tchip:focus-visible{outline:3px solid var(--accent);
 .hint>svg.i{width:20px;height:20px;flex:none;color:var(--accent)}
 .bigbtn small{display:inline-flex;align-items:center;gap:5px;font-size:13.5px!important;font-weight:700!important;opacity:.9!important}
 .bigbtn small svg.i{width:15px!important;height:15px!important}
+/* a translated reason / reminder inside a coloured note: the switch on its own line, in the note's colour */
+.nt-in .nt-sw{display:flex;margin-top:4px;color:inherit;opacity:.9}

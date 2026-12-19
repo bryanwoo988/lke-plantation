@@ -144,7 +144,11 @@ module.exports = ({db, FieldValue, getMessaging}) => {
       if (a.status === 'cancelled') { const c = await ctx(); return deliver('taskCancelled', [...(a.assignees || []), ...watchers(c, b, a)], taskData(id, a), {c, from, key: `tc_${id}_${v}`}); }
       if (a.status === 'submitted') { const c = await ctx(); return deliver('taskSubmitted', [a.by, ...managersOf(c, sitesOf(a)), ...mgmtFor(c, a)], (u, c2) => taskData(id, a, may(c2, u, 'assign') ? 'task' : 'work'), {c, from, key: `ts_${id}_${a.submittedAt || ''}`}); }
       if (a.status === 'approved' && !a.backfill) return deliver('taskApproved', doers, taskData(id, a), {from, key: `ta_${id}_${v}`});
-      if (a.status === 'returned') return deliver('taskReturned', doers, {...taskData(id, a), reason: String((a.review && a.review.reason) || '').slice(0, 120)}, {from, key: `tr_${id}_${a.returnedCount || 0}`});
+      if (a.status === 'returned') {
+        // the reason in each worker's own language, also in the phone notice (Bryan 12-19)
+        const c = await ctx(), why = String((a.review && a.review.reason) || ''), tr = await translateReason(id, a, doers, c);
+        return deliver('taskReturned', doers, u => ({...taskData(id, a), reason: String(tr[(u && u.lang) || ''] || why).slice(0, 120)}), {c, from, key: `tr_${id}_${a.returnedCount || 0}`});
+      }
       return;
     }
     if (!OPEN.includes(a.status)) return;
@@ -233,6 +237,19 @@ module.exports = ({db, FieldValue, getMessaging}) => {
       if (fresh) { const upd = {noteTrL: L}; for (const l in tr) upd['noteTr.' + l] = tr[l]; if (src) upd.noteSrc = src; await db.doc(`tasks/${id}`).update(upd); }
       else await db.doc(`tasks/${id}`).update({noteTr: tr, noteSrc: src || '', noteTrOf: text, noteTrL: L});
     } catch (e) { console.warn('translate note', id, String(e && e.message || e).slice(0, 300)); }
+  }
+  // a return reason, in the languages of the workers, the one who gave the work out, the garden's managers and
+  // management: kept on the review (reasonTr.<lang>, reasonTrOf = the words they are of); {} when nothing to do
+  async function translateReason(id, a, doers, c) {
+    const rv = a.review || {}, text = String(rv.reason || '').trim();
+    if (!text) return {};
+    if (rv.reasonTrOf === text) return rv.reasonTr || {};
+    const want = [...new Set([...(doers || []), a.by, ...managersOf(c, sitesOf(a)), ...mgmt(c)].map(u => (c.byId[u] || {}).lang).filter(Boolean))];
+    try {
+      const {tr, src} = await TR.many(text, want);
+      await db.doc(`tasks/${id}`).update({'review.reasonTr': tr, 'review.reasonTrOf': text, 'review.reasonSrc': src || ''});
+      return tr;
+    } catch (e) { console.warn('translate reason', id, String(e && e.message || e).slice(0, 300)); return {}; }
   }
   // edited: translated again into the same languages; deleted: the translations go with the words
   async function onTaskMsgEdit(id, b, a, col = 'taskMsgs') {

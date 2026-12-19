@@ -12,15 +12,25 @@
   // full: the work and task pages, with "translated · see original" like the talk; the small card shows the words only.
   const noteOrig = new Set();
   C.noteTr = tk => { const n = String((tk && tk.note) || ''); return (n && tk.noteTrOf === n && tk.noteTr && tk.noteTr[DP.lang]) || ''; };
+  // any words with their translation into this person's language: the translation, and a switch to the original
+  // (the same look for a work note, a return reason, a manager's reminder). key: one per text, remembers the switch.
+  C.trHtml = (key, text, tr, {cls = '', inline = false} = {}) => {
+    const n = String(text || ''); if (!n) return '';
+    if (!tr) return inline ? esc(n) : cls ? `<p class="${cls}">${esc(n)}</p>` : esc(n);
+    const orig = noteOrig.has(key), sw = `<button type="button" class="nt-sw" data-ntsw>${icon('globe')}<span>${esc(orig ? t('chatShowTr') : t('chatTranslated') + ' · ' + t('chatShowOrig'))}</span></button>`;
+    const words = `<span class="nt-tr">${esc(tr)}</span><span class="nt-or">${esc(n)}</span>`;
+    return inline ? `<span class="nt nt-in${orig ? ' orig' : ''}" data-nt="${esc(key)}">${words}${sw}</span>`
+      : `<div class="nt${orig ? ' orig' : ''}" data-nt="${esc(key)}"><p class="${cls}">${words}</p>${sw}</div>`;
+  };
   C.noteHtml = (tk, {cls = '', full = true} = {}) => {
     const n = String((tk && tk.note) || ''); if (!n) return '';
     const tr = C.noteTr(tk);
-    if (!tr) return cls ? `<p class="${cls}">${esc(n)}</p>` : esc(n);
-    if (!full) return `<span class="nt-sm">${icon('globe')}${esc(tr)}</span>`;
-    const orig = noteOrig.has(tk.id);
-    return `<div class="nt${orig ? ' orig' : ''}" data-nt="${esc(tk.id)}"><p class="${cls}"><span class="nt-tr">${esc(tr)}</span><span class="nt-or">${esc(n)}</span></p>
-      <button type="button" class="nt-sw" data-ntsw>${icon('globe')}<span>${esc(orig ? t('chatShowTr') : t('chatTranslated') + ' · ' + t('chatShowOrig'))}</span></button></div>`;
+    if (tr && !full) return `<span class="nt-sm">${icon('globe')}${esc(tr)}</span>`;
+    return C.trHtml(tk.id, n, tr, {cls});
   };
+  // a return reason / a reminder in this person's language ('' when there is none)
+  C.reasonTr = rv => { const r = String((rv && rv.reason) || ''); return (r && rv.reasonTrOf === r && rv.reasonTr && rv.reasonTr[DP.lang]) || ''; };
+  C.remindTr = r => (r && r.tr && r.tr[DP.lang]) || '';
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-ntsw]'); if (!b) return;
     const box = b.closest('[data-nt]'), id = box && box.dataset.nt; if (!id) return;
