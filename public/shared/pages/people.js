@@ -127,7 +127,7 @@
 
   // ---------- roles & permissions ----------
   App.page('roles', {title: 'nav_roles', icon: 'shield', perm: 'roles', render(el) {
-    el.innerHTML = DPUI.mtitle(t('nav_roles')) + `<div class="pagehead"><p>${esc(t('rolesLead'))}</p><button class="btn primary" data-add>${icon('plus')}${esc(t('newCustomRole'))}</button></div><div data-body></div>`;
+    el.innerHTML = DPUI.mtitle(t('nav_roles')) + `<div class="pagehead"><p>${esc(t('rolesLead'))}</p><button class="btn primary" data-add>${icon('plus')}${esc(t('newCustomRole'))}</button></div><div data-body class="stack"></div>`;
     $('[data-add]', el).onclick = () => roleSheet(null);
     App.onData(draw);
     function draw() {
@@ -232,11 +232,11 @@
     el.insertBefore(n, before || el.firstChild);
   };
   App.page('loginIssues', {title: 'nav_loginIssues', icon: 'alert', perm: 'loginIssues', render(el) {
-    el.innerHTML = DPUI.mtitle(t('nav_loginIssues')) + `<div class="pagehead"><p>${esc(t('liLead'))}</p></div>
+    el.innerHTML = DPUI.mtitle(t('nav_loginIssues')) + `<div class="pagehead"><p>${esc(t('liLead'))}</p></div><div class="stack">
       <div class="card"><div class="card-h"><h3>${icon('phone')}${esc(t('smsBalance'))}</h3><button class="btn ghost sm" data-re>${icon('refresh')}</button></div><div data-bal class="muted">${esc(t('loading'))}</div></div>
       <div data-list></div>
       <div class="card"><div class="card-h"><h3>${icon('info')}${esc(t('liCodes'))}</h3></div><div class="list">${LI_CATS.map(c => `<div class="li"><span class="l-main"><b>${esc(t('lic_' + c))}</b><small class="muted block">${esc(t('lif_' + c))}</small></span></div>`).join('')}</div>
-        <p class="muted sm" style="margin-top:10px">${esc(t('liNote'))}</p></div>`;
+        <p class="muted sm" style="margin-top:10px">${esc(t('liNote'))}</p></div></div>`;
     const bal = async force => {
       const b = $('[data-bal]', el);
       if (DP.demo) { b.textContent = t('liDemo'); return; }

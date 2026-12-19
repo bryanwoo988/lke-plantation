@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.73', date: '2026-12-19', items: {
+    'zh-Hans': ["「登录问题」和「角色权限」页面的卡片之间留出了空隙，不再黏在一起。"],
+    'zh-Hant': ["「登錄問題」和「角色權限」頁面的卡片之間留出了空隙，不再黏在一起。"],
+    en: ["On Sign-in problems and Roles, the cards now have space between them instead of touching."],
+    ms: ["Di Masalah log masuk dan Peranan, kad-kad kini ada ruang di antaranya, tidak lagi bercantum."],
+  }},
   {v: '1.4.72', date: '2026-12-19', items: {
     'zh-Hans': ["登录页：照片转成绿色的渐变往下移了一点，照片显示得更多，「LKE GROUP」招牌仍然清楚。"],
     'zh-Hant': ["登錄頁：照片轉成綠色的漸變往下移了一點，照片顯示得更多，「LKE GROUP」招牌仍然清楚。"],
