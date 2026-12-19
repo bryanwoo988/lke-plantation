@@ -959,6 +959,7 @@ DP.words("zh-Hans", {
 "pickBlocksOpt": "区块（可不选）",
 "pickDate": "请选日期",
 "pickKindFirst": "请选是什么问题",
+"pickLang": "选择你的语言",
 "pickPeopleFirst": "请选工人",
 "pickPeopleShort": "选做工的人",
 "pickSites": "请至少选一个园地",

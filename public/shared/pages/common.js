@@ -6,6 +6,30 @@
   const L = DPLogic;
   const C = window.PC = {};
 
+  // ---------- the manager's note on a task, in the reader's language (Bryan 12-19) ----------
+  // The server puts the note into the languages of the people on the task (noteTr.<lang>, noteTrOf = the words it was
+  // made from, noteSrc = the language it was written in). Until then, or for its own writer, the words as written.
+  // full: the work and task pages, with "translated · see original" like the talk; the small card shows the words only.
+  const noteOrig = new Set();
+  C.noteTr = tk => { const n = String((tk && tk.note) || ''); return (n && tk.noteTrOf === n && tk.noteTr && tk.noteTr[DP.lang]) || ''; };
+  C.noteHtml = (tk, {cls = '', full = true} = {}) => {
+    const n = String((tk && tk.note) || ''); if (!n) return '';
+    const tr = C.noteTr(tk);
+    if (!tr) return cls ? `<p class="${cls}">${esc(n)}</p>` : esc(n);
+    if (!full) return `<span class="nt-sm">${icon('globe')}${esc(tr)}</span>`;
+    const orig = noteOrig.has(tk.id);
+    return `<div class="nt${orig ? ' orig' : ''}" data-nt="${esc(tk.id)}"><p class="${cls}"><span class="nt-tr">${esc(tr)}</span><span class="nt-or">${esc(n)}</span></p>
+      <button type="button" class="nt-sw" data-ntsw>${icon('globe')}<span>${esc(orig ? t('chatShowTr') : t('chatTranslated') + ' · ' + t('chatShowOrig'))}</span></button></div>`;
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ntsw]'); if (!b) return;
+    const box = b.closest('[data-nt]'), id = box && box.dataset.nt; if (!id) return;
+    e.preventDefault(); e.stopPropagation();
+    const orig = !noteOrig.has(id); if (orig) noteOrig.add(id); else noteOrig.delete(id);
+    box.classList.toggle('orig', orig);
+    b.querySelector('span').textContent = orig ? t('chatShowTr') : t('chatTranslated') + ' · ' + t('chatShowOrig');
+  }, true);
+
   // ---------- contact a worker: WhatsApp and call (permission 'contact'; managers only reach workers of their own gardens) ----------
   const WA = '<svg class="wa-i" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#25D366"/><path d="M16 7.4a8.6 8.6 0 0 0-7.4 13l-1.1 4.2 4.3-1.1A8.6 8.6 0 1 0 16 7.4z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/><path d="M12.8 11.5c.3-.5.6-.6.9-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .4-.1.6l-.6.7c-.1.1-.2.3 0 .5.6 1 1.6 2 2.7 2.6.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.6-.1l1.8.9c.2.1.3.2.3.4 0 .5-.2 1.2-.8 1.6-.6.4-1.4.6-2.5.3-1.2-.4-2.6-1.2-3.8-2.4-1.1-1.1-1.9-2.4-2.2-3.5-.3-1 0-1.8.4-2.4z" fill="#fff"/></svg>';
   C.waIcon = WA;

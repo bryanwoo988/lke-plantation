@@ -856,6 +856,7 @@ DP.words("bn", {
 "pickBlocksOpt": "ব্লক (ঐচ্ছিক)",
 "pickDate": "একটি তারিখ বেছে নিন",
 "pickKindFirst": "কী সমস্যা তা বেছে নিন",
+"pickLang": "আপনার ভাষা বেছে নিন",
 "pickPeopleFirst": "শ্রমিক বেছে নিন",
 "pickPeopleShort": "কে কাজ করবে বাছুন",
 "pickSites": "অন্তত একটি বাগান বেছে নিন",

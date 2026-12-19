@@ -856,6 +856,7 @@ DP.words("km", {
 "pickBlocksOpt": "ប្លុក (មិនចាំបាច់)",
 "pickDate": "សូមជ្រើសកាលបរិច្ឆេទ",
 "pickKindFirst": "សូមជ្រើសប្រភេទបញ្ហា",
+"pickLang": "ជ្រើសរើសភាសារបស់អ្នក",
 "pickPeopleFirst": "សូមជ្រើសកម្មករ",
 "pickPeopleShort": "ជ្រើសអ្នកធ្វើ",
 "pickSites": "សូមជ្រើសរើសចម្ការយ៉ាងហោចណាស់មួយ",

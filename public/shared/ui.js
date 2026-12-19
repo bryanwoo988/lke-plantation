@@ -332,7 +332,28 @@
         <section class="wcard"><div class="lform"></div><p class="lfoot">${esc(t('loginHelp'))}</p></section>
         <p class="copy">© ${new Date().getFullYear()} LKE GROUP · v${esc(window.APP_VERSION)}</p></div></div>`;
     };
+    // first time on this phone: one full page of the languages, each written in its own script, the phone's own first
+    // (most workers find their language by its letters, not by a word in another language)
+    let picking = !DP.langChosen;
+    const pickHtml = () => {
+      const order = [DP.lang, ...langs.filter(id => id !== DP.lang)].filter(id => langs.includes(id));
+      return `<div class="lpick">
+        <span class="llogo">${LOGO}</span>
+        <h1 class="lp-h">${icon('globe')}<span>${esc(t('pickLang'))}</span></h1>
+        <div class="lp-list">${order.map(id => { const l = DP.LANGS.find(x => x.id === id); return `<button type="button" class="lp-b${id === DP.lang ? ' on' : ''}" data-pick="${esc(id)}" lang="${esc(id)}"><b>${esc(l.name)}</b>${id === DP.lang ? icon('check') : ''}</button>`; }).join('')}</div></div>`;
+    };
+    const picker = () => {
+      root.innerHTML = pickHtml();
+      DP.loginLook(true);
+      root.onclick = async e => {
+        const b = e.target.closest('[data-pick]'); if (!b || !picking) return;
+        picking = false;
+        await DP.setLang(b.dataset.pick);   // saved: not asked again on this phone
+        if ($('.lpick', root)) { shell(); stepPhone(); }
+      };
+    };
     const shell = () => {
+      if (picking) return picker();
       root.innerHTML = html();
       DP.loginLook(true);
       loginPhotos($('.lmedia', root));
@@ -398,10 +419,11 @@
         catch (err) { msg(errText(err.code, err.ref), true); b.disabled = false; busy = false; ins.forEach(x => { x.value = ''; }); ins[0].focus(); }
       };
     }
-    shell(); stepPhone();
+    shell(); if (!picking) stepPhone();
     // another language: only the words change. The photo, its slow zoom and the page stay where they are (building
     // the whole page again made the photo vanish and fade back and the logo pop in again), and a typed number stays.
     const redraw = () => {
+      if (picking) return picker();
       const L0 = $('.login', root), typed = ($('.lform input[name=p]', root) || {}).value || '';
       if (!L0 || !$('.lmedia', L0)) { const p = phone; shell(); phone = p; stepPhone(); return; }
       const tmp = document.createElement('div'); tmp.innerHTML = html();

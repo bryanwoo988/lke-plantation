@@ -856,6 +856,7 @@ DP.words("th", {
 "pickBlocksOpt": "แปลง (ไม่บังคับ)",
 "pickDate": "กรุณาเลือกวันที่",
 "pickKindFirst": "เลือกว่าเป็นปัญหาอะไร",
+"pickLang": "เลือกภาษาของคุณ",
 "pickPeopleFirst": "กรุณาเลือกคนงาน",
 "pickPeopleShort": "เลือกคนทำ",
 "pickSites": "กรุณาเลือกอย่างน้อยหนึ่งสวน",

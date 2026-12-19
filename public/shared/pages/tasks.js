@@ -367,7 +367,7 @@
                 [t('assignees'), (tk.assignees || []).length ? `<span class="plines">${tk.assignees.map(PC.personLine).join('')}</span>` : '—'], [t('createdBy'), esc(DP.uname(tk.byName) || App.userName(tk.by))],
                 (tk.planTrees || []).length ? [t('planTrees'), esc(tk.planTrees.map(L.treeCode).join(', '))] : null,
                 tk.plan && tk.plan.amount ? [t('planAmount'), esc(tk.plan.amount)] : null, tk.plan && tk.plan.product ? [t('f_product'), esc(stockName(tk.plan.product))] : null,
-                tk.note ? [t('instructions'), esc(tk.note)] : null, ...valueRows,
+                tk.note ? [t('instructions'), PC.noteHtml(tk)] : null, ...valueRows,
                 tk.submittedAt ? [t('submittedAt'), esc(fmt.dt(tk.submittedAt)) + '<br>' + PC.gpsLink(tk.submitGps)] : null])}
             </div>
             ${TaskMats.card(tk, tk.status !== 'cancelled' && (App.can('assign') || canReview))}

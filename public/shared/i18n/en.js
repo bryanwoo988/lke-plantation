@@ -959,6 +959,7 @@ DP.words("en", {
 "pickBlocksOpt": "Blocks (optional)",
 "pickDate": "Please choose a date",
 "pickKindFirst": "Please choose what the problem is",
+"pickLang": "Choose your language",
 "pickPeopleFirst": "Please choose the workers",
 "pickPeopleShort": "pick who does it",
 "pickSites": "Please pick at least one site",

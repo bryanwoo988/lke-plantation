@@ -959,6 +959,7 @@ DP.words("ms", {
 "pickBlocksOpt": "Blok (pilihan)",
 "pickDate": "Sila pilih tarikh",
 "pickKindFirst": "Sila pilih jenis masalah",
+"pickLang": "Pilih bahasa anda",
 "pickPeopleFirst": "Sila pilih pekerja",
 "pickPeopleShort": "pilih siapa buat",
 "pickSites": "Sila pilih sekurang-kurangnya satu tapak",

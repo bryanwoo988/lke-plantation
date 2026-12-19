@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.80', date: '2026-12-19', items: {
+    'zh-Hans': ["第一次打开时，按手机的语言自动选好，并先显示一整页大字的语言选择，每种语言用它自己的文字写；选一次以后就不再问。", "经理写的工作说明会自动翻译成每个人的语言（像聊天一样），也可以点一下看原文。"],
+    'zh-Hant': ["第一次打開時，按手機的語言自動選好，並先顯示一整頁大字的語言選擇，每種語言用它自己的文字寫；選一次以後就不再問。", "經理寫的工作說明會自動翻譯成每個人的語言（像聊天一樣），也可以點一下看原文。"],
+    en: ["On first opening, the app picks the phone's own language and shows one full page of large language buttons, each written in its own script; you choose once and are not asked again.", "A manager's work instructions are translated into each person's language automatically, like chats; tap once to see the original."],
+    ms: ["Kali pertama dibuka, aplikasi memilih bahasa telefon dan memaparkan satu halaman butang bahasa yang besar, setiap satu dalam tulisannya sendiri; pilih sekali dan tidak ditanya lagi.", "Arahan kerja pengurus diterjemahkan ke bahasa setiap orang secara automatik, seperti sembang; ketik sekali untuk melihat teks asal."],
+  }},
   {v: '1.4.79', date: '2026-12-19', items: {
     'zh-Hans': ["聊天更稳定：有新消息进来时，正在打的字、光标位置、选好的照片和键盘都不会被打断；暂停的视频不会跳回开头；往上翻看旧消息时也不会被拉走。", "聊天：发送时继续打的字会保留下来。"],
     'zh-Hant': ["聊天更穩定：有新消息進來時，正在打的字、光標位置、選好的照片和鍵盤都不會被打斷；暫停的視頻不會跳回開頭；往上翻看舊消息時也不會被拉走。", "聊天：發送時繼續打的字會保留下來。"],

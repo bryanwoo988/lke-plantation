@@ -856,6 +856,7 @@ DP.words("ne", {
 "pickBlocksOpt": "ब्लक (ऐच्छिक)",
 "pickDate": "मिति छान्नुहोस्",
 "pickKindFirst": "के समस्या हो छान्नुहोस्",
+"pickLang": "आफ्नो भाषा छान्नुहोस्",
 "pickPeopleFirst": "कामदार छान्नुहोस्",
 "pickPeopleShort": "काम गर्ने मान्छे छान्नुहोस्",
 "pickSites": "कम्तीमा एउटा बगैंचा छान्नुहोस्",

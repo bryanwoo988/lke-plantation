@@ -324,7 +324,7 @@ exports.remindWork = onCall(async req => {
 
 exports.pushNotice = onDocumentCreated('notifs/{id}', async ev => { await N.onNotice(ev.data && ev.data.data()); });
 const both = ev => [ev.params.id, ev.data.before.exists ? ev.data.before.data() : null, ev.data.after.exists ? ev.data.after.data() : null];
-exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => N.onTask(...both(ev)));
+exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => { const [id, b, a] = both(ev); return Promise.all([N.onTask(id, b, a), N.translateNote(id, a)]); });
 exports.noticeTaskMsgs = onDocumentCreated('taskMsgs/{id}', ev => N.onTaskMsg(ev.params.id, ev.data && ev.data.data()));
 exports.noticeTaskMsgReacts = onDocumentUpdated({document: 'taskMsgs/{id}', memory: '512MiB', timeoutSeconds: 120}, ev => {
   const [id, b, a] = [ev.params.id, ev.data.before.data(), ev.data.after.data()];

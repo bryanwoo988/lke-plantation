@@ -215,6 +215,25 @@ module.exports = ({db, FieldValue, getMessaging}) => {
       return tr;
     } catch (e) { console.warn('translate', id, String(e && e.message || e).slice(0, 300)); return {}; }
   }
+  // the manager's note on a task, in the languages of the people on it (Bryan 12-19): the workers, the one who gave
+  // it out, the garden's managers and management. noteTrL = the languages already tried (a language that comes back
+  // the same is not kept in noteTr), so the many other writes to a task (tree rows, timers) cost one lookup and no call.
+  async function translateNote(id, a) {
+    if (!a || a.deleted) return;
+    const text = String(a.note || '').trim();
+    if (!text) { if (a.noteTr || a.noteTrOf || a.noteSrc || a.noteTrL) await db.doc(`tasks/${id}`).update({noteTr: FieldValue.delete(), noteTrOf: FieldValue.delete(), noteSrc: FieldValue.delete(), noteTrL: FieldValue.delete()}); return; }
+    const c = await ctx();
+    const want = [...new Set([...(a.assignees || []), a.by, ...managersOf(c, sitesOf(a)), ...mgmt(c)].map(u => (c.byId[u] || {}).lang).filter(Boolean))];
+    const fresh = a.noteTrOf === text, tried = fresh ? (a.noteTrL || []) : [];
+    const need = want.filter(l => !tried.includes(l));
+    if (!need.length) return;
+    try {
+      const {tr, src} = await TR.many(text, need);
+      const L = [...new Set([...tried, ...need])];
+      if (fresh) { const upd = {noteTrL: L}; for (const l in tr) upd['noteTr.' + l] = tr[l]; if (src) upd.noteSrc = src; await db.doc(`tasks/${id}`).update(upd); }
+      else await db.doc(`tasks/${id}`).update({noteTr: tr, noteSrc: src || '', noteTrOf: text, noteTrL: L});
+    } catch (e) { console.warn('translate note', id, String(e && e.message || e).slice(0, 300)); }
+  }
   // edited: translated again into the same languages; deleted: the translations go with the words
   async function onTaskMsgEdit(id, b, a, col = 'taskMsgs') {
     if (!a || !b) return;
@@ -414,5 +433,5 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   }
   async function tick(opts) { const c = await ctx(true); const later = await sendLater(c); const m = await morning(c, opts); return {later, morning: m}; }
 
-  return {deliver, onNotice, onTask, onTaskMsg, onTaskMsgReact, onTaskMsgEdit, translateFor, onDmMsg, onDmMsgEdit, onDmMsgReact, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
+  return {deliver, onNotice, onTask, translateNote, onTaskMsg, onTaskMsgReact, onTaskMsgEdit, translateFor, onDmMsg, onDmMsgEdit, onDmMsgReact, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
 };

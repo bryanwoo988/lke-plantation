@@ -856,6 +856,7 @@ DP.words("vi", {
 "pickBlocksOpt": "Lô (không bắt buộc)",
 "pickDate": "Hãy chọn ngày",
 "pickKindFirst": "Hãy chọn loại sự cố",
+"pickLang": "Chọn ngôn ngữ của bạn",
 "pickPeopleFirst": "Hãy chọn công nhân",
 "pickPeopleShort": "chọn người làm",
 "pickSites": "Hãy chọn ít nhất một vườn",

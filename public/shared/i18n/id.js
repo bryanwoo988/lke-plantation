@@ -856,6 +856,7 @@ DP.words("id", {
 "pickBlocksOpt": "Blok (tidak wajib)",
 "pickDate": "Harap pilih tanggal",
 "pickKindFirst": "Pilih jenis masalahnya",
+"pickLang": "Pilih bahasa Anda",
 "pickPeopleFirst": "Harap pilih pekerja",
 "pickPeopleShort": "pilih siapa yang bekerja",
 "pickSites": "Pilih minimal satu kebun",

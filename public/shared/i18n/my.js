@@ -856,6 +856,7 @@ DP.words("my", {
 "pickBlocksOpt": "ကွက်များ (မဖြည့်လည်းရ)",
 "pickDate": "ရက်စွဲ ရွေးပါ",
 "pickKindFirst": "ဘာပြဿနာလဲ ရွေးပါ",
+"pickLang": "ဘာသာစကား ရွေးပါ",
 "pickPeopleFirst": "အလုပ်သမား ရွေးပါ",
 "pickPeopleShort": "လုပ်မည့်သူ ရွေးရန်",
 "pickSites": "အနည်းဆုံး ခြံတစ်ခု ရွေးပါ",

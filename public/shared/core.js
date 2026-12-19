@@ -26,7 +26,20 @@
     {id: 'km', short: 'KM', name: 'ខ្មែរ'}, {id: 'bn', short: 'BN', name: 'বাংলা'}, {id: 'ne', short: 'NE', name: 'नेपाली'},
   ];
   const words = (l, w) => { T[l] = Object.assign(T[l] || {}, w); };
-  let lang = ls.get('dp.lang') || 'zh-Hans';
+  // first time on this phone (nothing chosen yet): the phone's own language, if this app has it; the login page then
+  // asks once with a full page of languages, each in its own script (Bryan 12-19: a Burmese worker first saw Chinese)
+  const appLangs = () => (window.APP_CFG && APP_CFG.langs) || LANGS.map(x => x.id);
+  const phoneLang = () => {
+    const ok = appLangs(), all = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    for (const raw of all) {
+      const s = String(raw || '').toLowerCase(); if (!s) continue;
+      let id = /^zh/.test(s) ? (/hant|-tw|-hk|-mo/.test(s) ? 'zh-Hant' : 'zh-Hans') : s.split(/[-_]/)[0];
+      if (id === 'in') id = 'id';   // the old code for Indonesian
+      if (ok.includes(id)) return id;
+    }
+    return null;
+  };
+  let lang = ls.get('dp.lang') || phoneLang() || 'zh-Hans';
   if (!LANGS.some(x => x.id === lang)) lang = 'zh-Hans';
   // company-wide word changes from Settings > 用语与翻译 (management): {lang: {key: text}}; empty = built-in word
   let O = {};
@@ -180,7 +193,7 @@
 
   // Signed-in person's profile (users/{uid}), kept live; null when signed out.
   function onUser(cb) {
-    const emit = u => { cur.user = u; if (u && u.theme) { takeTheme(u.theme); if (!document.querySelector('.login')) applyTheme(); } if (u && u.lang && u.lang !== lang) setLang(u.lang, false).then(() => cb(u)); else cb(u); };
+    const emit = u => { cur.user = u; if (u && u.theme) { takeTheme(u.theme); if (!document.querySelector('.login')) applyTheme(); } if (u && u.lang && u.lang !== lang) setLang(u.lang, false).then(() => cb(u)); else { if (u && u.lang && !ls.get('dp.lang')) ls.set('dp.lang', u.lang); cb(u); } };
     if (demo) {
       let unsub = null;
       const check = () => {
@@ -282,7 +295,7 @@
   const DEF_NAMES = new Set(['超级管理员', '超級管理員', 'Super Admin', 'Pentadbir Super', 'প্রধান অ্যাডমিন', 'Admin Utama', 'អ្នកគ្រប់គ្រងកំពូល', 'အဓိက အက်ဒမင်', 'मुख्य एडमिन', 'ผู้ดูแลสูงสุด', 'Quản trị chính']);
   const uname = n => { const s = String(n || '').trim(); return DEF_NAMES.has(s) ? t('superAdminName') : n; };
   const firstName = n => { const s = String(n || '').trim(); return DEF_NAMES.has(s) ? t('superAdminName') : s.split(' ')[0]; };
-  window.DP = {$, $$, esc, uname, firstName, ls, t, words, LANGS, langLabel, langBoth, setLang, loadLang, tIn, builtIn, setWords, wordKeys: () => Object.keys(T.en || {}), onLang: f => langListeners.push(f), get lang() { return lang; },
+  window.DP = {$, $$, esc, uname, firstName, ls, t, words, LANGS, langLabel, langBoth, setLang, loadLang, phoneLang, get langChosen() { return !!ls.get('dp.lang'); }, tIn, builtIn, setWords, wordKeys: () => Object.keys(T.en || {}), onLang: f => langListeners.push(f), get lang() { return lang; },
     setTheme, themeOf, applyTheme, loginLook, setLook, lookOf, LOOKS, LOOK_COLOURS, splashDone, normPhone, showPhone, COUNTRIES, ROLES, LEVEL, levelOf, isMgmt, isManager,
     demo, DEMO_CODE, get auth() { return auth; }, get db() { return db; }, get storage() { return storage; }, callFn, login, onUser, cur,
     readGps, logLogin, newId, ymd, today, addDays, toMs, BASE, sw,
