@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.84', date: '2026-12-19', items: {
+    'zh-Hans': ["经理检查按棵的工作时，会看到「计划 1/3 · 还差 RA 21, RA 22」；计划的树没做完就按通过或完成，会先问一次，答案记在历史里。", "工作列表上，计划没做完的待审核工作会有红色「计划未完成」标签。", "派工选工人：只有选中的人打勾，没选的是空心圆，下面写「已选 N 人」。", "派工时如果今天已经有同样的工作派给同样的人，会先问要不要再派一份。", "工人首页的卡片会显示计划的树（例如 RA 20–22），同样的工作也分得出来。"],
+    'zh-Hant': ["經理檢查按棵的工作時，會看到「計劃 1/3 · 還差 RA 21, RA 22」；計劃的樹沒做完就按通過或完成，會先問一次，答案記在歷史裏。", "工作列表上，計劃沒做完的待審覈工作會有紅色「計劃未完成」標籤。", "派工選工人：只有選中的人打勾，沒選的是空心圓，下面寫「已選 N 人」。", "派工時如果今天已經有同樣的工作派給同樣的人，會先問要不要再派一份。", "工人首頁的卡片會顯示計劃的樹（例如 RA 20–22），同樣的工作也分得出來。"],
+    en: ["When a manager checks per-tree work, it shows \"Planned 1/3 · still missing RA 21, RA 22\"; approving or finishing with planned trees missing asks once, and the answer is kept in the history.", "In the work list, waiting-for-check work with planned trees missing has a red \"Plan\" tag.", "Choosing workers: only the chosen people get a tick, the others an empty ring, with \"N chosen\" below.", "Giving out work that is already open today for the same people asks before sending another.", "Worker home cards show the planned trees (e.g. RA 20–22), so the same work can be told apart."],
+    ms: ["Semasa pengurus menyemak kerja ikut pokok, ia menunjukkan \"Dirancang 1/3 · masih tiada RA 21, RA 22\"; meluluskan atau menamatkan dengan pokok dirancang yang tiada akan ditanya sekali, dan jawapannya disimpan dalam sejarah.", "Dalam senarai kerja, kerja menunggu semakan yang pokok dirancangnya belum siap ada tag merah \"Rancangan\".", "Memilih pekerja: hanya yang dipilih ditanda, yang lain bulatan kosong, dengan \"N dipilih\" di bawah.", "Memberi kerja yang sudah dibuka hari ini untuk orang yang sama akan bertanya dahulu sebelum menghantar satu lagi.", "Kad di laman utama pekerja menunjukkan pokok dirancang (cth. RA 20–22), jadi kerja yang sama boleh dibezakan."],
+  }},
   {v: '1.4.83', date: '2026-12-19', items: {
     'zh-Hans': ["经理退回工作时写的原因，会自动翻译成每个工人的语言，手机通知里也是；可以点一下看原文。", "经理的「提醒」也会先翻译成每个工人的语言再发出。"],
     'zh-Hant': ["經理退回工作時寫的原因，會自動翻譯成每個工人的語言，手機通知裏也是；可以點一下看原文。", "經理的「提醒」也會先翻譯成每個工人的語言再發出。"],

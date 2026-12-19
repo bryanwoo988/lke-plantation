@@ -28,6 +28,12 @@
     if (tr && !full) return `<span class="nt-sm">${icon('globe')}${esc(tr)}</span>`;
     return C.trHtml(tk.id, n, tr, {cls});
   };
+  // planned trees as short runs: RA 1–12, RA 20, RB 3–4 (to tell two cards of the same work apart)
+  C.treeRange = ids => { const out = []; let a = null, b = null, pre = '';
+    const push = () => { if (a != null) out.push(`${pre} ${a}${b > a ? '–' + b : ''}`); };
+    for (const id of ids) { const [p, n0] = String(id).split('-'), n = Number(n0);
+      if (p === pre && a != null && n === b + 1) { b = n; continue; } push(); pre = p; a = b = n; }
+    push(); return out.length > 4 ? out.slice(0, 4).join(', ') + ' …' : out.join(', '); };
   // a return reason / a reminder in this person's language ('' when there is none)
   C.reasonTr = rv => { const r = String((rv && rv.reason) || ''); return (r && rv.reasonTrOf === r && rv.reasonTr && rv.reasonTr[DP.lang]) || ''; };
   C.remindTr = r => (r && r.tr && r.tr[DP.lang]) || '';
@@ -482,7 +488,7 @@
   C.taskRow = tk => {
     const flags = L.taskFlags(tk), late = L.timeState(tk) === 'overdue';
     return `<button class="li tap trw" data-task="${esc(tk.id)}"><span class="l-ic ${flags.length || late ? 'red' : 'brand'}">${icon(C.typeIcon(tk.type))}</span>
-      <span class="l-main"><b>${esc(App.typeName(tk.type))}${tk.imported ? ` <span class="pill grey sm">${esc(t('importedTag'))}</span>` : ''}${flags.length ? ` <span class="pill red sm">${icon('flag')}${esc(t('flagged'))}</span>` : ''}</b><small>${esc(C.taskWhere(tk))} · ${esc((tk.assignees || []).map(App.userName).join('、') || t('unassigned'))}</small>${L.multiDay(tk) || late ? `<small class="${late ? 'txt-bad' : ''}">${esc(t('dueOn', {d: C.dayLabel(L.dueOf(tk))}))}</small>` : ''}<span class="l-pills">${C.timePill(tk)}${C.statusPill(tk.status)}</span></span>
+      <span class="l-main"><b>${esc(App.typeName(tk.type))}${tk.imported ? ` <span class="pill grey sm">${esc(t('importedTag'))}</span>` : ''}${flags.length ? ` <span class="pill red sm">${icon('flag')}${esc(t('flagged'))}</span>` : ''}${(() => { const g = tk.status === 'submitted' && App.typeOf(tk.type).kind === 'tree' && L.planGap(tk); return g && g.missing.length ? ` <span class="pill red sm">${icon('alert')}${esc(t('planShort', {d: g.done, n: g.n}))}</span>` : ''; })()}</b><small>${esc(C.taskWhere(tk))} · ${esc((tk.assignees || []).map(App.userName).join('、') || t('unassigned'))}</small>${L.multiDay(tk) || late ? `<small class="${late ? 'txt-bad' : ''}">${esc(t('dueOn', {d: C.dayLabel(L.dueOf(tk))}))}</small>` : ''}<span class="l-pills">${C.timePill(tk)}${C.statusPill(tk.status)}</span></span>
       <span class="l-end">${C.timePill(tk)}${C.statusPill(tk.status)}${icon('chevR')}</span></button>`;
   };
 

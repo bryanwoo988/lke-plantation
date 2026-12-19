@@ -11,3 +11,15 @@ hMgrTree	Save each tree when done; the manager finishes the work	每棵做完就
 hMgrBlock	Press start and finish; the manager finishes the work	按开始和结束，经理来完成	Tekan mula dan tamat; pengurus akan menamatkan kerja
 hNotSent	Not sent yet; please send again	还没送出，请再送一次	Belum dihantar; sila hantar semula
 hWaiting	Waiting for the manager's check	等经理检查	Menunggu semakan pengurus
+whoPicked	{n} chosen:	已选 {n} 人：	{n} dipilih:
+whoNone	Nobody chosen yet	还没选人	Belum ada yang dipilih
+planDoneN	Planned {d}/{n}	计划 {d}/{n}	Dirancang {d}/{n}
+planMissing	still missing {list}	还差 {list}	masih tiada {list}
+planMissAsk	{n} planned trees have no record: {list}. Approve anyway?	计划的树还有 {n} 棵没记录：{list}。确定要通过吗？	{n} pokok dirancang belum direkod: {list}. Luluskan juga?
+approveAnyway	Approve anyway	还是通过	Luluskan juga
+finishAnyway	Finish anyway	还是完成	Tamatkan juga
+h_planMissing	{n} planned trees missing when approved ({list})	通过时还差 {n} 棵（{list}）	{n} pokok dirancang tiada semasa diluluskan ({list})
+planShort	Plan {d}/{n}	计划未完成 {d}/{n}	Rancangan {d}/{n}
+andMore	and {n} more	等 {n} 棵	dan {n} lagi
+dupTaskAsk	{w} at {b} for {who} is already open today. Send another one?	今天已经有一份「{w} · {b}」派给 {who}，还没完成。还要再派一份吗？	{w} di {b} untuk {who} sudah dibuka hari ini. Hantar satu lagi?
+sendAnyway	Send anyway	还是派	Hantar juga

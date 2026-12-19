@@ -333,6 +333,12 @@
   }});
 
   // ---------------- one task ----------------
+  // planned trees: "RA 21, RA 22" (the first 10, then "and N more")
+  const treesShort = ids => ids.slice(0, 10).map(L.treeCode).join(', ') + (ids.length > 10 ? ' ' + t('andMore', {n: ids.length - 10}) : '');
+  // how many of the planned trees were written down, on top of the check card: green when all, red with the missing ones
+  const planNote = tk => { const g = App.typeOf(tk.type).kind === 'tree' && L.planGap(tk); if (!g) return '';
+    return g.missing.length ? `<div class="note red plan-gap">${icon('alert')}<span><b>${esc(t('planDoneN', {d: g.done, n: g.n}))}</b> · ${esc(t('planMissing', {list: treesShort(g.missing)}))}</span></div>`
+      : `<div class="note green plan-gap">${icon('check')}<span><b>${esc(t('planDoneN', {d: g.done, n: g.n}))}</b></span></div>`; };
   App.page('task', {title: 'taskDetail', icon: 'tasks', nav: 'tasks', perm: 'assign', render(el, p) {
     let tk, chatJump = !!p.chat;
     const chat = PC.chat(p.id, () => tk);
@@ -385,6 +391,7 @@
             <div class="card"><div class="card-h"><h3>${esc(t('photos'))}</h3><span class="pill">${Object.keys(tk.photos || {}).length}</span></div>${Object.keys(tk.photos || {}).length ? PC.photos(tk) : `<p class="muted">${esc(t('noPhotos'))}</p>`}</div>
             ${canReview && tk.status !== 'cancelled' ? `<div class="card review"><div class="card-h"><h3>${esc(t('check'))}</h3></div>
               ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
+              ${planNote(tk)}
               <p class="sub">${esc(t(tk.status === 'submitted' ? 'checkLead' : ty.kind === 'tree' && tk.status !== 'approved' ? 'finishLeadTree' : 'checkLeadEarly'))}</p>
               <div class="row">${tk.status !== 'approved' ? `<button class="btn primary grow" data-ok>${icon('check')}${esc(t(early ? 'finishTask' : 'approve'))}</button>` : ''}
                 <button class="btn danger grow" data-ret>${icon('undo')}${esc(t('returnTask'))}</button></div>
@@ -400,7 +407,12 @@
       const on = (s, f) => { const b = $(s, el); if (b) b.onclick = f; };
       on('[data-back]', () => App.back('tasks'));
       // a task still open (nobody sent it) is finished here by the manager after looking at the trees and photos
-      on('[data-ok]', async () => { if (early && !await DPUI.ask(t('finishAsk', {n: entries.length}), {ok: t('finishTask')})) return; await TaskOps.approve(tk); toast(t(early ? 'finishedToast' : 'approvedToast')); });
+      on('[data-ok]', async () => {
+        // planned trees missing: say which, and ask once; the answer is kept with the approval (Bryan 12-19)
+        const g = ty.kind === 'tree' && L.planGap(tk), miss = g && g.missing.length ? g.missing : null;
+        if (miss) { if (!await DPUI.ask(t('planMissAsk', {n: miss.length, list: treesShort(miss)}), {ok: t(early ? 'finishAnyway' : 'approveAnyway'), danger: true})) return; }
+        else if (early && !await DPUI.ask(t('finishAsk', {n: entries.length}), {ok: t('finishTask')})) return;
+        await TaskOps.approve(tk, miss ? {planMissing: miss} : {}); toast(t(early ? 'finishedToast' : 'approvedToast')); });
       on('[data-ret]', () => returnSheet(tk));
       on('[data-cancel]', async () => { if (await DPUI.ask(t('cancelTaskAsk'), {danger: true, ok: t('cancelTask')})) { await TaskOps.cancel(tk); App.back('tasks'); } });
       on('[data-edit]', () => editTaskSheet(tk));
@@ -441,7 +453,7 @@
     const ev = [tk.movedFrom ? {at: tk.createdAt, ic: 'move', txt: t('moveTitle') + ' · ' + (DP.uname(tk.movedFrom.name) || App.userName(tk.movedFrom.by))} : {at: tk.createdAt, ic: 'plus', txt: t('h_created', {who: DP.uname(tk.byName) || App.userName(tk.by)})}];
     for (const s of L.sessionList(tk)) { ev.push({at: s.startAt, ic: 'play', txt: t('h_start', {who: App.userName(s.by)})}); if (s.endAt) ev.push({at: s.endAt, ic: 'flag', txt: t('h_finish', {who: App.userName(s.by)})}); }
     if (tk.submittedAt) ev.push({at: tk.submittedAt, ic: 'send', txt: t('h_submitted', {who: App.userName(tk.submittedBy)})});
-    if (tk.review) ev.push({at: tk.review.at, ic: tk.review.result === 'approved' ? 'check' : 'undo', txt: t('h_' + tk.review.result, {who: DP.uname(tk.review.byName) || ''}) + (tk.review.reason ? ' · ' + (PC.reasonTr(tk.review) || tk.review.reason) : '')});
+    if (tk.review) ev.push({at: tk.review.at, ic: tk.review.result === 'approved' ? 'check' : 'undo', txt: t('h_' + tk.review.result, {who: DP.uname(tk.review.byName) || ''}) + (tk.review.reason ? ' · ' + (PC.reasonTr(tk.review) || tk.review.reason) : '') + ((tk.review.planMissing || []).length ? ' · ' + t('h_planMissing', {n: tk.review.planMissing.length, list: treesShort(tk.review.planMissing)}) : '')});
     for (const r of tk.reminds || []) ev.push({at: r.at, ic: 'bell', txt: t('h_remind', {who: DP.uname(r.name) || App.userName(r.by), to: (r.to || []).map(App.userName).join(', '), msg: r.text || ''})});
     for (const e of edits) ev.push({at: e.at, ic: 'edit', txt: t('h_edit', {who: DP.uname(e.byName) || ''}) + ' · ' + Object.keys(e.to).map(k => `${t('f_' + k)}: ${e.from[k] ?? '—'} → ${e.to[k]}`).join(', ')});
     return ev.filter(x => x.at).sort((a, b) => b.at - a.at).map(x => `<div class="tl"><span class="tl-ic">${icon(x.ic)}</span><div class="tl-b">${esc(x.txt)}<small>${esc(fmt.dt(x.at))}</small></div></div>`).join('');
@@ -612,7 +624,7 @@
             <div class="row duerow"><span class="inwrap sm"><input type="number" name="days" min="1" max="${L.MAX_DAYS}" inputmode="numeric" value="${st.days}"><b class="post">${esc(t('days'))}</b></span><span class="muted">→ ${esc(t('dueDate'))}</span><input type="date" name="due" value="${esc(DP.addDays(st.date, st.days - 1))}" min="${esc(st.date)}" style="max-width:190px"></div>
             <small>${esc(t('dueHint'))}</small></div>` : ''}
           <div data-pastbox></div>
-          <div class="field" data-whofield><span>${esc(t('assignees'))}<em>*</em></span>${ws.length ? `<div class="people-pick" data-who>${ws.map(u => `<button type="button" class="pp ${st.who.has(u.id) ? 'on' : ''}" data-u="${u.id}">${av(u, 'sm')}<span>${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span>${icon('check')}</button>`).join('')}</div>` : `<div class="note">${icon('info')}<span>${esc(t('noWorkersHere'))}</span></div>`}</div>
+          <div class="field" data-whofield><span>${esc(t('assignees'))}<em>*</em></span>${ws.length ? `<div class="people-pick" data-who>${ws.map(u => `<button type="button" class="pp ${st.who.has(u.id) ? 'on' : ''}" data-u="${u.id}" aria-pressed="${st.who.has(u.id)}">${av(u, 'sm')}<span>${esc(u.name)}<small>${esc(L.roleLabel(u, App.settings))}</small></span><span class="pp-k">${icon('check')}</span></button>`).join('')}</div><p class="who-sel" data-whosel>${whoSel()}</p>` : `<div class="note">${icon('info')}<span>${esc(t('noWorkersHere'))}</span></div>`}</div>
           ${ty ? `<button type="button" class="btn soft nextbtn" data-next="4">${esc(t('nextStep'))}${icon('chevD')}</button>` : ''}</div></div>
         <div class="card ${ty ? '' : 'dim'}" data-step="4"><div class="card-h"><span class="stepn">4</span><h3>${esc(t('instructions'))}</h3></div>
           <div class="stack">${ty && ty.kind === 'block' && L.mode(ty, 'amount') !== 'off' ? `<label class="field"><span>${esc(t('planAmount'))}</span><input name="amount" value="${esc(st.plan.amount || '')}" placeholder="${esc(t('planAmountPh'))}"></label>` : ''}
@@ -685,13 +697,26 @@
         const nx = e.target.closest('[data-next]'); if (nx) { goStep(`[data-step="${nx.dataset.next}"]`); return; }
         const ty2 = e.target.closest('[data-ty]'); if (ty2) { const first = !st.type; save(); st.type = ty2.dataset.ty; draw(); if (first || !st.from) setTimeout(() => goStep('[data-step="2"]'), 80); return; }
         const b = e.target.closest('[data-b]'); if (b) { st.blocks.has(b.dataset.b) ? st.blocks.delete(b.dataset.b) : st.blocks.add(b.dataset.b); b.classList.toggle('on'); const bn = $('[data-blocknote]', el); if (bn) bn.textContent = t(st.blocks.size ? 'multiBlockNote' : 'wholeSiteNote'); follow(); return; }
-        const u = e.target.closest('[data-u]'); if (u) { st.who.has(u.dataset.u) ? st.who.delete(u.dataset.u) : st.who.add(u.dataset.u); u.classList.toggle('on'); bar(); return; }
+        const u = e.target.closest('[data-u]'); if (u) { st.who.has(u.dataset.u) ? st.who.delete(u.dataset.u) : st.who.add(u.dataset.u); u.classList.toggle('on'); u.setAttribute('aria-pressed', st.who.has(u.dataset.u)); const ws = $('[data-whosel]', el); if (ws) ws.innerHTML = whoSel(); bar(); return; }
         const d = e.target.closest('[data-d]'); if (d) { st.date = d.dataset.d; calMon = st.date.slice(0, 7); pick = 'start'; dated(); }
         if (e.target.closest('[data-cancel]')) App.back('tasks');
       };
       $$('[data-ns]', el).forEach(b => b.onclick = () => { const x = b.dataset.ns; save();
         if (st.sites.includes(x)) { if (st.sites.length < 2) return toast(t('sitesOneLeft')); st.sites = st.sites.filter(y => y !== x); } else st.sites = [...st.sites, x];
         st.site = st.sites[0]; App.setSite(st.site); draw(); });
+      // who is chosen, in words above the send bar (the chips alone made it hard to see — Bryan 12-19)
+      function whoSel() { const n = [...st.who].map(App.userName).filter(Boolean); return n.length ? `${icon('check')}<b>${esc(t('whoPicked', {n: n.length}))}</b> ${esc(n.join('、'))}` : esc(t('whoNone')); }
+      async function sameOpen(ty, blocks) {
+        try {
+          const l = await Promise.race([DPStore.list('tasks', {where: [['date', '==', st.date]]}), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 3000))]);
+          for (const x of l) {
+            if (x.deleted || x.type !== ty.id || !['todo', 'doing', 'returned'].includes(x.status)) continue;
+            if (!blocks.includes(x.block || null) || !L.taskSites(x).some(y => st.sites.includes(y))) continue;
+            const both = (x.assignees || []).filter(u => st.who.has(u)); if (both.length) return {block: x.block, site: x.site, who: both.map(App.userName).join('、')};
+          }
+        } catch (e) { /* offline or slow: no check, the work is still sent */ }
+        return null;
+      }
       function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; if (med) st.mats = med.get();
         if (f.elements.amount) st.plan.amount = f.elements.amount.value; if (f.elements.product) st.plan.product = f.elements.product.value; if (f.elements.recipe) st.recipe = f.elements.recipe.checked; if (f.elements.wfin) st.wfin = f.elements.wfin.checked; }
       f.onsubmit = async e => {
@@ -705,6 +730,8 @@
         const planTrees = L.treeList(st.trees, st.site);
         const plan = {}; if (f.elements.amount && f.elements.amount.value) plan.amount = f.elements.amount.value; if (f.elements.product && f.elements.product.value) plan.product = f.elements.product.value;
         const blocks = st.blocks.size ? [...st.blocks] : [null];
+        // the same work, the same day, the same place and some of the same people already open: ask first (Bryan 12-19)
+        if (!done) { const dup = await sameOpen(ty, ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null]); if (dup && !await DPUI.ask(t('dupTaskAsk', {w: App.typeName(ty.id), b: dup.block ? App.blockName(dup.block) : App.siteName(dup.site), who: dup.who}), {ok: t('sendAnyway')})) return; }
         const btn = $('[data-send]', f); if (btn.disabled) return; btn.disabled = true;
         let last = null;
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])

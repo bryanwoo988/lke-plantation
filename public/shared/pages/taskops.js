@@ -164,7 +164,7 @@
     await S().set('tasks', tk.id, {status: 'submitted', values: clean, submittedAt: Date.now(), submittedBy: me(), submitGps: g, doneBy: S().union(me()), doneDate: DP.today(), ...mp});
   }
   const approving = new Set();   // a quick second tap must not approve (and take stock out) twice
-  async function approve(tk) {
+  async function approve(tk, extra = {}) {
     if (approving.has(tk.id)) return;
     approving.add(tk.id); setTimeout(() => approving.delete(tk.id), 8000);
     // finished by the manager straight from 进行中 (the worker never sent it): the day it was done and its 用料 go in now
@@ -174,7 +174,7 @@
     if (open && !(tk.matMoves || []).length && TaskMats.clean(tk.mats).length) {
       try { early.matMoves = await TaskMats.write({...tk, doneDate: early.doneDate}, TaskMats.clean(tk.mats), tk.matsEach === 'total' ? 'total' : 'day'); } catch (e) { console.warn('mats', e); }
     }
-    await S().set('tasks', tk.id, {status: 'approved', ...early, review: {by: me(), byName: App.user.name, at: Date.now(), result: 'approved'}});
+    await S().set('tasks', tk.id, {status: 'approved', ...early, review: {by: me(), byName: App.user.name, at: Date.now(), result: 'approved', ...((extra.planMissing || []).length ? {planMissing: extra.planMissing} : {})}});
     // take fertilizer / spray out of the store when this is switched on in settings
     const v = tk.values || {}, item = v.product || (tk.plan || {}).product;
     if (App.settings.autoDeduct && item && Number(v.amount) > 0 && !tk.stockMove && !TaskMats.clean(tk.mats).length) {

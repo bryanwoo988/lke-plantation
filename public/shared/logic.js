@@ -254,6 +254,9 @@
     if (tk.block && s.startBlock && !s.startBlock.inside && s.startBlock.block === tk.block && s.startBlock.dist > 50) f.push('startNear');
     return f;
   };
+  // the planned trees of a per-tree task against what was written down: {n, done, missing: [tree ids]} or null
+  const planGap = tk => { const plan = (tk && tk.planTrees) || []; if (!plan.length) return null;
+    const got = new Set(entryList(tk).map(e => e.tree)); const missing = plan.filter(id => !got.has(id)); return {n: plan.length, done: plan.length - missing.length, missing}; };
   const flagMemo = new WeakMap();   // a task object from a snapshot never changes, so its flags are worked out once
   const taskFlags = tk => {
     if (tk && typeof tk === 'object' && flagMemo.has(tk)) return flagMemo.get(tk).slice();
@@ -312,6 +315,6 @@
 
   window.DPLogic = {MAX_DAYS, treeList, workerCanFinish, siteOfTree, taskSites, onSite, onSites, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
     seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, isOutside, hasOutline, centroid, polyArea,
-    PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, entryList, treeCount, sessionList, sessionFlags, taskFlags,
+    PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, planGap, entryList, treeCount, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, DEFAULT_SETTINGS};
 })();
