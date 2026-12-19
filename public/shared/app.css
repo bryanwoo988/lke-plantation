@@ -1905,3 +1905,8 @@ dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
   .dmh{position:sticky;top:calc(var(--top-h) + var(--safe-t));z-index:5;background:var(--bg);margin:0 -14px 12px;padding:6px 14px}
 }
 @media (max-width:380px){.top-act{gap:4px}.dmh{margin:0 -10px 12px;padding:6px 10px}}
+/* phone top bar: logo + app name only (Workers / Management); the farm name is in the logo */
+@media (max-width:999px){
+  .top>.brand b{display:none}
+  .top>.brand small{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+}

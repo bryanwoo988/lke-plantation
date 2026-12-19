@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.69', date: '2026-12-19', items: {
+    'zh-Hans': ["手机顶部改得更简洁：只显示 logo 和「工人」或「管理」，不再显示园名，按钮也不会被盖住。", "私聊页里，对方的名字那一行会固定在顶部，收起键盘后也不会滚走。"],
+    'zh-Hant': ["手機頂部改得更簡潔：只顯示 logo 和「工人」或「管理」，不再顯示園名，按鈕也不會被蓋住。", "私聊頁裏，對方的名字那一行會固定在頂部，收起鍵盤後也不會滾走。"],
+    en: ["Cleaner phone top bar: just the logo and \"Workers\" or \"Management\", no farm name, and nothing covers the buttons.", "In a private chat, the row with the other person's name now stays at the top, even after the keyboard closes."],
+    ms: ["Bar atas telefon lebih kemas: hanya logo dan \"Pekerja\" atau \"Pengurusan\", tiada nama ladang, dan butang tidak lagi terlindung.", "Dalam sembang peribadi, baris nama orang itu kini kekal di atas, walaupun selepas papan kekunci ditutup."],
+  }},
   {v: '1.4.68', date: '2026-12-19', items: {
     'zh-Hans': ["新功能：私聊。顶部铃铛旁边的「消息」可以和一个人私下聊天，只有你们两个人看得到（超级管理员也看不到）。可以发文字、照片、语音，会自动翻译成对方的语言，有已读、表情、修改和删除。", "谁可以和谁私聊：经理和工人（不限园地）、经理和经理、经理和管理层、管理层和管理层；超级管理员可以和所有人聊。", "人员页里每个人旁边也有「发消息」按钮。新私聊会推送通知，可在「我的通知」里关掉。"],
     'zh-Hant': ["新功能：私聊。頂部鈴鐺旁邊的「消息」可以和一個人私下聊天，只有你們兩個人看得到（超級管理員也看不到）。可以發文字、照片、語音，會自動翻譯成對方的語言，有已讀、表情、修改和刪除。", "誰可以和誰私聊：經理和工人（不限園地）、經理和經理、經理和管理層、管理層和管理層；超級管理員可以和所有人聊。", "人員頁裏每個人旁邊也有「發消息」按鈕。新私聊會推送通知，可在「我的通知」裏關掉。"],
