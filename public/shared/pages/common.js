@@ -680,30 +680,40 @@
     // video (Bryan 12-19): 30 seconds at most, sent like a voice message (kept on the phone until it is up); the server
     // takes the file away after 90 days. video = {id, url, path, mime, dur, w, h, poster (a small picture, data url)}
     // a chosen video: its length (over 30 s is refused) and a small picture of it. The iPhone often shows no frame after a seek
-    // in a video that is not on the screen, so after a moment it is played a little, muted; and with still no picture, it goes without one
+    // in a video it does not draw, or draws it black: then it is played a moment, muted; with still no picture, it goes without one
     const vidMeta = file => new Promise((res, rej) => {
-      const v = document.createElement('video'), url = URL.createObjectURL(file); let done = false, dur = 0, tp = 0;
-      v.style.cssText = 'position:fixed;left:-9999px;top:0;width:4px;height:4px;opacity:0;pointer-events:none';
+      const v = document.createElement('video'), url = URL.createObjectURL(file); let done = false, dur = 0, tp = 0, played = false;
+      v.dataset.vdmeta = '1';
+      v.style.cssText = 'position:fixed;left:0;bottom:0;width:120px;height:120px;opacity:.01;pointer-events:none;z-index:-1';
       const end = (ok, x) => { if (done) return; done = true; clearTimeout(tm); clearTimeout(tp); try { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } catch (e) {} URL.revokeObjectURL(url); ok ? res(x) : rej(x); };
       const tm = setTimeout(() => end(false, new Error('video')), 15000);   // not even its length
-      const plain = () => end(true, {dur, w: v.videoWidth || 0, h: v.videoHeight || 0, poster: ''});
-      const grab = () => {
-        if (done) return; let poster = '';
-        try { if (v.videoWidth) { const k = Math.min(1, 360 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); poster = c.toDataURL('image/jpeg', 0.6); } } catch (e) {}
-        end(true, {dur, w: v.videoWidth || 0, h: v.videoHeight || 0, poster: poster.length < 200000 ? poster : ''});
+      const out = poster => end(true, {dur, w: v.videoWidth || 0, h: v.videoHeight || 0, poster});
+      const shot = () => {   // '' when nothing or only black came out
+        try {
+          if (!v.videoWidth) return '';
+          const k = Math.min(1, 360 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'), g = c.getContext('2d');
+          c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); g.drawImage(v, 0, 0, c.width, c.height);
+          const px = g.getImageData(0, 0, c.width, c.height).data; let hi = 0;
+          for (let i = 0; i < px.length; i += 4 * 97) hi = Math.max(hi, px[i], px[i + 1], px[i + 2]);
+          if (hi < 24) return '';
+          const p = c.toDataURL('image/jpeg', 0.6); return p.length < 200000 ? p : '';
+        } catch (e) { return ''; }
       };
+      const play = () => {   // a frame by playing a moment, muted
+        if (done) return; if (played) return out(''); played = true; clearTimeout(tp);
+        v.addEventListener('timeupdate', () => { try { v.pause(); } catch (e) {} next(() => out(shot())); }, {once: true});
+        try { const p = v.play(); if (p && p.catch) p.catch(() => out('')); } catch (e) { out(''); }
+        tp = setTimeout(() => out(''), 3000);
+      };
+      const next = f => { let once = false; const go = () => { if (!once) { once = true; f(); } }; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(go); setTimeout(go, v.requestVideoFrameCallback ? 700 : 80); };
       v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
       v.onloadedmetadata = () => {
         dur = v.duration; if (!isFinite(dur) || !dur) return end(false, new Error('video'));
         if (dur > VD_SEC + 0.6) return end(true, {dur, long: true});
-        tp = setTimeout(() => {   // the seek showed nothing: play a moment
-          v.addEventListener('timeupdate', () => { try { v.pause(); } catch (e) {} grab(); }, {once: true});
-          try { const p = v.play(); if (p && p.catch) p.catch(plain); } catch (e) { plain(); }
-          tp = setTimeout(plain, 2500);
-        }, 2500);
+        tp = setTimeout(play, 2500);   // the seek showed nothing
         try { v.currentTime = Math.min(0.3, dur / 3); } catch (e) {}
       };
-      v.onseeked = grab;
+      v.onseeked = () => { if (played) return; v.onseeked = null; clearTimeout(tp); next(() => { const p = shot(); if (p) out(p); else play(); }); };
       v.onerror = () => end(false, new Error('video'));
       document.body.appendChild(v); v.src = url; try { v.load(); } catch (e) {}
     });
@@ -764,7 +774,7 @@
       if (v.exp) return `<div class="cm-vd exp">${icon('video')}<span>${esc(t('chatVideoExp'))}</span></div>`;
       const src = v.url || DPPhotos.srcNow(v.id);
       if (!src) return `<div class="cm-vd wait" style="${ar}">${v.poster ? `<img src="${esc(v.poster)}" alt="">` : ''}<span>${icon('clock')}${esc(t('chatVideoWait'))}</span></div>`;
-      return `<div class="cm-vd" style="${ar}"><video data-cmvd="${esc(m.id)}" src="${esc(src)}"${v.poster ? ` poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video></div>`;
+      return `<div class="cm-vd" style="${ar}"><video data-cmvd="${esc(m.id)}" src="${esc(v.poster ? src : src + '#t=0.1')}"${v.poster ? ` poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video></div>`;
     };
     const bubble = m => {
       const mine = m.by === me(), ps = m.gone ? [] : photoList(m);

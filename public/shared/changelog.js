@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.78', date: '2026-12-19', items: {
+    'zh-Hans': ["聊天里的视频：在 iPhone 上发的视频也会显示预览画面，不再是一片黑。"],
+    'zh-Hant': ["聊天裏的視頻：在 iPhone 上發的視頻也會顯示預覽畫面，不再是一片黑。"],
+    en: ["Videos in chats: videos sent from an iPhone now show a preview picture instead of a black box."],
+    ms: ["Video dalam sembang: video yang dihantar dari iPhone kini menunjukkan gambar pratonton, bukan kotak hitam."],
+  }},
   {v: '1.4.77', date: '2026-12-19', items: {
     'zh-Hans': ["聊天发视频：在 iPhone 上选好视频后，会马上出现在输入框上方（读取时会转圈）；就算拿不到预览图，也照样可以发出。"],
     'zh-Hant': ["聊天發視頻：在 iPhone 上選好視頻後，會馬上出現在輸入框上方（讀取時會轉圈）；就算拿不到預覽圖，也照樣可以發出。"],
