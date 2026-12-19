@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.75', date: '2026-12-19', items: {
+    'zh-Hans': ["登录页：在较矮的手机上，照片放大了一点，「LKE GROUP」大楼更大、更靠右下角。"],
+    'zh-Hant': ["登錄頁：在較矮的手機上，照片放大了一點，「LKE GROUP」大樓更大、更靠右下角。"],
+    en: ["Sign-in page: on shorter phones the photo is a little closer, so the LKE GROUP building is bigger and sits more to the bottom right."],
+    ms: ["Halaman log masuk: pada telefon yang lebih pendek, gambar lebih dekat sedikit, jadi bangunan LKE GROUP lebih besar dan lebih ke kanan bawah."],
+  }},
   {v: '1.4.74', date: '2026-12-19', items: {
     'zh-Hans': ["登录页：照片转成绿色的位置在各种手机上都一样了（以前在较矮的手机上，绿色会开始得比较高）。"],
     'zh-Hant': ["登錄頁：照片轉成綠色的位置在各種手機上都一樣了（以前在較矮的手機上，綠色會開始得比較高）。"],
