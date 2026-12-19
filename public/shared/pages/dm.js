@@ -73,10 +73,20 @@
     const chat = C.chat(pair, null, {col: 'dmMsgs', seenCol: 'dms', key: 'dm', extra: {members: [...parts]}, where: [['members', 'array-contains', me()]],
       need: m => m.by === oid ? [] : [oid], title: '', cls: 'dmchat'});
     App.onData(draw);
+    // new data (the talk list changes with every message): only the top line is drawn again, the talk stays as it is
+    let wasOk = null;
     function draw() {
       const u = userOf(oid), ok = may();
-      el.innerHTML = `<div class="dmh"><button class="iconbtn sm" data-back aria-label="${esc(t('back'))}">${icon('chevL')}</button><span class="l-ic">${av(u)}</span>
-          <span class="dmh-n"><b>${esc(DP.uname(u.name) || App.userName(oid))}</b><small>${esc(roleOf(u))}</small></span>${C.contact(App.userOf(oid), {noDm: true})}</div>
+      const top = `<div class="dmh"><button class="iconbtn sm" data-back aria-label="${esc(t('back'))}">${icon('chevL')}</button><span class="l-ic">${av(u)}</span>
+          <span class="dmh-n"><b>${esc(DP.uname(u.name) || App.userName(oid))}</b><small>${esc(roleOf(u))}</small></span>${C.contact(App.userOf(oid), {noDm: true})}</div>`;
+      const cur = $('.dmh', el);
+      if (cur && ok === wasOk && el.querySelector('[data-chat]')) {
+        const tp = document.createElement('template'); tp.innerHTML = top; const nh = tp.content.firstElementChild;
+        if (nh.outerHTML !== cur.outerHTML) { cur.replaceWith(nh); $('[data-back]', el).onclick = () => App.back('msgs'); }
+        return;
+      }
+      wasOk = ok;
+      el.innerHTML = `${top}
         ${ok ? '' : `<p class="muted sm dm-ro">${icon('lock')} ${esc(t('dmReadOnly'))}</p>`}${chat.html()}`;
       el.classList.toggle('dm-noform', !ok);
       $('[data-back]', el).onclick = () => App.back('msgs');

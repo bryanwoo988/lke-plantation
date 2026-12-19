@@ -780,41 +780,108 @@
       const mine = m.by === me(), ps = m.gone ? [] : photoList(m);
       const head = mine ? '' : `<b class="cm-n">${esc(nameOf(m.by, m.name))}</b>`;
       if (m.gone) return `<div class="cm gone${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}<p>${icon('x')} ${esc(t('chatGone'))}</p><small>${esc(fmt.dt(m.at))}</small></div>`;
-      return `<div class="cm${mine ? ' mine' : ''}${selId === m.id ? ' sel' : ''}" data-cm="${esc(m.id)}">${head}
+      return `<div class="cm${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}
         ${ps.length ? `<div class="cm-ph${ps.length > 1 ? ' many' : ''}">${ps.map(p => { const src = C.photoSrc(p); return `<button type="button" class="cm-img" data-cmph="${esc(p.id)}">${src ? `<img src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}</button>`; }).join('')}</div>` : ''}
         ${m.voice ? voiceHtml(m) : ''}${m.video ? videoHtml(m) : ''}${m.text ? textHtml(m, mine) : ''}<small>${m.edited ? `<i>${esc(t('chatEdited'))}</i>` : ''}${esc(fmt.dt(m.at))}${mine ? tick(m) : ''}</small>${rxLine(m)}</div>`;
     };
-    const html = () => {
-      const l = msgs || [], shown = showAll ? l : l.slice(-60);
-      return `<div class="card chat${o.cls ? ' ' + o.cls : ''}" data-chat>${o.title === '' ? '' : `<div class="card-h"><h3>${icon('chat')} ${esc(o.title || t('chatTitle'))}</h3>${l.length ? `<span class="pill">${l.length}</span>` : ''}</div>`}
-        ${l.length > shown.length ? `<button type="button" class="btn sm line" data-cmall>${esc(t('showAll'))}</button>` : ''}
-        <div class="cmwrap"><div class="cms">${msgs === null ? '<div class="spin"></div>' : l.length ? shown.map(bubble).join('') : `<p class="muted sm">${esc(t('chatEmpty'))}</p>`}</div>${newBelow ? `<button type="button" class="cm-new" data-cmnew>${esc(t('chatNew'))} ${icon('chevD')}</button>` : ''}</div>
-        <form class="cmform${draft.trim() || files.length ? ' has' : ''}${rec ? ' rec' : ''}" novalidate>${rec ? `<div class="cmrow cmrec"><button type="button" class="btn line ico" data-cmrx0 aria-label="${esc(t('cancel'))}">${icon('trash')}</button>
+    // the talk is drawn in parts, so a change redraws only its part: a new message adds one bubble, and the
+    // writing box (with the phone's keyboard on it) is never drawn again while it is on the screen
+    const shownList = () => { const l = msgs || []; return showAll ? l : l.slice(-60); };
+    const headH = () => { const l = msgs || []; return o.title === '' ? '' : `<div class="card-h"><h3>${icon('chat')} ${esc(o.title || t('chatTitle'))}</h3>${l.length ? `<span class="pill">${l.length}</span>` : ''}</div>`; };
+    const allH = () => (msgs || []).length > shownList().length ? `<button type="button" class="btn sm line" data-cmall>${esc(t('showAll'))}</button>` : '';
+    const listH = () => msgs === null ? '<div class="spin"></div>' : msgs.length ? '' : `<p class="muted sm">${esc(t('chatEmpty'))}</p>`;   // '' = the bubbles
+    const newH = () => newBelow ? `<button type="button" class="cm-new" data-cmnew>${esc(t('chatNew'))} ${icon('chevD')}</button>` : '';
+    const formCls = () => 'cmform' + (draft.trim() || files.length ? ' has' : '') + (rec ? ' rec' : '');
+    const recH = () => rec ? `<div class="cmrow cmrec"><button type="button" class="btn line ico" data-cmrx0 aria-label="${esc(t('cancel'))}">${icon('trash')}</button>
           <span class="cm-recl"><i class="cm-dot"></i>${esc(t('chatRecording'))} <b data-recT>${mmss((Date.now() - rec.start) / 1000)}</b><small>${esc(t('chatRecMax'))}</small></span>
-          <button type="button" class="btn primary ico" data-cmrsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div>` : ''}${files.length ? `<div class="cmfiles">${files.map((f, i) => `<span class="cmfile${f.vd ? ' vd' : ''}">${f.vd ? f.vd.wait ? `<i class="cmvd0 wait" role="img" aria-label="${esc(t('loading'))}">${icon('refresh')}</i>` : `${f.vd.poster ? `<img src="${esc(f.vd.poster)}" alt="">` : `<i class="cmvd0">${icon('video')}</i>`}<b class="cmvdt">${icon('video')}${mmss(f.vd.dur)}</b>` : `<img src="${esc(f.url)}" alt="">`}<button type="button" class="phx" data-cmfx="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}</div>` : ''}
+          <button type="button" class="btn primary ico" data-cmrsend aria-label="${esc(t('chatSend'))}">${icon('send')}</button></div>` : '';
+    const filesH = () => files.length ? `<div class="cmfiles">${files.map((f, i) => `<span class="cmfile${f.vd ? ' vd' : ''}">${f.vd ? f.vd.wait ? `<i class="cmvd0 wait" role="img" aria-label="${esc(t('loading'))}">${icon('refresh')}</i>` : `${f.vd.poster ? `<img src="${esc(f.vd.poster)}" alt="">` : `<i class="cmvd0">${icon('video')}</i>`}<b class="cmvdt">${icon('video')}${mmss(f.vd.dur)}</b>` : `<img src="${esc(f.url)}" alt="">`}<button type="button" class="phx" data-cmfx="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}</div>` : '';
+    const fullHtml = () => `<div class="card chat${o.cls ? ' ' + o.cls : ''}" data-chat>${headH()}
+        ${allH()}
+        <div class="cmwrap"><div class="cms">${listH() || shownList().map(bubble).join('')}</div>${newH()}</div>
+        <form class="${formCls()}" novalidate>${recH()}${filesH()}
           <div class="cmrow"><label class="btn line ico cmcam" aria-label="${esc(t('addMedia'))}">${icon('camera')}<input type="file" accept="image/*,video/*" multiple hidden data-cmin></label>
           <textarea name="cm" rows="1" maxlength="1000" placeholder="${esc(t('chatPh'))}">${esc(draft)}</textarea>
           <button class="btn primary ico cm-send" data-cmsend${sending ? ' disabled' : ''} aria-label="${esc(t('chatSend'))}">${icon('send')}</button>
           <button type="button" class="btn primary ico cm-mic" data-cmmic aria-label="${esc(t('chatMic'))}">${icon('mic')}</button></div></form></div>`;
+    // the page around the talk may be drawn again (new data): it then gets a place-holder, and the talk as it is
+    // (words being written, chosen photos, the place in the list) goes back into it
+    let node = null;
+    const html = () => node ? '<div data-chatslot></div>' : fullHtml();
+    // drawn parts: the html each was made from, to tell when it changed
+    const made = new WeakMap();
+    const mk = str => { const tp = document.createElement('template'); tp.innerHTML = str.trim(); const n = tp.content.firstElementChild; made.set(n, str); return n; };
+    // one part, by selector among parent's children: added, taken away or redrawn as str says. → the new element, or null
+    const put = (parent, sel, str, place) => {
+      const cur = [...parent.children].find(c => c.matches(sel));
+      if (!str) { if (cur) cur.remove(); return null; }
+      if (cur && made.get(cur) === str) return null;
+      const n = mk(str); if (cur) cur.replaceWith(n); else place(n); return n;
     };
+    const vdOn = el => [...el.querySelectorAll('video')].some(v => !v.paused || v.webkitDisplayingFullscreen || document.fullscreenElement === v);
     const cmsBox = () => root && root.querySelector('[data-chat] .cms');
     const keepPos = () => { const b = cmsBox(); if (b && b.clientHeight) pos = {top: b.scrollTop, end: b.scrollHeight - b.scrollTop - b.clientHeight < 40}; };
     const toBottom = () => { const b = cmsBox(); if (b) b.scrollTop = b.scrollHeight; };
     let lastCount = -1;
     let paintLater = false;
-    const vdBusy = box => [...box.querySelectorAll('video')].some(v => !v.paused || v.webkitDisplayingFullscreen || document.fullscreenElement === v);
     function paint() {
       const box = root && root.querySelector('[data-chat]'); if (!box) return;
-      if (vdBusy(box)) { paintLater = true; return; }   // a new message or "seen" would stop the video: drawn when it stops
-      paintLater = false;
-      const ta = box.querySelector('textarea'), focused = ta && document.activeElement === ta;
+      const cms = box.querySelector('.cms'), form = box.querySelector('.cmform');
+      if (!cms || !form) return full(box);
       // keep the reader's place: go to the bottom only when they were there already or just sent; a message coming in
       // while they read further up shows "new messages ↓" instead of pulling the list away
-      const ob = box.querySelector('.cms'), atEnd = !ob || ob.scrollHeight - ob.scrollTop - ob.clientHeight < 40, top = ob ? ob.scrollTop : 0;
+      const atEnd = cms.scrollHeight - cms.scrollTop - cms.clientHeight < 40, top = cms.scrollTop;
       const n = (msgs || []).length, grew = lastCount >= 0 && n > lastCount; lastCount = n;
       if (grew && !atEnd && !sentNow) newBelow = true;
       if (atEnd || sentNow) newBelow = false;
-      box.outerHTML = html(); wire();
+      put(box, '.card-h', headH(), x => box.prepend(x));
+      const all = put(box, '[data-cmall]', allH(), x => box.insertBefore(x, box.querySelector('.cmwrap')));
+      if (all) all.onclick = () => { showAll = true; paint(); };
+      paintLater = !paintList(cms);
+      const nb = put(box.querySelector('.cmwrap'), '[data-cmnew]', newH(), x => box.querySelector('.cmwrap').appendChild(x));
+      if (nb) nb.onclick = () => { newBelow = false; nb.remove(); toBottom(); keepPos(); };
+      paintForm(box);
+      if (atEnd || sentNow) toBottom(); else cms.scrollTop = top;
+      sentNow = false; keepPos();
+      markSeen();
+    }
+    // the bubbles: each one is drawn again only when it changed; one with its video playing waits until the video stops
+    // (drawing it would stop the video) → false when one waits
+    function paintList(cms) {
+      const fixed = listH();
+      if (fixed) { if (made.get(cms) !== fixed) { cms.innerHTML = fixed; made.set(cms, fixed); } return true; }
+      if (made.get(cms)) { cms.innerHTML = ''; made.delete(cms); }
+      const old = new Map(); [...cms.children].forEach(c => { if (c.dataset.cm) old.set(c.dataset.cm, c); else c.remove(); });
+      let prev = null, held = false; const fresh = [];
+      for (const m of shownList()) {
+        const str = bubble(m); let el = old.get(m.id); old.delete(m.id);
+        if (!el || made.get(el) !== str) {
+          if (el && vdOn(el)) held = true;
+          else { const x = mk(str); if (el) el.replaceWith(x); el = x; fresh.push(x); }
+        }
+        const want = prev ? prev.nextElementSibling : cms.firstElementChild;
+        if (want !== el) cms.insertBefore(el, want);
+        prev = el;
+      }
+      old.forEach(el => el.remove());
+      fresh.forEach(x => { wireBubble(x); if (x.dataset.cm === selId) x.classList.add('sel'); });   // the message whose menu is open
+      return !held;
+    }
+    // the writing box: only what changed (its class, the recording line, the chosen photos, the send button)
+    function paintForm(box) {
+      const form = box.querySelector('.cmform'), row = form.querySelector(':scope > .cmrow:not(.cmrec)'), ta = form.querySelector('textarea');
+      const c = formCls(); if (form.className !== c) form.className = c;
+      const r = put(form, '.cmrec', recH(), x => form.prepend(x)); if (r) wireRec(r);
+      const f = put(form, '.cmfiles', filesH(), x => form.insertBefore(x, row)); if (f) wireFiles(f);
+      const sb = form.querySelector('[data-cmsend]'); if (sb && sb.disabled !== sending) sb.disabled = sending;
+      if (ta && document.activeElement !== ta && ta.value !== draft) ta.value = draft;
+    }
+    // the whole talk again (first drawing, or its parts are not there)
+    function full(box) {
+      const ta = box.querySelector('textarea'), focused = ta && document.activeElement === ta;
+      const ob = box.querySelector('.cms'), atEnd = !ob || ob.scrollHeight - ob.scrollTop - ob.clientHeight < 40, top = ob ? ob.scrollTop : 0;
+      lastCount = (msgs || []).length;
+      box.outerHTML = fullHtml(); wire();
       if (atEnd || sentNow) toBottom(); else { const b = cmsBox(); if (b) b.scrollTop = top; }
       sentNow = false; keepPos();
       if (focused) { const x = root.querySelector('[data-chat] textarea'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }
@@ -976,17 +1043,31 @@
       const r = bar.getBoundingClientRect(), a = player.audio, d = a.duration && isFinite(a.duration) ? a.duration : player.dur;
       if (d) a.currentTime = Math.max(0, Math.min(d, (e.clientX - r.left) / r.width * d)); showPlay();
     }
+    function wireBubble(el) {
+      C.fillWaiting(el);
+      el.querySelectorAll('video[data-cmvd]').forEach(v => { const go = () => { if (paintLater) setTimeout(() => { if (paintLater) paint(); }, 50); }; ['pause', 'ended', 'webkitendfullscreen'].forEach(k => v.addEventListener(k, go)); });
+    }
+    function wireRec(r) {
+      const rx0 = r.querySelector('[data-cmrx0]'); if (rx0) rx0.onclick = () => stopRec(false);
+      const rsend = r.querySelector('[data-cmrsend]'); if (rsend) rsend.onclick = () => stopRec(true);
+    }
+    function wireFiles(f) { f.querySelectorAll('[data-cmfx]').forEach(b => b.onclick = () => { dropFile(+b.dataset.cmfx); paint(); }); }
     function wire() {
       const box = root && root.querySelector('[data-chat]'); if (!box) return;
-      C.fillWaiting(box);
-      box.querySelectorAll('video[data-cmvd]').forEach(v => { const go = () => { if (paintLater) setTimeout(() => { if (paintLater) paint(); }, 50); }; ['pause', 'ended', 'webkitendfullscreen'].forEach(k => v.addEventListener(k, go)); });
+      node = box;
+      box.querySelectorAll('.cms > [data-cm]').forEach(el => made.set(el, null));
+      { const cms = box.querySelector('.cms'), fixed = listH(); if (fixed) made.set(cms, fixed); else { const l = shownList(); [...cms.children].forEach((el, i) => { if (l[i] && el.dataset.cm === l[i].id) made.set(el, bubble(l[i])); }); } }
+      const hd = box.querySelector(':scope > .card-h'); if (hd) made.set(hd, headH());
+      box.querySelectorAll('.cms > [data-cm]').forEach(wireBubble);
       const ta = box.querySelector('textarea');
       const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
       const form = box.querySelector('.cmform');
       ta.oninput = () => { draft = ta.value; grow(); form.classList.toggle('has', !!(draft.trim() || files.length)); }; grow();
       const mic = box.querySelector('[data-cmmic]'); if (mic) mic.onclick = () => startRec();
-      const rx0 = box.querySelector('[data-cmrx0]'); if (rx0) rx0.onclick = () => stopRec(false);
-      const rsend = box.querySelector('[data-cmrsend]'); if (rsend) rsend.onclick = () => stopRec(true);
+      const rr = box.querySelector('.cmrec'); if (rr) { made.set(rr, recH()); wireRec(rr); }
+      const ff = box.querySelector('.cmfiles'); if (ff) { made.set(ff, filesH()); wireFiles(ff); }
+      const al = box.querySelector('[data-cmall]'); if (al) made.set(al, allH());
+      const nw = box.querySelector('[data-cmnew]'); if (nw) made.set(nw, newH());
       ta.onfocus = () => { typing = true; }; ta.onblur = () => { setTimeout(() => { if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest('[data-chat]')) typing = false; }, 0); };
       const all = box.querySelector('[data-cmall]'); if (all) all.onclick = () => { showAll = true; paint(); };
       box.querySelector('[data-cmin]').onchange = e => {
@@ -1009,7 +1090,6 @@
           }
         })();
       };
-      box.querySelectorAll('[data-cmfx]').forEach(b => b.onclick = () => { dropFile(+b.dataset.cmfx); paint(); });
       // messages: a photo opens the viewer, the emoji line lists who; anything else on a message opens its menu (tap, hold or right-click)
       const cms = box.querySelector('.cms'); let hold = null, sx = 0, sy = 0, swallow = 0;
       cms.addEventListener('scroll', () => { keepPos(); if (newBelow && pos && pos.end) { newBelow = false; const nb = box.querySelector('[data-cmnew]'); if (nb) nb.remove(); } }, {passive: true});
@@ -1041,18 +1121,31 @@
         const text = ta.value.trim(); if (!text && !files.length) return ta.focus();
         if (sending) return;
         const reading = files.filter(x => x.ready).map(x => x.ready.catch(() => {}));
-        if (reading.length) { sending = true; await Promise.all(reading); sending = false; if (!ta.value.trim() && !files.length) return; }   // a video still being read goes with the rest
-        const id = DP.newId(), fs = files.filter(x => !x.vd).map(x => x.file), vds = files.filter(x => x.vd); sending = true;
+        if (reading.length) { sending = true; paintForm(box); await Promise.all(reading); sending = false; paintForm(box); if (!ta.value.trim() && !files.length) return; }   // a video still being read goes with the rest
+        const id = DP.newId(), fs = files.filter(x => !x.vd).map(x => x.file), vds = files.filter(x => x.vd); sending = true; paintForm(box);
         try {
           if (text || fs.length) await DPStore.set(COL, id, {[KEY]: taskId, ...EXTRA, by: me(), name: App.user.name || '', at: Date.now(), text, ...(fs.length ? {ph: true} : {})});
           if (fs.length) (async () => { for (const f of fs) await DPPhotos.add(COL, id, f).catch(() => toast(t('photoFail'), true)); })();   // in order, in the background, also without signal
           for (const f of vds) await sendVideo(f);   // each video is a message of its own
-        } catch (er) { sending = false; return toast(t('chatFail'), true); }
-        sending = false; draft = ''; dropFile(); ta.value = ''; sentNow = true; paint();
+        } catch (er) { sending = false; paintForm(box); return toast(t('chatFail'), true); }
+        sending = false; dropFile();
+        const now = root && root.querySelector('[data-chat] textarea') || ta;   // words written while it went stay
+        if (now.value.trim() === text) now.value = ''; draft = now.value;
+        now.style.height = 'auto'; sentNow = true; paint();
       };
     }
     return {html, mount(r) {
-      root = r; wire();
+      root = r;
+      const slot = r.querySelector('[data-chatslot]');
+      if (slot && node) {
+        const back = typing, p = pos; slot.replaceWith(node);
+        const b = cmsBox(); if (b) { if (!p || p.end) toBottom(); else b.scrollTop = p.top; }
+        paint();
+        if (back) { const x = node.querySelector('textarea'); if (x && document.activeElement !== x) { x.focus({preventScroll: true}); x.setSelectionRange(x.value.length, x.value.length); } }
+        return;
+      }
+      if (slot) slot.outerHTML = fullHtml();
+      wire();
       const b = cmsBox(); if (b) { if (!pos || pos.end) toBottom(); else b.scrollTop = pos.top; }
       if (msgs) lastCount = msgs.length;
       keepPos();

@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.79', date: '2026-12-19', items: {
+    'zh-Hans': ["聊天更稳定：有新消息进来时，正在打的字、光标位置、选好的照片和键盘都不会被打断；暂停的视频不会跳回开头；往上翻看旧消息时也不会被拉走。", "聊天：发送时继续打的字会保留下来。"],
+    'zh-Hant': ["聊天更穩定：有新消息進來時，正在打的字、光標位置、選好的照片和鍵盤都不會被打斷；暫停的視頻不會跳回開頭；往上翻看舊消息時也不會被拉走。", "聊天：發送時繼續打的字會保留下來。"],
+    en: ["Chats are steadier: when a message comes in, the words you are typing, the cursor, the chosen photos and the keyboard all stay; a paused video keeps its place; reading older messages is not pulled away.", "Chats: words typed while a message is sending are kept."],
+    ms: ["Sembang lebih stabil: apabila mesej masuk, perkataan yang sedang ditaip, kursor, gambar yang dipilih dan papan kekunci tidak terganggu; video yang dijeda kekal di tempatnya; membaca mesej lama tidak ditarik ke bawah.", "Sembang: perkataan yang ditaip semasa mesej dihantar akan disimpan."],
+  }},
   {v: '1.4.78', date: '2026-12-19', items: {
     'zh-Hans': ["聊天里的视频：在 iPhone 上发的视频也会显示预览画面，不再是一片黑。"],
     'zh-Hant': ["聊天裏的視頻：在 iPhone 上發的視頻也會顯示預覽畫面，不再是一片黑。"],
