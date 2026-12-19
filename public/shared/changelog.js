@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.74', date: '2026-12-19', items: {
+    'zh-Hans': ["登录页：照片转成绿色的位置在各种手机上都一样了（以前在较矮的手机上，绿色会开始得比较高）。"],
+    'zh-Hant': ["登錄頁：照片轉成綠色的位置在各種手機上都一樣了（以前在較矮的手機上，綠色會開始得比較高）。"],
+    en: ["Sign-in page: the photo now fades into the green at the same place on every phone (on shorter phones the green used to start higher)."],
+    ms: ["Halaman log masuk: gambar kini pudar ke hijau di tempat yang sama pada setiap telefon (dulu pada telefon yang lebih pendek, hijau bermula lebih tinggi)."],
+  }},
   {v: '1.4.73', date: '2026-12-19', items: {
     'zh-Hans': ["「登录问题」和「角色权限」页面的卡片之间留出了空隙，不再黏在一起。"],
     'zh-Hant': ["「登錄問題」和「角色權限」頁面的卡片之間留出了空隙，不再黏在一起。"],
