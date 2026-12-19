@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.70', date: '2026-12-19', items: {
+    'zh-Hans': ["手机上，「语言」移到了右上角头像的菜单里（点头像 → 语言），顶部只剩消息、通知和头像三个按钮。电脑版不变。"],
+    'zh-Hant': ["手機上，「語言」移到了右上角頭像的菜單裏（點頭像 → 語言），頂部只剩消息、通知和頭像三個按鈕。電腦版不變。"],
+    en: ["On phones, Language has moved into the menu under your picture at the top right (tap it, then Language), so the top bar keeps just messages, alerts and your picture. Computers are unchanged."],
+    ms: ["Di telefon, Bahasa kini dalam menu di bawah gambar anda di atas kanan (ketik, kemudian Bahasa), jadi bar atas hanya ada mesej, amaran dan gambar anda. Komputer tidak berubah."],
+  }},
   {v: '1.4.69', date: '2026-12-19', items: {
     'zh-Hans': ["手机顶部改得更简洁：只显示 logo 和「工人」或「管理」，不再显示园名，按钮也不会被盖住。", "私聊页里，对方的名字那一行会固定在顶部，收起键盘后也不会滚走。"],
     'zh-Hant': ["手機頂部改得更簡潔：只顯示 logo 和「工人」或「管理」，不再顯示園名，按鈕也不會被蓋住。", "私聊頁裏，對方的名字那一行會固定在頂部，收起鍵盤後也不會滾走。"],

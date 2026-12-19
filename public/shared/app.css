@@ -1910,3 +1910,5 @@ dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
   .top>.brand b{display:none}
   .top>.brand small{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
 }
+/* phone: the language choice lives in the avatar menu (it is set once), so the top bar keeps 3 buttons */
+@media (max-width:999px){.top .langbtn{display:none}}
