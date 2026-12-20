@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.89', date: '2026-12-19', items: {
+    'zh-Hans': ["工作页的开始和完成记录会注明日期：做了不止一天、或不是今天做的，每一天上面有一行日期（今天、昨天或几月几日）。", "点位置图标打开的地图，标题也带日期。"],
+    'zh-Hant': ["工作頁的開始和完成記錄會註明日期：做了不止一天、或不是今天做的，每一天上面有一行日期（今天、昨天或幾月幾日）。", "點位置圖標打開的地圖，標題也帶日期。"],
+    en: ["The starts and finishes on the work page now say the day: when the work ran on more than one day, or not today, each day has a line above it (today, yesterday or the date).", "The map opened from the location button also shows the date in its title."],
+    ms: ["Rekod mula dan tamat di halaman kerja kini menunjukkan hari: jika kerja berjalan lebih sehari, atau bukan hari ini, setiap hari ada satu baris di atasnya (hari ini, semalam atau tarikh).", "Peta yang dibuka dari butang lokasi juga menunjukkan tarikh pada tajuknya."],
+  }},
   {v: '1.4.88', date: '2026-12-19', items: {
     'zh-Hans': ["「待做」和「进行中」合成一种状态「进行中」：工作派出去了、还没完成。列表、筛选按钮、日历、时间线和导出都一样。", "还没有人开工的工作，经理打开时会看到一行「还没有人开始」。", "工人自己的工作卡在还没开始时不显示状态，直接看「开始」按钮。"],
     'zh-Hant': ["「待做」和「進行中」合成一種狀態「進行中」：工作派出去了、還沒完成。列表、篩選按鈕、日曆、時間線和導出都一樣。", "還沒有人開工的工作，經理打開時會看到一行「還沒有人開始」。", "工人自己的工作卡在還沒開始時不顯示狀態，直接看「開始」按鈕。"],

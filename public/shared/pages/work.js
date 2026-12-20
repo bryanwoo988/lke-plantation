@@ -64,12 +64,17 @@
 
     function blockPart(tk, ty, open, editable) {
       const ss = L.sessionList(tk);
+      // which day each start-and-finish was on: a day line above the first one of each day, whenever the work ran on
+      // more than one day or on a day that is not today (Bryan 12-20: times alone did not say which day)
+      const dayOf = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+      const showDays = ss.some(x => dayOf(x.startAt) !== DP.today());
+      const dayHead = (l, i) => showDays && (i === 0 || dayOf(l[i - 1].startAt) !== dayOf(l[i].startAt)) ? `<div class="tl-day">${icon('cal')}${esc(PC.dayLabel(dayOf(l[i].startAt)))}</div>` : '';
       return `<div class="card">
         ${editable ? (open ? `<div class="bigact running"><div><small>${esc(t('workingSince', {t: fmt.time(open.startAt)}))}</small><b data-elapsed>0:00:00</b></div>
             ${L.mode(ty, 'percent') !== 'off' ? `<div class="field"><span>${esc(t('howMuchDone'))}</span><div class="seg full" data-pct2>${[25, 50, 75, 100].map(n => `<button type="button" data-v="${n}">${n}%</button>`).join('')}</div></div>` : ''}
             <button class="btn danger lg block" data-finish>${icon('flag')}${esc(t('finish'))}</button></div>`
           : `<button class="btn primary lg block bigbtn" data-start>${icon('play')}<span>${esc(t(ss.length ? 'startAgain' : 'start'))}<small>${icon('pin')}${esc(t('hGps'))}</small></span></button>`) : ''}
-        ${ss.length ? `<div class="timeline" style="margin-top:14px">${ss.map(s => `<div class="tl"><span class="tl-ic">${icon(s.endAt ? 'check' : 'clock')}</span><div class="tl-b"><b>${esc(fmt.time(s.startAt))} – ${s.endAt ? esc(fmt.time(s.endAt)) : '…'}</b>
+        ${ss.length ? `<div class="timeline" style="margin-top:14px">${ss.map((s, i) => `${dayHead(ss, i)}<div class="tl"><span class="tl-ic">${icon(s.endAt ? 'check' : 'clock')}</span><div class="tl-b"><b>${esc(fmt.time(s.startAt))} – ${s.endAt ? esc(dayOf(s.endAt) === dayOf(s.startAt) ? fmt.time(s.endAt) : fmt.dt(s.endAt)) : '…'}</b>
           ${PC.sessWho(s)}<small>${[s.percent != null ? s.percent + '%' : '', L.isOutside(tk, s.startBlock) ? esc(t('notInBlock')) : '', !s.startGps ? esc(t('noGps')) + (s.startGpsErr && s.startGpsErr !== 'nogps' ? ' (' + esc(t('gpsWhy_' + s.startGpsErr)) + ')' : '') : ''].filter(Boolean).join(' · ')}</small></div>${PC.sessPin(tk, s)}</div>`).join('')}</div>` : ''}
       </div>`;
     }

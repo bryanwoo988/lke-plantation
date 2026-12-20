@@ -417,7 +417,7 @@
   };
   C.wireSessPins = (root, tk) => root.querySelectorAll('[data-spin]').forEach(b => b.onclick = () => {
     const s = L.sessionList(tk).find(x => x.id === b.dataset.spin); if (!s) return;
-    C.sessMap(App.userName(s.by) + ' · ' + fmt.time(s.startAt) + (s.endAt ? ' – ' + fmt.time(s.endAt) : ''), tk, [s]);
+    C.sessMap(App.userName(s.by) + ' · ' + fmt.dt(s.startAt) + (s.endAt ? ' – ' + fmt.time(s.endAt) : ''), tk, [s]);
   });
   // a small satellite map in a sheet. Waits until the sheet has its size, so it opens at the right place and zoom
   const mapSheet = (title, extra, build) => {

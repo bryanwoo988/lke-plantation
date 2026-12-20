@@ -1994,3 +1994,7 @@ button.ptree:focus-visible,.tchip:focus-visible{outline:3px solid var(--accent);
 
 /* task page: nobody has started this work yet (待做 is no longer shown as a state of its own) */
 .hint.nostart{margin:10px 6px 12px;font-size:14px;font-weight:600;color:var(--ink-2)}.hint.nostart>svg.i{color:var(--ink-3);width:18px;height:18px}
+
+/* work page: the day above the starts and finishes of that day */
+.tl-day{display:flex;align-items:center;gap:6px;padding:10px 0 2px;font-size:13.5px;font-weight:800;color:var(--ink-2)}.tl-day:first-child{padding-top:0}.tl-day>svg.i{width:16px;height:16px;color:var(--ink-3)}
+.tl:has(+.tl-day)::before{display:none}
