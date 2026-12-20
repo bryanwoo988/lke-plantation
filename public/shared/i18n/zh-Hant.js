@@ -281,6 +281,7 @@ DP.words("zh-Hant", {
 "dmReadOnly": "你已經不能再發消息給這個人，之前的消息還在。",
 "dmYou": "你",
 "doTask": "工作",
+"dock_mine": "我的記錄",
 "done": "完成",
 "doneOfN": "完成 {d}/{n}",
 "download": "下載",

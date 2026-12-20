@@ -11,3 +11,5 @@ hMgrTree	Simpan tiap pohon setelah selesai; manajer yang menyelesaikan
 hMgrBlock	Tekan mulai dan selesai; manajer yang menyelesaikan
 hNotSent	Belum terkirim; kirim lagi
 hWaiting	Menunggu pemeriksaan manajer
+# 1.4.85: short dock label
+dock_mine	Catatan saya

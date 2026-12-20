@@ -260,6 +260,7 @@ DP.words("id", {
 "dmReadOnly": "Anda tidak bisa lagi mengirim pesan ke orang ini. Pesan sebelumnya tetap di sini.",
 "dmYou": "Anda",
 "doTask": "Tugas",
+"dock_mine": "Catatan saya",
 "done": "Selesai",
 "doneOfN": "{d} dari {n} selesai",
 "download": "Unduh",

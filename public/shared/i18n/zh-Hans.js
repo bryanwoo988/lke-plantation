@@ -281,6 +281,7 @@ DP.words("zh-Hans", {
 "dmReadOnly": "你已经不能再发消息给这个人，之前的消息还在。",
 "dmYou": "你",
 "doTask": "工作",
+"dock_mine": "我的记录",
 "done": "完成",
 "doneOfN": "完成 {d}/{n}",
 "download": "下载",

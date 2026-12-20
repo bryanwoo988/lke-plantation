@@ -73,7 +73,7 @@
   }});
 
   // ---------- my records ----------
-  App.page('mine', {title: 'nav_mine', icon: 'history', render(el) {
+  App.page('mine', {title: 'nav_mine', short: 'dock_mine', icon: 'history', render(el) {
     let month = PC.monthOf(), list = [], un = null;
     el.innerHTML = DPUI.mtitle(t('nav_mine')) + `<div class="toolbar">${PC.monthSel(month, 12)}</div><div data-body></div>`;
     $('[data-month]', el).onchange = e => { month = e.target.value; load(); };

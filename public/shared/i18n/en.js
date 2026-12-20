@@ -281,6 +281,7 @@ DP.words("en", {
 "dmReadOnly": "You can no longer send messages to this person. Earlier messages stay here.",
 "dmYou": "You",
 "doTask": "Task",
+"dock_mine": "My records",
 "done": "Done",
 "doneOfN": "{d} of {n} done",
 "download": "Download",

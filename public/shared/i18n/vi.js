@@ -260,6 +260,7 @@ DP.words("vi", {
 "dmReadOnly": "Bạn không thể nhắn tin cho người này nữa. Tin nhắn cũ vẫn còn ở đây.",
 "dmYou": "Bạn",
 "doTask": "Việc",
+"dock_mine": "Việc của tôi",
 "done": "Xong",
 "doneOfN": "Xong {d}/{n}",
 "download": "Tải về",

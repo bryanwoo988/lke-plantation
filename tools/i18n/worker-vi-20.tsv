@@ -11,3 +11,5 @@ hMgrTree	Làm xong cây nào thì lưu cây đó; quản lý sẽ hoàn tất
 hMgrBlock	Bấm bắt đầu và kết thúc; quản lý sẽ hoàn tất
 hNotSent	Chưa gửi được; hãy gửi lại
 hWaiting	Đang chờ quản lý kiểm tra
+# 1.4.85: short dock label
+dock_mine	Việc của tôi

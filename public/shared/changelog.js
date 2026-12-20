@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.85', date: '2026-12-19', items: {
+    'zh-Hans': ["字看得更清楚：灰色的说明字、红绿黄蓝的状态字和提示都调深了一点，在太阳下也比较容易看。字没有放大。", "头像、红色数字点和排名奖牌的颜色调深，白字更清楚；暗色模式下头像字母也改成白色。", "缅甸文、高棉文、孟加拉文、尼泊尔文和泰文的底部按钮字稍微大一点；缅甸文和高棉文的「我的记录」用短一点的字，不再挤成两行。", "管理系统左边菜单的分组小标题更亮，看得清楚。"],
+    'zh-Hant': ["字看得更清楚：灰色的說明字、紅綠黃藍的狀態字和提示都調深了一點，在太陽下也比較容易看。字沒有放大。", "頭像、紅色數字點和排名獎牌的顏色調深，白字更清楚；暗色模式下頭像字母也改成白色。", "緬甸文、高棉文、孟加拉文、尼泊爾文和泰文的底部按鈕字稍微大一點；緬甸文和高棉文的「我的記錄」用短一點的字，不再擠成兩行。", "管理系統左邊菜單的分組小標題更亮，看得清楚。"],
+    en: ["Easier to read: grey help text and the red, green, amber and blue status words and notes are a little darker, so they are clearer in sunlight. Text is not bigger.", "Avatars, the red number dots and the ranking medals are darker, so their white letters stand out; in dark mode avatar letters are white too.", "Bottom buttons are a little bigger in Burmese, Khmer, Bengali, Nepali and Thai; \"My records\" uses a shorter word in Burmese and Khmer so it fits on one line.", "Group titles in the management side menu are brighter and easier to see."],
+    ms: ["Lebih mudah dibaca: teks bantuan kelabu dan perkataan status merah, hijau, kuning dan biru dibuat sedikit lebih gelap, jadi lebih jelas di bawah matahari. Saiz teks tidak dibesarkan.", "Avatar, titik nombor merah dan pingat ranking dibuat lebih gelap supaya huruf putih lebih jelas; dalam mod gelap huruf avatar juga putih.", "Butang bawah sedikit lebih besar dalam bahasa Myanmar, Khmer, Bengali, Nepal dan Thai; \"Rekod saya\" guna perkataan lebih pendek dalam bahasa Myanmar dan Khmer supaya muat satu baris.", "Tajuk kumpulan di menu sisi sistem pengurusan lebih terang dan mudah dilihat."],
+  }},
   {v: '1.4.84', date: '2026-12-19', items: {
     'zh-Hans': ["经理检查按棵的工作时，会看到「计划 1/3 · 还差 RA 21, RA 22」；计划的树没做完就按通过或完成，会先问一次，答案记在历史里。", "工作列表上，计划没做完的待审核工作会有红色「计划未完成」标签。", "派工选工人：只有选中的人打勾，没选的是空心圆，下面写「已选 N 人」。", "派工时如果今天已经有同样的工作派给同样的人，会先问要不要再派一份。", "工人首页的卡片会显示计划的树（例如 RA 20–22），同样的工作也分得出来。"],
     'zh-Hant': ["經理檢查按棵的工作時，會看到「計劃 1/3 · 還差 RA 21, RA 22」；計劃的樹沒做完就按通過或完成，會先問一次，答案記在歷史裏。", "工作列表上，計劃沒做完的待審覈工作會有紅色「計劃未完成」標籤。", "派工選工人：只有選中的人打勾，沒選的是空心圓，下面寫「已選 N 人」。", "派工時如果今天已經有同樣的工作派給同樣的人，會先問要不要再派一份。", "工人首頁的卡片會顯示計劃的樹（例如 RA 20–22），同樣的工作也分得出來。"],

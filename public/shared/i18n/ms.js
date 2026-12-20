@@ -281,6 +281,7 @@ DP.words("ms", {
 "dmReadOnly": "Anda tidak lagi boleh menghantar mesej kepada orang ini. Mesej lama kekal di sini.",
 "dmYou": "Anda",
 "doTask": "Tugas",
+"dock_mine": "Rekod saya",
 "done": "Siap",
 "doneOfN": "{d} daripada {n} siap",
 "download": "Muat turun",
