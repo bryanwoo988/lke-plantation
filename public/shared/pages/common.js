@@ -486,7 +486,8 @@
   // a state: its own icon + colour + word, never colour alone (PRODUCT.md: not only colour)
   const ST_IC = {todo: 'stTodo', doing: 'play', submitted: 'hourglass', approved: 'check', returned: 'undo', cancelled: 'x'};
   const ipill = (ic, txt, c) => `<span class="pill ${c}">${icon(ic)}${esc(txt)}</span>`;
-  C.statusPill = s => ipill(ST_IC[s] || 'info', t('st_' + s), L.statusPill(s) || 'grey');
+  // own: on the worker's own card and work page a work not started yet shows no state (the Start button says it)
+  C.statusPill = (s0, own) => { if (own && s0 === 'todo') return ''; const s = L.stShow(s0); return ipill(ST_IC[s] || 'info', t('st_' + s), L.statusPill(s) || 'grey'); };
   C.taskWhere = tk => [App.taskSiteNames(tk), tk.block ? App.blockName(tk.block) : tk.kind === 'block' ? t('wholeSite') : '', tk.kind !== 'block' && L.treeCount(tk) ? t('nTrees', {n: L.treeCount(tk)}) : ''].filter(Boolean).join(' · ');
   C.people = uids => `<span class="avs">${(uids || []).slice(0, 4).map(u => DPUI.av(App.userOf(u) || {name: '?', id: u}, 'sm')).join('')}${(uids || []).length > 4 ? `<span class="av sm more">+${uids.length - 4}</span>` : ''}</span>`;
   // start → due: "今天", or "12月15日 → 12月21日" for a task over several days

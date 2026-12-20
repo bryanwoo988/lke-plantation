@@ -17,7 +17,7 @@
     // 自选日期: the two days picked last on this phone
     custom: () => { try { const v = JSON.parse(DP.ls.get('dp.trc') || 'null'); if (Array.isArray(v) && v[0] && v[1]) return v; } catch (e) {} return [DP.addDays(DP.today(), -30), DP.today()]; }};
   const LONG = ['quarter', 'half', 'year', 'all', 'custom'];   // these lists start with the newest unless the person flipped it
-  const TABS = ['all', 'overdue', 'todo', 'doing', 'submitted', 'returned', 'approved', 'flagged'];
+  const TABS = ['all', 'overdue', 'doing', 'submitted', 'returned', 'approved', 'flagged'];   // doing = given out and not finished (todo + doing)
 
   // ---------------- list ----------------
   // 列表 / 日历: two ways to see the same work; the 园地 / 类型 / 人员 filters count for both
@@ -32,7 +32,7 @@
   const STC = {todo: '#5b6ee1', doing: '#e0a100', returned: '#e8590c', submitted: '#8b5cf6', approved: '#2e9e5b', overdue: '#e0393e'};
   const WC = window.WorkColors = {
     BY: ['type', 'site', 'who', 'status'],
-    key: (x, by, who) => by === 'site' ? L.taskSites(x)[0] || '' : by === 'who' ? (who && (x.assignees || []).includes(who) ? who : (x.assignees || [])[0] || '') : by === 'status' ? (L.timeState(x) === 'overdue' ? 'overdue' : x.status) : x.type,
+    key: (x, by, who) => by === 'site' ? L.taskSites(x)[0] || '' : by === 'who' ? (who && (x.assignees || []).includes(who) ? who : (x.assignees || [])[0] || '') : by === 'status' ? (L.timeState(x) === 'overdue' ? 'overdue' : L.stShow(x.status)) : x.type,
     // colours for the keys on screen: gardens / people keep their own colour where they can, and two never share one
     colors(by, keys) {
       const m = new Map();
@@ -86,7 +86,7 @@
   }
   window.WorkTimeline = {model: tlModel, range: tlRange};
   App.page('tasks', {title: 'nav_tasks', icon: 'tasks', perm: 'assign', render(el, p) {
-    const st = {view: p.view || DP.ls.get('dp.tview') || 'list', range: p.range || DP.ls.get('dp.tr') || 'week', tab: p.tab || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: '',
+    const st = {view: p.view || DP.ls.get('dp.tview') || 'list', range: p.range || DP.ls.get('dp.tr') || 'week', tab: (p.tab === 'todo' ? 'doing' : p.tab) || 'all', site: p.site ?? (DP.ls.get('dp.tsite') || ''), type: p.type || '', who: p.who || '', q: '',
       mon: p.mon || DP.today().slice(0, 7), day: p.day || '', sort: DP.ls.get('dp.tsort') || '', colBy: WC.BY.includes(DP.ls.get('dp.tcolby')) ? DP.ls.get('dp.tcolby') : 'type', hide: new Set()};   // sort: '' = as before (近3个月 newest first, others earliest first), 'new' / 'old' = the person's pick, kept on this phone
     if (!RANGES[st.range]) st.range = 'week';
     if (!['cal', 'tl'].includes(st.view)) st.view = 'list';
@@ -160,7 +160,7 @@
     q('[data-up]').onclick = e => { if (e.target.closest('[data-goup]')) { st.range = 'upcoming'; DP.ls.set('dp.tr', st.range); load(); } };
     const fit = x => (!st.site || L.onSite(x, st.site)) && (!st.type || x.type === st.type) && (!st.who || (x.assignees || []).includes(st.who));
     const tabName = k => t(k === 'all' ? 'all' : k === 'flagged' ? 'flagged' : k === 'overdue' ? 'ts_overdue' : 'st_' + k);
-    const isTab = (x, k) => k === 'all' || (k === 'flagged' ? L.taskFlags(x).length > 0 : k === 'overdue' ? L.timeState(x) === 'overdue' : x.status === k);
+    const isTab = (x, k) => k === 'all' || (k === 'flagged' ? L.taskFlags(x).length > 0 : k === 'overdue' ? L.timeState(x) === 'overdue' : L.stShow(x.status) === k);
     const count = k => tasks.filter(fit).filter(x => isTab(x, k)).length;
     // the calendar shows whole weeks, Monday first
     const grid = () => { const a0 = st.mon + '-01', n = new Date(+st.mon.slice(0, 4), +st.mon.slice(5, 7), 0).getDate(), z = st.mon + '-' + String(n).padStart(2, '0');
@@ -285,7 +285,7 @@
       // weekends lightly shaded (a month or a quarter): one stripe per Saturday-Sunday
       const shade = st.tlSpan === 'year' ? '' : days.map((d, i) => wd(d) === 6 ? `<i class="tl-we" style="left:${i * W}px;width:${W * 2}px"></i>` : '').join('');
       const barTxt = x => st.tlRows === 'type' ? (x.block ? App.blockName(x.block) : App.siteName(x.site)) : App.typeName(x.type);
-      const tip = x => [App.typeName(x.type), x.block ? App.siteName(x.site) + ' · ' + App.blockName(x.block) : L.taskSites(x).map(App.siteName).join('、'), fmt.date(x.date) + (L.dueOf(x) !== x.date ? ' – ' + fmt.date(L.dueOf(x)) : ''), (x.assignees || []).map(App.userName).join('、'), t(L.timeState(x) === 'overdue' ? 'ts_overdue' : 'st_' + x.status)].filter(Boolean).join('\n');
+      const tip = x => [App.typeName(x.type), x.block ? App.siteName(x.site) + ' · ' + App.blockName(x.block) : L.taskSites(x).map(App.siteName).join('、'), fmt.date(x.date) + (L.dueOf(x) !== x.date ? ' – ' + fmt.date(L.dueOf(x)) : ''), (x.assignees || []).map(App.userName).join('、'), t(L.timeState(x) === 'overdue' ? 'ts_overdue' : 'st_' + L.stShow(x.status))].filter(Boolean).join('\n');
       const rowHtml = r => `<div class="tl-row" style="height:${Math.max(r.lanes * LH + 6, r.top ? 34 : 0)}px"><div class="tl-lab${r.top ? ' two' : ''}" style="width:${LW}px" title="${esc(r.label)}">${r.top ? `<span class="tl-l2"><i>${esc(r.top)}</i><b>${esc(r.name)}</b></span>` : `<b>${esc(r.label)}</b>`}${r.bars.length ? `<small>${r.bars.length}</small>` : ''}</div>
         <div class="tl-track" style="width:${full}px">${shade}${r.bars.map(g => { const w = (dIdx(g.s, g.e) + 1) * W; return `<button type="button" class="tl-bar${isDone(g.x) ? ' dn' : ''}${by !== 'status' && L.timeState(g.x) === 'overdue' ? ' od' : ''}${g.cutL ? ' cl' : ''}${g.cutR ? ' cr' : ''}" data-task="${esc(g.x.id)}" title="${esc(tip(g.x))}" style="left:${dIdx(a, g.s) * W + 1}px;width:${Math.max(3, w - 2)}px;top:${g.lane * LH + 3}px;--tc:${cmap.get(kOf(g.x)) || '#8d877b'}">${w >= 34 ? `${isDone(g.x) ? '✓ ' : ''}${esc(barTxt(g.x))}` : ''}</button>`; }).join('')}</div></div>`;
       const spans = ['month', 'quarter', 'year'], rowsBy = ['block', 'site', 'type', 'who'];
@@ -362,6 +362,7 @@
           <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(PC.taskWhere(tk))} · ${esc(PC.daysText(tk))}</p></div>
           ${PC.statusPill(tk.status)}
         </div>
+        ${tk.status === 'todo' && (tk.assignees || []).length ? `<p class="hint nostart">${icon('stTodo')}<span>${esc(t('noneStarted'))}</span></p>` : ''}
         ${PC.moveNotes(tk, 'task')}
         ${early && (tk.assignees || []).length ? `<button class="btn line block remindbtn" data-remind>${icon('bell')}${esc(t('remindBtn'))}</button>` : ''}
         ${flags.length ? `<div class="note red">${icon('flag')}<span>${flags.map(f => esc(t('flag_' + f))).join('<br>')}</span></div>` : ''}

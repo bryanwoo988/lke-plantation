@@ -783,6 +783,7 @@ DP.words("bn", {
 "noYieldHint": "ফল তোলার কাজ অনুমোদিত হলে ফলন দেখাবে।",
 "noYieldYet": "{y}-এর এখনো কোনো ফলন নেই",
 "nobodyHere": "কাউকে পাওয়া যায়নি",
+"noneStarted": "এখনও কেউ শুরু করেনি",
 "normalRange": "স্বাভাবিক",
 "notDrawn": "আঁকা হয়নি",
 "notInBlock": "ব্লকের বাইরে",

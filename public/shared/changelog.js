@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.88', date: '2026-12-19', items: {
+    'zh-Hans': ["「待做」和「进行中」合成一种状态「进行中」：工作派出去了、还没完成。列表、筛选按钮、日历、时间线和导出都一样。", "还没有人开工的工作，经理打开时会看到一行「还没有人开始」。", "工人自己的工作卡在还没开始时不显示状态，直接看「开始」按钮。"],
+    'zh-Hant': ["「待做」和「進行中」合成一種狀態「進行中」：工作派出去了、還沒完成。列表、篩選按鈕、日曆、時間線和導出都一樣。", "還沒有人開工的工作，經理打開時會看到一行「還沒有人開始」。", "工人自己的工作卡在還沒開始時不顯示狀態，直接看「開始」按鈕。"],
+    en: ["\"To do\" and \"In progress\" are now one state, \"In progress\": the work is given out and not finished. The same in the list, the filter buttons, the calendar, the timeline and the exports.", "When nobody has started a work yet, the manager sees a line \"Nobody has started yet\" on opening it.", "A worker's own card shows no state before starting; the Start button says it."],
+    ms: ["\"Belum buat\" dan \"Sedang buat\" kini satu status, \"Sedang buat\": kerja sudah diberi dan belum siap. Sama di senarai, butang tapis, kalendar, garis masa dan eksport.", "Apabila belum ada yang mula, pengurus nampak baris \"Belum ada yang mula\" semasa membukanya.", "Kad kerja pekerja sendiri tidak menunjukkan status sebelum mula; butang Mula sudah memberitahu."],
+  }},
   {v: '1.4.87', date: '2026-12-19', items: {
     'zh-Hans': ["修正：计划的树里有别的园的树（例如 RA 的工作里有 RB 5），工人点它时不会再被记到本园的同号树上。", "修正：计划的树写成「RA 12-RA 14」或「RA 12 - RA 14」现在会正确变成三棵树；读不懂的范围会略过，不会存成一棵假的树。", "修正：备注最后多了空行时，工人那边看不到翻译。", "修正：退回原因或提醒里有 $ 符号时，显示出来的字会变。", "重复派工的提问现在也会找到前几天开始、这几天还在做的工作；只查被选的人的工作，派工更快。", "打开 app 少下载两个大文件（更新记录、导出 Excel），用到时才取。服务器不再为每一行树记录重复翻译备注。"],
     'zh-Hant': ["修正：計劃的樹裏有別的園的樹（例如 RA 的工作裏有 RB 5），工人點它時不會再被記到本園的同號樹上。", "修正：計劃的樹寫成「RA 12-RA 14」或「RA 12 - RA 14」現在會正確變成三棵樹；讀不懂的範圍會略過，不會存成一棵假的樹。", "修正：備註最後多了空行時，工人那邊看不到翻譯。", "修正：退回原因或提醒裏有 $ 符號時，顯示出來的字會變。", "重複派工的提問現在也會找到前幾天開始、這幾天還在做的工作；只查被選的人的工作，派工更快。", "打開 app 少下載兩個大文件（更新記錄、導出 Excel），用到時才取。服務器不再爲每一行樹記錄重複翻譯備註。"],

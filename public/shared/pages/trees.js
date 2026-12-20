@@ -503,7 +503,7 @@
           const done = tk.status === 'approved' || tk.status === 'submitted', d = tk.doneDate || (done && tk.submittedAt ? DP.ymd(new Date(DP.toMs(tk.submittedAt))) : tk.date);
           const who = [...new Set([...(tk.doneBy || []), ...L.sessionList(tk).map(x => x.by)])].filter(Boolean);
           return {at: DP.toMs(tk.submittedAt) || tk.createdAt || 0, date: d, ic: PC.typeIcon(tk.type), title: App.typeName(tk.type) + ' · ' + (tk.block ? t('histWholeBlock', {b: App.blockName(tk.block)}) : t('wholeSite')),
-            text: [TaskMats.text(tk.mats || [], tk.matsEach), done ? '' : t('st_' + tk.status)].filter(Boolean).join(' · '), by: who[0] || tk.by, byAll: who, task: tk.id, st: tk.status, ty: tk.type, area: true};
+            text: [TaskMats.text(tk.mats || [], tk.matsEach), done ? '' : t('st_' + L.stShow(tk.status))].filter(Boolean).join(' · '), by: who[0] || tk.by, byAll: who, task: tk.id, st: tk.status, ty: tk.type, area: true};
         }),
         ...Object.entries(tree.photos || {}).filter(([, ph]) => ph && ph.at).map(([pid, ph]) => ({at: ph.at, date: DP.ymd(new Date(ph.at)), ic: 'image', title: t('histPhoto'), by: ph.by, photo: pid, ty: '_photo'})),
       ].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.at - a.at);

@@ -35,7 +35,7 @@
       const showRecipe = stockItem && (App.isManager() || tk.showRecipe);
       saveForm();
       el.innerHTML = `<div class="workpage">
-        <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>${PC.timePill(tk, true)}${PC.statusPill(tk.status)}</div>
+        <div class="pagehead"><button class="btn ghost sm" data-back>${icon('chevL')}${esc(t('back'))}</button><span class="grow"></span>${PC.timePill(tk, true)}${PC.statusPill(tk.status, true)}</div>
         <div class="hero-card big">
           <span class="h-ic">${icon(ty.icon || 'tasks')}</span>
           <div class="grow"><h2>${esc(L.typeName(ty))}</h2><p>${esc(App.taskSiteNames(tk))}${tk.block ? ' · ' + esc(App.blockName(tk.block)) : tk.kind === 'block' ? ' · ' + esc(t('wholeSite')) : ''} · ${esc(PC.daysText(tk))}</p></div>

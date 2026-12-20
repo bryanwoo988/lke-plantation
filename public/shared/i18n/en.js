@@ -869,6 +869,7 @@ DP.words("en", {
 "noYieldHint": "Yield shows once harvest tasks are approved.",
 "noYieldYet": "No yield for {y} yet",
 "nobodyHere": "Nobody found",
+"noneStarted": "Nobody has started yet",
 "normalRange": "Normal",
 "notDrawn": "not drawn",
 "notInBlock": "outside the block",

@@ -869,6 +869,7 @@ DP.words("ms", {
 "noYieldHint": "Hasil muncul selepas tugas tuai diluluskan.",
 "noYieldYet": "Belum ada hasil untuk {y}",
 "nobodyHere": "Tiada orang ditemui",
+"noneStarted": "Belum ada yang mula",
 "normalRange": "Normal",
 "notDrawn": "belum dilukis",
 "notInBlock": "di luar blok",

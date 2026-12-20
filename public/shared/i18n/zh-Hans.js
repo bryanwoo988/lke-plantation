@@ -869,6 +869,7 @@ DP.words("zh-Hans", {
 "noYieldHint": "收成工作通过后，产量就会出现。",
 "noYieldYet": "{y} 年还没有产量",
 "nobodyHere": "找不到人",
+"noneStarted": "还没有人开始",
 "normalRange": "正常范围",
 "notDrawn": "未画",
 "notInBlock": "不在区块内",

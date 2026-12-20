@@ -238,6 +238,9 @@
 
   // ---------- tasks ----------
   const STATUS = ['todo', 'doing', 'submitted', 'approved', 'returned', 'cancelled'];
+  // on screen 待做 and 进行中 are one state, 进行中: given out and not finished (Bryan 12-20: two states were confusing).
+  // The record keeps todo / doing, so who has started is still known.
+  const stShow = s => s === 'todo' ? 'doing' : s;
   const statusPill = s => ({todo: '', doing: 'blue', submitted: 'amber', approved: 'green', returned: 'red', cancelled: ''}[s] || '');
   const entryList = tk => Object.entries(tk.entries || {}).map(([id, e]) => ({id, ...e})).sort((a, b) => (a.at || 0) - (b.at || 0));
   const treeCount = tk => new Set(entryList(tk).map(e => e.tree)).size;
@@ -315,7 +318,7 @@
     points: {}, managersCanAddWorkers: false, roles: [], perms: null,
   };
 
-  window.DPLogic = {MAX_DAYS, treeList, workerCanFinish, siteOfTree, taskSites, onSite, onSites, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
+  window.DPLogic = {MAX_DAYS, stShow, treeList, workerCanFinish, siteOfTree, taskSites, onSite, onSites, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
     seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, isOutside, hasOutline, centroid, polyArea,
     PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, planGap, entryList, treeCount, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, DEFAULT_SETTINGS};

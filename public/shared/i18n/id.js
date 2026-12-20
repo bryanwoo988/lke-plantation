@@ -783,6 +783,7 @@ DP.words("id", {
 "noYieldHint": "Hasil panen muncul setelah tugas panen disetujui.",
 "noYieldYet": "Belum ada hasil panen untuk {y}",
 "nobodyHere": "Tidak ada orang ditemukan",
+"noneStarted": "Belum ada yang mulai",
 "normalRange": "Normal",
 "notDrawn": "belum digambar",
 "notInBlock": "di luar blok",

@@ -783,6 +783,7 @@ DP.words("th", {
 "noYieldHint": "ผลผลิตจะขึ้นเมื่องานเก็บเกี่ยวได้รับอนุมัติ",
 "noYieldYet": "ยังไม่มีผลผลิตปี {y}",
 "nobodyHere": "ไม่พบใคร",
+"noneStarted": "ยังไม่มีใครเริ่ม",
 "normalRange": "ค่าปกติ",
 "notDrawn": "ยังไม่วาด",
 "notInBlock": "นอกแปลง",

@@ -783,6 +783,7 @@ DP.words("ne", {
 "noYieldHint": "फल टिप्ने काम स्वीकृत भएपछि उत्पादन देखिन्छ।",
 "noYieldYet": "{y} को अझै उत्पादन छैन",
 "nobodyHere": "कोही भेटिएन",
+"noneStarted": "अहिलेसम्म कसैले सुरु गरेको छैन",
 "normalRange": "सामान्य",
 "notDrawn": "बनाइएको छैन",
 "notInBlock": "ब्लक बाहिर",

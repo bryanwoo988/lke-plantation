@@ -26,3 +26,5 @@ whoPicked	{n} dipilih:
 whoNone	Belum ada yang dipilih
 dupTaskAsk	{w} di {b} untuk {who} sudah ada dan belum selesai. Kirim satu lagi?
 sendAnyway	Tetap kirim
+# 1.4.88
+noneStarted	Belum ada yang mulai

@@ -26,3 +26,5 @@ whoPicked	Đã chọn {n} người:
 whoNone	Chưa chọn ai
 dupTaskAsk	Đã có {w} ở {b} cho {who}, chưa xong. Gửi thêm một việc nữa?
 sendAnyway	Vẫn gửi
+# 1.4.88
+noneStarted	Chưa ai bắt đầu

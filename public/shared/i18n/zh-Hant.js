@@ -869,6 +869,7 @@ DP.words("zh-Hant", {
 "noYieldHint": "收成工作通過後，產量就會出現。",
 "noYieldYet": "{y} 年還沒有產量",
 "nobodyHere": "找不到人",
+"noneStarted": "還沒有人開始",
 "normalRange": "正常範圍",
 "notDrawn": "未畫",
 "notInBlock": "不在區塊內",

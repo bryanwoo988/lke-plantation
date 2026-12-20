@@ -248,7 +248,7 @@
             const code = L.treeCode(e.tree); if (q && !code.replace(/\s+/g, '').includes(q)) continue;
             const d = e.date || tk.date, s = L.seasonOf(ss, d), tr = PC.treeNow(site, e.tree) || {};
             const flags = (e.checks || []).map(k => t('chk_' + k.kind)).join('、');
-            rows.push([d, s ? L.seasonLabel(s) : '', App.siteName(site), App.blockName(tr.block || tk.block), code, e.variety || tr.variety || '', App.typeName(tk.type), +e.count, App.userName(e.by), t('st_' + tk.status), e.eremark || '', flags]);
+            rows.push([d, s ? L.seasonLabel(s) : '', App.siteName(site), App.blockName(tr.block || tk.block), code, e.variety || tr.variety || '', App.typeName(tk.type), +e.count, App.userName(e.by), t('st_' + L.stShow(tk.status)), e.eremark || '', flags]);
             const p = per[e.tree] || (per[e.tree] = {code, site: App.siteName(site), block: App.blockName(tr.block), variety: tr.variety || '', tie: 0, harvest: 0});
             p[tk.type] += +e.count;
           }
@@ -294,7 +294,7 @@
           const ent = es.filter(e => !who || e.by === who);
           const flags = L.taskFlags(tk).map(flagName).join('、');
           const ts = L.timeState(tk); if (flags) red.push([rows.length, 13]); if (ts === 'overdue' || ts === 'late') red.push([rows.length, 2]);
-          rows.push([tk.date || '', L.dueOf(tk), ts === 'overdue' || ts === 'late' || ts === 'ontime' ? t('ts_' + ts) : '', App.typeName(tk.type), App.taskSiteNames(tk), App.blockName(tk.block), people.map(App.userName).join('、'), t('st_' + tk.status),
+          rows.push([tk.date || '', L.dueOf(tk), ts === 'overdue' || ts === 'late' || ts === 'ontime' ? t('ts_' + ts) : '', App.typeName(tk.type), App.taskSiteNames(tk), App.blockName(tk.block), people.map(App.userName).join('、'), t('st_' + L.stShow(tk.status)),
             st0.length ? hm(Math.min(...st0)) : '', en0.length ? hm(Math.max(...en0)) : '', mins ? Math.round(mins) : '', new Set(ent.map(e => e.tree)).size || '', ent.reduce((a, e) => a + (+e.count || 0), 0) || '', flags, tk.remark || tk.note || '', filled(tk)]);
           for (const s of ss.filter(mine)) {
             const sf = L.sessionFlags(tk, s).map(f => f === 'startNear' ? t('x_nearBlock') : t('notInBlock')).join('、');

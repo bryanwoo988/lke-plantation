@@ -783,6 +783,7 @@ DP.words("vi", {
 "noYieldHint": "Sản lượng sẽ hiện khi việc thu hoạch được duyệt.",
 "noYieldYet": "Chưa có sản lượng năm {y}",
 "nobodyHere": "Không tìm thấy ai",
+"noneStarted": "Chưa ai bắt đầu",
 "normalRange": "Bình thường",
 "notDrawn": "chưa vẽ",
 "notInBlock": "ngoài lô",
