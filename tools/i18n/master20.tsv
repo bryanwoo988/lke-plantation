@@ -21,7 +21,7 @@ finishAnyway	Finish anyway	还是完成	Tamatkan juga
 h_planMissing	{n} planned trees missing when approved ({list})	通过时还差 {n} 棵（{list}）	{n} pokok dirancang tiada semasa diluluskan ({list})
 planShort	Plan {d}/{n}	计划未完成 {d}/{n}	Rancangan {d}/{n}
 andMore	and {n} more	等 {n} 棵	dan {n} lagi
-dupTaskAsk	{w} at {b} for {who} is already open today. Send another one?	今天已经有一份「{w} · {b}」派给 {who}，还没完成。还要再派一份吗？	{w} di {b} untuk {who} sudah dibuka hari ini. Hantar satu lagi?
+dupTaskAsk	{w} at {b} for {who} is already open. Send another one?	已经有一份「{w} · {b}」派给 {who}，还没完成。还要再派一份吗？	{w} di {b} untuk {who} sudah dibuka. Hantar satu lagi?
 sendAnyway	Send anyway	还是派	Hantar juga
 # 1.4.85: short dock label (Burmese, Khmer read better short)
 dock_mine	My records	我的记录	Rekod saya

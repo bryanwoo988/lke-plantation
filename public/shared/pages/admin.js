@@ -420,7 +420,7 @@
   }
   async function wordsXfer() {
     await Promise.all(langIds().map(l => DP.loadLang(l)));
-    const X = window.PX;
+    await PC.exportsReady(); const X = window.PX;
     let res = null;
     const s = sheet({title: t('wordsXfer'), wide: true, body: `<p class="muted">${esc(t('wordsXferLead'))}</p>
       <div class="row wrap"><button type="button" class="btn line" data-ex="xlsx">${icon('download')}${esc(t('exportExcel'))}</button><button type="button" class="btn ghost" data-ex="csv">${icon('download')}CSV</button></div>
@@ -476,6 +476,8 @@
 
   // ---------- version ----------
   App.page('version', {title: 'nav_version', icon: 'info', render(el) {
+    // the list of versions is fetched when this page opens (not at every start)
+    if (!window.CHANGELOG) { el.innerHTML = DPUI.mtitle(t('nav_version')) + '<div class="center"><div class="spin"></div></div>'; App.loadChangelog().then(() => { if (el.isConnected && App.pages.version) App.pages.version.render(el); }); return; }
     el.innerHTML = DPUI.mtitle(t('nav_version')) + `<div class="card hero-card"><div class="h-ic">${DPUI.LOGO}</div><div class="grow"><h1>${esc(t(App.cfg.sub))}</h1><p>${esc(t('versionN', {v: window.APP_VERSION}))}${App.releaseText && App.releaseText() ? ' · ' + esc(App.releaseText()) : ''}${DP.demo ? ' · ' + esc(t('demoMode')) : ''}</p></div><button class="btn line" data-check>${icon('refresh')}${esc(t('checkUpdate'))}</button></div>
       <div class="sec-h"><h3>${esc(t('changelog'))}</h3></div>${App.changelogHtml(window.CHANGELOG || [])}`;
     // asks the server which version is live (never a saved copy); a newer one is put in by itself

@@ -281,7 +281,7 @@ DP.words("id", {
 "dueHint": "Jumlah hari termasuk hari mulai (7 hari = hari mulai sampai hari ke-7). Jika lewat batas dan belum dikirim, tampil \"Terlambat, belum selesai\".",
 "dueOn": "Batas {d}",
 "dueTooLong": "Paling lama {n} hari",
-"dupTaskAsk": "{w} di {b} untuk {who} sudah ada hari ini dan belum selesai. Kirim satu lagi?",
+"dupTaskAsk": "{w} di {b} untuk {who} sudah ada dan belum selesai. Kirim satu lagi?",
 "dupTreeAsk": "Pohon {id} sudah dicatat di tugas ini. Simpan lagi?",
 "durMonth": "1 bulan",
 "durNDays": "{n} hari",

@@ -222,10 +222,16 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   // the manager's note on a task, in the languages of the people on it (Bryan 12-19): the workers, the one who gave
   // it out, the garden's managers and management. noteTrL = the languages already tried (a language that comes back
   // the same is not kept in noteTr), so the many other writes to a task (tree rows, timers) cost one lookup and no call.
-  async function translateNote(id, a) {
+  // A write that changes neither the note nor the people (a tree row, a timer, a photo) stops here before anything is
+  // read. After a failed call (API off, quota) the note is left alone for 6 hours instead of being tried on every write.
+  const NOTE_RETRY_MS = 6 * 3600 * 1000;
+  const sameJson = (x, y) => JSON.stringify(x || null) === JSON.stringify(y || null);
+  async function translateNote(id, b, a) {
     if (!a || a.deleted) return;
     const text = String(a.note || '').trim();
-    if (!text) { if (a.noteTr || a.noteTrOf || a.noteSrc || a.noteTrL) await db.doc(`tasks/${id}`).update({noteTr: FieldValue.delete(), noteTrOf: FieldValue.delete(), noteSrc: FieldValue.delete(), noteTrL: FieldValue.delete()}); return; }
+    if (b && String(b.note || '').trim() === text && b.by === a.by && sameJson(b.assignees, a.assignees) && sameJson(sitesOf(b), sitesOf(a))
+      && (!text ? !(a.noteTr || a.noteTrOf || a.noteSrc || a.noteTrL) : a.noteTrOf === text || (a.noteTrErrAt && Date.now() - a.noteTrErrAt < NOTE_RETRY_MS))) return;
+    if (!text) { if (a.noteTr || a.noteTrOf || a.noteSrc || a.noteTrL) await db.doc(`tasks/${id}`).update({noteTr: FieldValue.delete(), noteTrOf: FieldValue.delete(), noteSrc: FieldValue.delete(), noteTrL: FieldValue.delete(), noteTrErrAt: FieldValue.delete()}); return; }
     const c = await ctx();
     const want = [...new Set([...(a.assignees || []), a.by, ...managersOf(c, sitesOf(a)), ...mgmt(c)].map(u => (c.byId[u] || {}).lang).filter(Boolean))];
     const fresh = a.noteTrOf === text, tried = fresh ? (a.noteTrL || []) : [];
@@ -234,9 +240,12 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     try {
       const {tr, src} = await TR.many(text, need);
       const L = [...new Set([...tried, ...need])];
-      if (fresh) { const upd = {noteTrL: L}; for (const l in tr) upd['noteTr.' + l] = tr[l]; if (src) upd.noteSrc = src; await db.doc(`tasks/${id}`).update(upd); }
-      else await db.doc(`tasks/${id}`).update({noteTr: tr, noteSrc: src || '', noteTrOf: text, noteTrL: L});
-    } catch (e) { console.warn('translate note', id, String(e && e.message || e).slice(0, 300)); }
+      if (fresh) { const upd = {noteTrL: L, noteTrErrAt: FieldValue.delete()}; for (const l in tr) upd['noteTr.' + l] = tr[l]; if (src) upd.noteSrc = src; await db.doc(`tasks/${id}`).update(upd); }
+      else await db.doc(`tasks/${id}`).update({noteTr: tr, noteSrc: src || '', noteTrOf: text, noteTrL: L, noteTrErrAt: FieldValue.delete()});
+    } catch (e) {
+      console.warn('translate note', id, String(e && e.message || e).slice(0, 300));
+      await db.doc(`tasks/${id}`).update({noteTrErrAt: Date.now()}).catch(() => {});
+    }
   }
   // a return reason, in the languages of the workers, the one who gave the work out, the garden's managers and
   // management: kept on the review (reasonTr.<lang>, reasonTrOf = the words they are of); {} when nothing to do

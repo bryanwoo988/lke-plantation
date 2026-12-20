@@ -24,5 +24,5 @@ finishAnyway	Tetap selesaikan
 h_planMissing	Saat disetujui masih kurang {n} pohon rencana ({list})
 whoPicked	{n} dipilih:
 whoNone	Belum ada yang dipilih
-dupTaskAsk	{w} di {b} untuk {who} sudah ada hari ini dan belum selesai. Kirim satu lagi?
+dupTaskAsk	{w} di {b} untuk {who} sudah ada dan belum selesai. Kirim satu lagi?
 sendAnyway	Tetap kirim

@@ -281,7 +281,7 @@ DP.words("vi", {
 "dueHint": "Số ngày tính cả ngày bắt đầu (7 ngày = từ ngày bắt đầu đến ngày thứ 7). Quá hạn mà chưa gửi sẽ hiện \"Quá hạn, chưa xong\".",
 "dueOn": "Hạn {d}",
 "dueTooLong": "Tối đa {n} ngày",
-"dupTaskAsk": "Hôm nay đã có {w} ở {b} cho {who}, chưa xong. Gửi thêm một việc nữa?",
+"dupTaskAsk": "Đã có {w} ở {b} cho {who}, chưa xong. Gửi thêm một việc nữa?",
 "dupTreeAsk": "Cây {id} đã có trong việc này. Lưu thêm lần nữa?",
 "durMonth": "1 tháng",
 "durNDays": "{n} ngày",

@@ -24,5 +24,5 @@ finishAnyway	Vẫn hoàn thành
 h_planMissing	Khi duyệt còn thiếu {n} cây kế hoạch ({list})
 whoPicked	Đã chọn {n} người:
 whoNone	Chưa chọn ai
-dupTaskAsk	Hôm nay đã có {w} ở {b} cho {who}, chưa xong. Gửi thêm một việc nữa?
+dupTaskAsk	Đã có {w} ở {b} cho {who}, chưa xong. Gửi thêm một việc nữa?
 sendAnyway	Vẫn gửi

@@ -22,7 +22,10 @@ SPLASH_LINKS = '\n'.join('<link rel="apple-touch-startup-image" media="(device-w
 for app, o in APPS.items():
     shared = CORE[:1] + VENDOR + CORE[1:] + ['pages/%s.js' % p for p in PAGES]
     # config.js first (Firebase settings), then vendor, then our code; app.js before app-base (it reads APP_CFG)
-    tags = '\n'.join('<script src="../shared/%s"></script>' % f for f in shared)
+    # the workers app fetches exports.js when it is first used (pages/common.js); the list of versions is fetched
+    # by both apps when the version page or the what's-new box needs it. Both stay in the offline store (SHELL).
+    lazy = ['pages/exports.js'] if app == 'workers' else []
+    tags = '\n'.join('<script src="../shared/%s"></script>' % f for f in shared if f not in lazy)
     html = f"""<!doctype html>
 <html lang="zh-Hans">
 <head>
@@ -50,7 +53,7 @@ for app, o in APPS.items():
 <script>setTimeout(function(){{var s=document.getElementById('splash');if(s)s.classList.add('out')}},8000)</script>
 <script src="app.js"></script>
 {tags}
-{chr(10).join('<script src="../shared/%s"></script>' % f for f in AFTER)}
+{chr(10).join('<script src="../shared/%s"></script>' % f for f in AFTER if f != 'changelog.js')}
 </body>
 </html>
 """

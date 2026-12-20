@@ -302,7 +302,7 @@ DP.words("ms", {
 "dueHint": "Bilangan hari termasuk hari mula (7 hari = hari mula hingga hari ke-7). Jika belum dihantar selepas tarikh tamat, ia dipapar \"Lewat, belum siap\".",
 "dueOn": "Tamat {d}",
 "dueTooLong": "Paling lama {n} hari",
-"dupTaskAsk": "{w} di {b} untuk {who} sudah dibuka hari ini. Hantar satu lagi?",
+"dupTaskAsk": "{w} di {b} untuk {who} sudah dibuka. Hantar satu lagi?",
 "dupTreeAsk": "Pokok {id} sudah ada rekod dalam tugas ini. Simpan satu lagi?",
 "durChipsSet": "Pilihan pantas bilangan hari",
 "durChipsSetHint": "Pada kerja baharu, tunjukkan juga butang 1 hari / 3 hari / 1 bulan dan kotak hari di bawah kalendar. Tutup: pilih tarikh mula dan tamat pada kalendar sahaja.",

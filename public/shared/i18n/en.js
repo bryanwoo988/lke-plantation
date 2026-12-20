@@ -302,7 +302,7 @@ DP.words("en", {
 "dueHint": "The days include the start day (7 days = start day to the 7th day). If it is not sent by the due date it shows \"Overdue\".",
 "dueOn": "Due {d}",
 "dueTooLong": "At most {n} days",
-"dupTaskAsk": "{w} at {b} for {who} is already open today. Send another one?",
+"dupTaskAsk": "{w} at {b} for {who} is already open. Send another one?",
 "dupTreeAsk": "Tree {id} already has a record in this task. Save another one?",
 "durChipsSet": "Quick picks for how many days",
 "durChipsSetHint": "On new task, also show the 1 day / 3 days / 1 month buttons and the days box under the calendar. Off: pick the start and end date on the calendar only.",

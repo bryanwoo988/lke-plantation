@@ -653,7 +653,7 @@
       res = null; geo = null;
       try {
         if (DPGeo.isMapFile(file)) { geo = await DPGeo.read(file); res = fromGeo(); }
-        else if (/\.csv$/i.test(file.name) || /csv/.test(file.type)) res = DPExcel.readTreeRows(PX.parseCsv(await file.text()));
+        else if (/\.csv$/i.test(file.name) || /csv/.test(file.type)) res = DPExcel.readTreeRows(await PX.parseCsv(await file.text()));
         else res = await DPExcel.readTreeWorkbook(await file.arrayBuffer());
       } catch (e) { $('[data-res]', el).innerHTML = `<div class="card">${empty('alert', t('excelFail'), /KMZ/.test(e.message) ? t('kmzOld') : String(e.message || e))}</div>`; return; }
       if (!res.sites.length && !(res.blocks || []).length) {

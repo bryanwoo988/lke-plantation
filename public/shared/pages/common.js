@@ -6,12 +6,24 @@
   const L = DPLogic;
   const C = window.PC = {};
 
+  // ---------- Excel / CSV / KML exports and imports (pages/exports.js) ----------
+  // The management app loads that file at the start. The workers app (where only a few people ever export) fetches it
+  // the first time something in it is used: until then PX is this stand-in, which loads the file and passes the call on.
+  // The file is in the offline store, so it is there without signal too.
+  let pxLoad = null;
+  C.exportsReady = () => window.PX && !window.PX.__lazy ? Promise.resolve() : pxLoad || (pxLoad = DP.loadScript(DP.BASE + 'pages/exports.js').then(() => { if (window.PX.__lazy) { pxLoad = null; toast(t('impNeedNet'), true); throw new Error('exports not loaded'); } }));
+  if (!window.PX) window.PX = new Proxy({__lazy: true,
+    // the one thing a page needs at once while drawing (a tree's planting date as it was entered: year, month or day)
+    plantedText: tr => !tr.planted ? '' : tr.plantedPrec === 'y' ? tr.planted.slice(0, 4) : tr.plantedPrec === 'm' ? tr.planted.slice(0, 7) : tr.planted,
+  }, {get: (o, k) => k in o ? o[k] : k === 'then' || typeof k === 'symbol' ? undefined : (...a) => C.exportsReady().then(() => window.PX[k](...a))});
+
   // ---------- the manager's note on a task, in the reader's language (Bryan 12-19) ----------
   // The server puts the note into the languages of the people on the task (noteTr.<lang>, noteTrOf = the words it was
   // made from, noteSrc = the language it was written in). Until then, or for its own writer, the words as written.
   // full: the work and task pages, with "translated · see original" like the talk; the small card shows the words only.
   const noteOrig = new Set();
-  C.noteTr = tk => { const n = String((tk && tk.note) || ''); return (n && tk.noteTrOf === n && tk.noteTr && tk.noteTr[DP.lang]) || ''; };
+  // (the server keeps the translation for the note without its outer spaces and line ends)
+  C.noteTr = tk => { const n = String((tk && tk.note) || '').trim(); return (n && tk.noteTrOf === n && tk.noteTr && tk.noteTr[DP.lang]) || ''; };
   // any words with their translation into this person's language: the translation, and a switch to the original
   // (the same look for a work note, a return reason, a manager's reminder). key: one per text, remembers the switch.
   C.trHtml = (key, text, tr, {cls = '', inline = false} = {}) => {
@@ -32,10 +44,11 @@
   C.treeRange = ids => { const out = []; let a = null, b = null, pre = '';
     const push = () => { if (a != null) out.push(`${pre} ${a}${b > a ? '–' + b : ''}`); };
     for (const id of ids) { const [p, n0] = String(id).split('-'), n = Number(n0);
+      if (!/^\d+$/.test(n0 || '')) { push(); a = b = null; pre = ''; out.push(L.treeCode(id)); continue; }   // not a plain number: shown as it is
       if (p === pre && a != null && n === b + 1) { b = n; continue; } push(); pre = p; a = b = n; }
     push(); return out.length > 4 ? out.slice(0, 4).join(', ') + ' …' : out.join(', '); };
   // a return reason / a reminder in this person's language ('' when there is none)
-  C.reasonTr = rv => { const r = String((rv && rv.reason) || ''); return (r && rv.reasonTrOf === r && rv.reasonTr && rv.reasonTr[DP.lang]) || ''; };
+  C.reasonTr = rv => { const r = String((rv && rv.reason) || '').trim(); return (r && String(rv.reasonTrOf || '').trim() === r && rv.reasonTr && rv.reasonTr[DP.lang]) || ''; };
   C.remindTr = r => (r && r.tr && r.tr[DP.lang]) || '';
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-ntsw]'); if (!b) return;
@@ -501,26 +514,29 @@
     : `<div class="treein"><div class="inwrap">${icon('tree')}<input name="${name}" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="${esc(ph || t('treeNoPh', {s: 'LG'}))}"></div><div class="treeok" data-treeok></div></div>`;
   C.wireTreeInput = (root, name, getSite, onTree) => {
     const inp = root.querySelector(`[name="${name}"]`), box = inp.closest('.treein'), ok = box.querySelector('[data-treeok]'), pre = box.querySelector('[data-tpre]');
-    let tm = null, cur = null;
+    let tm = null, cur = null, full = null;   // full: a tree tapped in a list, looked up by its whole number (any garden)
     // only digits in a number box (a pasted "RA 12" keeps its 12)
     const val = () => pre ? inp.value.replace(/\D+/g, '') : inp.value.trim();
+    const show = (tr, code) => { cur = tr;
+      ok.innerHTML = tr ? `<span class="good">${icon('check')}<b>${esc(L.treeCode(tr.id))}</b> · ${esc(C.treeSub(tr) || App.siteName(tr.site))}</span>`
+        : `<span class="bad">${icon('alert')}${esc(t('treeNotFound', {id: code}))}</span>`;
+      onTree(tr); };
     const check = async () => {
+      if (full) { const id = full, tr = await C.findTree(id); if (full === id) show(tr, L.treeCode(id)); return; }
       if (pre && inp.value !== val()) inp.value = val();
       const v = val();
       if (!v) { ok.innerHTML = ''; cur = null; onTree(null); return; }
       const tr = await C.findTree(v, getSite());
       if (val() !== v) return;
-      cur = tr;
-      ok.innerHTML = tr ? `<span class="good">${icon('check')}<b>${esc(L.treeCode(tr.id))}</b> · ${esc(C.treeSub(tr) || App.siteName(tr.site))}</span>`
-        : `<span class="bad">${icon('alert')}${esc(t('treeNotFound', {id: L.treeCode(L.treeKey(v, getSite()))}))}</span>`;
-      onTree(tr);
+      show(tr, L.treeCode(L.treeKey(v, getSite())));
     };
-    inp.oninput = () => { if (pre && /\D/.test(inp.value)) inp.value = val(); clearTimeout(tm); tm = setTimeout(check, 250); };
-    return {get: () => cur, check, clear() { inp.value = ''; ok.innerHTML = ''; cur = null; },
+    inp.oninput = () => { full = null; if (pre && /\D/.test(inp.value)) inp.value = val(); clearTimeout(tm); tm = setTimeout(check, 250); };
+    return {get: () => cur, check, clear() { full = null; inp.value = ''; ok.innerHTML = ''; cur = null; },
       // another garden chosen: its code in front, and the number looked up again there
-      site() { if (pre) pre.textContent = getSite() || ''; if (val()) check(); },
+      site() { full = null; if (pre) pre.textContent = getSite() || ''; if (val()) check(); },
       // a tree tapped in a list (planned or just done): its number in the box, checked at once
-      put(id) { const s = L.siteOfTree(id), no = String(id).split('-').slice(1).join('-'); inp.value = pre ? no : L.treeCode(id); if (pre && s) pre.textContent = s; return check(); }};
+      // it is looked up by its whole number, so a tree of another garden (or one with a letter) is never swapped for another tree
+      put(id) { const s = L.siteOfTree(id), no = String(id).split('-').slice(1).join('-'); full = id; inp.value = pre ? no : L.treeCode(id); if (pre && s) pre.textContent = s; return check(); }};
   };
 
   // ---------- trend charts (interactive SVG, drawn at real pixel size) ----------

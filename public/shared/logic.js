@@ -8,7 +8,8 @@
   // is joined back (the edit box shows trees as "RA 3", so splitting on spaces alone broke them into "RA" and "3")
   function treeList(text, site) {
     // a range "1-50", "RA 1-50" or "RA1-RA50" means every number in it (the box's own example says 1-50)
-    const src = String(text || '').replace(/([A-Za-z])\s*-\s*(?=\d)/g, '$1-').replace(/\s*[-~–—至到]\s*(?=[A-Za-z]*[\s-]*\d)/g, (m, i, all) => /\d\s*$/.test(all.slice(0, i)) ? '~' : m);
+    // "RA 12" is first joined to "RA12", so "RA 12-RA 14" and "RA 12 - RA 14" (the way the edit box shows trees) are ranges too
+    const src = String(text || '').replace(/([A-Za-z]+)\s+(?=\d)/g, '$1').replace(/([A-Za-z])\s*-\s*(?=\d)/g, '$1-').replace(/\s*[-~–—至到]\s*(?=[A-Za-z]*[\s-]*\d)/g, (m, i, all) => /\d\s*$/.test(all.slice(0, i)) ? '~' : m);
     const tok = src.split(/[,，;、\s]+/).filter(Boolean), out = [];
     for (let i = 0; i < tok.length; i++) {
       let x = tok[i];
@@ -19,6 +20,7 @@
         if (pre && Math.abs(b - a) <= 2000) { for (let k = Math.min(a, b); k <= Math.max(a, b); k++) { const id = `${pre}-${k}`; if (!out.includes(id)) out.push(id); } continue; }
       }
       if (/^[A-Za-z]+$/.test(x) && i + 1 < tok.length && /^\d/.test(tok[i + 1])) x += ' ' + tok[++i];
+      if (x.includes('~')) continue;   // a range that could not be read is left out, never saved as a made-up tree
       const k = treeKey(x, site); if (k && !out.includes(k)) out.push(k);
     }
     return out;

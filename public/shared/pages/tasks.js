@@ -365,7 +365,7 @@
         ${PC.moveNotes(tk, 'task')}
         ${early && (tk.assignees || []).length ? `<button class="btn line block remindbtn" data-remind>${icon('bell')}${esc(t('remindBtn'))}</button>` : ''}
         ${flags.length ? `<div class="note red">${icon('flag')}<span>${flags.map(f => esc(t('flag_' + f))).join('<br>')}</span></div>` : ''}
-        ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: '\u0000'})).replace('\u0000', PC.trHtml('rv:' + tk.id + ':' + (tk.returnedCount || 0), tk.review.reason || '', PC.reasonTr(tk.review), {inline: true}))}</span></div>` : ''}
+        ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: '\u0000'})).replace('\u0000', () => PC.trHtml('rv:' + tk.id + ':' + (tk.returnedCount || 0), tk.review.reason || '', PC.reasonTr(tk.review), {inline: true}))}</span></div>` : ''}
         <div class="cols" style="margin-top:16px">
           <div class="stack">
             <div class="card"><div class="card-h"><h3>${esc(t('details'))}</h3></div>
@@ -708,9 +708,14 @@
       function whoSel() { const n = [...st.who].map(App.userName).filter(Boolean); return n.length ? `${icon('check')}<b>${esc(t('whoPicked', {n: n.length}))}</b> ${esc(n.join('、'))}` : esc(t('whoNone')); }
       async function sameOpen(ty, blocks) {
         try {
-          const l = await Promise.race([DPStore.list('tasks', {where: [['date', '==', st.date]]}), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 3000))]);
+          // only the chosen people's work (not the whole company's day), without its tree rows; a work of several days
+          // that began earlier and still runs on these days counts too
+          const who = [...st.who], end = DP.addDays(st.date, st.days - 1), from = DP.addDays(st.date, -L.MAX_DAYS), parts = [];
+          for (let i = 0; i < who.length; i += 30) parts.push(DPStore.list('tasks', {noRows: true, where: [['assignees', 'array-contains-any', who.slice(i, i + 30)], ['date', '>=', from], ['date', '<=', end]]}));
+          const l = (await Promise.race([Promise.all(parts), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 3000))])).flat();
           for (const x of l) {
             if (x.deleted || x.type !== ty.id || !['todo', 'doing', 'returned'].includes(x.status)) continue;
+            if (L.dueOf(x) < st.date) continue;   // ended before this one starts
             if (!blocks.includes(x.block || null) || !L.taskSites(x).some(y => st.sites.includes(y))) continue;
             const both = (x.assignees || []).filter(u => st.who.has(u)); if (both.length) return {block: x.block, site: x.site, who: both.map(App.userName).join('、')};
           }

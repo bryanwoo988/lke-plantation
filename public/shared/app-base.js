@@ -349,10 +349,15 @@
 
   const vcmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b || '0').split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
   // ---------- version pop-up (management app shows what's new) ----------
-  function whatsNew() {
+  // the list of versions is a big file used only here and on the version page, so it is fetched when one of them
+  // needs it instead of at every start (it is in the offline store, so this works without signal too)
+  let clog = null;
+  App.loadChangelog = () => clog || (clog = (window.CHANGELOG ? Promise.resolve() : DP.loadScript(DP.BASE + 'changelog.js')).then(() => { window.CHANGELOG = window.CHANGELOG || []; }));
+  async function whatsNew() {
     const seen = DP.ls.get('dp.seenVersion.' + App.cfg.name);
     DP.ls.set('dp.seenVersion.' + App.cfg.name, window.APP_VERSION);
     if (!App.cfg.changelogPopup || !seen || seen === window.APP_VERSION) return;
+    await App.loadChangelog();
     const news = (window.CHANGELOG || []).filter(c => vcmp(c.v, seen) > 0 || c.v === window.APP_VERSION).slice(0, 3);
     if (!news.length) return;
     sheet({title: t('whatsNew'), sub: 'v' + window.APP_VERSION + (curRel() ? ' · ' + curRel() : ''), body: App.changelogHtml(news), foot: `<button class="btn primary" data-x>${esc(t('ok'))}</button>`});
