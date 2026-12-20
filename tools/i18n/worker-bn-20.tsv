@@ -13,3 +13,16 @@ hNotSent	এখনও পাঠানো হয়নি; আবার পাঠ
 hWaiting	ম্যানেজারের দেখার অপেক্ষায়
 # 1.4.85: short dock label
 dock_mine	আমার রেকর্ড
+# 1.4.86: manager words in the workers app (plan check, who is picked, same work twice)
+planDoneN	পরিকল্পনা {d}/{n}
+planMissing	এখনও বাকি {list}
+andMore	আরও {n}টি
+planShort	পরিকল্পনা {d}/{n}
+planMissAsk	পরিকল্পনার {n}টি গাছের কোনো রেকর্ড নেই: {list}। তবুও অনুমোদন করবেন?
+approveAnyway	তবুও অনুমোদন
+finishAnyway	তবুও শেষ করুন
+h_planMissing	অনুমোদনের সময় পরিকল্পনার {n}টি গাছ বাকি ছিল ({list})
+whoPicked	{n} জন বাছাই:
+whoNone	এখনও কাউকে বাছাই করা হয়নি
+dupTaskAsk	আজ {who}-এর জন্য {b}-এ {w} আগেই আছে, এখনও শেষ হয়নি। আরেকটি পাঠাবেন?
+sendAnyway	তবুও পাঠান

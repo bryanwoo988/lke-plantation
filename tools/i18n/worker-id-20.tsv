@@ -13,3 +13,16 @@ hNotSent	Belum terkirim; kirim lagi
 hWaiting	Menunggu pemeriksaan manajer
 # 1.4.85: short dock label
 dock_mine	Catatan saya
+# 1.4.86: manager words in the workers app (plan check, who is picked, same work twice)
+planDoneN	Rencana {d}/{n}
+planMissing	masih kurang {list}
+andMore	dan {n} lagi
+planShort	Rencana {d}/{n}
+planMissAsk	{n} pohon rencana belum ada catatan: {list}. Tetap setujui?
+approveAnyway	Tetap setujui
+finishAnyway	Tetap selesaikan
+h_planMissing	Saat disetujui masih kurang {n} pohon rencana ({list})
+whoPicked	{n} dipilih:
+whoNone	Belum ada yang dipilih
+dupTaskAsk	{w} di {b} untuk {who} sudah ada hari ini dan belum selesai. Kirim satu lagi?
+sendAnyway	Tetap kirim

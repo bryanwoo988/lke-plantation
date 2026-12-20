@@ -13,3 +13,16 @@ hNotSent	မပို့ရသေးပါ၊ ထပ်ပို့ပါ
 hWaiting	မန်နေဂျာ စစ်ဆေးရန် စောင့်နေသည်
 # 1.4.85: short dock label
 dock_mine	မှတ်တမ်း
+# 1.4.86: manager words in the workers app (plan check, who is picked, same work twice)
+planDoneN	စီစဉ်ထား {d}/{n}
+planMissing	ကျန်သေး {list}
+andMore	နှင့် နောက်ထပ် {n} ပင်
+planShort	စီစဉ်မပြီး {d}/{n}
+planMissAsk	စီစဉ်ထားသော အပင် {n} ပင် မှတ်တမ်းမရှိသေး- {list}။ အတည်ပြုမှာ သေချာလား?
+approveAnyway	ဒါပေမဲ့ အတည်ပြုမည်
+finishAnyway	ဒါပေမဲ့ ပြီးဆုံးမည်
+h_planMissing	အတည်ပြုချိန်တွင် စီစဉ်ထားသော အပင် {n} ပင် ကျန်သေး ({list})
+whoPicked	{n} ဦး ရွေးထား-
+whoNone	မည်သူမျှ မရွေးရသေး
+dupTaskAsk	ယနေ့ {who} အတွက် {b} တွင် {w} ရှိပြီးသား၊ မပြီးသေးပါ။ နောက်တစ်ခု ထပ်ပို့မလား?
+sendAnyway	ဒါပေမဲ့ ပို့မည်

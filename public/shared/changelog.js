@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.86', date: '2026-12-19', items: {
+    'zh-Hans': ["经理用工人语言（缅甸、印尼、越南、泰、高棉、孟加拉、尼泊尔）时，检查卡上的「计划 1/3 · 还差…」、通过前的提问、历史记录、已选几个人、重复派工的提问和列表上的计划胶囊，都改成该语言，不再显示英文。", "发布前多一道自动检查：工人 app 里用到的字只要缺一种工人语言，就不能上线。"],
+    'zh-Hant': ["經理用工人語言（緬甸、印尼、越南、泰、高棉、孟加拉、尼泊爾）時，檢查卡上的「計劃 1/3 · 還差…」、通過前的提問、歷史記錄、已選幾個人、重複派工的提問和列表上的計劃膠囊，都改成該語言，不再顯示英文。", "發佈前多一道自動檢查：工人 app 裏用到的字只要缺一種工人語言，就不能上線。"],
+    en: ["When a manager uses a worker language (Burmese, Indonesian, Vietnamese, Thai, Khmer, Bengali, Nepali), the plan check (\"Planned 1/3 · still missing…\"), the question before approving, the history line, who is chosen, the same-work-twice question and the plan pill on the list now show in that language instead of English.", "A new check before each release: a word used in the workers app that is missing in any worker language stops the release."],
+    ms: ["Apabila pengurus guna bahasa pekerja (Myanmar, Indonesia, Vietnam, Thai, Khmer, Bengali, Nepal), semakan pelan (\"Dirancang 1/3 · masih tiada…\"), soalan sebelum meluluskan, sejarah, siapa dipilih, soalan kerja sama dua kali dan kapsul pelan di senarai kini dipaparkan dalam bahasa itu, bukan bahasa Inggeris.", "Semakan baharu sebelum setiap keluaran: perkataan dalam app pekerja yang tiada dalam mana-mana bahasa pekerja akan menghentikan keluaran."],
+  }},
   {v: '1.4.85', date: '2026-12-19', items: {
     'zh-Hans': ["字看得更清楚：灰色的说明字、红绿黄蓝的状态字和提示都调深了一点，在太阳下也比较容易看。字没有放大。", "头像、红色数字点和排名奖牌的颜色调深，白字更清楚；暗色模式下头像字母也改成白色。", "缅甸文、高棉文、孟加拉文、尼泊尔文和泰文的底部按钮字稍微大一点；缅甸文和高棉文的「我的记录」用短一点的字，不再挤成两行。", "管理系统左边菜单的分组小标题更亮，看得清楚。"],
     'zh-Hant': ["字看得更清楚：灰色的說明字、紅綠黃藍的狀態字和提示都調深了一點，在太陽下也比較容易看。字沒有放大。", "頭像、紅色數字點和排名獎牌的顏色調深，白字更清楚；暗色模式下頭像字母也改成白色。", "緬甸文、高棉文、孟加拉文、尼泊爾文和泰文的底部按鈕字稍微大一點；緬甸文和高棉文的「我的記錄」用短一點的字，不再擠成兩行。", "管理系統左邊菜單的分組小標題更亮，看得清楚。"],

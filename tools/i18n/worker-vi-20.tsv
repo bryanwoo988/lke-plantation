@@ -13,3 +13,16 @@ hNotSent	Chưa gửi được; hãy gửi lại
 hWaiting	Đang chờ quản lý kiểm tra
 # 1.4.85: short dock label
 dock_mine	Việc của tôi
+# 1.4.86: manager words in the workers app (plan check, who is picked, same work twice)
+planDoneN	Kế hoạch {d}/{n}
+planMissing	còn thiếu {list}
+andMore	và {n} cây nữa
+planShort	Kế hoạch {d}/{n}
+planMissAsk	Còn {n} cây trong kế hoạch chưa có ghi nhận: {list}. Vẫn duyệt?
+approveAnyway	Vẫn duyệt
+finishAnyway	Vẫn hoàn thành
+h_planMissing	Khi duyệt còn thiếu {n} cây kế hoạch ({list})
+whoPicked	Đã chọn {n} người:
+whoNone	Chưa chọn ai
+dupTaskAsk	Hôm nay đã có {w} ở {b} cho {who}, chưa xong. Gửi thêm một việc nữa?
+sendAnyway	Vẫn gửi

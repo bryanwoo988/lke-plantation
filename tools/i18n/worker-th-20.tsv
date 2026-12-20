@@ -13,3 +13,16 @@ hNotSent	ยังส่งไม่ได้ กรุณาส่งอีก�
 hWaiting	รอผู้จัดการตรวจ
 # 1.4.85: short dock label
 dock_mine	บันทึกของฉัน
+# 1.4.86: manager words in the workers app (plan check, who is picked, same work twice)
+planDoneN	ตามแผน {d}/{n}
+planMissing	ยังขาด {list}
+andMore	และอีก {n} ต้น
+planShort	แผน {d}/{n}
+planMissAsk	ต้นตามแผน {n} ต้นยังไม่มีบันทึก: {list} จะอนุมัติเลยไหม?
+approveAnyway	อนุมัติเลย
+finishAnyway	เสร็จเลย
+h_planMissing	ตอนอนุมัติยังขาดต้นตามแผน {n} ต้น ({list})
+whoPicked	เลือกแล้ว {n} คน:
+whoNone	ยังไม่ได้เลือกใคร
+dupTaskAsk	วันนี้มี {w} ที่ {b} ให้ {who} อยู่แล้วและยังไม่เสร็จ จะส่งอีกงานไหม?
+sendAnyway	ส่งเลย

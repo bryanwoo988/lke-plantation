@@ -13,3 +13,16 @@ hNotSent	មិនទាន់ផ្ញើបាន សូមផ្ញើម្�
 hWaiting	កំពុងរង់ចាំអ្នកគ្រប់គ្រងពិនិត្យ
 # 1.4.85: short dock label
 dock_mine	កំណត់ត្រា
+# 1.4.86: manager words in the workers app (plan check, who is picked, same work twice)
+planDoneN	តាមផែនការ {d}/{n}
+planMissing	នៅខ្វះ {list}
+andMore	និង {n} ដើមទៀត
+planShort	ផែនការ {d}/{n}
+planMissAsk	ដើមតាមផែនការ {n} ដើមមិនទាន់មានកំណត់ត្រា៖ {list}។ នៅតែអនុម័ត?
+approveAnyway	នៅតែអនុម័ត
+finishAnyway	នៅតែបញ្ចប់
+h_planMissing	ពេលអនុម័ត នៅខ្វះដើមតាមផែនការ {n} ដើម ({list})
+whoPicked	បានជ្រើស {n} នាក់៖
+whoNone	មិនទាន់ជ្រើសនរណាទេ
+dupTaskAsk	ថ្ងៃនេះមាន {w} នៅ {b} សម្រាប់ {who} រួចហើយ ហើយមិនទាន់រួច។ ផ្ញើមួយទៀតទេ?
+sendAnyway	នៅតែផ្ញើ

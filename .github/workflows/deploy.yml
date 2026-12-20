@@ -29,6 +29,10 @@ jobs:
       - name: Words check
         run: node tools/check/words-check.js
 
+      # words the workers app shows must be in all 7 worker languages, or a Burmese/Khmer phone shows English
+      - name: Worker words check
+        run: node tools/check/worker-words-check.js
+
       # who gets which notice: the apps and the server must read the same list
       - name: Notice kinds are the same in the apps and the server
         run: cmp public/shared/notif-kinds.js functions/notif-kinds.js

@@ -13,3 +13,16 @@ hNotSent	अझै पठाइएको छैन; फेरि पठाउन
 hWaiting	म्यानेजरको जाँचको पर्खाइमा
 # 1.4.85: short dock label
 dock_mine	मेरो रेकर्ड
+# 1.4.86: manager words in the workers app (plan check, who is picked, same work twice)
+planDoneN	योजना {d}/{n}
+planMissing	अझै बाँकी {list}
+andMore	र अरू {n} वटा
+planShort	योजना {d}/{n}
+planMissAsk	योजनाका {n} वटा रूखको रेकर्ड छैन: {list}। तैपनि स्वीकृत गर्ने?
+approveAnyway	तैपनि स्वीकृत
+finishAnyway	तैपनि सक्ने
+h_planMissing	स्वीकृत गर्दा योजनाका {n} वटा रूख बाँकी ({list})
+whoPicked	{n} जना छानिए:
+whoNone	अहिलेसम्म कसैलाई छानिएको छैन
+dupTaskAsk	आज {who} का लागि {b} मा {w} पहिले नै छ, अझै सकिएको छैन। अर्को पठाउने?
+sendAnyway	तैपनि पठाउनुहोस्
