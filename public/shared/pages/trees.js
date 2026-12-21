@@ -29,8 +29,11 @@
       const s = PC.currentSeason(ss);
       ctx.seasonInfo = s;
       if (dead) return; if (!s) return emit();
-      // tying and harvest per tree, one record per month of this season (kept by the server, functions/yield.js)
-      if (App.yieldReady) {
+      // tying and harvest per tree, one record per month of this season (kept by the server, functions/yield.js).
+      // Not when the season before ended in the month this one started (a 季节间隔 under a month): a month record
+      // would count those days here too, so then the rows are read as before.
+      const prev = ss[ss.indexOf(s) - 1], split = prev && prev.end.slice(0, 7) === s.start.slice(0, 7);
+      if (App.yieldReady && !split) {
         const months = [], end = DP.today().slice(0, 7);
         for (let m = s.start.slice(0, 7); m <= end && months.length < 24; ) { months.push(m); const [y, n] = m.split('-').map(Number); m = n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, '0')}`; }
         const got = {};
@@ -45,7 +48,7 @@
         months.forEach(m => subs.push(DPStore.watchDoc('yieldMonths', `${site}_${m}`, d => { got[m] = d; sumM(); }, () => { got[m] = null; sumM(); })));
         return;
       }
-      if (App.isMgmt() && !PC._yieldAsked) { PC._yieldAsked = true; DP.callFn('rebuildYield', {}).catch(e => console.warn('rebuildYield', e)); }   // once: the server works the months out
+      if (!App.yieldReady && App.isMgmt() && !PC._yieldAsked) { PC._yieldAsked = true; DP.callFn('rebuildYield', {}).catch(e => console.warn('rebuildYield', e)); }   // once: the server works the months out
       // until then: this garden's tasks, and the tasks over several gardens with this one among them (only this garden's trees count)
       let one = [], many = [];
       const sum = () => {

@@ -113,9 +113,9 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   const appOf = u => MGMT.includes(u.role) ? 'management' : 'workers';
   const urlOf = (u, data) => `/${appOf(u)}/` + (data && data.page ? '#/' + data.page + (data.params ? '?' + new URLSearchParams(data.params).toString() : '') : '');
 
-  async function sendPush(c, uid, body, url) {
-    // the phones (pushTokens) from the kept copy when it was read in the last 2 minutes, otherwise read now (a phone added since)
-    const ref = db.doc(`users/${uid}`), u = (c && Date.now() - cAt < 120000 && c.byId && c.byId[uid]) || (await ref.get()).data();
+  async function sendPush(c, uid, body, url, u0) {
+    // u0: the person just read (onNotice). Otherwise the kept copy when it was read in the last 2 minutes, or read now.
+    const ref = db.doc(`users/${uid}`), u = u0 || (c && Date.now() - cAt < 120000 && c.byId && c.byId[uid]) || (await ref.get()).data();
     const tokens = (u && u.active !== false && Array.isArray(u.pushTokens)) ? u.pushTokens.slice(-10) : [];
     if (!tokens.length || !body) return 0;
     const w = W(u.lang);
@@ -129,9 +129,11 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   // a new notice: alert the phone now when it says so
   async function onNotice(n) {
     if (!n || n.push !== 'now' || !n.to) return;
-    const c = await ctx(), u = c.byId[n.to] || (await db.doc(`users/${n.to}`).get()).data();
-    if (!u) return;
-    const ok = await sendPush(c, n.to, text(c, n, u.lang), urlOf(u, n.data));
+    // this one person read now: a phone just turned on, a language just changed or someone just switched off counts at once
+    // (Bryan 12-21: the kept copy of everyone is up to 5 minutes old)
+    const [c, us] = await Promise.all([ctx(), db.doc(`users/${n.to}`).get()]), u = us.data();
+    if (!u || u.deleted) return;
+    const ok = await sendPush(c, n.to, text(c, n, u.lang), urlOf(u, n.data), u);
     // one line per alert (no names, no text): shows in the log reader whether phones are being reached
     console.log('push', JSON.stringify({k: n.kind, u: String(n.to).slice(0, 6), phones: (u.pushTokens || []).length, ok}));
   }
@@ -324,11 +326,12 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   async function onDmMsg(id, m) {
     if (!m || !m.dm || !Array.isArray(m.members) || m.members.length !== 2) return;
     const c = await ctx(), other = m.members.find(x => x !== m.by);
-    await dmLast(m, dmLine(id, m, {}));
+    // the other person's language read now (one read): a language changed in the last minutes is used at once
+    const [, os] = await Promise.all([dmLast(m, dmLine(id, m, {})), db.doc(`users/${other}`).get()]), oLang = ((os.data() || c.byId[other] || {}).lang) || '';
     const msg = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 100);
-    const tr = await translateMsg(id, m, [(c.byId[other] || {}).lang], c, 'dmMsgs');
+    const tr = await translateMsg(id, m, [oLang], c, 'dmMsgs');
     if (Object.keys(tr).length) await dmLast(m, dmLine(id, m, tr), last => last.id === id);
-    const msgFor = u => tr[(u && u.lang) || ''] ? String(tr[u.lang]).replace(/\s+/g, ' ').trim().slice(0, 100) : msg;
+    const msgFor = () => tr[oLang] ? String(tr[oLang]).replace(/\s+/g, ' ').trim().slice(0, 100) : msg;
     await deliver('dm', [other], u => ({msg: msgFor(u), photo: !msg && !m.vc && !m.vd, voice: !msg && !!m.vc, video: !msg && !!m.vd, page: 'dm', params: {id: m.dm}}), {c, from: m.by, key: `dm_${id}`});
   }
   // edited or deleted: translated again (as under a task), and the talk's newest line follows when it is this message

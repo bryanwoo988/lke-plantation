@@ -384,7 +384,7 @@
               ${entries.length ? `<div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('tree'))}</th>${entryCols(ty).map(f => `<th class="${['count', 'girth'].includes(f) ? 'r' : ''}">${esc(t('f_' + f))}</th>`).join('')}<th>${esc(t('photos'))}</th><th>${esc(t('who'))}</th><th>${esc(t('time'))}</th>${canReview ? '<th></th>' : ''}</tr></thead>
                 <tbody>${entries.map(e => `<tr class="${(e.checks || []).length ? 'warnrow' : ''}"><td><a href="#/tree?id=${esc(e.tree)}"><b>${esc(L.treeCode(e.tree))}</b></a>${(e.checks || []).map(c => ` <span class="pill red sm" title="${esc(t('chk_' + c.kind))}">${esc(t('chk_' + c.kind))}</span>`).join('')}</td>
                   ${entryCols(ty).map(f => `<td class="${['count', 'girth'].includes(f) ? 'r num' : ''}">${f === 'gps' ? (e.gps ? `<button class="linkbtn" data-epin="${e.id}">${icon('pin')}</button>` : '') : esc(e[f] ?? '')}</td>`).join('')}
-                  <td>${PC.rowPhoto(tk, e.id)}</td><td>${esc(App.userName(e.by))}</td><td class="muted">${esc(fmt.time(e.at))}</td>${canReview ? `<td><button class="btn ghost sm ico" data-eedit="${e.id}" title="${esc(t('fix'))}">${icon('edit')}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
+                  <td>${PC.rowPhoto(tk, e.id)}</td><td>${esc(App.userName(e.by))}</td><td class="muted">${esc(fmt.dt(e.at))}</td>${canReview ? `<td><button class="btn ghost sm ico" data-eedit="${e.id}" title="${esc(t('fix'))}">${icon('edit')}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
                 : `<div class="empty sm"><p>${esc(t('noRowsYet'))}</p></div>`}</div>` : ''}
           </div>
           <div class="stack">

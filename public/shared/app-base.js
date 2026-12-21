@@ -13,6 +13,14 @@
   // private talks with someone new in them (their last message is newer than what I saw)
   App.dmUnread = () => (App.dms || []).filter(d => { const l = d.last, me = App.user && App.user.uid; return l && l.by && l.by !== me && (l.at || 0) > (((d.seen || {})[me] || {}).at || 0); }).length;
 
+  // Typing on a phone (Bryan 12-21, iPhone chat): the bottom bar was lifted onto the keyboard and squeezed the page.
+  // While a typing box has the focus it is hidden; it comes back a moment after, so a tap on 发送 lands before the page moves.
+  (() => {
+    const typing = el => el && el.matches && el.matches('textarea, [contenteditable=""], [contenteditable="true"], input:not([type]), input[type=text], input[type=search], input[type=tel], input[type=number], input[type=email], input[type=url], input[type=password]') && !el.readOnly && !el.disabled;
+    let tm = null;
+    document.addEventListener('focusin', e => { if (typing(e.target)) { clearTimeout(tm); document.body.classList.add('typing'); } }, true);
+    document.addEventListener('focusout', () => { clearTimeout(tm); tm = setTimeout(() => { if (!typing(document.activeElement)) document.body.classList.remove('typing'); }, 350); }, true);
+  })();
   // A dropdown that is open while new data arrives: the page drew its part again, the <select> was replaced and the
   // phone's picker closed by itself (and a menu lost its button). So while a dropdown or a menu is open, what the
   // database sends waits; it is passed on as soon as a choice is made or the dropdown is closed (at most 20 s).

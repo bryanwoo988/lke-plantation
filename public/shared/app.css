@@ -332,6 +332,9 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
   .dock .fab{flex:0 0 72px}
   .dock .fab .plus{width:54px;height:54px;border-radius:18px;background:var(--hi);color:var(--on-hi);display:grid;place-items:center;box-shadow:0 8px 20px rgba(160,130,0,.35),0 0 0 4px var(--surface);transform:translateY(-12px)}
   .dock .fab .plus svg.i{width:26px;height:26px;stroke-width:2.4}
+  body.typing .dock{display:none}   /* typing: the keyboard has the bottom of the screen (app-base.js) */
+  body.typing .content.full{bottom:0}
+  body.typing .content{padding-bottom:28px}
 }
 
 /* "more" page on phones: small groups of compact tiles */
@@ -1907,6 +1910,7 @@ dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
 .dmh-n b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dmh-n small{color:var(--ink-3);font-size:12.5px}
 .chat.dmchat .cms{max-height:none;height:calc(100dvh - var(--dock-h,64px) - 290px);min-height:240px}
+@media (max-width:899px){body.typing .chat.dmchat .cms{height:calc(100dvh - 290px)}}   /* typing: the bottom bar is hidden, the talk takes its room */
 @media (min-width:900px){.chat.dmchat .cms{height:calc(100dvh - 300px)}}
 .dm-noform .cmform{display:none}
 .dm-ro{margin:-4px 0 10px;display:flex;align-items:center;gap:6px}
