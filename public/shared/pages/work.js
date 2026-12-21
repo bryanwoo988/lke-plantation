@@ -43,6 +43,7 @@
         ${tk.status === 'returned' && tk.review ? `<div class="note red">${icon('undo')}<span>${esc(t('returnedBecause', {who: DP.uname(tk.review.byName) || '', r: '\u0000'})).replace('\u0000', () => PC.trHtml('rv:' + tk.id + ':' + (tk.returnedCount || 0), tk.review.reason || '', PC.reasonTr(tk.review), {inline: true}))}</span></div>` : ''}
         ${movedMe ? (() => { const m = (tk.moves || []).filter(x => x.by === me).pop(); return `<div class="note info movenote">${icon('move')}<span>${esc(t('youMoved', {s: App.siteName(m.site)}))}</span><a class="btn sm primary" href="#/work?id=${esc(m.to)}">${esc(t('openMoved'))}</a></div>`; })() : PC.moveNotes(tk, App.can('assign') ? 'task' : 'work')}
         ${(() => { const r = (tk.reminds || []).filter(x => (x.to || []).includes(me)).pop(); return r && editable ? `<div class="note amber">${icon('bell')}<span>${esc(t('remindFrom', {who: DP.uname(r.name) || App.userName(r.by), t: fmt.dt(r.at), msg: '\u0000'})).replace('\u0000', () => PC.trHtml('rm:' + tk.id + ':' + r.at, r.text || '', PC.remindTr(r), {inline: true}))}</span></div>` : ''; })()}
+        ${editable && ['superadmin', 'management', 'manager'].includes(App.user.role) && App.can('assign') && (tk.assignees || []).some(x => x !== me) ? `<button class="btn line block remindbtn" data-remind>${icon('bell')}${esc(t('remindBtn'))}</button>` : ''}
         ${tk.status === 'submitted' ? `<div class="note info">${icon('hourglass')}<span>${esc(t('hWaiting'))}</span></div>` : ''}
         ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
         ${tk.note || (tk.plan || {}).amount ? `<div class="card instr"><div class="card-h"><h3>${icon('info')} ${esc(t('instructions'))}</h3></div>
@@ -172,6 +173,7 @@
       on('[data-showall]', () => { showAll = true; draw(); });
       on('[data-planall]', () => { showPlan = true; draw(); });
       on('[data-back]', () => App.back('home'));
+      on('[data-remind]', () => PC.remindSheet(tk));   // a manager on the task too: remind the others from here
       on('[data-move]', () => moveSheet(tk));
       PC.wirePhotos(el, tk, {col: 'tasks', id: tk.id});
       PC.wireSessPins(el, tk);

@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.92', date: '2026-12-21', items: {
+    'zh-Hans': ["经理自己也在一份工作里时，打开的工作页上也有「提醒工人」按钮，可以提醒同一份工作的其他工人。修枝、除草等每一种工作都可以用。"],
+    'zh-Hant': ["經理自己也在一份工作裏時，打開的工作頁上也有「提醒工人」按鈕，可以提醒同一份工作的其他工人。修枝、除草等每一種工作都可以用。"],
+    en: ["When a manager is also on a task, the work page they open has the Remind workers button too, to remind the other workers on it. It works for every kind of task, such as pruning and weeding."],
+    ms: ["Apabila pengurus juga ada dalam sesuatu tugas, halaman kerja yang dibuka juga ada butang Ingatkan pekerja, untuk mengingatkan pekerja lain dalam tugas itu. Ia boleh digunakan untuk setiap jenis tugas, seperti cantas dan merumput."],
+  }},
   {v: '1.4.91', date: '2026-12-21', items: {
     'zh-Hans': ["手机上打字时，底部导航栏会先收起来，不再被键盘顶上去挡住聊天和输入框；打完字就会回来。", "工作里的树记录和工人自己的「已完成」列表，时间旁边加上了日期。跨好几天的工作，一看就知道每棵树是哪一天做的。", "工人换了语言，或在新手机上打开通知后，下一条提醒马上用新的语言、发到新手机，不用再等几分钟。私人对话的翻译也一样。", "产季间隔设得不到一个月时，地图不会把上一季的收果算进这一季（以前可能让树变成红色）。"],
     'zh-Hant': ["手機上打字時，底部導航欄會先收起來，不再被鍵盤頂上去擋住聊天和輸入框；打完字就會回來。", "工作裏的樹記錄和工人自己的「已完成」列表，時間旁邊加上了日期。跨好幾天的工作，一看就知道每棵樹是哪一天做的。", "工人換了語言，或在新手機上打開通知後，下一條提醒馬上用新的語言、發到新手機，不用再等幾分鐘。私人對話的翻譯也一樣。", "產季間隔設得不到一個月時，地圖不會把上一季的收果算進這一季（以前可能讓樹變成紅色）。"],

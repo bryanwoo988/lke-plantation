@@ -460,6 +460,8 @@
     return ev.filter(x => x.at).sort((a, b) => b.at - a.at).map(x => `<div class="tl"><span class="tl-ic">${icon(x.ic)}</span><div class="tl-b">${esc(x.txt)}<small>${esc(fmt.dt(x.at))}</small></div></div>`).join('');
   }
   // a short message to the workers of this task, always on their phone (Bryan 12-18)
+  // also from the work page: a manager who is on the task too opens it there (Bryan 12-21)
+  PC.remindSheet = tk => remindSheet(tk);
   function remindSheet(tk) {
     const ppl = (tk.assignees || []).filter(id => id !== App.user.uid).map(id => App.userOf(id) || {id, name: App.userName(id)});
     const s = sheet({title: t('remindBtn'), sub: App.typeName(tk.type), body: `<div class="stack">
