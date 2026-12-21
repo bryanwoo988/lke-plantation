@@ -198,6 +198,12 @@ service cloud.firestore {
       allow update: if signedIn() && onlyChanges(['seen']) && request.resource.data.seen.diff(resource.data.get('seen', {})).affectedKeys().hasOnly([uid()]);
     }
     // tying and harvest per tree, per garden and month: written only by the server (functions/yield.js)
+    // one record per past-yield import, so the whole import can be undone (Bryan 12-21)
+    match /imports/{d} {
+      allow read: if perm('importTrees', ['superadmin', 'management']);
+      allow create: if perm('importTrees', ['superadmin', 'management']) && byMe();
+      allow update: if perm('importTrees', ['superadmin', 'management']) && onlyChanges(['done', 'undoneAt', 'undoneBy', 'undoneByName', 'undone']);
+    }
     match /yieldMonths/{d} {
       allow read: if signedIn();
       allow write: if false;

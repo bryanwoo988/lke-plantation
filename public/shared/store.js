@@ -72,6 +72,7 @@
     async updateMany(c, ids, patch) { patch = chk(patch); const col = colOf(c); for (const id of ids) if (col[id]) col[id] = clean(deep(col[id], {...patch, updatedAt: now(), updatedBy: who()})); save(); emit(c); },
     inc: n => ({__inc: n}), del: () => ({__del: 1}), union: (...a) => ({__union: a}), unionOf: a => ({__union: a}), removeOf: a => ({__remove: a}),
     async remove(c, id) { delete colOf(c)[id]; save(); emit(c); },
+    async removeMany(c, ids) { const col = colOf(c); for (const id of ids) delete col[id]; save(); emit(c); },
     async batch(items) { for (const {c, id, data, merge = true} of items) await demoStore.set(c, id, data, merge); return {done: Promise.resolve()}; },
     async clearDemo() { mem = {}; try { localStorage.removeItem(KEY); } catch (e) {} Object.keys(listeners).forEach(emit); },
     pending: () => 0,
@@ -158,6 +159,13 @@
     async batch(items) { const b = DP.db.batch(); try { for (const {c, id, data, merge = true} of items) b.set(ref(c).doc(id), stamp(data), {merge}); } catch (e) { failed(e); throw e; } const p = track(b.commit()); p.catch(failed); return {done: p}; },
     async updateMany(c, ids, patch) { await fsStore.setMany(c, ids.map(id => ({id, data: patch}))); },
     async remove(c, id) { const p = track(ref(c).doc(id).delete()); if (navigator.onLine) await p; else p.catch(failed); },
+    // many records taken away, a batch at a time (undoing an import)
+    async removeMany(c, ids) {
+      for (let i = 0; i < ids.length; i += CHUNK) {
+        const b = DP.db.batch(); for (const id of ids.slice(i, i + CHUNK)) b.delete(ref(c).doc(id));
+        const p = track(b.commit()); if (navigator.onLine) await p; else p.catch(failed);
+      }
+    },
     // changes saved on this phone before the app was closed (Firestore keeps them on the phone) count as one waiting item
     pending: () => pendingWrites + leftover,
     tracked: () => pendingWrites,   // only the changes made in this run of the app (no "still checking" item)

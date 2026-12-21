@@ -600,6 +600,51 @@
     out.oldTasks = old;   // earlier imports, so a number imported again replaces the older copy
     return out;
   };
+  // ---------- undo a past yield import (撤销导入): every row it saved comes off; records left empty go, and so do season days nothing else is on ----------
+  // A number this import put in place of an earlier one goes too (the earlier number is not brought back).
+  X.undoYield = async (run, onStep = () => {}) => {
+    const r = await DPStore.get('imports', run); if (!r || r.undoneAt) return 0;
+    const rows = await DPStore.list('taskEntries', {where: [['impRun', '==', run]]});
+    onStep(1);
+    await DPStore.removeMany('taskEntries', rows.map(x => x.id));
+    onStep(2);
+    const ids = [...new Set([...(r.tasks || []), ...rows.map(x => x.task)])], left = {};
+    for (let i = 0; i < ids.length; i += 20) await Promise.all(ids.slice(i, i + 20).map(async id => { left[id] = (await DPStore.list('taskEntries', {where: [['task', '==', id]]})).length; }));
+    const empty = ids.filter(id => !left[id] && id.startsWith('imp-'));
+    await DPStore.removeMany('tasks', empty);
+    const keep = ids.filter(id => left[id]); if (keep.length) await DPStore.setMany('tasks', keep.map(id => ({id, data: {agg: DPStore.del()}})));   // its summary is worked out again from the rows left
+    onStep(3);
+    // a garden's tying / harvest day stays only while some record is still on it
+    for (const [site, ds] of Object.entries(r.siteDates || {})) {
+      const gone = {};
+      for (let i = 0; i < ds.length; i += 20) await Promise.all(ds.slice(i, i + 20).map(async d => {
+        const l = await DPStore.list('taskEntries', {where: [['site', '==', site], ['date', '==', d]]});
+        if (!l.some(e => ['tie', 'harvest'].includes(e.type) && +e.count > 0)) gone[d] = DPStore.del();
+      }));
+      if (Object.keys(gone).length) await DPStore.set('siteDays', site, {days: gone});
+    }
+    await DPStore.set('imports', run, {undoneAt: Date.now(), undoneBy: App.user.uid, undoneByName: App.user.name, undone: rows.length});
+    App.audit('yieldUndo', run, {n: rows.length, tasks: empty.length});
+    return rows.length;
+  };
+  // the list of past imports under the import screen, each with its own undo button
+  async function pastImports(box, o) {
+    if (!box) return;
+    let list;
+    try { list = (await DPStore.list('imports', {})).filter(x => x.kind === 'yield').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20); } catch (e) { console.warn('imports', e); return; }
+    if (!list.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="card" style="margin-top:14px"><div class="card-h"><h3>${esc(t('x_pastImports'))}</h3></div><div class="list">${list.map(x => `<div class="li"><span class="l-main"><b>${esc(fmt.dt(x.at))} · ${esc(x.byName || App.userName(x.by))}</b><small>${esc([x.file, t('x_impRows', {n: fmt.n(x.rows || 0)}), x.harvest ? `${App.typeName('harvest')} ${fmt.n(x.harvest)}` : '', x.tie ? `${App.typeName('tie')} ${fmt.n(x.tie)}` : '', Object.keys(x.siteDates || {}).map(App.siteName).join('、')].filter(Boolean).join(' · '))}</small>${x.undoneAt ? `<small class="muted">${esc(t('x_undoneBy', {who: x.undoneByName || App.userName(x.undoneBy), d: fmt.dt(x.undoneAt)}))}</small>` : x.done === false ? `<small class="txt-bad">${esc(t('x_impPart'))}</small>` : ''}</span>
+      ${x.undoneAt ? DPUI.pill(t('x_undone'), 'grey') : `<button type="button" class="btn line sm" data-undo="${esc(x.id)}">${icon('undo')}${esc(t('x_undoImport'))}</button>`}</div>`).join('')}</div></div>`;
+    $$('[data-undo]', box).forEach(b => b.onclick = async () => {
+      const x = list.find(y => y.id === b.dataset.undo); if (!x) return;
+      if (!navigator.onLine) return toast(t('impNeedNet'), true);
+      if (!await ask(t('x_undoAsk', {n: fmt.n(x.rows || 0), d: fmt.dt(x.at)}), {danger: true, ok: t('x_undoImport')})) return;
+      b.disabled = true; window.DP_BUSY = true;
+      try { const n = await X.undoYield(x.id, k => { b.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))} ${k}/3`; }); toast(t('x_undoDone', {n: fmt.n(n)})); }
+      catch (e) { console.error('undo import', e); toast(t('x_undoFail'), true); }
+      window.DP_BUSY = false; pastImports(box, o); if (o.onDone) o.onDone();
+    });
+  }
   X.yieldImport = (o = {}) => {
     let checked = null;
     const step = (n, title, inner) => `<div class="ystep"><span class="ystep-n">${n}</span><div class="grow"><b>${esc(title)}</b>${inner}</div></div>`;
@@ -607,8 +652,10 @@
       ${step(1, t('x_yStep1'), `<small class="muted">${esc(t('x_yStep1H'))}</small><div class="row wrap" style="margin-top:8px"><button type="button" class="btn primary" data-tpl="xlsx">${icon('download')}${esc(t('x_yieldTpl'))} (Excel)</button><button type="button" class="btn ghost" data-tpl="csv">${icon('download')}CSV</button></div>`)}
       ${step(2, t('x_yStep2'), `<small class="muted">${esc(t('x_yStep2H'))}</small>`)}
       ${step(3, t('x_yStep3'), `<small class="muted">${esc(t('x_yStep3H'))}</small><label class="drop" data-drop style="margin-top:8px">${icon('upload')}<b>${esc(t('x_pickFile'))}</b><small>.xlsx / .csv</small><input type="file" accept=".xlsx,.csv,text/csv" hidden></label>`)}
-      <div data-res></div>`,
+      <div data-res></div><div data-past></div>`,
       foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-go disabled>${icon('check')}${esc(t('x_confirmImport'))}</button>`});
+    pastImports(s.q('[data-past]'), o);
+    let fileName = '';
     $$('[data-tpl]', s.el).forEach(b => b.onclick = async () => { b.disabled = true; try { await X.yieldTemplate(b.dataset.tpl); } catch (e) { console.warn(e); toast(t('netErr'), true); } b.disabled = false; });
     const drop = s.q('[data-drop]'), inp = $('input', drop), res = s.q('[data-res]'), go = s.q('[data-go]');
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
@@ -616,7 +663,7 @@
     inp.onchange = () => { if (inp.files[0]) read(inp.files[0]); inp.value = ''; };
     async function read(file) {
       res.innerHTML = `<div class="loading"><div class="spin"></div><span>${esc(t('reading'))}</span></div>`; go.disabled = true;
-      let rows;
+      let rows; fileName = String(file.name || '').slice(0, 120);
       try { rows = /\.csv$/i.test(file.name) || /csv/.test(file.type) ? X.parseCsv(await file.text()) : await DPExcel.readRows(await file.arrayBuffer()); checked = await X.checkYieldRows(rows || []); }
       catch (e) { res.innerHTML = empty('alert', t('excelFail'), String(e.message || e)); return; }
       draw();
@@ -648,7 +695,7 @@
       if (!navigator.onLine) return toast(t('impNeedNet'), true);
       if (!await ask(t('x_yieldAsk', {n: fmt.n(ok.length)}), {ok: t('import')})) return;
       go.disabled = true; window.DP_BUSY = true;
-      const docs = {}, now = Date.now(), old = checked.oldTasks || {};
+      const docs = {}, now = Date.now(), old = checked.oldTasks || {}, run = 'y' + now.toString(36) + DP.newId().slice(0, 6);
       const nv = addNew ? [...newNames().values()].filter(v => ok.some(x => x.vNew && norm(x.vNew) === norm(v))) : [];
       if (nv.length) { try { await DPStore.set('settings', 'app', {varieties: [...varList(), ...nv]}); } catch (e) { console.error('yield import varieties', e); window.DP_BUSY = false; go.disabled = false; return toast(t('netErr'), true); } }
       for (const x of ok) {
@@ -657,11 +704,16 @@
           by: App.user.uid, byName: App.user.name, approvedBy: App.user.uid, approvedAt: now, impAt: now, entSub: true, trees: [], rows: []});
         // each tree's number (per kind of fruit) is its own record; the same tree, day and kind of fruit imported again replaces it
         const v = varOfRow(x);
-        d.rows.push({id: DPStore.rowKey(id, x.eid), data: {tree: x.tree, count: x.count, date: x.date, by: App.user.uid, at: now, imp: true, ...(v ? {variety: v} : {}), ...(x.note ? {eremark: x.note} : {}),
+        d.rows.push({id: DPStore.rowKey(id, x.eid), data: {tree: x.tree, count: x.count, date: x.date, by: App.user.uid, at: now, imp: true, impRun: run, ...(v ? {variety: v} : {}), ...(x.note ? {eremark: x.note} : {}),
           task: id, eid: x.eid, site: x.site, type: x.kind}, merge: false});
         d.trees.push(x.tree);
       }
+      // the import's own record goes first, so even an import stopped part way can be undone
+      const siteDates = {}; for (const x of ok) (siteDates[x.site] = siteDates[x.site] || new Set()).add(x.date);
+      const sumOf = k => ok.filter(x => x.kind === k).reduce((a, x) => a + x.count, 0);
       try {
+        await DPStore.set('imports', run, {kind: 'yield', at: now, by: App.user.uid, byName: App.user.name, file: fileName, rows: ok.length, harvest: sumOf('harvest'), tie: sumOf('tie'),
+          tasks: Object.keys(docs), siteDates: Object.fromEntries(Object.entries(siteDates).map(([k, v]) => [k, [...v].sort()])), done: false}, false);
         const rows = [];
         const items = Object.entries(docs).map(([id, d]) => {
           const {trees, rows: r, ...rest} = d, o = old[id], emb = (o && o._emb) || [], moved = {};
@@ -676,13 +728,14 @@
         // the days with tying or harvest make the seasons, like work done in the app
         const bySite = {}; for (const x of ok.filter(x => x.count > 0)) (bySite[x.site] = bySite[x.site] || new Set()).add(x.date);
         for (const [site, ds] of Object.entries(bySite)) { const days = {}; for (const d of ds) days[d] = DPStore.inc(0); await DPStore.set('siteDays', site, {days}); }
+        await DPStore.set('imports', run, {done: true});
       } catch (e) {
         console.error('yield import', e); window.DP_BUSY = false; go.disabled = false;
         res.insertAdjacentHTML('afterbegin', `<div class="notice bad">${icon('alert')}<div><b>${esc(t('x_yieldFail'))}</b><small>${esc(String(e.code || e.message || e).slice(0, 80))}</small></div></div>`);
         return;
       }
       window.DP_BUSY = false;
-      App.audit('yieldImport', Object.keys(docs).length + '', {n: ok.length});
+      App.audit('yieldImport', Object.keys(docs).length + '', {n: ok.length, run});
       toast(t('x_yieldDone', {n: fmt.n(ok.length)})); s.close(); if (o.onDone) o.onDone();
     };
   };

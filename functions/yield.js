@@ -44,7 +44,9 @@ module.exports = ({db, FieldValue}) => {
       const was = counts(b), is = counts(a);
       if (was) embRows(b).forEach(r => ch.push([r, -1]));
       if (is) embRows(a).forEach(r => ch.push([r, 1]));
-      if (was !== is && (b || a) && (b || a).entSub) {
+      // only a task that is cancelled or opened again: a new task's rows, and a removed task's, count through their own row records
+      // (an import writes the rows first and the task after; counting them here too gave every imported number twice)
+      if (b && a && was !== is && (b.entSub || a.entSub)) {
         const rows = await db.collection('taskEntries').where('task', '==', id).get();
         rows.forEach(s => ch.push([s.data(), is ? 1 : -1]));
       }
@@ -66,7 +68,7 @@ module.exports = ({db, FieldValue}) => {
       for (const s of old.docs) if (!by[s.id]) { b.delete(s.ref); if (++n >= 400) await flush(); }
       for (const [k, o] of Object.entries(by)) { b.set(db.doc(`yieldMonths/${k}`), {...o, at: Date.now()}); if (++n >= 400) await flush(); }
       await flush();
-      await db.doc('settings/yieldMonths').set({v: 1, at: Date.now(), months: Object.keys(by).length, rows: rows.size});
+      await db.doc('settings/yieldMonths').set({v: 2, at: Date.now(), months: Object.keys(by).length, rows: rows.size});
       return {months: Object.keys(by).length, rows: rows.size};
     },
   };

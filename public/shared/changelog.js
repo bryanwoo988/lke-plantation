@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.94', date: '2026-12-21', items: {
+    'zh-Hans': ["导入历史产量可以撤销了：导入画面下面会列出以前的导入，按「撤销导入」，那一次导入的所有行会一起从产量、树资料和季节里拿掉。", "修正：导入的历史产量，在地图和园地的产量合计里被算了两次。现在每个数量只算一次，以前的合计会自动重新计算。"],
+    'zh-Hant': ["導入歷史產量可以撤銷了：導入畫面下面會列出以前的導入，按「撤銷導入」，那一次導入的所有行會一起從產量、樹資料和季節裏拿掉。", "修正：導入的歷史產量，在地圖和園地的產量合計裏被算了兩次。現在每個數量只算一次，以前的合計會自動重新計算。"],
+    en: ["A past yield import can now be undone: the import screen lists past imports, and Undo import takes all rows of that import off the yield, the tree profiles and the seasons.", "Fixed: imported past yield was counted twice in the map and garden yield totals. Each number now counts once, and the totals are worked out again by themselves."],
+    ms: ["Import hasil lalu kini boleh dibatalkan: skrin import menyenaraikan import terdahulu, dan Batal import mengeluarkan semua baris import itu daripada hasil, profil pokok dan musim.", "Dibaiki: hasil lalu yang diimport dikira dua kali dalam jumlah hasil peta dan tapak. Kini setiap bilangan dikira sekali, dan jumlah dikira semula dengan sendirinya."],
+  }},
   {v: '1.4.93', date: '2026-12-21', items: {
     'zh-Hans': ["导入历史产量多了「品种」一栏：每一行可以写收到的是什么果。同一棵树同一天收到两种果，就分两行。app 里还没有的品种，导入时可以加进品种名单。品种会写在收成记录上，不会改树本身的品种。"],
     'zh-Hant': ["導入歷史產量多了「品種」一欄：每一行可以寫收到的是什麼果。同一棵樹同一天收到兩種果，就分兩行。app 裏還沒有的品種，導入時可以加進品種名單。品種會寫在收成記錄上，不會改樹本身的品種。"],

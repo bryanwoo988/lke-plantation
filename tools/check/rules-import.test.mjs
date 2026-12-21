@@ -25,6 +25,15 @@ await step('management with import off: re-import old tree', false, () => imp('n
 await step('management with import off: still edits a tree', true, () => edit('noimp', 'AX-old'));
 await step('manager with trees on, no import: edits a tree', true, () => edit('mgr', 'AX-old'));
 await step('manager with trees on, no import: import', false, () => imp('mgr', 'AX-k1'));
+const run = (u, id, d) => env.authenticatedContext(u).firestore().doc(`imports/${id}`);
+await step('management saves an import record', true, () => run('mg', 'r1').set(stamp('mg', {kind: 'yield', at: Date.now(), by: 'mg', rows: 3, done: false})));
+await step('management marks it done', true, () => run('mg', 'r1').set(stamp('mg', {done: true}), {merge: true}));
+await step('management undoes it', true, () => run('mg', 'r1').set(stamp('mg', {undoneAt: Date.now(), undoneBy: 'mg', undoneByName: 'm', undone: 3}), {merge: true}));
+await step('the import record\'s counts cannot be changed', false, () => run('mg', 'r1').set(stamp('mg', {rows: 9}), {merge: true}));
+await step('import record in another person\'s name', false, () => run('mg', 'r2').set(stamp('mg', {kind: 'yield', by: 'boss'})));
+await step('management with import off: no import record', false, () => run('noimp', 'r3').set(stamp('noimp', {kind: 'yield', by: 'noimp'})));
+await step('management with import off: cannot read them', false, () => run('noimp', 'r1').get());
+await step('manager: cannot read them', false, () => run('mgr', 'r1').get());
 await step('audit add', true, () => db.collection('audit').add({action: 'import', target: 'AX', detail: {n: 1}, by: 'boss', byName: 'x', at: Date.now()}));
 await env.cleanup();
 console.log(bad ? `${bad} FAILED` : 'ALL OK'); process.exit(bad ? 1 : 0);
