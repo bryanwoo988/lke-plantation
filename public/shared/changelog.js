@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.96', date: '2026-12-21', items: {
+    'zh-Hans': ["在「树」选了几棵树做批量设定（品种、种植日期、区块、状态）时，设定框里会列出选中的树编号和它们现在的资料，方便确认选对了。"],
+    'zh-Hant': ["在「樹」選了幾棵樹做批量設定（品種、種植日期、區塊、狀態）時，設定框裏會列出選中的樹編號和它們現在的資料，方便確認選對了。"],
+    en: ["When you pick trees in Trees and set something for all of them (variety, planting date, block, status), the box lists the chosen tree numbers with what they have now, so you can check they are the right ones."],
+    ms: ["Apabila anda memilih beberapa pokok dalam Pokok dan menetapkan sesuatu untuk semuanya (baka, tarikh tanam, blok, status), kotak itu menyenaraikan nombor pokok yang dipilih dengan butiran semasanya, supaya anda boleh pastikan pilihan betul."],
+  }},
   {v: '1.4.95', date: '2026-12-21', items: {
     'zh-Hans': ["用旧版本导入的历史产量也可以撤销了：导入画面下面的「以前的导入」会列出来，写着「旧版本导入的」，旁边有「撤销导入」按钮。"],
     'zh-Hant': ["用舊版本導入的歷史產量也可以撤銷了：導入畫面下面的「以前的導入」會列出來，寫着「舊版本導入的」，旁邊有「撤銷導入」按鈕。"],

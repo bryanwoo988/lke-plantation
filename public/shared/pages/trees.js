@@ -391,7 +391,11 @@
   function batchEdit(what, ids, done) {
     const site = ids[0].split('-')[0];
     const input = {variety: `<select name="v">${varietyOpts('', false)}</select>`, planted: `<input type="date" name="v" max="${DP.today()}">`, block: `<select name="v">${blockOpts(site, '')}</select>`, status: `<select name="v">${statusOpts()}</select>`}[what];
-    const s = sheet({title: t('batchSet', {f: t(what === 'status' ? 'status' : what)}), sub: t('nSelected', {n: ids.length}), body: `<label class="field"><span>${esc(t(what))}</span>${input}</label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('applyN', {n: ids.length}))}</button>`});
+    // the chosen trees by number, with what they have now, so the person sees these are the right ones
+    const now = id => { const tr = PC.treeNow(site, id) || {}; return what === 'variety' ? L.varName(tr.variety) : what === 'block' ? App.blockName(tr.block) : what === 'status' ? t('ts_' + (tr.status || 'normal')) : (tr.planted || ''); };
+    const sorted = ids.slice().sort((a, b) => a.localeCompare(b, undefined, {numeric: true})), MAXC = 60;
+    const picked = `<div class="field"><span>${esc(t('trees'))}</span><div class="chips wrap" style="max-height:180px;overflow-y:auto">${sorted.slice(0, MAXC).map(id => { const v = now(id); return `<span class="chip"><b>${esc(L.treeCode(id))}</b>${v ? `<small class="muted">&nbsp;${esc(v)}</small>` : ''}</span>`; }).join('')}${sorted.length > MAXC ? `<span class="chip muted">+${fmt.n(sorted.length - MAXC)}</span>` : ''}</div></div>`;
+    const s = sheet({title: t('batchSet', {f: t(what === 'status' ? 'status' : what)}), sub: t('nSelected', {n: ids.length}), body: picked + `<label class="field"><span>${esc(t(what))}</span>${input}</label>`, foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('applyN', {n: ids.length}))}</button>`});
     s.q('[data-ok]').onclick = async () => {
       const v = s.q('[name=v]').value; if (what === 'planted' && !v) return DPUI.miss(s.q('[name=v]'), t('pickDate'));
       await DPStore.updateMany('trees', ids, {[what]: v || null, ...(what === 'planted' ? {plantedPrec: null} : {})});
