@@ -1549,6 +1549,7 @@ DP.words("zh-Hant", {
 "x_history": "進出記錄",
 "x_howTo": "怎麼填",
 "x_impPart": "這次導入中途停了。請先撤銷，再重新導入一次。",
+"x_impRecs": "{n} 份記錄（舊版本導入的）",
 "x_impRows": "{n} 行",
 "x_importAsk": "把 {n} 行導入倉庫？",
 "x_importN": "導入 {n} 行",

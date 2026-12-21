@@ -1549,6 +1549,7 @@ DP.words("ms", {
 "x_history": "Sejarah masuk dan keluar",
 "x_howTo": "Cara mengisi",
 "x_impPart": "Import ini terhenti di tengah jalan. Batalkannya, kemudian import fail itu semula.",
+"x_impRecs": "{n} rekod (diimport oleh versi lama)",
 "x_impRows": "{n} baris",
 "x_importAsk": "Import {n} baris ke stor?",
 "x_importN": "Import {n} baris",

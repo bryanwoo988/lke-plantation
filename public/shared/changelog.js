@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.95', date: '2026-12-21', items: {
+    'zh-Hans': ["用旧版本导入的历史产量也可以撤销了：导入画面下面的「以前的导入」会列出来，写着「旧版本导入的」，旁边有「撤销导入」按钮。"],
+    'zh-Hant': ["用舊版本導入的歷史產量也可以撤銷了：導入畫面下面的「以前的導入」會列出來，寫着「舊版本導入的」，旁邊有「撤銷導入」按鈕。"],
+    en: ["Past yield imported with an older version can now be undone too: it is listed under Past imports, marked as imported by an older version, with an Undo import button."],
+    ms: ["Hasil lalu yang diimport dengan versi lama kini juga boleh dibatalkan: ia disenaraikan di bawah Import terdahulu, ditanda diimport oleh versi lama, dengan butang Batal import."],
+  }},
   {v: '1.4.94', date: '2026-12-21', items: {
     'zh-Hans': ["导入历史产量可以撤销了：导入画面下面会列出以前的导入，按「撤销导入」，那一次导入的所有行会一起从产量、树资料和季节里拿掉。", "修正：导入的历史产量，在地图和园地的产量合计里被算了两次。现在每个数量只算一次，以前的合计会自动重新计算。"],
     'zh-Hant': ["導入歷史產量可以撤銷了：導入畫面下面會列出以前的導入，按「撤銷導入」，那一次導入的所有行會一起從產量、樹資料和季節裏拿掉。", "修正：導入的歷史產量，在地圖和園地的產量合計裏被算了兩次。現在每個數量只算一次，以前的合計會自動重新計算。"],

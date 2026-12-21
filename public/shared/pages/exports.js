@@ -604,7 +604,8 @@
   // A number this import put in place of an earlier one goes too (the earlier number is not brought back).
   X.undoYield = async (run, onStep = () => {}) => {
     const r = await DPStore.get('imports', run); if (!r || r.undoneAt) return 0;
-    const rows = await DPStore.list('taskEntries', {where: [['impRun', '==', run]]});
+    // an import made before import records existed (r.legacy): its rows all carry the import's time
+    const rows = await DPStore.list('taskEntries', {where: r.legacy ? [['imp', '==', true], ['at', '==', r.at]] : [['impRun', '==', run]]});
     onStep(1);
     await DPStore.removeMany('taskEntries', rows.map(x => x.id));
     onStep(2);
@@ -631,16 +632,32 @@
   async function pastImports(box, o) {
     if (!box) return;
     let list;
-    try { list = (await DPStore.list('imports', {})).filter(x => x.kind === 'yield').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20); } catch (e) { console.warn('imports', e); return; }
+    try {
+      const [recs, imp] = await Promise.all([DPStore.list('imports', {}), DPStore.list('tasks', {where: [['imported', '==', true]], noRows: true})]);
+      list = recs.filter(x => x.kind === 'yield');
+      // imports made before import records existed: told apart by the time stamped on their records
+      const known = new Set(list.map(x => x.at)), old = {};
+      for (const tk of imp) if (tk.impAt && !known.has(tk.impAt) && tk.status !== 'cancelled') (old[tk.impAt] = old[tk.impAt] || []).push(tk);
+      for (const [at, tks] of Object.entries(old)) {
+        const siteDates = {}; for (const tk of tks) (siteDates[tk.site] = siteDates[tk.site] || new Set()).add(tk.date);
+        list.push({id: 'old-' + at, kind: 'yield', legacy: true, at: +at, by: tks[0].by, byName: tks[0].byName, rows: 0, nTasks: tks.length, tasks: tks.map(x => x.id),
+          siteDates: Object.fromEntries(Object.entries(siteDates).map(([k, v]) => [k, [...v].sort()])), done: true, fresh: true});
+      }
+      list = list.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20);
+    } catch (e) { console.warn('imports', e); return; }
     if (!list.length) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="card" style="margin-top:14px"><div class="card-h"><h3>${esc(t('x_pastImports'))}</h3></div><div class="list">${list.map(x => `<div class="li"><span class="l-main"><b>${esc(fmt.dt(x.at))} · ${esc(x.byName || App.userName(x.by))}</b><small>${esc([x.file, t('x_impRows', {n: fmt.n(x.rows || 0)}), x.harvest ? `${App.typeName('harvest')} ${fmt.n(x.harvest)}` : '', x.tie ? `${App.typeName('tie')} ${fmt.n(x.tie)}` : '', Object.keys(x.siteDates || {}).map(App.siteName).join('、')].filter(Boolean).join(' · '))}</small>${x.undoneAt ? `<small class="muted">${esc(t('x_undoneBy', {who: x.undoneByName || App.userName(x.undoneBy), d: fmt.dt(x.undoneAt)}))}</small>` : x.done === false ? `<small class="txt-bad">${esc(t('x_impPart'))}</small>` : ''}</span>
+    box.innerHTML = `<div class="card" style="margin-top:14px"><div class="card-h"><h3>${esc(t('x_pastImports'))}</h3></div><div class="list">${list.map(x => `<div class="li"><span class="l-main"><b>${esc(fmt.dt(x.at))} · ${esc(x.byName || App.userName(x.by))}</b><small>${esc([x.file, x.fresh ? t('x_impRecs', {n: fmt.n(x.nTasks)}) : t('x_impRows', {n: fmt.n(x.rows || 0)}), x.harvest ? `${App.typeName('harvest')} ${fmt.n(x.harvest)}` : '', x.tie ? `${App.typeName('tie')} ${fmt.n(x.tie)}` : '', Object.keys(x.siteDates || {}).map(App.siteName).join('、')].filter(Boolean).join(' · '))}</small>${x.undoneAt ? `<small class="muted">${esc(t('x_undoneBy', {who: x.undoneByName || App.userName(x.undoneBy), d: fmt.dt(x.undoneAt)}))}</small>` : x.done === false ? `<small class="txt-bad">${esc(t('x_impPart'))}</small>` : ''}</span>
       ${x.undoneAt ? DPUI.pill(t('x_undone'), 'grey') : `<button type="button" class="btn line sm" data-undo="${esc(x.id)}">${icon('undo')}${esc(t('x_undoImport'))}</button>`}</div>`).join('')}</div></div>`;
     $$('[data-undo]', box).forEach(b => b.onclick = async () => {
       const x = list.find(y => y.id === b.dataset.undo); if (!x) return;
       if (!navigator.onLine) return toast(t('impNeedNet'), true);
-      if (!await ask(t('x_undoAsk', {n: fmt.n(x.rows || 0), d: fmt.dt(x.at)}), {danger: true, ok: t('x_undoImport')})) return;
+      let n0 = x.rows || 0;
+      if (x.fresh) { try { n0 = (await DPStore.list('taskEntries', {where: [['imp', '==', true], ['at', '==', x.at]]})).length; } catch (e) { return toast(t('netErr'), true); } }
+      if (!await ask(t('x_undoAsk', {n: fmt.n(n0), d: fmt.dt(x.at)}), {danger: true, ok: t('x_undoImport')})) return;
       b.disabled = true; window.DP_BUSY = true;
-      try { const n = await X.undoYield(x.id, k => { b.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))} ${k}/3`; }); toast(t('x_undoDone', {n: fmt.n(n)})); }
+      try {
+        if (x.fresh) { const {id, fresh, nTasks, ...rec} = x; await DPStore.set('imports', id, {...rec, by: App.user.uid, byName: x.byName || '', rows: n0}, false); }
+        const n = await X.undoYield(x.id, k => { b.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))} ${k}/3`; }); toast(t('x_undoDone', {n: fmt.n(n)})); }
       catch (e) { console.error('undo import', e); toast(t('x_undoFail'), true); }
       window.DP_BUSY = false; pastImports(box, o); if (o.onDone) o.onDone();
     });

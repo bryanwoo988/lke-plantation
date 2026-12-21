@@ -67,6 +67,7 @@ x_addAsNewY	They are added to Settings > Varieties and written on these harvest 
 x_yGuide6	Variety: the kind of fruit picked; can be left empty. If one tree gave two kinds on one day, use two rows, each with its own variety and count. Write the name as in Settings > Varieties; a name the app doesn't have can be added when you import.	品种：收到的是什么果，可以不填。同一棵树同一天收到两种果，就分两行，各写各的品种和数量。名称跟「设定 > 品种」一样；app 里没有的品种，导入时可以加成新品种。	Baka: jenis buah yang dikutip; boleh dibiarkan kosong. Jika satu pokok memberi dua jenis pada hari yang sama, guna dua baris, masing-masing dengan baka dan bilangannya. Tulis nama seperti dalam Tetapan > Baka; nama yang belum ada boleh ditambah semasa import.
 x_pastImports	Past imports	以前的导入	Import terdahulu
 x_impRows	{n} rows	{n} 行	{n} baris
+x_impRecs	{n} records (imported by an older version)	{n} 份记录（旧版本导入的）	{n} rekod (diimport oleh versi lama)
 x_undoneBy	Undone by {who}, {d}	{who} 在 {d} 撤销了	Dibatalkan oleh {who}, {d}
 x_impPart	This import stopped part way. Undo it, then import the file again.	这次导入中途停了。请先撤销，再重新导入一次。	Import ini terhenti di tengah jalan. Batalkannya, kemudian import fail itu semula.
 x_undone	Undone	已撤销	Dibatalkan

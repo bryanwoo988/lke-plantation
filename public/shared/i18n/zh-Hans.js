@@ -1549,6 +1549,7 @@ DP.words("zh-Hans", {
 "x_history": "进出记录",
 "x_howTo": "怎么填",
 "x_impPart": "这次导入中途停了。请先撤销，再重新导入一次。",
+"x_impRecs": "{n} 份记录（旧版本导入的）",
 "x_impRows": "{n} 行",
 "x_importAsk": "把 {n} 行导入仓库？",
 "x_importN": "导入 {n} 行",

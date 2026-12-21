@@ -1549,6 +1549,7 @@ DP.words("en", {
 "x_history": "In and out history",
 "x_howTo": "How to fill in",
 "x_impPart": "This import stopped part way. Undo it, then import the file again.",
+"x_impRecs": "{n} records (imported by an older version)",
 "x_impRows": "{n} rows",
 "x_importAsk": "Import {n} rows into the store?",
 "x_importN": "Import {n} rows",
