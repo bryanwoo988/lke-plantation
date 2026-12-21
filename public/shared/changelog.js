@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.93', date: '2026-12-21', items: {
+    'zh-Hans': ["导入历史产量多了「品种」一栏：每一行可以写收到的是什么果。同一棵树同一天收到两种果，就分两行。app 里还没有的品种，导入时可以加进品种名单。品种会写在收成记录上，不会改树本身的品种。"],
+    'zh-Hant': ["導入歷史產量多了「品種」一欄：每一行可以寫收到的是什麼果。同一棵樹同一天收到兩種果，就分兩行。app 裏還沒有的品種，導入時可以加進品種名單。品種會寫在收成記錄上，不會改樹本身的品種。"],
+    en: ["Import past yield has a new Variety column: each row can say which kind of fruit was picked. If one tree gave two kinds on one day, use two rows. A variety the app doesn't list yet can be added to the list during the import. The variety is saved on the harvest record and does not change the tree's own variety."],
+    ms: ["Import hasil lama kini ada lajur Baka: setiap baris boleh menyatakan jenis buah yang dikutip. Jika satu pokok memberi dua jenis pada hari yang sama, guna dua baris. Baka yang belum ada boleh ditambah ke senarai semasa import. Baka disimpan pada rekod tuaian dan tidak mengubah baka pokok itu sendiri."],
+  }},
   {v: '1.4.92', date: '2026-12-21', items: {
     'zh-Hans': ["经理自己也在一份工作里时，打开的工作页上也有「提醒工人」按钮，可以提醒同一份工作的其他工人。修枝、除草等每一种工作都可以用。"],
     'zh-Hant': ["經理自己也在一份工作裏時，打開的工作頁上也有「提醒工人」按鈕，可以提醒同一份工作的其他工人。修枝、除草等每一種工作都可以用。"],

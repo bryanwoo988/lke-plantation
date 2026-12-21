@@ -51,7 +51,7 @@ x_yieldImportLead	Add tying and harvest counts from past years. They count in ea
 x_yStep1	Download the template	下载模板	Muat turun templat
 x_yStep1H	It has example rows to follow and a sheet with every site and tree number.	里面有示范资料，还有一张表列出所有园地和树编号。	Ada baris contoh dan helaian dengan semua tapak dan nombor pokok.
 x_yStep2	Fill it in	填好资料	Isi maklumat
-x_yStep2H	One row per tree per day: date, site, tree number, harvest or tying, count. Delete the example rows.	每棵树每一天一行：日期、园地、树编号、收果或绑果、数量。示范行请删除。	Satu baris setiap pokok setiap hari: tarikh, tapak, nombor pokok, tuai atau ikat, bilangan. Padam baris contoh.
+x_yStep2H	One row per tree per day: date, site, tree number, harvest or tying, count, variety (optional). Delete the example rows.	每棵树每一天一行：日期、园地、树编号、收果或绑果、数量、品种（可不填）。示范行请删除。	Satu baris setiap pokok setiap hari: tarikh, tapak, nombor pokok, tuai atau ikat, bilangan, baka (pilihan). Padam baris contoh.
 x_yStep3	Import and check	导入并检查	Import dan semak
 x_yStep3H	Pick the file. You see every row before anything is saved.	选择文件。保存之前会先让你看每一行。	Pilih fail. Anda lihat setiap baris sebelum disimpan.
 x_yieldTpl	Past yield template	历史产量模板	Templat hasil lama
@@ -60,8 +60,11 @@ x_treeList	Trees	树清单	Senarai pokok
 x_yGuide1	One row per tree per day. Date: 2023-07-15 (year-month-day).	每棵树每一天一行。日期写法：2023-07-15（年-月-日）。	Satu baris setiap pokok setiap hari. Tarikh: 2023-07-15 (tahun-bulan-hari).
 x_yGuide2	Site: the site code or name. Tree number: as in the app, for example LG 25. The “Trees” sheet lists them all.	园地：代号或名称。树编号：跟 app 一样，例如 LG 25。「树清单」那张表有全部。	Tapak: kod atau nama tapak. Nombor pokok: seperti dalam app, contoh LG 25. Helaian “Senarai pokok” ada semuanya.
 x_yGuide3	Type: {a} or {b}. Left blank, it counts as {a}.	类型：{a} 或 {b}。留空就当作 {a}。	Jenis: {a} atau {b}. Jika kosong, dikira sebagai {a}.
-x_yGuide4	Importing the same tree, day and type again replaces the number; it is never counted twice.	同一棵树、同一天、同一类型再导入，会换成新的数量，不会重复计算。	Import semula pokok, hari dan jenis yang sama akan menggantikan bilangan; tidak dikira dua kali.
+x_yGuide4	Importing the same tree, day, type and variety again replaces the number; it is never counted twice.	同一棵树、同一天、同一类型、同一品种再导入，会换成新的数量，不会重复计算。	Import semula pokok, hari, jenis dan baka yang sama akan menggantikan bilangan; tidak dikira dua kali.
 x_yGuide5	Rows with anything in the “Example” column are not imported. Delete the example rows before importing.	「示范」那一格有字的行不会导入。导入前请删除示范行。	Baris yang ada isi dalam lajur “Contoh” tidak diimport. Padam baris contoh sebelum import.
+x_skipVarietyY	These rows are still imported with their count, just without a variety.	这些行照样导入数量，只是不写品种。	Baris ini tetap diimport dengan bilangannya, cuma tanpa baka.
+x_addAsNewY	They are added to Settings > Varieties and written on these harvest rows.	会加进「设定 > 品种」，并写在这些收成记录上。	Ia ditambah ke Tetapan > Baka dan ditulis pada rekod tuaian ini.
+x_yGuide6	Variety: the kind of fruit picked; can be left empty. If one tree gave two kinds on one day, use two rows, each with its own variety and count. Write the name as in Settings > Varieties; a name the app doesn't have can be added when you import.	品种：收到的是什么果，可以不填。同一棵树同一天收到两种果，就分两行，各写各的品种和数量。名称跟「设定 > 品种」一样；app 里没有的品种，导入时可以加成新品种。	Baka: jenis buah yang dikutip; boleh dibiarkan kosong. Jika satu pokok memberi dua jenis pada hari yang sama, guna dua baris, masing-masing dengan baka dan bilangannya. Tulis nama seperti dalam Tetapan > Baka; nama yang belum ada boleh ditambah semasa import.
 x_dupRow	Same tree and day again: the lower row is used	同一棵树同一天重复了，用下面那一行	Pokok dan hari sama berulang: baris bawah digunakan
 x_replaceN	Replaces {n}	取代原本的 {n}	Ganti {n}
 x_replaceHint	{n} rows are already in the app from an earlier import. Their numbers will be replaced, not added.	有 {n} 行之前已经导入过，会换成新的数量，不会加多一次。	{n} baris sudah diimport sebelum ini. Bilangannya akan diganti, bukan ditambah.

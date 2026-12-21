@@ -530,23 +530,25 @@
   // Each row becomes one tree row of an "imported" tie or harvest record for that garden and day, so the tree profile,
   // the seasons and the yield reports count it like work done in the app. The same tree on the same day and kind is
   // kept once: importing the file again replaces the number, it never adds it twice.
-  const YCOLS = () => [t('date'), t('site'), t('treeNo'), t('kind'), t('x_count'), t('note'), t('x_example')];
+  const YCOLS = () => [t('date'), t('site'), t('treeNo'), t('kind'), t('x_count'), t('variety'), t('note'), t('x_example')];
+  // a kind of fruit's own key in the row's record name, so two kinds from one tree on one day are two rows
+  const varKey = v => String(v || '').trim().toLowerCase().replace(/[^0-9a-z\u3400-\u9fff]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
   const kindOfYield = v => { const s = norm(v); if (!s) return 'harvest'; for (const k of ['harvest', 'tie']) if ([k, norm(App.typeName(k)), norm(t('tt_' + k))].includes(s) || (k === 'harvest' ? ['收果', '采收', '收成', 'panen', 'tuai', 'harvest', 'post-harvest', 'post harvest', 'postharvest'] : ['绑果', '綁果', 'tie', 'ikat', 'tying', 'pre-harvest', 'pre harvest', 'preharvest']).includes(s)) return k; return null; };
   X.yieldTemplate = async format => {
     const head = YCOLS(), ex = [], sites = App.mySites().slice(0, 2), y = new Date().getFullYear() - 1;
     for (const [i, s] of sites.entries()) {
       const trees = (await PC.trees(s)).filter(x => !x.deleted).slice(0, 2);
       trees.forEach((tr, j) => {
-        ex.push([`${y}-0${5 + i}-1${j}`, s, L.treeCode(tr.id), App.typeName('tie'), 12 + j * 3, '', t('x_exampleMark')]);
-        ex.push([`${y}-0${7 + i}-2${j}`, s, L.treeCode(tr.id), App.typeName('harvest'), 10 + j * 3, '', t('x_exampleMark')]);
+        ex.push([`${y}-0${5 + i}-1${j}`, s, L.treeCode(tr.id), App.typeName('tie'), 12 + j * 3, '', '', t('x_exampleMark')]);
+        ex.push([`${y}-0${7 + i}-2${j}`, s, L.treeCode(tr.id), App.typeName('harvest'), 10 + j * 3, L.varName(tr.variety || varList()[j] || ''), '', t('x_exampleMark')]);
       });
     }
-    const rows = [head, ...ex], red = ex.map((_, i) => [i + 1, 6]);
+    const rows = [head, ...ex], red = ex.map((_, i) => [i + 1, 7]);
     if (format === 'csv') return X.csv(X.name(t('x_yieldTpl'), 'csv'), rows);
     const list = [[t('site'), t('siteName'), t('treeNo'), t('block'), t('variety')]];
     for (const s of App.mySites()) for (const tr of (await PC.trees(s)).filter(x => !x.deleted)) list.push([s, App.siteName(s), L.treeCode(tr.id), App.blockName(tr.block), L.varName(tr.variety) || '']);
-    const guide = [[t('x_howTo')], [t('x_yGuide1')], [t('x_yGuide2')], [t('x_yGuide3', {a: App.typeName('harvest'), b: App.typeName('tie')})], [t('x_yGuide4')], [t('x_yGuide5')]];
-    await DPExcel.download(X.name(t('x_yieldTpl'), 'xlsx'), [{name: t('x_yieldSheet'), rows, red, widths: [12, 10, 12, 10, 10, 24, 10]}, {name: t('x_treeList'), rows: list, widths: [8, 18, 12, 12, 16]}, {name: t('x_howTo'), rows: guide, widths: [110]}]);
+    const guide = [[t('x_howTo')], [t('x_yGuide1')], [t('x_yGuide2')], [t('x_yGuide3', {a: App.typeName('harvest'), b: App.typeName('tie')})], [t('x_yGuide6')], [t('x_yGuide4')], [t('x_yGuide5')]];
+    await DPExcel.download(X.name(t('x_yieldTpl'), 'xlsx'), [{name: t('x_yieldSheet'), rows, red, widths: [12, 10, 12, 10, 10, 18, 24, 10]}, {name: t('x_treeList'), rows: list, widths: [8, 18, 12, 12, 16]}, {name: t('x_howTo'), rows: guide, widths: [110]}]);
   };
   X.checkYieldRows = async rows => {
     const want = YCOLS().map(norm), head = (rows[0] || []).map(norm);
@@ -555,7 +557,7 @@
     const out = [], seen = new Map();
     for (const [idx, r] of rows.slice(useHead || !head.length ? 1 : 0).entries()) {
       const x = {row: idx + (useHead ? 2 : 1), errs: []};
-      if (String(get(r, 6) ?? '').trim()) { x.example = true; out.push(x); continue; }
+      if (String(get(r, 7) ?? '').trim()) { x.example = true; out.push(x); continue; }
       const date = dateOfCell(get(r, 0)), siteRaw = get(r, 1), treeRaw = String(get(r, 2) ?? '').trim(), countRaw = String(get(r, 4) ?? '').replace(/,/g, '').trim();
       let site = siteOf(siteRaw);
       const kind = kindOfYield(get(r, 3));
@@ -569,8 +571,11 @@
       if (!kind) x.errs.push(t('x_errKindY', {v: String(get(r, 3))}));
       const count = Number(countRaw);
       if (countRaw === '' || !(count >= 0) || Math.round(count) !== count) x.errs.push(t('x_errQty'));
-      Object.assign(x, {date, site, tree: id, kind: kind || 'harvest', count, note: String(get(r, 5) ?? '').trim()});
-      if (!x.errs.length) { const k = `${site}|${date}|${x.kind}|${id}`; if (seen.has(k)) { seen.get(k).replaced = true; } seen.set(k, x); }
+      const varRaw = String(get(r, 5) ?? '').trim().replace(/\s+/g, ' '), variety = varRaw ? varietyOf(varRaw) : '';
+      if (variety === null) x.vNew = varRaw;
+      const vk = varKey(variety || varRaw);
+      Object.assign(x, {date, site, tree: id, kind: kind || 'harvest', count, variety: variety || '', eid: vk ? `${id}~${vk}` : id, note: String(get(r, 6) ?? '').trim()});
+      if (!x.errs.length) { const k = `${site}|${date}|${x.kind}|${x.eid}`; if (seen.has(k)) { seen.get(k).replaced = true; } seen.set(k, x); }
       out.push(x);
     }
     // the same tree, day and kind twice in the file: the lower row wins
@@ -579,7 +584,7 @@
     const ok = out.filter(x => !x.errs.length && !x.example && !x.dup), keys = [...new Set(ok.map(x => `imp-${x.site}-${x.date}-${x.kind}`))];
     const old = {};
     for (let i = 0; i < keys.length; i += 20) await Promise.all(keys.slice(i, i + 20).map(async k => { try { old[k] = await DPStore.get('tasks', k); } catch (e) { old[k] = null; } }));
-    for (const x of ok) { const o = old[`imp-${x.site}-${x.date}-${x.kind}`]; const e = o && o.entries && o.entries[x.tree]; if (e) x.was = +e.count || 0; }
+    for (const x of ok) { const o = old[`imp-${x.site}-${x.date}-${x.kind}`]; const e = o && o.entries && o.entries[x.eid]; if (e) x.was = +e.count || 0; }
     // the same tree, day and kind already recorded by the team in the app: skipped, so it isn't counted twice
     if (ok.length) {
       const ds = ok.map(x => x.date).sort(), sites = new Set(ok.map(x => x.site)), inApp = new Set();
@@ -617,6 +622,10 @@
       draw();
       if (res.scrollIntoView) res.scrollIntoView({block: 'start', behavior: 'smooth'});
     }
+    // a kind of fruit the app doesn't list yet: added to 设定 > 品种, or the rows go in without it
+    let addNew = true, nnFor = null, nnMap = null;
+    const newNames = () => { if (nnFor === checked) return nnMap; const m = new Map(); for (const x of checked) if (x.vNew && !x.errs.length && !x.example) { const k = norm(x.vNew); if (!m.has(k)) m.set(k, x.vNew); } nnFor = checked; return (nnMap = m); };
+    const varOfRow = x => x.variety || (x.vNew && addNew ? newNames().get(norm(x.vNew)) : '');
     function draw() {
       const ok = checked.filter(x => !x.errs.length && !x.example && !x.dup && !x.inApp), bad = checked.filter(x => x.errs.length), exN = checked.filter(x => x.example).length;
       const sum = k => ok.filter(x => x.kind === k).reduce((a, x) => a + x.count, 0), nRep = ok.filter(x => x.was != null).length;
@@ -625,10 +634,13 @@
         ${bad.length ? `<div class="warnrow">${icon('alert')}<span>${esc(t('x_badRowsY', {n: bad.length}))}</span></div>` : ''}
         ${exN ? `<div class="warnrow">${icon('info')}<span>${esc(t('x_exampleRows', {n: exN}))}</span></div>` : ''}
         ${nRep ? `<p class="muted sm">${esc(t('x_replaceHint', {n: nRep}))}</p>` : ''}
-        <div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('x_row'))}</th><th>${esc(t('date'))}</th><th>${esc(t('site'))}</th><th>${esc(t('treeNo'))}</th><th>${esc(t('kind'))}</th><th class="r">${esc(t('x_count'))}</th><th>${esc(t('x_result'))}</th></tr></thead><tbody>
-        ${checked.slice(0, 500).map(x => `<tr class="${x.errs.length ? 'warnrow' : ''}"><td class="num">${x.row}</td><td>${esc(x.date || '—')}</td><td>${esc(x.site ? App.siteName(x.site) : '—')}</td><td><b>${esc(x.tree ? L.treeCode(x.tree) : '—')}</b></td><td>${x.example ? '' : esc(App.typeName(x.kind))}</td><td class="r num">${x.example || x.count == null || isNaN(x.count) ? '' : fmt.n(x.count)}</td><td>${st(x)}</td></tr>`).join('')}
+        ${newNames().size ? `<div class="card" style="background:var(--surface-2);box-shadow:none"><b>${esc(t('x_newVarieties', {n: newNames().size}))}</b><div class="chips wrap" style="margin:8px 0">${[...newNames().values()].map(v => `<span class="chip">${esc(v)}</span>`).join('')}</div>
+          <div class="seg" data-addnew><button type="button" data-v="1" class="${addNew ? 'on' : ''}">${esc(t('x_addAsNew'))}</button><button type="button" data-v="0" class="${addNew ? '' : 'on'}">${esc(t('x_skipVariety'))}</button></div><small class="muted block" style="margin-top:6px">${esc(t(addNew ? 'x_addAsNewY' : 'x_skipVarietyY'))}</small></div>` : ''}
+        <div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('x_row'))}</th><th>${esc(t('date'))}</th><th>${esc(t('site'))}</th><th>${esc(t('treeNo'))}</th><th>${esc(t('kind'))}</th><th class="r">${esc(t('x_count'))}</th><th>${esc(t('variety'))}</th><th>${esc(t('x_result'))}</th></tr></thead><tbody>
+        ${checked.slice(0, 500).map(x => `<tr class="${x.errs.length ? 'warnrow' : ''}"><td class="num">${x.row}</td><td>${esc(x.date || '—')}</td><td>${esc(x.site ? App.siteName(x.site) : '—')}</td><td><b>${esc(x.tree ? L.treeCode(x.tree) : '—')}</b></td><td>${x.example ? '' : esc(App.typeName(x.kind))}</td><td class="r num">${x.example || x.count == null || isNaN(x.count) ? '' : fmt.n(x.count)}</td><td>${x.example ? '' : x.vNew ? `${esc(x.vNew)} ${DPUI.pill(t(addNew ? 'x_newVar' : 'x_varSkipped'), addNew ? 'gold' : 'grey')}` : esc(L.varName(x.variety) || '—')}</td><td>${st(x)}</td></tr>`).join('')}
         </tbody></table></div>${checked.length > 500 ? `<p class="muted sm">${esc(t('x_moreRows', {n: checked.length - 500}))}</p>` : ''}`;
       go.disabled = !ok.length; go.innerHTML = `${icon('check')}${esc(t('x_confirmImportN', {n: fmt.n(ok.length)}))}`;
+      const an = $('[data-addnew]', res); if (an) an.onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; addNew = b.dataset.v === '1'; draw(); };
     }
     go.onclick = async () => {
       const ok = checked.filter(x => !x.errs.length && !x.example && !x.dup && !x.inApp);
@@ -637,13 +649,16 @@
       if (!await ask(t('x_yieldAsk', {n: fmt.n(ok.length)}), {ok: t('import')})) return;
       go.disabled = true; window.DP_BUSY = true;
       const docs = {}, now = Date.now(), old = checked.oldTasks || {};
+      const nv = addNew ? [...newNames().values()].filter(v => ok.some(x => x.vNew && norm(x.vNew) === norm(v))) : [];
+      if (nv.length) { try { await DPStore.set('settings', 'app', {varieties: [...varList(), ...nv]}); } catch (e) { console.error('yield import varieties', e); window.DP_BUSY = false; go.disabled = false; return toast(t('netErr'), true); } }
       for (const x of ok) {
         const id = `imp-${x.site}-${x.date}-${x.kind}`;
         const d = docs[id] || (docs[id] = {type: x.kind, kind: 'tree', site: x.site, block: null, date: x.date, assignees: [], planTrees: [], note: '', status: 'approved', imported: true,
           by: App.user.uid, byName: App.user.name, approvedBy: App.user.uid, approvedAt: now, impAt: now, entSub: true, trees: [], rows: []});
-        // each tree's number is its own record; the same tree and day imported again replaces it
-        d.rows.push({id: DPStore.rowKey(id, x.tree), data: {tree: x.tree, count: x.count, date: x.date, by: App.user.uid, at: now, imp: true, ...(x.note ? {eremark: x.note} : {}),
-          task: id, eid: x.tree, site: x.site, type: x.kind}, merge: false});
+        // each tree's number (per kind of fruit) is its own record; the same tree, day and kind of fruit imported again replaces it
+        const v = varOfRow(x);
+        d.rows.push({id: DPStore.rowKey(id, x.eid), data: {tree: x.tree, count: x.count, date: x.date, by: App.user.uid, at: now, imp: true, ...(v ? {variety: v} : {}), ...(x.note ? {eremark: x.note} : {}),
+          task: id, eid: x.eid, site: x.site, type: x.kind}, merge: false});
         d.trees.push(x.tree);
       }
       try {
@@ -696,7 +711,8 @@
     for (const b of varList()) {
       const all = [b, ...Object.values(names[b] || {})].filter(Boolean).map(norm);
       const parts = all.flatMap(n => { const m = n.match(/^(.*?)\s*[(（]\s*(.+?)\s*[)）]$/); return m ? [m[1], m[2]] : []; });
-      if (all.includes(x) || parts.includes(x)) return b;
+      const sq = n => n.replace(/[\s\-_.]+/g, ''), xs = sq(x);
+      if (all.includes(x) || parts.includes(x) || (xs && [...all, ...parts].some(n => sq(n) === xs))) return b;
     }
     return null;
   };
