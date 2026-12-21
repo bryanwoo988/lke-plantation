@@ -652,10 +652,12 @@
           const {trees, rows: r, ...rest} = d, o = old[id], emb = (o && o._emb) || [], moved = {};
           rows.push(...r);
           for (const x of r) if (emb.includes(x.data.eid)) moved[x.data.eid] = {moved: true};
-          return {id, data: {...rest, ...(Object.keys(moved).length ? {entries: moved} : {}), treeIds: DPStore.unionOf([...new Set(trees)])}};
+          // the task's summary of its rows is worked out again from all of them on the next read (store.js), as rows can be replaced here
+          return {id, data: {...rest, ...(Object.keys(moved).length ? {entries: moved} : {}), treeIds: DPStore.unionOf([...new Set(trees)]), agg: DPStore.del()}};
         });
-        for (let i = 0; i < items.length; i += 200) await DPStore.setMany('tasks', items.slice(i, i + 200));
+        // rows first: a task whose summary is redone then finds all of its rows
         for (let i = 0; i < rows.length; i += 400) await DPStore.setMany('taskEntries', rows.slice(i, i + 400));
+        for (let i = 0; i < items.length; i += 200) await DPStore.setMany('tasks', items.slice(i, i + 200));
         // the days with tying or harvest make the seasons, like work done in the app
         const bySite = {}; for (const x of ok.filter(x => x.count > 0)) (bySite[x.site] = bySite[x.site] || new Set()).add(x.date);
         for (const [site, ds] of Object.entries(bySite)) { const days = {}; for (const d of ds) days[d] = DPStore.inc(0); await DPStore.set('siteDays', site, {days}); }

@@ -14,7 +14,8 @@
     const ctx = {problems: {}, reviews: {}, season: {}, badBlocks: {}, seasonInfo: null, probList: [], revList: []};
     let dead = false; const subs = [];
     ctx.stop = () => { dead = true; subs.forEach(f => f()); };
-    const emit = () => { if (!dead) cb(ctx); };
+    // a new object each time: the map sees that something changed and draws red trees and blocks again (it compares objects)
+    const emit = () => { if (!dead) cb(Object.assign({}, ctx)); };
     const W = (c, q, f) => subs.push(App.watch(c, q, f));
     W('problems', {where: [['status', 'in', ['open', 'seen']]]}, l => {   // open ones only (resolved ones pile up over the years)
       ctx.probList = l.filter(x => x.site === site);
@@ -28,7 +29,24 @@
       const s = PC.currentSeason(ss);
       ctx.seasonInfo = s;
       if (dead) return; if (!s) return emit();
-      // this garden's tasks, and the tasks over several gardens with this one among them (only this garden's trees count)
+      // tying and harvest per tree, one record per month of this season (kept by the server, functions/yield.js)
+      if (App.yieldReady) {
+        const months = [], end = DP.today().slice(0, 7);
+        for (let m = s.start.slice(0, 7); m <= end && months.length < 24; ) { months.push(m); const [y, n] = m.split('-').map(Number); m = n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, '0')}`; }
+        const got = {};
+        const sumM = () => {
+          if (months.some(m => !(m in got))) return;
+          const out = {};
+          for (const m of months) { const d = got[m]; if (!d) continue;
+            for (const [tr, n] of Object.entries(d.t || {})) if (+n > 0) (out[tr] = out[tr] || {tied: 0, harvested: 0}).tied += +n;
+            for (const [tr, n] of Object.entries(d.h || {})) if (+n > 0) (out[tr] = out[tr] || {tied: 0, harvested: 0}).harvested += +n; }
+          ctx.season = out; emit();
+        };
+        months.forEach(m => subs.push(DPStore.watchDoc('yieldMonths', `${site}_${m}`, d => { got[m] = d; sumM(); }, () => { got[m] = null; sumM(); })));
+        return;
+      }
+      if (App.isMgmt() && !PC._yieldAsked) { PC._yieldAsked = true; DP.callFn('rebuildYield', {}).catch(e => console.warn('rebuildYield', e)); }   // once: the server works the months out
+      // until then: this garden's tasks, and the tasks over several gardens with this one among them (only this garden's trees count)
       let one = [], many = [];
       const sum = () => {
         const m = new Map(); [...one, ...many].forEach(x => m.set(x.id, x));
@@ -417,7 +435,14 @@
       if (b) areaTasks('b:' + b, {where: [['block', '==', b], ['kind', '==', 'block']]}).then(l => { if (curB === b) { bTasks = l; draw(); } }); };
     areaTasks('s:' + site, {where: [['sites', 'array-contains', site], ['block', '==', null], ['kind', '==', 'block']]}).then(l => { sTasks = l; draw(); });
     App.keep(DPStore.watchDoc('trees', id, x => { tree = x; if (x) watchBlock(x.block || null); draw(); }));
-    App.watch('tasks', {where: [['treeIds', 'array-contains', id]]}, l => { tasks = l.filter(x => x.status !== 'cancelled'); draw(); });
+    // the tasks this tree is in, without their rows, and only this tree's own rows (a harvest task can hold thousands)
+    let tl = null, trows = null;
+    const mergeT = () => { if (!tl || !trows) return; const m = {}; for (const r of trows) (m[r.task] = m[r.task] || []).push(r);
+      tasks = tl.filter(x => x.status !== 'cancelled').map(tk => { const es = {}; for (const [k, e] of Object.entries(tk.entries || {})) if (e && !e.moved && e.tree === id) es[k] = e;
+        for (const r of m[tk.id] || []) { const {id: _i, task, eid, site: _s, type, ...e} = r; es[eid] = e; } return {...tk, entries: es}; });
+      draw(); };
+    App.watch('tasks', {noRows: true, where: [['treeIds', 'array-contains', id]]}, l => { tl = l; mergeT(); });
+    App.watch('taskEntries', {where: [['tree', '==', id]]}, l => { trows = l; mergeT(); }, () => { trows = []; mergeT(); });
     App.watch('problems', {where: [['tree', '==', id]]}, l => { probs = l; draw(); });
     App.watch('manualSeasons', {where: [['tree', '==', id]]}, l => { manual = l; draw(); });
     PC.seasons(site).then(s => { seasons = s; draw(); });

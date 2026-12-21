@@ -187,6 +187,62 @@
   const byTask = rows => { const m = {}; for (const r of rows) (m[r.task] = m[r.task] || []).push(r); return m; };
   const chunks = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
   const plainQ = q => { if (!q || !q.noRows) return q; const {noRows, ...r} = q; return r; };
+
+  // ---------- a task's summary of its tree rows (agg) ----------
+  // Pages that only show a task's state (home, the work list, the dashboard, the map) read the task without its rows
+  // (Bryan 12-21: a tying or harvest task can hold thousands). What they need from the rows is kept on the task:
+  //   chk: the kinds of check any row got (the task's red flag), cnt: {site: {day: fruit}}, ud: {person: {day: rows}}.
+  // It changes in the same step as the row. A task made before this has none: its rows are read once, the summary
+  // is worked out, and someone who may change the task saves it (DPStore.onAggFix), so it is read with rows only once.
+  const AGG_V = 1;
+  const hasAgg = tk => !!(tk && tk.agg && tk.agg.v === AGG_V);
+  const rowSite = (tk, e) => (e.tree && String(e.tree).split('-')[0]) || tk.site || '';
+  const rowParts = (tk, e) => {   // what one row adds to the summary
+    if (!e || e.moved) return null;
+    const d = e.date || tk.date || '', n = Number(e.count) > 0 ? Number(e.count) : 0;
+    return {site: rowSite(tk, e), d, n, by: e.by || '', chk: (e.checks || []).map(c => c && c.kind).filter(Boolean)};
+  };
+  const aggOf = tk => {
+    const a = {v: AGG_V, chk: [], cnt: {}, ud: {}}, chk = new Set();
+    for (const e of Object.values((tk && tk.entries) || {})) {
+      const r = rowParts(tk, e); if (!r) continue;
+      r.chk.forEach(k => chk.add(k));
+      if (r.n && r.site && r.d) { const c = a.cnt[r.site] = a.cnt[r.site] || {}; c[r.d] = (c[r.d] || 0) + r.n; }
+      if (r.by && r.d) { const u = a.ud[r.by] = a.ud[r.by] || {}; u[r.d] = (u[r.d] || 0) + 1; }
+    }
+    a.chk = [...chk].sort();
+    return a;
+  };
+  // the change one row makes: old row out (or null), new row in (or null), as additions the database adds up
+  const aggDelta = (tk, oldRow, newRow) => {
+    const cnt = {}, ud = {};
+    const add = (r, m) => { if (!r) return;
+      if (r.n && r.site && r.d) { const c = cnt[r.site] = cnt[r.site] || {}; c[r.d] = (c[r.d] || 0) + m * r.n; }
+      if (r.by && r.d) { const u = ud[r.by] = ud[r.by] || {}; u[r.d] = (u[r.d] || 0) + m; } };
+    add(rowParts(tk, oldRow), -1); add(rowParts(tk, newRow), 1);
+    const inc = o => { const out = {}; for (const [k, v] of Object.entries(o)) { const w = {}; for (const [d, n] of Object.entries(v)) if (n) w[d] = base.inc(n); if (Object.keys(w).length) out[k] = w; } return out; };
+    const p = {v: AGG_V}, c = inc(cnt), u = inc(ud);
+    if (Object.keys(c).length) p.cnt = c; if (Object.keys(u).length) p.ud = u;
+    return p;
+  };
+  // the same summary, written so it can be compared (no zero days, no empty people or gardens)
+  const aggKey = a => { if (!a) return ''; const z = o => Object.fromEntries(Object.keys(o || {}).sort().map(k => [k, Object.fromEntries(Object.keys(o[k] || {}).sort().filter(d => Number(o[k][d]) > 0).map(d => [d, Number(o[k][d])]))]).filter(([, v]) => Object.keys(v).length));
+    return JSON.stringify([[...(a.chk || [])].sort(), z(a.cnt), z(a.ud)]); };
+  // tasks read without rows that have no summary yet: their rows once (kept per task until the task changes)
+  const aggMemo = new Map();
+  const withAgg = async l => {
+    const need = l.filter(tk => needs(tk) && !hasAgg(tk));
+    if (!need.length) return l;
+    const ver = tk => tk.id + '|' + (tk.updatedAt || 0);
+    const todo = need.filter(tk => !aggMemo.has(ver(tk)));
+    if (todo.length) {
+      const m = await rowsFor(todo.map(x => x.id)), fix = [];
+      for (const tk of todo) { const a = aggOf(mergeRows(tk, m[tk.id])); aggMemo.set(ver(tk), a); fix.push({tk, agg: a}); }
+      if (aggMemo.size > 3000) aggMemo.clear();
+      try { store.onAggFix && store.onAggFix(fix); } catch (e) { console.warn('agg fix', e); }
+    }
+    return l.map(tk => needs(tk) && !hasAgg(tk) && aggMemo.has(ver(tk)) ? {...tk, agg: aggMemo.get(ver(tk))} : tk);
+  };
   const rowsFor = async ids => {
     const all = await Promise.all(chunks(ids, IN).map(c => base.list(ENT, {where: [['task', 'in', c]]}).catch(e => { failed(e); return []; })));
     return byTask(all.flat());
@@ -194,7 +250,8 @@
   const store = Object.assign({}, base, {
     async list(c, q) {
       const l = await base.list(c, plainQ(q));
-      if (c !== 'tasks' || (q && q.noRows)) return l;
+      if (c === 'tasks' && q && q.noRows) return withAgg(l);
+      if (c !== 'tasks') return l;
       const ids = l.filter(needs).map(x => x.id);
       if (!ids.length) return l;
       const m = await rowsFor(ids);
@@ -214,7 +271,12 @@
       return () => { a(); b(); };
     },
     watch(c, cb, q, onErr) {
-      if (c !== 'tasks' || (q && q.noRows)) return base.watch(c, cb, plainQ(q), onErr);
+      if (c !== 'tasks') return base.watch(c, cb, q, onErr);
+      if (q && q.noRows) {   // without rows: a task with no summary yet gets one first (its rows read once)
+        let seq = 0, dead = false;
+        const un = base.watch(c, l => { const my = ++seq; withAgg(l).then(r => { if (!dead && my === seq) cb(r); }, e => { failed(e); if (!dead && my === seq) cb(l); }); }, plainQ(q), onErr);
+        return () => { dead = true; un(); };
+      }
       // rows are watched in groups of up to 30 tasks; a group is kept while any of its tasks is still shown
       let tasks = null, dead = false;
       const groups = [], seen = new Set();
@@ -244,6 +306,7 @@
     },
     async delRow(tk, eid) { await base.remove(ENT, eKey(tk.id, eid)); },
     rowKey: eKey,
+    hasAgg, aggOf, aggDelta, aggKey,
     _rows: {mergeRows},
   });
 

@@ -21,7 +21,7 @@
   App.badgeWatch = () => {
     const me = App.user.uid, today = DP.today(), subs = [];
     subs.push(DPStore.watch('tasks', l => { const d = DP.today(); App.badge('home', l.filter(x => ['todo', 'doing', 'returned'].includes(x.status) && x.date <= d).length); },
-      {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 120)]]}));
+      {noRows: true, where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 120)]]}));
     if (App.isManager()) {
       subs.push(DPStore.watch('tasks', l => App.badge('tasks', l.length), {noRows: true, where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.siteIn()]])]}));
       subs.push(DPStore.watch('problems', l => { const my = App.mySites(); App.badge('problems', l.filter(x => my.includes(x.site)).length); }, {where: [['status', '==', 'open']]}));
@@ -33,9 +33,9 @@
     let mine = [], all = [], news = [], probs = [], reviews = 0;
     el.innerHTML = `<div class="hello"><div><h1>${esc(t('helloName', {n: DP.firstName(App.user.name)}))}</h1><p>${esc(fmt.day(today))}</p></div>${DPUI.refreshBtn()}${DPUI.av(App.user, 'lg')}</div>${App.syncLine()}<div data-body><div class="loading"><div class="spin"></div></div></div>`;
     // my own work (managers can be given work too)
-    App.watch('tasks', {where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 120)]]}, l => { mine = l.filter(x => x.status !== 'cancelled'); draw(); });
+    App.watch('tasks', {noRows: true, where: [['assignees', 'array-contains', me], ['date', '>=', DP.addDays(today, -L.MAX_DAYS)], ['date', '<=', DP.addDays(today, 120)]]}, l => { mine = l.filter(x => x.status !== 'cancelled'); draw(); });
     if (mgr) {
-      TaskOps.watch(DP.addDays(today, -L.MAX_DAYS), tmr, l => { all = l.filter(x => x.status !== 'cancelled'); draw(); });
+      TaskOps.watch(DP.addDays(today, -L.MAX_DAYS), tmr, l => { all = l.filter(x => x.status !== 'cancelled'); draw(); }, {noRows: true});
       App.watch('tasks', {noRows: true, where: [['status', '==', 'submitted'], ...(App.isMgmt() ? [] : [['site', 'in', App.siteIn()]])]}, l => { reviews = l.length; App.badge('tasks', l.length); draw(); });
       App.watch('problems', {where: [['status', '==', 'open']]}, l => { const my = App.mySites(); probs = l.filter(x => my.includes(x.site)); App.badge('problems', probs.length); draw(); });   // open ones only (resolved ones pile up over the years)
     }
@@ -77,7 +77,7 @@
     let month = PC.monthOf(), list = [], un = null;
     el.innerHTML = DPUI.mtitle(t('nav_mine')) + `<div class="toolbar">${PC.monthSel(month, 12)}</div><div data-body></div>`;
     $('[data-month]', el).onchange = e => { month = e.target.value; load(); };
-    function load() { if (un) un(); const [a, b] = PC.monthRange(month); un = App.watch('tasks', {where: [['assignees', 'array-contains', App.user.uid], ['date', '>=', a], ['date', '<=', b]]}, l => { list = l.filter(x => x.status !== 'cancelled'); draw(); }); }
+    function load() { if (un) un(); const [a, b] = PC.monthRange(month); un = App.watch('tasks', {noRows: true, where: [['assignees', 'array-contains', App.user.uid], ['date', '>=', a], ['date', '<=', b]]}, l => { list = l.filter(x => x.status !== 'cancelled'); draw(); }); }
     function draw() {
       const r = L.ranking(list, [App.user], {points: App.settings.points || {}})[0] || {done: 0, trees: 0, points: 0, prunePerDay: 0, days: 0};
       const byDay = {}; list.forEach(x => (byDay[x.date] = byDay[x.date] || []).push(x));

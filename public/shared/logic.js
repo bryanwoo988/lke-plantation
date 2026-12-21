@@ -243,7 +243,27 @@
   const stShow = s => s === 'todo' ? 'doing' : s;
   const statusPill = s => ({todo: '', doing: 'blue', submitted: 'amber', approved: 'green', returned: 'red', cancelled: ''}[s] || '');
   const entryList = tk => Object.entries(tk.entries || {}).map(([id, e]) => ({id, ...e})).sort((a, b) => (a.at || 0) - (b.at || 0));
-  const treeCount = tk => new Set(entryList(tk).map(e => e.tree)).size;
+  // a task read without its tree rows carries a summary of them (agg, see store.js): the counts below use it when it is there
+  const hasAgg = tk => !!(tk && tk.agg && tk.agg.v === 1);
+  const treeSet = tk => hasAgg(tk) && Array.isArray(tk.treeIds) ? new Set(tk.treeIds) : new Set(entryList(tk).map(e => e.tree));
+  const treeCount = tk => treeSet(tk).size;
+  // fruit counted per garden and day: [{site, d, n}] (tying and harvest totals by the day each row was recorded)
+  const rowSums = (tk, site) => {
+    const out = [];
+    if (hasAgg(tk)) { for (const [s, by] of Object.entries(tk.agg.cnt || {})) if (!site || s === site) for (const [d, n] of Object.entries(by || {})) if (+n > 0) out.push({site: s, d, n: +n}); return out; }
+    const many = taskSites(tk).length > 1;
+    for (const e of Object.values(tk.entries || {})) {
+      if (!e || e.moved || !(+e.count > 0)) continue;
+      const s = (many && siteOfTree(e.tree)) || tk.site;
+      if (!site || s === site) out.push({site: s, d: e.date || tk.date, n: +e.count});
+    }
+    return out;
+  };
+  // rows written per person and day: {uid: {day: n}}
+  const rowsByDay = tk => {
+    if (hasAgg(tk)) { const o = {}; for (const [u, by] of Object.entries(tk.agg.ud || {})) { const w = {}; for (const [d, n] of Object.entries(by || {})) if (+n > 0) w[d] = +n; if (Object.keys(w).length) o[u] = w; } return o; }
+    const o = {}; for (const e of entryList(tk)) { if (!e.by || e.moved) continue; const d = e.date || tk.date, u = o[e.by] = o[e.by] || {}; u[d] = (u[d] || 0) + 1; } return o;
+  };
   const sessionList = tk => Object.entries(tk.sessions || {}).map(([id, s]) => ({id, ...s})).sort((a, b) => (a.startAt || 0) - (b.startAt || 0));
   // a block task gets a red flag when a start or finish GPS is outside its block (reference only)
   // a task with no block is for the whole site: a GPS point counts as outside only when it is more than 50 m from every block outline
@@ -261,13 +281,14 @@
   };
   // the planned trees of a per-tree task against what was written down: {n, done, missing: [tree ids]} or null
   const planGap = tk => { const plan = (tk && tk.planTrees) || []; if (!plan.length) return null;
-    const got = new Set(entryList(tk).map(e => e.tree)); const missing = plan.filter(id => !got.has(id)); return {n: plan.length, done: plan.length - missing.length, missing}; };
+    const got = treeSet(tk); const missing = plan.filter(id => !got.has(id)); return {n: plan.length, done: plan.length - missing.length, missing}; };
   const flagMemo = new WeakMap();   // a task object from a snapshot never changes, so its flags are worked out once
   const taskFlags = tk => {
     if (tk && typeof tk === 'object' && flagMemo.has(tk)) return flagMemo.get(tk).slice();
     const f = new Set();
     for (const s of sessionList(tk)) sessionFlags(tk, s).filter(x => x !== 'startNear').forEach(x => f.add('outside'));
-    for (const e of entryList(tk)) (e.checks || []).forEach(c => f.add(c.kind));
+    if (hasAgg(tk)) (tk.agg.chk || []).forEach(k => f.add(k));
+    else for (const e of entryList(tk)) (e.checks || []).forEach(c => f.add(c.kind));
     const out = [...f]; if (tk && typeof tk === 'object') flagMemo.set(tk, out); return out.slice();
   };
 
@@ -284,10 +305,9 @@
         if (tk.status === 'approved') { r.done++; r.points += Number(points[tk.type] ?? 1); r.days.add(tk.date); }
         if (tk.returnedCount) r.returned += tk.returnedCount;
       }
-      for (const e of entryList(tk)) {
-        if (!e.by) continue;
-        const r = row(e.by); r.trees++;
-        if (tk.type === 'prune') { r.pruneTrees++; r.pruneDays.add(e.date || tk.date); }
+      for (const [uid, by] of Object.entries(rowsByDay(tk))) for (const [d, n] of Object.entries(by)) {
+        const r = row(uid); r.trees += n;
+        if (tk.type === 'prune') { r.pruneTrees += n; r.pruneDays.add(d); }
       }
     }
     return Object.values(by).map(r => ({...r, user: users.find(u => (u.uid || u.id) === r.uid), prunePerDay: r.pruneDays.size ? r.pruneTrees / r.pruneDays.size : 0, days: r.days.size}))
@@ -295,6 +315,14 @@
   }
 
   // ---------- stock ----------
+  // the same from the balances the server keeps (stockBal: {item, total, sites: {site: n, _: n}}): one garden, the
+  // gardens in `inSites` (and records with no garden), or everything
+  function stockBalFrom(bals, items, site, inSites) {
+    const bal = Object.fromEntries(items.map(i => [i.id, 0]));
+    for (const b of bals || []) { const id = b.item || b.id, s = b.sites || {};
+      bal[id] = site ? Number(s[site]) || 0 : inSites ? inSites.reduce((a, k) => a + (Number(s[k]) || 0), Number(s._) || 0) : Number(b.total) || 0; }
+    return bal;
+  }
   function stockBalance(moves, items, site) {
     const bal = Object.fromEntries(items.map(i => [i.id, 0]));
     for (const m of moves) if (!site || m.site === site) bal[m.item] = (bal[m.item] || 0) + (m.dir === 'in' ? 1 : -1) * Number(m.qty || 0);
@@ -320,6 +348,6 @@
 
   window.DPLogic = {MAX_DAYS, stShow, treeList, workerCanFinish, siteOfTree, taskSites, onSite, onSites, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
     seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, isOutside, hasOutline, centroid, polyArea,
-    PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, planGap, entryList, treeCount, sessionList, sessionFlags, taskFlags,
-    ranking, stockBalance, DEFAULT_SETTINGS};
+    PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, planGap, entryList, treeCount, hasAgg, rowSums, rowsByDay, sessionList, sessionFlags, taskFlags,
+    ranking, stockBalance, stockBalFrom, DEFAULT_SETTINGS};
 })();

@@ -16,7 +16,7 @@
     const dropRowFile = () => { if (rowUrl) try { URL.revokeObjectURL(rowUrl); } catch (e) {} rowFile = null; rowUrl = ''; };
     App.keep(dropRowFile);
     App.keep(() => clearInterval(tickT));
-    App.keep(DPStore.watchDoc('tasks', p.id, d => { tk = d; if (!busy) draw(); }));
+    App.keep(DPStore.watchDoc('tasks', p.id, d => { tk = d; if (!busy) draw(); TaskOps.checkAgg(d); }));
     PC.trees(App.site()); // warm the tree list for this garden
 
     let showAll = false, showPlan = false;   // the newest 50 rows first (a phone redraws them after every tree)

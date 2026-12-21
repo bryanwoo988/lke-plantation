@@ -29,7 +29,19 @@
     $('[data-in]', el).onclick = () => moveSheet('in', st.site); $('[data-out]', el).onclick = () => moveSheet('out', st.site);
     $('[data-items]', el).onclick = () => itemsSheet();
     PC.wireX(el, () => PX.stock()); const si = $('[data-simp]', el); if (si) si.onclick = () => PX.stockImport();
-    App.watch('stockMoves', {}, l => { moves = allMoves = l.filter(x => !x.deleted); draw(); });
+    // stock on hand from the balances the server keeps, and only the month of records shown (they pile up over the years).
+    // Until the server has worked the balances out once (it is asked here by management), every record, as before.
+    let bals = null, unM = null, wMonth = '';
+    const ready = App.stockReady;
+    if (ready) {
+      App.watch('stockBal', {}, l => { bals = l; draw(); });
+      DPStore.list('stockMoves', {order: ['date', 'asc'], limit: 1}).then(l => { allMoves = l; draw(); }).catch(() => {});
+    } else {
+      App.watch('stockMoves', {}, l => { moves = allMoves = l.filter(x => !x.deleted); draw(); });
+      if (App.isMgmt() && !PC._stockAsked) { PC._stockAsked = true; DP.callFn('rebuildStock', {}).catch(e => console.warn('rebuildStock', e)); }
+    }
+    const watchMonth = () => { if (!ready || wMonth === st.month) return; wMonth = st.month; if (unM) unM(); moves = []; const [a, b] = PC.monthRange(st.month);
+      unM = App.watch('stockMoves', {where: [['date', '>=', a], ['date', '<=', b]]}, l => { moves = l.filter(x => !x.deleted); draw(); }); };
     App.onData(draw);
     function draw() {
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === st.tab));
@@ -41,13 +53,15 @@
       if (!items.length) { $('[data-body]', el).innerHTML = `<div class="card">${empty('box', t('noStockItems'), t('noStockItemsHint'), `<button class="btn primary" data-additem>${icon('plus')}${esc(t('addItem'))}</button>`)}</div>`; $('[data-additem]', el).onclick = () => itemSheet(null); return; }
       if (st.tab === 'bal') {
         const sites = st.site ? [st.site] : App.mySites();
-        const bal = Object.fromEntries(sites.map(s => [s, L.stockBalance(moves, items, s)]));
-        const total = L.stockBalance(moves.filter(m => sites.includes(m.site) || (!st.site && !m.site)), items);
+        if (ready && !bals) { $('[data-body]', el).innerHTML = '<div class="loading"><div class="spin"></div></div>'; return; }
+        const bal = Object.fromEntries(sites.map(s => [s, ready ? L.stockBalFrom(bals, items, s) : L.stockBalance(moves, items, s)]));
+        const total = ready ? (st.site ? bal[st.site] : L.stockBalFrom(bals, items, '', sites)) : L.stockBalance(moves.filter(m => sites.includes(m.site) || (!st.site && !m.site)), items);
         $('[data-body]', el).innerHTML = `<div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t('item'))}</th>${sites.length > 1 ? sites.map(s => `<th class="r">${esc(App.siteName(s))}</th>`).join('') : ''}<th class="r">${esc(sites.length > 1 ? t('total') : t('balance'))}</th></tr></thead>
           <tbody>${items.map(i => { const low = i.low != null && i.low !== '' && total[i.id] <= +i.low; return `<tr class="tap" data-item="${esc(i.id)}"><td><b>${esc(i.name)}</b><small class="muted block">${esc(stockKindName(i.kind))} · ${esc(unitName(i.unit || ''))}${i.low ? ' · ' + esc(t('lowAt', {n: i.low, u: unitName(i.unit || '')})) : ''}</small></td>${sites.length > 1 ? sites.map(s => `<td class="r num ${bal[s][i.id] < 0 ? 'bad' : ''}">${fmt.n(bal[s][i.id] || 0, 3)}</td>`).join('') : ''}<td class="r num"><b class="${low ? 'bad' : ''}">${fmt.n(total[i.id] || 0, 3)}</b>${low ? ` ${pill(t('lowStock'), 'red')}` : ''}</td></tr>`; }).join('')}</tbody></table></div></div>
           <p class="muted sm">${esc(App.settings.autoDeduct ? t('autoDeductOn') : t('autoDeductOff'))}</p>`;
         $$('[data-item]', el).forEach(r => r.onclick = () => itemSheet(items.find(x => x.id === r.dataset.item)));
       } else {
+        watchMonth();
         const [a, b] = PC.monthRange(st.month);
         const l = moves.filter(m => m.date >= a && m.date <= b && (!st.site || m.site === st.site)).sort((x, y) => (y.date || '').localeCompare(x.date || '') || y.at - x.at);
         $('[data-body]', el).innerHTML = l.length ? `<div class="card pad0"><div class="list">${l.map(m => { const i = items.find(x => x.id === m.item) || {name: '?'}; return `<div class="li tap" data-mv="${esc(m.id)}"><span class="l-ic ${m.dir === 'in' ? 'green' : 'amber'}">${icon(m.dir === 'in' ? 'download' : 'upload')}</span>
@@ -162,14 +176,20 @@
   // in / out form. Only item, quantity and date are always asked; the rest follows Settings > Store.
   // m = an existing record to edit (past records can be added and corrected later).
   // src = a record to copy: the new record starts with its item, amount, garden, block and notes, dated the next day (today at the latest)
+  // supplier names typed before: with the server's balances only a month of records is loaded, so the last 4 months
+  // are read once, the first time a stock-in form opens
+  let supMoves = null;
+  const supsLoad = () => { if (supMoves || !App.stockReady) return; supMoves = []; DPStore.list('stockMoves', {where: [['date', '>=', DP.addDays(DP.today(), -120)]]}).then(l => {
+    supMoves = l; const dl = document.getElementById('dp-sups'); if (dl) { const have = new Set([...dl.options].map(o => o.value)); [...new Set(l.filter(x => x.supplier && !x.deleted).map(x => x.supplier))].filter(x => !have.has(x)).slice(0, 30).forEach(x => { const o = document.createElement('option'); o.value = x; dl.appendChild(o); }); } }).catch(() => {}); };
   function moveSheet(dir, site, m, src) {
+    if (dir === 'in') supsLoad();
     // usage mode: the garden is always asked and the block can be picked; nobody has to build the item list first (a new item can be typed right here)
     const use = App.usageMode() && dir === 'out';
     const md = f => use && (f === 'site' || f === 'block') ? (sfMode(f) === 'required' ? 'required' : 'optional') : sfMode(f), show = f => md(f) !== 'off', req = f => md(f) === 'required';
     const lab = (k, f) => `<span>${esc(t(k))}${req(f) ? '<em>*</em>' : ''}</span>`;
     const ph = f => req(f) ? '' : ` placeholder="${esc(t('optional'))}"`;
     const custom = (App.settings.stockCustom || []).filter(c => c.mode !== 'off');
-    const sups = [...new Set(allMoves.filter(x => x.supplier).sort((a, b) => (b.at || 0) - (a.at || 0)).map(x => x.supplier))].slice(0, 30);
+    const sups = [...new Set([...allMoves, ...(supMoves || [])].filter(x => x.supplier && !x.deleted).sort((a, b) => (b.at || 0) - (a.at || 0)).map(x => x.supplier))].slice(0, 30);
     const v = m || src || {};
     const day0 = m ? m.date : src && src.date ? [DP.addDays(src.date, 1), DP.today()].sort()[0] : DP.today();
     const multi = !m && dir === 'out';   // a new usage record can cover several days: one record per day

@@ -17,6 +17,8 @@ const {getAuth} = require('firebase-admin/auth');
 initializeApp();
 const db = getFirestore();
 const N = require('./notify.js')({db, FieldValue, getMessaging});
+const Y = require('./yield.js')({db, FieldValue});
+const ST = require('./stock.js')({db, FieldValue});
 setGlobalOptions({region: 'asia-southeast1', maxInstances: 5});
 
 const TWILIO_ACCOUNT_SID = defineSecret('TWILIO_ACCOUNT_SID');
@@ -281,7 +283,7 @@ exports.moveWork = onCall(async req => {
       by: a.by || null, byName: a.byName || '', status: d.kind === 'block' ? 'doing' : 'todo', entries: {}, sessions: {}, values: {}, treeIds: [],
       doneBy: d.kind === 'block' ? [uid] : [], returnedCount: 0, createdAt: now, updatedAt: now, updatedBy: uid,
       movedFrom: {task: d.task, site: sites[0] || null, sites, block: a.block || null, type: a.type, by: uid, name, at: now, trees: rows.size},
-      moveGps: g, moveWhere: where(d.where), ...(g ? {} : {moveGpsErr: gpsErr}), ...(d.kind === 'tree' ? {entSub: true} : {})};
+      moveGps: g, moveWhere: where(d.where), ...(g ? {} : {moveGpsErr: gpsErr}), ...(d.kind === 'tree' ? {entSub: true, agg: {v: 1, chk: [], cnt: {}, ud: {}}} : {})};
     if (same && Array.isArray(a.mats) && a.mats.length) { nw.mats = a.mats; nw.matsEach = a.matsEach || 'day'; }
     if (d.kind === 'block') nw.sessions = {[`m${now.toString(36)}`]: {by: uid, startAt: now, startGps: g, startBlock: where(d.where), movedIn: true, ...(g ? {} : {startGpsErr: gpsErr})}};
     tx.set(nref, nw);
@@ -328,7 +330,17 @@ exports.remindWork = onCall(async req => {
 
 exports.pushNotice = onDocumentCreated('notifs/{id}', async ev => { await N.onNotice(ev.data && ev.data.data()); });
 const both = ev => [ev.params.id, ev.data.before.exists ? ev.data.before.data() : null, ev.data.after.exists ? ev.data.after.data() : null];
-exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => { const [id, b, a] = both(ev); return Promise.all([N.onTask(id, b, a), N.translateNote(id, b, a)]); });
+exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => { const [id, b, a] = both(ev); return Promise.all([N.onTask(id, b, a), N.translateNote(id, b, a), Y.onTask(id, b, a)]); });
+// tying and harvest per tree and month, for the map (yield.js)
+exports.yieldRows = onDocumentWritten('taskEntries/{id}', ev => { const [, b, a] = both(ev); return Y.onEntry(b, a); });
+exports.rebuildYield = onCall({timeoutSeconds: 300, memory: '512MiB', maxInstances: 1}, async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'login');
+  const me = (await db.doc(`users/${req.auth.uid}`).get()).data();
+  if (!me || me.active === false || !['superadmin', 'management'].includes(me.role)) throw new HttpsError('permission-denied', 'role');
+  const done = await db.doc('settings/yieldMonths').get();
+  if (done.exists && !(req.data && req.data.force)) return {already: true};
+  return Y.rebuild();
+});
 exports.noticeTaskMsgs = onDocumentCreated('taskMsgs/{id}', ev => N.onTaskMsg(ev.params.id, ev.data && ev.data.data()));
 exports.noticeTaskMsgReacts = onDocumentUpdated({document: 'taskMsgs/{id}', memory: '512MiB', timeoutSeconds: 120}, ev => {
   const [id, b, a] = [ev.params.id, ev.data.before.data(), ev.data.after.data()];
@@ -379,7 +391,16 @@ exports.translateMsg = onCall(async req => {
 exports.noticeProblems = onDocumentWritten('problems/{id}', ev => N.onProblem(...both(ev)));
 exports.noticeReviews = onDocumentWritten('reviews/{id}', ev => N.onReview(...both(ev)));
 exports.noticeMeasure = onDocumentWritten('measurements/{id}', ev => N.onMeasure(...both(ev)));
-exports.noticeStock = onDocumentWritten('stockMoves/{id}', ev => N.onStockMove(...both(ev)));
+// the item's balance first (stock.js), then the low-stock notice, which reads it
+exports.noticeStock = onDocumentWritten('stockMoves/{id}', async ev => { const [id, b, a] = both(ev); await ST.onMove(ev.id, b, a); return N.onStockMove(id, b, a); });
+exports.rebuildStock = onCall({timeoutSeconds: 300, memory: '512MiB', maxInstances: 1}, async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'login');
+  const me = (await db.doc(`users/${req.auth.uid}`).get()).data();
+  if (!me || me.active === false || !['superadmin', 'management'].includes(me.role)) throw new HttpsError('permission-denied', 'role');
+  const done = await db.doc('settings/stockBal').get();
+  if (done.exists && !(req.data && req.data.force)) return {already: true};
+  return ST.rebuild();
+});
 exports.noticeNews = onDocumentCreated('announcements/{id}', ev => N.onAnnounce(ev.params.id, ev.data && ev.data.data()));
 exports.noticePosts = onDocumentCreated('posts/{id}', ev => N.onPost(ev.params.id, ev.data && ev.data.data()));
 // every 30 minutes: alerts held back in quiet hours, and once each morning the day's reminders

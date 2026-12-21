@@ -218,7 +218,7 @@
     $('[data-month]', el).onchange = e => { st.month = e.target.value; load(); };
     $('select[data-site]', el).onchange = e => { st.site = e.target.value; draw(); };
     let tasks = [], un = null;
-    function load() { if (un) un(); const [a, b] = PC.monthRange(st.month); un = App.watch('tasks', TaskOps.query(a, b), l => { tasks = l; draw(); }); }
+    function load() { if (un) un(); const [a, b] = PC.monthRange(st.month); un = App.watch('tasks', {...TaskOps.query(a, b), noRows: true}, l => { tasks = l; draw(); }); }
     function draw() {
       const list = L.ranking(tasks.filter(x => !st.site || L.onSite(x, st.site)), App.users.filter(u => u.role === 'worker' || u.role === 'manager'), {points: App.settings.points || {}}).sort((a, b) => b.points - a.points || b.trees - a.trees);
       $('[data-body]', el).innerHTML = !list.length ? `<div class="card">${empty('trophy', t('noRankYet'))}</div>` : `

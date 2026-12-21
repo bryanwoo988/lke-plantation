@@ -400,6 +400,8 @@
     App.emit = emit;
     unsubs.push(DPStore.watch('settings', l => {
       const s = l.find(x => x.id === 'app') || {};
+      App.yieldReady = !!l.find(x => x.id === 'yieldMonths' && x.v === 1);
+      App.stockReady = !!l.find(x => x.id === 'stockBal' && x.v === 1);   // stock on hand per item is kept (functions/stock.js)   // tying and harvest per tree and month are kept (functions/yield.js)
       const namesBefore = JSON.stringify((App.settings || {}).names || {}), modeBefore = (App.settings || {}).stockMode;
       App.settings = {...L.DEFAULT_SETTINGS, ...s};
       App.types = L.mergeTypes(s.taskTypes || []);
@@ -447,6 +449,13 @@
     const sync = () => { shell.sync(DPStore.pending() + (DPPhotos.pending || 0)); App.drawSync(); };
     DPStore.onPending = sync; DPPhotos.onPending = sync;
     // a save that did not go through always says so (before, it only went to the console)
+    // a task read without rows that had no summary of them yet: saved once by someone who may change it (store.js)
+    const aggSaved = new Set();
+    DPStore.onAggFix = l => {
+      if (!(App.can('assign') || App.can('review'))) return;
+      const items = l.filter(x => !aggSaved.has(x.tk.id)).map(x => { aggSaved.add(x.tk.id); return {id: x.tk.id, data: {agg: x.agg}}; });
+      if (items.length) DPStore.setMany('tasks', items).catch(e => console.warn('agg save', e));
+    };
     DPStore.onError = e => { const c = String((e && e.code) || (e && e.message) || '').split(':')[0].replace(/^firestore\//, '').slice(0, 30);
       toast(t(c === 'permission-denied' ? 'saveNoPerm' : 'saveFailed') + (c ? ' ' + t('errCode', {c}) : ''), true); };
     addEventListener('online', sync); addEventListener('offline', sync); sync();
@@ -593,7 +602,8 @@
     if (/indexeddb|terminated|internal assertion/i.test(String(r.message || ''))) DPStore.onWatchErr(r, 'read'); else logErr('read', r); });
   DPStore.onWatchErr = (e, c) => {
     const code = (e && e.code) || '';
-    if (!App.user || code === 'permission-denied' || code === 'unauthenticated') return;   // a rule said no: opening again would not help
+    // a rule said no, or the database is still making a list a query needs (just after an update): opening again would not help
+    if (!App.user || code === 'permission-denied' || code === 'unauthenticated' || code === 'failed-precondition') return;
     App.dbBroken = true;
     logErr('watch', e, {c});
     if (reopenAt) return; reopenAt = Date.now();

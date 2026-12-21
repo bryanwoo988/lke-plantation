@@ -21,7 +21,10 @@
     on('[data-new]', () => newsSheet()); on('[data-post]', () => postSheet());
     on('[data-tabs]', e => { const b = e.target.closest('[data-t]'); if (b) { st.tab = b.dataset.t; draw(); } });
     App.watch('announcements', {order: ['at', 'desc'], limit: 60}, l => { news = mineNews(l).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.at - a.at); draw(); });
-    if (canPost) App.watch('posts', App.isMgmt() ? {order: ['at', 'desc'], limit: 60} : {where: [['site', 'in', App.siteIn()]]}, l => { posts = l.filter(x => !x.deleted).sort((a, b) => b.at - a.at); draw(); });
+    // the newest 60; just after an update the database may still be making the list it needs for that (a few minutes): then all, as before
+    const gotPosts = l => { posts = l.filter(x => !x.deleted).sort((a, b) => b.at - a.at).slice(0, 60); draw(); };
+    if (canPost) App.watch('posts', App.isMgmt() ? {order: ['at', 'desc'], limit: 60} : {where: [['site', 'in', App.siteIn()]], order: ['at', 'desc'], limit: 60}, gotPosts,
+      e => { if (e && /failed-precondition/.test(e.code || '')) App.watch('posts', {where: [['site', 'in', App.siteIn()]]}, gotPosts); });
     function draw() {
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === st.tab));
       const body = $('[data-body]', el);

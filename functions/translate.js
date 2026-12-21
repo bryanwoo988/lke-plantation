@@ -6,7 +6,18 @@ const G = {'zh-Hans': 'zh-CN', 'zh-Hant': 'zh-TW'};                       // our
 const back = c => ({'zh-CN': 'zh-Hans', zh: 'zh-Hans', 'zh-TW': 'zh-Hant'}[c] || String(c || '').split('-')[0]);
 const LANGS = ['zh-Hans', 'zh-Hant', 'en', 'ms', 'my', 'id', 'vi', 'th', 'km', 'bn', 'ne'];
 let cred = null;
+// the same words into the same language are asked for once per running copy (a reminder sent again, one message
+// read by several people): kept for 6 hours, at most 600 of them
+const MEMO = new Map(), MEMO_MS = 6 * 3600e3;
 async function one(text, target) {
+  const k = target + '\u0000' + text, hit = MEMO.get(k);
+  if (hit && Date.now() - hit.at < MEMO_MS) return hit.r;
+  const r = await one0(text, target);
+  if (MEMO.size >= 600) MEMO.delete(MEMO.keys().next().value);
+  MEMO.set(k, {r, at: Date.now()});
+  return r;
+}
+async function one0(text, target) {
   if (process.env.SIM_TRANSLATE) return {t: `[${target}] ${text}`, src: /[\u4e00-\u9fff]/.test(text) ? 'zh-Hans' : 'ms'};   // test copy only
   cred = cred || applicationDefault();
   const {access_token: tok} = await cred.getAccessToken();

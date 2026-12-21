@@ -92,7 +92,7 @@ service cloud.firestore {
       allow create, delete: if staffPerm('assign');
       allow update: if staffPerm('assign') || staffPerm('review') || (signedIn() && uid() in resource.data.assignees &&
         onlyChanges(['status', 'entries', 'sessions', 'treeIds', 'doneBy', 'values', 'submittedAt', 'submittedBy',
-                     'submitGps', 'stockMove', 'edits', 'photos', 'mats', 'matsEach', 'matMoves', 'doneDate', 'entSub']) &&
+                     'submitGps', 'stockMove', 'edits', 'photos', 'mats', 'matsEach', 'matMoves', 'doneDate', 'entSub', 'agg']) &&
         request.resource.data.status in ['doing', 'submitted', resource.data.status] &&
         // once a task is sent for checking, approved or cancelled, a late (offline) write from the field may only
         // add photos still uploading; anything else is refused so it can't reopen or change checked work
@@ -197,6 +197,11 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.seen.keys().hasOnly([uid()]);
       allow update: if signedIn() && onlyChanges(['seen']) && request.resource.data.seen.diff(resource.data.get('seen', {})).affectedKeys().hasOnly([uid()]);
     }
+    // tying and harvest per tree, per garden and month: written only by the server (functions/yield.js)
+    match /yieldMonths/{d} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
     match /siteDays/{d} {
       allow read: if signedIn();
       allow create: if signedIn();
@@ -224,6 +229,11 @@ service cloud.firestore {
 
     // store
     match /stockItems/{d} { allow read: if signedIn(); allow write: if staffPerm('stock'); }
+    // stock on hand per item: written only by the server (functions/stock.js)
+    match /stockBal/{d} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
     match /stockMoves/{d} {
       allow read: if signedIn();
       // a task's own fertiliser / spray use may be written by the person doing it

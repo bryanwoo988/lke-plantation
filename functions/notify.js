@@ -19,10 +19,18 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   const treeCode = id => String(id || '').replace('-', ' ');
   const sitesOf = tk => (tk && Array.isArray(tk.sites) && tk.sites.length ? tk.sites : tk && tk.site ? [tk.site] : []);
 
-  // settings, people and gardens, read at most every 20 s by one running copy of the function
-  let C = null, cAt = 0;
+  // settings, people and gardens: read at most every 5 minutes by one running copy of the function, and once for
+  // notices that arrive together (they wait for the same read). Someone not in it yet (just added) makes it read again.
+  // A change in Settings > 通知, a role or a language reaches the notices within 5 minutes.
+  const CTX_MS = 5 * 60000;
+  let C = null, cAt = 0, cP = null;
   async function ctx(fresh) {
-    if (!fresh && C && Date.now() - cAt < 20000) return C;
+    if (!fresh && C && Date.now() - cAt < CTX_MS) return C;
+    if (cP) return cP;
+    cP = ctx0().finally(() => { cP = null; });
+    return cP;
+  }
+  async function ctx0() {
     const [s, us, st] = await Promise.all([db.doc('settings/app').get(), db.collection('users').get(), db.collection('sites').get()]);
     const settings = s.data() || {}, all = us.docs.map(d => ({id: d.id, ...d.data()})), users = all.filter(u => !u.deleted);
     C = {settings, cfg: settings.notif || {}, users, gone: new Set(all.filter(u => u.deleted).map(u => u.id)), byId: Object.fromEntries(users.map(u => [u.id, u])), sites: Object.fromEntries(st.docs.map(d => [d.id, d.data() || {}]))};
@@ -106,7 +114,8 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   const urlOf = (u, data) => `/${appOf(u)}/` + (data && data.page ? '#/' + data.page + (data.params ? '?' + new URLSearchParams(data.params).toString() : '') : '');
 
   async function sendPush(c, uid, body, url) {
-    const ref = db.doc(`users/${uid}`), u = (await ref.get()).data();
+    // the phones (pushTokens) from the kept copy when it was read in the last 2 minutes, otherwise read now (a phone added since)
+    const ref = db.doc(`users/${uid}`), u = (c && Date.now() - cAt < 120000 && c.byId && c.byId[uid]) || (await ref.get()).data();
     const tokens = (u && u.active !== false && Array.isArray(u.pushTokens)) ? u.pushTokens.slice(-10) : [];
     if (!tokens.length || !body) return 0;
     const w = W(u.lang);
@@ -200,7 +209,12 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     if (!m || !m.task) return;
     const s = await db.doc(`tasks/${m.task}`).get(); if (!s.exists) return;
     const tk = s.data(), c = await ctx();
-    const earlier = (await db.collection('taskMsgs').where('task', '==', m.task).get()).docs.map(d => d.data().by);
+    // who wrote in this talk before: one record per talk (chatPeople/{task}), not every earlier message; a talk from
+    // before it existed is read once to make it
+    const cp = db.doc(`chatPeople/${m.task}`), cs = await cp.get();
+    let earlier = cs.exists ? (cs.data().by || []) : null;
+    if (!earlier) earlier = [...new Set((await db.collection('taskMsgs').where('task', '==', m.task).get()).docs.map(d => d.data().by).filter(Boolean))];
+    if (m.by && (!cs.exists || !earlier.includes(m.by))) await cp.set({by: cs.exists ? FieldValue.arrayUnion(m.by) : [...new Set([...earlier, m.by])], at: Date.now()}, {merge: true});
     const to = [...(tk.assignees || []), tk.by, ...managersOf(c, sitesOf(tk)), ...earlier];
     const msg = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 100);
     // translated first (Bryan 12-18), so each person also gets the notice in their own language
@@ -215,7 +229,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
       const want = langs.filter(Boolean);
       if (m.by && c && c.byId[m.by] && c.byId[m.by].lang) want.push(c.byId[m.by].lang);
       const {tr, src} = await TR.many(text, want);
-      await db.doc(`${col}/${id}`).update({tr, src, trOf: text});
+      await db.doc(`${col}/${id}`).update({tr, src, trOf: text, trL: [...new Set(want)]});   // trL: languages tried (one that came back the same is not in tr)
       return tr;
     } catch (e) { console.warn('translate', id, String(e && e.message || e).slice(0, 300)); return {}; }
   }
@@ -263,7 +277,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   // edited: translated again into the same languages; deleted: the translations go with the words
   async function onTaskMsgEdit(id, b, a, col = 'taskMsgs') {
     if (!a || !b) return;
-    if (a.gone) { if (a.tr || a.trOf || a.src) await db.doc(`${col}/${id}`).update({tr: FieldValue.delete(), trOf: FieldValue.delete(), src: FieldValue.delete()}); return; }
+    if (a.gone) { if (a.tr || a.trOf || a.src) await db.doc(`${col}/${id}`).update({tr: FieldValue.delete(), trOf: FieldValue.delete(), src: FieldValue.delete(), trL: FieldValue.delete()}); return; }
     if (a.text === b.text || !a.text || a.trOf === a.text) return;
     const c = await ctx();
     await translateMsg(id, a, Object.keys(a.tr || {}), c, col);
@@ -275,10 +289,12 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const m = s.data(), text = String(m.text || '').trim(); if (!text || m.gone) return null;
     if (m.trOf === text && m.tr && m.tr[lang]) return {t: m.tr[lang], src: m.src || ''};
     if (m.trOf === text && m.src === lang) return {t: '', src: lang};
+    // tried before and it came back the same (a name, a number): no new call each time someone taps
+    if (m.trOf === text && (m.trL || []).includes(lang)) return {t: '', src: m.src || ''};
     const r = await TR.one(text, lang), same = r.src === lang || r.t.trim() === text;
-    const upd = m.trOf === text ? {src: r.src} : {tr: {}, src: r.src, trOf: text};
+    const upd = m.trOf === text ? {src: r.src, trL: FieldValue.arrayUnion(lang)} : {tr: {}, src: r.src, trOf: text};
     if (!same) upd['tr.' + lang] = r.t;
-    if (m.trOf === text) await db.doc(`${col}/${id}`).update(upd); else await db.doc(`${col}/${id}`).set({tr: same ? {} : {[lang]: r.t}, src: r.src, trOf: text}, {merge: true});
+    if (m.trOf === text) await db.doc(`${col}/${id}`).update(upd); else await db.doc(`${col}/${id}`).set({tr: same ? {} : {[lang]: r.t}, src: r.src, trOf: text, trL: [lang]}, {merge: true});
     return {t: same ? '' : r.t, src: r.src};
   }
   // someone put an emoji on a message (Bryan 12-18): only the one who wrote it hears, once per person and emoji
@@ -378,10 +394,13 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const it = (await db.doc(`stockItems/${itemId}`).get()).data();
     if (!it || it.deleted || it.low == null || it.low === '') return;
     const low = +it.low, mark = db.doc(`notifMarks/low_${itemId}`.replace(/[^\w/-]/g, '_'));
-    // the balance and the mark are read and changed together: of several moves written at once, one sees the fall
+    // the balance and the mark are read and changed together: of several moves written at once, one sees the fall.
+    // The balance is the one the server keeps (stockBal, stock.js); until those are worked out, every move of the item is read.
     const fell = await db.runTransaction(async tx => {
-      const moves = await tx.get(db.collection('stockMoves').where('item', '==', itemId));
-      const bal = moves.docs.reduce((x, d) => x + eff(d.data()), 0), m = await tx.get(mark), was = m.exists && m.data().low === true;
+      const [ready, bs] = await Promise.all([tx.get(db.doc('settings/stockBal')), tx.get(db.doc(`stockBal/${itemId}`))]);
+      const bal = ready.exists && bs.exists ? Number(bs.data().total) || 0
+        : (await tx.get(db.collection('stockMoves').where('item', '==', itemId))).docs.reduce((x, d) => x + eff(d.data()), 0);
+      const m = await tx.get(mark), was = m.exists && m.data().low === true;
       if (bal <= low && !was) { tx.set(mark, {low: true, at: Date.now()}); return {bal}; }
       if (bal > low && was) tx.set(mark, {low: false, at: Date.now()});
       return null;
