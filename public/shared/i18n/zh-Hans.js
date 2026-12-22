@@ -493,6 +493,7 @@ DP.words("zh-Hans", {
 "language": "语言",
 "last90": "最近 90 天",
 "lastLogin": "最后登录",
+"lastSeason": "最近一季",
 "lastYear": "去年",
 "lat": "纬度",
 "laterWork": "接下来的工作",

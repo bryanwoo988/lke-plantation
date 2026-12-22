@@ -130,7 +130,11 @@
     watch(c, cb, q, onErr) {
       const fail = e => { console.warn(c, e); try { DPStore.onWatchErr && DPStore.onWatchErr(e, c); } catch (x) {} if (onErr) onErr(e); };
       const got = firstWait(c);
-      try { const un = build(c, q).onSnapshot({includeMetadataChanges: c === 'taskEntries' || c === 'taskMsgs' || c === 'dmMsgs'}   /* taskMsgs, dmMsgs: the talk's clock turns into a tick when the server has it */, s => { got(); alive(s); cb(docs(s)); }, e => { got(); fail(e); }); return () => { got(); un(); }; }
+      // q.whole: nothing is shown until the server has answered for the whole list (what this phone still keeps may be only part of
+      // it, and a total of a part is wrong); without internet, or no answer in 10 s, what the phone has is used
+      let full = !(q && q.whole) || navigator.onLine === false, held = null, tw = null;
+      const whole = s => { if (full) return true; if (!s.metadata.fromCache) { full = true; clearTimeout(tw); return true; } held = s; if (!tw) tw = setTimeout(() => { if (!full) { full = true; cb(docs(held)); } }, 10000); return false; };
+      try { const un = build(c, q).onSnapshot({includeMetadataChanges: c === 'taskEntries' || c === 'taskMsgs' || c === 'dmMsgs' || !!(q && q.whole)}   /* taskMsgs, dmMsgs: the talk's clock turns into a tick when the server has it */, s => { got(); alive(s); if (!whole(s)) return; cb(docs(s)); }, e => { got(); fail(e); }); return () => { clearTimeout(tw); full = true; got(); un(); }; }
       catch (e) { got(); setTimeout(() => fail(e), 0); return () => {}; }   // later, so a page still being drawn is not called back half-made
     },
     async list(c, q) { return docs(await again(() => build(c, q).get())); },
@@ -300,7 +304,7 @@
         for (const part of chunks(ids.filter(x => !seen.has(x)), IN)) {
           const g = {ids: part, ready: false, rows: {}};
           part.forEach(x => seen.add(x));
-          g.un = base.watch(ENT, rl => { g.ready = true; g.rows = byTask(rl); emit(); }, {where: [['task', 'in', part]]}, e => { failed(e); g.ready = true; emit(); });
+          g.un = base.watch(ENT, rl => { g.ready = true; g.rows = byTask(rl); emit(); }, {where: [['task', 'in', part]], whole: q && q.whole}, e => { failed(e); g.ready = true; emit(); });
           groups.push(g);
         }
         emit();

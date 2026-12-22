@@ -493,6 +493,7 @@ DP.words("ms", {
 "language": "Bahasa",
 "last90": "90 hari lepas",
 "lastLogin": "Log masuk terakhir",
+"lastSeason": "Musim terkini",
 "lastYear": "Tahun lepas",
 "lat": "Latitud",
 "laterWork": "Kerja akan datang",

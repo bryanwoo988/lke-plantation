@@ -461,6 +461,7 @@ DP.words("th", {
 "language": "ภาษา",
 "last90": "90 วันที่ผ่านมา",
 "lastLogin": "เข้าสู่ระบบล่าสุด",
+"lastSeason": "ฤดูล่าสุด",
 "lastYear": "ปีที่แล้ว",
 "lat": "ละติจูด",
 "laterWork": "งานถัดไป",

@@ -493,6 +493,7 @@ DP.words("zh-Hant", {
 "language": "語言",
 "last90": "最近 90 天",
 "lastLogin": "最後登錄",
+"lastSeason": "最近一季",
 "lastYear": "去年",
 "lat": "緯度",
 "laterWork": "接下來的工作",

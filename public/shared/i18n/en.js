@@ -493,6 +493,7 @@ DP.words("en", {
 "language": "Language",
 "last90": "Last 90 days",
 "lastLogin": "Last login",
+"lastSeason": "Newest season",
 "lastYear": "Last year",
 "lat": "Latitude",
 "laterWork": "Coming up",

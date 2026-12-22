@@ -461,6 +461,7 @@ DP.words("vi", {
 "language": "Ngôn ngữ",
 "last90": "90 ngày qua",
 "lastLogin": "Lần đăng nhập cuối",
+"lastSeason": "Mùa gần nhất",
 "lastYear": "Năm ngoái",
 "lat": "Vĩ độ",
 "laterWork": "Việc sắp tới",

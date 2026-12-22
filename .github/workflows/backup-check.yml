@@ -1,7 +1,10 @@
 name: Backup check (read-only)
 # Only looks: whether the database has any backup or point-in-time recovery turned on, and how much is stored.
 # Turns nothing on and changes nothing.
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      what: {description: 'count (records) or yield (monthly yield totals against the rows)', default: count, type: choice, options: [count, yield]}
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -26,9 +29,11 @@ jobs:
         continue-on-error: true
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          WHAT: ${{ inputs.what }}
         run: |
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           cd functions && npm install --silent && cd ..
-          NODE_PATH=functions/node_modules node tools/check/db-count.js
+          if [ "$WHAT" = yield ]; then F=yield-months.js; else F=db-count.js; fi
+          NODE_PATH=functions/node_modules node tools/check/$F
           shred -u "$RUNNER_TEMP/sa.json"

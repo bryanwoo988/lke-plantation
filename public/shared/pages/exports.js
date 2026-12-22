@@ -583,19 +583,20 @@
     // already in the app (an earlier import of this file): show that the number will be replaced, not added
     const ok = out.filter(x => !x.errs.length && !x.example && !x.dup), keys = [...new Set(ok.map(x => `imp-${x.site}-${x.date}-${x.kind}`))];
     const old = {};
-    for (let i = 0; i < keys.length; i += 20) await Promise.all(keys.slice(i, i + 20).map(async k => { try { old[k] = await DPStore.get('tasks', k); } catch (e) { old[k] = null; } }));
-    for (const x of ok) { const o = old[`imp-${x.site}-${x.date}-${x.kind}`]; const e = o && o.entries && o.entries[x.eid]; if (e) x.was = +e.count || 0; }
-    // the same tree, day and kind already recorded by the team in the app: skipped, so it isn't counted twice
     if (ok.length) {
-      const ds = ok.map(x => x.date).sort(), sites = new Set(ok.map(x => x.site)), inApp = new Set();
-      try {
-        const q = App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', DP.addDays(ds[0], -62)], ['date', '<=', ds[ds.length - 1]]]} : TaskOps.query(DP.addDays(ds[0], -62), ds[ds.length - 1]);
-        for (const tk of await DPStore.list('tasks', q)) {
-          if (tk.imported || tk.status === 'cancelled' || !L.taskSites(tk).some(s => sites.has(s)) || !['tie', 'harvest'].includes(tk.type)) continue;
-          for (const e of Object.values(tk.entries || {})) if (e.tree && e.count > 0) inApp.add(`${L.siteOfTree(e.tree) || tk.site}|${e.date || tk.date}|${tk.type}|${e.tree}`);
-        }
-      } catch (e) { console.warn('yield check', e); }
-      for (const x of ok) if (inApp.has(`${x.site}|${x.date}|${x.kind}|${x.tree}`)) x.inApp = true;
+      const ds = ok.map(x => x.date).sort(), sites = new Set(ok.map(x => x.site)), inApp = new Set(), want = new Set(keys);
+      // one read for the whole period: earlier imports and the team's own work (each record on its own took minutes for a big file)
+      const q = App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', DP.addDays(ds[0], -62)], ['date', '<=', ds[ds.length - 1]]]} : TaskOps.query(DP.addDays(ds[0], -62), ds[ds.length - 1]);
+      for (const tk of await DPStore.list('tasks', q)) {
+        if (want.has(tk.id)) old[tk.id] = tk;
+        if (tk.imported || tk.status === 'cancelled' || !L.taskSites(tk).some(s => sites.has(s)) || !['tie', 'harvest'].includes(tk.type)) continue;
+        for (const e of Object.values(tk.entries || {})) if (e.tree && e.count > 0) inApp.add(`${L.siteOfTree(e.tree) || tk.site}|${e.date || tk.date}|${tk.type}|${e.tree}`);
+      }
+      for (const x of ok) {
+        const o = old[`imp-${x.site}-${x.date}-${x.kind}`], e = o && o.entries && o.entries[x.eid]; if (e) x.was = +e.count || 0;
+        // the same tree, day and kind already recorded by the team in the app: skipped, so it isn't counted twice
+        if (inApp.has(`${x.site}|${x.date}|${x.kind}|${x.tree}`)) x.inApp = true;
+      }
     }
     out.oldTasks = old;   // earlier imports, so a number imported again replaces the older copy
     return out;
@@ -610,7 +611,7 @@
     await DPStore.removeMany('taskEntries', rows.map(x => x.id));
     onStep(2);
     const ids = [...new Set([...(r.tasks || []), ...rows.map(x => x.task)])], left = {};
-    for (let i = 0; i < ids.length; i += 20) await Promise.all(ids.slice(i, i + 20).map(async id => { left[id] = (await DPStore.list('taskEntries', {where: [['task', '==', id]]})).length; }));
+    for (let i = 0; i < ids.length; i += 30) for (const e of await DPStore.list('taskEntries', {where: [['task', 'in', ids.slice(i, i + 30)]]})) left[e.task] = (left[e.task] || 0) + 1;
     const empty = ids.filter(id => !left[id] && id.startsWith('imp-'));
     await DPStore.removeMany('tasks', empty);
     const keep = ids.filter(id => left[id]); if (keep.length) await DPStore.setMany('tasks', keep.map(id => ({id, data: {agg: DPStore.del()}})));   // its summary is worked out again from the rows left
@@ -618,10 +619,11 @@
     // a garden's tying / harvest day stays only while some record is still on it
     for (const [site, ds] of Object.entries(r.siteDates || {})) {
       const gone = {};
-      for (let i = 0; i < ds.length; i += 20) await Promise.all(ds.slice(i, i + 20).map(async d => {
-        const l = await DPStore.list('taskEntries', {where: [['site', '==', site], ['date', '==', d]]});
-        if (!l.some(e => ['tie', 'harvest'].includes(e.type) && +e.count > 0)) gone[d] = DPStore.del();
-      }));
+      for (let i = 0; i < ds.length; i += 30) {
+        const part = ds.slice(i, i + 30), l = await DPStore.list('taskEntries', {where: [['site', '==', site], ['date', 'in', part]]});
+        const on = new Set(l.filter(e => ['tie', 'harvest'].includes(e.type) && +e.count > 0).map(e => e.date));
+        for (const d of part) if (!on.has(d)) gone[d] = DPStore.del();
+      }
       if (Object.keys(gone).length) await DPStore.set('siteDays', site, {days: gone});
     }
     await DPStore.set('imports', run, {undoneAt: Date.now(), undoneBy: App.user.uid, undoneByName: App.user.name, undone: rows.length});
@@ -633,30 +635,35 @@
     if (!box) return;
     let list;
     try {
-      const [recs, imp] = await Promise.all([DPStore.list('imports', {}), DPStore.list('tasks', {where: [['imported', '==', true]], noRows: true})]);
+      const recs = await DPStore.list('imports', {});
       list = recs.filter(x => x.kind === 'yield');
-      // imports made before import records existed: told apart by the time stamped on their records
-      const known = new Set(list.map(x => x.at)), old = {};
-      for (const tk of imp) if (tk.impAt && !known.has(tk.impAt) && tk.status !== 'cancelled') (old[tk.impAt] = old[tk.impAt] || []).push(tk);
-      for (const [at, tks] of Object.entries(old)) {
-        const siteDates = {}; for (const tk of tks) (siteDates[tk.site] = siteDates[tk.site] || new Set()).add(tk.date);
-        list.push({id: 'old-' + at, kind: 'yield', legacy: true, at: +at, by: tks[0].by, byName: tks[0].byName, rows: 0, nTasks: tks.length, tasks: tks.map(x => x.id),
-          siteDates: Object.fromEntries(Object.entries(siteDates).map(([k, v]) => [k, [...v].sort()])), done: true, fresh: true});
+      // imports made before import records existed: found once from the records they saved, told apart by the time stamped
+      // on them, and given their own import record ('scan' says it is done), so later only the import records are read
+      if (!recs.some(x => x.kind === 'scan')) {
+        const imp = await DPStore.list('tasks', {where: [['imported', '==', true]], noRows: true});
+        const known = new Set(list.map(x => x.at)), old = {}, add = [];
+        for (const tk of imp) if (tk.impAt && !known.has(tk.impAt) && tk.status !== 'cancelled') (old[tk.impAt] = old[tk.impAt] || []).push(tk);
+        for (const [at, tks] of Object.entries(old)) {
+          const siteDates = {}; for (const tk of tks) (siteDates[tk.site] = siteDates[tk.site] || new Set()).add(tk.date);
+          add.push({id: 'old-' + at, kind: 'yield', legacy: true, at: +at, by: App.user.uid, byName: tks[0].byName || App.userName(tks[0].by), rows: 0, nTasks: tks.length, tasks: tks.map(x => x.id),
+            siteDates: Object.fromEntries(Object.entries(siteDates).map(([k, v]) => [k, [...v].sort()])), done: true});
+        }
+        list.push(...add);
+        if (navigator.onLine) await DPStore.setMany('imports', [...add, {id: 'scan', kind: 'scan', at: Date.now(), by: App.user.uid}].map(({id, ...data}) => ({id, data, merge: false}))).catch(e => console.warn('import records', e));
       }
       list = list.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20);
     } catch (e) { console.warn('imports', e); return; }
     if (!list.length) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="card" style="margin-top:14px"><div class="card-h"><h3>${esc(t('x_pastImports'))}</h3></div><div class="list">${list.map(x => `<div class="li"><span class="l-main"><b>${esc(fmt.dt(x.at))} · ${esc(x.byName || App.userName(x.by))}</b><small>${esc([x.file, x.fresh ? t('x_impRecs', {n: fmt.n(x.nTasks)}) : t('x_impRows', {n: fmt.n(x.rows || 0)}), x.harvest ? `${App.typeName('harvest')} ${fmt.n(x.harvest)}` : '', x.tie ? `${App.typeName('tie')} ${fmt.n(x.tie)}` : '', Object.keys(x.siteDates || {}).map(App.siteName).join('、')].filter(Boolean).join(' · '))}</small>${x.undoneAt ? `<small class="muted">${esc(t('x_undoneBy', {who: x.undoneByName || App.userName(x.undoneBy), d: fmt.dt(x.undoneAt)}))}</small>` : x.done === false ? `<small class="txt-bad">${esc(t('x_impPart'))}</small>` : ''}</span>
+    box.innerHTML = `<div class="card" style="margin-top:14px"><div class="card-h"><h3>${esc(t('x_pastImports'))}</h3></div><div class="list">${list.map(x => `<div class="li"><span class="l-main"><b>${esc(fmt.dt(x.at))} · ${esc(x.byName || App.userName(x.by))}</b><small>${esc([x.file, x.legacy && !x.rows && x.nTasks ? t('x_impRecs', {n: fmt.n(x.nTasks)}) : t('x_impRows', {n: fmt.n(x.rows || 0)}), x.harvest ? `${App.typeName('harvest')} ${fmt.n(x.harvest)}` : '', x.tie ? `${App.typeName('tie')} ${fmt.n(x.tie)}` : '', Object.keys(x.siteDates || {}).map(App.siteName).join('、')].filter(Boolean).join(' · '))}</small>${x.undoneAt ? `<small class="muted">${esc(t('x_undoneBy', {who: x.undoneByName || App.userName(x.undoneBy), d: fmt.dt(x.undoneAt)}))}</small>` : x.done === false ? `<small class="txt-bad">${esc(t('x_impPart'))}</small>` : ''}</span>
       ${x.undoneAt ? DPUI.pill(t('x_undone'), 'grey') : `<button type="button" class="btn line sm" data-undo="${esc(x.id)}">${icon('undo')}${esc(t('x_undoImport'))}</button>`}</div>`).join('')}</div></div>`;
     $$('[data-undo]', box).forEach(b => b.onclick = async () => {
       const x = list.find(y => y.id === b.dataset.undo); if (!x) return;
       if (!navigator.onLine) return toast(t('impNeedNet'), true);
       let n0 = x.rows || 0;
-      if (x.fresh) { try { n0 = (await DPStore.list('taskEntries', {where: [['imp', '==', true], ['at', '==', x.at]]})).length; } catch (e) { return toast(t('netErr'), true); } }
+      if (x.legacy) { try { n0 = (await DPStore.list('taskEntries', {where: [['imp', '==', true], ['at', '==', x.at]]})).length; } catch (e) { return toast(t('netErr'), true); } }
       if (!await ask(t('x_undoAsk', {n: fmt.n(n0), d: fmt.dt(x.at)}), {danger: true, ok: t('x_undoImport')})) return;
       b.disabled = true; window.DP_BUSY = true;
       try {
-        if (x.fresh) { const {id, fresh, nTasks, ...rec} = x; await DPStore.set('imports', id, {...rec, by: App.user.uid, byName: x.byName || '', rows: n0}, false); }
         const n = await X.undoYield(x.id, k => { b.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))} ${k}/3`; }); toast(t('x_undoDone', {n: fmt.n(n)})); }
       catch (e) { console.error('undo import', e); toast(t('x_undoFail'), true); }
       window.DP_BUSY = false; pastImports(box, o); if (o.onDone) o.onDone();
@@ -682,7 +689,7 @@
       res.innerHTML = `<div class="loading"><div class="spin"></div><span>${esc(t('reading'))}</span></div>`; go.disabled = true;
       let rows; fileName = String(file.name || '').slice(0, 120);
       try { rows = /\.csv$/i.test(file.name) || /csv/.test(file.type) ? X.parseCsv(await file.text()) : await DPExcel.readRows(await file.arrayBuffer()); checked = await X.checkYieldRows(rows || []); }
-      catch (e) { res.innerHTML = empty('alert', t('excelFail'), String(e.message || e)); return; }
+      catch (e) { res.innerHTML = e && e.code ? empty('alert', t('netErr')) : empty('alert', t('excelFail'), String(e.message || e)); return; }
       draw();
       if (res.scrollIntoView) res.scrollIntoView({block: 'start', behavior: 'smooth'});
     }

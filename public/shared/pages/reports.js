@@ -22,16 +22,32 @@
       const my = ++loadSeq;
       $('[data-body]', el).innerHTML = '<div class="loading"><div class="spin"></div></div>';
       const y = st.year, sites = App.mySites();
-      const [tasks, manual, seasonsArr] = await Promise.all([
-        DPStore.list('tasks', App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', `${y}-01-01`], ['date', '<=', `${y + 1}-03-31`]]}
-          : TaskOps.query(`${y}-01-01`, `${y + 1}-03-31`)).then(l => l.filter(x => x.type === 'tie' || x.type === 'harvest')),
+      const [manual, seasonsArr] = await Promise.all([
         DPStore.list('manualSeasons', {where: [['season', '>=', `${y}-0`], ['season', '<=', `${y}-9`]]}),
         Promise.all(sites.map(s => PC.seasons(s))),
       ]);
       const seasons = Object.fromEntries(sites.map((s, i) => [s, seasonsArr[i]]));
-      const trees = Object.fromEntries(await Promise.all(sites.map(async s => [s, await PC.trees(s)])));
+      // the server keeps tying and harvest per tree and month: a few records instead of every tree row (12-22 speed review)
+      PC.askYield();
+      const y2 = {}, slow = [];
+      const quick = Promise.all(sites.map(async s => {
+        const ss = seasons[s].filter(x => x.year === y), ms = ss.map(x => PC.seasonMonths(seasons[s], x));
+        if (!App.yieldReady || ms.includes(null)) { if (ss.length) slow.push(s); return; }
+        await Promise.all(ss.map(async (x, i) => {
+          const out = {}; (await Promise.all(ms[i].map(m => DPStore.get('yieldMonths', `${s}_${m}`)))).forEach(d => PC.addMonth(out, d));
+          for (const [tree, v] of Object.entries(out)) (y2[tree] = y2[tree] || {})[x.key] = v;
+        }));
+      }));
+      const [trees] = await Promise.all([Promise.all(sites.map(async s => [s, await PC.trees(s)])).then(Object.fromEntries), quick]);
+      // gardens whose months can't be used (two seasons in one month, or the server has not worked them out yet): from the rows
+      if (slow.length) {
+        const end = slow.flatMap(s => seasons[s].filter(x => x.year === y).map(x => x.end)).concat(`${y + 1}-03-31`).sort().pop();
+        const l = await DPStore.list('tasks', App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', `${y}-01-01`], ['date', '<=', end]]} : TaskOps.query(`${y}-01-01`, end));
+        const mine = l.filter(x => ['tie', 'harvest'].includes(x.type) && L.onSites(x, slow)).map(x => ({...x, entries: Object.fromEntries(Object.entries(x.entries || {}).filter(([, e]) => e.tree && slow.includes(L.siteOfTree(e.tree))))}));
+        Object.assign(y2, L.yieldByTree(mine, seasons));
+      }
       if (my !== loadSeq) return;
-      const y2 = L.yieldByTree(tasks.filter(x => L.onSites(x, sites)), seasons, manual.filter(m => sites.includes(m.site)));
+      for (const [tree, by] of Object.entries(L.yieldByTree([], seasons, manual.filter(m => sites.includes(m.site))))) y2[tree] = {...(y2[tree] || {}), ...by};
       // flatten to rows {tree, site, block, year, n, tied, harvested}
       const rows = [], tmap = {};
       sites.forEach(s => trees[s].forEach(tr => { tmap[tr.id] = tr; }));
@@ -106,50 +122,67 @@
     const sel = $('select[data-site]', el), ss = $('[data-season]', el), fi = $('[data-from]', el), ti = $('[data-to]', el);
     sel.value = st.site;
     sel.onchange = async () => { st.site = sel.value; st.season = ''; st.tab = ''; st.day = null; await pickSeasons(); load(); };
-    ss.onchange = () => { applyPeriod(ss.value); load(); };
+    let picked = false;   // the person chose a period (then an empty one is shown as empty)
+    ss.onchange = () => { picked = true; applyPeriod(ss.value); load(); };
     fi.onchange = ti.onchange = () => { st.season = 'custom'; ss.value = 'custom'; st.from = fi.value || ''; st.to = ti.value || today; if (st.from > st.to) [st.from, st.to] = [st.to, st.from]; load(); };
     $('[data-xp]', el).onclick = () => exportNow();
-    const PRESETS = () => [['y0', t('thisYear')], ['y1', t('lastYear')], ['d90', t('last90')], ['custom', t('customDates')]];
-    let pickSeq = 0;
+    const PRESETS = () => [...(lastR ? [['last', t('lastSeason')]] : []), ['y0', t('thisYear')], ['y1', t('lastYear')], ['d90', t('last90')], ['custom', t('customDates')]];
+    let pickSeq = 0, lastR = null;   // lastR: the newest season over all gardens
     async function pickSeasons() {
       const my = ++pickSeq, site = st.site;
       const got = site ? (await PC.seasons(site)).slice().reverse() : [];
+      // all gardens: the newest season first (the whole year reads every tree row of the year; it stays one tap away)
+      const newest = site ? [] : (await Promise.all(App.mySites().map(s => PC.seasons(s)))).map(l => l[l.length - 1]).filter(Boolean);
       if (my !== pickSeq) return;   // another garden was picked meanwhile
-      seasons = got;
+      seasons = got; lastR = null;
+      if (newest.length) {
+        const end = newest.map(x => x.end).sort().pop(), near = newest.filter(x => (Date.parse(end) - Date.parse(x.end)) / 864e5 <= (App.settings.seasonGapDays || 60));
+        lastR = {start: near.map(x => x.start).sort()[0], end};
+      }
       ss.innerHTML = seasons.map(x => `<option value="s:${esc(x.key)}">${esc(L.seasonLabel(x))} · ${esc(fmt.date(x.start))} – ${esc(fmt.date(x.end))}</option>`).join('') + PRESETS().map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
-      applyPeriod(seasons.length ? 's:' + seasons[0].key : 'y0');
+      applyPeriod(seasons.length ? 's:' + seasons[0].key : lastR ? 'last' : 'y0');
     }
     function applyPeriod(v) {
       st.season = v; ss.value = v; st.day = null;
       if (v.startsWith('s:')) { const x = seasons.find(z => z.key === v.slice(2)); if (x) { st.from = x.start; st.to = x.end < today ? x.end : today; } }
+      else if (v === 'last') { st.from = lastR.start; st.to = lastR.end < today ? lastR.end : today; }
       else if (v === 'y0') { st.from = `${y}-01-01`; st.to = today; }
       else if (v === 'y1') { st.from = `${y - 1}-01-01`; st.to = `${y - 1}-12-31`; }
       else if (v === 'd90') { st.from = DP.addDays(today, -89); st.to = today; }
       fi.value = st.from; ti.value = st.to;
     }
+    let stopLive = null, lastSig = '';
+    App.keep(() => { if (stopLive) stopLive(); });
     async function load() {
       const my = ++seq;   // a filter changed while loading: only the newest load draws
+      if (stopLive) stopLive(); stopLive = null; lastSig = '';
       $('[data-body]', el).innerHTML = '<div class="loading"><div class="spin"></div></div>';
+      const bad = e => { if (my !== seq) return; console.warn(e); $('[data-body]', el).innerHTML = `<div class="card">${empty('alert', t('netErr'))}</div>`; };
       try {
-        const sites = st.site ? [st.site] : App.mySites();
-        const q = App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', DP.addDays(st.from, -62)], ['date', '<=', st.to]]} : TaskOps.query(DP.addDays(st.from, -62), st.to);
-        const [tasks] = await Promise.all([DPStore.list('tasks', q), ...sites.map(async s2 => { trees[s2] = Object.fromEntries((await PC.trees(s2)).map(x => [x.id, x])); })]);
+        const sites = st.site ? [st.site] : App.mySites(), from = st.from, to = st.to;
+        await Promise.all(sites.map(async s2 => { trees[s2] = Object.fromEntries((await PC.trees(s2)).map(x => [x.id, x])); }));
         if (my !== seq) return;
-        const out = [];
-        for (const tk of tasks) {
-          if (tk.status === 'cancelled' || !['tie', 'harvest'].includes(tk.type) || !L.onSites(tk, sites)) continue;
-          for (const e of Object.values(tk.entries || {})) {
-            if (!e.tree || !(e.count > 0)) continue;
-            const d = e.date || tk.date; if (d < st.from || d > st.to) continue;
-            const es = L.taskSites(tk).length > 1 ? L.siteOfTree(e.tree) : tk.site;   // a task over several gardens: the tree's own garden
-            if (!sites.includes(es)) continue;
-            const tr = (trees[es] || {})[e.tree] || {};
-            out.push({tree: e.tree, site: es, block: tr.block || tk.block || '', date: d, type: tk.type, n: +e.count, by: tk.imported || e.imp ? '' : e.by || ''});
-          }
+        const q = App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', DP.addDays(from, -62)], ['date', '<=', to]]} : TaskOps.query(DP.addDays(from, -62), to);
+        // kept live: opening the page again, or another garden in the same period, reads nothing
+        stopLive = PC.liveTasks(q, tasks => { if (my !== seq || !el.isConnected) return; const out = rowsOf(tasks, sites), sig = JSON.stringify(out); if (sig === lastSig) return; lastSig = sig; rows = out;
+          if (!out.length && st.season === 'last' && !picked) { applyPeriod('y0'); setTimeout(load, 0); return; }   // the newest season has nothing in it (its work was cancelled): this year instead
+          draw(); }, bad);
+      } catch (e) { bad(e); }
+    }
+    function rowsOf(tasks, sites) {
+      const out = [];
+      for (const tk of tasks) {
+        if (tk.status === 'cancelled' || !['tie', 'harvest'].includes(tk.type) || !L.onSites(tk, sites)) continue;
+        for (const e of Object.values(tk.entries || {})) {
+          if (!e.tree || !(e.count > 0)) continue;
+          const d = e.date || tk.date; if (d < st.from || d > st.to) continue;
+          const es = L.taskSites(tk).length > 1 ? L.siteOfTree(e.tree) : tk.site;   // a task over several gardens: the tree's own garden
+          if (!sites.includes(es)) continue;
+          const tr = (trees[es] || {})[e.tree] || {};
+          out.push({tree: e.tree, site: es, block: tr.block || tk.block || '', date: d, type: tk.type, n: +e.count, by: tk.imported || e.imp ? '' : e.by || ''});
         }
-        rows = out;
-      } catch (e) { if (my !== seq) return; console.warn(e); $('[data-body]', el).innerHTML = `<div class="card">${empty('alert', t('netErr'))}</div>`; return; }
-      draw();
+      }
+      return out;
     }
     const agg = list => { const a = {pre: 0, post: 0}; for (const r of list) a[r.type === 'tie' ? 'pre' : 'post'] += r.n; return a; };
     const rate = a => a.pre ? Math.round(a.post / a.pre * 100) + '%' : '—';

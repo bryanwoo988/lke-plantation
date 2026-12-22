@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.98', date: '2026-12-23', items: {
+    'zh-Hans': ["「产量」页快很多：改用服务器算好的每月合计，不再每次把每一条收成重新读一遍，数字不变。", "「绑果对收成」先显示最近一季（今年、去年照样可以选）；看过一次后再打开，马上就出来。", "再次导入同一份历史产量文件时，检查快很多；撤销导入也少读很多资料。"],
+    'zh-Hant': ["「產量」頁快很多：改用服務器算好的每月合計，不再每次把每一條收成重新讀一遍，數字不變。", "「綁果對收成」先顯示最近一季（今年、去年照樣可以選）；看過一次後再打開，馬上就出來。", "再次導入同一份歷史產量文件時，檢查快很多；撤銷導入也少讀很多資料。"],
+    en: ["Yield opens much faster: it uses the monthly totals the server keeps instead of reading every harvest row each time. The numbers are the same.", "Pre-harvest vs post-harvest shows the newest season first (this year and last year can still be picked), and opens at once when you come back to it.", "Checking a past yield file you import again is much faster, and undoing an import reads far less."],
+    ms: ["Halaman hasil dibuka jauh lebih cepat: ia guna jumlah bulanan yang disimpan pelayan, bukan membaca setiap rekod tuaian setiap kali. Angkanya sama.", "Pra-tuai lwn pasca-tuai menunjukkan musim terkini dahulu (tahun ini dan tahun lepas masih boleh dipilih), dan terus terbuka apabila anda kembali.", "Semakan fail hasil lepas yang diimport semula jauh lebih cepat, dan membatalkan import membaca jauh lebih sedikit."],
+  }},
   {v: '1.4.97', date: '2026-12-22', items: {
     'zh-Hans': ["在「工作」选「全部」时，还没做完的工作（进行中、被退回、过期，以及能审核的人看到的待审核）固定放在最上面，截止日期近的排前面；已经做完的照旧按日期排在下面。"],
     'zh-Hant': ["在「工作」選「全部」時，還沒做完的工作（進行中、被退回、過期，以及能審覈的人看到的待審覈）固定放在最上面，截止日期近的排前面；已經做完的照舊按日期排在下面。"],

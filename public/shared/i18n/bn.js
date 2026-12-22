@@ -461,6 +461,7 @@ DP.words("bn", {
 "language": "ভাষা",
 "last90": "গত 90 দিন",
 "lastLogin": "শেষ লগইন",
+"lastSeason": "সর্বশেষ মৌসুম",
 "lastYear": "গত বছর",
 "lat": "অক্ষাংশ",
 "laterWork": "আসন্ন কাজ",

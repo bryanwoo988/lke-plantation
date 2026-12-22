@@ -131,6 +131,41 @@
     const d = await DPStore.get('siteDays', site);
     return L.seasonsFrom(Object.keys((d && d.days) || {}), App.settings.seasonGapDays);
   };
+  // tying and harvest per tree of one season, from the records the server keeps per garden and month (functions/yield.js).
+  // null: a month is shared with the season before or after (its days can't be told apart there), so the rows must be read.
+  C.seasonMonths = (seasons, s) => {
+    const i = seasons.indexOf(s), a = s.start.slice(0, 7), z = s.end.slice(0, 7), prev = seasons[i - 1], next = seasons[i + 1];
+    if ((prev && prev.end.slice(0, 7) === a) || (next && next.start.slice(0, 7) === z)) return null;
+    const out = [];
+    for (let m = a; m <= z; ) { out.push(m); const [y, n] = m.split('-').map(Number); m = n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, '0')}`; }
+    return out;
+  };
+  C.addMonth = (out, d) => {
+    for (const [f, k] of [['t', 'tied'], ['h', 'harvested']]) for (const [tr, n] of Object.entries((d && d[f]) || {})) if (+n > 0) (out[tr] = out[tr] || {tied: 0, harvested: 0})[k] += +n;
+    return out;
+  };
+  // once: the server works the months out (the app asks while they are missing or of an older kind)
+  C.askYield = () => { if (!App.yieldReady && App.isMgmt() && !C._yieldAsked) { C._yieldAsked = true; DP.callFn('rebuildYield', {}).catch(e => console.warn('rebuildYield', e)); } };
+
+  // ---------- tasks with their rows, read once and kept live while the app is open (opening the page again reads nothing) ----------
+  // the last two lists asked for are kept; cb gets the list now and after every change. Returns stop().
+  const LIVE = new Map();
+  C.liveTasks = (q, cb, onErr) => {
+    const key = App.user.uid + JSON.stringify(q);
+    let c = LIVE.get(key);
+    if (c) LIVE.delete(key);   // back to the newest place
+    else {
+      c = {list: null, subs: new Map(), un: () => {}};
+      const mine = c, off = e => { if (LIVE.get(key) === mine) LIVE.delete(key); mine.un(); mine.gone = true; mine.subs.forEach(f => f && f(e)); mine.subs.clear(); };
+      const got = l => { mine.list = l; mine.subs.forEach((e, f) => f(l)); };
+      mine.un = DPStore.watch('tasks', got, {...q, whole: true}, off);
+    }
+    LIVE.set(key, c);
+    c.subs.set(cb, onErr);
+    for (const [k, x] of LIVE) { if (LIVE.size <= 2) break; if (k !== key && !x.subs.size) { x.gone = true; x.un(); LIVE.delete(k); } }
+    if (c.list) cb(c.list);
+    const mine = c; return () => { mine.subs.delete(cb); };
+  };
   C.markDays = (site, dates) => { const days = {}; for (const d of dates) days[d] = DPStore.inc(1); if (dates.length) DPStore.set('siteDays', site, {days}); };
 
   // ---------- photos ----------

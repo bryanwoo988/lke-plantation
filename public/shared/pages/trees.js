@@ -40,15 +40,13 @@
         const sumM = () => {
           if (months.some(m => !(m in got))) return;
           const out = {};
-          for (const m of months) { const d = got[m]; if (!d) continue;
-            for (const [tr, n] of Object.entries(d.t || {})) if (+n > 0) (out[tr] = out[tr] || {tied: 0, harvested: 0}).tied += +n;
-            for (const [tr, n] of Object.entries(d.h || {})) if (+n > 0) (out[tr] = out[tr] || {tied: 0, harvested: 0}).harvested += +n; }
+          for (const m of months) PC.addMonth(out, got[m]);
           ctx.season = out; emit();
         };
         months.forEach(m => subs.push(DPStore.watchDoc('yieldMonths', `${site}_${m}`, d => { got[m] = d; sumM(); }, () => { got[m] = null; sumM(); })));
         return;
       }
-      if (!App.yieldReady && App.isMgmt() && !PC._yieldAsked) { PC._yieldAsked = true; DP.callFn('rebuildYield', {}).catch(e => console.warn('rebuildYield', e)); }   // once: the server works the months out
+      PC.askYield();
       // until then: this garden's tasks, and the tasks over several gardens with this one among them (only this garden's trees count)
       let one = [], many = [];
       const sum = () => {

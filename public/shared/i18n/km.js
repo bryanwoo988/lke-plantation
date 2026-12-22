@@ -461,6 +461,7 @@ DP.words("km", {
 "language": "ភាសា",
 "last90": "90 ថ្ងៃចុងក្រោយ",
 "lastLogin": "ចូលចុងក្រោយ",
+"lastSeason": "រដូវចុងក្រោយ",
 "lastYear": "ឆ្នាំមុន",
 "lat": "រយៈទទឹង",
 "laterWork": "ការងារខាងមុខ",

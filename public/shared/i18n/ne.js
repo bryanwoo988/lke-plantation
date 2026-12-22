@@ -461,6 +461,7 @@ DP.words("ne", {
 "language": "भाषा",
 "last90": "पछिल्लो 90 दिन",
 "lastLogin": "अन्तिम लगइन",
+"lastSeason": "पछिल्लो सिजन",
 "lastYear": "गत वर्ष",
 "lat": "अक्षांश",
 "laterWork": "आउँदै गरेको काम",

@@ -461,6 +461,7 @@ DP.words("id", {
 "language": "Bahasa",
 "last90": "90 hari terakhir",
 "lastLogin": "Terakhir masuk",
+"lastSeason": "Musim terbaru",
 "lastYear": "Tahun lalu",
 "lat": "Lintang",
 "laterWork": "Pekerjaan berikutnya",
