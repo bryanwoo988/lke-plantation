@@ -1,0 +1,26 @@
+name: Backup setup (turns backups on)
+# Run by hand once (Bryan said ok 12-22). Safe to run again: it only turns things on and makes the daily schedule if there is none.
+#   - point-in-time recovery: the database can be read as it was at any minute of the last 7 days
+#   - delete protection: the whole database cannot be deleted by mistake
+#   - a daily backup, each kept 14 days
+on: workflow_dispatch
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Recovery and delete protection
+        run: gcloud firestore databases update --database='(default)' --project lke-plantation --enable-pitr --delete-protection
+      - name: Daily backup, kept 14 days
+        run: |
+          n=$(gcloud firestore backups schedules list --database='(default)' --project lke-plantation --format='value(name)' | wc -l)
+          if [ "$n" -eq 0 ]; then
+            gcloud firestore backups schedules create --database='(default)' --project lke-plantation --recurrence=daily --retention=14d
+          else echo "a schedule is already there ($n)"; fi
+      - name: What is on now
+        run: |
+          gcloud firestore databases describe --database='(default)' --project lke-plantation --format='yaml(pointInTimeRecoveryEnablement,versionRetentionPeriod,deleteProtectionState,earliestVersionTime)'
+          gcloud firestore backups schedules list --database='(default)' --project lke-plantation
