@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.97', date: '2026-12-22', items: {
+    'zh-Hans': ["在「工作」选「全部」时，还没做完的工作（进行中、被退回、过期，以及能审核的人看到的待审核）固定放在最上面，截止日期近的排前面；已经做完的照旧按日期排在下面。"],
+    'zh-Hant': ["在「工作」選「全部」時，還沒做完的工作（進行中、被退回、過期，以及能審覈的人看到的待審覈）固定放在最上面，截止日期近的排前面；已經做完的照舊按日期排在下面。"],
+    en: ["In Work, with All chosen, work that is not finished yet (in progress, sent back, overdue, and waiting for a check for people who check work) now stays at the top, soonest due first; finished work is listed by day below as before."],
+    ms: ["Dalam Kerja, apabila Semua dipilih, kerja yang belum selesai (sedang dibuat, dipulangkan, lewat, dan menunggu semakan bagi yang menyemak) kini kekal di atas, tarikh akhir terdekat dahulu; kerja yang sudah selesai disenaraikan mengikut hari di bawah seperti biasa."],
+  }},
   {v: '1.4.96', date: '2026-12-21', items: {
     'zh-Hans': ["在「树」选了几棵树做批量设定（品种、种植日期、区块、状态）时，设定框里会列出选中的树编号和它们现在的资料，方便确认选对了。"],
     'zh-Hant': ["在「樹」選了幾棵樹做批量設定（品種、種植日期、區塊、狀態）時，設定框裏會列出選中的樹編號和它們現在的資料，方便確認選對了。"],
