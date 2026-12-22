@@ -881,6 +881,7 @@ DP.words("id", {
 "pin": "Sematkan",
 "pinSeeMap": "Lihat tempat di peta",
 "pinTop": "Sematkan di atas",
+"pinnedOpen": "Belum selesai",
 "pk_disease": "Penyakit",
 "pk_fruitDrop": "Buah rontok",
 "pk_other": "Lainnya",

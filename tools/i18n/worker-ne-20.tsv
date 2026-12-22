@@ -28,3 +28,4 @@ dupTaskAsk	{who} का लागि {b} मा {w} पहिले नै छ, 
 sendAnyway	तैपनि पठाउनुहोस्
 # 1.4.88
 noneStarted	अहिलेसम्म कसैले सुरु गरेको छैन
+pinnedOpen	अझै सकिएको छैन

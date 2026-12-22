@@ -881,6 +881,7 @@ DP.words("km", {
 "pin": "ខ្ទាស់",
 "pinSeeMap": "មើលទីតាំងលើផែនទី",
 "pinTop": "ខ្ទាស់នៅខាងលើ",
+"pinnedOpen": "មិនទាន់រួច",
 "pk_disease": "ជំងឺ",
 "pk_fruitDrop": "ផ្លែជ្រុះ",
 "pk_other": "ផ្សេងៗ",

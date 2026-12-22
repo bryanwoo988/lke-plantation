@@ -985,6 +985,7 @@ DP.words("ms", {
 "pin": "Pin",
 "pinSeeMap": "Lihat tempat di peta",
 "pinTop": "Pin di atas",
+"pinnedOpen": "Belum selesai",
 "pk_disease": "Penyakit",
 "pk_fruitDrop": "Buah gugur",
 "pk_other": "Lain-lain",

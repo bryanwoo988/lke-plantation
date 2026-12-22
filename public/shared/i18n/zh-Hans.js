@@ -985,6 +985,7 @@ DP.words("zh-Hans", {
 "pin": "置顶",
 "pinSeeMap": "在地图上看位置",
 "pinTop": "置顶",
+"pinnedOpen": "还没做完",
 "pk_disease": "病害",
 "pk_fruitDrop": "落果",
 "pk_other": "其他",

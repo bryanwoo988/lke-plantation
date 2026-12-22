@@ -881,6 +881,7 @@ DP.words("vi", {
 "pin": "Ghim",
 "pinSeeMap": "Xem vị trí trên bản đồ",
 "pinTop": "Ghim lên đầu",
+"pinnedOpen": "Chưa xong",
 "pk_disease": "Bệnh cây",
 "pk_fruitDrop": "Rụng trái",
 "pk_other": "Khác",

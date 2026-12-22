@@ -985,6 +985,7 @@ DP.words("zh-Hant", {
 "pin": "置頂",
 "pinSeeMap": "在地圖上看位置",
 "pinTop": "置頂",
+"pinnedOpen": "還沒做完",
 "pk_disease": "病害",
 "pk_fruitDrop": "落果",
 "pk_other": "其他",

@@ -985,6 +985,7 @@ DP.words("en", {
 "pin": "Pin",
 "pinSeeMap": "See the place on the map",
 "pinTop": "Pin to the top",
+"pinnedOpen": "Not finished yet",
 "pk_disease": "Disease",
 "pk_fruitDrop": "Fruit dropping",
 "pk_other": "Other",

@@ -881,6 +881,7 @@ DP.words("th", {
 "pin": "ปักหมุด",
 "pinSeeMap": "ดูตำแหน่งบนแผนที่",
 "pinTop": "ปักหมุดไว้บนสุด",
+"pinnedOpen": "ยังไม่เสร็จ",
 "pk_disease": "โรคพืช",
 "pk_fruitDrop": "ผลร่วง",
 "pk_other": "อื่น ๆ",

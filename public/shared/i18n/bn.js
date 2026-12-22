@@ -881,6 +881,7 @@ DP.words("bn", {
 "pin": "পিন",
 "pinSeeMap": "মানচিত্রে জায়গা দেখুন",
 "pinTop": "উপরে পিন করুন",
+"pinnedOpen": "এখনও শেষ হয়নি",
 "pk_disease": "রোগ",
 "pk_fruitDrop": "ফল ঝরে পড়া",
 "pk_other": "অন্যান্য",
