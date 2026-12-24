@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.4.99', date: '2026-12-24', items: {
+    'zh-Hans': ["修正：在 iPhone 上，底部的导航栏有时会不见（例如输入验证码登录后，或打字打到一半换了页面）。现在会自动回来。"],
+    'zh-Hant': ["修正：在 iPhone 上，底部的導航欄有時會不見（例如輸入驗證碼登錄後，或打字打到一半換了頁面）。現在會自動回來。"],
+    en: ["Fixed: on iPhone the bar at the bottom could stay away (for example after typing the code to sign in, or when the page changed while typing). It now comes back by itself."],
+    ms: ["Dibetulkan: pada iPhone, bar di bawah kadang-kadang hilang (contohnya selepas menaip kod untuk log masuk, atau apabila halaman bertukar semasa menaip). Kini ia kembali sendiri."],
+  }},
   {v: '1.4.98', date: '2026-12-23', items: {
     'zh-Hans': ["「产量」页快很多：改用服务器算好的每月合计，不再每次把每一条收成重新读一遍，数字不变。", "「绑果对收成」先显示最近一季（今年、去年照样可以选）；看过一次后再打开，马上就出来。", "再次导入同一份历史产量文件时，检查快很多；撤销导入也少读很多资料。"],
     'zh-Hant': ["「產量」頁快很多：改用服務器算好的每月合計，不再每次把每一條收成重新讀一遍，數字不變。", "「綁果對收成」先顯示最近一季（今年、去年照樣可以選）；看過一次後再打開，馬上就出來。", "再次導入同一份歷史產量文件時，檢查快很多；撤銷導入也少讀很多資料。"],
