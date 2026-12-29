@@ -29,3 +29,9 @@ dock_mine	My records	我的记录	Rekod saya
 noneStarted	Nobody has started yet	还没有人开始	Belum ada yang mula
 pinnedOpen	Not finished yet	还没做完	Belum selesai
 lastSeason	Newest season	最近一季	Musim terkini
+# 1.5.0: the talks under all tasks, for management
+dmTab	Private chats	私聊	Sembang peribadi
+taskTalks	Task talks	任务对话	Perbualan tugas
+taskTalksLead	The talk under every task, newest first. Tap one to read it all or reply.	所有任务里的对话，最新的在上面。点进去可以看全部，也可以回复。	Perbualan di bawah setiap tugas, yang terbaru di atas. Tekan untuk baca semua atau balas.
+taskTalksFind	Search task, person or words	搜索任务、人名或内容	Cari tugas, nama atau perkataan
+taskTalksNone	Nothing found in the messages shown. “Show more” looks further back.	在已显示的留言里找不到。按「显示更多」可以找更早的。	Tiada dalam mesej yang dipaparkan. Tekan “Tunjuk lagi” untuk mesej lebih lama.

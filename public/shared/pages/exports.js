@@ -21,7 +21,7 @@
   function saveBlob(name, blob) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 300000);   // kept a while: the iPhone asks first, and the file is only read after the answer
   }
   X.csv = (name, rows) => saveBlob(name, new Blob([X.csvText(rows)], {type: 'text/csv;charset=utf-8'}));
   // sheets: [{name, rows, widths, red: [[row, col]], headRow}]; csvRows: the flat table for CSV

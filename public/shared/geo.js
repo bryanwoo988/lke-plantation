@@ -98,7 +98,8 @@
   }
 
   // ---------- writing KML ----------
-  const x = s => String(s ?? '').replace(/[<>&'"]/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'})[c]);
+  // hidden control letters (pasted into a note) are not allowed in this kind of file: Google Earth would refuse it
+  const x = s => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[<>&'"]/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'})[c]);
   const fix = n => Math.round(n * 1e7) / 1e7;
   // #rrggbb -> KML aabbggrr
   const kcol = (hex, a = 'ff') => { const h = /^#?([0-9a-f]{6})$/i.exec(hex || '') ? hex.replace('#', '') : '2fae6f'; return a + h.slice(4, 6) + h.slice(2, 4) + h.slice(0, 2); };
@@ -117,7 +118,7 @@
   function download(name, str) {
     const url = URL.createObjectURL(new Blob([str], {type: 'application/vnd.google-earth.kml+xml'}));
     const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 300000);   // kept a while: the iPhone asks first, and the file is only read after the answer
   }
 
   window.DPGeo = {read, isMapFile, readKml, readGpx, readGeoJson, kmlFromZip, kml, download, ACCEPT: '.kml,.kmz,.gpx,.geojson,.json'};

@@ -133,12 +133,22 @@
   }
   const readTreeRows = (rows, name = 'CSV') => readGrids([{name, g: gridOfRows(rows)}]);
 
+  // A sheet's name as Excel takes it: no * ? : / \\ [ ], no quote at the ends, 31 letters at most, each name once in a file
+  // (a garden called "A/B", or two gardens with the same name, made the whole export fail)
+  const sheetName = (wb, v) => {
+    const base = String(v ?? '').replace(/[*?:/\\[\]\u0000-\u001f]+/g, '-').trim().slice(0, 31).replace(/^'+|'+$/g, '').trim() || 'Sheet';
+    const used = new Set(wb.worksheets.map(w => w.name.toLowerCase()));
+    const free = n => !used.has(n.toLowerCase()) && n.toLowerCase() !== 'history';   // Excel keeps "History" for itself
+    let n = base; for (let i = 2; !free(n); i++) n = base.slice(0, 31 - String(i).length - 3) + ` (${i})`;
+    return n;
+  };
+
   // Writes an Excel file from sheets [{name, rows: [[...]], widths}] and downloads it.
   async function download(filename, sheets) {
     const ExcelJS = await lib();
     const wb = new ExcelJS.Workbook();
     for (const sh of sheets) {
-      const ws = wb.addWorksheet(String(sh.name).slice(0, 31));
+      const ws = wb.addWorksheet(sheetName(wb, sh.name));
       const hr = sh.headRow || 0;
       sh.rows.forEach((r, i) => {
         const row = ws.addRow(r);
@@ -154,7 +164,7 @@
     const buf = await wb.xlsx.writeBuffer();
     const url = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 300000);   // kept a while: the iPhone asks first, and the file is only read after the answer
   }
 
   // A workbook drawn by the caller (fills, merges, notes...): fill(wb, ExcelJS) adds the sheets, then it downloads.
@@ -165,7 +175,7 @@
     const buf = await wb.xlsx.writeBuffer();
     const url = URL.createObjectURL(new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 300000);   // kept a while: the iPhone asks first, and the file is only read after the answer
   }
 
   // first sheet as plain rows: [[cell, ...], ...] (empty rows dropped, dates stay Date objects)

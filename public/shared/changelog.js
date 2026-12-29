@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.5.0', date: '2026-12-29', items: {
+    'zh-Hans': ["管理层：右上角的「消息」多了「任务对话」，所有任务里的聊天都集中在这里，最新的在上面，可以搜索，点进去看全部或回复。私聊还是只有两个人自己看得到。", "导出资料：每一种 Excel 和 CSV 都检查过。修正：园地名称有 / : [ ] 这类符号，或两个园地同名时，树的 Excel 会导出不了。"],
+    'zh-Hant': ["管理層：右上角的「消息」多了「任務對話」，所有任務裏的聊天都集中在這裏，最新的在上面，可以搜索，點進去看全部或回覆。私聊還是只有兩個人自己看得到。", "導出資料：每一種 Excel 和 CSV 都檢查過。修正：園地名稱有 / : [ ] 這類符號，或兩個園地同名時，樹的 Excel 會導出不了。"],
+    en: ["Management: Messages (top right) has a new tab, Task talks: the talk under every task in one place, newest first, with search. Tap one to read it all or reply. Private chats can still be read only by the two people in them.", "Exports: every Excel and CSV was checked. Fixed: the trees Excel failed when a garden's name had signs like / : [ ], or when two gardens had the same name."],
+    ms: ["Pengurusan: Mesej (atas kanan) ada tab baharu, Perbualan tugas: perbualan di bawah setiap tugas di satu tempat, yang terbaru di atas, boleh dicari. Tekan untuk baca semua atau balas. Sembang peribadi masih hanya boleh dibaca oleh dua orang itu.", "Eksport: setiap Excel dan CSV telah diperiksa. Dibetulkan: Excel pokok gagal apabila nama tapak ada tanda seperti / : [ ], atau dua tapak mempunyai nama yang sama."],
+  }},
   {v: '1.4.99', date: '2026-12-24', items: {
     'zh-Hans': ["修正：在 iPhone 上，底部的导航栏有时会不见（例如输入验证码登录后，或打字打到一半换了页面）。现在会自动回来。"],
     'zh-Hant': ["修正：在 iPhone 上，底部的導航欄有時會不見（例如輸入驗證碼登錄後，或打字打到一半換了頁面）。現在會自動回來。"],
