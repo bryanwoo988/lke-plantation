@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.5.5', date: '2026-12-31', items: {
+    'zh-Hans': ["修正：填雨量时拍的照片和影片现在传得上去了。跟数字一样，只有在「设定」里打开了填雨量的人才能传。"],
+    'zh-Hant': ["修正：填雨量時拍的照片和影片現在傳得上去了。跟數字一樣，只有在「設定」裏打開了填雨量的人才能傳。"],
+    en: ["Fixed: photos and videos taken with a rain gauge reading now upload. As with the figure, only people switched on for rain gauge readings in Settings can add them."],
+    ms: ["Dibetulkan: gambar dan video bersama bacaan tolok hujan kini boleh dimuat naik. Sama seperti angkanya, hanya orang yang dibuka untuk bacaan tolok hujan dalam Tetapan boleh menambahnya."],
+  }},
   {v: '1.5.4', date: '2026-12-31', items: {
     'zh-Hans': ["产量：多了「季节」图，一行一个园地，横的是月份。浅色斜线是绑果期（第一天绑果到第一天采收），深色是采收期（第一天采收到最后一天采收）。点一季看日期、绑了多少、收了多少。图旁边的 i 说明怎么看，图下面一直有图例。", "分季：绑果后等果熟的那段时间不再把一季切成两季（最多等 180 天）。地图、树和产量都用同一个算法。", "新的「天气」页：看每个园地接下来 7 天和以前的雨量、气温、下雨天数，可以导出 Excel 或 CSV。数据来自 Open-Meteo，每个数字都写明是量的、估的还是预报。", "新的「填雨量」：在园里量雨量筒后填进去，可以加照片或影片。一开始只有超级管理员有，在「设定」里一个一个打开。", "树编号旁边多了拍照按钮：拍号码牌就能填树编号，没有信号也能用。一开始只有超级管理员有，在「设定」里一个一个打开。"],
     'zh-Hant': ["產量：多了「季節」圖，一行一個園地，橫的是月份。淺色斜線是綁果期（第一天綁果到第一天採收），深色是採收期（第一天採收到最後一天採收）。點一季看日期、綁了多少、收了多少。圖旁邊的 i 說明怎麼看，圖下面一直有圖例。", "分季：綁果後等果熟的那段時間不再把一季切成兩季（最多等 180 天）。地圖、樹和產量都用同一個算法。", "新的「天氣」頁：看每個園地接下來 7 天和以前的雨量、氣溫、下雨天數，可以導出 Excel 或 CSV。數據來自 Open-Meteo，每個數字都寫明是量的、估的還是預報。", "新的「填雨量」：在園裏量雨量筒後填進去，可以加照片或影片。一開始只有超級管理員有，在「設定」裏一個一個打開。", "樹編號旁邊多了拍照按鈕：拍號碼牌就能填樹編號，沒有信號也能用。一開始只有超級管理員有，在「設定」裏一個一個打開。"],

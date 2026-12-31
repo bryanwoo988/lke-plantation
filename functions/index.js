@@ -18,6 +18,7 @@ initializeApp();
 const db = getFirestore();
 const N = require('./notify.js')({db, FieldValue, getMessaging});
 const Y = require('./yield.js')({db, FieldValue});
+const RC = require('./rainclaims.js')({db, getAuth});
 const ST = require('./stock.js')({db, FieldValue});
 setGlobalOptions({region: 'asia-southeast1', maxInstances: 5});
 
@@ -333,6 +334,12 @@ const both = ev => [ev.params.id, ev.data.before.exists ? ev.data.before.data() 
 exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => { const [id, b, a] = both(ev); return Promise.all([N.onTask(id, b, a), N.translateNote(id, b, a), Y.onTask(id, b, a)]); });
 // tying and harvest per tree and month, for the map (yield.js)
 exports.yieldRows = onDocumentWritten('taskEntries/{id}', ev => { const [, b, a] = both(ev); return Y.onEntry(b, a); });
+// who may put photos and videos with a rain gauge reading: written onto each person's sign-in (rainclaims.js)
+exports.rainClaimsList = onDocumentWritten('access/rainLog', ev => { const [, b, a] = both(ev); return RC.onAccess(b, a); });
+exports.rainClaim = onCall({timeoutSeconds: 30}, async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'login');
+  return {rain: await RC.set(req.auth.uid)};
+});
 exports.rebuildYield = onCall({timeoutSeconds: 300, memory: '512MiB', maxInstances: 1}, async req => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'login');
   const me = (await db.doc(`users/${req.auth.uid}`).get()).data();

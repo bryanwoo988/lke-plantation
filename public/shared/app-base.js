@@ -426,6 +426,22 @@
     for (const id of want) if (!phoneOne[id]) phoneOne[id] = DPStore.watchDoc('contacts', id, x => { const p = x && x.phone || ''; if ((phones[id] || '') === p) return; if (p) phones[id] = p; else delete phones[id]; phoneChanged(); });
   }
   App.phonesAgain = watchPhones;
+  // 填雨量 photos and videos: the storage rules go by a mark on the sign-in that the server writes from the list (functions/rainclaims.js).
+  // When the list and the mark differ (just switched on or off, or the mark is not there yet), ask the server, then take a fresh sign-in.
+  let rainBusy = false, rainTried = '';
+  async function rainMark() {
+    if (DP.demo || rainBusy || !App.user || !App.feat || !DP.auth || !DP.auth.currentUser || navigator.onLine === false) return;
+    const want = App.feat('rainLog'), key = (DP.auth.currentUser.uid || '') + want;
+    try {
+      const r = await DP.auth.currentUser.getIdTokenResult();
+      if ((r.claims.rain === true) === want || rainTried === key) return;
+      rainBusy = true; rainTried = key;
+      await DP.callFn('rainClaim', {});
+      await DP.auth.currentUser.getIdToken(true);
+    } catch (e) { console.warn('rainClaim', e && e.message); rainTried = ''; }
+    finally { rainBusy = false; }
+  }
+  addEventListener('online', () => rainMark());
   function startData(done) {
     stopData();
     let need = 3; const ok = () => { if (--need === 0) done(); };
@@ -448,7 +464,7 @@
       first('s'); emit();
     }));
     App.access = {};
-    unsubs.push(DPStore.watch('access', l => { App.access = Object.fromEntries(l.map(x => [x.id, x])); emit(); dispatchEvent(new Event('dp-access')); }, null, () => {}));
+    unsubs.push(DPStore.watch('access', l => { App.access = Object.fromEntries(l.map(x => [x.id, x])); emit(); dispatchEvent(new Event('dp-access')); rainMark(); }, null, () => {}));
     unsubs.push(DPStore.watch('sites', l => {
       const had = (App.sites || []).length, seen = !!once.sites;
       App.sites = l.filter(x => !x.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.id.localeCompare(b.id)); first('sites'); emit();

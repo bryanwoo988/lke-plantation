@@ -4,11 +4,13 @@ import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
 import {readFileSync} from 'node:fs';
 const env = await initializeTestEnvironment({projectId: 'demo-lke', firestore: {rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080}, storage: {rules: readFileSync('storage.rules', 'utf8'), host: '127.0.0.1', port: 9199}});
 const people = {boss: {role: 'superadmin'}, boss2: {role: 'superadmin'}, mg: {role: 'management'}, mgOn: {role: 'management'}, w1: {role: 'worker'}, wOn: {role: 'worker'}, wOn2: {role: 'worker'}, gone: {role: 'worker', active: false}};
-const list = on => env.withSecurityRulesDisabled(c => c.firestore().doc('access/rainLog').set({on}));
+let cur = {};   // the list as it stands; the storage rules read the server's mark on the sign-in, worked out the same way as functions/rainclaims.js
+const list = on => { cur = on; return env.withSecurityRulesDisabled(c => c.firestore().doc('access/rainLog').set({on})); };
+const mark = u => { const p = people[u]; if (!p || p.active === false) return false; return typeof cur[u] === 'boolean' ? cur[u] : p.role === 'superadmin'; };
 await env.withSecurityRulesDisabled(async c => { for (const [id, u] of Object.entries(people)) await c.firestore().doc(`users/${id}`).set({active: true, sites: [], ...u, name: id}); });
 let bad = 0;
 const step = async (name, want, f) => { let ok, why = ''; try { await f(); ok = true; } catch (e) { ok = false; why = String((e && e.code) || e).slice(0, 60); } const pass = ok === want; if (!pass) bad++; console.log(pass ? 'OK  ' : 'FAIL', name, '->', ok ? 'allowed' : 'denied ' + why); };
-const fs = u => (u ? env.authenticatedContext(u) : env.unauthenticatedContext()).firestore(), st = u => (u ? env.authenticatedContext(u) : env.unauthenticatedContext()).storage();
+const fs = u => (u ? env.authenticatedContext(u) : env.unauthenticatedContext()).firestore(), st = u => (u ? env.authenticatedContext(u, {rain: mark(u)}) : env.unauthenticatedContext()).storage();
 const rec = (u, x = {}) => ({site: 'S1', d: '2026-12-31', sd: 'S1_2026-12-31', at: Date.now() - 6e4, mm: 12.5, gps: null, how: 'gps', emptied: false, by: u, byName: u, createdAt: 1, createdBy: u, updatedAt: 1, updatedBy: u, ...x});
 const make = (u, id, x) => fs(u).doc('rains/' + id).set(rec(u, x), {merge: true}), upd = (u, id, x) => fs(u).doc('rains/' + id).set({...x, updatedAt: 2, updatedBy: u}, {merge: true});
 const pic = new Uint8Array([255, 216, 255, 224]), put = (u, p, type) => st(u).ref(p).put(pic, {contentType: type}).then(x => x);
@@ -53,7 +55,9 @@ await step('switched-off super admin photo', false, () => put('boss2', 'photos/2
 await step('switched-off worker task photo still works', true, () => put('w1', 'photos/2026/tasks/t1/p.jpg', 'image/jpeg'));
 await step('switched-off worker talk video still works', true, () => put('w1', 'videos/2026/taskMsgs/t1/v.mp4', 'video/mp4'));
 await step('a file that is no picture', false, () => put('wOn', 'photos/2026/rains/r1/x.jpg', 'text/plain'));
-await env.withSecurityRulesDisabled(c => c.firestore().doc('access/rainLog').set({on: {wOn: false}}));
+await list({wOn: false});
+await step('switched off again: his photo is refused', false, () => put('wOn', 'photos/2026/rains/r1/z.jpg', 'image/jpeg'));
+await step('a sign-in with no mark: rain photo refused', false, () => env.authenticatedContext('wOn2').storage().ref('photos/2026/rains/r1/n.jpg').put(pic, {contentType: 'image/jpeg'}));
 await step('photo link of his own reading, after he was switched off', true, () => upd('wOn', 'r1', {photos: {p: {url: 'u'}}}));
 await step('figure of his own reading, after he was switched off', false, () => upd('wOn', 'r1', {mm: 3}));
 for (const c of ['weather/S1', 'weatherYears/S1_2026']) { await step(`super admin writes ${c}`, false, () => fs('boss').doc(c).set({r: '1'})); await step(`worker reads ${c}`, true, () => fs('w1').doc(c).get()); await step(`nobody signed in reads ${c}`, false, () => fs('').doc(c).get()); }

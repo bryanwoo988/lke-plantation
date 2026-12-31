@@ -3,11 +3,10 @@ rules_version = '2';
 // The app shrinks every photo before upload; anything that isn't a picture or is over 5 MB is refused.
 service firebase.storage {
   match /b/{bucket}/o {
-    // photos and videos of rain gauge readings: only people the Super Admin switched on (access/rainLog, the same list as in firestore.rules)
+    // photos and videos of rain gauge readings: only people the Super Admin switched on (access/rainLog, the same list as in firestore.rules).
+    // The server writes that answer onto each person's sign-in (functions/rainclaims.js), so these rules need not read the database.
     function rainOn() {
-      let on = firestore.exists(/databases/(default)/documents/access/rainLog) ? firestore.get(/databases/(default)/documents/access/rainLog).data.get('on', {}) : {};
-      return on.get(request.auth.uid, false) == true ||
-        (!(request.auth.uid in on) && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'superadmin');
+      return request.auth.token.get('rain', false) == true;
     }
     match /photos/{year}/{col}/{rec}/{file} {
       allow read: if request.auth != null;

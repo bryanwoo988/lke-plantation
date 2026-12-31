@@ -19,4 +19,5 @@ jobs:
         with:
           node-version: 22
       - run: node tools/check/weather-test.js
+      - run: node tools/check/rainclaims-test.js
       - run: node tools/check/weather-live.js
