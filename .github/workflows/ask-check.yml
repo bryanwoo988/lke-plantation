@@ -1,0 +1,31 @@
+name: 问我 check (read-only)
+# Only looks: may the deploy account switch on Google's AI and give the functions the permission to use it, and is it on yet.
+# Turns nothing on, changes nothing, asks the AI nothing. Prints yes / no only.
+on:
+  push:
+    branches: [ask-me]
+    paths: ['.github/workflows/ask-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: What the deploy account may do
+        run: |
+          P=lke-plantation; T=$(gcloud auth print-access-token)
+          ask() { curl -sS -X POST "https://cloudresourcemanager.googleapis.com/v1/projects/$P:testIamPermissions" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
+            -d '{"permissions":["serviceusage.services.enable","serviceusage.services.get","resourcemanager.projects.getIamPolicy","resourcemanager.projects.setIamPolicy","aiplatform.endpoints.predict"]}'; }
+          R=$(ask); echo "$R" | jq -e '.error' >/dev/null 2>&1 && echo "check refused: $(echo "$R" | jq -r '.error.status')"
+          for p in serviceusage.services.enable serviceusage.services.get resourcemanager.projects.getIamPolicy resourcemanager.projects.setIamPolicy aiplatform.endpoints.predict; do
+            echo "$R" | jq -e --arg p "$p" '(.permissions // []) | index($p)' >/dev/null && echo "$p: yes" || echo "$p: no"; done
+          echo "--- is Google's AI switched on"
+          S=$(curl -sS "https://serviceusage.googleapis.com/v1/projects/$P/services/aiplatform.googleapis.com" -H "Authorization: Bearer $T"); echo "$S" | jq -r '.state // .error.status'
+          echo "--- may the functions' account already use it"
+          N=$(gcloud projects describe $P --format='value(projectNumber)')
+          gcloud projects get-iam-policy $P --flatten=bindings --filter="bindings.members:$N-compute@developer.gserviceaccount.com" --format='value(bindings.role)' 2>/dev/null | grep -E 'roles/(editor|owner|aiplatform\.[a-zA-Z]+)$' || echo "no such role seen"
