@@ -206,6 +206,98 @@
     box.addEventListener('click', e => { if (swallow || drag) { e.preventDefault(); e.stopPropagation(); } }, true);
   }
 
+  // A row of chips that scrolls sideways and can be put in order (the map's gardens):
+  // finger: hold a chip still for a moment, then drag; a finger that moves first just scrolls the row.
+  // mouse: press a chip and move it. The chip follows the pointer, the others slide out of the way,
+  // and the row scrolls by itself when the chip is held near either end. A plain tap still picks the chip.
+  // done(keys) gets the chips' keys in their new order, only when the order changed; nothing is saved here.
+  function dragRow(box, {key = c => c.dataset.s, done, skip = c => !c.dataset.s} = {}) {
+    const chips = () => [...box.children].filter(c => c.classList.contains('chip'));
+    const movable = () => chips().filter(c => !skip(c));
+    if (movable().length < 2) return;
+    box.classList.add('sortable', 'rowsort');
+    let drag = null, cand = null, timer = null, sx = 0, sy = 0, px = 0, grab = 0, pid = null, raf = 0, before = '', swallow = false;
+    const keys = () => movable().map(key);
+    const place = () => {   // keep the dragged chip under the pointer
+      if (!drag) return;
+      const br = box.getBoundingClientRect(), x = px - br.left + box.scrollLeft - grab;
+      drag.style.setProperty('--tx', (x - drag.offsetLeft) + 'px');
+    };
+    const reorder = () => {
+      if (!drag) return;
+      const br = box.getBoundingClientRect(), cx = px - br.left + box.scrollLeft - grab + drag.offsetWidth / 2;
+      const others = movable().filter(c => c !== drag);
+      let at = others.findIndex(c => cx < c.offsetLeft + c.offsetWidth / 2);
+      const target = at < 0 ? null : others[at];
+      const nowNext = (() => { let n = drag.nextElementSibling; while (n && (!n.classList.contains('chip') || skip(n))) n = n.nextElementSibling; return n; })();
+      if (target === nowNext) return;
+      if (!target) { const last = others[others.length - 1]; if (last && last.nextElementSibling === drag) return; }
+      // slide the others smoothly (they move in the page at once, then glide from where they were)
+      const was = new Map(others.map(c => [c, c.offsetLeft]));
+      if (target) box.insertBefore(drag, target); else { const last = others[others.length - 1]; box.insertBefore(drag, last.nextSibling); }
+      others.forEach(c => {
+        const d = was.get(c) - c.offsetLeft; if (!d) return;
+        c.style.transition = 'none'; c.style.transform = `translateX(${d}px)`;
+        c.getBoundingClientRect();   // apply before gliding
+        c.style.transition = ''; c.style.transform = '';
+      });
+      place();
+      try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) { /* no vibration */ }
+    };
+    const loop = () => {   // near either end the row scrolls by itself
+      if (!drag) return;
+      const br = box.getBoundingClientRect(), edge = Math.min(56, br.width / 5);
+      let v = 0;
+      if (px < br.left + edge) v = -Math.ceil(14 * (1 - (px - br.left) / edge));
+      else if (px > br.right - edge) v = Math.ceil(14 * (1 - (br.right - px) / edge));
+      if (v) { const s0 = box.scrollLeft; box.scrollLeft = Math.max(0, Math.min(box.scrollWidth - box.clientWidth, s0 + v)); if (box.scrollLeft !== s0) { reorder(); place(); } }
+      raf = requestAnimationFrame(loop);
+    };
+    const start = c => {
+      drag = c; cand = null; before = keys().join('|');
+      grab = px - c.getBoundingClientRect().left;
+      c.style.setProperty('--tx', '0px'); c.classList.add('dragging'); box.classList.add('sorting');
+      try { box.setPointerCapture(pid); } catch (e) { /* not captured: moves still come while over the row */ }
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* no vibration */ }
+      raf = requestAnimationFrame(loop);
+    };
+    const stop = () => {
+      clearTimeout(timer); timer = null; cand = null; cancelAnimationFrame(raf);
+      if (!drag) return;
+      const c = drag; drag = null;
+      // glide the chip into its place, then tidy up
+      c.classList.add('settle'); c.style.setProperty('--tx', '0px');
+      setTimeout(() => { c.classList.remove('dragging', 'settle'); c.style.removeProperty('--tx'); }, 180);
+      box.classList.remove('sorting'); swallow = true; setTimeout(() => { swallow = false; }, 400);
+      try { box.releasePointerCapture(pid); } catch (e) { /* already released */ }
+      const now = keys();
+      if (now.join('|') !== before && done) done(now);
+    };
+    box.addEventListener('pointerdown', e => {
+      const c = e.target.closest('.chip');
+      if (drag || !c || c.parentNode !== box || skip(c) || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      sx = px = e.clientX; sy = e.clientY; cand = c; pid = e.pointerId; clearTimeout(timer);
+      if (e.pointerType !== 'mouse') timer = setTimeout(() => { if (cand === c) start(c); }, 380);
+    });
+    box.addEventListener('pointermove', e => {
+      if (e.pointerId !== pid) return;
+      px = e.clientX;
+      if (!drag) {
+        if (!cand || Math.hypot(e.clientX - sx, e.clientY - sy) < 8) return;
+        if (e.pointerType === 'mouse') start(cand); else { clearTimeout(timer); cand = null; return; }   // a finger that moves before the hold is a scroll
+      }
+      e.preventDefault(); reorder(); place();
+    });
+    box.addEventListener('pointerup', e => { if (e.pointerId === pid) stop(); });
+    box.addEventListener('pointercancel', e => { if (e.pointerId === pid) stop(); });
+    box.addEventListener('lostpointercapture', e => { if (drag && e.pointerId === pid) stop(); });
+    box.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, {passive: false});
+    box.addEventListener('contextmenu', e => { if (drag || timer) e.preventDefault(); });
+    box.addEventListener('dragstart', e => e.preventDefault());
+    box.addEventListener('click', e => { if (swallow || drag) { e.preventDefault(); e.stopPropagation(); } }, true);
+    return {busy: () => !!drag || !!timer};
+  }
+
   // Bottom sheet on phones, centred dialog on larger screens. Returns {el, close, q}.
   function sheet({title, sub = '', body = '', foot = '', wide = false, onClose}) {
     const d = document.createElement('dialog'); d.className = 'sheet' + (wide ? ' wide' : '');
@@ -529,5 +621,5 @@
     };
   }
   function themeSheet() { const s = sheet({title: t('appearance'), body: themePicker()}); bindThemePicker(s.el); return s; }
-  window.DPUI = {themePicker, bindThemePicker, themeSheet, icon, LOGO, fmt, av, roleName, pill, empty, toast, miss, sortChips, sheet, ask, menu, langMenu, loginScreen, shell, mtitle, refreshBtn, hash};
+  window.DPUI = {themePicker, bindThemePicker, themeSheet, icon, LOGO, fmt, av, roleName, pill, empty, toast, miss, sortChips, dragRow, sheet, ask, menu, langMenu, loginScreen, shell, mtitle, refreshBtn, hash};
 })();

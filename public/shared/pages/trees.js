@@ -98,7 +98,7 @@
     let site = p.site || App.site(); let ctx = {}, trees = [], m = null, loaded = false, panelOpen = innerWidth >= 1100;
     const canEdit = App.can('trees');
     el.innerHTML = `<div class="mapwrap"><div class="mapbox" data-map></div>
-      <div class="mapfloat">${App.siteChips(site)}</div>
+      <div class="mapfloat">${App.siteChips(site, {mine: true})}</div>
       <aside class="mapside ${panelOpen ? 'open' : ''}" data-side></aside>
       <button class="mapsidebtn iconbtn" data-toggle title="${esc(t('blocks'))}">${icon('layers')}</button>
       ${App.isManager() ? `<button class="mapsidebtn iconbtn mapwkbtn" data-wk title="${esc(t('mapWk'))}" aria-label="${esc(t('mapWk'))}">${icon('users')}</button><div class="mapwk" data-wkbox hidden></div>` : ''}</div>`;
@@ -141,6 +141,14 @@
     // on phones the panel covers the map, so a tap on the map closes it
     m.map.on('click', () => { if (panelOpen && innerWidth < 1100) setPanel(false); });
     PC.wireSite(el, s => goSite(s));
+    // the garden row: hold a garden and drag it; the order is this person's own, on all their devices
+    const row = $('[data-sitechips]', el);
+    const rowDrag = row && DPUI.dragRow(row, {done: l => { App.saveSiteOrder(l); toast(t('siteOrderSaved')); }});
+    const putOrder = () => {
+      if (!row || (rowDrag && rowDrag.busy())) return;
+      App.orderSites(App.mySites()).forEach(id => { const b = [...row.children].find(c => c.dataset.s === id); if (b) row.appendChild(b); });
+    };
+    if (row) App.keep(DPStore.watchDoc('prefs', App.user.uid, d => { if (d && App.keepSiteOrder(d.siteOrder)) putOrder(); }, () => {}));
     let first = true, stopT = null;
     function load(fit) {
       first = fit; const known = PC.treesNow(site); trees = known || [];

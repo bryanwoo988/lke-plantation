@@ -35,3 +35,5 @@ taskTalks	Obrolan tugas
 taskTalksLead	Obrolan di setiap tugas, terbaru di atas. Ketuk untuk membaca semua atau membalas.
 taskTalksFind	Cari tugas, nama, atau kata
 taskTalksNone	Tidak ditemukan di pesan yang tampil. Ketuk “Tampilkan lagi” untuk pesan lebih lama.
+siteDragHint	Tekan lama kebun lalu geser untuk mengubah urutan
+siteOrderSaved	Urutan kebun disimpan di semua perangkat Anda

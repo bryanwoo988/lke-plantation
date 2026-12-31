@@ -925,6 +925,8 @@ dialog.viewer::backdrop{background:transparent}
 @media (max-width:700px){.mapside{left:10px;right:10px;width:auto;top:auto;bottom:80px;max-height:60%}}
 /* with the side panel open on a wide screen, the lock / my-location / fit buttons move to its left instead of hiding under it */
 @media (min-width:701px){.mapwrap:has(>.mapside.open) .maplayers{right:348px}}
+/* the garden row stops before the open block panel, so no garden hides behind it */
+@media (min-width:701px){.mapwrap:has(>.mapside.open) .mapfloat{right:348px}}
 .mapbox.mini{height:220px;min-height:0;border-radius:0}
 .mapbox.dashmap{height:320px;min-height:0;margin-bottom:10px}
 .mapbox.drawing .leaflet-container{cursor:crosshair}
@@ -966,7 +968,7 @@ dialog.viewer::backdrop{background:transparent}
 .dash.editing [data-move]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .dash.editing .grip{display:inline-grid;place-items:center;color:var(--ink-3);margin-right:2px}
 .dash.moving [data-move]{cursor:grabbing}
-.wcard.dragging{opacity:.55;outline-color:var(--accent);box-shadow:var(--shadow-lg);z-index:3}
+.wcard.dragging{opacity:.55;outline-color:var(--accent);box-shadow:var(--shadow);z-index:3}
 .wcard.resizing{outline-color:var(--accent);z-index:3;transition:none}
 .wr{position:absolute;z-index:4;touch-action:none}
 .wr-e{top:12px;right:-6px;bottom:22px;width:14px;cursor:ew-resize}
@@ -1502,6 +1504,12 @@ dialog.mk::backdrop{background:#000}
 .chips.sortable .chip{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;transition:transform .12s,box-shadow .12s}
 .chips.sortable .chip.dragging{transform:scale(1.08);box-shadow:var(--shadow);position:relative;z-index:3;cursor:grabbing}
 .chips.sorting{touch-action:none}
+/* a sideways row of chips put in order by dragging (the map's gardens): the chip follows the pointer, the others glide aside */
+.chips.rowsort{position:relative}
+.chips.rowsort .chip{transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .15s,background .15s}
+.chips.rowsort .chip.dragging{transform:translateX(var(--tx,0)) scale(1.07);transition:box-shadow .15s;box-shadow:var(--shadow);z-index:3}
+.chips.rowsort .chip.dragging.settle{transition:transform .18s ease-out,box-shadow .18s}
+.chips.rowsort.sorting{scroll-behavior:auto;cursor:grabbing}
 .orderbar p{margin:0 0 10px;color:var(--ink-2);font-weight:600}
 .orderbar .btn{min-height:46px;font-size:15px}
 

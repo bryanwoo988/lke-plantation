@@ -35,3 +35,5 @@ taskTalks	Task talks	任务对话	Perbualan tugas
 taskTalksLead	The talk under every task, newest first. Tap one to read it all or reply.	所有任务里的对话，最新的在上面。点进去可以看全部，也可以回复。	Perbualan di bawah setiap tugas, yang terbaru di atas. Tekan untuk baca semua atau balas.
 taskTalksFind	Search task, person or words	搜索任务、人名或内容	Cari tugas, nama atau perkataan
 taskTalksNone	Nothing found in the messages shown. “Show more” looks further back.	在已显示的留言里找不到。按「显示更多」可以找更早的。	Tiada dalam mesej yang dipaparkan. Tekan “Tunjuk lagi” untuk mesej lebih lama.
+siteDragHint	Hold a site and drag it to change the order	按住园地拖动，就可以换顺序	Tekan lama tapak dan seret untuk tukar susunan
+siteOrderSaved	Site order saved on all your devices	园地顺序已保存，你的所有装置都一样	Susunan tapak disimpan pada semua peranti anda

@@ -96,7 +96,18 @@
   App.site = () => { const s = DP.ls.get('dp.site'); const mine = App.mySites(); return mine.includes(s) ? s : mine[0] || ''; };
   App.setSite = s => DP.ls.set('dp.site', s);
   App.siteSel = (cur, {all = false} = {}) => !App.mySites().length ? '<select data-site class="sitesel" style="display:none"></select>' : `<select data-site class="sitesel">${all ? `<option value="">${esc(t('allSites'))}</option>` : ''}${App.mySites().map(id => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(App.siteLabel(id))}</option>`).join('')}</select>`;
-  App.siteChips = (cur, {all = false, counts = {}} = {}) => `<div class="chips" data-sitechips>${all ? `<button class="chip ${!cur ? 'on' : ''}" data-s="">${esc(t('allSites'))}</button>` : ''}${App.mySites().map(id => `<button class="chip ${id === cur ? 'on' : ''}" data-s="${esc(id)}">${esc(App.siteName(id))}${counts[id] != null ? `<small>${fmt.n(counts[id])}</small>` : ''}</button>`).join('')}</div>`;
+  // each person's own garden order (the map's garden row): kept on this phone and in their prefs, so all their devices match;
+  // gardens not in it (e.g. added later) come after, in the usual order
+  const ORDER_KEY = () => 'dp.siteOrder.' + ((App.user && App.user.uid) || '');
+  App.mySiteOrder = () => { try { const l = JSON.parse(DP.ls.get(ORDER_KEY()) || 'null'); return Array.isArray(l) ? l.filter(x => typeof x === 'string') : []; } catch (e) { return []; } };
+  App.orderSites = ids => { const o = App.mySiteOrder(), pos = id => { const i = o.indexOf(id); return i < 0 ? o.length : i; }; return ids.map((id, k) => [id, k]).sort((a, b) => pos(a[0]) - pos(b[0]) || a[1] - b[1]).map(x => x[0]); };
+  App.keepSiteOrder = l => { if (!Array.isArray(l)) return false; const v = JSON.stringify(l.filter(x => typeof x === 'string')); if (v === (DP.ls.get(ORDER_KEY()) || '[]')) return false; DP.ls.set(ORDER_KEY(), v); return true; };
+  App.saveSiteOrder = keys => {
+    const l = [...keys, ...App.mySiteOrder().filter(x => !keys.includes(x))];   // gardens this person can't see keep their place after
+    App.keepSiteOrder(l);
+    return App.user ? DPStore.set('prefs', App.user.uid, {siteOrder: l}).catch(() => {}) : Promise.resolve();
+  };
+  App.siteChips = (cur, {all = false, counts = {}, mine = false} = {}) => `<div class="chips" data-sitechips${mine ? ` title="${esc(t('siteDragHint'))}"` : ''}>${all ? `<button class="chip ${!cur ? 'on' : ''}" data-s="">${esc(t('allSites'))}</button>` : ''}${(mine ? App.orderSites(App.mySites()) : App.mySites()).map(id => `<button class="chip ${id === cur ? 'on' : ''}" data-s="${esc(id)}">${esc(App.siteName(id))}${counts[id] != null ? `<small>${fmt.n(counts[id])}</small>` : ''}</button>`).join('')}</div>`;
 
   App.audit = (action, target, detail = {}) => DPStore.add('audit', {action, target: target || '', detail, by: App.user.uid, byName: App.user.name, at: Date.now()}).catch(() => {});
   // notices are made by the server when something happens (functions/notify.js); the app only shows them (the bell)

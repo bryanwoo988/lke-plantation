@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.5.1', date: '2026-12-31', items: {
+    'zh-Hans': ["地图：上面那排园地可以自己排顺序。手指按住一个园地一下，再拖到想要的位置；电脑用鼠标按住直接拖。顺序跟着你的帐号，你的手机、平板、电脑都一样，别人的顺序不会变。新加的园地排在最后。轻轻横滑照样是滚动，点一下照样是选园地。"],
+    'zh-Hant': ["地圖：上面那排園地可以自己排順序。手指按住一個園地一下，再拖到想要的位置；電腦用滑鼠按住直接拖。順序跟著你的帳號，你的手機、平板、電腦都一樣，別人的順序不會變。新加的園地排在最後。輕輕橫滑照樣是滾動，點一下照樣是選園地。"],
+    en: ["Map: you can put the row of sites at the top in your own order. Hold a site for a moment with your finger, then drag it where you want it; with a mouse, press and drag. The order follows your account, so it is the same on your phone, tablet and computer, and nobody else's order changes. New sites go last. A light sideways swipe still scrolls the row, and a tap still picks a site."],
+    ms: ["Peta: anda boleh menyusun barisan tapak di atas mengikut susunan anda sendiri. Tekan lama satu tapak dengan jari, kemudian seret ke tempat yang anda mahu; dengan tetikus, tekan dan seret. Susunan ini ikut akaun anda, jadi sama pada telefon, tablet dan komputer anda, dan susunan orang lain tidak berubah. Tapak baharu diletakkan di hujung. Leret ke tepi masih menatal barisan, dan tekan sekali masih memilih tapak."],
+  }},
   {v: '1.5.0', date: '2026-12-29', items: {
     'zh-Hans': ["管理层：右上角的「消息」多了「任务对话」，所有任务里的聊天都集中在这里，最新的在上面，可以搜索，点进去看全部或回复。私聊还是只有两个人自己看得到。", "导出资料：每一种 Excel 和 CSV 都检查过。修正：园地名称有 / : [ ] 这类符号，或两个园地同名时，树的 Excel 会导出不了。"],
     'zh-Hant': ["管理層：右上角的「消息」多了「任務對話」，所有任務裏的聊天都集中在這裏，最新的在上面，可以搜索，點進去看全部或回覆。私聊還是只有兩個人自己看得到。", "導出資料：每一種 Excel 和 CSV 都檢查過。修正：園地名稱有 / : [ ] 這類符號，或兩個園地同名時，樹的 Excel 會導出不了。"],
