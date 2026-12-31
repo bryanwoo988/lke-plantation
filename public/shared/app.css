@@ -2067,3 +2067,13 @@ button.ptree:focus-visible,.tchip:focus-visible{outline:3px solid var(--accent);
 }
 .yleg-h{display:block;margin-top:10px;font-size:12px;font-weight:600}
 .yleg-h+.yleg{margin-top:4px}
+
+/* ---------- features opened person by person (Settings, Super Admin only) ---------- */
+.ft-only{display:flex;align-items:center;gap:10px;background:var(--hi-soft);color:var(--gold-ink);font-weight:700;border-radius:14px;padding:12px 16px}.ft-only svg.i{width:20px;height:20px;flex:none}
+.ft-sum{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ft-sum>div{background:var(--surface);box-shadow:var(--shadow-sm);border-radius:16px;padding:10px 20px;display:flex;align-items:baseline;gap:8px;font-weight:700;color:var(--ink-2)}.ft-sum>div b{font-size:28px;font-weight:800;color:var(--ink)}
+.ft-sum p{margin:0;flex:1 1 260px;display:flex;gap:10px;align-items:center;color:var(--ink-2);font-weight:600;font-size:14px}.ft-sum p svg.i{width:20px;height:20px;flex:none}
+.ft-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.ft-tools .inwrap{flex:1 1 220px;min-width:0}.ft-tools .seg{max-width:100%;overflow-x:auto}
+.ft-n{display:inline-block;margin-left:6px;min-width:22px;padding:1px 7px;border-radius:10px;background:var(--surface-3);color:var(--ink-2);font-size:12px;text-align:center}
+.ft-list{overflow:hidden}.ft-p{display:flex;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid var(--line);cursor:pointer}.ft-p:first-child{border-top:0}.ft-p.on{background:var(--good-soft)}
+.ft-name{flex:1;min-width:0}.ft-name b{display:flex;align-items:center;gap:8px;font-size:16px;overflow-wrap:anywhere}.ft-name em{font-style:normal;font-size:12px;background:var(--hi);color:var(--on-hi);border-radius:8px;padding:1px 8px;flex:none}.ft-name small{display:block;color:var(--ink-2);font-size:13.5px;font-weight:600}
+.ft-st{font-weight:800;font-size:14px;color:var(--ink-3);white-space:nowrap}.ft-p.on .ft-st{color:var(--good-ink)}

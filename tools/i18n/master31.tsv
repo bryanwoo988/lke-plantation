@@ -1,0 +1,13 @@
+# 1.5.4: features opened person by person (Settings, Super Admin only)
+ft_onlySuper	Only the Super Admin sees this page, and only the Super Admin can change it.	只有超级管理员看得到这一页，也只有超级管理员可以改。	Hanya Super Admin nampak halaman ini, dan hanya Super Admin boleh mengubahnya.
+ft_nOn	people have it on	人开着	orang dibuka
+ft_nOff	people have it off	人关着	orang ditutup
+ft_on	On	开着	Dibuka
+ft_off	Off	关着	Ditutup
+ft_opened	Switched on for {n}	已经开给 {n}	Dibuka untuk {n}
+ft_closed	Switched off for {n}	{n} 已经关掉	Ditutup untuk {n}
+a_featOn	Switched a feature on for a person	给一个人打开功能	Membuka ciri untuk seseorang
+a_featOff	Switched a feature off for a person	给一个人关掉功能	Menutup ciri untuk seseorang
+set_treeTag	Tree number by photo	拍照认树编号	Nombor pokok melalui foto
+setd_treeTag	People with this on get a photo button beside the tree number. Everyone else does not see it at all.	打开了的人，树编号旁边才会有拍照按钮。没有打开的人完全看不到。	Orang yang dibuka akan nampak butang foto di sebelah nombor pokok. Orang lain langsung tidak nampak.
+treeTagNote	The first time, the phone downloads about 4.5 MB; after that it works without internet too. People with this off download nothing.	第一次要下载大约 4.5 MB，之后没有信号也能用。没有开的人不会下载。	Kali pertama, telefon memuat turun kira-kira 4.5 MB; selepas itu ia berfungsi tanpa internet juga. Orang yang ditutup tidak memuat turun apa-apa.

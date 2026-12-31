@@ -68,6 +68,17 @@ service cloud.firestore {
       allow create, delete: if setsUp();
       allow update: if setsUp() && (me().role == 'superadmin' || !changes().hasAny(['perms', 'roles', 'managersCanAddWorkers']));
     }
+    // features opened person by person (Settings, one tab per feature): access/{feature} = {on: {uid: true | false}}
+    // only the Super Admin changes a list; the app reads it to know which buttons to show.
+    // feat('<id>') is true for someone who has that feature: use it for records only those people may write.
+    function featOn(f) { return exists(/databases/$(database)/documents/access/$(f)) ? get(/databases/$(database)/documents/access/$(f)).data.get('on', {}) : {}; }
+    function feat(f) { return signedIn() && featOn(f).get(uid(), me().role == 'superadmin') == true; }
+    match /access/{f} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && me().role == 'superadmin' &&
+        request.resource.data.keys().hasOnly(['on', 'updatedAt', 'updatedBy']) && request.resource.data.on is map;
+      allow delete: if false;
+    }
     match /sites/{d} { allow read: if signedIn(); allow write: if setsUp(); }
     match /taskTypes/{d} { allow read: if signedIn(); allow write: if setsUp(); }
     match /measureItems/{d} { allow read: if signedIn(); allow write: if setsUp(); }

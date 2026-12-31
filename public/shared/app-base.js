@@ -78,6 +78,17 @@
   App.typeOf = id => App.types.find(x => x.id === id) || {id, name: id, kind: 'block', fields: {}};
   App.typeName = id => L.typeName(App.typeOf(id));
   App.can = perm => L.can(App.user, perm, App.settings);
+  // ---------- features opened person by person (Bryan 12-31) ----------
+  // Each feature has its own list, in its own record: access/{id} = {on: {uid: true | false}}. Settings shows one tab per
+  // feature, to the Super Admin only, and only the Super Admin can change a list (firestore.rules says the same: access/, feat()).
+  // Nobody has a feature until the Super Admin switches it on for them; the Super Admin has it from the start.
+  // A new feature: one line here, the words set_<id>, setd_<id> (and <id>Note with note: true), then App.feat('<id>') where it is used.
+  App.FEATS = [
+    {id: 'treeTag', icon: 'camera', note: true},   // photograph a tree's number tag to fill in the tree number
+  ];
+  App.access = {};
+  App.feat = (id, u = App.user) => { if (!u) return false; const v = ((App.access[id] || {}).on || {})[u.uid || u.id]; return typeof v === 'boolean' ? v : u.role === 'superadmin'; };
+  App.setFeat = (id, uid, on) => DPStore.set('access', id, {on: {[uid]: !!on}});
   App.isMgmt = () => DP.isMgmt(App.user);
   App.isManager = () => DP.isManager(App.user);
   // gardens this person works with (management: all)
@@ -435,6 +446,8 @@
       if (rawUsers.length) watchPhones();
       first('s'); emit();
     }));
+    App.access = {};
+    unsubs.push(DPStore.watch('access', l => { App.access = Object.fromEntries(l.map(x => [x.id, x])); emit(); }, null, () => {}));
     unsubs.push(DPStore.watch('sites', l => {
       const had = (App.sites || []).length, seen = !!once.sites;
       App.sites = l.filter(x => !x.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.id.localeCompare(b.id)); first('sites'); emit();
