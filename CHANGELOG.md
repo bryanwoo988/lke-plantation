@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.6.1 — 2027-01-01
+- 「问我」的聊天记录留在本机 30 天（IndexedDB dp-ask，每个人分开；打开时删掉过期的），重新打开还看得到，按天分日期。只存问句、回答和小卡片，不存 Excel 的内容；旧回答的下载会重新查一次，照现在的权限。
+- 上面写明只保存 30 天、只存在现在这个装置。「清空」先问一次。
+- 追问只看 6 小时内的前三句。测试：tools/check/ask-keep.mjs（示范园，假的 AI）。
+
 ## 1.6.0 — 2027-01-01
 - 「问我」（只在管理系统）：functions/ask.js 检查谁可以问、每天上限、页面权限和园地，Gemini（gemini-3.5-flash-lite，lke-plantation 自己的 Google Cloud 帐号，没有 key）只选要查什么；shared/pages/askdata.js 用本人的登入和各页面同一套算法查；回一句话前，伺服器核对句子里每个数字都在资料里。
 - 名单 access/askMe（on、max）和 access/askData（on），设定 > 问我 开关，只有超级管理员可以改。askDays/{日} 只记次数和用量，不存问题。

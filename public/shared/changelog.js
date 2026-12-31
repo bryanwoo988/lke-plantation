@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.6.1', date: '2027-01-01', items: {
+    'zh-Hans': ["「问我」的聊天记录会留着：关掉或重新打开还看得到，每一天有日期。只保存 30 天，过后自动删除，只存在现在这个装置。", "「清空」会先问你一次，按「全部清空」才删。", "在旧的回答里下载 Excel，拿到的是现在最新的资料。"],
+    'zh-Hant': ["「問我」的聊天記錄會留著：關掉或重新開啟還看得到，每一天有日期。只保存 30 天，過後自動刪除，只存在現在這個裝置。", "「清空」會先問你一次，按「全部清空」才刪。", "在舊的回答裡下載 Excel，拿到的是現在最新的資料。"],
+    en: ["The chat in Ask me anything now stays when you close or reopen the app, with the date of each day. It is saved for 30 days only, then deleted automatically, and it is only on this device.", "Clear asks you first and deletes only when you press Clear all.", "An Excel downloaded from an older answer is made from today's records."],
+    ms: ["Sembang dalam Tanya saya kini kekal apabila anda menutup atau membuka semula aplikasi, dengan tarikh setiap hari. Ia disimpan selama 30 hari sahaja, kemudian dipadam secara automatik, dan hanya ada pada peranti ini.", "Kosongkan akan bertanya dahulu dan hanya memadam apabila anda menekan Kosongkan semua.", "Excel yang dimuat turun daripada jawapan lama dibuat daripada rekod terkini."]
+  }},
   {v: '1.6.0', date: '2027-01-01', items: {
     'zh-Hans': ["新的「问我」：右上角的榴莲按钮。用自己的话打字问，它从系统的资料里查：天气、雨量、产量、工作、树、问题、用量、测量、园地。先用一句话回答，再给图或表，也可以打开那一页核对。", "「拿资料」：在问我里说「给我 Excel」，就可以直接下载，例如某个园所有树的坐标和品种，或过去一个月哪几天下雨。", "「设定」的「问我」：每个人两个开关，「问我」和「拿资料」，只有超级管理员看得到、可以改。管理层一开始两个都开，经理和工人都关。每天最多问几次也在那里改，一开始是 100 次。", "它只看，不会改动资料，也不会派工作或发消息。你平时看不到的，问它也看不到。没有记录的（卖价、公斤、库存、出勤）它会直接说没有。", "问题和查到的数字摘要会送去 Google 的 AI 写成句子。电话号码、坐标和整张表不会送。系统不保存问过的问题，只记今天问了几次。", "经理和工人用的 app 还没有「问我」的按钮，之后才加。"],
     'zh-Hant': ["新的「問我」：右上角的榴槤按鈕。用自己的話打字問，它從系統的資料裡查：天氣、雨量、產量、工作、樹、問題、用量、測量、園地。先用一句話回答，再給圖或表，也可以開啟那一頁核對。", "「拿資料」：在問我裡說「給我 Excel」，就可以直接下載，例如某個園所有樹的座標和品種，或過去一個月哪幾天下雨。", "「設定」的「問我」：每個人兩個開關，「問我」和「拿資料」，只有超級管理員看得到、可以改。管理層一開始兩個都開，經理和工人都關。每天最多問幾次也在那裡改，一開始是 100 次。", "它只看，不會改動資料，也不會派工作或發訊息。你平時看不到的，問它也看不到。沒有記錄的（賣價、公斤、庫存、出勤）它會直接說沒有。", "問題和查到的數字摘要會送去 Google 的 AI 寫成句子。電話號碼、座標和整張表不會送。系統不儲存問過的問題，只記今天問了幾次。", "經理和工人用的 app 還沒有「問我」的按鈕，之後才加。"],

@@ -2337,4 +2337,5 @@ dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!i
 @media (max-width:699px){.q2{grid-template-columns:1fr 78px 88px;gap:0 2px;padding:11px 10px 11px 12px}.q2.hd{padding:4px 10px 4px 12px;font-size:13.5px}.q2 .who{gap:9px}.q2 .ft-name b{font-size:15px}.q2 .ft-name small{font-size:12px}.qi{width:32px;height:40px;border-radius:12px}.qi svg.i{width:18px;height:18px}.q2.hd .h{gap:0}.q2.hd>span:first-child{visibility:hidden}.qpop{left:12px;right:12px;width:auto}.qpop:before{right:16px}.qpop.ask:before{right:104px}}
 .qa-keep{display:flex;gap:9px;align-items:flex-start;padding:9px 18px;background:var(--surface-2);color:var(--ink-2);font-size:12.5px;font-weight:600;line-height:1.45;border-bottom:1px solid var(--line);flex:none}.qa-keep svg.i{width:16px;height:16px;flex:none;margin-top:1px;color:var(--accent)}
 .qa-day{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:12.5px;font-weight:700}.qa-day:before,.qa-day:after{content:"";flex:1;height:1px;background:var(--line)}
-.qa-keep span span{display:inline-block}
+.qa-keep span{text-wrap:pretty}
+.qa-old{justify-content:center;padding-left:0}.qa-old button{display:inline-flex;align-items:center;gap:7px}.qa-old svg.i{width:16px;height:16px}
