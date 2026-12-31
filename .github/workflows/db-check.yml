@@ -14,9 +14,5 @@ jobs:
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           cd functions && npm install --silent && cd ..
-          NODE_PATH=functions/node_modules node tools/check/db-count.js
-          NODE_PATH=functions/node_modules node tools/check/db-dash.js
-          NODE_PATH=functions/node_modules node tools/check/db-people.js
-          NODE_PATH=functions/node_modules node tools/check/db-gps.js
-          NODE_PATH=functions/node_modules node tools/check/db-rows.js
-          shred -u "$RUNNER_TEMP/sa.json"
+          NODE_PATH=functions/node_modules node tools/check/rain-notice-live.js || F=1
+          shred -u "$RUNNER_TEMP/sa.json"; exit ${F:-0}
