@@ -120,6 +120,9 @@
     const okD = d => /^\d{4}-\d\d-\d\d$/.test(d || '') ? d : '';
     const st = {site: p.site === '*' ? '*' : App.mySites().includes(p.site) ? p.site : App.site(), q: okD(p.from) && okD(p.to) ? '' : p.q || saved.q || '30', from: okD(p.from), to: okD(p.to), by: ['day', 'month', 'year'].includes(p.by) ? p.by : '', real: saved.real !== false, est: saved.est !== false, rows: 31};
     if (!st.real && !st.est) st.real = st.est = true;
+    // opened from a rain notice: that garden, with that day open
+    let openDay = okD(p.day), dayLive = null;
+    if (openDay) { App.markHere({day: ''}); st.by = ''; if (openDay >= DP.addDays(today(), -29)) st.q = '30'; else { st.q = ''; [st.from, st.to] = PC.monthRange(openDay.slice(0, 7)); } }
     let W = {}, est = null, estErr = false, near = [], prev = [], rd = null, un = null, key = '', allYears = null, firstDay = '';
     el.innerHTML = DPUI.mtitle(t('nav_weather')) + `<div class="w-page"><div data-top></div><div data-loc></div><div data-kinds></div><div data-fc></div><div data-past></div></div>`;
     const sec = n => $(`[data-${n}]`, el), alive = () => el.isConnected && !!sec('past');
@@ -221,6 +224,7 @@
       wireFilters(b);
       $$('[data-key]', b).forEach(x => x.onclick = () => { const v = x.dataset.key; if (by === 'day') return daySheet(v, rm); st.q = ''; st.by = by === 'month' ? 'day' : 'month'; st.rows = 31; [st.from, st.to] = by === 'month' ? PC.monthRange(v) : [`${v}-01-01`, `${v}-12-31`]; setRange(); mark(); load(); sec('past').scrollIntoView({behavior: 'smooth', block: 'start'}); });
       const m = $('[data-more]', b); if (m) m.onclick = () => { st.rows += 62; drawPast(); };
+      if (openDay) { const d = openDay; openDay = ''; daySheet(d, rm); } else if (dayLive) dayLive(rm);
     }
     const warn = s => { const l = []; if (st.est && estErr) l.push(t('w_estErr')); else if (st.est && est && !est.size) l.push(t('w_notYet') + ' ' + t('w_notYetHint')); else if (st.est && s.days > s.estDays + 1 && (!st.real || s.none)) l.push(t('w_gaps', {n: fmt.n(s.days - s.estDays)})); if (st.real && !s.filled) l.push(t('w_noGauge')); return l.map(x => `<div class="r-warn soft">${icon('info')}<span>${esc(x)}</span></div>`).join(''); };
     const wetText = s => st.real && st.est ? `${esc(t('w_wetOf', {n: fmt.n(s.dry)}))}${s.none ? ' ' + esc(t('w_wetNone', {n: fmt.n(s.none)})) : ''}<br>${k('real', t('w_measured', {n: fmt.n(s.wetR)}))} ${k('est', t('w_estRest', {n: fmt.n(s.wetE)}))}`
@@ -262,14 +266,17 @@
       return `<div class="card pad0 w-tbl"><div class="card-h"><h3>${esc(t({day: 'w_eachDay', month: 'w_eachMonth', year: 'w_eachYear'}[by]))}</h3><small class="muted">${esc(t({day: 'w_tapDay', month: 'w_tapMonth', year: 'w_tapYear'}[by]))}</small></div><div class="tblwrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${rows.length > show.length ? `<div class="tblfoot"><button class="btn line block" data-more>${esc(t('w_more', {n: rows.length - show.length}))}</button></div>` : ''}</div>`;
     }
     function daySheet(d, rm) {
-      const g = rm.get(d), e = est.get(d), site = st.site, own = g ? g.list : [];
-      const s = sheet({title: fmt.day(d), sub: App.siteName(site), body: `<div class="w-sub">${k('real', '', false)}<h4>${esc(t('rn_gauge'))}</h4></div>
+      const site = st.site, e = est.get(d); let g, own;
+      const body = () => { g = rm.get(d); own = g ? g.list : []; return `<div class="w-sub">${k('real', '', false)}<h4>${esc(t('rn_gauge'))}</h4></div>
         ${own.length ? (g.late ? `<p class="sub">${esc(t('w_lateLong', {n: g.n}))}</p>` : g.n > 1 ? `<p class="sub">${esc(t('w_togetherLong', {a: dShort(g.from), b: dShort(g.to), v: mm(g.mm)}))}</p>` : '') + own.map(RL().dayHtml).join('') : `<p class="sub">${esc(t('w_noneThatDay'))}</p>`}
         ${RL().on() && !(own.length && g.to === d) ? `<button class="btn soft block" data-add>${icon('raingauge')}${esc(t('w_addDay'))}</button>` : ''}
         <div class="w-sub mt">${k('est', '', false)}<h4>${esc(t('w_kindEst'))}</h4></div>
-        ${e ? PC.kv([[t('rn_rain'), esc(mm(e.r))], [t('w_tHi'), deg(e.hi)], [t('w_tLo'), deg(e.lo)], [t('w_from'), esc(e.k === 'b' ? t('w_srcTmp') : t('w_srcEra'))]]) : `<p class="sub">${esc(t('w_noEst'))}</p>`}`});
-      RL().wireDay(s.el, own, () => s.close());
-      const a = s.q('[data-add]'); if (a) a.onclick = () => { s.close(); RL().open({site, d}); };
+        ${e ? PC.kv([[t('rn_rain'), esc(mm(e.r))], [t('w_tHi'), deg(e.hi)], [t('w_tLo'), deg(e.lo)], [t('w_from'), esc(e.k === 'b' ? t('w_srcTmp') : t('w_srcEra'))]]) : `<p class="sub">${esc(t('w_noEst'))}</p>`}`; };
+      let was = body();
+      const s = sheet({title: fmt.day(d), sub: App.siteName(site), body: was, onClose: () => { dayLive = null; }});
+      const wire = () => { RL().wireDay(s.el, own, () => s.close()); const a = s.q('[data-add]'); if (a) a.onclick = () => { s.close(); RL().open({site, d}); }; };
+      wire();
+      dayLive = m => { rm = m; const h = body(); if (h === was || !s.el.isConnected) return; was = h; s.q('.sh-b').innerHTML = h; wire(); };   // a photo that arrives, or a change, shows by itself
     }
     function drawAll(b, title) {
       const o = opt(), end = st.to === today() ? st.to : st.to, by = {}; rd.forEach(x => (by[x.site] = by[x.site] || []).push(x));

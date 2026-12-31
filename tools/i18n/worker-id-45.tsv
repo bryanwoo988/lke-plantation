@@ -1,0 +1,6 @@
+# rain gauge reading filled in: the notice
+nk_rainNew	Catatan curah hujan
+nf_rainNew	{s}: curah hujan {mm} mm, diisi oleh {who}, {tm}{more}
+nf_rainPh	, {n} foto
+nf_rainVd	, ada video
+rn_dayNone	Tidak ada catatan curah hujan untuk hari itu.

@@ -1,0 +1,6 @@
+# rain gauge reading filled in: the notice
+nk_rainNew	वर्षा नापको विवरण
+nf_rainNew	{s}: वर्षा {mm} मिमी, {who} ले {tm} मा भर्नुभयो{more}
+nf_rainPh	, फोटो {n}
+nf_rainVd	, भिडियो छ
+rn_dayNone	त्यो दिनको वर्षाको विवरण छैन।

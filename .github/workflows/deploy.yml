@@ -45,6 +45,10 @@ jobs:
       - name: Weather tests
         run: node tools/check/weather-test.js && node tools/check/rainmath-test.js
 
+      # a rain gauge reading filled in: who hears of it, what it says and that nothing rings twice
+      - name: Rain notice test
+        run: node tools/check/rain-notice-test.js
+
       - name: Install function packages
         working-directory: functions
         run: npm install --no-audit --no-fund

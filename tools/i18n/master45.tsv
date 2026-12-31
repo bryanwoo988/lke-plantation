@@ -1,0 +1,6 @@
+# rain gauge reading filled in: the notice (Bryan 12-31)
+nk_rainNew	Rain gauge readings	收雨量通知	Bacaan tolok hujan
+nf_rainNew	{s}: {mm} mm of rain, filled in by {who}, {tm}{more}	{s} 雨量 {mm} 毫米，{who} {tm} 填{more}	{s}: hujan {mm} mm, diisi oleh {who}, {tm}{more}
+nf_rainPh	, photos: {n}	，{n} 张照片	, gambar: {n}
+nf_rainVd	, with a video	，有视频	, ada video
+rn_dayNone	No rain gauge reading for this day.	这一天没有雨量记录。	Tiada bacaan tolok hujan pada hari itu.

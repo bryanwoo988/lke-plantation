@@ -1,0 +1,6 @@
+# rain gauge reading filled in: the notice
+nk_rainNew	บันทึกปริมาณฝน
+nf_rainNew	{s}: ฝน {mm} มม. {who} กรอกเมื่อ {tm}{more}
+nf_rainPh	, รูป {n} รูป
+nf_rainVd	, มีวิดีโอ
+rn_dayNone	วันนั้นไม่มีบันทึกปริมาณฝน

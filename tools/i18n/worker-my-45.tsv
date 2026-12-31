@@ -1,0 +1,6 @@
+# rain gauge reading filled in: the notice
+nk_rainNew	မိုးရေတိုင်း မှတ်တမ်း
+nf_rainNew	{s} - မိုးရေ {mm} mm၊ {who} က {tm} တွင် ဖြည့်ခဲ့သည်{more}
+nf_rainPh	၊ ဓာတ်ပုံ {n} ပုံ
+nf_rainVd	၊ ဗီဒီယို ပါသည်
+rn_dayNone	ထိုနေ့အတွက် မိုးရေ မှတ်တမ်း မရှိပါ။

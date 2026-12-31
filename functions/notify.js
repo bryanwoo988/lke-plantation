@@ -107,9 +107,14 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const from = n.from && c.byId[n.from];
     d.who = (from && from.name) || n.fromName || '';
     if (n.kind === 'taskChanged') d.what = changeText(d, w, lang);
+    if (n.kind === 'rainNew') { d.mm = numText(d.mm, lang); d.tm = whenText(d.rat, n.at, lang); d.more = (d.ph ? fill(w.nf_rainPh, {n: numText(d.ph, lang)}) : '') + (d.vd ? w.nf_rainVd || '' : ''); }
     if ((n.kind === 'taskMsg' || n.kind === 'chatReact' || n.kind === 'dm') && !d.msg) d.msg = d.voice ? (w.chatVoiceMsg || '🎤') : d.video ? (w.chatVideoMsg || '🎬') : d.photo ? (w.chatPhotoMsg || '📷') : d.msg;
     return fill(w['nf_' + n.kind] || '', d).replace(/\b\d{4}-\d{2}-\d{2}(?:~\d{4}-\d{2}-\d{2})?\b/g, x => day(x, lang)).slice(0, 180);   // 2026-12-18 → 18 Dec
   }
+  // the hour a rain gauge was read (with the day when that was not the day the notice was made), and its figure, as the app writes them
+  const numText = (v, lang) => { try { return new Intl.NumberFormat(LOC[lang] || 'en-GB', {maximumFractionDigits: 1}).format(+v); } catch (e) { return String(v); } };
+  const klDay = ms => new Date((ms || 0) + 8 * 3600e3).toISOString().slice(0, 10);
+  const whenText = (ms, at, lang) => { try { return new Intl.DateTimeFormat(LOC[lang] || 'en-GB', {...(klDay(ms) === klDay(at || ms) ? {} : {month: 'short', day: 'numeric'}), hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur'}).format(new Date(ms)); } catch (e) { return ''; } };
   const appOf = u => MGMT.includes(u.role) ? 'management' : 'workers';
   const urlOf = (u, data) => `/${appOf(u)}/` + (data && data.page ? '#/' + data.page + (data.params ? '?' + new URLSearchParams(data.params).toString() : '') : '');
 
@@ -377,6 +382,15 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     await deliver('measureOut', [...managersOf(c, [a.site]), ...mgmt(c)], {s: siteName(c, a.site), b: block, i: out.map(i => i.name).join(', '), page: 'measure', params: {site: a.site, block: a.block || ''}},
       {c, from: a.updatedBy || a.by, key: `mo_${id}_${out.map(i => i.id).join('-')}_${a.updatedAt || ''}`});
   }
+  // a rain gauge reading was filled in (Bryan 12-31: one notice for every garden, at once): the garden's managers, management and
+  // Super Admin, never the person who filled it in. Only a new reading: a change, a photo that arrives or a deleted one tells nobody.
+  // Kept on the phone without a signal: the notice goes out when it arrives and says when the gauge was read (rat).
+  async function onRain(id, a) {
+    if (!a || a.deleted || !a.site || typeof a.mm !== 'number') return;
+    const c = await ctx(), d = {s: siteName(c, a.site), mm: a.mm, rat: a.at || Date.now(), ...(a.nPh > 0 ? {ph: +a.nPh} : {}), ...(a.nVd ? {vd: 1} : {})};
+    // management opens the day on the 天气 page; the workers app has no such page and shows that day's readings by themselves
+    return deliver('rainNew', [...managersOf(c, [a.site]), ...mgmt(c)], u => ({...d, ...(MGMT.includes(u.role) ? {page: 'weather', params: {site: a.site, day: a.d}} : {page: 'home', params: {rain: a.site + '_' + a.d}})}), {c, from: a.by, fromName: a.byName, key: `rn_${id}`});
+  }
   async function onAnnounce(id, a) {
     if (!a || a.deleted) return;
     const c = await ctx(), sites = a.sites || [];
@@ -481,5 +495,5 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   }
   async function tick(opts) { const c = await ctx(true); const later = await sendLater(c); const m = await morning(c, opts); return {later, morning: m}; }
 
-  return {deliver, onNotice, onTask, translateNote, onTaskMsg, onTaskMsgReact, onTaskMsgEdit, translateFor, onDmMsg, onDmMsgEdit, onDmMsgReact, onProblem, onReview, onMeasure, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
+  return {deliver, onNotice, onTask, translateNote, onTaskMsg, onTaskMsgReact, onTaskMsgEdit, translateFor, onDmMsg, onDmMsgEdit, onDmMsgReact, onProblem, onReview, onMeasure, onRain, onAnnounce, onPost, onStockMove, onLoginTrouble, tick, morning, sendLater, text, ctx, _t: {today, minuteNow, urlOf}};
 };

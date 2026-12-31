@@ -62,6 +62,7 @@
     }
     const btn = (k, ic, txt, attr) => `<label class="r-mb">${icon(ic)}<span>${esc(t(txt))}</span><input type="file" ${attr} hidden data-m="${k}"></label>`;
     return {
+      get count() { return {...(ph.length ? {nPh: ph.length} : {}), ...(vd ? {nVd: 1} : {})}; },
       get any() { return ph.length > 0 || !!vd; }, get waiting() { return vd && vd.wait ? vd.ready : null; },
       html: () => `<div class="r-med"><div class="h"><span>${esc(t('rn_media'))}</span><small>${esc(t('rn_mediaHint', {n: VD_SEC}))}</small></div>
         ${ph.length || vd ? `<div class="r-ths">${ph.map((p, i) => `<span class="th"><img src="${p.url}" alt=""><button type="button" data-rmp="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}${vd ? `<span class="th vd">${vd.m && vd.m.poster ? `<img src="${vd.m.poster}" alt="">` : ''}<i>${vd.wait ? '<span class="spin sm"></span>' : icon('video')}</i><button type="button" data-rmv aria-label="${esc(t('delete'))}">${icon('x')}</button></span>` : ''}</div>` : ''}
@@ -195,7 +196,7 @@
         }
         const w = pick.waiting; if (w) await w;
         const mm = carry ? Math.max(0, Math.round((raw - carry) * 10) / 10) : raw;
-        const x = {site: st.site, d, sd: st.site + '_' + d, at, mm, ...(carry ? {raw, carry} : {}), gps: st.gps, how: st.how, emptied: mm === 0 && raw === 0, by: App.user.uid, byName: App.user.name};
+        const x = {site: st.site, d, sd: st.site + '_' + d, at, mm, ...(carry ? {raw, carry} : {}), gps: st.gps, how: st.how, emptied: mm === 0 && raw === 0, ...pick.count, by: App.user.uid, byName: App.user.name};   // nPh, nVd: how many come with it (the files arrive a little later), for the notice
         st.id = await DPStore.add('rains', x); st.saved = x; App.setSite(st.site);
         await pick.save(st.id); st.nMedia = $$('.r-ths .th', box).length;
         st.step = raw === 0 ? 'done' : 'remind'; draw(); top();   // an empty gauge needs no pouring
@@ -257,5 +258,17 @@
   }
   const wireDay = (root, list, after) => list.forEach(x => { const c = root.querySelector(`[data-rec="${CSS.escape(x.id)}"]`); if (!c) return; PC.wirePhotos(c, x, {col: 'rains', id: x.id}); const b = $('[data-re]', c); if (b) b.onclick = () => edit(x, after); });
 
-  window.DPRainLog = {on, open, edit, homeCard, wireHome, dayHtml, wireDay, mmText, live, canEdit, nameOf, find, _: {gauge}};
+  // a notice opened by a manager (this app has no 天气 page): one garden's readings of that day. It stays up to date, so photos
+  // that are still on their way show by themselves. sd = garden_day
+  function daySheet(sd) {
+    const i = String(sd).lastIndexOf('_'), site = sd.slice(0, i), d = sd.slice(i + 1); if (i < 1 || !/^\d{4}-\d\d-\d\d$/.test(d) || !App.mySites().includes(site)) return;
+    let l = null, was = '', un = null;
+    const s = sheet({title: fmt.day(d), sub: App.siteName(site), body: `<div class="w-sub"><h4>${esc(t('rn_gauge'))}</h4></div><div data-rd><div class="loading"><div class="spin"></div></div></div>`, onClose: () => un && un()});
+    s.el.tabIndex = -1; s.el.focus();   // no ring on the close button when it opens by itself
+    const draw = () => { const b = s.q('[data-rd]'); if (!b || !l) return; const h = l.length ? l.map(dayHtml).join('') : `<p class="sub">${esc(t('rn_dayNone'))}</p>`; if (h === was) return; was = h; b.innerHTML = h; wireDay(b, l, () => s.close()); };
+    un = DPStore.watch('rains', x => { l = live(x); draw(); }, {where: [['sd', '==', sd]]}, () => { l = l || []; draw(); });
+    return s;
+  }
+
+  window.DPRainLog = {on, daySheet, open, edit, homeCard, wireHome, dayHtml, wireDay, mmText, live, canEdit, nameOf, find, _: {gauge}};
 })();

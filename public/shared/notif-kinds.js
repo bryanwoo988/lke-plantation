@@ -34,6 +34,8 @@
     {id: 'review', group: 'field', roles: ['manager', 'management'], def: {manager: 'off', management: 'on'}},
     {id: 'reviewDone', group: 'field', roles: ROLES, def: {worker: 'on', manager: 'on', management: 'on'}},
     {id: 'measureOut', group: 'field', roles: ['manager', 'management'], def: {manager: 'on', management: 'on'}},
+    // a rain gauge reading filled in (Bryan 12-31): the garden's managers, management and Super Admin, one notice for each
+    {id: 'rainNew', group: 'field', roles: ['manager', 'management'], def: {manager: 'on', management: 'on'}},
     {id: 'lowStock', group: 'field', roles: ['manager', 'management'], def: {manager: 'on', management: 'on'}},
     // news
     {id: 'announce', group: 'news', roles: ROLES, def: {worker: 'on', manager: 'on', management: 'on'}},   // a pinned one is always 'must'

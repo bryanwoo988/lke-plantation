@@ -28,7 +28,7 @@
     }
     return subs;
   };
-  App.page('home', {title: 'nav_home', icon: 'home', render(el) {
+  App.page('home', {title: 'nav_home', icon: 'home', render(el, p) {
     const mgr = App.isManager(), me = App.user.uid, today = DP.today(), tmr = DP.addDays(today, 1);
     let mine = [], all = [], news = [], probs = [], reviews = 0;
     el.innerHTML = `<div class="hello"><div><h1>${esc(t('helloName', {n: DP.firstName(App.user.name)}))}</h1><p>${esc(fmt.day(today))}</p></div>${DPUI.refreshBtn()}${DPUI.av(App.user, 'lg')}</div>${App.syncLine()}<div data-body><div class="loading"><div class="spin"></div></div></div>`;
@@ -42,6 +42,7 @@
     App.watch('announcements', {order: ['at', 'desc'], limit: 10}, l => { news = mineNews(l).filter(n => n.pin || Date.now() - n.at < 7 * 864e5); draw(); });
     const rain = window.DPRainLog ? DPRainLog.homeCard(() => draw()) : () => '';   // 填雨量, for the people it is switched on for
     App.onData(draw);
+    if (p && p.rain) { const sd = p.rain; App.markHere({rain: ''}); let once = false; App.onData(() => { if (once || !App.sites.length || !el.isConnected) return; once = true; if (window.DPRainLog) DPRainLog.daySheet(sd); }); }   // a rain notice was opened
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 30); }
     function draw0() {
       const open = mine.filter(x => ['todo', 'doing', 'returned'].includes(x.status));

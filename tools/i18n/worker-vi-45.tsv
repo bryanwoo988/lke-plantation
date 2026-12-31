@@ -1,0 +1,6 @@
+# rain gauge reading filled in: the notice
+nk_rainNew	Số đo lượng mưa
+nf_rainNew	{s}: mưa {mm} mm, {who} điền lúc {tm}{more}
+nf_rainPh	, {n} ảnh
+nf_rainVd	, có video
+rn_dayNone	Ngày đó không có số đo lượng mưa.

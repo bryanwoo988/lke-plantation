@@ -1632,7 +1632,7 @@ div.dbx{padding:0}
 .nf-row select{width:100%;height:36px;padding:0 22px 0 8px;background-position:right 7px center;font-size:13.5px;font-weight:700;border-radius:10px}
 .nf-row select.nc-off{color:var(--ink-3, #888)}
 .nf-row select.nc-must{color:var(--accent);border-color:var(--accent)}
-.nf-head{position:sticky;top:0;background:var(--surface);z-index:2}
+.nf-row.nf-head{position:sticky;top:calc(var(--top-h) + var(--safe-t));background:var(--surface);z-index:2;padding:10px 0} /* under the top bar, so the role names stay in view */
 .nf-head b{font-size:12.5px;text-align:center;color:var(--ink-2)}
 .nf-na{text-align:center;color:var(--ink-3, #aaa);font-style:normal}
 .nf-g{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);padding:14px 0 2px}

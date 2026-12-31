@@ -403,6 +403,7 @@ exports.translateMsg = onCall(async req => {
 });
 exports.noticeProblems = onDocumentWritten('problems/{id}', ev => N.onProblem(...both(ev)));
 exports.noticeReviews = onDocumentWritten('reviews/{id}', ev => N.onReview(...both(ev)));
+exports.noticeRain = onDocumentCreated('rains/{id}', ev => N.onRain(ev.params.id, ev.data && ev.data.data()));
 exports.noticeMeasure = onDocumentWritten('measurements/{id}', ev => N.onMeasure(...both(ev)));
 // the item's balance first (stock.js), then the low-stock notice, which reads it
 exports.noticeStock = onDocumentWritten('stockMoves/{id}', async ev => { const [id, b, a] = both(ev); await ST.onMove(ev.id, b, a); return N.onStockMove(id, b, a); });

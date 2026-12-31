@@ -1,0 +1,6 @@
+# rain gauge reading filled in: the notice
+nk_rainNew	বৃষ্টি মাপার হিসাব
+nf_rainNew	{s}: বৃষ্টি {mm} মিমি, {who} {tm}-এ লিখেছেন{more}
+nf_rainPh	, {n}টি ছবি
+nf_rainVd	, ভিডিও আছে
+rn_dayNone	ওই দিনের বৃষ্টির কোনো হিসাব নেই।

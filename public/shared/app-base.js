@@ -321,10 +321,11 @@
     if (d.kindId) d.kind = window.problemKindName ? problemKindName(d.kindId) : d.kindId;
     if (n.kind === 'announce' && !d.title && d.preset) d.title = t('np_' + d.preset);
     if (n.kind === 'taskChanged') d.what = changeText(d);
+    if (n.kind === 'rainNew') { d.mm = fmt.n(d.mm, 1); d.tm = DP.ymd(new Date(d.rat)) === DP.ymd(new Date(n.at || d.rat)) ? fmt.time(d.rat) : fmt.dt(d.rat); d.more = (d.ph ? t('nf_rainPh', {n: fmt.n(d.ph)}) : '') + (d.vd ? t('nf_rainVd') : ''); }
     if ((n.kind === 'taskMsg' || n.kind === 'chatReact' || n.kind === 'dm') && !d.msg) d.msg = d.voice ? t('chatVoiceMsg') : d.video ? t('chatVideoMsg') : d.photo ? t('chatPhotoMsg') : '';
     return t('nf_' + n.kind, {...d, who: App.userOf(n.from) ? App.userName(n.from) : DP.uname(n.fromName) || ''}); };
   const NF_ICON = {taskNew: 'tasks', taskChanged: 'edit', workMoved: 'move', remind: 'bell', taskMsg: 'chat', chatReact: 'chat', dm: 'chat', taskCancelled: 'x', taskRemoved: 'x', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', todayWork: 'cal', taskOverdue: 'clock', reviewWaiting: 'review',
-    problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge', loginFail: 'alert', smsLow: 'alert'};
+    problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge', rainNew: 'raingauge', loginFail: 'alert', smsLow: 'alert'};
   // ---------- the notice list (Bryan 12-18: sorted by kind, like a real app) ----------
   // tabs: all · unread · talk · the settings groups; grouped by day; one colour per kind of notice
   const NF_CHAT = ['taskMsg', 'chatReact', 'dm'];

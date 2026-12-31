@@ -1,0 +1,6 @@
+# rain gauge reading filled in: the notice
+nk_rainNew	កំណត់ត្រាទឹកភ្លៀង
+nf_rainNew	{s}៖ ទឹកភ្លៀង {mm} មម {who} បានបំពេញនៅ {tm}{more}
+nf_rainPh	, រូបថត {n}
+nf_rainVd	, មានវីដេអូ
+rn_dayNone	ថ្ងៃនោះគ្មានកំណត់ត្រាទឹកភ្លៀងទេ។
