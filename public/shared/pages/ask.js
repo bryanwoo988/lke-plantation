@@ -142,10 +142,11 @@
 
   // ---------- one question ----------
   const WHY = {not_recorded: 'ask_cNone', guess: 'ask_cGuess', read_only: 'ask_cRead', private: 'ask_cPriv', outside: 'ask_cOut', unclear: 'ask_cUnclear', hello: 'ask_cHello'};
+  const CHIPS = [...new Set([START, START1].flat().map(x => x[2]).concat(Object.values(FOL).flat(), Object.values(FOL1).flat()))];   // the server knows what these look up
   async function ask(q) {
     const hist = TALK.filter(m => m.st === 'done' && m.at > Date.now() - 6 * 36e5).slice(-3).map(m => ({q: m.q, a: m.text || '', did: m.did || ''})), m = {q, st: 'wait', res: [], at: Date.now()}, uid = App.user.uid; TALK.push(m); busy = true; draw();
     try {
-      const r = await call({op: 'ask', q, lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
+      const r = await call({op: 'ask', q, chip: CHIPS.find(k => t(k) === q), lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
       m.calls = r.calls.map(c => c.name); m.did = r.calls.map(c => c.name + ' ' + JSON.stringify(c.args || {})).join('; ').slice(0, 300);
       const c0 = r.calls.find(c => c.name === 'cannot'), rest = r.calls.filter(c => c.name !== 'cannot');
       if (!rest.length) { m.cannot = true; m.hello = c0.args.why === 'hello'; m.text = c0.args.say || t(WHY[c0.args.why] || 'ask_cUnclear'); m.instead = c0.args.instead || ''; m.st = 'done'; return; }

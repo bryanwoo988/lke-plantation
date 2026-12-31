@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.6.2', date: '2027-01-01', items: {
+    'zh-Hans': ["工作 app 也有「问我」了：右上角的榴莲按钮，11 种语言都可以问。只有在「设定」的「问我」里打开的人才看得到。", "经理问得到自己园地的天气、产量、工作、问题、用量、测量和树。工人只问得到自己的工作，还有自己园地的天气、树和公告，问别人的工作会说权限不足。", "开了「拿资料」的经理，可以下载自己园地的 Excel。树的坐标还是要「树和区块」的权限。", "用英文问，就用英文回答；数字的写法，每种语言都一样。"],
+    'zh-Hant': ["工作 app 也有「問我」了：右上角的榴槤按鈕，11 種語言都可以問。只有在「設定」的「問我」裡開啟的人才看得到。", "經理問得到自己園地的天氣、產量、工作、問題、用量、測量和樹。工人只問得到自己的工作，還有自己園地的天氣、樹和公告，問別人的工作會說權限不足。", "開了「拿資料」的經理，可以下載自己園地的 Excel。樹的座標還是要「樹和區塊」的權限。", "用英文問，就用英文回答；數字的寫法，每種語言都一樣。"],
+    en: ["Ask me anything is now in the workers app too: the durian button at the top right, in all 11 languages. Only people switched on under Ask me anything in Settings see it.", "A manager can ask about the weather, yield, tasks, problems, usage, measurements and trees of their own gardens. A worker can ask about their own work only, and the weather, trees and announcements of their gardens; questions about someone else's work are refused.", "A manager with Get data can download Excel files of their own gardens. Tree locations still need the permission for trees and blocks.", "A question in English is answered in English, and figures are written the same way in every language."],
+    ms: ["Tanya saya kini ada dalam aplikasi pekerja juga: butang durian di kanan atas, dalam 11 bahasa. Hanya orang yang dibuka di bawah Tanya saya dalam Tetapan melihatnya.", "Pengurus boleh bertanya tentang cuaca, hasil, kerja, masalah, penggunaan, ukuran dan pokok di tapak sendiri. Pekerja hanya boleh bertanya tentang kerja sendiri, serta cuaca, pokok dan pengumuman tapaknya; soalan tentang kerja orang lain ditolak.", "Pengurus yang dibuka untuk mengambil data boleh memuat turun Excel tapak sendiri. Lokasi pokok masih memerlukan kebenaran pokok dan blok.", "Soalan dalam bahasa Inggeris dijawab dalam bahasa Inggeris, dan angka ditulis dengan cara yang sama dalam setiap bahasa."]
+  }},
   {v: '1.6.1', date: '2027-01-01', items: {
     'zh-Hans': ["「问我」的聊天记录会留着：关掉或重新打开还看得到，每一天有日期。只保存 30 天，过后自动删除，只存在现在这个装置。", "「清空」会先问你一次，按「全部清空」才删。", "在旧的回答里下载 Excel，拿到的是现在最新的资料。"],
     'zh-Hant': ["「問我」的聊天記錄會留著：關掉或重新開啟還看得到，每一天有日期。只保存 30 天，過後自動刪除，只存在現在這個裝置。", "「清空」會先問你一次，按「全部清空」才刪。", "在舊的回答裡下載 Excel，拿到的是現在最新的資料。"],
