@@ -52,7 +52,8 @@
     const ph = phone(), W = ph ? 340 : 1040, H = h || (ph ? 236 : 290), fs = ph ? 10.5 : 12, Lf = left || (ph ? (max > 999 ? 42 : 34) : 48), R = 6, T = 24, B = 30, cw = (W - Lf - R) / n, ch = H - T - B;
     const y = v => T + ch - (v - min) / (max - min) * ch, x = i => Lf + cw * (i + .5);
     let g = ''; for (let v = min; v <= max + 1e-6; v += step) g += `<line x1="${Lf}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="gl" ${v > min ? 'stroke-dasharray="3 4"' : ''}/><text x="${Lf - 7}" y="${y(v) + 4}" text-anchor="end" font-size="${fs}" class="gt">${esc(fmt.n(v, 1))}${unit}</text>`;
-    const lab = labels.map((l, i) => l ? `<text x="${Math.min(W - R - (l.length > 3 ? 14 : 4), Math.max(Lf + 2, x(i)))}" y="${H - 9}" text-anchor="middle" font-size="${fs}" class="lb">${esc(l)}</text>` : '').join('');
+    const half = l => [...l].reduce((a, c) => a + (c > '\u2e80' ? 1 : .58), 0) * fs / 2;   // half the width of a label, so the last one is never cut
+    const lab = labels.map((l, i) => l ? `<text x="${Math.min(W - 1 - half(l), Math.max(Lf + 2, x(i)))}" y="${H - 9}" text-anchor="middle" font-size="${fs}" class="lb">${esc(l)}</text>` : '').join('');
     return {ph, W, H, T, ch, cw, x, y, fs, L: Lf, R,
       svg: (inner, keys, tips) => `<svg class="w-ch" viewBox="0 0 ${W} ${H}" width="100%" role="img">${g}${inner}${lab}${keys ? keys.map((key, i) => `<rect class="hit" data-key="${esc(key)}" x="${Lf + cw * i}" y="${T - 10}" width="${cw}" height="${ch + 10}"><title>${esc(tips[i])}</title></rect>`).join('') : ''}</svg>`};
   }
