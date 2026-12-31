@@ -1,0 +1,47 @@
+name: Rain notice check (demo pages, emulator)
+
+# the notice for a rain gauge reading: the pages with demo data, and the server code in the emulators; nothing reaches the real project
+on:
+  workflow_dispatch:
+  push:
+    branches: [rain-notice]
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    env: {TZ: Asia/Kuala_Lumpur}
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [phone, phone-s, ipad, desktop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: sudo apt-get install -y -qq fonts-noto-core fonts-noto-cjk >/dev/null
+      - name: Demo copy (no Firebase)
+        run: |
+          cp -r public /tmp/site
+          echo 'window.FIREBASE_CONFIG = null;' >> /tmp/site/shared/config.js
+          find /tmp/site -name sw.js -delete
+      - run: |
+          npm i --no-save --no-audit --no-fund puppeteer-core@23 http-server@14 >/dev/null
+          npx http-server /tmp/site -p 8080 -s &
+          sleep 2
+          node tools/shots/rain-notice.mjs ${{ matrix.size }}
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '25'}
+      - run: node tools/check/rain-notice-test.js
+      - run: |
+          (cd functions && npm install --no-audit --no-fund --silent)
+          printf 'TWILIO_ACCOUNT_SID=x\nTWILIO_AUTH_TOKEN=x\nTWILIO_VERIFY_SID=x\nSUPERADMIN_PHONE=x\n' > functions/.secret.local
+          npx --yes firebase-tools@latest emulators:exec --only firestore,functions,storage --project demo-lke "node tools/check/rain-notice-e2e.mjs"

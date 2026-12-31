@@ -15,7 +15,7 @@ const one = async ([name, w, h, touch]) => {
   await p.setViewport({width: w, height: h, deviceScaleFactor: 2, isMobile: touch, hasTouch: touch});
   p.on('pageerror', e => { bad++; report.push(`${name}: pageerror ${e.message}`); });
   const login = async (app, n) => {
-    await p.goto(`${BASE}/${app}/index.html`, {waitUntil: 'load'}); await p.waitForSelector('.lform input[name=p]', {timeout: 30000}); await sleep(600);
+    await p.goto(`${BASE}/${app}/index.html`, {waitUntil: 'load'}); await p.waitForSelector('.lform input[name=p]', {timeout: 30000}); await p.waitForFunction(() => { const s = document.getElementById('splash'); return !s || getComputedStyle(s).visibility === 'hidden' || getComputedStyle(s).display === 'none'; }, {timeout: 20000}); await sleep(300);
     await p.click('.lform input[name=p]', {clickCount: 3}); await p.type('.lform input[name=p]', n); await p.click('.lform button.primary');
     await p.waitForSelector('.otp input', {timeout: 15000}); await p.type('.otp input', '123456');
     await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 40000}); await sleep(900);
