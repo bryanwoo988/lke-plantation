@@ -23,11 +23,10 @@
   const deny = {no: 'perm'}, me = () => App.user.uid;
   // without the permission to give out work a person sees only what they did or reported themselves, and no names of others
   const alone = () => !App.can('assign');
-  const WX = () => App.pages.weather;   // the workers app has no weather page: no button to it
 
   // ---------- Excel: the same files as under 导出资料, made without the export sheet ----------
   const pickAll = l => ({get: () => l, all: () => false, picked: () => l}), rangeOf = (from, to) => ({get: () => ({from: from || '', to: to || ''})});
-  const direct = (kind, ctx) => async () => { await PC.exportsReady(); return PX.direct(kind, ctx); };
+  const direct = (kind, ctx) => async () => { await PC.exportsReady(); if (!PX.weather) PX.weather = DPWeather.wxOut; return PX.direct(kind, ctx); };
   const plain = (name, rows, widths) => async () => { await PC.exportsReady(); if (rows.length < 2) return 0; await PX.save('xlsx', name, [{name: name.slice(0, 28), rows, widths}], rows); App.audit('export', name, {n: rows.length - 1, format: 'xlsx'}); return rows.length - 1; };
 
   // ---------- weather ----------

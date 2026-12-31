@@ -1,0 +1,193 @@
+noAccess	Bạn không có quyền xem trang này.
+x_param	Chỉ số
+x_value	Giá trị
+x_time	Giờ ghi
+x_long	Mỗi số đo một dòng
+x_measure	Đo đạc
+x_missingLoc	Thiếu vị trí
+x_perTree	Tổng mỗi cây
+x_season	Vụ
+x_count	Số lượng
+x_work	Nhật ký công việc
+x_tasksSheet	Công việc
+x_sessionsSheet	Bắt đầu và kết thúc
+x_minutes	Phút
+x_flags	Cờ đỏ
+x_people	Người
+x_inBlock	Trong lô
+x_problems	Cây có sự cố
+x_reported	Báo lúc
+x_daysOpen	Số ngày chưa xong
+x_resolvedAt	Xử lý xong lúc
+x_kind	Sự cố
+x_noLoc	Cây chưa có vị trí
+x_issue	Sự cố
+sf_person	Người nhận hoặc lấy
+x_filled	Đã điền
+nav_weather	Thời tiết
+w_real	Đo thật
+w_est	Ước tính
+w_fc	Dự báo
+w_chance	Khả năng mưa
+w_nDays	{n} ngày
+w_cK	Đo thật hay ước tính
+w_c1	Nguồn
+w_sky_sun	Nắng
+w_sky_part	Ít mây
+w_sky_cloud	Nhiều mây
+w_sky_rain	Mưa
+w_sky_storm	Mưa giông
+w_xMm	Mưa (mm)
+w_xHi	Nhiệt độ cao nhất (°C)
+w_xLo	Nhiệt độ thấp nhất (°C)
+w_blankN	{n} ngày không điền, coi như không mưa
+ask_name	Hỏi tôi
+ask_short	Hỏi
+ask_sub	Chỉ xem, không sửa gì
+ask_clear	Xóa
+ask_ph	Gõ câu hỏi
+ask_offPh	Không có mạng
+ask_off	Không có mạng nên bây giờ chưa hỏi được. Vẫn xem được các câu trả lời trước.
+ask_check	Robot có thể nhầm. Số quan trọng hãy mở trang để kiểm tra.
+ask_what	Bạn muốn biết gì?
+ask_how	Gõ theo cách nói của bạn, hoặc chạm một câu
+ask_wait	Đang tìm
+ask_looked	Đã xem: {s}
+ask_open	Mở {p}
+ask_dl	Tải Excel
+ask_again	Thử lại
+ask_err	Lần này chưa có câu trả lời. Hãy thử lại.
+ask_below	Đã tìm thấy, xem bên dưới.
+ask_limit	Hôm nay mọi người đã hỏi hết số lần. Mai hãy hỏi lại.
+ask_noPerm	Bạn không có quyền xem điều này. Hãy xin quyền từ Quản trị chính.
+ask_permNote	Những gì bạn không xem được trong hệ thống thì ở đây cũng không xem được.
+ask_partPerm	Một phần câu hỏi thuộc nội dung bạn không có quyền xem nên phần đó không được trả lời.
+ask_noFile	Bạn có thể hỏi, nhưng chưa được mở quyền lấy dữ liệu.
+ask_noTreeFile	Excel có vị trí cây cần quyền cây và lô. Hãy liên hệ Quản trị chính.
+ask_cNone	Hệ thống không ghi điều này nên tôi không trả lời được.
+ask_cGuess	Tôi không đoán. Tôi chỉ trả lời theo những gì có trong hệ thống.
+ask_cRead	Tôi chỉ tra cứu được, không thể sửa, thêm, xóa hay gửi gì.
+ask_cPriv	Đây là thông tin riêng nên không thể hiện ở đây.
+ask_cOut	Điều này không có trong hệ thống. Tôi chỉ biết những gì có ở đây.
+ask_cUnclear	Tôi chưa hiểu. Bạn nói cách khác được không?
+ask_cHello	Xin chào! Hãy hỏi tôi về thời tiết, sản lượng, công việc hoặc cây.
+ask_q_days	Mấy ngày tới có mưa không?
+ask_q_now	Bây giờ bao nhiêu độ?
+ask_q_yield	Năm nay thu hoạch được bao nhiêu trái?
+ask_q_today	Công việc hôm nay làm đến đâu rồi?
+ask_q_fert	Lần bón phân gần nhất là khi nào?
+ask_q_rainMonth	Một tháng qua mưa mấy ngày?
+ask_q_hour	Mấy giờ dễ mưa nhất?
+ask_q_dry	Bao nhiêu ngày rồi chưa mưa?
+ask_q_block	Lô nào thu hoạch nhiều nhất?
+ask_q_tied	Vụ này buộc bao nhiêu, thu hoạch bao nhiêu trái?
+ask_q_late	Công việc nào quá hạn?
+ask_q_prob	Sự cố nào chưa xử lý xong?
+ask_q_pest	Vườn nào nhiều sâu bệnh nhất?
+ask_q_variety	Mỗi giống có bao nhiêu cây?
+ask_q_noloc	Cây nào chưa có vị trí?
+ask_q_useMonth	Tháng này đã dùng những gì?
+ask_q_spray	Lô nào lâu nhất chưa phun thuốc?
+ask_q_mine	Hôm nay tôi có việc gì?
+ask_q_mineMonth	Tháng này tôi đã làm mấy việc?
+ask_q_mineLate	Việc nào của tôi quá hạn?
+ask_q_news	Có thông báo gì mới?
+ask_span	{a} đến {b}
+ask_wxSrc	Open-Meteo tính bằng máy tính, không phải đo trong vườn. Cập nhật {t}.
+ask_nowAt	Nhiệt độ lúc {t}
+ask_7d	{n} ngày tới, khả năng mưa
+ask_7key	Dưới khả năng mưa: lượng mưa milimét, rồi nhiệt độ cao nhất.
+ask_hours	Khả năng mưa từng giờ
+ask_tmr	Ngày mai
+ask_xForecast	Thời tiết {s}, 7 ngày tới
+ask_xForecastD	Mỗi ngày một dòng: khả năng mưa, lượng mưa, nhiệt độ. Đây là dự báo.
+ask_noGauge	Chưa ai điền số đo mưa cho thời gian này.
+ask_drySince	Số ngày từ lần mưa cuối
+ask_over90	hơn 90 ngày
+ask_wet	ngày mưa
+ask_dry	ngày không mưa
+ask_mm	milimét tổng cộng
+ask_eachMm	Từng vườn, lượng mưa milimét
+ask_nWet	{n} ngày mưa
+ask_xRain	Thời tiết {s}, {d}
+ask_xRainD	Lượng mưa, có phải ngày mưa không, nhiệt độ, đo thật hay ước tính
+ask_fruit	trái
+ask_noYield	Thời gian này không có ghi chép.
+ask_theTree	cây này
+ask_xYield	Sản lượng {s}, {d}
+ask_xYieldD	Từng ghi chép: ngày, vụ, lô, cây, giống, số trái, ai ghi
+ask_tieFrom	Bắt đầu buộc trái
+ask_tieDays	Từ khi bắt đầu buộc
+ask_more	Nhiều hơn
+ask_noneSuch	Không có ghi chép nào như vậy.
+ask_blankVar	Chưa điền giống
+ask_blankDate	Chưa điền ngày trồng
+ask_noPerson	Trong hệ thống không có ai tên {n}.
+ask_untilNow	đến bây giờ
+ask_xWork	Công việc {s}, {d}
+ask_xWorkD	Từng việc: ngày, lô, người, trạng thái, giờ, cây, ghi chú
+ask_noStart	Thời gian này chưa ai bắt đầu làm.
+ask_noWork	Thời gian này không có việc.
+ask_perDay	Cây mỗi ngày
+ask_nDone	{n} việc xong
+ask_late	quá hạn {n} ngày
+ask_never	Chưa có ghi chép
+ask_ago	{n} ngày trước
+ask_older	hơn {n} năm
+ask_younger	dưới {n} năm
+ask_perSite	Số cây mỗi vườn
+ask_perVar	Số cây mỗi giống
+ask_xNoLoc	Cây {s} chưa có vị trí
+ask_xNoLocD	Cây, lô, giống, ngày trồng và vị trí sai ở đâu
+ask_xTrees	Danh sách cây {s}
+ask_xTreesF	Danh sách cây {s}, {f}
+ask_xTreesD	Số cây, vị trí, giống, ngày trồng, lô, trạng thái, vòng thân
+ask_age	Tuổi (năm)
+ask_noTree	Không có cây {n}.
+ask_notFilled	Chưa điền
+ask_records	Ghi chép gần đây
+ask_noProb	Hiện không có sự cố nào chưa xử lý.
+ask_xProb	Sự cố {s}
+ask_xProbD	Sự cố gì, cây nào, ai báo, mấy ngày rồi
+ask_noUse	Thời gian này không có ghi chép sử dụng.
+ask_xUse	Sử dụng {s}, {d}
+ask_xUseD	Từng ghi chép và tổng mỗi tháng
+ask_before	Lần trước
+ask_allOk	Tất cả đều trong mức bình thường.
+ask_xMeas	Đo đạc {s}
+ask_xMeasD	Từng lần đo: ngày, lô, giá trị, mức bình thường
+ask_area	Diện tích
+ask_notDrawn	Chưa vẽ trên bản đồ
+ask_nobody	Không có ai
+ask_moreN	Còn {n} nữa, mở trang để xem hết
+ask_keep	Đoạn chat chỉ được lưu 30 ngày, sau đó tự động xóa. Chỉ có trên thiết bị này.
+ask_clearT	Xóa toàn bộ đoạn chat?
+ask_clearD	Mọi câu hỏi và câu trả lời sẽ bị xóa, không lấy lại được. Dữ liệu trong hệ thống và tệp Excel đã tải vẫn còn.
+ask_clearOk	Xóa hết
+ask_earlier	Xem cũ hơn
+ask_xNow	Tệp được tạo từ dữ liệu mới nhất.
+x_usage	Nhật ký sử dụng
+x_month	Tháng
+x_byMonth	Theo tháng
+w_xWet	Có mưa không
+w_c2	Mô hình
+w_month	Tháng
+w_year	Năm
+w_xWetN	Số ngày mưa
+w_xDryN	Số ngày không mưa
+w_xBlankN	Trong đó không điền, coi như không mưa
+w_xNoneN	Số ngày không có số liệu
+w_xHiA	Trung bình cao nhất (°C)
+w_xLoA	Trung bình thấp nhất (°C)
+w_yes	Có mưa
+w_no	Không mưa
+w_noModel	Không dùng mô hình
+w_blank	Không điền, coi như không mưa
+w_xTwice	Ngày đó điền {n} lần, đã cộng lại
+w_xTmp	Tạm dùng Best Match, sẽ thay khi có ERA5
+w_filledOf	đã điền {a} trong {b} ngày
+w_xTmpN	{n} ngày mới nhất tạm dùng Best Match
+w_xBoth	Gộp lại
+w_nTotalA	từ lần điền đầu tiên của mỗi vườn chỉ tính số đo thật. Những ngày trước đó dùng ước tính.
+x_weather	Thời tiết
+w_xLead	Dữ liệu thời tiết

@@ -25,7 +25,8 @@
   async function load(uid) {
     await drop(x => !(x.at > since())); const l = await store('readonly', s => s.getAll()); if (!l || mine !== uid) return;
     const old = l.filter(x => x.uid === uid && x.app === App.cfg.name && !TALK.some(m => m.at === x.at)).sort((a, b) => a.at - b.at).map(x => ({...x, st: 'done', res: x.res.map(r => ({...r, excel: r.xl && {...r.xl, again: true}}))}));
-    if (old.length) { TALK = old.concat(TALK); if (box) draw(TALK.length > old.length); }
+    if (old.some(x => x.res.length)) await ready().catch(() => 0);   // the small weather pictures of older cards
+    if (old.length && mine === uid) { TALK = old.concat(TALK); if (box) draw(TALK.length > old.length); }
   }
 
   // ---------- the button in the top bar ----------
@@ -44,9 +45,10 @@
   const more = n => n > 0 ? `<div class="qa-more">${esc(t('ask_moreN', {n: fmt.n(n)}))}</div>` : '';
   const wk = d => DP.intl('DateTimeFormat', {weekday: 'short'}).format(new Date(d + 'T12:00:00')).replace(/^周|^週/, ''), md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   const lab = (h, r = '') => h || r ? `<div class="qa-lab"><span>${esc(h || '')}</span>${r}</div>` : '';
+  const sky = c => window.DPWeather ? DPWeather._.sky(c) : '';
   const B = {
-    now: x => `<div class="qa-in qa-now">${DPWeather._.sky(x.code)}<strong class="num">${esc(x.big)}</strong><span class="x">${kind(x.kind)}<br>${esc(x.sub)}</span></div>`,
-    days: x => { const m = Math.max(...x.days.map(d => d.p || 0)); return `<div class="qa-in">${lab(t('ask_7d', {n: x.days.length}), kind('fc'))}<div class="qa-7" style="grid-template-columns:repeat(${x.days.length},1fr)">${x.days.map((d, i) => `<div class="${d.p >= 60 ? 'hot' : ''}">${esc(i === 0 && d.d === DP.today() ? t('today') : wk(d.d))}${DPWeather._.sky(d.c)}<b class="num">${d.p == null ? '' : d.p + '%'}</b>${x.more ? `<small class="num">${d.mm == null ? '' : fmt.n(d.mm, 1)}</small><small class="num">${d.hi == null ? '' : Math.round(d.hi) + '°'}</small>` : ''}</div>`).join('')}</div>${x.more ? `<div class="qa-key">${esc(t('ask_7key'))}</div>` : ''}</div>`; },
+    now: x => `<div class="qa-in qa-now">${sky(x.code)}<strong class="num">${esc(x.big)}</strong><span class="x">${kind(x.kind)}<br>${esc(x.sub)}</span></div>`,
+    days: x => { const m = Math.max(...x.days.map(d => d.p || 0)); return `<div class="qa-in">${lab(t('ask_7d', {n: x.days.length}), kind('fc'))}<div class="qa-7" style="grid-template-columns:repeat(${x.days.length},1fr)">${x.days.map((d, i) => `<div class="${d.p >= 60 ? 'hot' : ''}">${esc(i === 0 && d.d === DP.today() ? t('today') : wk(d.d))}${sky(d.c)}<b class="num">${d.p == null ? '' : d.p + '%'}</b>${x.more ? `<small class="num">${d.mm == null ? '' : fmt.n(d.mm, 1)}</small><small class="num">${d.hi == null ? '' : Math.round(d.hi) + '°'}</small>` : ''}</div>`).join('')}</div>${x.more ? `<div class="qa-key">${esc(t('ask_7key'))}</div>` : ''}</div>`; },
     hours: x => { const l = x.list, W0 = 330, H = 84, w = W0 / l.length, y = v => H - v / 100 * (H - 14); let s = ''; l.forEach((h, i) => { s += `<rect x="${i * w + .8}" y="${y(h.p)}" width="${Math.max(1.5, w - 1.6)}" height="${Math.max(1.5, H - y(h.p))}" rx="2" class="${h.p >= 60 ? 'hi' : ''}"><title>${h.h}:00 ${h.p}%</title></rect>`; if (h.h % 6 === 0 && i > 0 && i < l.length - 1) s += `<text x="${i * w + w / 2}" y="${H + 14}" text-anchor="middle">${h.h}</text>`; if (h.h === 0 && i) s += `<line x1="${i * w}" x2="${i * w}" y1="0" y2="${H}" class="nd"/><text x="${i * w + 5}" y="10">${esc(t('ask_tmr'))}</text>`; });
       return `<div class="qa-in">${lab(t('ask_hours'), kind('fc'))}<svg class="qa-hc" viewBox="0 0 ${W0} ${H + 20}" role="img"><line x1="0" x2="${W0}" y1="${y(50)}" y2="${y(50)}" class="gl"/><text x="${W0}" y="${y(50) - 3}" text-anchor="end">50%</text>${s}<line x1="0" x2="${W0}" y1="${H}" y2="${H}" class="ax"/></svg></div>`; },
     k3: x => `<div class="qa-in"><div class="qa-k3" style="grid-template-columns:repeat(${x.items.length},1fr)">${x.items.map(([n, l]) => `<div><b class="num">${esc(n)}</b><small>${esc(l)}</small></div>`).join('')}</div></div>`,
@@ -134,7 +136,7 @@
   async function file(b) {
     const [i, j] = b.dataset.xl.split('.').map(Number), r = TALK[i] && TALK[i].res[j]; if (!r || !r.excel || !mayFile()) return;
     const keep = b.innerHTML; b.disabled = true; b.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))}`;
-    try { let xl = r.excel; if (!xl.run) { const x = r.call ? await DPAsk.run(r.call.name, r.call.args) : null; if (x && x.no) return toast(t('ask_noPerm'), true); xl = x && x.excel; } const n = xl ? await xl.run() : 0; toast(n ? t('x_done', {n: fmt.n(n)}) : t('x_none'), !n); } catch (e) { console.warn(e); toast(t('netErr'), true); }
+    try { let xl = r.excel; if (!xl.run) { await ready(); const x = r.call ? await DPAsk.run(r.call.name, r.call.args) : null; if (x && x.no) return toast(t('ask_noPerm'), true); xl = x && x.excel; } const n = xl ? await xl.run() : 0; toast(n ? t('x_done', {n: fmt.n(n)}) : t('x_none'), !n); } catch (e) { console.warn(e); toast(t('netErr'), true); }
     finally { b.disabled = false; b.innerHTML = keep; }
   }
 

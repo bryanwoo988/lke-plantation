@@ -1,0 +1,193 @@
+noAccess	Anda tidak punya izin untuk halaman ini.
+x_param	Yang diukur
+x_value	Nilai
+x_time	Waktu dicatat
+x_long	Satu baris per pengukuran
+x_measure	Pengukuran
+x_missingLoc	Belum ada lokasi
+x_perTree	Total per pohon
+x_season	Musim
+x_count	Jumlah
+x_work	Catatan kerja
+x_tasksSheet	Tugas
+x_sessionsSheet	Mulai dan selesai
+x_minutes	Menit
+x_flags	Bendera merah
+x_people	Orang
+x_inBlock	Di dalam blok
+x_problems	Pohon bermasalah
+x_reported	Dilaporkan
+x_daysOpen	Sudah berapa hari
+x_resolvedAt	Selesai pada
+x_kind	Masalah
+x_noLoc	Pohon tanpa lokasi
+x_issue	Masalah
+sf_person	Yang menerima atau mengambil
+x_filled	Yang diisi
+nav_weather	Cuaca
+w_real	Diukur
+w_est	Perkiraan
+w_fc	Prakiraan
+w_chance	Peluang hujan
+w_nDays	{n} hari
+w_cK	Diukur atau perkiraan
+w_c1	Sumber data
+w_sky_sun	Cerah
+w_sky_part	Berawan sebagian
+w_sky_cloud	Berawan
+w_sky_rain	Hujan
+w_sky_storm	Hujan petir
+w_xMm	Hujan (mm)
+w_xHi	Suhu tertinggi (°C)
+w_xLo	Suhu terendah (°C)
+w_blankN	{n} hari tidak diisi, dianggap tidak hujan
+ask_name	Tanya saya
+ask_short	Tanya
+ask_sub	Hanya melihat, tidak mengubah
+ask_clear	Hapus
+ask_ph	Ketik pertanyaan
+ask_offPh	Tidak ada internet
+ask_off	Tidak ada internet, jadi sekarang tidak bisa bertanya. Jawaban sebelumnya masih bisa dilihat.
+ask_check	Robot bisa salah. Periksa angka penting di halamannya.
+ask_what	Mau tahu apa?
+ask_how	Ketik dengan kata sendiri, atau ketuk salah satu
+ask_wait	Sedang mencari
+ask_looked	Dilihat: {s}
+ask_open	Buka {p}
+ask_dl	Unduh Excel
+ask_again	Coba lagi
+ask_err	Kali ini tidak dapat jawaban. Coba lagi.
+ask_below	Sudah ketemu, lihat di bawah.
+ask_limit	Jatah pertanyaan semua orang untuk hari ini sudah habis. Tanya lagi besok.
+ask_noPerm	Anda tidak punya izin untuk ini. Minta izin ke Admin Utama.
+ask_permNote	Yang tidak bisa Anda lihat di sistem, tidak bisa saya tunjukkan juga.
+ask_partPerm	Sebagian pertanyaan tentang hal yang tidak Anda punya izinnya, jadi bagian itu tidak dijawab.
+ask_noFile	Anda bisa bertanya, tetapi izin mengambil data belum dibuka untuk Anda.
+ask_noTreeFile	Excel dengan lokasi pohon perlu izin pohon dan blok. Hubungi Admin Utama.
+ask_cNone	Sistem tidak mencatat ini, jadi tidak bisa saya jawab.
+ask_cGuess	Saya tidak menebak. Saya hanya menjawab dari yang ada di sistem.
+ask_cRead	Saya hanya bisa mencari. Saya tidak bisa mengubah, menambah, menghapus, atau mengirim apa pun.
+ask_cPriv	Ini data pribadi, jadi tidak bisa ditampilkan di sini.
+ask_cOut	Ini tidak ada di sistem kebun. Saya hanya tahu yang ada di sini.
+ask_cUnclear	Saya tidak mengerti. Bisa ditanya dengan cara lain?
+ask_cHello	Halo! Tanya saya tentang cuaca, hasil panen, tugas, atau pohon.
+ask_q_days	Apakah beberapa hari ke depan akan hujan?
+ask_q_now	Sekarang berapa derajat?
+ask_q_yield	Tahun ini panen berapa buah?
+ask_q_today	Tugas hari ini sudah sampai mana?
+ask_q_fert	Kapan terakhir pemupukan?
+ask_q_rainMonth	Sebulan terakhir berapa hari hujan?
+ask_q_hour	Jam berapa paling mungkin hujan?
+ask_q_dry	Sudah berapa hari tidak hujan?
+ask_q_block	Blok mana panennya paling banyak?
+ask_q_tied	Musim ini berapa yang diikat dan berapa yang dipanen?
+ask_q_late	Tugas mana yang terlambat?
+ask_q_prob	Masalah apa yang belum selesai?
+ask_q_pest	Kebun mana paling banyak hama?
+ask_q_variety	Tiap varietas ada berapa pohon?
+ask_q_noloc	Pohon mana yang belum ada lokasinya?
+ask_q_useMonth	Bulan ini memakai apa saja?
+ask_q_spray	Blok mana paling lama tidak disemprot?
+ask_q_mine	Hari ini saya ada tugas apa?
+ask_q_mineMonth	Bulan ini saya sudah mengerjakan berapa tugas?
+ask_q_mineLate	Tugas saya yang mana yang terlambat?
+ask_q_news	Apa pengumuman terbaru?
+ask_span	{a} sampai {b}
+ask_wxSrc	Dihitung komputer oleh Open-Meteo, bukan diukur di kebun. Diperbarui {t}.
+ask_nowAt	Suhu pada {t}
+ask_7d	{n} hari ke depan, peluang hujan
+ask_7key	Di bawah peluang: hujan dalam milimeter, lalu suhu tertinggi.
+ask_hours	Peluang hujan per jam
+ask_tmr	Besok
+ask_xForecast	Cuaca {s}, 7 hari ke depan
+ask_xForecastD	Satu baris per hari: peluang hujan, curah hujan, suhu. Ini prakiraan.
+ask_noGauge	Belum ada yang mengisi curah hujan untuk waktu ini.
+ask_drySince	Hari sejak hujan terakhir
+ask_over90	lebih dari 90 hari
+ask_wet	hari hujan
+ask_dry	hari tidak hujan
+ask_mm	milimeter semuanya
+ask_eachMm	Tiap kebun, hujan dalam milimeter
+ask_nWet	{n} hari hujan
+ask_xRain	Cuaca {s}, {d}
+ask_xRainD	Curah hujan, hari hujan atau tidak, suhu, diukur atau perkiraan
+ask_fruit	buah
+ask_noYield	Tidak ada catatan pada waktu ini.
+ask_theTree	pohon ini
+ask_xYield	Hasil panen {s}, {d}
+ask_xYieldD	Setiap catatan: tanggal, musim, blok, pohon, varietas, jumlah, siapa yang mencatat
+ask_tieFrom	Mulai diikat
+ask_tieDays	Sejak mulai diikat
+ask_more	Lebih
+ask_noneSuch	Tidak ada catatan seperti ini.
+ask_blankVar	Varietas belum diisi
+ask_blankDate	Tanggal tanam belum diisi
+ask_noPerson	Tidak ada orang bernama {n} di sistem.
+ask_untilNow	sampai sekarang
+ask_xWork	Tugas {s}, {d}
+ask_xWorkD	Setiap tugas: tanggal, blok, orang, status, waktu, pohon, catatan
+ask_noStart	Belum ada yang mulai kerja pada waktu ini.
+ask_noWork	Tidak ada tugas pada waktu ini.
+ask_perDay	Pohon per hari
+ask_nDone	{n} selesai
+ask_late	terlambat {n} hari
+ask_never	Belum ada catatan
+ask_ago	{n} hari lalu
+ask_older	lebih dari {n} tahun
+ask_younger	kurang dari {n} tahun
+ask_perSite	Pohon tiap kebun
+ask_perVar	Pohon tiap varietas
+ask_xNoLoc	Pohon {s} tanpa lokasi
+ask_xNoLocD	Pohon, blok, varietas, tanggal tanam, dan apa yang salah dengan lokasinya
+ask_xTrees	Daftar pohon {s}
+ask_xTreesF	Daftar pohon {s}, {f}
+ask_xTreesD	Nomor pohon, lokasi, varietas, tanggal tanam, blok, status, lingkar batang
+ask_age	Umur (tahun)
+ask_noTree	Tidak ada pohon {n}.
+ask_notFilled	Belum diisi
+ask_records	Catatan terakhir
+ask_noProb	Sekarang tidak ada masalah yang belum selesai.
+ask_xProb	Masalah {s}
+ask_xProbD	Masalah apa, pohon mana, siapa yang melapor, sudah berapa hari
+ask_noUse	Tidak ada catatan pemakaian pada waktu ini.
+ask_xUse	Pemakaian {s}, {d}
+ask_xUseD	Setiap catatan, dan total tiap bulan
+ask_before	Sebelumnya
+ask_allOk	Semua dalam batas normal.
+ask_xMeas	Pengukuran {s}
+ask_xMeasD	Setiap pengukuran: tanggal, blok, nilai, batas normal
+ask_area	Luas
+ask_notDrawn	Belum digambar di peta
+ask_nobody	Tidak ada orang
+ask_moreN	{n} lagi, buka halamannya untuk melihat semua
+ask_keep	Obrolan hanya disimpan 30 hari, lalu dihapus otomatis. Hanya ada di perangkat ini.
+ask_clearT	Hapus semua obrolan?
+ask_clearD	Semua pertanyaan dan jawaban dihapus dan tidak bisa dikembalikan. Data di sistem dan Excel yang sudah diunduh tetap ada.
+ask_clearOk	Hapus semua
+ask_earlier	Lihat yang lebih lama
+ask_xNow	File dibuat dari data terbaru.
+x_usage	Catatan pemakaian
+x_month	Bulan
+x_byMonth	Per bulan
+w_xWet	Hari hujan?
+w_c2	Model
+w_month	Bulan
+w_year	Tahun
+w_xWetN	Hari hujan
+w_xDryN	Hari tidak hujan
+w_xBlankN	Di antaranya tidak diisi, dianggap tidak hujan
+w_xNoneN	Hari tanpa angka
+w_xHiA	Rata-rata suhu tertinggi (°C)
+w_xLoA	Rata-rata suhu terendah (°C)
+w_yes	Hujan
+w_no	Tidak hujan
+w_noModel	Tanpa model
+w_blank	Tidak diisi, dianggap tidak hujan
+w_xTwice	Hari itu diisi {n} kali, dijumlahkan
+w_xTmp	Sementara memakai Best Match, diganti setelah ERA5 keluar
+w_filledOf	diisi {a} dari {b} hari
+w_xTmpN	{n} hari terbaru sementara memakai Best Match
+w_xBoth	Gabungan
+w_nTotalA	sejak pengisian pertama di tiap kebun, hanya angka alat ukur yang dipakai. Hari sebelumnya memakai perkiraan.
+x_weather	Cuaca
+w_xLead	Catatan cuaca

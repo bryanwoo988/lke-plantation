@@ -94,6 +94,7 @@ Write 1 or 2 short sentences, with at most 4 figures (the list under your senten
 - If the JSON says there is nothing, say that plainly. Never make up a cause and never give advice.
 - Only when the JSON has "these_figures_are": say it when a figure is a forecast or an estimate by computer ("these_figures_are" in the JSON): measured, estimated by computer, or forecast. Without "these_figures_are" say nothing about how a figure was made or when it was measured.
 - Write percent with the sign, like 65%, and call a fact by its plain name: the last time something was done = last_time.
+- In every language write figures with the digits 0 to 9, a point for decimals and a comma for thousands: 226.5 and 9,385.
 - Put the one or two most important figures between ** marks.
 - When the JSON has "whose": it is the work of the person who asks. Speak to them as you (你 in Chinese), and never say that it is everybody's work.
 - Use the names of gardens, people and things exactly as they stand in the JSON. Write dates the way people say them in that language. In Chinese use 绑果 for tied, 收成 for picked, 粒 for fruits, 棵 for trees, 工作 for tasks (never 任务), 你 (never 您). In other languages use that language's own words, never a Chinese one except in names.
@@ -141,7 +142,7 @@ function dates(a, day, said) {
   const p = a.period && period(a.period, day); delete a.period;
   if (p) { [a.from, a.to] = p; return; }
   for (const k of ['from', 'to']) if (!isDay(a[k])) delete a[k];
-  if (!a.from || /\d{4}|年前|去年|前年|每年|历年|這幾年|这几年|year|tahun/i.test(said.replace(/今年|this year|tahun ini/gi, ''))) return;
+  if (!a.from || /\d{4}|年前|去年|前年|每年|历年|這幾年|这几年|year|tahun|năm|ปี|နှစ်|ឆ្នាំ|বছর|वर्ष|साल/i.test(said.replace(/今年|this year|tahun ini|năm nay|ปีนี้|ယခုနှစ်|ဒီနှစ်|ဘယ်နှစ်|ឆ្នាំនេះ|এ বছর|এই বছর|यो वर्ष|यो साल/gi, ''))) return;
   const up = d => +d.slice(0, 4) + 1 + d.slice(4);
   for (let i = 0; i < 20 && up(a.from) <= day; i++) { a.from = up(a.from); if (a.to) a.to = up(a.to); if (!isDay(a.from)) a.from = a.from.slice(0, 8) + '28'; if (a.to && !isDay(a.to)) a.to = a.to.slice(0, 8) + '28'; }
 }
@@ -155,12 +156,13 @@ function strange(text, facts, q) {
   const ok = new Set([...nums(facts), ...nums(q)]);
   try { (function len(x) { if (Array.isArray(x)) ok.add(x.length); if (x && typeof x === 'object') Object.values(x).forEach(len); })(JSON.parse(facts)); } catch (e) {}   // "2 announcements": how many there are in a list
   for (const v of [...ok]) if (Number.isInteger(v) && v > 12 && v < 24) ok.add(v - 12);
-  return nums(text).filter(v => !ok.has(v));
+  // 226,5 and 9.385 (Vietnamese, Indonesian) are read both ways
+  return (ascii(text).match(/\d[\d.,\u202f\u00a0]*\d|\d/g) || []).flatMap(x => { const us = nums(x), eu = nums(x.replace(/[.,]/g, c => c === '.' ? ',' : '.')); return us.every(v => ok.has(v)) || eu.every(v => ok.has(v)) ? [] : us.filter(v => !ok.has(v)); });
 }
 // the app's own words: it says 你 and 工作
 const tidy = s => String(s).replace(/您/g, '你').replace(/任务/g, '工作').replace(/\brecords?\s*(?=[\u4e00-\u9fff])/gi, '记录').replace(/\*\([^)]*\)\*|\*（[^）]*）\*/g, '').trim();
 // the app shows the download button itself: a sentence about files or buttons is left out
-const noFile = s => s.split(/(?<=[。！？])|(?<=[.!?])\s+/).filter(x => !/excel|下载|下載|导出|按钮|按鈕|点击|download|button|butang|muat turun/i.test(x)).join(/[\u4e00-\u9fff]/.test(s) ? '' : ' ').trim();
+const noFile = s => s.split(/(?<=[。！？])|(?<=[.!?။។।])\s+/).filter(x => !/excel|下载|下載|导出|按钮|按鈕|点击|download|button|butang|muat turun|unduh|tải (về|xuống)|ดาวน์โหลด|ဒေါင်းလုဒ်|ទាញយក|ডাউনলোড|डाउनलोड/i.test(x)).join(/[\u4e00-\u9fff]/.test(s) ? '' : ' ').trim();
 // what the figures rest on, in words the AI can't mix up
 const plainKind = s => s.replace(/"kind":"real"/g, '"these_figures_are":"measured with the rain gauge"').replace(/"kind":"est"/g, '"these_figures_are":"estimated by computer"').replace(/"kind":"fc"/g, '"these_figures_are":"a forecast by computer"');
 // anything that looks like a phone number or a location never leaves for the AI, whatever the app put in the summary
@@ -234,9 +236,9 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     for (const k of calls) if (k.name === 'cannot' && strange(k.args.say || '', '7 48 2010', q).length) k.args.say = '';   // no figures of its own
     const base = {left: w.max - n, data: w.data};
     if (!calls.length) return {...base, calls: [{name: 'cannot', args: {why: 'unclear', say: ''}}]};
-    if (calls.length === 1 && calls[0].name === 'tasks' && calls[0].args.status === 'open' && !/没|未|還|还|沒|剩|open|not |unfinished|left|belum|baki/i.test(q)) calls[0].args.status = 'any';   // "what work is there today" = all of it
+    if (calls.length === 1 && calls[0].name === 'tasks' && calls[0].args.status === 'open' && !/没|未|還|还|沒|剩|open|not |unfinished|left|belum|baki|chưa|còn|ยัง|ค้าง|မပြီး|သေး|មិនទាន់|នៅសល់|বাকি|হয়নি|বাকী|बाँकी|भएको छैन/i.test(q)) calls[0].args.status = 'any';   // "what work is there today" = all of it
     const said = q + ' ' + past(d.hist).map(h => h.q).join(' ');
-    for (const k of calls) { dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim/i.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c, w.L.sites, past(d.hist).map(h => h.q + ' ' + h.did + ' ' + h.a).join(' ')); }
+    for (const k of calls) { dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim|\bvụ\b|ฤดู|រដូវ|ရာသီ(?!ဥတု)|মৌসুম|सिजन/i.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c, w.L.sites, past(d.hist).map(h => h.q + ' ' + h.did + ' ' + h.a).join(' ')); }
     const out = []; for (const k of calls) out.push(await scope(k, w, q) ? check(k, w) : {name: k.name, no: 'perm'});
     return {...base, calls: out};
   }
