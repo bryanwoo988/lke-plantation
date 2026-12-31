@@ -26,12 +26,12 @@ jobs:
           npm i --no-save --no-audit --no-fund puppeteer-core@23 http-server@14 >/dev/null
           npx http-server /tmp/site -p 8080 -s &
           sleep 2
-          node tools/shots/drag.mjs
-      - name: Keep pictures on branch drag-shots-${{ github.ref_name }}
+          node tools/shots/yield.mjs
+      - name: Keep pictures on branch yield-shots-${{ github.ref_name }}
         if: always()
         run: |
           cd shots-out
-          git init -q -b drag-shots-${{ github.ref_name }}
+          git init -q -b yield-shots-${{ github.ref_name }}
           git -c user.name=ci -c user.email=ci@localhost add -A
           git -c user.name=ci -c user.email=ci@localhost commit -q -m "drag shots $GITHUB_SHA"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" drag-shots-${{ github.ref_name }}
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" yield-shots-${{ github.ref_name }}
