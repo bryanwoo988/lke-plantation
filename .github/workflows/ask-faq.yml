@@ -18,6 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         part: [w, y, t, r, p-u-m-g, x, n, e-s, o, c]
+        round: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +33,7 @@ jobs:
         env:
           AI: real
           PART: ${{ matrix.part }}
+          ROUND: ${{ matrix.round }}
         run: |
           npm i --no-save --no-audit --no-fund puppeteer-core@23 >/dev/null
           TOKEN=$(gcloud auth print-access-token); echo "::add-mask::$TOKEN"; export TOKEN

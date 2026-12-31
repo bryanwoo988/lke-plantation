@@ -69,6 +69,8 @@ Rules:
 - "Compared with last year" = last_year true with period this_year or this_month, whichever is asked.
 - Dead trees: how many trees are dead now = trees with status dead. How many trees died this year, last month or in any period = cannot with not_recorded, because the day a tree died is not recorded.
 - Why something went up or down: do not explain. Call yield and rain for the same dates so the person sees the figures.
+- How many people or workers there are = people (the numbers may be told; only names and phone numbers of everyone are private).
+- If the question names a garden that is not in the list, do not guess one: cannot with unclear, and say which name you did not find.
 - Not recorded, so call cannot with not_recorded: selling prices, income, cost, wages, weight in kilograms, stock left, attendance, leave, when a tree died, humidity, wind, where a worker is right now, market prices.
 - A forecast further than 7 days, next year's harvest, the cause of something, what disease a tree has, which medicine to use, who is lazy or best as a judgement: cannot with guess.
 - Asked to give out work, change, delete or send: cannot with read_only.
@@ -84,7 +86,7 @@ Write 1 or 2 short sentences, with at most 4 figures (the list under your senten
 - Asked for the most, the least or the best: name the first in the list with ITS OWN figure, never with the total of everything; if several share the first place, say so.
 - Every figure keeps the meaning its name has in the JSON: fruits are never days, trees are never tasks. If the JSON does not hold the answer, say that it is not in the records.
 - If the JSON says there is nothing, say that plainly. Never make up a cause and never give advice.
-- Say it when a figure is a forecast or an estimate by computer ("kind" in the JSON): real = read off the rain gauge, est = estimated by computer, fc = forecast.
+- Say it when a figure is a forecast or an estimate by computer ("these_figures_are" in the JSON): measured, estimated by computer, or forecast. Say it in your own words, never copy the English word.
 - Write percent with the sign, like 65%, and call a fact by its plain name: the last time something was done = last_time.
 - Put the one or two most important figures between ** marks.
 - Use the names of gardens, people and things exactly as they stand in the JSON. Write dates the way people say them in that language. In Chinese use 绑果 for tied, 收成 for picked, 粒 for fruits, 棵 for trees, 工作 for tasks (never 任务), 你 (never 您). In other languages use that language's own words, never a Chinese one except in names.
@@ -112,7 +114,8 @@ function named(k, q, c, gardens) {
   const set = (f, l) => { if (!a[f]) { const v = one(l); if (v) a[f] = v; } };
   if (k.name === 'problems') set('kind', c.problemKinds.map(x => { const [id, name] = x.split(' = '); return {id, name: name || id}; }));
   if (k.name === 'measure') set('item', c.measures); if (k.name === 'tasks') set('type', c.types);
-  if (k.name !== 'cannot' && !a.tree && !a.code && !(Array.isArray(a.sites) && a.sites.length)) {   // a garden that is named: also one that is not theirs, so that it is refused and not quietly swapped for the others
+  if (k.name === 'usage' && a.item && !a.kind) { const low2 = String(a.item).toLowerCase(), v = c.stockKinds.find(x => x.split(' = ').some(w => w.toLowerCase() === low2)); if (v) { a.kind = v.split(' = ')[0]; delete a.item; } }
+  if (k.name !== 'cannot' && !a.tree && !a.code && !/一共|总共|總共|全部|所有|每个|每個|哪个|哪個|哪一|\ball\b|total|every|each|semua|setiap|jumlah semua/i.test(q) && !(Array.isArray(a.sites) && a.sites.length)) {   // a garden that is named: also one that is not theirs, so that it is refused and not quietly swapped for the others
     let rest = q; const got = gardens.slice().sort((x, y) => y.name.length - x.name.length).filter(g => { const i = g.name.length > 1 ? rest.toLowerCase().indexOf(g.name.toLowerCase()) : -1; if (i >= 0) { rest = rest.slice(0, i) + ' ' + rest.slice(i + g.name.length); return true; } return new RegExp('(^|[^A-Za-z])' + g.id + '(?![A-Za-z])').test(rest); });
     if (got.length) a.sites = got.map(g => g.id);
   }
@@ -141,7 +144,11 @@ function strange(text, facts, q) {
   return nums(text).filter(v => !ok.has(v));
 }
 // the app's own words: it says 你 and 工作
-const tidy = s => String(s).replace(/您/g, '你').replace(/任务/g, '工作');
+const tidy = s => String(s).replace(/您/g, '你').replace(/任务/g, '工作').replace(/\*\([^)]*\)\*|\*（[^）]*）\*/g, '').trim();
+// the app shows the download button itself: a sentence about files or buttons is left out
+const noFile = s => s.split(/(?<=[。！？])|(?<=[.!?])\s+/).filter(x => !/excel|下载|下載|导出|按钮|按鈕|点击|download|button|butang|muat turun/i.test(x)).join(/[\u4e00-\u9fff]/.test(s) ? '' : ' ').trim();
+// what the figures rest on, in words the AI can't mix up
+const plainKind = s => s.replace(/"kind":"real"/g, '"these_figures_are":"measured with the rain gauge"').replace(/"kind":"est"/g, '"these_figures_are":"estimated by computer"').replace(/"kind":"fc"/g, '"these_figures_are":"a forecast by computer"');
 // anything that looks like a phone number or a location never leaves for the AI, whatever the app put in the summary
 const scrub = s => String(s).replace(/\+\d[\d\s-]{7,}\d|\b0\d{1,2}[\s-]?\d{3,4}[\s-]?\d{4}\b/g, '').replace(/-?\d{1,3}\.\d{5,}/g, '');
 
@@ -207,7 +214,7 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     const c = {today: klDay(now()), week: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][t.getUTCDay()], time: t.toISOString().slice(11, 16), answer: answerIn(q, d.lang), sites: w.L.sites.filter(s => w.mine.includes(s.id)),
       types: own, problemKinds: names(d.kinds, x => String(x).slice(0, 60)), measures: names(S.measureItems || [{id: 'ph', name: 'pH'}, {id: 'ec', name: 'EC'}], x => ({id: x.id, name: x.name})), stockKinds: names(S.stockKinds || ['fertilizer', 'pesticide', 'other'], String)};
     const contents = [{role: 'user', parts: [{text: past(d.hist).map(h => `Earlier question: ${h.q}\nLooked up: ${h.did}\nAnswer: ${h.a}`).join('\n') + `\n<question>${q}</question>`}]}];
-    const r = await gen({systemInstruction: {parts: [{text: system(c)}]}, contents, tools: [{functionDeclarations: TOOLS}], toolConfig: {functionCallingConfig: {mode: 'ANY'}}, generationConfig: {maxOutputTokens: 700}});
+    const r = await gen({systemInstruction: {parts: [{text: system(c)}]}, contents, tools: [{functionDeclarations: TOOLS}], toolConfig: {functionCallingConfig: {mode: 'ANY'}}, generationConfig: {maxOutputTokens: 700, temperature: 0}});
     const calls = parts(r).filter(p => p.functionCall && NEED[p.functionCall.name] !== undefined).slice(0, 3).map(p => ({name: p.functionCall.name, args: p.functionCall.args || {}}));
     for (const k of calls) if (k.name === 'cannot' && strange(k.args.say || '', '7 48 2010', q).length) k.args.say = '';   // no figures of its own
     const base = {left: w.max - n, data: w.data};
@@ -232,13 +239,13 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     return {name: k.name, args: a};
   }
   async function say(uid, d) {
-    const w = await who(uid), q = String(d.q || '').trim().slice(0, 300), facts = scrub(JSON.stringify(d.facts ?? null)).slice(0, 7000); if (!q) deny('bad');
+    const w = await who(uid), q = String(d.q || '').trim().slice(0, 300), facts = scrub(plainKind(JSON.stringify(d.facts ?? null))).slice(0, 7000); if (!q) deny('bad');
     if (!(await countSay())) deny('bad');
     const c = {today: klDay(now()), answer: answerIn(q, d.lang)}; let extra = '';
     for (let i = 0; i < 2; i++) {
-      const r = await gen({systemInstruction: {parts: [{text: SAY(c)}]}, contents: [{role: 'user', parts: [{text: `<question>${q}</question>\n<figures>${facts}</figures>${extra}`}]}], generationConfig: {maxOutputTokens: 400}});
+      const r = await gen({systemInstruction: {parts: [{text: SAY(c)}]}, contents: [{role: 'user', parts: [{text: `<question>${q}</question>\n<figures>${facts}</figures>${extra}`}]}], generationConfig: {maxOutputTokens: 400, temperature: 0}});
       const text = parts(r).map(p => p.thought ? '' : p.text || '').join('').replace(/\s+/g, ' ').trim().slice(0, 700), odd = strange(text, facts, q);
-      if (text && !odd.length) return {text: tidy(text), data: w.data};
+      if (text && !odd.length) return {text: noFile(tidy(text)), data: w.data};
       extra = `\nYour last try used numbers that are not in the figures: ${odd.slice(0, 6).join(', ')}. Write it again with numbers from the figures only.`;
     }
     return {text: ''};

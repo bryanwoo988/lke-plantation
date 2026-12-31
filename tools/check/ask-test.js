@@ -41,6 +41,7 @@ const U = (role, o = {}) => ({name: role, role, active: true, phone: '6012345678
   const say = (facts, q = '今年收了几粒？') => run('su', {op: 'say', q, facts, lang: 'zh-Hans'}); S.askDays['2027-01-02'].s = 0;
   reply = [text('今年收了 **9,385** 粒。')]; ok('figures that are in the records pass', (await say({picked: 9385})).text.includes('9,385'));
   reply = [text('今年收了 9400 粒。'), text('今年收了 9385 粒。')]; let k = sent.length; ok('a made-up figure is sent back once', (await say({picked: 9385})).text === '今年收了 9385 粒。' && sent.length - k === 2);
+  reply = [text('今年收了 **9385** 粒。请直接点击下方按钮下载 Excel。')]; S.askDays['2027-01-02'].s = 0; ok('a sentence about buttons and files is left out', (await say({picked: 9385})).text === '今年收了 **9385** 粒。');
   reply = [text('大约 9400 粒。')]; S.askDays['2027-01-02'].s = 0; ok('made up twice: no sentence at all', (await say({picked: 9385})).text === '');
   reply = [text('好。')]; S.askDays['2027-01-02'].s = 0; k = sent.length; await say({by: 'Ali +60 12-345 6789', loc: [1.234567, 103.765432], note: '电话 0123456789', d: '2026-12-31', n: 9385}); ok('phone numbers and locations are taken out before the AI', !/6789|234567|765432/.test(sent[k].split('<figures>')[1]) && /2026-12-31/.test(sent[k]) && /9385/.test(sent[k]), sent[k].split('<figures>')[1]);
   S.askDays['2027-01-02'] = {n: 1, s: 4}; ok('sentences only go with questions', (await say({picked: 1})).err === 'bad');
