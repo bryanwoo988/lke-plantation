@@ -4,7 +4,7 @@
 import http from 'http'; import fs from 'fs'; import path from 'path'; import {createRequire} from 'module';
 const here = path.dirname(new URL(import.meta.url).pathname), root = path.join(here, '../..'), rq = createRequire(import.meta.url), A = rq('../../functions/ask.js');
 const REAL = process.env.AI === 'real', ONLY = (process.env.ONLY || '').split(',').filter(Boolean), LANG = process.env.LANG_APP || 'zh-Hans', OUT = process.env.OUT || '';
-const Q = JSON.parse(fs.readFileSync(path.join(here, 'ask-questions.json'))).filter(q => !ONLY.length || ONLY.includes(q[0]));
+const PART = (process.env.PART || '').split('-').filter(Boolean), Q = JSON.parse(fs.readFileSync(path.join(here, 'ask-questions.json'))).filter(q => (!ONLY.length || ONLY.includes(q[0])) && (!PART.length || PART.includes(q[0][0])));
 const NOW = Date.parse('2026-12-31T15:06:00+08:00'), off = NOW - Date.now(), now = () => Date.now() + off;
 // the few parts of the database the server reads, filled from the demo copy
 const store = {}, col = c => store[c] = store[c] || {}, snap = (c, id) => ({id, exists: !!col(c)[id], data: () => col(c)[id] && structuredClone(col(c)[id])});
