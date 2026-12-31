@@ -1,0 +1,144 @@
+phone: OK  row has all gardens 15
+phone: row longer than screen by 1307 px
+phone: OK  tap picks the garden DB
+phone: OK  tap keeps the order 
+phone: OK  quick swipe scrolls the row scrollLeft 243
+phone: OK  quick swipe moves no garden 
+phone: OK  hold + drag moves the garden DB,DC,DA,G01
+phone: OK  chip followed the pointer largest gap 1px
+phone: frames while dragging: 127, middle 17ms, slowest 5% 17ms
+phone: OK  nothing left floating 
+phone: OK  order saved on this device 
+phone: OK  order saved to the account 
+phone: OK  says it is saved 园地顺序已保存，你的所有装置都一样
+phone: OK  drop is not a tap DB
+phone: OK  row scrolls by itself at the end scrollLeft 3032 of 3067
+phone: OK  garden reached the end part of the row now at 15 of 15
+phone: OK  order kept after reopening 
+phone: OK  order from another device shows at once 
+phone: OK  new garden goes last DC,G99
+phone: OK  drag works offline G12,DB
+phone: OK  nobody else got an order 0
+phone-s: OK  row has all gardens 15
+phone-s: row longer than screen by 1337 px
+phone-s: OK  tap picks the garden DB
+phone-s: OK  tap keeps the order 
+phone-s: OK  quick swipe scrolls the row scrollLeft 161
+phone-s: OK  quick swipe moves no garden 
+phone-s: OK  hold + drag moves the garden DB,DC,DA,G01
+phone-s: OK  chip followed the pointer largest gap 1px
+phone-s: frames while dragging: 141, middle 17ms, slowest 5% 17ms
+phone-s: OK  nothing left floating 
+phone-s: OK  order saved on this device 
+phone-s: OK  order saved to the account 
+phone-s: OK  says it is saved 园地顺序已保存，你的所有装置都一样
+phone-s: OK  drop is not a tap DB
+phone-s: OK  row scrolls by itself at the end scrollLeft 3012 of 3047
+phone-s: OK  garden reached the end part of the row now at 15 of 15
+phone-s: OK  order kept after reopening 
+phone-s: OK  order from another device shows at once 
+phone-s: OK  new garden goes last DC,G99
+phone-s: OK  drag works offline G12,DB
+phone-s: OK  nobody else got an order 0
+fold: OK  row has all gardens 15
+fold: row longer than screen by 1024 px
+fold: OK  tap picks the garden DB
+fold: OK  tap keeps the order 
+fold: OK  quick swipe scrolls the row scrollLeft 240
+fold: OK  quick swipe moves no garden 
+fold: OK  hold + drag moves the garden DB,DC,DA,G01
+fold: OK  chip followed the pointer largest gap 1px
+fold: frames while dragging: 132, middle 17ms, slowest 5% 17ms
+fold: OK  nothing left floating 
+fold: OK  order saved on this device 
+fold: OK  order saved to the account 
+fold: OK  says it is saved 园地顺序已保存，你的所有装置都一样
+fold: OK  drop is not a tap DB
+fold: OK  row scrolls by itself at the end scrollLeft 3084 of 3119
+fold: OK  garden reached the end part of the row now at 15 of 15
+fold: OK  order kept after reopening 
+fold: OK  order from another device shows at once 
+fold: OK  new garden goes last DC,G99
+fold: OK  drag works offline G12,DB
+fold: OK  nobody else got an order 0
+ipad: OK  row has all gardens 15
+ipad: row longer than screen by 877 px
+ipad: OK  tap picks the garden DB
+ipad: OK  tap keeps the order 
+ipad: OK  quick swipe scrolls the row scrollLeft 243
+ipad: OK  quick swipe moves no garden 
+ipad: OK  hold + drag moves the garden DB,DC,DA,G01
+ipad: OK  chip followed the pointer largest gap 1px
+ipad: frames while dragging: 145, middle 17ms, slowest 5% 17ms
+ipad: OK  nothing left floating 
+ipad: OK  order saved on this device 
+ipad: OK  order saved to the account 
+ipad: OK  says it is saved 园地顺序已保存，你的所有装置都一样
+ipad: OK  drop is not a tap DB
+ipad: OK  row scrolls by itself at the end scrollLeft 3240 of 3275
+ipad: OK  garden reached the end part of the row now at 15 of 15
+ipad: OK  order kept after reopening 
+ipad: OK  order from another device shows at once 
+ipad: OK  new garden goes last DC,G99
+ipad: OK  drag works offline G12,DB
+ipad: OK  nobody else got an order 0
+ipad-land: OK  row has all gardens 15
+ipad-land: row longer than screen by 1163 px
+ipad-land: OK  tap picks the garden DB
+ipad-land: OK  tap keeps the order 
+ipad-land: OK  quick swipe scrolls the row scrollLeft 242
+ipad-land: OK  quick swipe moves no garden 
+ipad-land: OK  hold + drag moves the garden DB,DC,DA,G01
+ipad-land: OK  chip followed the pointer largest gap 1px
+ipad-land: frames while dragging: 133, middle 17ms, slowest 5% 17ms
+ipad-land: OK  nothing left floating 
+ipad-land: OK  order saved on this device 
+ipad-land: OK  order saved to the account 
+ipad-land: OK  says it is saved 园地顺序已保存，你的所有装置都一样
+ipad-land: OK  drop is not a tap DB
+ipad-land: OK  row scrolls by itself at the end scrollLeft 3104 of 3139
+ipad-land: OK  garden reached the end part of the row now at 15 of 15
+ipad-land: OK  order kept after reopening 
+ipad-land: OK  order from another device shows at once 
+ipad-land: OK  new garden goes last DC,G99
+ipad-land: OK  drag works offline G12,DB
+ipad-land: OK  nobody else got an order 0
+desktop: OK  row has all gardens 15
+desktop: row longer than screen by 903 px
+desktop: OK  tap picks the garden DB
+desktop: OK  tap keeps the order 
+desktop: OK  hold + drag moves the garden DB,DC,DA,G01
+desktop: OK  chip followed the pointer largest gap 12px
+desktop: frames while dragging: 92, middle 17ms, slowest 5% 17ms
+desktop: OK  nothing left floating 
+desktop: OK  order saved on this device 
+desktop: OK  order saved to the account 
+desktop: OK  says it is saved 园地顺序已保存，你的所有装置都一样
+desktop: OK  drop is not a tap DB
+desktop: OK  row scrolls by itself at the end scrollLeft 903 of 903
+desktop: OK  garden reached the end part of the row now at 15 of 15
+desktop: OK  order kept after reopening 
+desktop: OK  order from another device shows at once 
+desktop: OK  new garden goes last DC,G99
+desktop: OK  drag works offline G12,DB
+desktop: OK  nobody else got an order 0
+laptop: OK  row has all gardens 15
+laptop: row longer than screen by 1063 px
+laptop: OK  tap picks the garden DB
+laptop: OK  tap keeps the order 
+laptop: OK  hold + drag moves the garden DB,DC,DA,G01
+laptop: OK  chip followed the pointer largest gap 12px
+laptop: frames while dragging: 84, middle 17ms, slowest 5% 17ms
+laptop: OK  nothing left floating 
+laptop: OK  order saved on this device 
+laptop: OK  order saved to the account 
+laptop: OK  says it is saved 园地顺序已保存，你的所有装置都一样
+laptop: OK  drop is not a tap DB
+laptop: OK  row scrolls by itself at the end scrollLeft 1063 of 1063
+laptop: OK  garden reached the end part of the row now at 15 of 15
+laptop: OK  order kept after reopening 
+laptop: OK  order from another device shows at once 
+laptop: OK  new garden goes last DC,G99
+laptop: OK  drag works offline G12,DB
+laptop: OK  nobody else got an order 0
+RESULT: all checks passed
