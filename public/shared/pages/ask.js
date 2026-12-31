@@ -2,7 +2,8 @@
 // a chart or list drawn here from the system's own figures, and the Excel for people who may take data out.
 // functions/ask.js checks who may ask and today's limit and speaks with Google's AI; pages/askdata.js reads the figures.
 // On a computer it opens at the right side and stays open while the pages change; on a phone it is a sheet.
-// The talk is kept only while the app is open on this device, it is never saved.
+// The talk is kept 30 days on this device only (Bryan 01-01), each person's apart: the words and the small cards, never the rows of an Excel
+// (the download reads the figures again, with today's permissions). 「清空」 asks first. The server keeps no question and no answer.
 (function () {
   const {$, $$, esc, t} = DP, {icon, fmt, toast} = DPUI, L = DPLogic;
   const PIC = DP.BASE + 'ask/', bot = (m = 'small') => `<img class="bot" src="${PIC}${m}.svg" alt="" draggable="false">`;
@@ -14,11 +15,24 @@
   let TALK = [], box = null, busy = false, mine = '';
   const wide = () => innerWidth >= 700;
 
+  // ---------- the talk of the last 30 days, on this device ----------
+  const DAYS = 30, PAGE = 30, since = () => Date.now() - DAYS * 864e5; let shown = PAGE, dbp = null;
+  const db = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open('dp-ask', 1); r.onupgradeneeded = () => r.result.createObjectStore('talk', {keyPath: 'id'}); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }).catch(e => { dbp = null; throw e; }));
+  const store = (mode, f) => db().then(d => new Promise((res, rej) => { const x = d.transaction('talk', mode), q = f(x.objectStore('talk')); x.oncomplete = () => res(q && q.result); x.onerror = x.onabort = () => rej(x.error); })).catch(e => { console.warn('ask talk', e); return null; });
+  // older than 30 days goes, whoever asked it; so does everything of one person when they press 清空
+  const drop = f => store('readwrite', s => { s.openCursor().onsuccess = e => { const c = e.target.result; if (c) { if (f(c.value)) c.delete(); c.continue(); } }; });
+  const save = (m, uid) => store('readwrite', s => s.put({id: uid + '|' + m.at, uid, app: App.cfg.name, at: m.at, q: m.q, text: m.text, calls: m.calls, did: m.did, cannot: m.cannot, hello: m.hello, instead: m.instead, no: m.no, also: m.also, res: JSON.parse(JSON.stringify(m.res.map(r => ({card: r.card, look: r.look, page: r.page, call: r.call, xl: r.excel ? {name: r.excel.name, sub: r.excel.sub} : null}))))}));
+  async function load(uid) {
+    await drop(x => !(x.at > since())); const l = await store('readonly', s => s.getAll()); if (!l || mine !== uid) return;
+    const old = l.filter(x => x.uid === uid && x.app === App.cfg.name && !TALK.some(m => m.at === x.at)).sort((a, b) => a.at - b.at).map(x => ({...x, st: 'done', res: x.res.map(r => ({...r, excel: r.xl && {...r.xl, again: true}}))}));
+    if (old.length) { TALK = old.concat(TALK); if (box) draw(TALK.length > old.length); }
+  }
+
   // ---------- the button in the top bar ----------
   function pill() {
     const at = $('.top [data-langmenu]'), old = $('.top .qa-pill'); if (!at) return;
     if (!may()) { if (old) old.remove(); if (box) shut(); return; }
-    if (mine !== App.user.uid) { mine = App.user.uid; TALK = []; }
+    if (mine !== App.user.uid) { mine = App.user.uid; TALK = []; shown = PAGE; load(mine); }
     if (!old) { const b = document.createElement('button'); b.type = 'button'; b.className = 'qa-pill'; b.dataset.askme = ''; b.innerHTML = bot() + `<span class="lg">${esc(t('ask_name'))}</span><span class="sm">${esc(t('ask_short'))}</span>`; b.setAttribute('aria-label', t('ask_name')); b.onclick = () => box ? shut() : open(); at.before(b); }
     $('.top .qa-pill').classList.toggle('on', !!box);
   }
@@ -55,7 +69,7 @@
   function card(r, i, j) {
     const body = r.card.map(b => (B[b.k] || (() => ''))(b)).join(''), pg = r.page && App.pages[r.page[0]] && (!App.pages[r.page[0]].perm || App.can(App.pages[r.page[0]].perm)) && (!App.pages[r.page[0]].show || App.pages[r.page[0]].show(App.user)) ? r.page : null, x = mayFile() && r.excel;
     const goB = pg ? `<button type="button" class="qa-go" data-go="${esc(pg[0])}" data-p="${esc(JSON.stringify(pg[1] || {}))}">${icon(PG[pg[0]] || 'open')}<span>${esc(t('ask_open', {p: t(pg[2])}))}</span>${icon('chevR')}</button>` : '';
-    const file = x ? `<div class="qa-file"><span class="x">Excel</span><div><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></div></div><button type="button" class="qa-dl" data-xl="${i}.${j}">${icon('download')}${esc(t('ask_dl'))}</button>` : '';
+    const file = x ? `<div class="qa-file"><span class="x">Excel</span><div><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>${x.again ? `<small>${esc(t('ask_xNow'))}</small>` : ''}</div></div><button type="button" class="qa-dl" data-xl="${i}.${j}">${icon('download')}${esc(t('ask_dl'))}</button>` : '';
     return `${r.look && r.look.length ? `<div class="qa-w">${icon('search')}<span>${esc(t('ask_looked', {s: r.look.filter(Boolean).join(' · ')}))}</span></div>` : ''}<div class="qa-c">${body}${goB}${file}</div>`;
   }
   const bold = s => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '');
@@ -78,9 +92,11 @@
   const empty = () => `<div class="qa-e">${bot('head')}<h3>${esc(t('ask_what'))}</h3><p>${esc(t('ask_how'))}</p></div><div class="qa-q">${(alone() ? START1 : START).filter(x => !NEED[x[2]] || App.can(NEED[x[2]])).map(([i, c, k]) => `<button type="button" data-q="${esc(t(k))}"><span class="l-ic ${c}">${icon(i)}</span><span>${esc(t(k))}</span>${icon('chevR')}</button>`).join('')}</div>`;
 
   // ---------- the panel ----------
+  const dayOf = m => DP.ymd(new Date(m.at || Date.now()));
   function draw(stay) {
     if (!box) return; const b = $('.qa-b', box.el), y = b.scrollTop;
-    b.innerHTML = TALK.length ? TALK.map((m, i) => `<div class="qa-u" data-u="${i}">${esc(m.q)}</div>` + answer(m, i)).join('') : empty();
+    const at0 = Math.max(0, TALK.length - shown);
+    b.innerHTML = TALK.length ? (at0 ? `<div class="qa-ch qa-old"><button type="button" data-old>${icon('clock')}${esc(t('ask_earlier'))}</button></div>` : '') + TALK.map((m, i) => i < at0 ? '' : (i > at0 && dayOf(TALK[i - 1]) === dayOf(m) ? '' : `<div class="qa-day"><span>${esc(dayOf(m) === DP.today() ? t('today') : DP.intl('DateTimeFormat', {month: 'long', day: 'numeric', weekday: 'long'}).format(new Date(m.at)))}</span></div>`) + `<div class="qa-u" data-u="${i}">${esc(m.q)}</div>` + answer(m, i)).join('') : empty();
     $('.qa-h .clr', box.el).hidden = !TALK.length;
     if (stay) b.scrollTop = y; else { const u = $$('.qa-u', b).pop(); b.scrollTop = u ? u.offsetTop - b.offsetTop - 12 : 0; }
     foot();
@@ -90,8 +106,9 @@
     inp.placeholder = t(off ? 'ask_offPh' : 'ask_ph'); inp.disabled = off; go.disabled = off || busy || !inp.value.trim(); $('.qa-off', box.el).hidden = !off;
   }
   function open() {
-    if (box) return; const side = wide(), el = document.createElement(side ? 'aside' : 'dialog'); el.className = side ? 'qa-side' : 'sheet qa'; el.setAttribute('aria-label', t('ask_name'));
-    el.innerHTML = `<div class="qa-h">${bot()}<div><b>${esc(t('ask_name'))}</b><small>${esc(t('ask_sub'))}</small></div><button type="button" class="clr" hidden>${esc(t('ask_clear'))}</button><button type="button" data-shut aria-label="${esc(t('close'))}">${icon('x')}</button></div><div class="qa-b" aria-live="polite"></div>
+    if (box) return; if (TALK.length && !(TALK[0].at > since())) { TALK = TALK.filter(m => m.at > since()); drop(x => !(x.at > since())); }
+    const side = wide(), el = document.createElement(side ? 'aside' : 'dialog'); el.className = side ? 'qa-side' : 'sheet qa'; el.setAttribute('aria-label', t('ask_name'));
+    el.innerHTML = `<div class="qa-h">${bot()}<div><b>${esc(t('ask_name'))}</b><small>${esc(t('ask_sub'))}</small></div><button type="button" class="clr" hidden>${esc(t('ask_clear'))}</button><button type="button" data-shut aria-label="${esc(t('close'))}">${icon('x')}</button></div><div class="qa-keep">${icon('clock')}<span>${esc(t('ask_keep'))}</span></div><div class="qa-b" aria-live="polite"></div>
       <form class="qa-f"><div class="qa-note qa-off" hidden>${icon('cloudOff')}<span>${esc(t('ask_off'))}</span></div><div class="qa-box"><input type="text" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="${esc(t('ask_ph'))}"><button type="submit" aria-label="${esc(t('send'))}">${icon('sendUp')}</button></div><small>${esc(t('ask_check'))}</small></form>`;
     document.body.append(el); box = {el, side}; document.documentElement.classList.toggle('qa-open', side);
     const inp = $('.qa-box input', el);
@@ -99,7 +116,8 @@
     inp.oninput = foot;
     el.onclick = e => {
       const g = s => e.target.closest(s); let x;
-      if (e.target === el && !side) return shut(); if (g('[data-shut]')) return shut(); if (g('.clr')) { if (!busy) { TALK = []; draw(); } return; }
+      if (e.target === el && !side) return shut(); if (g('[data-shut]')) return shut(); if (g('.clr')) { if (!busy) DPUI.ask(t('ask_clearD'), {title: t('ask_clearT'), ok: t('ask_clearOk'), danger: true}).then(y => { if (y && !busy) { const uid = mine; TALK = []; shown = PAGE; drop(x => x.uid === uid); draw(); } }); return; }
+      if (g('[data-old]')) { const b = $('.qa-b', el), h = b.scrollHeight; shown += PAGE; draw(true); b.scrollTop = b.scrollHeight - h; return; }
       if (x = g('[data-q]')) return busy ? null : ask(x.dataset.q); if (x = g('[data-again]')) { if (busy) return; const m = TALK.splice(+x.dataset.again, 1)[0]; return ask(m.q); }
       if (x = g('[data-go]')) { const p = JSON.parse(x.dataset.p || '{}'); if (!side) shut(); return App.go(x.dataset.go, p); }
       if (x = g('[data-xl]')) return file(x);
@@ -116,14 +134,14 @@
   async function file(b) {
     const [i, j] = b.dataset.xl.split('.').map(Number), r = TALK[i] && TALK[i].res[j]; if (!r || !r.excel || !mayFile()) return;
     const keep = b.innerHTML; b.disabled = true; b.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))}`;
-    try { const n = await r.excel.run(); toast(n ? t('x_done', {n: fmt.n(n)}) : t('x_none'), !n); } catch (e) { console.warn(e); toast(t('netErr'), true); }
+    try { let xl = r.excel; if (!xl.run) { const x = r.call ? await DPAsk.run(r.call.name, r.call.args) : null; if (x && x.no) return toast(t('ask_noPerm'), true); xl = x && x.excel; } const n = xl ? await xl.run() : 0; toast(n ? t('x_done', {n: fmt.n(n)}) : t('x_none'), !n); } catch (e) { console.warn(e); toast(t('netErr'), true); }
     finally { b.disabled = false; b.innerHTML = keep; }
   }
 
   // ---------- one question ----------
   const WHY = {not_recorded: 'ask_cNone', guess: 'ask_cGuess', read_only: 'ask_cRead', private: 'ask_cPriv', outside: 'ask_cOut', unclear: 'ask_cUnclear', hello: 'ask_cHello'};
   async function ask(q) {
-    const hist = TALK.filter(m => m.st === 'done').slice(-3).map(m => ({q: m.q, a: m.text || '', did: m.did || ''})), m = {q, st: 'wait', res: []}, uid = App.user.uid; TALK.push(m); if (TALK.length > 30) TALK.shift(); busy = true; draw();
+    const hist = TALK.filter(m => m.st === 'done' && m.at > Date.now() - 6 * 36e5).slice(-3).map(m => ({q: m.q, a: m.text || '', did: m.did || ''})), m = {q, st: 'wait', res: [], at: Date.now()}, uid = App.user.uid; TALK.push(m); busy = true; draw();
     try {
       const r = await call({op: 'ask', q, lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
       m.calls = r.calls.map(c => c.name); m.did = r.calls.map(c => c.name + ' ' + JSON.stringify(c.args || {})).join('; ').slice(0, 300);
@@ -132,7 +150,7 @@
       const facts = []; await ready();
       for (const c of rest) {
         const x = c.no ? {no: c.no} : await DPAsk.run(c.name, c.args); if (!x) continue;
-        if (x.no) m.also = x.no; else { m.res.push(x); facts.push({looked_up: c.name, ...x.facts}); }
+        if (x.no) m.also = x.no; else { x.call = {name: c.name, args: c.args}; m.res.push(x); facts.push({looked_up: c.name, ...x.facts}); }
       }
       if (!m.res.length) { m.no = m.also || 'perm'; m.text = t('ask_noPerm'); m.st = 'done'; return; }
       m.st = 'done'; m.text = null; if (box && App.user && App.user.uid === uid) draw();
@@ -140,7 +158,7 @@
     } catch (e) {
       const c = e && e.code; m.st = 'err'; console.warn('ask', c || e);
       m.text = t(c === 'limit' ? 'ask_limit' : c === 'noAccess' ? 'ask_noPerm' : c === 'net' ? 'ask_off' : 'ask_err'); m.again = !['limit', 'noAccess'].includes(c);
-    } finally { busy = false; draw(); }
+    } finally { busy = false; if (m.st === 'done' && TALK.includes(m)) save(m, uid); draw(); }
   }
-  window.DPAskUI = {open, shut, ask, pill, talk: () => TALK, busy: () => busy};
+  window.DPAskUI = {draw, open, shut, ask, pill, talk: () => TALK, busy: () => busy};
 })();
