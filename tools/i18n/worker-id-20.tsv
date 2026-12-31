@@ -37,3 +37,30 @@ taskTalksFind	Cari tugas, nama, atau kata
 taskTalksNone	Tidak ditemukan di pesan yang tampil. Ketuk “Tampilkan lagi” untuk pesan lebih lama.
 siteDragHint	Tekan lama kebun lalu geser untuk mengubah urutan
 siteOrderSaved	Urutan kebun disimpan di semua perangkat Anda
+y_allYears	Semua tahun
+y_bar	Diagram batang
+y_line	Diagram garis
+y_pie	Diagram lingkaran
+y_bestYear	Tahun terbaik
+y_byYear	{m} per tahun
+y_bySeason	{m} musim {n} per tahun
+y_detailOf	Kebun, blok dan pohon: {y}
+y_eachYear	Setiap tahun
+y_eachSeason	Musim {n} setiap tahun
+y_last3	3 tahun terakhir
+y_last5	5 tahun terakhir
+y_nYears	{n} tahun
+y_note	Tahun dihitung menurut hari ikat atau petik, jadi musim yang melewati tahun baru terbagi ke dua tahun. Pilih satu musim untuk melihatnya utuh.
+y_noteSeason	Menurut musim: seluruh musim dihitung pada tahun musim itu dimulai.
+y_perTreeYear	Rata-rata per pohon per tahun
+y_perYear	Rata-rata per tahun
+y_shareBlocks	Bagian setiap blok
+y_shareSites	Bagian setiap kebun
+y_show	Tampilkan
+y_tapYear	Ketuk satu tahun untuk melihat kebun, blok dan pohonnya
+y_to	sampai
+y_totalOf	Total {m}, {r}
+y_vsLast	Dibanding tahun sebelumnya
+y_ym	{m}/{y}
+y_tapSite	Ketuk satu kebun untuk melihatnya saja
+y_tapBlock	Ketuk satu blok untuk melihatnya saja

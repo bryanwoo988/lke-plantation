@@ -37,3 +37,30 @@ taskTalksFind	Search task, person or words	搜索任务、人名或内容	Cari t
 taskTalksNone	Nothing found in the messages shown. “Show more” looks further back.	在已显示的留言里找不到。按「显示更多」可以找更早的。	Tiada dalam mesej yang dipaparkan. Tekan “Tunjuk lagi” untuk mesej lebih lama.
 siteDragHint	Hold a site and drag it to change the order	按住园地拖动，就可以换顺序	Tekan lama tapak dan seret untuk tukar susunan
 siteOrderSaved	Site order saved on all your devices	园地顺序已保存，你的所有装置都一样	Susunan tapak disimpan pada semua peranti anda
+y_allYears	All years	全部年份	Semua tahun
+y_bar	Bar chart	柱状图	Carta bar
+y_line	Line chart	线图	Carta garis
+y_pie	Pie chart	圆饼图	Carta pai
+y_bestYear	Best year	最好的一年	Tahun terbaik
+y_byYear	{m} by year	每年{m}	{m} setiap tahun
+y_bySeason	{m} in season {n}, by year	每年第 {n} 季的{m}	{m} musim {n}, setiap tahun
+y_detailOf	Sites, blocks and trees: {y}	{y} 的园地、区块和树	Tapak, blok dan pokok: {y}
+y_eachYear	Every year	每一年	Setiap tahun
+y_eachSeason	Season {n} of every year	每年的第 {n} 季	Musim {n} setiap tahun
+y_last3	Last 3 years	近 3 年	3 tahun lepas
+y_last5	Last 5 years	近 5 年	5 tahun lepas
+y_nYears	{n} years	{n} 年	{n} tahun
+y_note	Years go by the day of tying or picking, so a season that crosses New Year is split between two years. Pick a season to see it whole.	年份按绑果或采收那天算，跨年的季会分在两年。选一季，就整季一起看。	Tahun dikira ikut hari ikat atau petik, jadi musim yang merentas tahun baharu dibahagi kepada dua tahun. Pilih satu musim untuk lihat seluruhnya.
+y_noteSeason	By season: the whole season counts in the year it began.	按季看：整季算在开始的那一年。	Ikut musim: seluruh musim dikira dalam tahun ia bermula.
+y_perTreeYear	Per tree, each year	每棵树每年平均	Setiap pokok, setiap tahun
+y_perYear	Each year on average	每年平均	Purata setahun
+y_shareBlocks	Share of each block	各区块占多少	Bahagian setiap blok
+y_shareSites	Share of each site	各园地占多少	Bahagian setiap tapak
+y_show	Show	看	Tunjuk
+y_tapYear	Tap a year to see its sites, blocks and trees	点一年，看那年的园地、区块和树	Tekan satu tahun untuk lihat tapak, blok dan pokoknya
+y_to	to	到	hingga
+y_totalOf	{m}, {r}	{r} 总{m}	Jumlah {m}, {r}
+y_vsLast	Against the year before	比上一年	Berbanding tahun sebelum
+y_ym	{m}/{y}	{y} 年 {m} 月	{m}/{y}
+y_tapSite	Tap a site to see it alone	点一个园地，只看那一个	Tekan satu tapak untuk melihatnya sahaja
+y_tapBlock	Tap a block to see it alone	点一个区块，只看那一个	Tekan satu blok untuk melihatnya sahaja

@@ -5,105 +5,285 @@
   const L = DPLogic;
 
   // ---------- yield ----------
+  // A span of years at once (Bryan 12-31, his boss's feedback): from one year to another, or all; by season and site;
+  // bar, line or pie chart (each person's pick is kept); a table of every year; tap a year for its sites, blocks and trees.
+  // Years go by the day the fruit was tied or picked (Bryan 12-31: January 2026 fruit is 2026). Picking one season shows it whole,
+  // under the year it began.
+  const YPAL = ['var(--accent)', 'var(--info)', '#a855f7', '#14b8a6', 'var(--warn)', '#ec4899', '#84cc16', '#f97316', '#0ea5e9', '#64748b', '#b45309', '#e11d48'];
+  const niceStep = v => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1)))); return [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= v) || 10 * p; };   // the smallest round step that is at least v
   App.page('yield', {title: 'nav_yield', icon: 'fruit', perm: 'reports', render(el, p) {
-    const thisYear = new Date().getFullYear();
-    const st = {year: +p.year || thisYear, n: p.n ? +p.n : null, site: p.site || '', block: p.block || '', metric: 'harvested'};
-    let data = null;
+    const thisYear = new Date().getFullYear(), uid = App.user.uid, VKEY = 'dp.yieldView.' + uid;
+    let view = (() => { try { return JSON.parse(DP.ls.get(VKEY) || 'null') || {}; } catch (e) { return {}; } })();
+    if (!['bar', 'line', 'pie'].includes(view.type)) view.type = 'bar';
+    const st = {y1: +p.y1 || 0, y2: +p.y2 || thisYear, n: p.n ? +p.n : null, site: p.site || '', block: p.block || '', focus: null, metric: 'harvested', hi: null};
+    if (p.year && !p.y1) st.y1 = st.y2 = +p.year;   // an old link to one year
+    let first = thisYear, data = null, seasons = {}, trees = {};
     el.innerHTML = DPUI.mtitle(t('nav_yield')) + `<div class="pagehead"><p>${esc(t('yieldLead'))}</p><div class="row">${App.can('importTrees') ? `<button class="btn line" data-yimp>${icon('upload')}${esc(t('x_yieldImport'))}</button>` : ''}${PC.xbtn(t('x_harvest'))}<button class="btn line" data-export>${icon('download')}${esc(t('x_export'))}</button></div></div>
-      <div class="toolbar"><select data-year>${Array.from({length: 10}, (_, i) => thisYear - i).map(y => `<option${y === st.year ? ' selected' : ''}>${y}</option>`).join('')}</select><div class="seg" data-metric><button data-m="harvested">${esc(t('harvested'))}</button><button data-m="tied">${esc(t('tied'))}</button></div></div>
+      <div class="card yfilters" data-filters></div>
       <div data-body class="repbody"><div class="loading"><div class="spin"></div></div></div>`;
-    $('[data-year]', el).onchange = e => { st.year = +e.target.value; st.n = null; st.site = ''; st.block = ''; load(); };
-    $('[data-metric]', el).onclick = e => { const b = e.target.closest('[data-m]'); if (b) { st.metric = b.dataset.m; draw(); } };
     $('[data-export]', el).onclick = () => exportNow();
     PC.wireX(el, () => PX.harvest({site: st.site}));
     { const yb = $('[data-yimp]', el); if (yb) yb.onclick = () => PX.yieldImport({onDone: () => load()}); }
-    let loadSeq = 0;   // the year changed again while loading: only the newest answer is drawn
-    async function load() {
-      const my = ++loadSeq;
-      $('[data-body]', el).innerHTML = '<div class="loading"><div class="spin"></div></div>';
-      const y = st.year, sites = App.mySites();
-      const [manual, seasonsArr] = await Promise.all([
-        DPStore.list('manualSeasons', {where: [['season', '>=', `${y}-0`], ['season', '<=', `${y}-9`]]}),
-        Promise.all(sites.map(s => PC.seasons(s))),
-      ]);
-      const seasons = Object.fromEntries(sites.map((s, i) => [s, seasonsArr[i]]));
-      // the server keeps tying and harvest per tree and month: a few records instead of every tree row (12-22 speed review)
-      PC.askYield();
-      const y2 = {}, slow = [];
+    // the chart picked on another device
+    DPStore.get('prefs', uid).then(d => { const v = d && d.yieldView; if (v && ['bar', 'line', 'pie'].includes(v.type) && v.type !== view.type) { view = {...view, ...v}; DP.ls.set(VKEY, JSON.stringify(view)); draw(); } }).catch(() => {});
+    const setType = k => { view = {...view, type: k}; DP.ls.set(VKEY, JSON.stringify(view)); DPStore.set('prefs', uid, {yieldView: {type: k}}).catch(() => {}); draw(); };
+
+    const years = () => { const l = []; for (let y = st.y2; y >= st.y1; y--) l.push(y); return l; };
+    const rangeText = () => st.y1 === st.y2 ? String(st.y1) : `${st.y1} – ${st.y2}`;
+    function filters() {
+      const opts = sel => { const l = []; for (let y = thisYear; y >= Math.min(first, thisYear); y--) l.push(`<option value="${y}"${y === sel ? ' selected' : ''}>${y}</option>`); return l.join(''); };
+      const quick = [['now', t('thisYear'), thisYear, thisYear], ['3', t('y_last3'), thisYear - 2, thisYear], ['5', t('y_last5'), thisYear - 4, thisYear], ['all', t('y_allYears'), first, thisYear]];
+      const ns = [...new Set(Object.values(seasons).flat().filter(s => s.year >= st.y1 && s.year <= st.y2).map(s => s.n).concat(data ? data.manualNs : []))].sort();
+      $('[data-filters]', el).innerHTML = `
+        <div class="yf yf-yr"><span class="yf-l">${esc(t('year'))}</span><div class="yf-range"><select data-y1 aria-label="${esc(t('rangeFrom'))}">${opts(st.y1)}</select><span class="muted">${esc(t('y_to'))}</span><select data-y2 aria-label="${esc(t('rangeTo'))}">${opts(st.y2)}</select></div>
+          <div class="chips yf-quick">${quick.map(([k, w, a, b]) => `<button class="chip ${st.y1 === Math.min(a, thisYear) && st.y2 === b ? 'on' : ''}" data-q="${k}">${esc(w)}</button>`).join('')}</div></div>
+        <div class="yf"><span class="yf-l">${esc(t('season'))}</span><div class="chips" data-seasons><button class="chip ${st.n == null ? 'on' : ''}" data-n="">${esc(t('wholeYear'))}</button>${ns.map(n => `<button class="chip ${st.n === n ? 'on' : ''}" data-n="${n}">${esc(t('seasonN', {n}))}</button>`).join('')}</div></div>
+        ${App.mySites().length > 1 ? `<div class="yf"><span class="yf-l">${esc(t('site'))}</span><div class="chips" data-ysites><button class="chip ${!st.site ? 'on' : ''}" data-s="">${esc(t('allSites'))}</button>${App.mySites().map(id => `<button class="chip ${id === st.site ? 'on' : ''}" data-s="${esc(id)}">${esc(App.siteName(id))}</button>`).join('')}</div></div>` : ''}
+        <div class="yf"><span class="yf-l">${esc(t('y_show'))}</span><div class="seg" data-metric><button data-m="harvested" class="${st.metric === 'harvested' ? 'on' : ''}">${esc(t('harvested'))}</button><button data-m="tied" class="${st.metric === 'tied' ? 'on' : ''}">${esc(t('tied'))}</button></div></div>`;
+      const f = $('[data-filters]', el);
+      const setRange = (a, b) => { [a, b] = [Math.min(a, b), Math.max(a, b)]; if (a === st.y1 && b === st.y2) return; Object.assign(st, {y1: a, y2: b, focus: null}); load(); };
+      $('[data-y1]', f).onchange = e => setRange(+e.target.value, st.y2);
+      $('[data-y2]', f).onchange = e => setRange(st.y1, +e.target.value);
+      $$('[data-q]', f).forEach(b => b.onclick = () => { const q = quick.find(x => x[0] === b.dataset.q); setRange(Math.min(q[2], thisYear), q[3]); });
+      $('[data-seasons]', f).onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; const n = b.dataset.n === '' ? null : +b.dataset.n; if (n === st.n) return; st.n = n; st.focus = null; load(); };
+      const ys = $('[data-ysites]', f); if (ys) ys.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; st.site = b.dataset.s; st.block = ''; st.hi = null; draw(); };
+      $('[data-metric]', f).onclick = e => { const b = e.target.closest('[data-m]'); if (b) { st.metric = b.dataset.m; draw(); } };
+    }
+
+    // one season of one year (as before 1.5.2): the server's months where they can be used, else the rows
+    async function seasonYear(y, sites, y2) {
       const quick = Promise.all(sites.map(async s => {
         const ss = seasons[s].filter(x => x.year === y), ms = ss.map(x => PC.seasonMonths(seasons[s], x));
-        if (!App.yieldReady || ms.includes(null)) { if (ss.length) slow.push(s); return; }
+        if (!App.yieldReady || ms.includes(null)) return ss.length ? s : null;
         await Promise.all(ss.map(async (x, i) => {
           const out = {}; (await Promise.all(ms[i].map(m => DPStore.get('yieldMonths', `${s}_${m}`)))).forEach(d => PC.addMonth(out, d));
           for (const [tree, v] of Object.entries(out)) (y2[tree] = y2[tree] || {})[x.key] = v;
         }));
+        return null;
       }));
-      const [trees] = await Promise.all([Promise.all(sites.map(async s => [s, await PC.trees(s)])).then(Object.fromEntries), quick]);
-      // gardens whose months can't be used (two seasons in one month, or the server has not worked them out yet): from the rows
+      const slow = (await quick).filter(Boolean);
       if (slow.length) {
         const end = slow.flatMap(s => seasons[s].filter(x => x.year === y).map(x => x.end)).concat(`${y + 1}-03-31`).sort().pop();
         const l = await DPStore.list('tasks', App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', `${y}-01-01`], ['date', '<=', end]]} : TaskOps.query(`${y}-01-01`, end));
         const mine = l.filter(x => ['tie', 'harvest'].includes(x.type) && L.onSites(x, slow)).map(x => ({...x, entries: Object.fromEntries(Object.entries(x.entries || {}).filter(([, e]) => e.tree && slow.includes(L.siteOfTree(e.tree))))}));
-        Object.assign(y2, L.yieldByTree(mine, seasons));
+        for (const [tree, by] of Object.entries(L.yieldByTree(mine, seasons))) y2[tree] = {...(y2[tree] || {}), ...by};
+      }
+    }
+    let loadSeq = 0;   // the choice changed again while loading: only the newest answer is drawn
+    async function load() {
+      const my = ++loadSeq;
+      $('[data-body]', el).innerHTML = '<div class="loading"><div class="spin"></div></div>';
+      const sites = App.mySites();
+      PC.askYield();
+      if (!data) {   // first time: seasons, trees and the earliest year with records
+        const [ss, ts, m1, y1] = await Promise.all([Promise.all(sites.map(s => PC.seasons(s))), Promise.all(sites.map(s => PC.trees(s))),
+          DPStore.list('manualSeasons', {order: ['season', 'asc'], limit: 1}).catch(() => []), DPStore.list('yieldMonths', {order: ['month', 'asc'], limit: 1}).catch(() => [])]);
+        sites.forEach((s, i) => { seasons[s] = ss[i]; trees[s] = ts[i]; });
+        const ys = [...ss.flat().map(s => s.year), ...m1.map(x => +String(x.season).slice(0, 4)), ...y1.map(x => +String(x.month).slice(0, 4))].filter(y => y > 1990 && y <= thisYear);
+        first = ys.length ? Math.min(...ys) : thisYear;
+        if (!st.y1) st.y1 = first;   // opens on all years (Bryan 12-31)
       }
       if (my !== loadSeq) return;
-      for (const [tree, by] of Object.entries(L.yieldByTree([], seasons, manual.filter(m => sites.includes(m.site))))) y2[tree] = {...(y2[tree] || {}), ...by};
-      // flatten to rows {tree, site, block, year, n, tied, harvested}
-      const rows = [], tmap = {};
-      sites.forEach(s => trees[s].forEach(tr => { tmap[tr.id] = tr; }));
-      for (const [tree, by] of Object.entries(y2)) for (const [k, v] of Object.entries(by)) {
-        const site = tree.split('-')[0];
-        const s = (seasons[site] || []).find(x => x.key === k) || (/^\d{4}-\d$/.test(k) ? L.manualSeason(k) : null);
-        if (!s || s.year !== y) continue;
-        rows.push({tree, site, block: (tmap[tree] || {}).block || '', n: s.n, manual: !!s.manual, ...v});
+      const {y1, y2, n} = st, tmap = {};
+      sites.forEach(s => (trees[s] || []).forEach(tr => { tmap[tr.id] = tr; }));
+      const manual = (await DPStore.list('manualSeasons', {where: [['season', '>=', `${y1}-0`], ['season', '<=', `${y2}-9`]]})).filter(m => sites.includes(m.site));
+      const rows = [];   // {tree, site, block, year, n, tied, harvested, manual}
+      const push = (tree, year, v, extra = {}) => { const site = tree.split('-')[0]; if (!sites.includes(site) || !(v.tied || v.harvested)) return; rows.push({tree, site, block: (tmap[tree] || {}).block || '', year, tied: v.tied || 0, harvested: v.harvested || 0, ...extra}); };
+      if (n == null) {
+        // whole years, by the day of tying or picking: the server's months, else the rows
+        if (App.yieldReady) {
+          const l = await DPStore.list('yieldMonths', {where: [['month', '>=', `${y1}-01`], ['month', '<=', `${y2}-12`]]});
+          const by = {};
+          for (const d of l) { if (!sites.includes(d.site)) continue; const y = +d.month.slice(0, 4); const o = PC.addMonth({}, d); for (const [tree, v] of Object.entries(o)) { const k = tree + '|' + y, a = by[k] || (by[k] = {tree, y, tied: 0, harvested: 0}); a.tied += v.tied; a.harvested += v.harvested; } }
+          Object.values(by).forEach(a => push(a.tree, a.y, a));
+        } else {
+          const l = await DPStore.list('tasks', App.isMgmt() ? {where: [['type', 'in', ['tie', 'harvest']], ['date', '>=', `${y1}-01-01`], ['date', '<=', `${y2}-12-31`]]} : TaskOps.query(`${y1}-01-01`, `${y2}-12-31`));
+          const by = {};
+          for (const tk of l) {
+            if (tk.status === 'cancelled' || !['tie', 'harvest'].includes(tk.type)) continue;
+            const f = tk.type === 'tie' ? 'tied' : 'harvested';
+            for (const e of Object.values(tk.entries || {})) {
+              if (!e || !e.tree || !(e.count > 0)) continue;
+              const y = +String(e.date || tk.date).slice(0, 4); if (y < y1 || y > y2) continue;
+              const k = e.tree + '|' + y, a = by[k] || (by[k] = {tree: e.tree, y, tied: 0, harvested: 0}); a[f] += Number(e.count);
+            }
+          }
+          Object.values(by).forEach(a => push(a.tree, a.y, a));
+        }
+        manual.forEach(m => push(m.tree, +String(m.season).slice(0, 4), {tied: +m.tied || 0, harvested: +m.harvested || 0}, {manual: true}));
+      } else {
+        // one season, whole, under the year it began
+        const by = {};
+        await Promise.all(years().map(y => seasonYear(y, sites, by)));
+        for (const [tree, ks] of Object.entries(L.yieldByTree([], seasons, manual))) by[tree] = {...(by[tree] || {}), ...ks};
+        for (const [tree, ks] of Object.entries(by)) for (const [k, v] of Object.entries(ks)) {
+          const site = tree.split('-')[0];
+          const s = (seasons[site] || []).find(x => x.key === k) || (/^\d{4}-\d$/.test(k) ? L.manualSeason(k) : null);
+          if (!s || s.n !== n || s.year < y1 || s.year > y2) continue;
+          push(tree, s.year, v, {n: s.n, manual: !!s.manual});
+        }
       }
-      data = {rows, trees, seasons};
+      if (my !== loadSeq) return;
+      data = {rows, manualNs: [...new Set(manual.map(m => +String(m.season).split('-')[1] || 1))]};
       draw();
     }
     const sum = (list, f) => list.reduce((a, r) => a + (r[f] || 0), 0);
     const living = list => list.filter(x => x.status !== 'dead').length;
-    function level() {
-      const rs = data.rows.filter(r => st.n == null || r.n === st.n);
-      if (!st.site) return {kind: 'site', groups: App.mySites().map(s => ({key: s, label: App.siteName(s), rows: rs.filter(r => r.site === s), trees: living(data.trees[s])}))};
-      const sr = rs.filter(r => r.site === st.site), tl = data.trees[st.site] || [];
-      if (!st.block) return {kind: 'block', groups: [...App.blocksOf(st.site).map(b => ({key: b.id, label: b.name, rows: sr.filter(r => r.block === b.id), trees: living(tl.filter(x => x.block === b.id))})), {key: '-', label: t('noBlock'), rows: sr.filter(r => !r.block), trees: living(tl.filter(x => !x.block))}].filter(g => g.trees || g.rows.length)};
-      const br = sr.filter(r => st.block === '-' ? !r.block : r.block === st.block);
-      const byTree = {}; br.forEach(r => { const a = byTree[r.tree] || (byTree[r.tree] = {tied: 0, harvested: 0, manual: false}); a.tied += r.tied; a.harvested += r.harvested; a.manual = a.manual || r.manual; });
-      return {kind: 'tree', groups: tl.filter(x => st.block === '-' ? !x.block : x.block === st.block).map(x => ({key: x.id, label: L.treeCode(x.id), rows: byTree[x.id] ? [{...byTree[x.id]}] : [], trees: 1, manual: byTree[x.id] && byTree[x.id].manual})).sort((a, b) => sum(b.rows, st.metric) - sum(a.rows, st.metric))};
+    // the rows of the current site / block choice
+    const inScope = rs => rs.filter(r => (!st.site || r.site === st.site) && (!st.block || (st.block === '-' ? !r.block : r.block === st.block)));
+    const treesInScope = () => { const l = st.site ? (trees[st.site] || []) : App.mySites().flatMap(s => trees[s] || []); return living(st.block ? l.filter(x => st.block === '-' ? !x.block : x.block === st.block) : l); };
+    // chart series: sites; in one site its blocks; in one block that block alone
+    function series(rs) {
+      if (st.block) return [{key: st.block, label: st.block === '-' ? t('noBlock') : App.blockName(st.block), rows: rs}];
+      if (st.site) {
+        const l = [...App.blocksOf(st.site).map(b => ({key: b.id, label: b.name, rows: rs.filter(r => r.block === b.id)})), {key: '-', label: t('noBlock'), rows: rs.filter(r => !r.block)}].filter(g => g.rows.length);
+        return l.length ? l : [{key: st.site, label: App.siteName(st.site), rows: rs}];
+      }
+      return App.mySites().map(s => ({key: s, label: App.siteName(s), rows: rs.filter(r => r.site === s)})).filter(g => g.rows.length);
     }
+    // the season's months, for the table in one-season view ("2025 年 11 月 – 2026 年 1 月")
+    const seasonSpan = (y, rs) => {   // only the sites that have records in it
+      const has = new Set(rs.filter(r => r.year === y).map(r => r.site));
+      const l = Object.entries(seasons).filter(([s]) => has.has(s)).flatMap(([, v]) => v).filter(s => s.year === y && s.n === st.n);
+      if (!l.length) return '';
+      const a = l.map(s => s.start).sort()[0], z = l.map(s => s.end).sort().pop(), ym = d => t('y_ym', {y: d.slice(0, 4), m: +d.slice(5, 7)});
+      return a.slice(0, 7) === z.slice(0, 7) ? ym(a) : `${ym(a)} – ${ym(z)}`;
+    };
+    let chartModel = null;
     function draw() {
+      filters();
       if (!data) return;
-      $$('[data-m]', el).forEach(b => b.classList.toggle('on', b.dataset.m === st.metric));
-      const ns = [...new Set(data.rows.map(r => r.n))].sort();
-      const lv = level(), all = lv.groups.flatMap(g => g.rows);
-      const tot = {tied: sum(all, 'tied'), harvested: sum(all, 'harvested'), trees: lv.groups.reduce((a, g) => a + g.trees, 0)};
+      const m = st.metric, ys = years(), rs = inScope(data.rows), ser = series(rs);
+      ser.forEach((g, i) => { g.color = YPAL[i % YPAL.length]; g.vals = ys.map(y => sum(g.rows.filter(r => r.year === y), m)); g.total = sum(g.rows, m); });
+      const tot = ys.map(y => sum(rs.filter(r => r.year === y), m)), all = sum(rs, m), nT = treesInScope();
+      const bestI = all ? tot.indexOf(Math.max(...tot)) : -1;
       const crumbs = [[t('allSites'), {site: '', block: ''}], st.site && [App.siteName(st.site), {block: ''}], st.block && [st.block === '-' ? t('noBlock') : App.blockName(st.block), {}]].filter(Boolean);
-      $('[data-body]', el).innerHTML = `<div class="chips" data-seasons><button class="chip ${st.n == null ? 'on' : ''}" data-n="">${esc(t('wholeYear'))}</button>${ns.map(n => `<button class="chip ${st.n === n ? 'on' : ''}" data-n="${n}">${esc(t('seasonN', {n}))}</button>`).join('')}</div>
-        <div class="kpis"><div class="kpi"><small>${icon('tie')}${esc(t('tied'))}</small><b class="num">${fmt.n(tot.tied)}</b></div><div class="kpi"><small>${icon('fruit')}${esc(t('harvested'))}</small><b class="num">${fmt.n(tot.harvested)}</b></div>
-          <div class="kpi"><small>${icon('tree')}${esc(t('avgPerTree'))}</small><b class="num">${tot.trees ? (tot[st.metric] / tot.trees).toFixed(1) : '—'}</b><small class="muted">${esc(t('overNTrees', {n: fmt.n(tot.trees)}))}</small></div>
-          <div class="kpi ${tot.harvested > tot.tied ? 'warn' : ''}"><small>${esc(t('harvestVsTied'))}</small><b class="num">${tot.tied ? Math.round(tot.harvested / tot.tied * 100) + '%' : '—'}</b></div></div>
-        <div class="crumbs">${crumbs.map(([l, set], i) => i < crumbs.length - 1 ? `<button data-crumb="${i}">${esc(l)}</button>${icon('chevR')}` : `<b>${esc(l)}</b>`).join('')}</div>
-        ${!all.length && lv.kind !== 'tree' ? `<div class="card">${empty('fruit', t('noYieldYet', {y: st.year}), t('noYieldHint'))}</div>` : `<div class="cols2 wide-l"><div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t(lv.kind === 'site' ? 'site' : lv.kind === 'block' ? 'block' : 'tree'))}</th><th class="r">${esc(t('tied'))}</th><th class="r">${esc(t('harvested'))}</th>${lv.kind !== 'tree' ? `<th class="r">${esc(t('trees'))}</th><th class="r">${esc(t('avgPerTree'))}</th>` : ''}<th class="r">${esc(t('diff'))}</th></tr></thead>
-          <tbody>${lv.groups.map(g => { const a = sum(g.rows, 'tied'), h = sum(g.rows, 'harvested'), d = h - a; return `<tr class="${lv.kind !== 'tree' || true ? 'tap' : ''}" data-g="${esc(g.key)}"><td><b>${esc(g.label)}</b>${g.manual ? ` <span class="pill sm">${esc(t('handFilled'))}</span>` : ''}</td><td class="r num">${fmt.n(a)}</td><td class="r num">${fmt.n(h)}</td>${lv.kind !== 'tree' ? `<td class="r num">${fmt.n(g.trees)}</td><td class="r num"><b>${g.trees ? ((st.metric === 'tied' ? a : h) / g.trees).toFixed(1) : '—'}</b></td>` : ''}<td class="r num ${d > 0 ? 'bad' : ''}">${d > 0 ? '+' : ''}${fmt.n(d)}</td></tr>`; }).join('')}</tbody></table></div></div>
-          <div class="card"><div class="card-h"><h3>${icon('chart')}${esc(t(st.metric))}</h3></div>${PC.bars(lv.groups.slice(0, 25).map(g => ({key: g.key, label: g.label, a: sum(g.rows, 'tied'), b: sum(g.rows, 'harvested')})), {a: t('tied'), b: t('harvested'), click: true})}</div></div>`}`;
-      $('[data-seasons]', el).onclick = e => { const b = e.target.closest('[data-n]'); if (b) { st.n = b.dataset.n === '' ? null : +b.dataset.n; draw(); } };
-      $$('[data-crumb]', el).forEach(b => b.onclick = () => { Object.assign(st, crumbs[+b.dataset.crumb][1]); draw(); });
-      $$('[data-g], .hbar2[data-k]', el).forEach(r => r.onclick = () => {
+      const mName = t(m);
+      if (!rs.length) {
+        $('[data-body]', el).innerHTML = `${crumbs.length > 1 ? crumbsHtml(crumbs) : ''}<div class="card">${empty('fruit', t('noYieldYet', {y: rangeText()}), t('noYieldHint'))}</div>`;
+        wireCrumbs(crumbs); return;
+      }
+      // every year, newest first
+      const yr = ys.map((y, i) => ({y, tied: sum(rs.filter(r => r.year === y), 'tied'), h: sum(rs.filter(r => r.year === y), 'harvested'), v: tot[i]}));
+      const prevOf = i => i + 1 < yr.length ? yr[i + 1].v : null;
+      const table = `<div class="card pad0"><div class="card-h yth"><h3>${esc(t(st.n == null ? 'y_eachYear' : 'y_eachSeason', {n: st.n}))}</h3><small class="muted">${esc(t('y_tapYear'))}</small></div><div class="tblwrap"><table class="tbl ytbl"><thead><tr><th>${esc(t('year'))}</th><th class="r yc-t">${esc(t('tied'))}</th><th class="r">${esc(t('harvested'))}</th><th class="r yc-p">${esc(t('harvestVsTied'))}</th><th class="r">${esc(t('y_vsLast'))}</th></tr></thead>
+        <tbody>${yr.map((r, i) => { const pv = prevOf(i), d = pv ? Math.round((r.v - pv) / pv * 100) : null, sp = st.n != null ? seasonSpan(r.y, rs) : '';
+          return `<tr class="tap ${st.focus === r.y ? 'sel' : ''}" data-yr="${r.y}"><td><b>${r.y}</b>${bestI >= 0 && ys[bestI] === r.y && ys.length > 1 ? ` <span class="pill sm ybest">${esc(t('y_bestYear'))}</span>` : ''}${sp ? `<small class="muted ysp">${esc(sp)}</small>` : ''}</td><td class="r num yc-t">${fmt.n(r.tied)}</td><td class="r num">${fmt.n(r.h)}</td><td class="r num yc-p ${r.h > r.tied && r.tied ? 'ywarn' : ''}">${r.tied ? Math.round(r.h / r.tied * 100) + '%' : '—'}</td><td class="r num ${d == null ? '' : d >= 0 ? 'yup' : 'ydown'}">${d == null ? '—' : (d > 0 ? '+' : '') + d + '%'}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+      // the sites / blocks / trees of the year tapped (or of all the years shown)
+      const scopeRows = st.focus ? rs.filter(r => r.year === st.focus) : rs, scopeName = st.focus ? String(st.focus) : rangeText();
+      const lv = level(scopeRows);
+      const drill = `<div class="card-h ydh"><h3>${esc(t('y_detailOf', {y: scopeName}))}</h3>${st.focus ? `<button class="btn sm ghost" data-unfocus>${icon('x')}${esc(rangeText())}</button>` : ''}</div>${crumbsHtml(crumbs)}
+        <div class="cols2 wide-l"><div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t(lv.kind === 'site' ? 'site' : lv.kind === 'block' ? 'block' : 'tree'))}</th><th class="r">${esc(t('tied'))}</th><th class="r">${esc(t('harvested'))}</th>${lv.kind !== 'tree' ? `<th class="r">${esc(t('avgPerTree'))}</th>` : ''}</tr></thead>
+          <tbody>${lv.groups.map(g => { const a = sum(g.rows, 'tied'), h = sum(g.rows, 'harvested'); return `<tr class="tap" data-g="${esc(g.key)}"><td><b>${esc(g.label)}</b>${g.manual ? ` <span class="pill sm">${esc(t('handFilled'))}</span>` : ''}</td><td class="r num">${fmt.n(a)}</td><td class="r num ${h > a && a ? 'ywarn' : ''}">${fmt.n(h)}</td>${lv.kind !== 'tree' ? `<td class="r num">${g.trees ? (sum(g.rows, m) / g.trees / (st.focus ? 1 : ys.length)).toFixed(1) : '—'}</td>` : ''}</tr>`; }).join('')}</tbody></table></div></div>
+          <div class="card"><div class="card-h"><h3>${icon('chart')}${esc(mName)}</h3></div>${PC.bars(lv.groups.slice(0, 25).map(g => ({key: g.key, label: g.label, a: sum(g.rows, 'tied'), b: sum(g.rows, 'harvested')})), {a: t('tied'), b: t('harvested'), click: true})}</div></div>`;
+      const types = [['bar', 'y_bar', 'bars'], ['line', 'y_line', 'trend'], ['pie', 'y_pie', 'pie']];
+      const pieTitle = st.block ? t('y_byYear', {m: mName}) : st.site ? t('y_shareBlocks') : t('y_shareSites');
+      $('[data-body]', el).innerHTML = `
+        <div class="kpis ykpis"><div class="kpi"><small>${esc(t('y_totalOf', {r: rangeText(), m: mName}))}</small><b class="num">${fmt.n(all)}</b><small class="muted">${esc(t('y_nYears', {n: ys.length}))}</small></div>
+          <div class="kpi"><small>${esc(t('y_perYear'))}</small><b class="num">${fmt.n(Math.round(all / ys.length))}</b></div>
+          <div class="kpi"><small>${esc(t('y_bestYear'))}</small><b class="num">${bestI >= 0 ? ys[bestI] : '—'}</b><small class="muted">${bestI >= 0 ? fmt.n(tot[bestI]) : ''}</small></div>
+          <div class="kpi"><small>${esc(t('y_perTreeYear'))}</small><b class="num">${nT ? (all / ys.length / nT).toFixed(1) : '—'}</b><small class="muted">${esc(t('overNTrees', {n: fmt.n(nT)}))}</small></div></div>
+        <div class="card ychartcard"><div class="card-h ych"><h3>${esc(view.type === 'pie' && !st.block ? pieTitle : t(st.n == null ? 'y_byYear' : 'y_bySeason', {m: mName, n: st.n}))}</h3><div class="seg sm" data-types>${types.map(([k, w, ic]) => `<button data-t="${k}" class="${view.type === k ? 'on' : ''}" aria-pressed="${view.type === k}">${icon(ic)}${esc(t(w))}</button>`).join('')}</div></div>
+          <div class="ychart" data-chart></div>
+          ${ser.length > 1 && !(view.type === 'pie') ? `<small class="muted yleg-h">${esc(t(st.site ? 'y_tapBlock' : 'y_tapSite'))}</small><div class="yleg" data-leg>${view.type === 'line' ? `<span class="yl-all"><i></i>${esc(st.site ? App.siteName(st.site) : t('allSites'))}</span>` : ''}${ser.map(g => `<button class="${st.hi && st.hi !== g.key ? 'off' : ''} ${st.hi === g.key ? 'on' : ''}" data-hi="${esc(g.key)}"><i style="background:${g.color}"></i>${esc(g.label)}</button>`).join('')}</div>` : ''}
+          <div class="ynote">${icon('info')}<span>${esc(t(st.n == null ? 'y_note' : 'y_noteSeason'))}</span></div></div>
+        ${table}
+        <div class="ydrill" data-drill>${drill}</div>`;
+      chartModel = {ys, ser, tot, bestI};
+      drawChart();
+      const b = $('[data-body]', el);
+      $('[data-types]', b).onclick = e => { const x = e.target.closest('[data-t]'); if (x && x.dataset.t !== view.type) setType(x.dataset.t); };
+      const leg = $('[data-leg]', b); if (leg) leg.onclick = e => { const x = e.target.closest('[data-hi]'); if (!x) return; st.hi = st.hi === x.dataset.hi ? null : x.dataset.hi; $$('[data-hi]', leg).forEach(z => { z.classList.toggle('off', !!st.hi && z.dataset.hi !== st.hi); z.classList.toggle('on', z.dataset.hi === st.hi); }); drawChart(); };
+      $$('[data-yr]', b).forEach(r => r.onclick = () => focusYear(+r.dataset.yr));
+      const uf = $('[data-unfocus]', b); if (uf) uf.onclick = () => { st.focus = null; draw(); };
+      wireCrumbs(crumbs);
+      $$('[data-g], .hbar2[data-k]', b).forEach(r => r.onclick = () => {
         const k = r.dataset.g || r.dataset.k;
-        if (lv.kind === 'site') st.site = k; else if (lv.kind === 'block') st.block = k; else return App.go('tree', {id: k});
-        draw();
+        if (lv.kind === 'site') { st.site = k; st.hi = null; } else if (lv.kind === 'block') { st.block = k; st.hi = null; } else return App.go('tree', {id: k});
+        draw(); const d = $('[data-drill]', el); if (d && d.scrollIntoView) d.scrollIntoView({block: 'start', behavior: 'smooth'});
       });
     }
+    const focusYear = y => { st.focus = st.focus === y ? null : y; draw(); if (st.focus) { const d = $('[data-drill]', el); if (d && d.scrollIntoView) d.scrollIntoView({block: 'start', behavior: 'smooth'}); } };
+    const crumbsHtml = crumbs => `<div class="crumbs">${crumbs.map(([l], i) => i < crumbs.length - 1 ? `<button data-crumb="${i}">${esc(l)}</button>${icon('chevR')}` : `<b>${esc(l)}</b>`).join('')}</div>`;
+    const wireCrumbs = crumbs => $$('[data-crumb]', el).forEach(b => b.onclick = () => { Object.assign(st, crumbs[+b.dataset.crumb][1]); st.hi = null; draw(); });
+    function level(rs) {
+      if (!st.site) return {kind: 'site', groups: App.mySites().map(s => ({key: s, label: App.siteName(s), rows: rs.filter(r => r.site === s), trees: living(trees[s] || [])})).filter(g => g.rows.length || g.trees)};
+      const sr = rs.filter(r => r.site === st.site), tl = trees[st.site] || [];
+      if (!st.block) return {kind: 'block', groups: [...App.blocksOf(st.site).map(b => ({key: b.id, label: b.name, rows: sr.filter(r => r.block === b.id), trees: living(tl.filter(x => x.block === b.id))})), {key: '-', label: t('noBlock'), rows: sr.filter(r => !r.block), trees: living(tl.filter(x => !x.block))}].filter(g => g.trees || g.rows.length)};
+      const br = sr.filter(r => st.block === '-' ? !r.block : r.block === st.block);
+      const byTree = {}; br.forEach(r => { const a = byTree[r.tree] || (byTree[r.tree] = {tied: 0, harvested: 0, manual: false}); a.tied += r.tied; a.harvested += r.harvested; a.manual = a.manual || !!r.manual; });
+      return {kind: 'tree', groups: tl.filter(x => st.block === '-' ? !x.block : x.block === st.block).map(x => ({key: x.id, label: L.treeCode(x.id), rows: byTree[x.id] ? [{...byTree[x.id]}] : [], trees: 1, manual: byTree[x.id] && byTree[x.id].manual})).sort((a, b) => sum(b.rows, st.metric) - sum(a.rows, st.metric))};
+    }
+
+    // ---------- the chart (drawn to the card's own width, so text stays the same size on every screen) ----------
+    function drawChart() {
+      const box = $('[data-chart]', el); if (!box || !chartModel) return;
+      const {ys, ser, tot, bestI} = chartModel, W = Math.max(260, Math.round(box.clientWidth || 600)), phone = W < 520;
+      const yl = [...ys].reverse(), totL = [...tot].reverse(), best = bestI >= 0 ? ys[bestI] : null;   // oldest on the left
+      const dim = k => st.hi && st.hi !== k;
+      if (view.type === 'pie') {
+        const parts = st.block ? yl.map((y, i) => ({key: String(y), label: String(y), color: YPAL[i % YPAL.length], total: totL[i]})).filter(x => x.total) : ser.filter(g => g.total);
+        const all = parts.reduce((a, g) => a + g.total, 0) || 1, R = phone ? Math.min(110, (W - 20) / 2) : 128, r0 = R * .6, cx = R + 8, cy = R + 8;
+        let a0 = -Math.PI / 2;
+        const pt = (r, a) => `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
+        const arcs = parts.map(g => {
+          const a1 = a0 + g.total / all * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0, out = st.hi === g.key ? 8 : 0, mid = (a0 + a1) / 2, dx = out * Math.cos(mid), dy = out * Math.sin(mid);
+          const d = parts.length === 1 ? `M${pt(R, -Math.PI / 2)}A${R},${R} 0 1 1 ${pt(R, Math.PI * 1.5 - .0001)}L${pt(r0, Math.PI * 1.5 - .0001)}A${r0},${r0} 0 1 0 ${pt(r0, -Math.PI / 2)}Z` : `M${pt(R, a0)}A${R},${R} 0 ${big} 1 ${pt(R, a1)}L${pt(r0, a1)}A${r0},${r0} 0 ${big} 0 ${pt(r0, a0)}Z`;
+          a0 = a1; return `<path d="${d}" fill="${g.color}" stroke="var(--surface)" stroke-width="2.5" transform="translate(${dx.toFixed(1)},${dy.toFixed(1)})" opacity="${dim(g.key) ? .3 : 1}" data-hi="${esc(g.key)}" class="ytap"/>`;
+        }).join('');
+        const shown = st.hi ? parts.find(g => g.key === st.hi) : null;
+        box.innerHTML = `<div class="ypie"><svg viewBox="0 0 ${cx * 2} ${cy * 2}" width="${cx * 2}" height="${cy * 2}" role="img" aria-label="${esc(t('y_pie'))}">${arcs}
+          <text x="${cx}" y="${cy - 6}" text-anchor="middle" class="yt-s">${esc(shown ? shown.label : rangeText())}</text><text x="${cx}" y="${cy + 20}" text-anchor="middle" class="yt-b">${fmt.n(shown ? shown.total : all)}</text></svg>
+          <div class="ypie-l">${parts.map(g => `<button class="ypr ${dim(g.key) ? 'off' : ''} ${st.hi === g.key ? 'on' : ''}" data-hi="${esc(g.key)}"><i style="background:${g.color}"></i><span>${esc(g.label)}</span><b class="num">${fmt.n(g.total)}</b><small>${Math.round(g.total / all * 100)}%</small></button>`).join('')}</div></div>`;
+        $$('[data-hi]', box).forEach(x => x.onclick = () => { st.hi = st.hi === x.dataset.hi ? null : x.dataset.hi; drawChart(); });
+        return;
+      }
+      const hiS = st.hi ? ser.find(s => s.key === st.hi) : null;   // a site picked in the line chart: its own scale, so its ups and downs show
+      const maxV = Math.max(1, ...(view.type === 'bar' ? totL : hiS ? hiS.vals : [...totL, ...ser.flatMap(g => g.vals)]));
+      const step = niceStep(maxV * 1.12 / 4), top = step * 4;
+      const labs = [0, 1, 2, 3, 4].map(i => fmt.n(step * i)), padL = 12 + Math.max(...labs.map(x => x.length)) * (phone ? 6.6 : 7.2), padR = 10, padT = 30, padB = 30;
+      const Hh = phone ? 250 : 320, cw = W - padL - padR, ch = Hh - padT - padB, n = yl.length, slot = cw / n;
+      const y = v => padT + ch - v / top * ch, x = i => padL + slot * (i + .5);
+      const fs = phone ? 11 : 12, every = Math.ceil(36 / slot), showTot = slot >= (phone ? 40 : 46);
+      let g = labs.map((l, i) => `<line x1="${padL}" x2="${W - padR}" y1="${y(step * i)}" y2="${y(step * i)}" class="${i ? 'yg' : 'yg0'}"/><text x="${padL - 8}" y="${y(step * i) + 4}" text-anchor="end" class="yt-a">${l}</text>`).join('');
+      g += yl.map((yy, i) => (n - 1 - i) % every ? '' : `<text x="${x(i)}" y="${Hh - 9}" text-anchor="middle" class="yt-x ${st.focus === yy ? 'on' : ''}">${yy}</text>`).join('');
+      if (view.type === 'bar') {
+        const bw = Math.min(58, slot * .62);
+        g += yl.map((yy, i) => {
+          const vals = ser.map(s => ({k: s.key, c: s.color, v: [...s.vals].reverse()[i]}));
+          let acc = 0, segs = '';
+          for (const s of vals) { if (!s.v) continue; const y0 = y(acc), y1 = y(acc + s.v); acc += s.v; segs += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y0 - y1).toFixed(1)}" fill="${s.c}" opacity="${dim(s.k) ? .22 : 1}"/>`; }
+          const hiV = st.hi ? (vals.find(s => s.k === st.hi) || {}).v || 0 : null, label = hiV != null ? hiV : acc;
+          const lab = (showTot || st.focus === yy || yy === best) && label ? `<text x="${x(i)}" y="${y(acc) - 8}" text-anchor="middle" class="yt-v ${yy === best && hiV == null ? 'best' : ''}" font-size="${fs}">${fmt.n(label)}</text>` : '';
+          return `<g class="ytap" data-y="${yy}">${st.focus === yy ? `<rect x="${(x(i) - slot / 2).toFixed(1)}" y="${padT - 6}" width="${slot.toFixed(1)}" height="${ch + 6}" class="yfocus"/>` : ''}<rect x="${(x(i) - slot / 2).toFixed(1)}" y="${padT}" width="${slot.toFixed(1)}" height="${ch}" fill="transparent"/>${segs}${lab}${yy === best && hiV == null && ys.length > 1 ? `<text x="${x(i)}" y="${y(acc) - (showTot || st.focus === yy || yy === best ? 24 : 8)}" text-anchor="middle" class="yt-star">★</text>` : ''}</g>`;
+        }).join('');
+      } else {
+        const line = (vals, col, w, cls, op) => vals.length < 2 ? vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${w + 2}" fill="${col}" opacity="${op}"/>`).join('') : `<polyline points="${vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" class="${cls}" opacity="${op}"/>${vals.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${w + 1.2}" fill="var(--surface)" stroke="${col}" stroke-width="${w * .8}" opacity="${op}"/>`).join('')}`;
+        const tl = hiS ? [...hiS.vals].reverse() : totL;
+        if (hiS) g += `<polygon points="${x(0)},${y(0)} ${tl.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')} ${x(n - 1)},${y(0)}" class="yarea"/>` + line(tl, hiS.color, 3.2, '', 1);
+        else {
+          if (ser.length > 1) g += ser.map(s => line([...s.vals].reverse(), s.color, 2, '', 1)).join('');
+          g += `<polygon points="${x(0)},${y(0)} ${totL.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')} ${x(n - 1)},${y(0)}" class="yarea"/>` + line(totL, 'var(--ink)', 3, ser.length > 1 ? 'ydash' : '', 1);
+        }
+        g += yl.map((yy, i) => `<g class="ytap" data-y="${yy}"><rect x="${(x(i) - slot / 2).toFixed(1)}" y="${padT}" width="${slot.toFixed(1)}" height="${ch}" fill="transparent"/>${(showTot || st.focus === yy || yy === best) && tl[i] ? `<text x="${x(i)}" y="${y(tl[i]) - 11}" text-anchor="middle" class="yt-v ${yy === best && !st.hi ? 'best' : ''}" font-size="${fs}">${fmt.n(tl[i])}</text>` : ''}</g>`).join('');
+      }
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" width="100%" style="aspect-ratio:${W}/${Hh};display:block" role="img" aria-label="${esc(t(view.type === 'bar' ? 'y_bar' : 'y_line'))}">${g}</svg>`;
+      $$('[data-y]', box).forEach(z => z.onclick = () => focusYear(+z.dataset.y));
+    }
+    // the chart follows the card's width (turning a phone or tablet, opening the side menu)
+    if (window.ResizeObserver) { let lw = 0; const ro = new ResizeObserver(PC.debounce(() => { const bx = $('[data-chart]', el); if (!bx) return; const w = Math.round(bx.clientWidth); if (w && w !== lw) { lw = w; drawChart(); } }, 120)); ro.observe(el); App.keep(() => ro.disconnect()); }
+
     function exportNow() {
       if (!data) return;
-      PX.quick({title: t('nav_yield'), sub: String(st.year), async run(c, format) {
+      PX.quick({title: t('nav_yield'), sub: rangeText(), async run(c, format) {
       const rows = [[t('year'), t('season'), t('site'), t('block'), t('treeNo'), t('tied'), t('harvested'), t('handFilled')]];
-      data.rows.slice().sort((a, b) => a.tree.localeCompare(b.tree, undefined, {numeric: true})).forEach(r => rows.push([st.year, r.n, App.siteName(r.site), App.blockName(r.block), L.treeCode(r.tree), r.tied, r.harvested, r.manual ? '✓' : '']));
+      inScope(data.rows).slice().sort((a, b) => a.year - b.year || a.tree.localeCompare(b.tree, undefined, {numeric: true})).forEach(r => rows.push([r.year, r.n || (st.n == null ? '' : st.n), App.siteName(r.site), App.blockName(r.block), L.treeCode(r.tree), r.tied, r.harvested, r.manual ? '✓' : '']));
       if (rows.length < 2) return 0;
-      await PX.save(format, t('nav_yield') + '-' + st.year, [{name: String(st.year), rows, widths: [8, 8, 16, 12, 10, 10, 10, 8]}], rows);
+      await PX.save(format, t('nav_yield') + '-' + rangeText().replace(/ – /, '-'), [{name: rangeText().replace(/ – /, '-'), rows, widths: [8, 8, 16, 12, 10, 10, 10, 8]}], rows);
       return rows.length - 1;
       }});
     }
+    filters();
     load();
   }});
 

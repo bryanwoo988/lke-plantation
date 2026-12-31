@@ -70,6 +70,8 @@
     list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
     gantt: '<path d="M3 4v16M6 7h8M9 12h11M6 17h6"/>',
     chart: '<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',
+    pie: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    bars: '<path d="M5 20v-8M12 20V5M19 20v-5"/>',
     trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     fruit: '<path d="M12 21c-4.4 0-7-3-7-7.5S8 5 12 5s7 4 7 8.5S16.4 21 12 21z"/><path d="M12 5V2.5M9 9l-1-1M15 9l1-1M7 13H5.5M18.5 13H17M9 17l-1 1M15 17l1 1M12 19.5V21"/>',
     tie: '<path d="M7 4c3 2 7 2 10 0M8 4l4 17 4-17"/>',

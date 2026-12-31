@@ -37,3 +37,30 @@ taskTalksFind	Tìm công việc, tên hoặc nội dung
 taskTalksNone	Không tìm thấy trong tin nhắn đang hiện. Chạm “Xem thêm” để xem tin cũ hơn.
 siteDragHint	Giữ một vườn rồi kéo để đổi thứ tự
 siteOrderSaved	Đã lưu thứ tự vườn trên mọi thiết bị của bạn
+y_allYears	Tất cả các năm
+y_bar	Biểu đồ cột
+y_line	Biểu đồ đường
+y_pie	Biểu đồ tròn
+y_bestYear	Năm tốt nhất
+y_byYear	{m} theo năm
+y_bySeason	{m} mùa {n} theo năm
+y_detailOf	Vườn, lô và cây: {y}
+y_eachYear	Từng năm
+y_eachSeason	Mùa {n} của từng năm
+y_last3	3 năm gần đây
+y_last5	5 năm gần đây
+y_nYears	{n} năm
+y_note	Năm được tính theo ngày buộc hoặc ngày hái, nên mùa kéo qua năm mới được chia cho hai năm. Chọn một mùa để xem cả mùa.
+y_noteSeason	Theo mùa: cả mùa tính vào năm mùa bắt đầu.
+y_perTreeYear	Trung bình mỗi cây mỗi năm
+y_perYear	Trung bình mỗi năm
+y_shareBlocks	Phần của từng lô
+y_shareSites	Phần của từng vườn
+y_show	Xem
+y_tapYear	Chạm vào một năm để xem vườn, lô và cây của năm đó
+y_to	đến
+y_totalOf	Tổng {m}, {r}
+y_vsLast	So với năm trước
+y_ym	{m}/{y}
+y_tapSite	Chạm vào một vườn để chỉ xem vườn đó
+y_tapBlock	Chạm vào một lô để chỉ xem lô đó

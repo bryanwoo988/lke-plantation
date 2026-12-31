@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.5.2', date: '2026-12-31', items: {
+    'zh-Hans': ["产量：可以选几年到几年，或按「近 3 年」「近 5 年」「全部年份」，一打开就是全部年份。可以按季、按园地筛选。", "图可以换成柱状图、线图或圆饼图，系统会记住你自己选的，你所有装置都一样。圆饼图看各园地占多少。点图下面的园地，只看那一个；点一年，下面就列出那年的园地、区块和树。", "年份按绑果或采收那天算：跨年的季会分在两年（例如 1 月的果算新的一年）。选一季，就整季一起看，算在开始的那一年。"],
+    'zh-Hant': ["產量：可以選幾年到幾年，或按「近 3 年」「近 5 年」「全部年份」，一打開就是全部年份。可以按季、按園地篩選。", "圖可以換成柱狀圖、線圖或圓餅圖，系統會記住你自己選的，你所有裝置都一樣。圓餅圖看各園地佔多少。點圖下面的園地，只看那一個；點一年，下面就列出那年的園地、區塊和樹。", "年份按綁果或採收那天算：跨年的季會分在兩年（例如 1 月的果算新的一年）。選一季，就整季一起看，算在開始的那一年。"],
+    en: ["Yield: pick a span from one year to another, or Last 3 years, Last 5 years or All years; it opens on all years. Filter by season and by site.", "Switch between a bar chart, a line chart and a pie chart; your pick is kept on all your devices. The pie chart shows each site's share. Tap a site under the chart to see it alone; tap a year to list that year's sites, blocks and trees below.", "Years go by the day of tying or picking, so a season that crosses New Year is split between two years (January fruit counts in the new year). Pick a season to see it whole, under the year it began."],
+    ms: ["Hasil: pilih julat dari satu tahun hingga tahun lain, atau 3 tahun lepas, 5 tahun lepas atau Semua tahun; ia dibuka pada semua tahun. Tapis ikut musim dan tapak.", "Tukar antara carta bar, carta garis dan carta pai; pilihan anda disimpan pada semua peranti anda. Carta pai menunjukkan bahagian setiap tapak. Tekan tapak di bawah carta untuk melihatnya sahaja; tekan satu tahun untuk senarai tapak, blok dan pokok tahun itu di bawah.", "Tahun dikira ikut hari ikat atau petik, jadi musim yang merentas tahun baharu dibahagi kepada dua tahun (buah Januari dikira dalam tahun baharu). Pilih satu musim untuk melihat seluruhnya, dalam tahun ia bermula."],
+  }},
   {v: '1.5.1', date: '2026-12-31', items: {
     'zh-Hans': ["地图：上面那排园地可以自己排顺序。手指按住一个园地一下，再拖到想要的位置；电脑用鼠标按住直接拖。顺序跟着你的帐号，你的手机、平板、电脑都一样，别人的顺序不会变。新加的园地排在最后。轻轻横滑照样是滚动，点一下照样是选园地。"],
     'zh-Hant': ["地圖：上面那排園地可以自己排順序。手指按住一個園地一下，再拖到想要的位置；電腦用滑鼠按住直接拖。順序跟著你的帳號，你的手機、平板、電腦都一樣，別人的順序不會變。新加的園地排在最後。輕輕橫滑照樣是滾動，點一下照樣是選園地。"],
