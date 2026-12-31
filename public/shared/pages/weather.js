@@ -275,7 +275,6 @@
     function daySheet(d, rm) {
       const site = st.site, e = est.get(d); let g, own, gone;
       const body = () => { g = rm.get(d); own = g ? g.list : []; gone = RL().hasDel() ? rd.filter(x => x.deleted && x.d === d) : []; return `<div class="w-sub">${k('real', '', false)}<h4>${esc(t('rn_gauge'))}</h4></div>
-        ${own.length ? (g.late ? `<p class="sub">${esc(t('w_lateLong', {n: g.n}))}</p>` : g.n > 1 ? `<p class="sub">${esc(t('w_togetherLong', {a: dShort(g.from), b: dShort(g.to), v: mm(g.mm)}))}</p>` : '') + own.map(RL().dayHtml).join('') : `<p class="sub">${esc(t('w_noneThatDay'))}</p>`}
         ${own.length ? own.map(RL().dayHtml).join('') : `<p class="sub">${esc(d === today() ? t('w_todayBlank') : g ? t('w_blankDay') : t('w_noneThatDay') + (RL().on() ? ' ' + t('w_addEarlier') : ''))}</p>`}
         ${gone.map(RL().goneHtml).join('')}
         ${RL().on() && !own.length ? `<button class="btn soft block" data-add>${icon('raingauge')}${esc(t('w_addDay'))}</button>` : ''}
