@@ -1,0 +1,2 @@
+workers iphone zh-Hans: 329 buttons pressed
+#report [拍号码牌] dialog "" covered: "关闭" covered by .tg-res | "拍照" covered by .btn
