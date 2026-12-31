@@ -55,6 +55,7 @@ await step('worker changes his own at once', true, () => chg('wOn', 'n1', 10));
 await step('and once more', true, () => chg('wOn', 'n1', 9));
 await step('he changes it without a line saying so', false, () => upd('wOn', 'n1', {mm: 8}));
 await step('he changes it in someone else\'s name', false, () => upd('wOn', 'n1', {mm: 8, edits: note('boss')}));
+await step('he rewrites an earlier line while adding his own', false, () => upd('wOn', 'n1', {mm: 8, edits: [{at: 1, by: 'wOn', byName: 'wOn', mm: 1}, {at: 2, by: 'wOn', byName: 'wOn', mm: 1}, {at: 3, by: 'wOn', byName: 'wOn', mm: 9}]}));
 await step('he wipes the lines saying who changed it', false, () => upd('wOn', 'n1', {mm: 8, edits: [{at: 1, by: 'wOn', mm: 9}]}));
 await step('he adds a photo at once', true, () => upd('wOn', 'n1', {photos: {p2: {url: '', path: 'x', at: 1, by: 'wOn'}}}));
 await step('he deletes his own at once', false, () => del('wOn', 'n1'));
