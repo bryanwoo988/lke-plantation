@@ -25,7 +25,7 @@ await new Promise(r => srv.once('listening', r)); const URL0 = `http://127.0.0.1
 let pp, opt; try { const r2 = createRequire(process.env.PP || import.meta.url); pp = (await import(r2.resolve('puppeteer-core'))).default; } catch (e) { console.log('puppeteer-core missing'); process.exit(2); }
 if (process.env.PP) { const r2 = createRequire(process.env.PP), ch = (await import(r2.resolve('@sparticuz/chromium'))).default; opt = {args: ch.args, executablePath: await ch.executablePath(), headless: 'shell'}; } else opt = {executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: true};
 const b = await pp.launch({...opt, env: {...process.env, TZ: 'Asia/Kuala_Lumpur'}});
-export async function person(uid, {w = 390, h = 844, lang = LANG, app = 'management', dark = false} = {}) {
+export async function person(uid, {w = 390, h = 844, lang = LANG, app = 'management', dark = false, on = null} = {}) {
   const c = await b.createBrowserContext(), p = await c.newPage(); await p.setViewport({width: w, height: h, deviceScaleFactor: 2, isMobile: w < 700, hasTouch: w < 700});
   p.on('pageerror', e => { console.log('PAGE ERROR', e.message, String(e.stack || '').split('\n')[1] || ''); bad++; });
   await p.exposeFunction('askNode', async (id, d) => { try { return {ok: await S.run(id, d)}; } catch (e) { if (!e.code) console.log('server', e); return {err: e.code || String(e)}; } });
@@ -33,6 +33,7 @@ export async function person(uid, {w = 390, h = 844, lang = LANG, app = 'managem
   await p.goto(URL0.replace('management', app)); await p.evaluate(l => { localStorage.setItem('dp.lang', 'zh-Hans'); }, lang); await p.reload();
   await p.waitForSelector('.lform input[name=p]', {timeout: 30000}); await new Promise(r => setTimeout(r, 700)); await p.type('.lform input[name=p]', '123456789'); await p.click('.lform button.primary'); await p.waitForSelector('.otp input'); await p.type('.otp input', '123456');
   await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 40000}); await new Promise(r => setTimeout(r, 1000));
+  if (on) { await p.evaluate(async on => { for (const [k, l] of Object.entries(on)) await App.setFeats(k, Object.fromEntries(l.map(u => [u, true]))); }, on); await new Promise(r => setTimeout(r, 400)); }
   if (uid) { await p.evaluate(u => DP.ls.set('dp.demo.session', u), uid); await p.reload(); await p.waitForFunction(u => window.App && App.user && App.user.uid === u && document.querySelector('[data-me]'), {timeout: 40000}, uid); await new Promise(r => setTimeout(r, 900)); }
   if (dark) await p.evaluate(() => DP.setTheme('dark')); if (lang !== 'zh-Hans') { await p.evaluate(l => DP.setLang(l), lang); await new Promise(r => setTimeout(r, 900)); }
   await p.addStyleTag({content: '.demo-note,.demobar,.demo-strip,dialog.version{display:none!important}'}); await sync(p); return p;
