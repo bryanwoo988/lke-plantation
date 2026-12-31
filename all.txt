@@ -1,0 +1,16 @@
+management/phone: dash ok: header stays on top of the map
+management/phone: tree ok: header stays on top of the map
+management/phone: people no map on this page here
+management/fold: dash ok: header stays on top of the map
+management/fold: tree ok: header stays on top of the map
+management/fold: people no map on this page here
+management/ipad: dash ok: header stays on top of the map
+management/ipad: tree ok: header stays on top of the map
+management/ipad: people no map on this page here
+management/desktop: dash ok: header stays on top of the map
+management/desktop: tree ok: header stays on top of the map
+management/desktop: people no map on this page here
+workers/phone: tree ok: header stays on top of the map
+workers/fold: tree ok: header stays on top of the map
+workers/ipad: tree ok: header stays on top of the map
+workers/desktop: tree ok: header stays on top of the map
