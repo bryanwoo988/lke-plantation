@@ -243,7 +243,7 @@ service cloud.firestore {
     function rainNoted() {
       let was = resource.data.get('edits', []);
       let now = request.resource.data.get('edits', []);
-      return !changes().hasAny(['mm', 'raw', 'at', 'd', 'sd', 'edits']) || (now.size() == was.size() + 1 && now[0:was.size()] == was && now[was.size()].by == uid());
+      return !changes().hasAny(['mm', 'raw', 'at', 'd', 'sd', 'edits']) || (now.size() == was.size() + 1 && (was.size() == 0 || now[0:was.size()] == was) && now[was.size()].by == uid());
     }
     // a photo or video of the person's own reading still going up: only its link is filled in, none added or taken away
     function rainSameFiles() {

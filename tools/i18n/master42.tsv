@@ -17,3 +17,15 @@ rp_ownD	A typing mistake can be put right at once. After 10 minutes only people 
 rp_allOn	Switch all on	全部打开	Buka semua
 rp_allOff	Switch all off	全部关闭	Tutup semua
 w_todayLater	Today is not over yet. The estimate comes tomorrow.	今天还没过完，明天才有预估。	Hari ini belum berakhir. Anggaran keluar esok.
+w_blank	Not filled in, counted as no rain	没有填，当作没有雨	Tidak diisi, dikira tiada hujan
+w_blankN	{n} days not filled in, counted as no rain	{n} 天没有填，当作没有雨	{n} hari tidak diisi, dikira tiada hujan
+w_blankDay	Nobody filled in this day, so it counts as no rain, 0 mm.	这一天没有人填，当作没有雨，算 0 毫米。	Tiada sesiapa mengisi hari ini, jadi ia dikira tiada hujan, 0 mm.
+w_todayBlank	Not filled in today. Today is not over yet, so it is not counted.	今天还没填。今天还没过完，所以还没算进去。	Belum diisi hari ini. Hari ini belum tamat, jadi ia belum dikira.
+w_addEarlier	If you fill in this day, every later day nobody filled in will count as no rain.	补填这一天的话，之后没有填的日子，全部会当作没有雨。	Jika anda mengisi hari ini, setiap hari selepasnya yang tidak diisi akan dikira tiada hujan.
+w_allBlank	Nobody filled in the rain gauge in this time, so all of it counts as no rain.	这段时间没有人填雨量，全部当作没有雨。	Tiada sesiapa mengisi tolok hujan dalam masa ini, jadi semuanya dikira tiada hujan.
+w_nBlank	Days not filled in:	没有填的日子：	Hari yang tidak diisi:
+w_nBlankA	after a garden's first reading, they count as no rain, 0 mm. Today is not counted until it is filled in or over.	从每个园第一次填的那天起，没有填就当作没有雨，算 0 毫米。今天还没填的，要等今天过完才算。	selepas bacaan pertama sesebuah kebun, hari itu dikira tiada hujan, 0 mm. Hari ini belum dikira sehingga diisi atau tamat.
+w_wetBlank	{n} of the dry days were not filled in, counted as no rain.	没下雨的日子里，有 {n} 天是没有填，当作没有雨。	{n} daripada hari kering itu tidak diisi, dikira tiada hujan.
+w_wetFilled	Filled in on {n} days.	填了 {n} 天。	Diisi pada {n} hari.
+w_wetBefore	{n} days are before the first reading and have no figure.	还有 {n} 天是第一次填以前，没有数字。	{n} hari sebelum bacaan pertama tiada angka.
+w_xBlankN	Of these, not filled in, counted as no rain	其中没有填，当作没有雨	Daripadanya, tidak diisi, dikira tiada hujan

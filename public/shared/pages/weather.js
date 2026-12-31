@@ -22,12 +22,20 @@
     const p = DPStore.list('weatherYears', {where: [['site', '==', site]]}).then(l => M.estMap(l)); kept.set(site, {at: Date.now(), p});
     p.catch(() => kept.delete(site)); return p;
   }
-  // the readings of a stretch, and the one before it (a reading after a gap covers the days since the one before)
+  // From a garden's first reading on, a day nobody filled in had no rain (Bryan 12-31), so a stretch needs to know: is there a reading before it?
   const readQ = (site, from, to) => ({where: [['sd', '>=', `${site}_${from}`], ['sd', '<=', `${site}_${to}`]]});
-  const readings = async (site, from, to) => {
-    const [a, b] = await Promise.all([DPStore.list('rains', readQ(site, from, to)), DPStore.list('rains', {where: [['sd', '>=', site + '_'], ['sd', '<', `${site}_${from}`]], order: ['sd', 'desc'], limit: 12})]);
-    return b.concat(a);
-  };
+  // the first (dir asc) or last (desc) reading of a garden that is not deleted, before a day if one is given
+  async function oneRead(site, dir, before) {
+    let a = site + '_', b = before ? `${site}_${before}` : site + '_9';
+    for (let i = 0; i < 20; i++) {
+      const l = await DPStore.list('rains', {where: [['sd', dir === 'asc' && i ? '>' : '>=', a], ['sd', '<', b]], order: ['sd', dir], limit: 12}), x = l.find(y => !y.deleted);
+      if (x || l.length < 12) return x || null;
+      if (dir === 'asc') a = l[l.length - 1].sd; else b = l[l.length - 1].sd;
+    }
+    return null;
+  }
+  const hadBefore = async (site, from) => !!(await oneRead(site, 'desc', from));
+  const lastOver = to => to >= today() ? DP.addDays(today(), -1) : to;   // today is not over yet
 
   // ---------- pictures ----------
   const sky = code => {
@@ -55,7 +63,7 @@
     if (by === 'month') { const st = Math.ceil(n / (ph ? 12 : 24)), one = parts[0].key.slice(0, 4) === parts[n - 1].key.slice(0, 4); return parts.map((p, i) => (n - 1 - i) % st ? '' : (ph && n > 8 ? String(+p.key.slice(5)) : mShort(p.key)) + (!one && (p.key.endsWith('-01') && !ph) ? ' ' + p.key.slice(0, 4) : '')); }
     const st = Math.max(1, Math.ceil(n / (ph ? 5 : 31))), few = n <= 31 && !ph; return parts.map((p, i) => (n - 1 - i) % st ? '' : few && p.key.slice(8) !== '01' && i ? String(+p.key.slice(8)) : dShort(p.key));
   }
-  const tip = (p, by) => [by === 'day' ? fmt.day(p.key) : by === 'month' ? PC.monthName(p.key) : p.key, p.filled ? `${t('w_real')} ${mm(p.realMm)}` : '', p.estDays ? `${t('w_est')} ${mm(p.estMm)}` : ''].filter(Boolean).join(' · ');
+  const tip = (p, by) => [by === 'day' ? fmt.day(p.key) : by === 'month' ? PC.monthName(p.key) : p.key, p.filled ? `${t('w_real')} ${mm(p.realMm)}` : '', p.blank ? by === 'day' ? t('w_blank') : t('w_blankN', {n: fmt.n(p.blank)}) : '', p.estDays ? `${t('w_est')} ${mm(p.estMm)}` : ''].filter(Boolean).join(' · ');
   const halo = 'stroke="var(--surface)" stroke-width="4" paint-order="stroke"';
   function lineOf(F, pts, cls, w) {   // pts: [i, v, temporary]; a gap in the days is a gap in the line; the newest days (temporary) are dashed
     let out = '', run = [];
@@ -68,39 +76,36 @@
     const n = parts.length, o = opt();
     if (by === 'year') return stack(parts, by, [[p => p.realMm, 'real'], [p => p.fillMm, 'est']].filter(x => x[1] === 'real' ? S.real : S.est), p => p.mm, 0);
     const avg = by === 'month' && S.est ? parts.map(p => p.days >= 28 ? M.before(p.from, p.to, S.estMap) : null) : [], hasAvg = avg.some(Boolean);
-    const spans = by === 'day' && S.real ? [...new Set(parts.map(p => { const g = S.realMap.get(p.key); return g && !g.late ? g : null; }).filter(Boolean))] : [];
     const top = Math.max(1, ...parts.map(p => Math.max(S.real ? p.realMm : 0, S.est ? p.estMm : 0)), ...avg.map(a => a ? a.mm : 0)), [max, step] = niceMax(top * 1.06), F = frame({n, max, step, labels: labelsOf(parts, by)}), bw = Math.max(1.5, F.cw * (by === 'day' ? .6 : .56)), rx = Math.min(bw / 3, F.ph ? 3 : 7);
     let bars = '', words = '';
-    if (by === 'day') for (const g of spans) {   // several days read together: one wide bar, as high as their average
-      const a = Math.max(0, M.gap(parts[0].key, g.from)), b = Math.min(n - 1, M.gap(parts[0].key, g.to)), v = g.mm / g.n, x0 = F.x(a) - bw / 2, w = F.x(b) - F.x(a) + bw, y = Math.min(F.y(v), F.y(0) - 2.5);
-      bars += `<rect class="rl" x="${x0}" y="${y}" width="${w}" height="${F.y(0) - y}" rx="${rx}"/>`;
-      if (g.n > 1 && !F.ph && n <= 45) words += `<text x="${x0 + w / 2}" y="${Math.min(y, ...(S.est ? parts.slice(Math.max(0, a - 1), b + 2).map(p => p.estDays ? F.y(p.estMm) : y) : [])) - 9}" text-anchor="middle" font-size="11.5" class="tr" ${halo}>${esc(t('w_together', {n: g.n, v: n1(g.mm)}))}</text>`;
-      else if (g.n === 1 && v >= top * .75 && n <= 45) words += `<text x="${x0 + w / 2}" y="${y - 6}" text-anchor="middle" font-size="${F.ph ? 11 : 12.5}" class="tr" ${halo}>${n1(v)}</text>`;
-    }
-    else if (S.real) parts.forEach((p, i) => { if (!p.filled) return; const y = Math.min(F.y(p.realMm), F.y(0) - 2.5); bars += `<rect class="rl" x="${F.x(i) - bw / 2}" y="${y}" width="${bw}" height="${F.y(0) - y}" rx="${rx}"/>`; if (n <= 14) words += `<text x="${F.x(i)}" y="${Math.min(y, S.est && p.estDays ? F.y(p.estMm) : y) - (F.ph ? 7 : 11)}" text-anchor="middle" font-size="${F.ph ? 11 : 13}" class="tr" ${halo}>${n0(p.realMm)}</text>`; });
+    if (S.real) parts.forEach((p, i) => {
+      if (!p.filled) { if (p.blank) bars += `<rect class="bl" x="${F.x(i) - bw / 2 + .7}" y="${F.y(0) - 4.6}" width="${Math.max(1.5, bw - 1.4)}" height="4" rx="2"/>`; return; }   // nobody filled in: an empty box on the line, never the green of a real 0
+      const v = p.realMm, y = Math.min(F.y(v), F.y(0) - 2.5), up = Math.min(y, S.est && p.estDays ? F.y(p.estMm) : y);
+      bars += `<rect class="rl" x="${F.x(i) - bw / 2}" y="${y}" width="${bw}" height="${F.y(0) - y}" rx="${rx}"/>`;
+      if (by === 'day' ? v >= top * .75 && n <= 45 : n <= 14) words += by === 'day' ? `<text x="${F.x(i)}" y="${y - 6}" text-anchor="middle" font-size="${F.ph ? 11 : 12.5}" class="tr" ${halo}>${n1(v)}</text>` : `<text x="${F.x(i)}" y="${up - (F.ph ? 7 : 11)}" text-anchor="middle" font-size="${F.ph ? 11 : 13}" class="tr" ${halo}>${n0(v)}</text>`; });
     const pts = S.est ? parts.map((p, i) => p.estDays ? [i, p.estMm, by === 'day' && p.tmp > 0] : null).filter(Boolean) : [];
     if (by === 'month' && n <= 14) pts.forEach(([i, v]) => { if (!(S.real && parts[i].filled)) words += `<text x="${F.x(i)}" y="${F.y(Math.max(v, avg[i] ? avg[i].mm : 0)) - (F.ph ? 8 : 12)}" text-anchor="middle" font-size="${F.ph ? 10.5 : 12.5}" class="te" ${halo}>${n0(v)}</text>`; });
     const w = F.ph ? 1.8 : 2.4, line = lineOf(F, pts, 'hal', w + 2.6) + (hasAvg ? lineOf(F, avg.map((a, i) => a ? [i, a.mm] : null).filter(Boolean), 'av', w - .3) : '') + lineOf(F, pts, 'es', w) + dots(F, pts, 'eo', F.ph ? 2.3 : 3.6);
     const newest = by === 'day' && S.est ? parts.findIndex(p => p.tmp) : -1, shade = newest >= 0 ? `<rect class="tmp" x="${F.L + F.cw * newest}" y="${F.T}" width="${F.cw * (n - newest)}" height="${F.ch}"/>` : '';
     return F.svg(shade + bars + line + words, parts.map(p => p.key), parts.map(p => tip(p, by)))
-      + `<div class="w-leg">${S.real ? `<span><i class="lg-b"></i>${esc(t('w_lgReal'))}</span>` : ''}${S.est ? `<span><i class="lg-l"></i>${esc(t('w_lgEst'))}</span>${newest >= 0 ? `<span><i class="lg-l ds"></i>${esc(t('w_lgTmp'))}</span>` : ''}${hasAvg ? `<span><i class="lg-l av"></i>${esc(t('w_lgAvg'))}</span>` : ''}` : ''}</div>`;
+      + `<div class="w-leg">${S.real ? `<span><i class="lg-b"></i>${esc(t('w_lgReal'))}</span>${parts.some(p => p.blank && !p.filled) ? `<span><i class="lg-e"></i>${esc(t('w_blank'))}</span>` : ''}` : ''}${S.est ? `<span><i class="lg-l"></i>${esc(t('w_lgEst'))}</span>${newest >= 0 ? `<span><i class="lg-l ds"></i>${esc(t('w_lgTmp'))}</span>` : ''}${hasAvg ? `<span><i class="lg-l av"></i>${esc(t('w_lgAvg'))}</span>` : ''}` : ''}</div>`;
   }
   // columns made of pieces, from the bottom: [[value, class]]; cap = full height (the days of the month)
   function stack(parts, by, pieces, total, dec, cap, small) {
     const n = parts.length, top = Math.max(1, ...parts.map(p => cap ? cap(p) : total(p) || 0)), [max, step] = cap && by === 'month' ? [35, 5] : niceMax(top * 1.05), F = frame({n, max, step, labels: labelsOf(parts, by)}), bw = Math.max(2, F.cw * .6), rx = Math.min(bw / 4, F.ph ? 3 : 6);
     const cols = parts.map((p, i) => {
       let a = 0, h = '';
-      for (const [f, c] of pieces) { const v = f(p); if (!v) continue; const y0 = F.y(a), y1 = F.y(a + v); a += v; h += `<rect class="s-${c}" x="${F.x(i) - bw / 2 + 1}" y="${y1 + 1}" width="${Math.max(1, bw - 2)}" height="${Math.max(1, y0 - y1 - 1)}" rx="${rx}"/>`; if (!F.ph && small && y0 - y1 > 20 && bw > 26 && !['dry', 'none'].includes(c)) h += `<text class="i-${c}" x="${F.x(i)}" y="${(y0 + y1) / 2 + 4.5}" text-anchor="middle" font-size="12.5">${fmt.n(v)}</text>`; }
-      const v = total(p); if (v != null && n <= (F.ph ? 12 : 24)) { const at = pieces.filter(x => !['dry', 'none'].includes(x[1])).reduce((s, [f]) => s + (f(p) || 0), 0); h += `<text x="${F.x(i)}" y="${F.y(at) - (F.ph ? 5 : 8)}" text-anchor="middle" font-size="${F.ph ? (v > 999 ? 9 : 11.5) : 14.5}" class="tt" ${halo}>${fmt.n(v, dec)}</text>`; }
+      for (const [f, c] of pieces) { const v = f(p); if (!v) continue; const y0 = F.y(a), y1 = F.y(a + v); a += v; h += `<rect class="s-${c}" x="${F.x(i) - bw / 2 + 1}" y="${y1 + 1}" width="${Math.max(1, bw - 2)}" height="${Math.max(1, y0 - y1 - 1)}" rx="${rx}"/>`; if (!F.ph && small && y0 - y1 > 20 && bw > 26 && !['dry', 'blank', 'none'].includes(c)) h += `<text class="i-${c}" x="${F.x(i)}" y="${(y0 + y1) / 2 + 4.5}" text-anchor="middle" font-size="12.5">${fmt.n(v)}</text>`; }
+      const v = total(p); if (v != null && n <= (F.ph ? 12 : 24)) { const at = pieces.filter(x => !['dry', 'blank', 'none'].includes(x[1])).reduce((s, [f]) => s + (f(p) || 0), 0); h += `<text x="${F.x(i)}" y="${F.y(at) - (F.ph ? 5 : 8)}" text-anchor="middle" font-size="${F.ph ? (v > 999 ? 9 : 11.5) : 14.5}" class="tt" ${halo}>${fmt.n(v, dec)}</text>`; }
       return h;
     }).join('');
     return F.svg(`<defs><pattern id="w-hx" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--surface)"/><path d="M0 0v7" stroke="var(--line-2)" stroke-width="3"/></pattern></defs>` + cols, parts.map(p => p.key), parts.map(p => tip(p, by)));
   }
   function wetChart(parts, by, S) {
     const est = S.est, both = est && S.real;
-    const P = [...(S.real ? [[p => p.wetR, 'real']] : []), ...(est ? [[p => p.wetE, 'est']] : []), [p => p.dry, 'dry'], [p => p.none, 'none']];
-    const some = parts.some(p => p.none);
-    return stack(parts, by, P, p => p.wet || p.dry ? p.wet : null, 0, p => p.days, both) + `<div class="w-leg">${S.real ? `<span><i class="lg-s real"></i>${esc(t('w_lgWetR'))}</span>` : ''}${est ? `<span><i class="lg-s est"></i>${esc(t(S.real ? 'w_lgWetE' : 'w_lgWetE1'))}</span>` : ''}<span><i class="lg-s dry"></i>${esc(t('w_lgDry'))}</span>${some ? `<span><i class="lg-s none"></i>${esc(t(est ? 'w_lgNone' : 'w_lgNotFilled'))}</span>` : ''}</div>`;
+    const P = [...(S.real ? [[p => p.wetR, 'real']] : []), ...(est ? [[p => p.wetE, 'est']] : []), [p => p.dryR + p.dryE, 'dry'], ...(S.real ? [[p => p.blank, 'blank']] : []), [p => p.none, 'none']];
+    const some = parts.some(p => p.none), blank = S.real && parts.some(p => p.blank);
+    return stack(parts, by, P, p => p.wet || p.dry ? p.wet : null, 0, p => p.days, both) + `<div class="w-leg">${S.real ? `<span><i class="lg-s real"></i>${esc(t('w_lgWetR'))}</span>` : ''}${est ? `<span><i class="lg-s est"></i>${esc(t(S.real ? 'w_lgWetE' : 'w_lgWetE1'))}</span>` : ''}<span><i class="lg-s dry"></i>${esc(t('w_lgDry'))}</span>${blank ? `<span><i class="lg-s blank"></i>${esc(t('w_blank'))}</span>` : ''}${some ? `<span><i class="lg-s none"></i>${esc(t(est ? 'w_lgNone' : 'w_lgNotFilled'))}</span>` : ''}</div>`;
   }
   function tempChart(parts, by) {
     const l = parts.map((p, i) => p.estDays ? [i, p.hi, p.lo, by === 'day' && p.tmp > 0] : null).filter(Boolean); if (!l.length) return `<p class="muted">${esc(t('w_noEst'))}</p>`;
@@ -123,7 +128,7 @@
     // opened from a rain notice: that garden, with that day open
     let openDay = okD(p.day), dayLive = null;
     if (openDay) { App.markHere({day: ''}); st.by = ''; if (openDay >= DP.addDays(today(), -29)) st.q = '30'; else { st.q = ''; [st.from, st.to] = PC.monthRange(openDay.slice(0, 7)); } }
-    let W = {}, est = null, estErr = false, near = [], prev = [], rd = null, un = null, key = '', allYears = null, firstDay = '';
+    let W = {}, est = null, estErr = false, near = [], had = false, rd = null, un = null, key = '', allYears = null, firstDay = '';
     el.innerHTML = DPUI.mtitle(t('nav_weather')) + `<div class="w-page"><div data-top></div><div data-loc></div><div data-kinds></div><div data-fc></div><div data-past></div></div>`;
     const sec = n => $(`[data-${n}]`, el), alive = () => el.isConnected && !!sec('past');
     const setRange = () => { if (st.q) [st.from, st.to] = quickRange(st.q, firstDay); if (st.to > today()) st.to = today(); if (st.from > st.to) [st.from, st.to] = [st.to, st.from]; };
@@ -181,15 +186,16 @@
           const y1 = +st.from.slice(0, 4), y2 = +st.to.slice(0, 4), ys = Array.from({length: y2 - y1 + 1}, (_, i) => y1 + i).slice(-30);
           const l = await DPStore.list('weatherYears', {where: [['y', 'in', ys]]}); if (key !== my) return;
           const by = {}; l.forEach(x => (by[x.site] = by[x.site] || []).push(x)); allYears = Object.fromEntries(Object.entries(by).map(([s, x]) => [s, M.estMap(x)]));
-          un = App.watch('rains', {where: [['d', '>=', DP.addDays(st.from, -11)], ['d', '<=', st.to]]}, r => { rd = r; drawPast(); }, () => { rd = []; drawPast(); }); return;
+          had = Object.fromEntries(await Promise.all(App.mySites().map(async id => [id, await hadBefore(id, st.from).catch(() => false)]))); if (key !== my) return;
+          un = App.watch('rains', {where: [['d', '>=', st.from], ['d', '<=', st.to]]}, r => { rd = r; drawPast(); }, () => { rd = []; drawPast(); }); return;
         }
-        const site = st.site, [e, b4, f1] = await Promise.all([estOf(site).catch(x => { estErr = true; return new Map(); }), DPStore.list('rains', {where: [['sd', '>=', site + '_'], ['sd', '<', `${site}_${st.from}`]], order: ['sd', 'desc'], limit: 12}).catch(() => []), firstOf(site)]);
-        if (key !== my) return; est = e; prev = b4;
+        const site = st.site, [e, b4, f1] = await Promise.all([estOf(site).catch(x => { estErr = true; return new Map(); }), hadBefore(site, st.from).catch(() => false), firstOf(site)]);
+        if (key !== my) return; est = e; had = b4;
         if (firstDay !== f1) { firstDay = f1; if (st.q === 'all' && st.from !== quickRange('all', f1)[0]) return load(); }
         un = App.watch('rains', readQ(site, st.from, st.to), r => { rd = r; drawPast(); }, () => { rd = []; drawPast(); });
       } catch (x) { console.warn(x); if (key === my) { rd = []; est = est || new Map(); allYears = allYears || {}; estErr = true; drawPast(); } }
     }
-    const firstOf = async site => { const e = await estOf(site).catch(() => new Map()); const a = e.keys().next().value || ''; const r = (await DPStore.list('rains', {where: [['sd', '>=', site + '_'], ['sd', '<=', site + '_9']], order: ['sd', 'asc'], limit: 1}).catch(() => []))[0]; return r && (!a || r.d < a) ? r.d : a; };
+    const firstOf = async site => { const e = await estOf(site).catch(() => new Map()); const a = e.keys().next().value || ''; const r = await oneRead(site, 'asc').catch(() => null); return r && (!a || r.d < a) ? r.d : a; };
     function filters(by) {
       const ck = (id, on, txt) => `<button type="button" class="w-ck ${id} ${on ? 'on' : ''}" data-ck="${id}" aria-pressed="${on}"><span class="bx">${on ? icon('check') : ''}</span>${esc(t(txt))}</button>`, long = M.gap(st.from, st.to) > 366;
       return `<div class="w-fl"><span class="lb">${esc(t('w_time'))}</span><div class="w-rg"><input type="date" data-from value="${st.from}" max="${today()}" aria-label="${esc(t('x_from'))}"><span>${esc(t('w_to'))}</span><input type="date" data-to value="${st.to}" max="${today()}" aria-label="${esc(t('x_to'))}"></div><div class="chips">${QUICK.map(([q, l]) => `<button type="button" class="chip ${st.q === q ? 'on' : ''}" data-q="${q}">${esc(t(l))}</button>`).join('')}</div></div>
@@ -212,7 +218,7 @@
       const by = st.by && !(st.by === 'day' && M.gap(st.from, st.to) > 366) ? st.by : autoBy(st.from, st.to), title = all() ? t('w_eachSite') : t('w_pastOf', {s: App.siteName(st.site)});
       if (!rd) { b.innerHTML = `<div class="card w-card">${headOf(title)}${filters(all() ? '' : by)}<div class="loading"><div class="spin"></div></div></div>`; return wireFilters(b); }
       if (all()) return drawAll(b, title);
-      const o = opt(), rm = M.realMap(prev.concat(rd)), S = {real: st.real, est: st.est, realMap: rm, estMap: est}, OO = {...o, real: st.real, est: st.est};
+      const o = opt(), rm = M.realMap(rd, {from: st.from, to: lastOver(st.to), before: had}), S = {real: st.real, est: st.est, realMap: rm, estMap: est}, OO = {...o, real: st.real, est: st.est};
       const end = st.to === today() && !(st.real && rm.has(st.to)) ? DP.addDays(st.to, -1) : st.to, from = st.from > end ? end : st.from;   // today counts once the gauge was read
       const s = M.sum(from, end, rm, est, OO), P = M.parts(from, end, by, rm, est, OO);
       b.innerHTML = `<div class="card w-card">${headOf(title)}${filters(by)}${warn(s)}
@@ -220,31 +226,31 @@
         <div class="w-sub"><h4>${esc(t(by === 'year' ? 'w_rainYear' : 'rn_rain'))}</h4>${st.real ? k('real') : ''}${st.est ? k('est') : ''}</div>${rainChart(P, by, S)}${by === 'year' && st.real && st.est ? `<div class="w-leg"><span><i class="lg-s real"></i>${esc(t('w_lgReal'))}</span><span><i class="lg-s est"></i>${esc(t('w_lgFill'))}</span></div>` : ''}
         ${by === 'day' ? '' : `<div class="w-sub mt"><h4>${esc(t(by === 'month' ? 'w_wetMonth' : 'w_wetYear'))}</h4>${st.real ? k('real') : ''}${st.est ? k('est') : ''}</div><div class="w-yr"><b>${esc(dd(s.wet))}</b><div>${wetText(s)}</div></div>${wetChart(P, by, S)}`}
         <div class="w-sub mt"><h4>${esc(t('w_temp'))}</h4>${st.est ? k('est') : ''}</div>${st.est ? tempChart(P, by) : `<div class="w-none">${icon('eyeOff')}<span><b>${esc(t('w_noTempT'))}</b><small>${esc(t('w_noTemp'))}</small></span><button class="btn soft sm" data-ck="est">${esc(t('w_alsoEst'))}</button></div>`}
-        ${note([st.real ? [t('w_nBar'), t('w_nBarA')] : null, st.est ? [t('w_nLine'), t('w_nLineA')] : null, st.real && st.est ? [t('w_nTotal'), t('w_nTotalA')] : null, [t('w_nWet'), t('w_nWetA', {v: mm(o.mm)}) + (st.est && o.estMm !== o.mm ? ' ' + t('w_nWetE', {v: mm(o.estMm)}) : '') + ' ' + t(st.real && !st.est ? 'w_nTogetherR' : 'w_nTogether')], st.est ? [t('w_nMany'), t('w_nManyA')] : null])}</div>${table(P, by, s, rm)}`;
+        ${note([st.real ? [t('w_nBar'), t('w_nBarA')] : null, st.est ? [t('w_nLine'), t('w_nLineA')] : null, st.real && st.est ? [t('w_nTotal'), t('w_nTotalA')] : null, st.real ? [t('w_nBlank'), t('w_nBlankA')] : null, [t('w_nWet'), t('w_nWetA', {v: mm(o.mm)}) + (st.est && o.estMm !== o.mm ? ' ' + t('w_nWetE', {v: mm(o.estMm)}) : '')], st.est ? [t('w_nMany'), t('w_nManyA')] : null])}</div>${table(P, by, s, rm)}`;
       wireFilters(b);
       $$('[data-key]', b).forEach(x => x.onclick = () => { const v = x.dataset.key; if (by === 'day') return daySheet(v, rm); st.q = ''; st.by = by === 'month' ? 'day' : 'month'; st.rows = 31; [st.from, st.to] = by === 'month' ? PC.monthRange(v) : [`${v}-01-01`, `${v}-12-31`]; setRange(); mark(); load(); sec('past').scrollIntoView({behavior: 'smooth', block: 'start'}); });
       const m = $('[data-more]', b); if (m) m.onclick = () => { st.rows += 62; drawPast(); };
       if (openDay) { const d = openDay; openDay = ''; daySheet(d, rm); } else if (dayLive) dayLive(rm);
     }
-    const warn = s => { const l = []; if (st.est && estErr) l.push(t('w_estErr')); else if (st.est && est && !est.size) l.push(t('w_notYet') + ' ' + t('w_notYetHint')); else if (st.est && s.days > s.estDays + 1 && (!st.real || s.none)) l.push(t('w_gaps', {n: fmt.n(s.days - s.estDays)})); if (st.real && !s.filled) l.push(t('w_noGauge')); return l.map(x => `<div class="r-warn soft">${icon('info')}<span>${esc(x)}</span></div>`).join(''); };
-    const wetText = s => st.real && st.est ? `${esc(t('w_wetOf', {n: fmt.n(s.dry)}))}${s.none ? ' ' + esc(t('w_wetNone', {n: fmt.n(s.none)})) : ''}<br>${k('real', t('w_measured', {n: fmt.n(s.wetR)}))} ${k('est', t('w_estRest', {n: fmt.n(s.wetE)}))}`
-      : st.real ? esc(t('w_wetReal', {a: fmt.n(s.sure), b: fmt.n(s.none)})) : esc(t('w_wetOf', {n: fmt.n(s.dry)})) + ' ' + k('est');
+    const warn = s => { const l = []; if (st.est && estErr) l.push(t('w_estErr')); else if (st.est && est && !est.size) l.push(t('w_notYet') + ' ' + t('w_notYetHint')); else if (st.est && s.days > s.estDays + 1 && (!st.real || s.none)) l.push(t('w_gaps', {n: fmt.n(s.days - s.estDays)})); if (st.real && !s.filled) l.push(t(s.blank ? 'w_allBlank' : 'w_noGauge')); return l.map(x => `<div class="r-warn soft">${icon('info')}<span>${esc(x)}</span></div>`).join(''); };
+    const wetText = s => st.real && st.est ? `${esc(t('w_wetOf', {n: fmt.n(s.dry)}))}${s.blank ? ' ' + esc(t('w_wetBlank', {n: fmt.n(s.blank)})) : ''}${s.none ? ' ' + esc(t('w_wetNone', {n: fmt.n(s.none)})) : ''}<br>${s.sure ? k('real', t('w_measured', {n: fmt.n(s.wetR)})) : ''} ${s.wetE || s.dryE ? k('est', t('w_estRest', {n: fmt.n(s.wetE)})) : ''}`
+      : st.real ? `${esc(t('w_wetReal'))} ${esc(t('w_wetFilled', {n: fmt.n(s.filled)}))}${s.blank ? ' ' + esc(t('w_wetBlank', {n: fmt.n(s.blank)})) : ''}${s.none ? ' ' + esc(t('w_wetBefore', {n: fmt.n(s.none)})) : ''}` : esc(t('w_wetOf', {n: fmt.n(s.dry)})) + ' ' + k('est');
     function kpis(s, P, by, rm, from, end) {
       const both = st.real && st.est, U = t('rn_mm'), D = t('days'), mix = (a, b2) => (a ? k('real', a) : '') + (b2 ? k('est', b2) : ''), L = [], nm = p => by === 'year' ? p.key : by === 'month' ? (P[0].key.slice(0, 4) === P[P.length - 1].key.slice(0, 4) ? mShort(p.key) : PC.monthName(p.key)) : fmt.day(p.key);
-      const has = s.filled || s.estDays; if (!has) return kpi(t('w_kRain'), '—', '', st.real ? k('real', t('w_filledN', {n: 0})) : k('est'));
-      L.push(kpi(t('w_kRain'), n0(s.mm), U, both ? mix(s.filled ? mm0(s.realMm) : '', s.fillMm || !s.filled ? mm0(s.fillMm) : '') : st.real ? k('real', t('w_filledN', {n: s.filled})) : k('est')));
-      L.push(kpi(t(st.real && !st.est ? 'w_kWetReal' : 'w_kWet'), fmt.n(s.wet), D, both ? mix(s.sure ? dd(s.wetR) : '', s.wetE || !s.sure ? dd(s.wetE) : '') : st.real ? k('real', t('w_filledN', {n: s.sure})) : k('est')));
+      const has = s.sure || s.estDays; if (!has) return kpi(t('w_kRain'), '—', '', st.real ? k('real', t('w_filledN', {n: 0})) : k('est'));
+      L.push(kpi(t('w_kRain'), n0(s.mm), U, both ? mix(s.sure ? mm0(s.realMm) : '', s.fillMm || !s.sure ? mm0(s.fillMm) : '') : st.real ? k('real', t('w_filledN', {n: s.filled})) : k('est')));
+      L.push(kpi(t(st.real && !st.est ? 'w_kWetReal' : 'w_kWet'), fmt.n(s.wet), D, both ? mix(s.sure ? dd(s.wetR) : '', s.wetE || !s.sure ? dd(s.wetE) : '') : st.real ? k('real', t('w_filledN', {n: s.filled})) : k('est')));
       if (by === 'day') { if (s.topDay) L.push(kpi(t('w_kTopDay'), n1(s.topMm), U, k(s.topSrc, fmt.day(s.topDay)))); }
       else {
         const good = P.filter(p => p.wet + p.dry), a = good.slice().sort((x, y) => y.wet - x.wet)[0], c = good.slice().sort((x, y) => y.mm - x.mm)[0], src = (p, v, w) => both ? mix(v ? v : '', w ? w : '') : st.real ? k('real', v) : k('est', w);
-        if (by === 'year') { const full = P.filter(p => p.days >= 365 && p.none < 10); if (full.length > 1) L.splice(0, 2, kpi(t('w_kAvgWet'), n0(full.reduce((x, p) => x + p.wet, 0) / full.length), D, mix(st.real && full.some(p => p.sure) ? t('w_real') : '', st.est ? t('w_est') : '')), kpi(t('w_kAvgRain'), n0(full.reduce((x, p) => x + p.mm, 0) / full.length), U, mix(st.real && full.some(p => p.filled) ? t('w_real') : '', st.est ? t('w_est') : ''))); }
+        if (by === 'year') { const full = P.filter(p => p.days >= 365 && p.none < 10); if (full.length > 1) L.splice(0, 2, kpi(t('w_kAvgWet'), n0(full.reduce((x, p) => x + p.wet, 0) / full.length), D, mix(st.real && full.some(p => p.sure) ? t('w_real') : '', st.est ? t('w_est') : '')), kpi(t('w_kAvgRain'), n0(full.reduce((x, p) => x + p.mm, 0) / full.length), U, mix(st.real && full.some(p => p.sure) ? t('w_real') : '', st.est ? t('w_est') : ''))); }
         if (a && good.length > 1) L.push(kpi(t(by === 'year' ? 'w_kWetY' : 'w_kWetM'), esc(nm(a)), '', src(a, a.wetR ? dd(a.wetR) : '', a.wetE ? dd(a.wetE) : '')));
         if (c && good.length > 1) L.push(kpi(t(by === 'year' ? 'w_kRainY' : 'w_kRainM'), esc(nm(c)), '', src(c, c.realMm ? mm0(c.realMm) : '', c.fillMm ? mm0(c.fillMm) : '')));
       }
       if (st.est) {
         let e2 = end; if (!est.has(e2)) e2 = M.addD(e2, -1);   // today has a reading but no estimate yet
         const av = M.gap(from, e2) >= 27 ? M.before(from, e2, est) : null; if (av && av.mm > 0 && s.estDays === M.gap(from, e2) + 1) { const v = Math.round((s.estMm - av.mm) / av.mm * 100); L.push(kpi(t(v < 0 ? 'w_kLess' : 'w_kMore'), Math.abs(v), '%', k('est', t('w_kAvgTag')))); }
-        if (st.real && by === 'day') { let a = 0, b2 = 0, n = 0; for (let d = from; d <= end; d = M.addD(d, 1)) { const g = rm.get(d), e = est.get(d); if (g && !g.late && e && e.k === 'e') { n++; a += g.mm / g.n; b2 += e.r; } } if (n >= 7 && a > 0) { const v = Math.round((b2 - a) / a * 100); L.push(kpi(t(v < 0 ? 'w_kEraLess' : 'w_kEraMore'), Math.abs(v), '%', k('est', t('w_onDays', {n})))); } }
+        if (st.real && by === 'day') { let a = 0, b2 = 0, n = 0; for (let d = from; d <= end; d = M.addD(d, 1)) { const g = rm.get(d), e = est.get(d); if (g && e && e.k === 'e') { n++; a += g.mm; b2 += e.r; } } if (n >= 7 && a > 0) { const v = Math.round((b2 - a) / a * 100); L.push(kpi(t(v < 0 ? 'w_kEraLess' : 'w_kEraMore'), Math.abs(v), '%', k('est', t('w_onDays', {n})))); } }
         if (s.hi != null) L.push(kpi(t('w_kTemp'), `${n1(s.hi)} / ${n1(s.lo)}`, '°', k('est')));
       }
       return L.join('');
@@ -254,12 +260,13 @@
       let head, body;
       if (by === 'day') {
         head = th(t('date'), 0) + (R ? th(t('w_tReal')) : '') + (E ? th(t('w_tEst')) + (ph ? th(t('w_temp')) : th(t('w_tHi')) + th(t('w_tLo')) + th(t('w_tModel'), 0)) : '') + (R && !ph ? th(t('rn_who'), 0) + th(t('photos')) : '');
-        body = show.map(p => { const g0 = rm.get(p.key), g = R ? g0 : null, e = E ? est.get(p.key) : null, last = g && g.list[g.list.length - 1], pics = g && g.to === p.key ? g.list.flatMap(x => PC.photoList(x)) : [];
-          const rv = !g ? no : g.late ? `${esc(mm(g.mm))}<br><small>${esc(t('w_late', {n: g.n}))}</small>` : g.n > 1 ? (g.to === p.key ? `${esc(mm(g.mm))}<br><small>${esc(t('w_togetherS', {n: g.n}))}</small>` : `<small>${esc(t('w_inLater', {d: dShort(g.to)}))}</small>`) : esc(mm(g.mm));
-          return `<tr class="tap" data-key="${p.key}"><td><b>${esc(p.key === today() ? t('today') : ph ? dShort(p.key) : fmt.day(p.key))}</b></td>${R ? `<td class="r num w-real">${rv}</td>` : ''}${E ? `<td class="r num w-est">${e ? esc(mm(e.r)) + (ph && e.k === 'b' ? `<br><small>${esc(t('w_tmp'))}</small>` : '') : na}</td>` + (ph ? `<td class="r num w-est">${e ? `${deg(e.hi)}<br>${deg(e.lo)}` : na}</td>` : `<td class="r num w-est">${e ? deg(e.hi) : na}</td><td class="r num w-est">${e ? deg(e.lo) : na}</td><td>${e ? e.k === 'b' ? `<span class="muted">${esc(t('w_tmpBM'))}</span>` : 'ERA5' : ''}</td>`) : ''}${R && !ph ? `<td>${last && g.to === p.key ? `${esc(RL().nameOf(last))} <small>${esc(fmt.time(last.at))}</small>` : ''}</td><td class="r">${pics.length ? `<span class="w-ph">${icon('camera')}${pics.length}</span>` : ''}</td>` : ''}</tr>`; }).join('');
+        const open = R && st.to === today() && !rm.has(today()) ? [{key: today()}] : [];   // today, not filled in yet: shown, not counted
+        body = open.concat(show).map(p => { const g = R ? rm.get(p.key) : null, e = E ? est.get(p.key) : null, last = g && g.list[g.list.length - 1], pics = g ? g.list.flatMap(x => PC.photoList(x)) : [];
+          const rv = !g ? p.key === today() ? `<span class="no">${esc(t('rn_notYet'))}</span>` : no : g.none ? `<span class="bk">${esc(mm(0))}<br><small>${esc(t('w_blank'))}</small></span>` : esc(mm(g.mm));
+          return `<tr class="tap" data-key="${p.key}"><td><b>${esc(p.key === today() ? t('today') : ph ? dShort(p.key) : fmt.day(p.key))}</b></td>${R ? `<td class="r num w-real">${rv}</td>` : ''}${E ? `<td class="r num w-est">${e ? esc(mm(e.r)) + (ph && e.k === 'b' ? `<br><small>${esc(t('w_tmp'))}</small>` : '') : na}</td>` + (ph ? `<td class="r num w-est">${e ? `${deg(e.hi)}<br>${deg(e.lo)}` : na}</td>` : `<td class="r num w-est">${e ? deg(e.hi) : na}</td><td class="r num w-est">${e ? deg(e.lo) : na}</td><td>${e ? e.k === 'b' ? `<span class="muted">${esc(t('w_tmpBM'))}</span>` : 'ERA5' : ''}</td>`) : ''}${R && !ph ? `<td>${last ? `${esc(RL().nameOf(last))} <small>${esc(fmt.time(last.at))}</small>` : ''}</td><td class="r">${pics.length ? `<span class="w-ph">${icon('camera')}${pics.length}</span>` : ''}</td>` : ''}</tr>`; }).join('');
       } else {
-        const fl = p => !p.filled ? '' : p.filled < p.days ? `<span class="pill sm amber">${esc(t('w_filledN', {n: p.filled}))}</span>` : `<span class="muted">${esc(t('w_filledN', {n: p.filled}))}</span>`, both = R && E;
-        const row = (p, name, tot) => `<tr ${tot ? 'class="tot"' : `class="tap" data-key="${p.key}"`}><td><b>${esc(name)}</b></td>${both || (E && !R) ? `<td class="r num ${E && !R ? 'w-est' : ''}"><b>${p.wet + p.dry ? esc(dd(p.wet)) : na}</b></td>` : ''}${R ? `<td class="r num w-real">${p.sure || p.filled ? esc(dd(p.wetR)) + (ph && both ? `<br><small>${esc(t('w_filledN', {n: p.filled}))}</small>` : '') : no}</td>${ph && both ? '' : `<td class="r">${fl(p)}</td>`}` : ''}${both ? `<td class="r num w-est">${p.estDays ? esc(dd(p.estWet)) : na}</td>` : ''}${ph ? `<td class="r num"><b>${p.filled || p.estDays ? n0(p.mm) : na}</b></td>` : (R ? `<td class="r num w-real">${p.filled ? esc(mm0(p.realMm)) : no}</td>` : '') + (E ? `<td class="r num w-est">${p.estDays ? esc(mm0(p.estMm)) : na}</td><td class="r num w-est">${p.hi == null ? na : deg(p.hi)}</td><td class="r num w-est">${p.lo == null ? na : deg(p.lo)}</td>` : '')}</tr>`;
+        const fl = p => !p.sure ? '' : `<span class="muted">${esc(t('w_filledN', {n: p.filled}))}</span>`, both = R && E;
+        const row = (p, name, tot) => `<tr ${tot ? 'class="tot"' : `class="tap" data-key="${p.key}"`}><td><b>${esc(name)}</b></td>${both || (E && !R) ? `<td class="r num ${E && !R ? 'w-est' : ''}"><b>${p.wet + p.dry ? esc(dd(p.wet)) : na}</b></td>` : ''}${R ? `<td class="r num w-real">${p.sure ? esc(dd(p.wetR)) + (ph && both ? `<br><small>${esc(t('w_filledN', {n: p.filled}))}</small>` : '') : no}</td>${ph && both ? '' : `<td class="r">${fl(p)}</td>`}` : ''}${both ? `<td class="r num w-est">${p.estDays ? esc(dd(p.estWet)) : na}</td>` : ''}${ph ? `<td class="r num"><b>${p.sure || p.estDays ? n0(p.mm) : na}</b></td>` : (R ? `<td class="r num w-real">${p.sure ? esc(mm0(p.realMm)) : no}</td>` : '') + (E ? `<td class="r num w-est">${p.estDays ? esc(mm0(p.estMm)) : na}</td><td class="r num w-est">${p.hi == null ? na : deg(p.hi)}</td><td class="r num w-est">${p.lo == null ? na : deg(p.lo)}</td>` : '')}</tr>`;
         head = th(t(by === 'month' ? 'w_month' : 'w_year'), 0) + (both || (E && !R) ? th(t('w_kWet')) : '') + (R ? th(t('w_tWetReal')) + (ph && both ? '' : th(t(ph ? 'w_tFilledS' : 'w_tFilled'))) : '') + (both ? th(t('w_tWetEst')) : '') + (ph ? th(t('w_tMm')) : (R ? th(t('w_tReal')) : '') + (E ? th(t('w_tEst')) + th(t('w_hiAvg')) + th(t('w_loAvg')) : ''));
         body = show.map(p => row(p, by === 'month' ? PC.monthName(p.key) : p.key)).join('') + (P.length > 1 ? row(s, t('w_total'), true) : '');
       }
@@ -269,8 +276,9 @@
       const site = st.site, e = est.get(d); let g, own, gone;
       const body = () => { g = rm.get(d); own = g ? g.list : []; gone = RL().hasDel() ? rd.filter(x => x.deleted && x.d === d) : []; return `<div class="w-sub">${k('real', '', false)}<h4>${esc(t('rn_gauge'))}</h4></div>
         ${own.length ? (g.late ? `<p class="sub">${esc(t('w_lateLong', {n: g.n}))}</p>` : g.n > 1 ? `<p class="sub">${esc(t('w_togetherLong', {a: dShort(g.from), b: dShort(g.to), v: mm(g.mm)}))}</p>` : '') + own.map(RL().dayHtml).join('') : `<p class="sub">${esc(t('w_noneThatDay'))}</p>`}
+        ${own.length ? own.map(RL().dayHtml).join('') : `<p class="sub">${esc(d === today() ? t('w_todayBlank') : g ? t('w_blankDay') : t('w_noneThatDay') + (RL().on() ? ' ' + t('w_addEarlier') : ''))}</p>`}
         ${gone.map(RL().goneHtml).join('')}
-        ${RL().on() && !(own.length && g.to === d) ? `<button class="btn soft block" data-add>${icon('raingauge')}${esc(t('w_addDay'))}</button>` : ''}
+        ${RL().on() && !own.length ? `<button class="btn soft block" data-add>${icon('raingauge')}${esc(t('w_addDay'))}</button>` : ''}
         <div class="w-sub mt">${k('est', '', false)}<h4>${esc(t('w_kindEst'))}</h4></div>
         ${e ? PC.kv([[t('rn_rain'), esc(mm(e.r))], [t('w_tHi'), deg(e.hi)], [t('w_tLo'), deg(e.lo)], [t('w_from'), esc(e.k === 'b' ? t('w_srcTmp') : t('w_srcEra'))]]) : `<p class="sub">${esc(t(d === today() ? 'w_todayLater' : 'w_noEst'))}</p>`}`; };
       let was = body();
@@ -280,13 +288,13 @@
       dayLive = m => { rm = m; const h = body(); if (h === was || !s.el.isConnected) return; was = h; s.q('.sh-b').innerHTML = h; wire(); };   // a photo that arrives, or a change, shows by itself
     }
     function drawAll(b, title) {
-      const o = opt(), end = st.to === today() ? st.to : st.to, by = {}; rd.forEach(x => (by[x.site] = by[x.site] || []).push(x));
-      const L = App.mySites().map(id => { const rm = M.realMap(by[id] || []), e = (allYears || {})[id] || new Map(); return {id, s: M.sum(st.from, end, rm, e, o)}; }).sort((a, c) => (c.s.realMm - a.s.realMm) || (c.s.filled - a.s.filled));
+      const o = opt(), by = {}; rd.forEach(x => (by[x.site] = by[x.site] || []).push(x));
+      const L = App.mySites().map(id => { const rm = M.realMap(by[id], {from: st.from, to: lastOver(st.to), before: had[id]}), e = (allYears || {})[id] || new Map(); return {id, s: M.sum(st.from, st.to === today() && !rm.has(today()) ? lastOver(st.to) : st.to, rm, e, o)}; }).sort((a, c) => (c.s.realMm - a.s.realMm) || (c.s.filled - a.s.filled));
       const max = Math.max(1, ...L.map(x => Math.max(st.real ? x.s.realMm : 0, st.est ? x.s.estMm : 0))) * 1.04, es = L.filter(x => x.s.estDays).map(x => x.s.estMm), same = es.length && Math.max(...es) - Math.min(...es) < 1;
       b.innerHTML = `<div class="card w-card">${headOf(title)}${filters('')}${st.est && estErr ? `<div class="r-warn soft">${icon('info')}<span>${esc(t('w_estErr'))}</span></div>` : ''}
-        <div class="w-all">${L.map(({id, s}) => { const v = mmToday(id); return `<button class="ar" data-s="${esc(id)}"><span class="n">${esc(App.siteName(id))}</span><span class="tr">${st.real ? `<i style="width:${s.realMm / max * 100}%"></i>` : ''}${st.est && s.estDays ? `<u style="left:${s.estMm / max * 100}%"></u>` : ''}</span><span class="vs">${st.real ? `<b class="num w-real">${s.filled ? esc(mm0(s.realMm)) : esc(t('w_notRead'))}</b>` : ''}${st.est ? `<b class="num w-est">${s.estDays ? esc(mm0(s.estMm)) : '—'}</b>` : ''}</span><span class="td">${st.real ? (s.filled ? `<span class="muted">${esc(t('w_filledOf', {a: s.filled, b: s.days}))}</span>` : '') + (v == null ? `<span class="pill sm amber">${esc(t('rn_notYet'))}</span>` : `<span class="muted num">${esc(t('rn_todayMm', {v: mm(v)}))}</span>`) : ''}</span></button>`; }).join('')}</div>
+        <div class="w-all">${L.map(({id, s}) => { const v = mmToday(id); return `<button class="ar" data-s="${esc(id)}"><span class="n">${esc(App.siteName(id))}</span><span class="tr">${st.real ? `<i style="width:${s.realMm / max * 100}%"></i>` : ''}${st.est && s.estDays ? `<u style="left:${s.estMm / max * 100}%"></u>` : ''}</span><span class="vs">${st.real ? `<b class="num w-real">${s.sure ? esc(mm0(s.realMm)) : esc(t('w_notRead'))}</b>` : ''}${st.est ? `<b class="num w-est">${s.estDays ? esc(mm0(s.estMm)) : '—'}</b>` : ''}</span><span class="td">${st.real ? (s.sure ? `<span class="muted">${esc(t('w_filledOf', {a: s.filled, b: s.days}))}</span>` : '') + (v == null ? `<span class="pill sm amber">${esc(t('rn_notYet'))}</span>` : `<span class="muted num">${esc(t('rn_todayMm', {v: mm(v)}))}</span>`) : ''}</span></button>`; }).join('')}</div>
         <div class="w-leg">${st.real ? `<span><i class="lg-b"></i>${esc(t('w_lgOwn'))}</span>` : ''}${st.est ? `<span><i class="lg-v"></i>${esc(same ? t('w_lgSame', {v: mm0(es[0])}) : t('w_lgEst'))}</span>` : ''}</div>
-        ${note([st.real ? [t('w_nBar'), t('w_nAllA')] : null, st.est ? [t('w_nLine'), t('w_nLineA')] : null])}</div>`;
+        ${note([st.real ? [t('w_nBar'), t('w_nAllA')] : null, st.real ? [t('w_nBlank'), t('w_nBlankA')] : null, st.est ? [t('w_nLine'), t('w_nLineA')] : null])}</div>`;
       wireFilters(b); $$('.ar[data-s]', b).forEach(x => x.onclick = () => { pickSite(x.dataset.s); scrollTo({top: 0, behavior: 'smooth'}); });
     }
     let wide = phone(); const rs = PC.debounce(() => { if (!alive()) return; if (wide !== phone()) { wide = phone(); drawLoc(); drawFc(); drawPast(); } }, 200); addEventListener('resize', rs); App.keep(() => removeEventListener('resize', rs));
@@ -333,7 +341,7 @@
       async run(c, format) {
         const {rows, from, to} = await exportRows({sites: c.sites.get(), ...c.range.get(), ...c.sel}); if (rows.length < 2) return 0;
         const about = [[t('w_c0'), t('w_cK'), t('w_c1'), t('w_c2'), t('w_c4')], ...[['w_s1', 'w_real', 'w_s1a', 'w_s1b', 'w_s1d'], ['w_s2', 'w_est', 'w_s2a', '=ERA5', 'w_s2d'], ['w_s3', 'w_est', 'w_s3a', 'w_s3b', 'w_s3d'], ['w_s4', 'w_est', 'w_s2a', 'w_s4b', 'w_s4d'], ['w_s8', 'w_sysMade', 'w_s8a', 'w_s8b', 'w_s8d']].map(r => r.map(v => v[0] === '=' ? v.slice(1) : t(v, {v: mm(opt().mm)}))), [], [t('w_credit') + ' Open-Meteo.com']];
-        const one = c.sites.get(); await PX.save(format, `${t('nav_weather')}${one.length === 1 ? '-' + App.siteName(one[0]) : ''}-${from}-${to}`, [{name: t('nav_weather'), rows, widths: c.sel.by === 'day' ? [12, 18, 12, 14, 12, 14, 14, 18, 14, 30, 18, 10, 8] : [12, 18, 12, 12, 12, 12, 14, 16, 16, 24, 14, 34]}, {name: t('w_xAbout'), rows: about, widths: [26, 12, 44, 26, 60]}], rows);
+        const one = c.sites.get(); await PX.save(format, `${t('nav_weather')}${one.length === 1 ? '-' + App.siteName(one[0]) : ''}-${from}-${to}`, [{name: t('nav_weather'), rows, widths: c.sel.by === 'day' ? [12, 18, 12, 14, 12, 14, 14, 18, 14, 30, 18, 10, 8] : [12, 18, 12, 12, 12, 26, 14, 14, 16, 16, 24, 14, 34]}, {name: t('w_xAbout'), rows: about, widths: [26, 12, 44, 26, 60]}], rows);
         return rows.length - 1;
       }});
   };
@@ -341,24 +349,25 @@
   async function exportRows({sites, from, to, by, real, est}) {
     const o = opt(), day = by === 'day', out = [], C = {real: [t('rn_gauge'), t('w_noModel')], est: ['Open-Meteo', 'ERA5'], tmp: ['Open-Meteo', 'Best Match']};
     let a0 = from, b0 = to || today(); if (b0 > today()) b0 = today();
-    const head = day ? [t('date'), t('site'), t('w_cK'), t('w_xMm'), t('w_xWet'), t('w_xHi'), t('w_xLo'), t('w_c1'), t('w_c2'), t('note'), t('rn_who'), t('x_time'), t('photos')] : [t(by === 'month' ? 'w_month' : 'w_year'), t('site'), t('w_cK'), t('w_xWetN'), t('w_xDryN'), t('w_xNoneN'), t('w_xMm'), t('w_xHiA'), t('w_xLoA'), t('w_c1'), t('w_c2'), t('note')];
+    const head = day ? [t('date'), t('site'), t('w_cK'), t('w_xMm'), t('w_xWet'), t('w_xHi'), t('w_xLo'), t('w_c1'), t('w_c2'), t('note'), t('rn_who'), t('x_time'), t('photos')] : [t(by === 'month' ? 'w_month' : 'w_year'), t('site'), t('w_cK'), t('w_xWetN'), t('w_xDryN'), t('w_xBlankN'), t('w_xNoneN'), t('w_xMm'), t('w_xHiA'), t('w_xLoA'), t('w_c1'), t('w_c2'), t('note')];
     const yn = v => v == null ? '' : t(v ? 'w_yes' : 'w_no'), v0 = v => v == null ? '' : v;
     for (const site of sites) {
-      const e = est || !from ? await estOf(site) : new Map(); let a = from; const r = await readings(site, a || '1940-01-01', b0), rm = M.realMap(r), firstR = r.filter(x => !x.deleted).map(x => x.d).sort()[0] || '';
-      if (!a) a = [e.keys().next().value, firstR].filter(Boolean).sort()[0]; if (!a) continue; if (!a0 || a < a0) a0 = a;
-      const end = b0 === today() && !rm.has(b0) ? DP.addDays(b0, -1) : b0, name = App.siteName(site), rows = [];
+      const e = est || !from ? await estOf(site) : new Map(); let a = from; const [r, bf] = await Promise.all([DPStore.list('rains', readQ(site, a || '1940-01-01', b0)), a ? hadBefore(site, a) : false]), rm = M.realMap(r, {from: a, to: lastOver(b0), before: bf});
+      if (!a) a = [e.keys().next().value, rm.keys().next().value].filter(Boolean).sort()[0]; if (!a) continue; if (!a0 || a < a0) a0 = a;
+      const open = b0 === today() && !rm.has(b0), end = open ? DP.addDays(b0, -1) : b0, name = App.siteName(site), rows = [];
       if (day) for (let d = a; d <= end; d = M.addD(d, 1)) {
         const g = rm.get(d), x = est ? e.get(d) : null;
-        if (real && (g || (firstR && d >= firstR))) {
-          const L = g && g.to === d ? g.list : [], last = L[L.length - 1], sure = g && !g.late && (g.n === 1 || g.mm < o.mm) ? g.mm >= o.mm : null;
-          rows.push([d, name, t('w_real'), L.length ? g.mm : '', yn(sure), '', '', ...C.real, !g ? t('w_notRead') : g.late ? t('w_late', {n: g.n}) : g.n > 1 ? (g.to === d ? t('w_xTogether', {a: g.from, b: g.to}) : t('w_inLater', {d: g.to})) : L.length > 1 ? t('w_xTwice', {n: L.length}) : '', last ? DP.uname(last.byName) || '' : '', last ? fmt.time(last.at) : '', L.reduce((n, y) => n + PC.photoList(y).length, 0) || '']);
+        if (real && g) {
+          const L = g.list, last = L[L.length - 1];
+          rows.push([d, name, t('w_real'), g.mm, yn(!g.none && g.mm >= o.mm), '', '', ...C.real, g.none ? t('w_blank') : L.length > 1 ? t('w_xTwice', {n: L.length}) : '', last ? DP.uname(last.byName) || '' : '', last ? fmt.time(last.at) : '', L.reduce((n, y) => n + PC.photoList(y).length, 0) || '']);
         }
         if (x) rows.push([d, name, t('w_est'), x.r, yn(x.r >= o.estMm), x.hi, x.lo, ...(x.k === 'b' ? C.tmp : C.est), x.k === 'b' ? t('w_xTmp') : '', '', '', '']);
       } else for (const p of M.parts(a, end, by, rm, e, {...o, real, est})) {
-        if (real && p.filled) rows.push([p.key, name, t('w_real'), p.wetR, p.dryR, p.days - p.sure, p.realMm, '', '', ...C.real, t('w_filledOf', {a: p.filled, b: p.days})]);
-        if (est && p.estDays) rows.push([p.key, name, t('w_est'), p.estWet, p.estDays - p.estWet, p.days - p.estDays, p.estMm, v0(p.hi), v0(p.lo), ...C.est, p.tmp ? t('w_xTmpN', {n: p.tmp}) : '']);
-        if (real && est && p.filled && p.estDays) rows.push([p.key, name, t('w_xBoth'), p.wet, p.dry, p.none, p.mm, v0(p.hi), v0(p.lo), `${t('rn_gauge')} + Open-Meteo`, 'ERA5', t('w_nTotalA')]);
+        if (real && p.sure) rows.push([p.key, name, t('w_real'), p.wetR, p.dryR + p.blank, p.blank, p.days - p.sure, p.realMm, '', '', ...C.real, t('w_filledOf', {a: p.filled, b: p.days})]);
+        if (est && p.estDays) rows.push([p.key, name, t('w_est'), p.estWet, p.estDays - p.estWet, '', p.days - p.estDays, p.estMm, v0(p.hi), v0(p.lo), ...C.est, p.tmp ? t('w_xTmpN', {n: p.tmp}) : '']);
+        if (real && est && p.sure && p.estDays) rows.push([p.key, name, t('w_xBoth'), p.wet, p.dry, p.blank, p.none, p.mm, v0(p.hi), v0(p.lo), `${t('rn_gauge')} + Open-Meteo`, 'ERA5', t('w_nTotalA')]);
       }
+      if (day && real && open) rows.push([b0, name, t('w_real'), '', '', '', '', ...C.real, t('rn_notYet'), '', '', '']);
       out.push(...rows);
     }
     return {rows: [head, ...out], from: a0 || '', to: b0};

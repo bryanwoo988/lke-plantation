@@ -1,4 +1,4 @@
-// Adding up rain: gauge and Open-Meteo figures, days nobody filled in, several days read together. Run: node tools/check/rainmath-test.js
+// Adding up rain: gauge and Open-Meteo figures, days nobody filled in (no rain, once the first reading is there). Run: node tools/check/rainmath-test.js
 const M = require('../../public/shared/rainmath.js');
 let bad = 0; const eq = (n, a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) bad++; console.log(x === y ? 'OK  ' : 'FAIL', n, x === y ? '' : `got ${x} want ${y}`); };
 const yr = (y, f, k = () => 'e') => { const n = M.yLen(y), d = i => M.addD(y + '-01-01', i), c = g => Array.from({length: n}, (_, i) => g(d(i))); return {y, r: c(f).join(','), hi: c(() => 32).join(','), lo: c(() => 23).join(','), k: c(k).join('')}; };
@@ -6,21 +6,34 @@ const o = {mm: 1, estMm: 1}, R = (d, mm, x = {}) => ({d, mm, at: Date.parse(d + 
 eq('year lengths', [M.yLen(2024), M.yLen(2026)], [366, 365]);
 const est = M.estMap([yr(2026, d => d.slice(8) === '10' ? 20 : +d.slice(8) % 2 ? 2 : 0.4, d => d > '2026-12-26' ? (d > '2026-12-30' ? '-' : 'b') : 'e')]);
 eq('days Open-Meteo has nothing for are not there', [est.has('2026-12-30'), est.has('2026-12-31'), est.size], [true, false, 364]);
-// readings on 1, 2, 3, then 6 (3 days together), 7 (0), 9 (2 days together, dry), deleted one on 8
-const real = M.realMap([R('2026-12-01', 5), R('2026-12-02', 0), R('2026-12-03', 0.6), R('2026-12-06', 30), R('2026-12-07', 0), R('2026-12-08', 99, {deleted: true}), R('2026-12-09', 0.2)]);
-eq('a reading after a gap covers the days between', [real.get('2026-12-04').n, real.get('2026-12-04').from, real.get('2026-12-04').to, real.has('2026-12-10')], [3, '2026-12-04', '2026-12-06', false]);
-eq('a deleted reading is not counted', real.get('2026-12-08').mm, 0.2);
+// readings on 2, 3, 6, 7 (a real 0) and a deleted one on 1 and on 8; estimates 2 mm on odd days, 0.4 on even ones, 20 on the 10th
+const L = [R('2026-12-01', 50, {deleted: true}), R('2026-12-02', 5), R('2026-12-03', 0.6), R('2026-12-06', 30), R('2026-12-07', 0), R('2026-12-08', 99, {deleted: true})];
+const span = {from: '2026-12-01', to: '2026-12-10'}, real = M.realMap(L, span);
+eq('from the first reading on every day has a figure, not before it', [real.has('2026-12-01'), real.size, real.has('2026-12-11')], [false, 9, false]);
+eq('a deleted first reading does not start it', M.realMap([R('2026-12-01', 5, {deleted: true})], span).size, 0);
+eq('not filled in: 0 and marked, a real 0 is not marked', [real.get('2026-12-04'), real.get('2026-12-07').mm, real.get('2026-12-07').none, real.get('2026-12-07').list.length], [{mm: 0, list: [], none: true}, 0, undefined, 1]);
+eq('a deleted reading: that day counts as not filled in', real.get('2026-12-08').none, true);
+eq('a reading counts on its own day only', [real.get('2026-12-05').mm, real.get('2026-12-06').mm], [0, 30]);
 let s = M.sum('2026-12-01', '2026-12-10', real, est, o);
-eq('both: gauge first, Open-Meteo only where nobody filled in', [s.realMm, s.fillMm, s.mm], [35.8, 20, 55.8]);
-eq('both: days with rain (4 to 6 from Open-Meteo: which day it rained is not known)', [s.wetR, s.dryR, s.wetE, s.dryE, s.none], [1, 5, 2, 2, 0]);
+eq('both: the estimate only before the first reading', [s.realMm, s.fillMm, s.mm], [35.6, 2, 37.6]);
+eq('both: days', [s.wetR, s.dryR, s.blank, s.wetE, s.dryE, s.none, s.filled, s.wet, s.dry], [2, 2, 5, 1, 0, 0, 4, 3, 7]);
+eq('the estimate is still there to see', [s.estMm, s.estDays], [M.r1(5 * 2 + 4 * .4 + 20), 10]);
 s = M.sum('2026-12-01', '2026-12-10', real, est, {...o, est: false});
-eq('gauge only: not filled is not dry', [s.wetR, s.dryR, s.none, s.wet, s.mm], [1, 5, 4, 1, 35.8]);
+eq('gauge only: before the first reading nothing is known', [s.wetR, s.dryR, s.blank, s.none, s.wet, s.dry, s.mm], [2, 2, 5, 1, 2, 7, 35.6]);
 s = M.sum('2026-12-01', '2026-12-10', real, est, {...o, real: false});
 eq('Open-Meteo only', [s.mm, s.wetR, s.wetE, s.dryE], [M.r1(5 * 2 + 4 * .4 + 20), 0, 6, 4]);
+s = M.sum('2026-12-04', '2026-12-05', M.realMap([], {from: '2026-12-04', to: '2026-12-05', before: true}), est, o);
+eq('a stretch nobody filled in, after an earlier reading: no rain', [s.blank, s.wet, s.dry, s.mm, s.topDay], [2, 0, 2, 0, null]);
+eq('no reading before and none in the stretch: the estimate', M.sum('2026-12-04', '2026-12-05', M.realMap([], {from: '2026-12-04', to: '2026-12-05'}), est, o).wetE, 1);
+const td = {from: '2026-12-25', to: '2026-12-30'};
+eq('today is not over: not filled in is not dry', [M.realMap([R('2026-12-28', 4)], td).has('2026-12-31'), M.sum('2026-12-25', '2026-12-31', M.realMap([R('2026-12-28', 4)], td), null, o).none], [false, 4]);
+eq('today filled in counts', M.realMap([R('2026-12-28', 4), R('2026-12-31', 12)], td).get('2026-12-31').mm, 12);
+eq('the first reading ever is today', [...M.realMap([R('2026-12-31', 12)], td).keys()], ['2026-12-31']);
+eq('nobody filled in for weeks, then a reading: it is not spread out', (x => [x.realMm, x.wetR, x.blank, x.none])(M.sum('2026-11-01', '2026-11-30', M.realMap([R('2026-11-01', 4), R('2026-11-20', 80), R('2026-11-21', 3)], {from: '2026-11-01', to: '2026-11-30'}), null, o)), [87, 3, 27, 0]);
 s = M.sum('2026-12-25', '2026-12-31', M.realMap([]), est, o);
 eq('a day without any figure is counted as such', [s.none, s.tmp, s.wet + s.dry], [1, 4, 6]);
 s = M.sum('2026-01-01', '2026-12-30', M.realMap([]), est, o); eq('a whole stretch adds up', s.wet + s.dry + s.none, 364);
-eq('a reading after more than 10 days is not counted', (x => [x.realMm, x.wetR, x.none])(M.sum('2026-11-01', '2026-11-30', M.realMap([R('2026-11-01', 4), R('2026-11-20', 80), R('2026-11-21', 3)]), null, o)), [7, 2, 28]);
+{ const m = M.realMap([R('2026-08-10', 9)], {from: '2026-01-01', to: '2026-12-30'}), y = M.sum('2026-01-01', '2026-12-30', m, est, o), ms = M.parts('2026-01-01', '2026-12-30', 'month', m, est, o); eq('the months add up to the year', [ms.reduce((a, p) => a + p.wet, 0), ms.reduce((a, p) => a + p.dry, 0), M.r1(ms.reduce((a, p) => a + p.mm, 0)), ms[8].wet, ms[8].blank], [y.wet, y.dry, y.mm, 0, 30]); }
 eq('two readings on one day are added', M.realMap([R('2026-12-01', 3), R('2026-12-01', 4.5, {at: 9e15})]).get('2026-12-01').mm, 7.5);
 eq('another mark for Open-Meteo rain days', M.sum('2026-12-01', '2026-12-10', null, est, {mm: 1, estMm: 5}).wet, 1);
 const p = M.parts('2025-11-15', '2026-02-10', 'month', real, est, o); eq('months', p.map(x => [x.key, x.days]), [['2025-11', 16], ['2025-12', 31], ['2026-01', 31], ['2026-02', 10]]);
