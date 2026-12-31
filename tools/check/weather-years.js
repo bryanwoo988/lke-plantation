@@ -1,6 +1,6 @@
 // Read-only: are the gardens' past years of weather filled in, and are they what Open-Meteo gives? Prints counts only (the logs are public):
 // no garden names, no positions, no addresses of requests. Writes nothing.
-const admin = require('firebase-admin'); admin.initializeApp({projectId: 'lke-plantation'}); const db = admin.firestore();
+const {initializeApp} = require('firebase-admin/app'), {getFirestore} = require('firebase-admin/firestore'); initializeApp({projectId: 'lke-plantation'}); const db = getFirestore();
 const W = require('../../functions/weather.js')({db: null}), {dayNo, yearLen, klDay, addDays} = W._, FIRST = require('../../functions/weather.js').FIRST;
 const today = klDay(Date.now()), Y = +today.slice(0, 4), near = (a, b, e) => a != null && b != null && Math.abs(a - b) <= e, r1 = v => v == null ? null : Math.round(v * 10) / 10;
 (async () => {

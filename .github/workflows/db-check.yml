@@ -15,5 +15,5 @@ jobs:
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           cd functions && npm install --silent && cd ..
-          NODE_PATH=functions/node_modules node tools/check/weather-years.js
-          shred -u "$RUNNER_TEMP/sa.json"
+          NODE_PATH=functions/node_modules node tools/check/weather-years.js || F=1
+          shred -u "$RUNNER_TEMP/sa.json"; exit ${F:-0}
