@@ -234,7 +234,7 @@
       const MF = new Intl.DateTimeFormat(loc, {month: zh ? 'numeric' : 'long'}), DF = new Intl.DateTimeFormat(loc, {month: 'long', day: 'numeric'}), DY = new Intl.DateTimeFormat(loc, {year: 'numeric', month: 'long', day: 'numeric'});
       const mName = m => MF.format(new Date(2001, m, 15)), dShort = d => DF.format(new Date(d + 'T12:00')), dLong = d => DY.format(new Date(d + 'T12:00'));
       const longest = Math.max(...Array.from({length: 12}, (_, m) => mName(m).length));
-      const NW = phone ? 112 : 150, avail = W - NW - 2, minMw = Math.max(phone ? (one ? 28 : 34) : one ? 44 : 38, zh ? 0 : longest * 6.4 + 8);
+      const NW = phone ? 128 : 150, avail = W - NW - 2, minMw = Math.max(phone ? (one ? 28 : 34) : one ? 44 : 38, zh ? 0 : longest * 6.4 + 8);
       const padR = one ? 96 : 10, mw = Math.max(minMw, Math.min(96, (avail - padR) / months)), CW = Math.round(months * mw) + padR, top = 46, rowH = one ? 124 : 36, H = top + rows.length * rowH + 8;
       const X = d => (Date.parse(d) - from) / (to - from) * months * mw;
       let g = `<defs><pattern id="yztie" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--ysz-tie-bg)"/><rect width="2.4" height="6" fill="var(--ysz-tie)"/></pattern></defs>`, names = '';
