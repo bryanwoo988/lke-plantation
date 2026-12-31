@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.5.3', date: '2026-12-31', items: {
+    'zh-Hans': ["修正：有些浏览器会自己把网页变暗（例如 Chrome 的自动深色），产量图上的数字因此变成黑色看不到，格线也不见了。现在浏览器不会再改这个 app 的颜色；想要深色，请在 app 的「外观」里选深色。"],
+    'zh-Hant': ["修正：有些瀏覽器會自己把網頁變暗（例如 Chrome 的自動深色），產量圖上的數字因此變成黑色看不到，格線也不見了。現在瀏覽器不會再改這個 app 的顏色；想要深色，請在 app 的「外觀」裏選深色。"],
+    en: ["Fixed: some browsers darken pages by themselves (such as Chrome's automatic dark mode), which turned the numbers on the yield chart black so they could not be read, and hid its lines. The browser now leaves the app's colours alone; for a dark look, pick dark in the app's Appearance."],
+    ms: ["Dibetulkan: sesetengah pelayar menggelapkan halaman sendiri (contohnya mod gelap automatik Chrome), menyebabkan nombor pada carta hasil menjadi hitam dan tidak boleh dibaca, dan garisnya hilang. Kini pelayar tidak lagi menukar warna app; untuk rupa gelap, pilih gelap dalam Rupa app."],
+  }},
   {v: '1.5.2', date: '2026-12-31', items: {
     'zh-Hans': ["产量：可以选几年到几年，或按「近 3 年」「近 5 年」「全部年份」，一打开就是全部年份。可以按季、按园地筛选。", "图可以换成柱状图、线图或圆饼图，系统会记住你自己选的，你所有装置都一样。圆饼图看各园地占多少。点图下面的园地，只看那一个；点一年，下面就列出那年的园地、区块和树。", "年份按绑果或采收那天算：跨年的季会分在两年（例如 1 月的果算新的一年）。选一季，就整季一起看，算在开始的那一年。"],
     'zh-Hant': ["產量：可以選幾年到幾年，或按「近 3 年」「近 5 年」「全部年份」，一打開就是全部年份。可以按季、按園地篩選。", "圖可以換成柱狀圖、線圖或圓餅圖，系統會記住你自己選的，你所有裝置都一樣。圓餅圖看各園地佔多少。點圖下面的園地，只看那一個；點一年，下面就列出那年的園地、區塊和樹。", "年份按綁果或採收那天算：跨年的季會分在兩年（例如 1 月的果算新的一年）。選一季，就整季一起看，算在開始的那一年。"],

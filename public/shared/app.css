@@ -16,7 +16,7 @@
   --font:"Plus Jakarta Sans","Noto Sans SC","Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang SC","PingFang TC","Noto Sans Myanmar","Noto Sans Khmer","Noto Sans Bengali","Noto Sans Devanagari","Noto Sans Thai",system-ui,sans-serif;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
   --side-w:252px;--top-h:64px;--dock-h:64px;
-  color-scheme:light;
+  color-scheme:only light;   /* 'only': a browser that darkens pages by itself (Chrome's auto dark mode) leaves the app alone; the app has its own dark looks */
 }
 :root[data-theme=dark]{
   --accent:#ffd600;--accent-2:#ffe14d;--accent-soft:#2e2a0c;--on-accent:#013f30;
