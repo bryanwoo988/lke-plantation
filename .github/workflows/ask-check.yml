@@ -1,6 +1,6 @@
-name: 问我 check (read-only)
-# Only looks: may the deploy account switch on Google's AI and give the functions the permission to use it, and is it on yet.
-# Turns nothing on, changes nothing, asks the AI nothing. Prints yes / no only.
+name: 问我 check
+# Google's AI for 「问我」: is it switched on, and does it answer? Switches on only the one service this feature needs
+# (Bryan 01-01: "直接帮我做那个 AI 吧…然后直接上线吧"). Asks one harmless question, no data of ours in it.
 on:
   push:
     branches: [ask-me]
@@ -16,16 +16,15 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
       - uses: google-github-actions/setup-gcloud@v2
-      - name: What the deploy account may do
+      - name: Switch on the one service
         run: |
-          P=lke-plantation; T=$(gcloud auth print-access-token)
-          ask() { curl -sS -X POST "https://cloudresourcemanager.googleapis.com/v1/projects/$P:testIamPermissions" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
-            -d '{"permissions":["serviceusage.services.enable","serviceusage.services.get","resourcemanager.projects.getIamPolicy","resourcemanager.projects.setIamPolicy","aiplatform.endpoints.predict"]}'; }
-          R=$(ask); echo "$R" | jq -e '.error' >/dev/null 2>&1 && echo "check refused: $(echo "$R" | jq -r '.error.status')"
-          for p in serviceusage.services.enable serviceusage.services.get resourcemanager.projects.getIamPolicy resourcemanager.projects.setIamPolicy aiplatform.endpoints.predict; do
-            echo "$R" | jq -e --arg p "$p" '(.permissions // []) | index($p)' >/dev/null && echo "$p: yes" || echo "$p: no"; done
-          echo "--- is Google's AI switched on"
-          S=$(curl -sS "https://serviceusage.googleapis.com/v1/projects/$P/services/aiplatform.googleapis.com" -H "Authorization: Bearer $T"); echo "$S" | jq -r '.state // .error.status'
-          echo "--- may the functions' account already use it"
-          N=$(gcloud projects describe $P --format='value(projectNumber)')
-          gcloud projects get-iam-policy $P --flatten=bindings --filter="bindings.members:$N-compute@developer.gserviceaccount.com" --format='value(bindings.role)' 2>/dev/null | grep -E 'roles/(editor|owner|aiplatform\.[a-zA-Z]+)$' || echo "no such role seen"
+          gcloud services enable aiplatform.googleapis.com --project lke-plantation && echo "service on"
+      - name: Does it answer
+        run: |
+          for i in 1 2 3 4 5 6; do
+            T=$(gcloud auth print-access-token)
+            C=$(curl -sS -o /tmp/r.json -w '%{http_code}' -X POST "https://aiplatform.googleapis.com/v1/projects/lke-plantation/locations/global/publishers/google/models/gemini-3.5-flash-lite:generateContent" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
+              -d '{"contents":[{"role":"user","parts":[{"text":"Say ok"}]}],"generationConfig":{"maxOutputTokens":20}}')
+            echo "try $i: http $C"; [ "$C" = 200 ] && { jq -c '[.modelVersion, .candidates[0].finishReason, .usageMetadata.promptTokenCount, .usageMetadata.candidatesTokenCount]' /tmp/r.json; exit 0; }
+            jq -r '.error.status, (.error.message[0:300])' /tmp/r.json; sleep 30
+          done; exit 1
