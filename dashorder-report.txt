@@ -1,0 +1,78 @@
+management phone: OK  order from the account arrives without opening the map 
+management phone: OK  the first garden picked by default is the first in the order 
+management phone: OK  dash: select in the dragged order DC,DB,DA
+management phone: OK  dash: select in the dragged order DC,DB,DA
+management phone: OK  trees: select in the dragged order DC,DB,DA
+management phone: OK  tasks: select in the dragged order DC,DB,DA
+management phone: OK  problems: select in the dragged order DC,DB,DA
+management phone: OK  measure: select in the dragged order DC,DB,DA
+management phone: OK  yield: chips in the dragged order DC,DB,DA
+management phone: OK  tievs: select in the dragged order DC,DB,DA
+management phone: OK  rank: select in the dragged order DC,DB,DA
+management phone: OK  stock: select in the dragged order DC,DB,DA
+management phone: OK  pickers found and checked 10
+management phone: OK  map row shows the same order DC,DB,DA
+management phone: OK  after dragging on the map, pickers follow [["select",["DB","DC","DA"]],["select",["DB","DC","DA"]]]
+management phone: OK  nothing wider than the screen 
+management ipad: OK  order from the account arrives without opening the map 
+management ipad: OK  the first garden picked by default is the first in the order 
+management ipad: OK  dash: select in the dragged order DC,DB,DA
+management ipad: OK  dash: select in the dragged order DC,DB,DA
+management ipad: OK  trees: select in the dragged order DC,DB,DA
+management ipad: OK  tasks: select in the dragged order DC,DB,DA
+management ipad: OK  problems: select in the dragged order DC,DB,DA
+management ipad: OK  measure: select in the dragged order DC,DB,DA
+management ipad: OK  yield: chips in the dragged order DC,DB,DA
+management ipad: OK  tievs: select in the dragged order DC,DB,DA
+management ipad: OK  rank: select in the dragged order DC,DB,DA
+management ipad: OK  stock: select in the dragged order DC,DB,DA
+management ipad: OK  weather: chips in the dragged order DC,DB,DA
+management ipad: OK  pickers found and checked 11
+management ipad: OK  map row shows the same order DC,DB,DA
+management ipad: OK  after dragging on the map, pickers follow [["select",["DB","DC","DA"]],["select",["DB","DC","DA"]]]
+management ipad: OK  nothing wider than the screen 
+management desktop: OK  order from the account arrives without opening the map 
+management desktop: OK  the first garden picked by default is the first in the order 
+management desktop: OK  dash: select in the dragged order DC,DB,DA
+management desktop: OK  dash: select in the dragged order DC,DB,DA
+management desktop: OK  trees: select in the dragged order DC,DB,DA
+management desktop: OK  tasks: select in the dragged order DC,DB,DA
+management desktop: OK  problems: select in the dragged order DC,DB,DA
+management desktop: OK  measure: select in the dragged order DC,DB,DA
+management desktop: OK  yield: chips in the dragged order DC,DB,DA
+management desktop: OK  tievs: select in the dragged order DC,DB,DA
+management desktop: OK  rank: select in the dragged order DC,DB,DA
+management desktop: OK  stock: select in the dragged order DC,DB,DA
+management desktop: OK  weather: chips in the dragged order DC,DB,DA
+management desktop: OK  pickers found and checked 11
+management desktop: OK  map row shows the same order DC,DB,DA
+management desktop: OK  after dragging on the map, pickers follow [["select",["DB","DC","DA"]],["select",["DB","DC","DA"]]]
+management desktop: OK  nothing wider than the screen 
+workers phone: OK  order from the account arrives without opening the map 
+workers phone: OK  the first garden picked by default is the first in the order 
+workers phone: OK  trees: select in the dragged order DC,DB,DA
+workers phone: OK  problems: select in the dragged order DC,DB,DA
+workers phone: OK  measure: select in the dragged order DC,DB,DA
+workers phone: OK  pickers found and checked 3
+workers phone: OK  map row shows the same order DC,DB,DA
+workers phone: OK  after dragging on the map, pickers follow [["select",["DB","DC","DA"]]]
+workers phone: OK  nothing wider than the screen 
+workers ipad: OK  order from the account arrives without opening the map 
+workers ipad: OK  the first garden picked by default is the first in the order 
+workers ipad: OK  trees: select in the dragged order DC,DB,DA
+workers ipad: OK  problems: select in the dragged order DC,DB,DA
+workers ipad: OK  measure: select in the dragged order DC,DB,DA
+workers ipad: OK  pickers found and checked 3
+workers ipad: OK  map row shows the same order DC,DB,DA
+workers ipad: OK  after dragging on the map, pickers follow [["select",["DB","DC","DA"]]]
+workers ipad: OK  nothing wider than the screen 
+workers desktop: OK  order from the account arrives without opening the map 
+workers desktop: OK  the first garden picked by default is the first in the order 
+workers desktop: OK  trees: select in the dragged order DC,DB,DA
+workers desktop: OK  problems: select in the dragged order DC,DB,DA
+workers desktop: OK  measure: select in the dragged order DC,DB,DA
+workers desktop: OK  pickers found and checked 3
+workers desktop: OK  map row shows the same order DC,DB,DA
+workers desktop: OK  after dragging on the map, pickers follow [["select",["DB","DC","DA"]]]
+workers desktop: OK  nothing wider than the screen 
+RESULT: all checks passed
