@@ -1,3 +1,4 @@
+// (The workers app loads this file only for the figures 「问我」 needs, pages/ask.js; it has no weather page.)
 // 天气 (Bryan 12-31), management app: one garden at a time (or all side by side). Every figure says what it is:
 //   真的 = read off the garden's rain gauge (rains) · 预估 = past weather from Open-Meteo, ERA5 (weatherYears) · 推测 = the next days, Best Match (weather/{site}.fc)
 // The page never calls Open-Meteo itself: the server fetches (functions/weather.js) and the page reads our own database.
@@ -120,7 +121,7 @@
   const quickRange = (q, first) => { const d = today(), y = +d.slice(0, 4); return {30: [DP.addDays(d, -29), d], month: [d.slice(0, 8) + '01', d], year: [`${y}-01-01`, d], last: [`${y - 1}-01-01`, `${y - 1}-12-31`], ten: [`${y - 9}-01-01`, d], all: [first || `${y - 9}-01-01`, d]}[q]; };
   const autoBy = (a, b) => { const n = M.gap(a, b) + 1; return n <= 62 ? 'day' : n <= 1100 ? 'month' : 'year'; };
   const VK = () => 'dp.weather.' + App.user.uid;
-  App.page('weather', {title: 'nav_weather', icon: 'rain', render(el, p) {
+  if (APP_CFG.name !== 'workers') App.page('weather', {title: 'nav_weather', icon: 'rain', render(el, p) {
     if (p.view === 'src') return sources(el);
     const saved = (() => { try { return JSON.parse(DP.ls.get(VK()) || '{}') || {}; } catch (e) { return {}; } })();
     const okD = d => /^\d{4}-\d\d-\d\d$/.test(d || '') ? d : '';

@@ -123,7 +123,6 @@ ask_iData	When this is on, the person can have Excel files made to download, onl
 ask_nAsk	people can ask	人开了「问我」	orang boleh bertanya
 ask_nData	people can get data	人开了「拿资料」	orang boleh ambil data
 ask_def	At the start both are on for Management and off for managers and workers. Switch it on for whoever should have it.	管理层默认两个都开，经理和工人默认都关。要给谁，就开谁。	Pada mulanya kedua-duanya dibuka untuk Pengurusan dan ditutup untuk pengurus dan pekerja. Buka untuk sesiapa yang patut mendapatnya.
-ask_later	Managers and workers: you can switch it on now, but the button is not in the worker app yet.	经理和工人：现在可以先开，但是工人 app 里还没有「问我」的按钮，之后才加。	Pengurus dan pekerja: anda boleh buka sekarang, tetapi butangnya belum ada dalam aplikasi pekerja.
 ask_max	Most questions in a day	每天最多问几次	Soalan paling banyak sehari
 ask_maxD	Everyone together. {a} asked today, {b} this month.	全部人加起来。今天问了 {a} 次，这个月 {b} 次。	Semua orang sekali. {a} soalan hari ini, {b} bulan ini.
 ask_less	Less	少一点	Kurang

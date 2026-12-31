@@ -1,0 +1,6 @@
+# 「问我」 in the workers app (1.6.1): key, en, zh-Hans, ms
+ask_noTreeFile	The Excel with tree locations needs the permission for trees and blocks. Please ask the Super Admin.	树的坐标 Excel 要有「树和区块」的权限，请联系超级管理员。	Excel dengan lokasi pokok memerlukan kebenaran pokok dan blok. Sila minta daripada Super Admin.
+ask_q_mine	What work do I have today?	我今天有什么工作？	Apa kerja saya hari ini?
+ask_q_mineMonth	How many tasks did I do this month?	我这个月做了几份工作？	Berapa kerja saya buat bulan ini?
+ask_q_mineLate	Which of my tasks are overdue?	我有哪些工作逾期了？	Kerja saya yang mana sudah lewat?
+ask_q_news	What are the latest announcements?	最近有什么公告？	Apa pengumuman terkini?

@@ -9,7 +9,8 @@ VENDOR = ['vendor/leaflet.js', 'vendor/firebase-app-compat.js', 'vendor/firebase
           'vendor/firebase-firestore-compat.js', 'vendor/firebase-storage-compat.js', 'vendor/firebase-messaging-compat.js']
 CORE = ['config.js', 'core.js', 'ui.js', 'store.js', 'photos.js', 'logic.js', 'notif-kinds.js', 'trees.js', 'map.js', 'excel.js', 'geo.js', 'app-base.js']
 PAGES = ['common', 'treetag', 'annotate', 'taskops', 'mats', 'problems', 'trees', 'tasks', 'work', 'reports', 'dash', 'people', 'ops', 'news', 'dm', 'admin', 'rain', 'home', 'exports']
-MGMT_PAGES = ['rainmath.js', 'pages/weather.js', 'pages/askdata.js', 'pages/ask.js']   # only the management app shows the 天气 page and 「问我」
+MGMT_PAGES = ['rainmath.js', 'pages/weather.js', 'pages/askdata.js', 'pages/ask.js']   # the 天气 page and 「问我」
+WORK_PAGES = MGMT_PAGES   # the workers app has the button (ask.js); the other three are fetched when 「问我」 is first used
 AFTER = ['changelog.js', 'demo.js', 'push.js']
 APPS = {
   'management': dict(title='LKE · Management', color='#013f30'),
@@ -21,11 +22,11 @@ SPL = [(1320, 2868, 440, 956, 3), (1290, 2796, 430, 932, 3), (1284, 2778, 428, 9
        (2048, 2732, 1024, 1366, 2), (1668, 2388, 834, 1194, 2), (1640, 2360, 820, 1180, 2), (1536, 2048, 768, 1024, 2)]
 SPLASH_LINKS = '\n'.join('<link rel="apple-touch-startup-image" media="(device-width: %dpx) and (device-height: %dpx) and (-webkit-device-pixel-ratio: %d) and (orientation: portrait)" href="../shared/splash/splash-%dx%d.png">' % (dw, dh, r, w, h) for w, h, dw, dh, r in SPL)
 for app, o in APPS.items():
-    shared = CORE[:1] + VENDOR + CORE[1:] + ['pages/%s.js' % p for p in PAGES] + (MGMT_PAGES if app == 'management' else [])
+    shared = CORE[:1] + VENDOR + CORE[1:] + ['pages/%s.js' % p for p in PAGES] + (MGMT_PAGES if app == 'management' else WORK_PAGES)
     # config.js first (Firebase settings), then vendor, then our code; app.js before app-base (it reads APP_CFG)
     # the workers app fetches exports.js when it is first used (pages/common.js); the list of versions is fetched
     # by both apps when the version page or the what's-new box needs it. Both stay in the offline store (SHELL).
-    lazy = ['pages/exports.js'] if app == 'workers' else []
+    lazy = ['pages/exports.js'] + WORK_PAGES[:3] if app == 'workers' else []
     tags = '\n'.join('<script src="../shared/%s"></script>' % f for f in shared if f not in lazy)
     html = f"""<!doctype html>
 <html lang="zh-Hans">
@@ -68,7 +69,8 @@ for app, o in APPS.items():
     langs = ['zh-Hans', 'zh-Hant', 'en', 'ms'] + ([] if app == 'management' else ['my', 'id', 'vi', 'th', 'km', 'bn', 'ne'])
     files += ['../shared/i18n/%s.js' % l for l in langs]
     files += ['../shared/login/p1-800.webp']  # the login photo (phone size) works offline too
-    if app == 'management': files += ['../shared/ask/%s.svg' % p for p in ('small', 'sad', 'head')] + ['../shared/vendor/exceljs.min.js']  # exceljs: loaded only when Excel is used
+    files += ['../shared/ask/%s.svg' % p for p in ('small', 'sad', 'head')]
+    if app == 'management': files += ['../shared/vendor/exceljs.min.js']  # exceljs: loaded only when Excel is used
     sw = open(os.path.join(ROOT, 'shared/sw-template.js')).read()
     sw = sw.replace('__CACHE__', 'dp-%s-%s' % (app, VER)).replace('__PREFIX__', 'dp-%s-' % app).replace('__SHELL__', ',\n  '.join("'%s'" % f for f in files))
     open(os.path.join(ROOT, app, 'sw.js'), 'w').write(sw)

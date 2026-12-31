@@ -1,5 +1,5 @@
 // Offline shell. Written by tools/build-html.py from shared/sw-template.js; edit the template, not this file.
-const CACHE = 'dp-workers-1.6.0';
+const CACHE = 'dp-workers-1.6.1';
 const SHELL = [
   './',
   'index.html',
@@ -54,6 +54,10 @@ const SHELL = [
   '../shared/pages/rain.js',
   '../shared/pages/home.js',
   '../shared/pages/exports.js',
+  '../shared/rainmath.js',
+  '../shared/pages/weather.js',
+  '../shared/pages/askdata.js',
+  '../shared/pages/ask.js',
   '../shared/changelog.js',
   '../shared/demo.js',
   '../shared/push.js',
@@ -68,7 +72,10 @@ const SHELL = [
   '../shared/i18n/km.js',
   '../shared/i18n/bn.js',
   '../shared/i18n/ne.js',
-  '../shared/login/p1-800.webp'
+  '../shared/login/p1-800.webp',
+  '../shared/ask/small.svg',
+  '../shared/ask/sad.svg',
+  '../shared/ask/head.svg'
 ];
 self.addEventListener('install', e => {
   // keep going if one file fails, so one missing file never stops the app from installing

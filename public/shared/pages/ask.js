@@ -4,10 +4,13 @@
 // On a computer it opens at the right side and stays open while the pages change; on a phone it is a sheet.
 // The talk is kept only while the app is open on this device, it is never saved.
 (function () {
-  const {$, $$, esc, t} = DP, {icon, fmt, toast} = DPUI, L = DPLogic, R = DPRain;
+  const {$, $$, esc, t} = DP, {icon, fmt, toast} = DPUI, L = DPLogic;
   const PIC = DP.BASE + 'ask/', bot = (m = 'small') => `<img class="bot" src="${PIC}${m}.svg" alt="" draggable="false">`;
   const call = d => (window.DPAskCall || (x => DP.callFn('ask', x)))(d);
   const may = () => App.user && App.feat('askMe') && (!DP.demo || window.DPAskCall), mayFile = () => may() && App.feat('askData');
+  // the workers app fetches the lookups when 「问我」 is first used (they are in the offline store too): most phones never need them
+  let got = null; const ready = () => window.DPAsk && window.DPWeather ? Promise.resolve() : got || (got = ['rainmath.js', 'pages/weather.js', 'pages/askdata.js'].reduce((p, f) => p.then(() => DP.loadScript(DP.BASE + f)), Promise.resolve()).then(() => { if (!window.DPAsk || !window.DPWeather) { got = null; throw Object.assign(new Error('lookups not loaded'), {code: 'net'}); } }));
+  const alone = () => !App.can('assign');
   let TALK = [], box = null, busy = false, mine = '';
   const wide = () => innerWidth >= 700;
 
@@ -48,7 +51,7 @@
     note: x => `<div class="qa-s">${esc(x.text)}</div>`,
     empty: x => `<div class="qa-in qa-no">${icon('info')}<span>${esc(x.text)}</span></div>`,
   };
-  const PG = {weather: 'rain', yield: 'fruit', tasks: 'tasks', trees: 'tree', tree: 'tree', locations: 'pin', problems: 'bug', stock: 'box', measure: 'gauge', map: 'map', people: 'users', news: 'megaphone', rank: 'trophy', tievs: 'chart'};
+  const PG = {mine: 'history', weather: 'rain', yield: 'fruit', tasks: 'tasks', trees: 'tree', tree: 'tree', locations: 'pin', problems: 'bug', stock: 'box', measure: 'gauge', map: 'map', people: 'users', news: 'megaphone', rank: 'trophy', tievs: 'chart'};
   function card(r, i, j) {
     const body = r.card.map(b => (B[b.k] || (() => ''))(b)).join(''), pg = r.page && App.pages[r.page[0]] && (!App.pages[r.page[0]].perm || App.can(App.pages[r.page[0]].perm)) && (!App.pages[r.page[0]].show || App.pages[r.page[0]].show(App.user)) ? r.page : null, x = mayFile() && r.excel;
     const goB = pg ? `<button type="button" class="qa-go" data-go="${esc(pg[0])}" data-p="${esc(JSON.stringify(pg[1] || {}))}">${icon(PG[pg[0]] || 'open')}<span>${esc(t('ask_open', {p: t(pg[2])}))}</span>${icon('chevR')}</button>` : '';
@@ -60,17 +63,19 @@
   function answer(m, i) {
     if (m.st === 'wait') return says(dots);
     if (m.st === 'err') return says(esc(m.text), m.again ? `<div class="qa-alt"><button type="button" data-again="${i}">${esc(t('ask_again'))}</button></div>` : '', 'sad');
-    if (m.no) return says(esc(t('ask_noPerm')), `<div class="qa-note lock">${icon('lock')}<span>${esc(t(m.no === 'excel' ? 'ask_noFile' : 'ask_permNote'))}</span></div>`, 'sad');
+    if (m.no) return says(esc(t('ask_noPerm')), `<div class="qa-note lock">${icon('lock')}<span>${esc(t(m.no === 'excel' ? 'ask_noFile' : m.no === 'treeFile' ? 'ask_noTreeFile' : 'ask_permNote'))}</span></div>`, 'sad');
     if (m.cannot) return says(esc(m.text), m.instead ? `<div class="qa-alt"><button type="button" data-q="${esc(m.instead)}">${esc(m.instead)}</button></div>` : '', m.hello ? 'small' : 'sad');
     const last = i === TALK.length - 1 && !busy, F = last ? follow(m) : [];
-    return says(m.text == null ? dots : bold(m.text), m.res.map((r, j) => card(r, i, j)).join('') + (m.also ? `<div class="qa-note lock">${icon('lock')}<span>${esc(t(m.also === 'excel' ? 'ask_noFile' : 'ask_partPerm'))}</span></div>` : '')) + (F.length ? `<div class="qa-ch">${F.map(k => `<button type="button" data-q="${esc(t(k))}">${esc(t(k))}</button>`).join('')}</div>` : '');
+    return says(m.text == null ? dots : bold(m.text), m.res.map((r, j) => card(r, i, j)).join('') + (m.also ? `<div class="qa-note lock">${icon('lock')}<span>${esc(t(m.also === 'excel' ? 'ask_noFile' : m.also === 'treeFile' ? 'ask_noTreeFile' : 'ask_partPerm'))}</span></div>` : '')) + (F.length ? `<div class="qa-ch">${F.map(k => `<button type="button" data-q="${esc(t(k))}">${esc(t(k))}</button>`).join('')}</div>` : '');
   }
   const FOL = {weather: ['ask_q_rainMonth', 'ask_q_hour'], rain: ['ask_q_dry', 'ask_q_days'], yield: ['ask_q_block', 'ask_q_tied'], tasks: ['ask_q_late', 'ask_q_prob'], problems: ['ask_q_pest'], trees: ['ask_q_variety', 'ask_q_noloc'], usage: ['ask_q_useMonth'], last_work: ['ask_q_spray']};
   const asked = k => TALK.some(m => m.q === t(k));
   const NEED = {ask_q_yield: 'reports', ask_q_block: 'reports', ask_q_tied: 'reports', ask_q_today: 'assign', ask_q_late: 'assign', ask_q_fert: 'assign', ask_q_spray: 'assign', ask_q_prob: 'problems', ask_q_pest: 'problems', ask_q_variety: 'trees', ask_q_noloc: 'trees', ask_q_useMonth: 'stock'};
-  const follow = m => (FOL[m.calls && m.calls[0]] || []).filter(k => !asked(k) && (!NEED[k] || App.can(NEED[k])));
+  const FOL1 = {weather: ['ask_q_rainMonth', 'ask_q_mine'], rain: ['ask_q_dry', 'ask_q_days'], tasks: ['ask_q_mineMonth', 'ask_q_mineLate'], news: ['ask_q_mine'], tree: ['ask_q_mine'], trees: ['ask_q_variety']};   // for workers: their own work
+  const follow = m => ((alone() ? FOL1 : FOL)[m.calls && m.calls[0]] || []).filter(k => !asked(k) && (!NEED[k] || App.can(NEED[k]) || (NEED[k] === 'trees' && k === 'ask_q_variety')));
   const START = [['rain', 'blue', 'ask_q_days'], ['sun', 'gold', 'ask_q_now'], ['fruit', 'brand', 'ask_q_yield'], ['tasks', 'brand', 'ask_q_today'], ['leaf', 'brand', 'ask_q_fert']];
-  const empty = () => `<div class="qa-e">${bot('head')}<h3>${esc(t('ask_what'))}</h3><p>${esc(t('ask_how'))}</p></div><div class="qa-q">${START.filter(x => !NEED[x[2]] || App.can(NEED[x[2]])).map(([i, c, k]) => `<button type="button" data-q="${esc(t(k))}"><span class="l-ic ${c}">${icon(i)}</span><span>${esc(t(k))}</span>${icon('chevR')}</button>`).join('')}</div>`;
+  const START1 = [['tasks', 'brand', 'ask_q_mine'], ['rain', 'blue', 'ask_q_days'], ['sun', 'gold', 'ask_q_now'], ['check', 'brand', 'ask_q_mineMonth'], ['megaphone', 'gold', 'ask_q_news']];
+  const empty = () => `<div class="qa-e">${bot('head')}<h3>${esc(t('ask_what'))}</h3><p>${esc(t('ask_how'))}</p></div><div class="qa-q">${(alone() ? START1 : START).filter(x => !NEED[x[2]] || App.can(NEED[x[2]])).map(([i, c, k]) => `<button type="button" data-q="${esc(t(k))}"><span class="l-ic ${c}">${icon(i)}</span><span>${esc(t(k))}</span>${icon('chevR')}</button>`).join('')}</div>`;
 
   // ---------- the panel ----------
   function draw(stay) {
@@ -124,7 +129,7 @@
       m.calls = r.calls.map(c => c.name); m.did = r.calls.map(c => c.name + ' ' + JSON.stringify(c.args || {})).join('; ').slice(0, 300);
       const c0 = r.calls.find(c => c.name === 'cannot'), rest = r.calls.filter(c => c.name !== 'cannot');
       if (!rest.length) { m.cannot = true; m.hello = c0.args.why === 'hello'; m.text = c0.args.say || t(WHY[c0.args.why] || 'ask_cUnclear'); m.instead = c0.args.instead || ''; m.st = 'done'; return; }
-      const facts = [];
+      const facts = []; await ready();
       for (const c of rest) {
         const x = c.no ? {no: c.no} : await DPAsk.run(c.name, c.args); if (!x) continue;
         if (x.no) m.also = x.no; else { m.res.push(x); facts.push({looked_up: c.name, ...x.facts}); }
