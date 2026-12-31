@@ -4,8 +4,6 @@ name: 问我 against the FAQ (demo gardens, real Gemini)
 # is never read or written. Costs a few sen of Gemini each time, so it runs only by hand or from the ask-me branch.
 on:
   workflow_dispatch:
-  push:
-    branches: [ask-me]
 
 permissions:
   contents: read
@@ -16,6 +14,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
+      max-parallel: 6
       matrix:
         part: [w, y, t, r, p-u-m-g, x, n, e-s, o, c]
         round: [1, 2]
