@@ -1,0 +1,10 @@
+management #dash-en: squeezed "示范园 B · B 区 · 12 trees ·" 4 lines in 75px
+management #weather-en: squeezed "Not filled in, counted a" 3 lines in 69px
+management #dash-ms: squeezed "示范园 B · B 区 · 12 pokok ·" 5 lines in 59px
+management #weather-ms: squeezed "Tidak diisi, dikira tiad" 4 lines in 59px
+workers #dash-en: squeezed "示范园 B · B 区 · 12 trees ·" 4 lines in 75px
+workers #dash-ms: squeezed "示范园 B · B 区 · 12 pokok ·" 5 lines in 59px
+workers #dash-my: squeezed "အပင်တိုင်း" 3 lines in 43px | squeezed "示范园 B · B 区 · အပင် 12 ပင" 8 lines in 43px
+workers #dash-id: squeezed "示范园 B · B 区 · 12 pohon ·" 5 lines in 58px
+workers #dash-bn: squeezed "গাছ মাপা" 3 lines in 35px | squeezed "示范园 B · B 区 · 12টি গাছ ·" 9 lines in 35px
+workers #dash-ne: squeezed "示范园 B · B 区 · 12 वटा रूख" 5 lines in 67px
