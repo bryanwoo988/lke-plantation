@@ -1,0 +1,3 @@
+management iphone zh-Hans: 305 buttons pressed
+#report [拍号码牌] dialog "" covered: "关闭" covered by .tg-res | "拍照" covered by .btn
+#settings-measure covered: "上移" covered by .btn | "下移" covered by .btn
