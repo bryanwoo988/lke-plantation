@@ -116,7 +116,7 @@
   // site picked at the top of many pages (kept between visits)
   App.site = () => { const s = DP.ls.get('dp.site'); const mine = App.mySites(); return mine.includes(s) ? s : mine[0] || ''; };
   App.setSite = s => DP.ls.set('dp.site', s);
-  App.siteSel = (cur, {all = false} = {}) => !App.mySites().length ? '<select data-site class="sitesel" style="display:none"></select>' : `<select data-site class="sitesel">${all ? `<option value="">${esc(t('allSites'))}</option>` : ''}${App.mySites().map(id => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(App.siteLabel(id))}</option>`).join('')}</select>`;
+  App.siteSel = (cur, {all = false, mine = false} = {}) => !App.mySites().length ? '<select data-site class="sitesel" style="display:none"></select>' : `<select data-site class="sitesel">${all ? `<option value="">${esc(t('allSites'))}</option>` : ''}${(mine ? App.orderSites(App.mySites()) : App.mySites()).map(id => `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(App.siteLabel(id))}</option>`).join('')}</select>`;
   // each person's own garden order (the map's garden row): kept on this phone and in their prefs, so all their devices match;
   // gardens not in it (e.g. added later) come after, in the usual order
   const ORDER_KEY = () => 'dp.siteOrder.' + ((App.user && App.user.uid) || '');

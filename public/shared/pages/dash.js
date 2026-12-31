@@ -34,11 +34,14 @@
     let tasks = [], probs = [], reviews = [], meas = [], moves = [], news = [], seasons = {}, mapApi = null;
     const D = {};
     el.innerHTML = `<div class="dash-h"><div><h1>${esc(t('helloName', {n: DP.firstName(App.user.name)}))}</h1><p class="muted">${esc(fmt.day(DP.today()))}</p></div>${DPUI.refreshBtn()}
-      <div class="row">${App.siteSel(site)}<button class="btn ghost" data-reset hidden title="${esc(t('resetLayout'))}" aria-label="${esc(t('resetLayout'))}">${icon('refresh')}<span>${esc(t('resetLayout'))}</span></button><button class="btn line" data-edit>${icon('grid')}<span>${esc(t('customize'))}</span></button></div></div>${App.syncLine()}<div class="dash" data-dash></div>`;
+      <div class="row">${App.siteSel(site, {mine: true})}<button class="btn ghost" data-reset hidden title="${esc(t('resetLayout'))}" aria-label="${esc(t('resetLayout'))}">${icon('refresh')}<span>${esc(t('resetLayout'))}</span></button><button class="btn line" data-edit>${icon('grid')}<span>${esc(t('customize'))}</span></button></div></div>${App.syncLine()}<div class="dash" data-dash></div>`;
     const box = $('[data-dash]', el);
     if (App.smsWarn) App.smsWarn(el, box);
     let lastDash = null; // only a change to the dashboard layout redraws it (the map lock is saved in the same place)
-    App.keep(DPStore.watchDoc('prefs', uid, d => { if (d && d.usageView) { const v = JSON.stringify(d.usageView); if (v !== lastUV) { lastUV = v; UV = {...UV_DEF, ...d.usageView}; DP.ls.set(UV_KEY, v); if (JSON.stringify((d && d.dash) || null) === lastDash) return draw(); } } const k = JSON.stringify((d && d.dash) || null); if (k === lastDash) return; lastDash = k; if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || [], lay: d.dash.lay || {}}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); DP.ls.set(LAY_KEY, JSON.stringify(pref)); } draw(); }, () => {}));
+    // the garden order this person dragged on the map page (Bryan 01-01: the dashboard follows it, left to right there = top to bottom here)
+    const mine = () => App.orderSites(App.mySites());
+    const putOrder = () => { const s = $('select[data-site]', el); if (s) mine().forEach(id => { const o = [...s.options].find(x => x.value === id); if (o) s.appendChild(o); }); };
+    App.keep(DPStore.watchDoc('prefs', uid, d => { if (d && App.keepSiteOrder(d.siteOrder)) { putOrder(); draw(); } if (d && d.usageView) { const v = JSON.stringify(d.usageView); if (v !== lastUV) { lastUV = v; UV = {...UV_DEF, ...d.usageView}; DP.ls.set(UV_KEY, v); if (JSON.stringify((d && d.dash) || null) === lastDash) return draw(); } } const k = JSON.stringify((d && d.dash) || null); if (k === lastDash) return; lastDash = k; if (d && d.dash) { pref = {order: d.dash.order || pref.order, hidden: d.dash.hidden || [], lay: d.dash.lay || {}}; WIDGETS.forEach(w => { if (!pref.order.includes(w.id)) pref.order.push(w.id); }); DP.ls.set(LAY_KEY, JSON.stringify(pref)); } draw(); }, () => {}));
     $('select[data-site]', el).onchange = e => { site = e.target.value; App.setSite(site); loadSite(); draw(); };
     $('[data-edit]', el).onclick = () => { if (endDrag) endDrag(true); editing = !editing; $('[data-edit] span', el).textContent = editing ? t('done') : t('customize'); $('[data-edit]', el).classList.toggle('primary', editing); $('[data-edit]', el).classList.toggle('line', !editing); $('[data-reset]', el).hidden = !editing; draw(); };
     const save = () => { DP.ls.set(LAY_KEY, JSON.stringify(pref)); return DPStore.set('prefs', uid, {dash: pref}); };
@@ -83,7 +86,7 @@
       today() {
         const td = tasks.filter(x => L.inRange(x, today, today));
         const by = {}; td.forEach(x => (by[x.site] = by[x.site] || []).push(x));
-        const sites = Object.keys(by).sort((a, b) => App.mySites().indexOf(a) - App.mySites().indexOf(b));
+        const sites = Object.keys(by).sort((a, b) => mine().indexOf(a) - mine().indexOf(b));
         return !td.length ? empty('tasks', t('noTasksToday'), '', App.can('assign') ? `<button class="btn sm primary" data-go="newtask">${icon('plus')}${esc(t('newTask'))}</button>` : '')
           : sites.map(s => { const l = by[s], d = l.filter(x => ['submitted', 'approved'].includes(x.status)).length, doing = l.filter(x => x.status === 'doing').length; return `<button class="hbar tap" data-go="tasks" data-site="${esc(s)}"><span><b>${esc(App.siteName(s))}</b><small>${esc(t('doneOfN', {d, n: l.length}))}${doing ? ' · ' + esc(t('nDoing', {n: doing})) : ''}</small></span><div class="track"><i style="width:${d / l.length * 100}%"></i><i class="b2" style="width:${doing / l.length * 100}%"></i></div></button>`; }).join('');
       },
@@ -94,7 +97,7 @@
       },
       map() { return `<div class="mapbox dashmap" data-dmap></div><div class="row sp"><span class="muted sm" data-mapstat></span><button class="btn sm line" data-go="map" data-site="${esc(site)}">${icon('map')}${esc(t('openMap'))}</button></div>`; },
       season() {
-        const rows = App.mySites().map(s => {
+        const rows = mine().map(s => {
           const cs = PC.currentSeason(seasons[s] || []); if (!cs) return null;
           const l = tasks.filter(x => L.onSite(x, s) && (x.type === 'tie' || x.type === 'harvest'));
           // a row counts in the season by the day it was recorded (a task can start before the season does); only this garden's trees
@@ -180,7 +183,7 @@
       const un = u => window.unitName ? unitName(u) : u, kn = k => window.stockKindName ? stockKindName(k) : k;
       // one row: month · garden (the chart settings button sits in the card's title row, so the garden name has room)
       const head = `<div class="ubar-h"><div class="ubar-mn"><button class="iconbtn sm" data-um="-1" aria-label="${esc(t('prevMonth'))}">${icon('chevL')}</button><b class="ubar-m">${esc(fmt.month(U.month))}</b><button class="iconbtn sm" data-um="1" aria-label="${esc(t('nextMonth'))}" ${U.month >= PC.monthOf() ? 'disabled' : ''}>${icon('chevR')}</button></div>
-        <select class="sm" data-us aria-label="${esc(t('allSites'))}"><option value="">${esc(t('allSites'))}</option>${App.mySites().map(s => `<option value="${esc(s)}" ${U.site === s ? 'selected' : ''}>${esc(App.siteName(s))}</option>`).join('')}</select>
+        <select class="sm" data-us aria-label="${esc(t('allSites'))}"><option value="">${esc(t('allSites'))}</option>${mine().map(s => `<option value="${esc(s)}" ${U.site === s ? 'selected' : ''}>${esc(App.siteName(s))}</option>`).join('')}</select>
         </div>
         ${U.cfg ? `<div class="ucfg">
           <div class="ucfg-r"><span>${esc(t('usageChartKind'))}</span><div class="seg sm" role="group">${[['bar', 'uv_bar', 'list'], ['ring', 'uv_ring', 'chart'], ['day', 'uv_day', 'cal']].map(([k, w, ic]) => `<button type="button" data-ut="${k}" class="${UV.type === k ? 'on' : ''}" aria-pressed="${UV.type === k}">${icon(ic)}${esc(t(w))}</button>`).join('')}</div></div>
