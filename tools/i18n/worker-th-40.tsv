@@ -1,0 +1,71 @@
+nav_rain	กรอกปริมาณฝน
+rn_mm	มม.
+rn_mmLong	ปริมาณฝน เป็นมิลลิเมตร
+rn_away	ห่างจากคุณ {n} เมตร
+rn_awayKm	ห่างจากคุณ {n} กิโลเมตร
+rn_media	รูปหรือวิดีโอ
+rn_mediaHint	ไม่ใส่ก็ได้ วิดีโอยาวไม่เกิน {n} วินาที
+rn_photo	ถ่ายรูป
+rn_video	ถ่ายวิดีโอ
+rn_fromPhone	เลือกจากโทรศัพท์
+rn_fromComputer	เลือกจากคอมพิวเตอร์
+rn_videoLong	วิดีโอยาวเกินไป ไม่เกิน {n} วินาที
+rn_looking	กำลังดูว่าคุณอยู่สวนไหน…
+rn_lookingToo	กำลังตรวจด้วย GPS…
+rn_pickSite	สวนไหน?
+rn_gpsSays	GPS พบว่าคุณอยู่ที่นี่
+rn_youPicked	คุณเลือกเอง
+rn_orPick	เลือกเองก็ได้
+rn_otherSite	เปลี่ยนสวน
+rn_pick	เลือก
+rn_already	วันนี้กรอกแล้ว: {v}, {who}, {t}
+rn_alreadyMore	กรอกอีกครั้งเฉพาะเมื่อฝนตกหลังเทน้ำทิ้งแล้ว ตัวเลขสองครั้งจะรวมกัน
+rn_fixThat	แก้ตัวเลขนั้น
+rn_last	ครั้งก่อน: {t}, {v}
+rn_wasEmptied	เทน้ำทิ้งแล้ว
+rn_notEmptied	ยังไม่ได้เทน้ำทิ้ง
+rn_howMuch	น้ำถึงขีดไหน กรอกเลขนั้น
+rn_zero	ฝนไม่ตก กรอก 0
+rn_whichDay	อ่านวันไหน
+rn_whichTime	กี่โมง
+rn_noGps	GPS บอกไม่ได้ว่าคุณอยู่สวนไหน กรุณาเลือกเอง
+rn_todayMm	วันนี้ {v}
+rn_notYet	วันนี้ยังไม่กรอก
+rn_saved	บันทึกแล้ว {v}
+rn_offline	ตอนนี้ไม่มีอินเทอร์เน็ต เก็บไว้ในโทรศัพท์นี้และจะอัปโหลดเอง
+rn_doNow	ตอนนี้กรุณาทำสองอย่างนี้
+rn_pour	เทน้ำทิ้ง
+rn_pourWhy	ถ้าไม่เท ตัวเลขครั้งหน้าจะสูงเกินไป
+rn_back	ใส่กลับที่เดิม
+rn_backWhy	ตั้งให้ตรง อย่าให้มีใบไม้บัง
+rn_poured	เทแล้วและใส่กลับแล้ว
+rn_later	เดี๋ยวค่อยเท
+rn_thanks	เสร็จแล้ว ขอบคุณ!
+rn_rain	ปริมาณฝน
+rn_when	อ่านเมื่อ
+rn_who	ผู้กรอก
+rn_gauge	ถังวัดฝน
+rn_wrong	กรอกผิด แก้ไข
+rn_another	กรอกสวนอื่น
+rn_home	กลับหน้าแรก
+rn_needNumber	กรอกตัวเลขก่อน
+rn_tooMuch	ตัวเลขมากเกินไป ดูถังวัดอีกครั้ง
+rn_muchAsk	{v} เป็นฝนที่มากมาก ถูกต้องไหม?
+rn_yesRight	ใช่ ถูกต้อง
+rn_notFuture	ยังไม่ถึงเวลานี้ ตรวจวันและเวลา
+rn_askPoured	ครั้งก่อนเทน้ำทิ้งหรือยัง?
+rn_askPouredText	{t} แสดง {v} และยังไม่มีใครบอกว่าเทน้ำทิ้งแล้ว
+rn_noStill	ยัง น้ำยังอยู่
+rn_yesPoured	เทแล้ว
+rn_delete	ลบตัวเลขนี้
+rn_deleteAsk	ลบ {v} ของ {t} ไหม?
+rn_editTitle	แก้ปริมาณฝน
+rn_homePour	{s}: ยังไม่ได้เทน้ำทิ้ง
+rn_homeOne	{s} วันนี้ {v}
+rn_homeOneNot	{s} วันนี้ยังไม่กรอก
+rn_homeMany	วันนี้กรอกแล้ว {a} จาก {b} สวน
+rn_change	แก้ไข
+rn_byGps	GPS หาสวนให้
+rn_byHand	เลือกสวนเอง
+rn_carry	ถังวัดได้ {a} หัก {b} ที่เหลือจากครั้งก่อน
+rn_editLine	{who} แก้เมื่อ {t} เดิมคือ {v}

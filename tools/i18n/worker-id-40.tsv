@@ -1,0 +1,71 @@
+nav_rain	Isi curah hujan
+rn_mm	mm
+rn_mmLong	Curah hujan dalam milimeter
+rn_away	{n} meter dari Anda
+rn_awayKm	{n} kilometer dari Anda
+rn_media	Foto atau video
+rn_mediaHint	Boleh dikosongkan. Video paling lama {n} detik.
+rn_photo	Ambil foto
+rn_video	Rekam video
+rn_fromPhone	Pilih dari HP
+rn_fromComputer	Pilih dari komputer
+rn_videoLong	Video terlalu panjang. Paling lama {n} detik.
+rn_looking	Mencari Anda di kebun mana…
+rn_lookingToo	Memeriksa dengan GPS…
+rn_pickSite	Kebun yang mana?
+rn_gpsSays	GPS menemukan Anda di sini
+rn_youPicked	Anda yang memilih
+rn_orPick	Bisa juga pilih sendiri
+rn_otherSite	Ganti kebun
+rn_pick	Pilih
+rn_already	Hari ini sudah diisi: {v}, {who}, {t}.
+rn_alreadyMore	Isi lagi hanya jika hujan turun setelah air dibuang. Kedua angka akan dijumlahkan.
+rn_fixThat	Ubah angka itu
+rn_last	Terakhir: {t}, {v}
+rn_wasEmptied	Air sudah dibuang
+rn_notEmptied	Air belum dibuang
+rn_howMuch	Isi angka pada batas air
+rn_zero	Tidak hujan, isi 0
+rn_whichDay	Dibaca hari apa
+rn_whichTime	Pukul berapa
+rn_noGps	GPS tidak bisa tahu Anda di kebun mana. Silakan pilih sendiri.
+rn_todayMm	Hari ini {v}
+rn_notYet	Belum diisi hari ini
+rn_saved	Tersimpan, {v}
+rn_offline	Sekarang tidak ada internet. Disimpan di HP ini dan terunggah sendiri nanti.
+rn_doNow	Sekarang lakukan dua hal ini
+rn_pour	Buang airnya
+rn_pourWhy	Jika air tidak dibuang, angka berikutnya akan terlalu besar.
+rn_back	Pasang kembali
+rn_backWhy	Tegak lurus, jangan ada daun yang menutupi.
+rn_poured	Sudah dibuang dan dipasang kembali
+rn_later	Nanti saya buang
+rn_thanks	Selesai, terima kasih!
+rn_rain	Curah hujan
+rn_when	Dibaca pada
+rn_who	Diisi oleh
+rn_gauge	Penakar hujan
+rn_wrong	Salah isi, ubah
+rn_another	Isi kebun lain
+rn_home	Kembali ke beranda
+rn_needNumber	Isi angkanya dulu.
+rn_tooMuch	Angkanya terlalu besar. Lihat penakar sekali lagi.
+rn_muchAsk	{v} itu hujan sangat banyak. Benar?
+rn_yesRight	Ya, benar
+rn_notFuture	Waktu ini belum tiba. Periksa hari dan jamnya.
+rn_askPoured	Apakah air yang terakhir sudah dibuang?
+rn_askPouredText	{t} menunjukkan {v}, dan belum ada yang mencatat airnya dibuang.
+rn_noStill	Belum, masih ada di dalam
+rn_yesPoured	Ya, sudah dibuang
+rn_delete	Hapus angka ini
+rn_deleteAsk	Hapus {v} dari {t}?
+rn_editTitle	Ubah angka hujan
+rn_homePour	{s}: air belum dibuang
+rn_homeOne	{s}, hari ini {v}
+rn_homeOneNot	{s}, belum diisi hari ini
+rn_homeMany	Hari ini {a} dari {b} kebun sudah diisi
+rn_change	Ubah
+rn_byGps	Kebun dikenali oleh GPS
+rn_byHand	Kebun dipilih sendiri
+rn_carry	penakar menunjukkan {a}, dikurangi {b} sisa sebelumnya
+rn_editLine	{who} mengubahnya pada {t}, sebelumnya {v}

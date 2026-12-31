@@ -71,6 +71,7 @@
     set(preset);
     return {get: () => { let a = f.value || '', b = to.value || ''; if (a && b && a > b) [a, b] = [b, a]; return {from: a, to: b}; }};
   }
+  X.ui = {multi, range, field: (...a) => field(...a), siteItems: () => siteItems()};   // for an export written elsewhere (pages/weather.js)
   const siteItems = () => App.mySites().map(s => ({v: s, label: App.siteName(s)}));
   const field = (label, inner, hint = '') => `<div class="fieldcol"><b>${esc(label)}</b>${inner}${hint ? `<small class="muted">${esc(hint)}</small>` : ''}</div>`;
   const dateWhere = (from, to) => [...(from ? [['date', '>=', from]] : []), ...(to ? [['date', '<=', to]] : [])];
@@ -1220,7 +1221,7 @@
 
   // ---------- the export page ----------
   const KINDS = [['measure', 'gauge', 'x_measure', 'x_measureD'], ['trees', 'tree', 'x_trees', 'x_treesD'], ['harvest', 'fruit', 'x_harvest', 'x_harvestD'], ['work', 'tasks', 'x_work', 'x_workD'], ['plan', 'gantt', 'x_plan', 'x_planD'],
-    ['problems', 'bug', 'x_problems', 'x_problemsD'], ['noLoc', 'pin', 'x_noLoc', 'x_noLocD'], ['stock', 'box', 'x_stock', 'x_stockD'], ['usage', 'box', 'x_usage', 'x_usageD']];
+    ['problems', 'bug', 'x_problems', 'x_problemsD'], ['noLoc', 'pin', 'x_noLoc', 'x_noLocD'], ['stock', 'box', 'x_stock', 'x_stockD'], ['usage', 'box', 'x_usage', 'x_usageD'], ['weather', 'rain', 'x_weather', 'x_weatherD']];
   App.page('exports', {title: 'nav_exports', icon: 'download', show: u => DP.isMgmt(u), render(el) {
     if (!App.isMgmt()) { el.innerHTML = `<div class="card">${empty('lock', t('noAccess'))}</div>`; return; }
     el.innerHTML = DPUI.mtitle(t('nav_exports')) + `<div class="pagehead"><p>${esc(t('exportsLead'))}</p></div>

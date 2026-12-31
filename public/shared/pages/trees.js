@@ -267,10 +267,12 @@
       const red = m.redIds.size, noLoc = trees.filter(x => !hasLoc(x)).length;
       side.innerHTML = `<div class="ms-h"><b>${esc(App.siteName(site))}</b><button class="iconbtn sm" data-close>${icon('x')}</button></div>
         <div class="ms-k"><div><b class="num">${fmt.n(trees.length)}</b><small>${esc(t('trees'))}</small></div><div class="${red ? 'bad' : ''}"><b class="num">${fmt.n(red)}</b><small>${esc(t('needsLook'))}</small></div><button data-noloc class="${noLoc ? 'warn' : ''}"><b class="num">${fmt.n(noLoc)}</b><small>${esc(t('noLocation'))}</small></button></div>
+        ${window.DPWeather ? '<div data-wxbox></div>' : ''}
         <div class="ms-s"><span>${esc(t('blocks'))}</span>${canEdit ? `<button class="btn sm soft" data-draw>${icon('polygon')}${esc(t('newBlock'))}</button>` : ''}</div>
         <div class="list">${blocks.map(b => `<button class="li tap" data-b="${esc(b.id)}"><span class="l-ic ${ctx.badBlocks && ctx.badBlocks[b.id] ? 'red' : 'brand'}">${icon('layers')}</span><span class="l-main"><b>${esc(b.name)}</b><small>${esc(t('nTrees', {n: count[b.id] || 0}))}${b.poly && b.poly.length > 2 ? ' · ' + (L.polyArea(b.poly) / 4046.86).toFixed(1) + ' ' + esc(t('acre')) : ' · ' + esc(t('notDrawn'))}</small></span>${icon('chevR')}</button>`).join('') || `<div class="empty sm"><p>${esc(t('noBlocks'))}</p></div>`}
         ${count[''] && blocks.length ? `<div class="li"><span class="l-ic grey">${icon('tree')}</span><span class="l-main"><b>${esc(t('noBlock'))}</b><small>${esc(t('nTrees', {n: count['']}))}</small></span></div>` : ''}</div>
         ${canEdit && blocks.some(b => b.poly && b.poly.length > 2) ? `<button class="btn line block" data-auto>${icon('refresh')}${esc(t('autoAssign'))}</button>` : ''}`;
+      if (window.DPWeather) DPWeather.mapBox($('[data-wxbox]', side), site);
       side.onclick = e => {
         if (e.target.closest('[data-close]')) return setPanel(false);
         if (e.target.closest('[data-noloc]')) return App.go('locations', {site});

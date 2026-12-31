@@ -4,7 +4,7 @@ window.APP_CFG = {
   sub: 'app_mgmt',
   langs: ['zh-Hans', 'zh-Hant', 'en', 'ms'],
   nav: [
-    {id: 'dash', group: 'g_overview'},
+    {id: 'dash', group: 'g_overview'}, {id: 'weather', group: 'g_overview'},
     {id: 'tasks', group: 'g_work'}, {id: 'problems', group: 'g_work'}, {id: 'reviews', group: 'g_work'},
     {id: 'map', group: 'g_garden'}, {id: 'trees', group: 'g_garden'}, {id: 'locations', group: 'g_garden'}, {id: 'measure', group: 'g_garden'}, {id: 'stock', group: 'g_garden'},
     {id: 'yield', group: 'g_reports'}, {id: 'tievs', group: 'g_reports'}, {id: 'rank', group: 'g_reports'}, {id: 'exports', group: 'g_reports'},

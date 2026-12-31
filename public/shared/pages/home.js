@@ -40,6 +40,7 @@
       App.watch('problems', {where: [['status', '==', 'open']]}, l => { const my = App.mySites(); probs = l.filter(x => my.includes(x.site)); App.badge('problems', probs.length); draw(); });   // open ones only (resolved ones pile up over the years)
     }
     App.watch('announcements', {order: ['at', 'desc'], limit: 10}, l => { news = mineNews(l).filter(n => n.pin || Date.now() - n.at < 7 * 864e5); draw(); });
+    const rain = window.DPRainLog ? DPRainLog.homeCard(() => draw()) : () => '';   // 填雨量, for the people it is switched on for
     App.onData(draw);
     let dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 30); }
     function draw0() {
@@ -49,6 +50,7 @@
       const doneToday = mine.filter(x => x.date === today && ['submitted', 'approved'].includes(x.status));
       let h = '';
       if (news.length) h += `<div class="stack gapb">${news.slice(0, 2).map(n => `<button class="card news-c tap" data-go="news">${PC.newsCard(n)}</button>`).join('')}</div>`;
+      h += rain();
       if (mgr) {
         const td = all.filter(x => L.inRange(x, today, today)), by = {};
         td.forEach(x => DPLogic.taskSites(x).forEach(s => (by[s] = by[s] || []).push(x)));   // work in several gardens shows under each
@@ -66,6 +68,7 @@
         ${mgr ? `<button class="tile" data-go="map"><span class="t-ic">${icon('map')}</span><span>${esc(t('nav_map'))}</span></button><button class="tile" data-go="measure"><span class="t-ic">${icon('gauge')}</span><span>${esc(t('nav_measure'))}</span></button>` : `<button class="tile" data-go="news"><span class="t-ic">${icon('megaphone')}</span><span>${esc(t('nav_news'))}</span></button>`}</div>`;
       const body = $('[data-body]', el); if (!body) return;   // the page was left before this draw ran
       body.innerHTML = h;
+      if (window.DPRainLog) DPRainLog.wireHome(body);
       $$('[data-work]', el).forEach(b => b.onclick = () => App.go('work', {id: b.dataset.work}));
       $$('[data-go]', el).forEach(b => b.onclick = () => App.go(b.dataset.go));
       App.badge('home', open.filter(x => x.date <= today).length);

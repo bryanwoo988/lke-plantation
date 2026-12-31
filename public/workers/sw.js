@@ -50,6 +50,7 @@ const SHELL = [
   '../shared/pages/news.js',
   '../shared/pages/dm.js',
   '../shared/pages/admin.js',
+  '../shared/pages/rain.js',
   '../shared/pages/home.js',
   '../shared/pages/exports.js',
   '../shared/changelog.js',

@@ -332,6 +332,7 @@
   // ---------- default settings ----------
   const DEFAULT_SETTINGS = {
     seasonGapDays: 60, farMetres: 30,
+    rainDayMm: 1, rainDayEst: 1,   // how many mm make a rain day: by the rain gauge, and by Open-Meteo's estimate
     varieties: ['Musang King (D197)', 'Black Thorn (D200)', 'D24', 'XO', 'Red Prawn (D175)', 'D101', 'IOI', 'Tekka (D160)'],
     problemKinds: ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other'],
     measureItems: [

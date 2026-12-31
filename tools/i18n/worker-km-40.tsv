@@ -1,0 +1,71 @@
+nav_rain	បំពេញទឹកភ្លៀង
+rn_mm	មម
+rn_mmLong	ទឹកភ្លៀងជាមីលីម៉ែត្រ
+rn_away	ចម្ងាយ {n} ម៉ែត្រពីអ្នក
+rn_awayKm	ចម្ងាយ {n} គីឡូម៉ែត្រពីអ្នក
+rn_media	រូបថត ឬវីដេអូ
+rn_mediaHint	មិនដាក់ក៏បាន។ វីដេអូយូរបំផុត {n} វិនាទី។
+rn_photo	ថតរូប
+rn_video	ថតវីដេអូ
+rn_fromPhone	ជ្រើសពីទូរស័ព្ទ
+rn_fromComputer	ជ្រើសពីកុំព្យូទ័រ
+rn_videoLong	វីដេអូវែងពេក។ យូរបំផុត {n} វិនាទី។
+rn_looking	កំពុងរកមើលថាអ្នកនៅចម្ការណា…
+rn_lookingToo	កំពុងពិនិត្យដោយ GPS…
+rn_pickSite	ចម្ការណា?
+rn_gpsSays	GPS រកឃើញអ្នកនៅទីនេះ
+rn_youPicked	អ្នកជ្រើសដោយខ្លួនឯង
+rn_orPick	អ្នកអាចជ្រើសដោយខ្លួនឯងក៏បាន
+rn_otherSite	ប្តូរចម្ការ
+rn_pick	ជ្រើស
+rn_already	ថ្ងៃនេះបានបំពេញហើយ៖ {v}, {who}, {t}។
+rn_alreadyMore	បំពេញម្តងទៀត លុះត្រាតែភ្លៀងក្រោយពេលចាក់ទឹកចោល។ លេខទាំងពីរនឹងបូកបញ្ចូលគ្នា។
+rn_fixThat	កែលេខនោះ
+rn_last	លើកមុន៖ {t}, {v}
+rn_wasEmptied	បានចាក់ទឹកចោល
+rn_notEmptied	មិនទាន់ចាក់ទឹកចោល
+rn_howMuch	ទឹកដល់គំនូសណា បំពេញលេខនោះ
+rn_zero	គ្មានភ្លៀង បំពេញ 0
+rn_whichDay	អានថ្ងៃណា
+rn_whichTime	ម៉ោងប៉ុន្មាន
+rn_noGps	GPS មិនដឹងថាអ្នកនៅចម្ការណាទេ។ សូមជ្រើសដោយខ្លួនឯង។
+rn_todayMm	ថ្ងៃនេះ {v}
+rn_notYet	ថ្ងៃនេះមិនទាន់បំពេញ
+rn_saved	បានរក្សាទុក {v}
+rn_offline	ឥឡូវគ្មានអ៊ីនធឺណិត។ រក្សាទុកក្នុងទូរស័ព្ទនេះ ហើយនឹងផ្ទុកឡើងដោយខ្លួនឯង។
+rn_doNow	ឥឡូវសូមធ្វើរឿងពីរនេះ
+rn_pour	ចាក់ទឹកចោល
+rn_pourWhy	បើមិនចាក់ចោល លេខលើកក្រោយនឹងច្រើនហួស។
+rn_back	ដាក់វាវិញ
+rn_backWhy	ដាក់ឱ្យត្រង់ កុំឱ្យមានស្លឹកឈើបាំង។
+rn_poured	ចាក់ចោល និងដាក់វិញរួចហើយ
+rn_later	ចាំបន្តិចទៀតចាក់
+rn_thanks	រួចរាល់ហើយ អរគុណ!
+rn_rain	ទឹកភ្លៀង
+rn_when	អាននៅ
+rn_who	អ្នកបំពេញ
+rn_gauge	ឧបករណ៍វាស់ទឹកភ្លៀង
+rn_wrong	បំពេញខុស កែវា
+rn_another	បំពេញចម្ការផ្សេង
+rn_home	ត្រឡប់ទៅទំព័រដើម
+rn_needNumber	បំពេញលេខសិន។
+rn_tooMuch	លេខធំពេក។ មើលឧបករណ៍វាស់ម្តងទៀត។
+rn_muchAsk	{v} ជាភ្លៀងច្រើនណាស់។ ត្រឹមត្រូវទេ?
+rn_yesRight	បាទ/ចាស ត្រឹមត្រូវ
+rn_notFuture	ពេលនេះមិនទាន់មកដល់ទេ។ ពិនិត្យថ្ងៃ និងម៉ោង។
+rn_askPoured	ទឹកលើកមុនបានចាក់ចោលហើយឬនៅ?
+rn_askPouredText	{t} បង្ហាញ {v} ហើយមិនទាន់មាននរណាកត់ថាបានចាក់ទឹកចោលទេ។
+rn_noStill	មិនទាន់ទេ នៅក្នុងនោះ
+rn_yesPoured	បាទ/ចាស បានចាក់ចោល
+rn_delete	លុបលេខនេះ
+rn_deleteAsk	លុប {v} របស់ {t}?
+rn_editTitle	កែលេខទឹកភ្លៀង
+rn_homePour	{s}៖ មិនទាន់ចាក់ទឹកចោល
+rn_homeOne	{s}, ថ្ងៃនេះ {v}
+rn_homeOneNot	{s}, ថ្ងៃនេះមិនទាន់បំពេញ
+rn_homeMany	ថ្ងៃនេះបានបំពេញ {a} ក្នុងចំណោម {b} ចម្ការ
+rn_change	កែ
+rn_byGps	GPS ស្គាល់ចម្ការ
+rn_byHand	ជ្រើសចម្ការដោយខ្លួនឯង
+rn_carry	ឧបករណ៍បង្ហាញ {a} ដក {b} ដែលសល់ពីលើកមុន
+rn_editLine	{who} បានកែនៅ {t} ពីមុនគឺ {v}

@@ -41,6 +41,10 @@ jobs:
       - name: Data link watchdog test
         run: node tools/check/watchdog-test.js
 
+      # rain and temperature from Open-Meteo: what is kept, what is never overwritten, and how it is added up
+      - name: Weather tests
+        run: node tools/check/weather-test.js && node tools/check/rainmath-test.js
+
       - name: Install function packages
         working-directory: functions
         run: npm install --no-audit --no-fund
