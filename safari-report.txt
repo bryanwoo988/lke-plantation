@@ -1,0 +1,13 @@
+WebKit 27.2
+BAD /management/ plain, light: still spinning after 40 s {"v":"1.6.3","login":false,"chooser":false,"spin":false,"splash":false,"authInit":false,"opens":0,"tx":0}
+BAD /management/ plain, dark: still spinning after 40 s {"v":"1.6.3","login":false,"chooser":false,"spin":false,"splash":false,"authInit":false,"opens":0,"tx":0}
+BAD /management/ plain, English: still spinning after 40 s {"v":"1.6.3","login":false,"chooser":false,"spin":false,"splash":false,"authInit":false,"opens":0,"tx":0}
+BAD /management/ laptop 1280x800: still spinning after 40 s {"v":"1.6.3","login":false,"chooser":false,"spin":false,"splash":false,"authInit":false,"opens":0,"tx":0}
+BAD /management/ saved-data store never opens: still spinning after 40 s {"v":"1.6.3","login":false,"chooser":false,"spin":false,"splash":false,"authInit":false,"opens":5,"tx":0}
+BAD /management/ saved-data store opens but never answers: still spinning after 40 s {"v":"1.6.3","login":false,"chooser":false,"spin":false,"splash":false,"authInit":false,"opens":0,"tx":5}
+BAD /workers/ plain, light: still spinning after 40 s {"v":"1.6.3","login":false,"chooser":false,"spin":false,"splash":false,"authInit":false,"opens":0,"tx":0}
+BAD /workers/ saved-data store never opens: still spinning after 40 s {"v":"1.6.3","login":false,"chooser":false,"spin":false,"splash":false,"authInit":false,"opens":5,"tx":0}
+BAD /workers/ saved-data store opens but never answers: still spinning after 40 s {"v":"1.6.3","login":false,"chooser":false,"spin":false,"splash":false,"authInit":false,"opens":0,"tx":5}
+OK  / plain, light: sign-in page after 0.2 s {"v":"","login":false,"chooser":true,"spin":false,"splash":false,"authInit":false,"opens":0,"tx":0}
+OK  / saved-data store never opens: sign-in page after 0.0 s {"v":"","login":false,"chooser":true,"spin":false,"splash":false,"authInit":false,"opens":0,"tx":0}
+OK  / saved-data store opens but never answers: sign-in page after 0.1 s {"v":"","login":false,"chooser":true,"spin":false,"splash":false,"authInit":false,"opens":0,"tx":0}
