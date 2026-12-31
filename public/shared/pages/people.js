@@ -70,7 +70,7 @@
         <label class="field" data-cr><span>${esc(t('customRole'))}</span><select name="roleId" ${editable ? '' : 'disabled'}></select></label>
         <label class="field"><span>${esc(t('language'))}</span><select name="lang" ${editable ? '' : 'disabled'}>${DP.LANGS.map(l => `<option value="${l.id}"${(u ? u.lang : 'zh-Hans') === l.id ? ' selected' : ''}>${esc(DP.langBoth(l.id))}</option>`).join('')}</select></label>
       </div>
-      <div class="field"><span>${esc(t('sites'))}</span><small>${esc(t('sitesHint'))}</small><div class="chips wrap" data-sites><button type="button" class="chip" data-sall ${editable ? '' : 'disabled'}>${icon('check')} ${esc(t('allSites'))}</button>${App.sites.filter(x => pick.includes(x.id)).map(x => `<button type="button" class="chip ${sel.has(x.id) ? 'on' : ''}" data-s="${esc(x.id)}" ${editable ? '' : 'disabled'}>${esc(x.name)}</button>`).join('')}</div></div>
+      <div class="field"><span>${esc(t('sites'))}</span><small>${esc(t('sitesHint'))}</small><div class="chips wrap" data-sites><button type="button" class="chip" data-sall ${editable ? '' : 'disabled'}>${icon('check')} ${esc(t('allSites'))}</button>${App.orderSites(App.sites.filter(x => pick.includes(x.id)).map(x => x.id)).map(id => App.sites.find(x => x.id === id)).map(x => `<button type="button" class="chip ${sel.has(x.id) ? 'on' : ''}" data-s="${esc(x.id)}" ${editable ? '' : 'disabled'}>${esc(x.name)}</button>`).join('')}</div></div>
       ${u ? `<label class="switch"><input type="checkbox" name="active" ${u.active !== false ? 'checked' : ''} ${editable ? '' : 'disabled'}><span></span>${esc(t('activeAccount'))}</label><p class="muted sm">${esc(t('inactiveHint'))}</p>` : ''}
       <div data-po></div>
       ${u ? `<div data-hist></div>` : ''}`,

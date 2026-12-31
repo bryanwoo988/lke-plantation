@@ -102,7 +102,7 @@
       const total = mine.reduce((a, e) => a + (Number(e.count) || 0), 0);
       return `${planPart(tk, entries, editable)}${editable ? `<form class="card stack entryform" novalidate>
           <div class="card-h"><h3>${icon('tree')} ${esc(t('addTreeRow'))}</h3></div>
-          ${L.taskSites(tk).length > 1 ? `<div class="field"><span>${esc(t('workSiteNow'))}</span><div class="chips wrap" data-wsite>${L.taskSites(tk).map(x => `<button type="button" class="chip ${x === nowSite(tk) ? 'on' : ''}" data-ws="${esc(x)}">${esc(App.siteName(x))}</button>`).join('')}</div></div>` : ''}
+          ${L.taskSites(tk).length > 1 ? `<div class="field"><span>${esc(t('workSiteNow'))}</span><div class="chips wrap" data-wsite>${App.orderSites(L.taskSites(tk)).map(x => `<button type="button" class="chip ${x === nowSite(tk) ? 'on' : ''}" data-ws="${esc(x)}">${esc(App.siteName(x))}</button>`).join('')}</div></div>` : ''}
           <label class="field"><span>${esc(t('treeNo'))}<em>*</em></span>${PC.treeInput('tree', nowSite(tk))}</label>
           ${(() => { const r = recentTrees(entries); return r.length ? `<div class="field recent"><span>${esc(t('recentTrees'))}</span><div class="tchips">${r.map(id => `<button type="button" class="tchip" data-rtree="${esc(id)}">${esc(L.treeCode(id))}</button>`).join('')}</div></div>` : ''; })()}
           ${f('count') !== 'off' ? `<label class="field"><span>${esc(t(tk.type === 'tie' ? 'f_countTie' : tk.type === 'harvest' ? 'f_countHarvest' : 'f_count'))}${f('count') === 'required' ? '<em>*</em>' : ''}</span><div class="stepper"><button type="button" data-st="-1">${icon('minus')}</button><input name="count" type="number" inputmode="numeric" min="0" step="1"><button type="button" data-st="1">${icon('plus')}</button></div></label>` : ''}
@@ -146,7 +146,7 @@
       const blocks = sid => `<option value="">${esc(t('wholeSite'))}</option>` + App.blocksOf(sid).map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
       const s = sheet({title: t('moveTitle'), body: `<div class="stack">
           <p class="muted">${esc(t('moveNote'))}</p>
-          <div class="field"><span>${esc(t('moveSite'))}<em>*</em></span><div class="chips wrap" data-msite>${App.sites.map(x => `<button type="button" class="chip ${x.id === cur ? 'on' : ''}" data-s="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>
+          <div class="field"><span>${esc(t('moveSite'))}<em>*</em></span><div class="chips wrap" data-msite>${App.orderSites(App.sites.map(s => s.id)).map(id => App.sites.find(s => s.id === id)).map(x => `<button type="button" class="chip ${x.id === cur ? 'on' : ''}" data-s="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>
           <label class="field"><span>${esc(t('moveBlock'))}</span><select name="mblock">${blocks(cur)}</select></label>
           <label class="field"><span>${esc(t('moveType'))}<em>*</em></span><select name="mtype">${types.map(x => `<option value="${esc(x.id)}" ${x.id === tk.type ? 'selected' : ''}>${esc(L.typeName(x))}</option>`).join('')}</select></label></div>`,
         foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-mgo>${icon('move')}${esc(t('moveGo'))}</button>`});

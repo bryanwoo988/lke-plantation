@@ -72,7 +72,7 @@
     return {get: () => { let a = f.value || '', b = to.value || ''; if (a && b && a > b) [a, b] = [b, a]; return {from: a, to: b}; }};
   }
   X.ui = {multi, range, field: (...a) => field(...a), siteItems: () => siteItems()};   // for an export written elsewhere (pages/weather.js)
-  const siteItems = () => App.mySites().map(s => ({v: s, label: App.siteName(s)}));
+  const siteItems = () => App.mySitesInOrder().map(s => ({v: s, label: App.siteName(s)}));
   const field = (label, inner, hint = '') => `<div class="fieldcol"><b>${esc(label)}</b>${inner}${hint ? `<small class="muted">${esc(hint)}</small>` : ''}</div>`;
   const dateWhere = (from, to) => [...(from ? [['date', '>=', from]] : []), ...(to ? [['date', '<=', to]] : [])];
   // the tasks of one garden, also the tasks that cover several gardens with this one among them

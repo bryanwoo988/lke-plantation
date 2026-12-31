@@ -46,7 +46,7 @@
       <div class="field"><span>${esc(t('quickPick'))}</span><small>${esc(t('quickPickHint'))}</small><div class="chips wrap" data-pre>${PRESETS.map(k => `<button type="button" class="chip" data-k="${k}">${esc(t('np_' + k))}</button>`).join('')}</div></div>
       <label class="field"><span>${esc(t('title'))}</span><input name="title" maxlength="80"></label>
       <label class="field"><span>${esc(t('details'))}</span><textarea name="text" maxlength="600" placeholder="${esc(t('optional'))}"></textarea></label>
-      <div class="field"><span>${esc(t('sendTo'))}</span><div class="chips wrap" data-sites><button type="button" class="chip on" data-s="">${esc(t('allSites'))}</button>${App.mySites().map(id => `<button type="button" class="chip" data-s="${esc(id)}">${esc(App.siteName(id))}</button>`).join('')}</div></div>
+      <div class="field"><span>${esc(t('sendTo'))}</span><div class="chips wrap" data-sites><button type="button" class="chip on" data-s="">${esc(t('allSites'))}</button>${App.mySitesInOrder().map(id => `<button type="button" class="chip" data-s="${esc(id)}">${esc(App.siteName(id))}</button>`).join('')}</div></div>
       <label class="switch"><input type="checkbox" name="pin"><span></span>${esc(t('pinTop'))}</label>`,
       foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${icon('send')}${esc(t('send'))}</button>`});
     const title = s.q('[name=title]');
