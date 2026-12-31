@@ -1,5 +1,8 @@
 name: Rules test (emulator)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [ask-me]
 jobs:
   test:
     runs-on: ubuntu-latest

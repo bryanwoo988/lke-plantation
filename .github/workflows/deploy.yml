@@ -49,6 +49,10 @@ jobs:
       - name: Rain notice test
         run: node tools/check/rain-notice-test.js
 
+      # 问我: who may ask, whose garden, the limit of the day, no made-up figures, no phone numbers to the AI
+      - name: Ask me anything test
+        run: node tools/check/ask-test.js
+
       - name: Install function packages
         working-directory: functions
         run: npm install --no-audit --no-fund
@@ -70,6 +74,7 @@ jobs:
       - name: Let the functions' account sign login tokens
         run: |
           gcloud services enable iamcredentials.googleapis.com --project lke-plantation
+          gcloud services enable aiplatform.googleapis.com --project lke-plantation   # 问我 (functions/ask.js)
           N=$(gcloud projects describe lke-plantation --format='value(projectNumber)')
           SA="$N-compute@developer.gserviceaccount.com"
           gcloud iam service-accounts add-iam-policy-binding "$SA" --project lke-plantation \

@@ -15,8 +15,8 @@ const DEF = {yield: {kind: 'harvest', by: 'total'}, tasks: {by: 'list'}, trees: 
 const fake = async body => { const u = body.contents[0].parts[0].text, q = (u.match(/<question>([\s\S]*?)<\/question>/) || [])[1];
   if (!body.tools) return {candidates: [{content: {parts: [{text: '查到了。'}]}}]};
   const s = Q.find(x => x[1] === q); return {candidates: [{content: {parts: s[2].map(n => ({functionCall: {name: n, args: {...(DEF[n] || {}), ...Object.fromEntries(Object.entries(s[3]).map(([k, v]) => [k, Array.isArray(v) && k === 'why' ? v[0] : v]))}}}))}}], usageMetadata: {promptTokenCount: 1, candidatesTokenCount: 1}}; };
-const real = A.gemini('lke-plantation', async () => process.env.TOKEN); let used = {in: 0, out: 0, calls: 0};
-const ai = async b => { const r = await (REAL ? real : fake)(b); used.calls++; used.in += r.usageMetadata?.promptTokenCount || 0; used.out += (r.usageMetadata?.candidatesTokenCount || 0) + (r.usageMetadata?.thoughtsTokenCount || 0); return r; };
+const real = A.gemini('lke-plantation', async () => process.env.TOKEN); let last = '', used = {in: 0, out: 0, calls: 0};
+const ai = async b => { const r = await (REAL ? real : fake)(b); used.calls++; last = (r.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('') || r.candidates?.[0]?.finishReason || ''; used.in += r.usageMetadata?.promptTokenCount || 0; used.out += (r.usageMetadata?.candidatesTokenCount || 0) + (r.usageMetadata?.thoughtsTokenCount || 0); return r; };
 const S = A({db, FieldValue: {increment: n => ({inc: n})}, fail, ai, now, fetch: async () => ({json: async () => ({current: {temperature_2m: 30.4, weather_code: 2, time: '2026-12-31T15:00'}})})});
 // the demo copy
 const TYPES = {html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', webmanifest: 'application/json'};
@@ -46,12 +46,11 @@ const same = (want, got) => { const miss = []; for (const [k, v] of Object.entri
 if (!process.env.LIB) {
   const p = await person(''), out = []; col('access').askMe = {max: 1000};
   for (const [id, q, want, args] of Q) {
-    let last = null; const run = S.run; const r0 = await p.evaluate(() => { DPAskUI.open && null; });
-    await p.evaluate(() => { const b = document.querySelector('.qa-h .clr'); if (b && !b.hidden) b.click(); });
+        if (!/^c[2-9]/.test(id)) await p.evaluate(() => { const b = document.querySelector('.qa-h .clr'); if (b && !b.hidden) b.click(); });
     const orig = await p.evaluate(() => { if (!window.__w) { const c = window.DPAskCall; window.DPAskCall = async d => { const r = await c(d); if (d.op === 'ask') window.__calls = r.calls; return r; }; window.__w = 1; } });
     const r = await put(p, q), calls = await p.evaluate(() => window.__calls || []);
     const names = calls.map(c => c.name), okName = want.length > 1 && want[0] !== 'cannot' ? want.every(w => names.includes(w)) : names.some(n => want.includes(n)), c = calls.find(c => want.includes(c.name)) || calls[0] || {args: {}}, miss = okName ? same(args, c.args || {}) : [`lookup: want ${want}, got ${names}`];
-    if (r.st !== 'done') miss.push('state ' + r.st + ' ' + r.text); if (!r.cannot && !r.no && r.text === '查到了，看下面。') miss.push('no sentence');
+    if (r.st !== 'done') miss.push('state ' + r.st + ' ' + r.text); if (!r.cannot && !r.no && r.text === '查到了，看下面。') miss.push('no sentence: ' + last);
     const plain = r.text.replace(/示范园|[A-Z] 区|肥|[\u4e00-\u9fff ]*?(?=\*\*)/g, m => /示范园|区/.test(m) ? '' : m), han = (plain.match(/[\u4e00-\u9fff]/g) || []).length;
     if (/^[es]\d/.test(id) && han > 6) miss.push('answered in Chinese'); if (/Excel|下载|导出/.test(r.text)) miss.push('talks about the file'); if (/您|任务/.test(r.text)) miss.push('您 / 任务');
     if (miss.length) bad++; out.push({id, q, miss, calls, ...r});

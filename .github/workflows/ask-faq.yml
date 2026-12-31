@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [w, y, t, r, p-u-m-g, x, n, e-s-o]
+        part: [w, y, t, r, p-u-m-g, x, n, e-s, o, c]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
