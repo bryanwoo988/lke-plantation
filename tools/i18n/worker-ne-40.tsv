@@ -57,7 +57,6 @@ rn_askPoured	अघिल्लो पटकको पानी फालिय�
 rn_askPouredText	{t} मा {v} थियो, पानी फालेको कसैले लेखेको छैन।
 rn_noStill	होइन, अझै भित्रै थियो
 rn_yesPoured	हो, फालियो
-rn_delete	यो अंक मेटाउनुहोस्
 rn_deleteAsk	{t} को {v} मेटाउने?
 rn_editTitle	वर्षाको अंक बदल्नुहोस्
 rn_homePour	{s}: पानी अझै फालिएको छैन

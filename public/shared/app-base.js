@@ -82,14 +82,18 @@
   // Each feature has its own list, in its own record: access/{id} = {on: {uid: true | false}}. Settings shows one tab per
   // feature, to the Super Admin only, and only the Super Admin can change a list (firestore.rules says the same: access/, feat()).
   // Nobody has a feature until the Super Admin switches it on for them; the Super Admin has it from the start.
+  // parts: several lists shown together on the first one's tab (each its own record), e.g. fill in, change, delete.
   // A new feature: one line here, the words set_<id>, setd_<id> (and <id>Note with note: true), then App.feat('<id>') where it is used.
   App.FEATS = [
-    {id: 'rainLog', icon: 'raingauge'},   // 填雨量: read the garden's rain gauge and fill it in (pages/rain.js)
+    // 填雨量: read the garden's rain gauge and fill it in (pages/rain.js). Changing and deleting a reading are lists of their own (Bryan 12-31);
+    // access/rainEdit.own = false: nobody may change their own reading in the first 10 minutes
+    {id: 'rainLog', icon: 'raingauge', parts: ['rainLog', 'rainEdit', 'rainDel']},
     {id: 'treeTag', icon: 'camera', note: true},   // photograph a tree's number tag to fill in the tree number
   ];
   App.access = {};
   App.feat = (id, u = App.user) => { if (!u) return false; const v = ((App.access[id] || {}).on || {})[u.uid || u.id]; return typeof v === 'boolean' ? v : u.role === 'superadmin'; };
   App.setFeat = (id, uid, on) => DPStore.set('access', id, {on: {[uid]: !!on}});
+  App.setFeats = (id, map) => DPStore.set('access', id, {on: map});   // several people at once: {uid: true | false}
   App.isMgmt = () => DP.isMgmt(App.user);
   App.isManager = () => DP.isManager(App.user);
   // gardens this person works with (management: all)
@@ -432,7 +436,7 @@
   let rainBusy = false, rainTried = '';
   async function rainMark() {
     if (DP.demo || rainBusy || !App.user || !App.feat || !DP.auth || !DP.auth.currentUser || navigator.onLine === false) return;
-    const want = App.feat('rainLog'), key = (DP.auth.currentUser.uid || '') + want;
+    const want = App.feat('rainLog') || App.feat('rainEdit'), key = (DP.auth.currentUser.uid || '') + want;
     try {
       const r = await DP.auth.currentUser.getIdTokenResult();
       if ((r.claims.rain === true) === want || rainTried === key) return;

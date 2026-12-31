@@ -23,7 +23,7 @@ const one = async ([name, w, h, touch]) => {
   };
   const seed = () => p.evaluate(async () => {   // what the server writes for this person
     const l = (await DPStore.list('rains')).filter(x => x.site === 'DA' && x.d === DP.today()), id = l[0].id, at = Date.now() - 3e5, mg = App.isMgmt();
-    await DPStore.set('rains', id, {mm: 12.5, at, nPh: 1, photos: DPStore.del()});
+    await DPStore.set('rains', id, {mm: 12.5, at, photos: DPStore.del()});
     const go = (site, d) => mg ? {page: 'weather', params: {site, day: d}} : {page: 'home', params: {rain: site + '_' + d}}, old = DP.addDays(DP.today(), -40);
     const add = (o, t) => DPStore.add('notifs', {to: App.user.uid, kind: 'rainNew', from: 'u_demo_w1', fromName: 'Aung Ko', at: t, read: false, srv: true, push: 'now', data: o});
     const n1 = await add({s: App.siteName('DA'), mm: 12.5, rat: at, ph: 1, ...go('DA', DP.today())}, Date.now() - 2e5);
@@ -55,11 +55,11 @@ const one = async ([name, w, h, touch]) => {
     // the address a tapped phone alert opens, from a cold start
     await p.goto('about:blank'); await p.goto(`${BASE}/${app}/index.html` + (app === 'workers' ? `#/home?rain=DA_${await today()}` : `#/weather?site=DA&day=${await today()}`)); await p.waitForFunction(() => window.App && App.user && document.querySelector('dialog.sheet[open] .r-rec'), {timeout: 20000}).then(() => chk(app + ' phone alert opens the day from a cold start', true), e => chk(app + ' phone alert opens the day from a cold start', false, e.message));
     await p.evaluate(() => document.querySelectorAll('dialog.sheet[open]').forEach(d => d.close())); await p.addStyleTag({content: '*{animation:none!important;transition:none!important}'});
-    if (app === 'management') {   // a real reading typed in with a photo: the record says how many photos come with it
+    if (app === 'management') {   // a real reading typed in with a photo: the photo is in the record from the first write, so the notice can count it
       await p.evaluate(() => { DPRainLog.open({site: 'DC'}); }); await sleep(600); await (await p.$('dialog.sheet[open] input[data-m=lib]')).uploadFile(`${OUT}/rn-${name}-management-bell.png`); await sleep(500);
       await p.type('dialog.sheet[open] [data-in]', '7.5'); await p.click('dialog.sheet[open] [data-save]'); await sleep(1200);
-      const r = await p.evaluate(async () => { const y = document.querySelector('dialog[open] [data-a=yes]'); if (y) { y.click(); await new Promise(r => setTimeout(r, 900)); } return (await DPStore.list('rains')).filter(x => x.site === 'DC' && x.mm === 7.5 && x.by === App.user.uid).map(x => [x.nPh, x.nVd]); });
-      chk('a new reading carries its photo count', r.length === 1 && r[0][0] === 1 && !r[0][1], r); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+      const r = await p.evaluate(async () => { const y = document.querySelector('dialog[open] [data-a=yes]'); if (y) { y.click(); await new Promise(r => setTimeout(r, 900)); } return (await DPStore.list('rains')).filter(x => x.site === 'DC' && x.mm === 7.5 && x.by === App.user.uid).map(x => [Object.keys(x.photos || {}).length, !!x.video]); });
+      chk('a new reading carries its photo', r.length === 1 && r[0][0] === 1 && !r[0][1], r); await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
     }
     // 我的通知
     await p.evaluate(() => App.go('mynotifs')); await sleep(700);

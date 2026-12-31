@@ -57,7 +57,6 @@ rn_askPoured	Apakah air yang terakhir sudah dibuang?
 rn_askPouredText	{t} menunjukkan {v}, dan belum ada yang mencatat airnya dibuang.
 rn_noStill	Belum, masih ada di dalam
 rn_yesPoured	Ya, sudah dibuang
-rn_delete	Hapus angka ini
 rn_deleteAsk	Hapus {v} dari {t}?
 rn_editTitle	Ubah angka hujan
 rn_homePour	{s}: air belum dibuang

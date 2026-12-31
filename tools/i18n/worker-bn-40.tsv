@@ -57,7 +57,6 @@ rn_askPoured	গতবারের পানি কি ফেলা হয়ে
 rn_askPouredText	{t}-এ ছিল {v}, পানি ফেলা হয়েছে এমন কথা কেউ লেখেননি।
 rn_noStill	না, এখনো ভেতরে ছিল
 rn_yesPoured	হ্যাঁ, ফেলা হয়েছে
-rn_delete	এই সংখ্যা মুছুন
 rn_deleteAsk	{t}-এর {v} মুছবেন?
 rn_editTitle	বৃষ্টির সংখ্যা বদলান
 rn_homePour	{s}: পানি এখনো ফেলা হয়নি

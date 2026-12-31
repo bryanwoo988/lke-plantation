@@ -31,6 +31,11 @@ for (const [id, u] of Object.entries(users)) { docs[`users/${id}`] = {active: tr
   writes.length = 0; await RC.set('w1');
   ok('nothing written when the mark is already right', writes.length === 0);
   // switched off again
+  docs['access/rainEdit'] = {on: {w2: true}};
+  await RC.onAccess({on: {}}, {on: {w2: true}});
+  ok('may change readings but not fill in: yes, for photos added later', claims.w2.rain === true);
+  delete docs['access/rainEdit']; await RC.onAccess({on: {w2: true}}, null);
+  ok('taken off that list: no', claims.w2.rain === false);
   const again = {...after, w1: false}; docs['access/rainLog'] = {on: again};
   await RC.onAccess({on: after}, {on: again});
   ok('switched off again: no', claims.w1.rain === false);

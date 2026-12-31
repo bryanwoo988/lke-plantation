@@ -335,7 +335,10 @@ exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => { const [id, b, a] =
 // tying and harvest per tree and month, for the map (yield.js)
 exports.yieldRows = onDocumentWritten('taskEntries/{id}', ev => { const [, b, a] = both(ev); return Y.onEntry(b, a); });
 // who may put photos and videos with a rain gauge reading: written onto each person's sign-in (rainclaims.js)
-exports.rainClaimsList = onDocumentWritten('access/rainLog', ev => { const [, b, a] = both(ev); return RC.onAccess(b, a); });
+exports.rainClaimsList = onDocumentWritten('access/{list}', ev => { const [, b, a] = both(ev); return ['rainLog', 'rainEdit'].includes(ev.params.list) ? RC.onAccess(b, a) : null; });
+// the server itself puts the photo and video of a reading onto the record once the file is up (rainphotos.js)
+const rainPhotos = () => { const {getStorage, getDownloadURL} = require('firebase-admin/storage'); return require('./rainphotos.js')({db, bucket: getStorage().bucket(), urlOf: getDownloadURL}); };
+exports.rainPhotoLinks = onDocumentWritten({document: 'rains/{id}', timeoutSeconds: 300}, ev => { const [, b, a] = both(ev); return rainPhotos().onWrite(ev.params.id, b, a); });
 exports.rainClaim = onCall({timeoutSeconds: 30}, async req => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'login');
   return {rain: await RC.set(req.auth.uid)};
@@ -375,6 +378,7 @@ exports.expireVideos = onSchedule({schedule: 'every day 03:17', timeZone: 'Asia/
 // weather of each garden from Open-Meteo, kept in our own database (weather.js). Every hour: a round does only what is due
 // (forecast every 3 hours, ERA5 once a day, older years until all are in), so a failed round is made up an hour later
 exports.weatherTick = onSchedule({schedule: '7 * * * *', timeZone: 'Asia/Kuala_Lumpur', maxInstances: 1, timeoutSeconds: 540, memory: '256MiB'}, async () => {
+  await rainPhotos().sweep().then(n => { if (n) console.log('rain photos put on their readings', n); }).catch(e => console.warn('rain photos', String(e && e.message || e).slice(0, 200)));
   const r = await require('./weather.js')({db}).run({ms: 400e3});
   if (r.err) console.warn('weather', JSON.stringify(r)); else console.log('weather', JSON.stringify(r));
 });

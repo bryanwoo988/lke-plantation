@@ -57,7 +57,6 @@ rn_askPoured	ครั้งก่อนเทน้ำทิ้งหรือ�
 rn_askPouredText	{t} แสดง {v} และยังไม่มีใครบอกว่าเทน้ำทิ้งแล้ว
 rn_noStill	ยัง น้ำยังอยู่
 rn_yesPoured	เทแล้ว
-rn_delete	ลบตัวเลขนี้
 rn_deleteAsk	ลบ {v} ของ {t} ไหม?
 rn_editTitle	แก้ปริมาณฝน
 rn_homePour	{s}: ยังไม่ได้เทน้ำทิ้ง

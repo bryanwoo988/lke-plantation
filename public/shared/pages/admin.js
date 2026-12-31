@@ -37,7 +37,7 @@
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === tab));
       const body = $('[data-body]', el); const S = App.settings;
       const feat = App.FEATS.find(f => f.id === tab);
-      if (feat) { body.innerHTML = featTab(feat); wireFeat(body, feat); return; }
+      if (feat) { const F = feat.parts ? [partTab, wireParts] : [featTab, wireFeat]; body.innerHTML = F[0](feat); F[1](body, feat); return; }
       body.innerHTML = `<div class="sec-h"><h2>${esc(t('set_' + tab))}</h2><p class="muted">${esc(t('setd_' + tab))}</p></div>` + ({
         general: () => `<div class="card stack">
           <label class="fieldrow"><span><b>${esc(t('seasonGap'))}</b><br><small class="muted">${esc(t('seasonGapHint'))}</small></span><span class="inwrap sm"><input type="number" min="14" max="240" name="seasonGapDays" value="${esc(S.seasonGapDays)}"><b class="post">${esc(t('days'))}</b></span></label>
@@ -101,6 +101,43 @@
         try { await App.setFeat(f.id, uid, on); } catch (x) { return redraw(); }   // refused: the app says so, the switch goes back
         App.audit(on ? 'featOn' : 'featOff', uid, {name: name + ' · ' + t('set_' + f.id)});
         toast(t(on ? 'ft_opened' : 'ft_closed', {n: name})); redraw();
+      };
+    }
+    // a feature with several lists (填雨量: fill in, change, delete): one row per person, one switch per list, and a button per
+    // group of people to switch a whole group at once. access/rainEdit.own: the person may change their own for 10 minutes
+    const PT = {rainLog: ['raingauge', 'blue', 'nav_rain', 'rp_fillD'], rainEdit: ['edit', 'brand', 'rn_change', 'rp_editD'], rainDel: ['trash', 'red', 'delete', 'rp_delD']};
+    const ptSw = (attr, on, name, lab = '') => `<label class="rp-s ${on ? 'on' : ''}"><span class="switch"><input type="checkbox" ${attr} ${on ? 'checked' : ''} aria-label="${esc(name)}"><span></span></span>${lab ? `<span class="rp-lab">${esc(lab)}</span>` : ''}</label>`;
+    function partRows(f) {
+      const {all, list} = featRows(f), P = f.parts, on = (u, p) => App.feat(p, u), searching = !!FS.q.trim();
+      const row = u => { const name = DP.uname(u.name), me = u.id === App.user.uid; return `<div class="rp-r${me ? ' rp-me' : ''}"><span class="p">${av(u, 'sm')}<span class="ft-name"><b>${esc(name)}${me ? `<em>${esc(t('you'))}</em>` : ''}</b><small>${esc(L.roleLabel(u, App.settings))} · ${esc((u.sites || []).length ? u.sites.map(App.siteName).join('、') : t('allSites'))}</small></span></span>${P.map(p => `<span class="c">${ptSw(`data-pt="${p}" data-u="${esc(u.id)}"`, on(u, p), name + ' · ' + t(PT[p][2]), t(PT[p][2]))}</span>`).join('')}</div>`; };
+      const G = ['superadmin', 'management', 'manager', 'worker'].map(r => [r, list.filter(u => u.role === r)]).filter(x => x[1].length);
+      return `<div class="rp-r rp-h"><span>${esc(t('name'))}</span>${P.map(p => `<span class="c">${esc(t(PT[p][2]))}</span>`).join('')}</div>` + (G.length ? G.map(([r, l]) => (r === 'superadmin' || searching ? '' : `<div class="rp-r rp-g"><b>${esc(t('role_' + r))}</b>${P.map(p => { const a = l.every(u => on(u, p)); return `<span class="c"><button type="button" class="btn line" data-pg="${p}" data-r="${r}" data-on="${a ? '' : 1}" aria-label="${esc(t('role_' + r) + ' · ' + t(PT[p][2]) + ' · ' + t(a ? 'rp_allOff' : 'rp_allOn'))}">${esc(t(a ? 'rp_allOff' : 'rp_allOn'))}</button></span>`; }).join('')}</div>`) + l.map(row).join('')).join('') : empty('users', t('nobodyHere')));
+    }
+    function partTab(f) {
+      const n = p => App.users.filter(u => !u.deleted && u.active !== false && App.feat(p, u)).length;
+      FS.tab = 'all';
+      return `<div class="sec-h"><h2>${esc(t('set_' + f.id))}</h2><p class="muted">${esc(t('setd_' + f.id))}</p></div>
+        <div class="ft-only">${icon('lock')}<span>${esc(t('ft_onlySuper'))}</span></div>
+        <div class="rp-l">${f.parts.map(p => `<div><span class="l-ic ${PT[p][1]}">${icon(PT[p][0])}</span><span><b>${esc(t(PT[p][2]))}<em data-ptn="${p}">${esc(t('rp_n', {n: n(p)}))}</em></b><small>${esc(t(PT[p][3]))}</small></span></div>`).join('')}</div>
+        <div class="card rp-own"><span><b>${esc(t('rp_own'))}</b><small>${esc(t('rp_ownD'))}</small></span>${ptSw('data-own', (App.access.rainEdit || {}).own !== false, t('rp_own'))}</div>
+        <div class="ft-tools">${PC.searchBox(t('searchPerson'), FS.q)}</div>
+        <div class="card pad0 rp" data-rp>${partRows(f)}</div>`;
+    }
+    function wireParts(body, f) {
+      const redraw = () => { $('[data-rp]', body).innerHTML = partRows(f); f.parts.forEach(p => { $(`[data-ptn="${p}"]`, body).textContent = t('rp_n', {n: App.users.filter(u => !u.deleted && u.active !== false && App.feat(p, u)).length}); }); };
+      $('[data-q]', body).oninput = e => { FS.q = e.target.value; redraw(); };
+      $('[data-own]', body).onchange = async e => { const on = e.target.checked; e.target.blur(); try { await DPStore.set('access', 'rainEdit', {own: on}); } catch (x) { return draw(); } App.audit(on ? 'featOn' : 'featOff', 'rainEdit', {name: t('rp_own')}); toast(t('saved')); };
+      $('[data-rp]', body).onchange = async e => {
+        const c = e.target.closest('[data-pt]'); if (!c) return;
+        const p = c.dataset.pt, uid = c.dataset.u, on = c.checked, name = App.userName(uid); c.blur();
+        try { await App.setFeat(p, uid, on); } catch (x) { return redraw(); }
+        App.audit(on ? 'featOn' : 'featOff', uid, {name: name + ' · ' + t('set_' + p)}); toast(`${t(on ? 'ft_opened' : 'ft_closed', {n: name})} · ${t(PT[p][2])}`); redraw();
+      };
+      $('[data-rp]', body).onclick = async e => {
+        const b = e.target.closest('[data-pg]'); if (!b) return;
+        const p = b.dataset.pg, r = b.dataset.r, on = !!b.dataset.on, l = App.users.filter(u => !u.deleted && u.active !== false && u.role === r && App.feat(p, u) !== on); b.blur(); if (!l.length) return;
+        try { await App.setFeats(p, Object.fromEntries(l.map(u => [u.id, on]))); } catch (x) { return redraw(); }
+        App.audit(on ? 'featOn' : 'featOff', p, {name: `${t('role_' + r)} · ${t('set_' + p)} · ${l.map(u => DP.uname(u.name)).join('、')}`}); toast(`${t(on ? 'ft_opened' : 'ft_closed', {n: t('role_' + r)})} · ${t(PT[p][2])}`); redraw();
       };
     }
     function listEditor(key, list, label) {

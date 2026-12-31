@@ -241,7 +241,7 @@ w_xTwice	{n} readings that day, added together	那天填了 {n} 次，加起来	
 w_xTmp	Best Match for now, replaced when ERA5 is out	暂时用 Best Match，ERA5 出来就换	Best Match buat sementara, diganti apabila ERA5 keluar
 w_xTmpN	{n} newest days use Best Match for now	最近 {n} 天暂时用 Best Match	{n} hari terbaharu menggunakan Best Match buat sementara
 set_rainLog	Fill in rain	填雨量	Isi hujan
-setd_rainLog	People with this on can fill in the rain gauge, in both apps. Everyone else does not see it at all.	打开了的人，两个 app 都可以填雨量。没有打开的人完全看不到。	Orang yang dibuka boleh mengisi tolok hujan, dalam kedua-dua app. Orang lain langsung tidak nampak.
+setd_rainLog	Who can fill in, who can change and who can delete. Switch each one on person by person.	谁可以填、谁可以更改、谁可以删除，在这里一个一个开。	Siapa boleh mengisi, siapa boleh mengubah dan siapa boleh memadam. Buka satu demi satu untuk setiap orang.
 rainDayMm	Rain day: how much rain counts	下雨天：几毫米才算	Hari hujan: berapa banyak hujan dikira
 rainDayMmHint	A day counts as a rain day when the rain gauge shows at least this much.	雨量筒一天满这么多，才算下雨天。	Sehari dikira hari hujan apabila tolok menunjukkan sekurang-kurangnya sebanyak ini.
 rainDayEst	Rain day for estimates	预估的下雨天：几毫米才算	Hari hujan untuk anggaran

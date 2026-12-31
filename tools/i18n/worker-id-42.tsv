@@ -1,0 +1,8 @@
+rn_left	Masih bisa diubah selama {n} menit
+rn_askWho	Salah isi? Minta {who} mengubahnya.
+rn_askBoth	Untuk mengubah atau menghapus, minta {who}.
+rn_tooLate	Sudah tidak bisa diubah sendiri. Minta {who}.
+rn_gone	{who} menghapusnya, {t}. Tidak dihitung.
+rn_records	Catatan curah hujan
+rn_recent	Catatan curah hujan terbaru
+rn_noRecent	Tidak ada catatan dalam 14 hari terakhir.

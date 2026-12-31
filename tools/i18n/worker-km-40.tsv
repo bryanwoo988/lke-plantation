@@ -57,7 +57,6 @@ rn_askPoured	ទឹកលើកមុនបានចាក់ចោលហើយ�
 rn_askPouredText	{t} បង្ហាញ {v} ហើយមិនទាន់មាននរណាកត់ថាបានចាក់ទឹកចោលទេ។
 rn_noStill	មិនទាន់ទេ នៅក្នុងនោះ
 rn_yesPoured	បាទ/ចាស បានចាក់ចោល
-rn_delete	លុបលេខនេះ
 rn_deleteAsk	លុប {v} របស់ {t}?
 rn_editTitle	កែលេខទឹកភ្លៀង
 rn_homePour	{s}៖ មិនទាន់ចាក់ទឹកចោល

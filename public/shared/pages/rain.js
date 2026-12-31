@@ -1,8 +1,11 @@
 // 填雨量 (Bryan 12-31): read the garden's rain gauge and fill in the figure. Not a task: anyone the Super Admin has switched on
 // (Settings > 填雨量, App.feat('rainLog')) can do it any time, in both apps, also without a signal. The garden is found by GPS or picked;
 // a photo or a short video may go with it; after saving, the person is told to pour the water out and put the gauge back.
+// Changing a reading and deleting one are switched on person by person too (App.feat 'rainEdit', 'rainDel', same tab in Settings). The one who
+// filled it in may change it for 10 minutes, unless the Super Admin switched that off (access/rainEdit.own). firestore.rules says the same.
 // rains/{id} = {site, d: day it was read, sd: site_day, at, mm: rain since the last reading, raw / carry: what the gauge showed and how much
-//   of it was still there from last time (only when it was not poured out), gps, how: 'gps' | 'pick', emptied, photos, video, by, byName, edits, deleted}
+//   of it was still there from last time (only when it was not poured out), gps, how: 'gps' | 'pick', emptied, photos, video, by, byName, edits, deleted, deletedBy, deletedAt,
+//   srv: when the server got it (the 10 minutes run from there)}
 (function () {
   const {$, $$, esc, t} = DP;
   const {icon, fmt, sheet, toast, ask, menu} = DPUI;
@@ -15,7 +18,16 @@
   const todayOf = (list, site) => live(list).filter(x => x.site === site && x.d === DP.today());
   const whenOf = x => `${PC.dayLabel(x.d)} ${fmt.time(x.at)}`;
   const nameOf = x => DP.uname(x.byName) || App.userName(x.by);
-  const canEdit = x => on() && (x.by === App.user.uid || App.isMgmt());
+  const OWN_MIN = 10, hasEdit = () => !!(App.feat && App.feat('rainEdit')), hasDel = () => !!(App.feat && App.feat('rainDel')), any = () => on() || hasEdit() || hasDel();
+  // how long the person may still change their own reading (ms), 0 = not
+  const ownLeft = x => { if (!on() || x.by !== App.user.uid || (App.access.rainEdit || {}).own === false) return 0; const l = (x.createdAt || 0) + OWN_MIN * 6e4 - Date.now(); return l > 0 && l <= OWN_MIN * 6e4 + 6e4 ? l : 0; };
+  const canEdit = x => !x.deleted && (hasEdit() || ownLeft(x) > 0), canDel = x => !x.deleted && hasDel();
+  // the people to ask when someone can't change a reading themselves
+  const askWho = () => { const l = App.users.filter(u => u.active !== false && !u.deleted && u.id !== App.user.uid && App.feat('rainEdit', u)).map(u => DP.uname(u.name)); return l.slice(0, 3).join(/^zh/.test(DP.lang) ? '、' : ', ') || t('role_superadmin'); };
+  async function remove(x, after) {
+    if (!canDel(x) || !(await ask(t('rn_deleteAsk', {v: mmText(x.mm), t: whenOf(x)}), {ok: t('delete'), danger: true}))) return;
+    await DPStore.set('rains', x.id, {deleted: true, deletedBy: App.user.uid, deletedAt: Date.now()}); App.audit('rainDelete', App.siteName(x.site), {mm: x.mm, date: x.d}); toast(t('saved')); after && after();
+  }
 
   // ---------- which garden am I in ----------
   // inside a drawn block, else the nearest tree of the gardens close by (their trees are kept on the phone, so this works offline)
@@ -62,7 +74,6 @@
     }
     const btn = (k, ic, txt, attr) => `<label class="r-mb">${icon(ic)}<span>${esc(t(txt))}</span><input type="file" ${attr} hidden data-m="${k}"></label>`;
     return {
-      get count() { return {...(ph.length ? {nPh: ph.length} : {}), ...(vd ? {nVd: 1} : {})}; },
       get any() { return ph.length > 0 || !!vd; }, get waiting() { return vd && vd.wait ? vd.ready : null; },
       html: () => `<div class="r-med"><div class="h"><span>${esc(t('rn_media'))}</span><small>${esc(t('rn_mediaHint', {n: VD_SEC}))}</small></div>
         ${ph.length || vd ? `<div class="r-ths">${ph.map((p, i) => `<span class="th"><img src="${p.url}" alt=""><button type="button" data-rmp="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}${vd ? `<span class="th vd">${vd.m && vd.m.poster ? `<img src="${vd.m.poster}" alt="">` : ''}<i>${vd.wait ? '<span class="spin sm"></span>' : icon('video')}</i><button type="button" data-rmv aria-label="${esc(t('delete'))}">${icon('x')}</button></span>` : ''}</div>` : ''}
@@ -72,14 +83,18 @@
         $$('[data-rmp]', root).forEach(b => b.onclick = () => { URL.revokeObjectURL(ph[+b.dataset.rmp].url); ph.splice(+b.dataset.rmp, 1); redraw(); });
         const v = $('[data-rmv]', root); if (v) v.onclick = () => { vd = null; redraw(); };
       },
-      async save(id) {
-        for (const p of ph) try { await DPPhotos.add('rains', id, p.file); } catch (e) { console.warn('rain photo', e); toast(t('photoFail'), true); }
+      // write(files) saves the reading itself, with its photos and video in it from the start; the files follow
+      async save(id, write) {
+        let video = null, file = null;
         if (vd && vd.m) {
           const type = vd.file.type || 'video/mp4', ext = /quicktime/.test(type) ? 'mov' : /webm/.test(type) ? 'webm' : 'mp4', vid = DP.newId(), path = `videos/${new Date().getFullYear()}/rains/${id}/${vid}.${ext}`, m = vd.m;
-          await DPStore.set('rains', id, {video: {id: vid, url: '', path, mime: type, dur: Math.round(m.dur * 10) / 10, w: m.w || 0, h: m.h || 0, size: vd.file.size, poster: m.poster || ''}});
-          DPPhotos.queueFile({id: vid, col: 'rains', docId: id, path, blob: vd.file, type, field: 'video'}).catch(() => toast(t('chatFail'), true));
+          video = {id: vid, url: '', path, mime: type, dur: Math.round(m.dur * 10) / 10, w: m.w || 0, h: m.h || 0, size: vd.file.size, poster: m.poster || ''};
+          file = {id: vid, col: 'rains', docId: id, path, blob: vd.file, type, field: 'video'};
         }
+        const photos = await DPPhotos.addWith('rains', id, ph.map(p => p.file), photos => write({...(Object.keys(photos).length ? {photos} : {}), ...(video ? {video} : {})}), () => toast(t('photoFail'), true));
+        if (file) DPPhotos.queueFile(file).catch(() => toast(t('chatFail'), true));
         ph.forEach(p => URL.revokeObjectURL(p.url));
+        return Object.keys(photos).length + (video ? 1 : 0);
       },
     };
   }
@@ -129,7 +144,7 @@
           : `<div class="r-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '.', 0].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" data-k="del" aria-label="${esc(t('delete'))}">${icon('backspace')}</button><button type="button" class="r-zero" data-k="zero">${icon('sun')}${esc(t('rn_zero'))}</button></div>`}
         ${rec ? '' : '<div data-med></div>'}
         <button type="button" class="btn primary block xl" data-save>${icon('check')}${esc(t('save'))}</button>
-        ${rec ? `<button type="button" class="btn ghost danger block" data-del>${icon('trash')}${esc(t('rn_delete'))}</button>` : ''}`;
+`;
     }
     const pickHtml = () => `${st.noGps ? `<div class="r-warn">${icon('crosshair')}<span>${esc(t('rn_noGps'))}</span></div>` : ''}<div class="card pad0 list r-list">${sites.slice().sort((a, b) => (st.far[a] ?? 1e9) - (st.far[b] ?? 1e9)).map(id => { const td = todayOf(list, id), mm = td.reduce((a, x) => a + x.mm, 0);
       return `<button type="button" class="li tap" data-pick="${esc(id)}"><span class="l-ic ${td.length ? 'green' : 'blue'}">${icon(td.length ? 'check' : 'raingauge')}</span><span class="l-main"><b>${esc(App.siteName(id))}</b>${st.far[id] != null ? `<small>${esc(distText(st.far[id]))}</small>` : ''}</span>${!ready ? '' : td.length ? `<span class="pill green">${esc(t('rn_todayMm', {v: mmText(mm)}))}</span>` : `<span class="pill amber">${esc(t('rn_notYet'))}</span>`}</button>`; }).join('')}</div>`;
@@ -140,10 +155,14 @@
       <button type="button" class="btn primary block xl" data-poured>${icon('check')}${esc(t('rn_poured'))}</button><button type="button" class="btn ghost block" data-later>${esc(t('rn_later'))}</button>`; };
     const doneHtml = () => { const x = st.saved, n = st.nMedia; return `<div class="r-ok big"><div class="c">${icon('check')}</div><h1>${esc(t('rn_thanks'))}</h1></div><div class="card pad0 list r-sum">
       ${[['pin', t('site'), App.siteName(x.site)], ['drop', t('rn_rain'), mmText(x.mm)], ['clock', t('rn_when'), whenOf(x)], ['user', t('rn_who'), nameOf(x)], n ? ['camera', t('rn_media'), String(n)] : null, ['raingauge', t('rn_gauge'), t(x.emptied ? 'rn_wasEmptied' : 'rn_notEmptied')]].filter(Boolean).map(([i, a, b]) => `<div class="li"><span class="l-ic brand">${icon(i)}</span><span class="l-main"><small>${esc(a)}</small><b>${esc(b)}</b></span></div>`).join('')}</div>
-      <button type="button" class="btn line block lg" data-wrong>${icon('edit')}${esc(t('rn_wrong'))}</button>
+      <div data-wrongb>${wrongHtml()}</div>
       ${sites.length > 1 ? `<button type="button" class="btn soft block lg" data-more>${icon('raingauge')}${esc(t('rn_another'))}</button>` : ''}
       <button type="button" class="btn primary block lg" data-close>${icon(o.onHome ? 'home' : 'check')}${esc(t(o.onHome ? 'rn_home' : 'close'))}</button>`; };
 
+    // the person may change it for a few minutes; after that they are told who can
+    const wrongHtml = () => { const x = {...st.saved, id: st.id}, l = ownLeft(x); return canEdit(x) ? `<button type="button" class="btn line block lg" data-wrong>${icon('edit')}${esc(t('rn_wrong'))}</button>${hasEdit() ? '' : `<p class="r-left">${icon('clock')}${esc(t('rn_left', {n: Math.ceil(l / 6e4)}))}</p>`}` : `<div class="r-who">${icon('lock')}<span>${esc(t('rn_askWho', {who: askWho()}))}</span></div>`; };
+    const paintWrong = () => { const b = $('[data-wrongb]', box); if (!b) return; b.innerHTML = wrongHtml(); const w = $('[data-wrong]', b); if (w) w.onclick = () => edit({...st.saved, id: st.id}, () => DPStore.get('rains', st.id).then(r => { if (r && !dead) { st.saved = r; draw(); } }).catch(() => {})); };
+    const tick = setInterval(() => { if (dead || !box.isConnected) return clearInterval(tick); if (st.step === 'done') paintWrong(); }, 15e3); App.keep(() => clearInterval(tick));
     function draw() {
       if (dead) return;
       box.innerHTML = `<div class="r-form s-${st.step}">${{fill, pick: pickHtml, remind: remindHtml, done: doneHtml}[st.step]()}</div>`;
@@ -154,12 +173,12 @@
         const f = $('.r-form', box); f.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) key(b.dataset.k); });
         const inp = $('[data-in]', box); if (inp) inp.oninput = () => { st.val = inp.value.replace(/[^\d.,]/g, ''); if (st.val !== inp.value) inp.value = st.val; paintNum(); };
         const d = $('[data-d]', box), tm = $('[data-t]', box); if (d) d.onchange = () => { st.d = d.value || DP.today(); st.tmTouched = true; }; if (tm) tm.onchange = () => { st.tm = tm.value || st.tm; st.tmTouched = true; };
-        on1('[data-save]', save); on1('[data-del]', del);
+        on1('[data-save]', save);
       }
       if (st.step === 'pick') $$('[data-pick]', box).forEach(b => b.onclick = () => { st.site = b.dataset.pick; st.how = 'pick'; st.own = true; st.step = 'fill'; draw(); });
       on1('[data-poured]', () => { emptied(st.id); st.saved.emptied = true; st.step = 'done'; draw(); top(); });
       on1('[data-later]', () => { st.step = 'done'; draw(); top(); });
-      on1('[data-wrong]', () => edit({...st.saved, id: st.id}, () => o.onClose && o.onClose()));
+      if (st.step === 'done') paintWrong();
       on1('[data-more]', () => o.onMore ? o.onMore() : 0);
       on1('[data-close]', () => (o.onHome || o.onClose || (() => 0))());
     }
@@ -178,6 +197,7 @@
       if (raw > 500) return DPUI.miss($('.r-num', box), t('rn_tooMuch'));
       if (raw > 150 && !(await ask(t('rn_muchAsk', {v: mmText(raw)}), {ok: t('rn_yesRight')}))) return;
       const now = new Date(), at = o.form && st.tmTouched ? new Date(`${st.d}T${st.tm || '08:00'}:00`).getTime() : rec ? rec.at : Date.now(), d = DP.ymd(new Date(at));
+      if (rec && !canEdit(rec)) return toast(t('rn_tooLate', {who: askWho()}), true);   // the 10 minutes ran out while the form was open
       if (at > now.getTime() + 6e4) return DPUI.miss($('.r-when', box) || box, t('rn_notFuture'));
       saving = true; const btn = $('[data-save]', box); btn.disabled = true;
       try {
@@ -196,15 +216,11 @@
         }
         const w = pick.waiting; if (w) await w;
         const mm = carry ? Math.max(0, Math.round((raw - carry) * 10) / 10) : raw;
-        const x = {site: st.site, d, sd: st.site + '_' + d, at, mm, ...(carry ? {raw, carry} : {}), gps: st.gps, how: st.how, emptied: mm === 0 && raw === 0, ...pick.count, by: App.user.uid, byName: App.user.name};   // nPh, nVd: how many come with it (the files arrive a little later), for the notice
-        st.id = await DPStore.add('rains', x); st.saved = x; App.setSite(st.site);
-        await pick.save(st.id); st.nMedia = $$('.r-ths .th', box).length;
+        const x = {site: st.site, d, sd: st.site + '_' + d, at, mm, ...(carry ? {raw, carry} : {}), gps: st.gps, how: st.how, emptied: mm === 0 && raw === 0, by: App.user.uid, byName: App.user.name, createdAt: Date.now(), createdBy: App.user.uid}, id = DP.newId();
+        st.nMedia = await pick.save(id, files => DPStore.set('rains', id, {...x, srv: DPStore.serverNow(), ...files}));
+        st.id = id; st.saved = x; App.setSite(st.site);
         st.step = raw === 0 ? 'done' : 'remind'; draw(); top();   // an empty gauge needs no pouring
       } finally { saving = false; if (btn) btn.disabled = false; }
-    }
-    async function del() {
-      if (!(await ask(t('rn_deleteAsk', {v: mmText(rec.mm), t: whenOf(rec)}), {ok: t('delete'), danger: true}))) return;
-      await DPStore.set('rains', rec.id, {deleted: true, deletedBy: App.user.uid, deletedAt: Date.now()}); App.audit('rainDelete', App.siteName(rec.site), {mm: rec.mm, date: rec.d}); toast(t('saved')); o.onClose && o.onClose(null);
     }
     if (o.pour) { st.saved = {...o.pour}; st.id = o.pour.id; st.step = 'remind'; }
     draw(); if (!rec && !o.pour) locate();
@@ -215,7 +231,7 @@
 
   // ---------- opened as a sheet (management, and changing a reading) ----------
   function open(o = {}) {
-    if (!on()) return;
+    if (o.rec ? !canEdit(o.rec) : !on()) return o.rec ? toast(t('rn_tooLate', {who: askWho()}), true) : undefined;
     const s = sheet({title: t(o.rec ? 'rn_editTitle' : 'nav_rain'), body: '<div data-rf></div>', onClose: () => o.after && o.after()}); s.el.classList.add('r-sheet');
     const go = extra => mount(s.q('[data-rf]'), {form: true, ...o, ...extra, onClose: () => s.close(), onMore: () => go({site: ''})});
     go({}); return s;
@@ -223,52 +239,62 @@
   const edit = (rec, after) => open({rec, after});
 
   // ---------- the page (workers app) ----------
-  App.page('rain', {title: 'nav_rain', icon: 'raingauge', nav: 'home', show: () => on(), render(el, p) {
-    el.innerHTML = `<div class="mtitle r-t"><button class="btn sm ico line" data-bk aria-label="${esc(t('back'))}">${icon('chevL')}</button><h1>${esc(t('nav_rain'))}</h1></div><div class="narrow" data-rf></div>`;
+  App.page('rain', {title: 'nav_rain', icon: 'raingauge', nav: 'home', show: () => any(), render(el, p) {
+    el.innerHTML = `<div class="mtitle r-t"><button class="btn sm ico line" data-bk aria-label="${esc(t('back'))}">${icon('chevL')}</button><h1>${esc(t(on() ? 'nav_rain' : 'rn_records'))}</h1></div><div class="narrow"><div data-rf></div><div data-rl></div></div>`;
     const home = () => App.go(App.cfg.home(App.user)), box = $('[data-rf]', el);
-    let m = null; const go = o => { m = mount(box, {onHome: home, onClose: home, onMore: () => go({}), ...o}); };
+    const rl = $('[data-rl]', el);   // the newest readings, for the people who may change or delete one
+    if (hasEdit() || hasDel()) App.watch('rains', q(), l => paintList(rl, l));
+    let m = null; const go = o => { if (!on()) return; m = mount(box, {onHome: home, onClose: home, onMore: () => go({}), onStep: s => { rl.hidden = s !== 'fill'; }, ...o}); };
     $('[data-bk]', el).onclick = () => { if (m && m.st.step === 'pick' && m.st.site) { m.st.step = 'fill'; return go({site: m.st.site}); } home(); };
     if (p.pour) DPStore.get('rains', p.pour).then(x => { if (el.isConnected) go(x && !x.emptied ? {pour: x} : {}); }).catch(() => go({})); else go({site: p.site && App.mySites().includes(p.site) ? p.site : ''});
-    App.onData(() => { if (!on()) home(); });   // switched off while it is open
+    const was = [on(), hasEdit(), hasDel()].join(); App.onData(() => { if (!any()) home(); else if ([on(), hasEdit(), hasDel()].join() !== was) App.go('rain', {}, true); });   // switched on or off while it is open
   }});
+
+  function paintList(b, list) {
+    const mine = new Set(App.mySites()), l = list.filter(x => mine.has(x.site) && (!x.deleted || hasDel())).sort((a, c) => (c.at || 0) - (a.at || 0)).slice(0, 60);
+    b.innerHTML = `<h3 class="sub-h">${esc(t('rn_recent'))}</h3>` + (l.length ? `<div class="card pad0 list r-list">${l.map(x => `<button type="button" class="li tap${x.deleted ? ' r-del' : ''}" data-x="${esc(x.id)}"><span class="l-ic ${x.deleted ? '' : 'brand'}">${icon(x.deleted ? 'trash' : 'raingauge')}</span><span class="l-main"><b>${esc(App.siteName(x.site))}</b><small>${esc(nameOf(x))} · ${esc(whenOf(x))}</small></span><b class="num r-v">${esc(mmText(x.mm))}</b></button>`).join('')}</div>` : `<p class="muted">${esc(t('rn_noRecent'))}</p>`);
+    $$('[data-x]', b).forEach(e => e.onclick = () => { const x = l.find(y => y.id === e.dataset.x); const s = sheet({title: App.siteName(x.site), sub: PC.dayLabel(x.d), body: x.deleted ? goneHtml(x) : dayHtml(x)}); if (!x.deleted) wireDay(s.el, [x], () => s.close()); });
+  }
 
   // ---------- the card on the home page ----------
   // nothing at all for someone who is not switched on. cb is called when it has to be drawn again
   function homeCard(cb) {
     let list = null, un = null;
-    const start = () => { if (on() && !un) un = App.watch('rains', q(), l => { list = l; cb(); }); };
+    const start = () => { if (any() && !un) un = App.watch('rains', q(), l => { list = l; cb(); }); };
     App.onData(start);
     return () => {
-      if (!on()) return '';
-      const ids = App.mySites(), l = list || [], wet = ids.map(id => lastOf(l, id)).filter(x => x && !x.emptied && x.by === App.user.uid && x.d === DP.today()).pop();
+      if (!any()) return '';
+      const ids = App.mySites(), l = list || [], wet = !on() ? null : ids.map(id => lastOf(l, id)).filter(x => x && !x.emptied && x.by === App.user.uid && x.d === DP.today()).pop();
       const got = ids.filter(id => todayOf(l, id).length), one = ids.length === 1;
       const sub = !list ? '' : wet ? t('rn_homePour', {s: App.siteName(wet.site)}) : one ? (got.length ? t('rn_homeOne', {s: App.siteName(ids[0]), v: mmText(todayOf(l, ids[0]).reduce((a, x) => a + x.mm, 0))}) : t('rn_homeOneNot', {s: App.siteName(ids[0])})) : t('rn_homeMany', {a: got.length, b: ids.length});
-      return `<button class="r-home ${wet ? 'wet' : ''}" data-rain="${wet ? esc(wet.id) : ''}"><span class="ic">${icon(one && got.length && !wet ? 'check' : 'raingauge')}</span><span><b>${esc(t('nav_rain'))}</b><small>${esc(sub)}</small></span>${icon('chevR')}</button>`;
+      return `<button class="r-home ${wet ? 'wet' : ''}" data-rain="${wet ? esc(wet.id) : ''}"><span class="ic">${icon(one && got.length && !wet ? 'check' : 'raingauge')}</span><span><b>${esc(t(on() ? 'nav_rain' : 'rn_records'))}</b><small>${esc(sub)}</small></span>${icon('chevR')}</button>`;
     };
   }
   const wireHome = root => $$('[data-rain]', root).forEach(b => b.onclick = () => App.go('rain', {pour: b.dataset.rain}));
 
   // ---------- one garden's day: every reading, with who, when, photos, and changing it ----------
   function dayHtml(x) {
-    return `<div class="card r-rec" data-rec="${esc(x.id)}"><div class="row"><b class="r-mm num">${esc(mmText(x.mm))}</b><span class="grow"></span>${canEdit(x) ? `<button class="btn sm line" data-re>${icon('edit')}${esc(t('rn_change'))}</button>` : ''}</div>
+    return `<div class="card r-rec" data-rec="${esc(x.id)}"><div class="row"><b class="r-mm num">${esc(mmText(x.mm))}</b><span class="grow"></span>${canEdit(x) || canDel(x) ? `<span class="r-btns">${canEdit(x) ? `<button class="btn sm line" data-re>${icon('edit')}${esc(t('rn_change'))}</button>` : ''}${canDel(x) ? `<button class="btn sm line del" data-rd>${icon('trash')}${esc(t('delete'))}</button>` : ''}</span>` : ''}</div>
       <p>${esc(nameOf(x))} · ${esc(whenOf(x))}</p>
       <p class="muted sm">${esc(t(x.how === 'gps' ? 'rn_byGps' : 'rn_byHand'))} · ${esc(t(x.emptied ? 'rn_wasEmptied' : 'rn_notEmptied'))}${x.carry ? ' · ' + esc(t('rn_carry', {a: mmText(x.raw), b: mmText(x.carry)})) : ''}</p>
       ${PC.photos(x, {add: canEdit(x), del: canEdit(x), col: 'rains', id: x.id})}${videoHtml(x)}
-      ${(x.edits || []).length ? `<div class="r-ed">${x.edits.slice().sort((a, b) => b.at - a.at).map(e => `<small>${icon('history')}${esc(t('rn_editLine', {who: DP.uname(e.byName) || App.userName(e.by), t: fmt.dt(e.at), v: mmText(e.mm)}))}</small>`).join('')}</div>` : ''}</div>`;
+      ${(x.edits || []).length ? `<div class="r-ed">${x.edits.slice().sort((a, b) => b.at - a.at).map(e => `<small>${icon('history')}${esc(t('rn_editLine', {who: DP.uname(e.byName) || App.userName(e.by), t: fmt.dt(e.at), v: mmText(e.mm)}))}</small>`).join('')}</div>` : ''}${canEdit(x) || canDel(x) ? '' : `<div class="r-who">${icon('lock')}<span>${esc(t('rn_askBoth', {who: askWho()}))}</span></div>`}</div>`;
   }
-  const wireDay = (root, list, after) => list.forEach(x => { const c = root.querySelector(`[data-rec="${CSS.escape(x.id)}"]`); if (!c) return; PC.wirePhotos(c, x, {col: 'rains', id: x.id}); const b = $('[data-re]', c); if (b) b.onclick = () => edit(x, after); });
+  // a deleted reading: only the people who may delete see that it was there, and who took it away
+  const goneHtml = x => `<div class="card r-rec gone"><b class="r-mm num">${esc(mmText(x.mm))}</b><p>${esc(nameOf(x))} · ${esc(whenOf(x))}</p><div class="r-ed"><small>${icon('trash')}${esc(t('rn_gone', {who: App.userName(x.deletedBy), t: fmt.dt(x.deletedAt)}))}</small></div></div>`;
+  const wireDay = (root, list, after) => list.forEach(x => { const c = root.querySelector(`[data-rec="${CSS.escape(x.id)}"]`); if (!c) return; PC.wirePhotos(c, x, {col: 'rains', id: x.id}); const b = $('[data-re]', c); if (b) b.onclick = () => edit(x, after); const d = $('[data-rd]', c); if (d) d.onclick = () => remove(x, after); });
 
   // a notice opened by a manager (this app has no 天气 page): one garden's readings of that day. It stays up to date, so photos
   // that are still on their way show by themselves. sd = garden_day
   function daySheet(sd) {
     const i = String(sd).lastIndexOf('_'), site = sd.slice(0, i), d = sd.slice(i + 1); if (i < 1 || !/^\d{4}-\d\d-\d\d$/.test(d) || !App.mySites().includes(site)) return;
-    let l = null, was = '', un = null;
+    let l = null, gone = [], was = '', un = null;
     const s = sheet({title: fmt.day(d), sub: App.siteName(site), body: `<div class="w-sub"><h4>${esc(t('rn_gauge'))}</h4></div><div data-rd><div class="loading"><div class="spin"></div></div></div>`, onClose: () => un && un()});
     s.el.tabIndex = -1; s.el.focus();   // no ring on the close button when it opens by itself
-    const draw = () => { const b = s.q('[data-rd]'); if (!b || !l) return; const h = l.length ? l.map(dayHtml).join('') : `<p class="sub">${esc(t('rn_dayNone'))}</p>`; if (h === was) return; was = h; b.innerHTML = h; wireDay(b, l, () => s.close()); };
-    un = DPStore.watch('rains', x => { l = live(x); draw(); }, {where: [['sd', '==', sd]]}, () => { l = l || []; draw(); });
+    const draw = () => { const b = s.q('[data-rd]'); if (!b || !l) return; const h = (l.length ? l.map(dayHtml).join('') : `<p class="sub">${esc(t('rn_dayNone'))}</p>`) + gone.map(goneHtml).join(''); if (h === was) return; was = h; b.innerHTML = h; wireDay(b, l, () => s.close()); };
+    un = DPStore.watch('rains', x => { l = live(x); gone = hasDel() ? x.filter(y => y.deleted) : []; draw(); }, {where: [['sd', '==', sd]]}, () => { l = l || []; draw(); });
     return s;
   }
 
-  window.DPRainLog = {on, daySheet, open, edit, homeCard, wireHome, dayHtml, wireDay, mmText, live, canEdit, nameOf, find, _: {gauge}};
+  window.DPRainLog = {on, daySheet, open, edit, homeCard, wireHome, dayHtml, goneHtml, wireDay, mmText, live, canEdit, canDel, hasDel, nameOf, find, _: {gauge}};
 })();

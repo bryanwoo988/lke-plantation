@@ -387,7 +387,7 @@ module.exports = ({db, FieldValue, getMessaging}) => {
   // Kept on the phone without a signal: the notice goes out when it arrives and says when the gauge was read (rat).
   async function onRain(id, a) {
     if (!a || a.deleted || !a.site || typeof a.mm !== 'number') return;
-    const c = await ctx(), d = {s: siteName(c, a.site), mm: a.mm, rat: a.at || Date.now(), ...(a.nPh > 0 ? {ph: +a.nPh} : {}), ...(a.nVd ? {vd: 1} : {})};
+    const c = await ctx(), ph = Object.keys(a.photos || {}).length, d = {s: siteName(c, a.site), mm: a.mm, rat: a.at || Date.now(), ...(ph ? {ph} : {}), ...(a.video ? {vd: 1} : {})};   // the photos are in the record from the start, their files arrive a little later
     // management opens the day on the 天气 page; the workers app has no such page and shows that day's readings by themselves
     return deliver('rainNew', [...managersOf(c, [a.site]), ...mgmt(c)], u => ({...d, ...(MGMT.includes(u.role) ? {page: 'weather', params: {site: a.site, day: a.d}} : {page: 'home', params: {rain: a.site + '_' + a.d}})}), {c, from: a.by, fromName: a.byName, key: `rn_${id}`});
   }
