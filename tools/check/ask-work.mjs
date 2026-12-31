@@ -32,7 +32,7 @@ for (const [uid, L] of [['u_demo_w1', WORKER], ['u_demo_m1', MANAGER]]) {
     const miss = []; if (r.st !== 'done') miss.push('state ' + r.st + ' ' + r.text); if (want && !calls.some(c => c.name === want)) miss.push('lookup ' + calls.map(c => c.name)); else { const x = f(r); if (x) miss.push(x); }
     const text = String(r.text || '').replace(/\*/g, ''); if (REAL && text === await p.evaluate(() => DP.t('ask_below'))) miss.push('no sentence');
     if (REAL && !r.no && !SCRIPT[lang].test(text)) miss.push('not in ' + lang); if (!/^zh/.test(lang) && /[\u4e00-\u9fff]/.test(text.replace(/示范园|[A-Z] 区|鸡粪|杀菌剂|杀虫剂/g, ''))) miss.push('Chinese in it');
-    if ((uid === 'u_demo_w1' && /Budi|Santoso/.test(text + r.html) && k !== 'other' && k !== 'phone' && r.facts.some(x => JSON.stringify(x).includes('Budi'))) miss.push('names another worker');
+    if (uid === 'u_demo_w1' && /Budi|Santoso/.test(text + r.html) && k !== 'other' && k !== 'phone' && r.facts.some(x => JSON.stringify(x).includes('Budi'))) miss.push('names another worker');
     if (miss.length) bad++; console.log(`${miss.length ? 'CHECK' : 'OK   '} ${uid.slice(7)} ${k} ${q}\n      ${calls.map(c => c.name + ' ' + JSON.stringify(c.args || {}).slice(0, 200) + (c.no ? ' NO ' + c.no : '')).join(' | ')}\n      → ${text}${r.also ? ' (also ' + r.also + ')' : ''}${miss.length ? '\n      !! ' + miss.join('; ') : ''}`);
   }
   await p.close();

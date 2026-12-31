@@ -127,7 +127,7 @@ function named(k, q, c, gardens, before) {
   if (k.name === 'measure') set('item', c.measures); if (k.name === 'tasks') set('type', c.types);
   if (k.name === 'usage' && a.item && !a.kind) { const low2 = String(a.item).toLowerCase(), v = c.stockKinds.find(x => x.split(' = ').some(w => w.toLowerCase() === low2)); if (v) { a.kind = v.split(' = ')[0]; delete a.item; } }
   // which block, asked in any language; and "me" only when the person speaks of themselves
-  const blk = /区块|區塊|哪[一个個]*[区區]|block|blok|ကွက်|\blô\b|แปลง|ប្លុក|ব্লক|ब्लक/i.test(q);
+  const blk = /区块|區塊|哪[一个個]*[区區]|block|blok|ကွက်|(?<!\p{L})lô(?!\p{L})|แปลง|ប្លុក|ব্লক|ब्लक/iu.test(q);
   if (blk && k.name === 'last_work') a.by = 'block'; if (blk && k.name === 'yield' && a.by === 'site') a.by = 'block';
   if (a.person === 'me' && !/我|\b(I|me|my|mine|saya|aku|tôi|em)\b|ကျွန်|ကျနော်|ကျမ|ငါ|ฉัน|ผม|หนู|ខ្ញុំ|আমি|আমার|আমাকে|मेरो|मेरा|मेरी|मैले|मलाई|म /i.test(q)) { delete a.person; if (a.by === 'person' && k.name === 'tasks') a.by = 'list'; }
   // a garden that nobody spoke of, now or in the questions before: the AI made it up, so all gardens are meant
@@ -139,7 +139,7 @@ function named(k, q, c, gardens, before) {
     let rest = q; const got = gardens.slice().sort((x, y) => y.name.length - x.name.length).filter(g => { const i = g.name.length > 1 ? rest.toLowerCase().indexOf(g.name.toLowerCase()) : -1; if (i >= 0) { rest = rest.slice(0, i) + ' ' + rest.slice(i + g.name.length); return true; } return new RegExp('(^|[^A-Za-z])' + g.id + '(?![A-Za-z])').test(rest); });
     if (got.length) a.sites = got.map(g => g.id);
   }
-  if (k.name === 'last_work' && a.by === 'block' && !/区块|區塊|block|blok|最久|longest|paling lama/i.test(q)) delete a.by;
+  if (k.name === 'last_work' && a.by === 'block' && !blk && !/最久|longest|paling lama/i.test(q)) delete a.by;
   if (k.name === 'yield' && !a.tree && /几天|多少天|幾天|多少日|how many days|berapa hari/i.test(q)) { a.season = a.season || 'this'; a.by = 'total'; delete a.from; delete a.to; }   // days since tying started
 }
 // a day in an earlier year although nobody named a year: the latest one that has begun is meant ("in November" asked in December)
@@ -252,7 +252,7 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     if (!calls.length) return {...base, calls: [{name: 'cannot', args: {why: 'unclear', say: ''}}]};
     if (calls.length === 1 && calls[0].name === 'tasks' && calls[0].args.status === 'open' && !/没|未|還|还|沒|剩|open|not |unfinished|left|belum|baki|chưa|còn|ยัง|ค้าง|မပြီး|သေး|មិនទាន់|នៅសល់|বাকি|হয়নি|বাকী|बाँकी|भएको छैन/i.test(q)) calls[0].args.status = 'any';   // "what work is there today" = all of it
     const said = q + ' ' + past(d.hist).map(h => h.q).join(' ');
-    for (const k of calls) { if (k.args.period === 'last_month' && /sebulan/i.test(q)) k.args.period = 'past_30_days'; dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim|\bvụ\b|ฤดู|រដូវ|ရာသီ(?!ဥတု)|মৌসুম|सिजन/i.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c, w.L.sites, past(d.hist).map(h => h.q + ' ' + h.did + ' ' + h.a).join(' ')); }
+    for (const k of calls) { if (k.args.period === 'last_month' && /sebulan/i.test(q)) k.args.period = 'past_30_days'; dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim|(?<!\p{L})vụ(?!\p{L})|ฤดู|រដូវ|ရာသီ(?!ဥတု)|মৌসুম|सिजन/iu.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c, w.L.sites, past(d.hist).map(h => h.q + ' ' + h.did + ' ' + h.a).join(' ')); }
     const out = []; for (const k of calls) out.push(await scope(k, w, q) ? check(k, w) : {name: k.name, no: 'perm'});
     return {...base, calls: out};
   }
