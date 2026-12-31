@@ -273,7 +273,7 @@
       const s = sheet({title: fmt.day(d), sub: App.siteName(site), body: `<div class="w-sub">${k('real', '', false)}<h4>${esc(t('rn_gauge'))}</h4></div>
         ${own.length ? own.map(RL().dayHtml).join('') : `<p class="sub">${esc(d === today() ? t('w_todayBlank') : g ? t('w_blankDay') : t('w_noneThatDay') + (RL().on() ? ' ' + t('w_addEarlier') : ''))}</p>`}
         ${gone.map(RL().goneHtml).join('')}
-        ${RL().on() && !own.length ? `<button class="btn soft block" data-add>${icon('raingauge')}${esc(t('w_addDay'))}</button>` : ''}
+        ${RL().on() && !own.length ? `<button class="btn soft block" data-add>${icon('raingauge')}${esc(t(d === today() ? 'nav_rain' : 'w_addDay'))}</button>` : ''}
         <div class="w-sub mt">${k('est', '', false)}<h4>${esc(t('w_kindEst'))}</h4></div>
         ${e ? PC.kv([[t('rn_rain'), esc(mm(e.r))], [t('w_tHi'), deg(e.hi)], [t('w_tLo'), deg(e.lo)], [t('w_from'), esc(e.k === 'b' ? t('w_srcTmp') : t('w_srcEra'))]]) : `<p class="sub">${esc(t(d === today() ? 'w_todayLater' : 'w_noEst'))}</p>`}`});
       RL().wireDay(s.el, own, () => s.close());
