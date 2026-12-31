@@ -1,0 +1,2 @@
+workers small zh-Hans: 284 buttons pressed
+#settings-measure covered: "各语言名称" covered by .sendbar | "删除" covered by .sendbar
