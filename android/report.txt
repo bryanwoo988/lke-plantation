@@ -1,0 +1,6 @@
+workers #yield-my: sticks out "နှစ်အလိုက် ခူးပြီး" 41px
+workers #yield-km: sticks out "បានបេះ តាមឆ្នាំ" 80px
+workers #yield-vi: sticks out "Đã thu hoạch theo năm" 34px
+workers #yield-id: sticks out "Dipanen per tahun" 94px
+workers #yield-bn: sticks out "বছর অনুযায়ী তোলা" 6px
+workers #yield-ne: sticks out "वर्ष अनुसार टिपिएको" 22px
