@@ -52,6 +52,8 @@ if (!process.env.LIB) {
     const r = await put(p, q), calls = await p.evaluate(() => window.__calls || []);
     const names = calls.map(c => c.name), okName = want.length > 1 && want[0] !== 'cannot' ? want.every(w => names.includes(w)) : names.some(n => want.includes(n)), c = calls.find(c => want.includes(c.name)) || calls[0] || {args: {}}, miss = okName ? same(args, c.args || {}) : [`lookup: want ${want}, got ${names}`];
     if (r.st !== 'done') miss.push('state ' + r.st + ' ' + r.text); if (!r.cannot && !r.no && r.text === '查到了，看下面。') miss.push('no sentence');
+    const plain = r.text.replace(/示范园|[A-Z] 区|肥|[\u4e00-\u9fff ]*?(?=\*\*)/g, m => /示范园|区/.test(m) ? '' : m), han = (plain.match(/[\u4e00-\u9fff]/g) || []).length;
+    if (/^[es]\d/.test(id) && han > 6) miss.push('answered in Chinese'); if (/Excel|下载|导出/.test(r.text)) miss.push('talks about the file'); if (/您|任务/.test(r.text)) miss.push('您 / 任务');
     if (miss.length) bad++; out.push({id, q, miss, calls, ...r});
     console.log(`${miss.length ? 'CHECK' : 'OK   '} ${id} ${q}\n      ${calls.map(c => c.name + ' ' + JSON.stringify(c.args || {}).slice(0, 220) + (c.no ? ' NO ' + c.no : '')).join(' | ')}\n      → ${r.text}${r.instead ? '  [' + r.instead + ']' : ''}${miss.length ? '\n      !! ' + miss.join('; ') : ''}${!REAL || process.env.SHOW ? '\n      ' + r.html : ''}`);
   }

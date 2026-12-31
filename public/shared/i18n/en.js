@@ -191,7 +191,7 @@ DP.words("en", {
 "ask_records": "Latest records",
 "ask_short": "Ask",
 "ask_span": "{a} to {b}",
-"ask_sub": "Reads the system only, changes nothing",
+"ask_sub": "Only reads, changes nothing",
 "ask_swAsk": "Ask",
 "ask_swData": "Get data",
 "ask_swI": "What this switch does",

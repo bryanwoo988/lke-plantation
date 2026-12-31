@@ -191,7 +191,7 @@ DP.words("ms", {
 "ask_records": "Rekod terkini",
 "ask_short": "Tanya",
 "ask_span": "{a} hingga {b}",
-"ask_sub": "Hanya membaca data sistem, tidak mengubah apa-apa",
+"ask_sub": "Hanya membaca, tidak mengubah",
 "ask_swAsk": "Tanya",
 "ask_swData": "Ambil data",
 "ask_swI": "Apa fungsi suis ini",

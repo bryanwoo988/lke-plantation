@@ -1,7 +1,7 @@
 # 「问我」 (1.6.0): key, en, zh-Hans, ms
 ask_name	Ask me anything	问我	Tanya saya
 ask_short	Ask	问我	Tanya
-ask_sub	Reads the system only, changes nothing	只看系统里的资料，不会改动	Hanya membaca data sistem, tidak mengubah apa-apa
+ask_sub	Only reads, changes nothing	只看系统里的资料，不会改动	Hanya membaca, tidak mengubah
 ask_clear	Clear	清空	Kosongkan
 ask_ph	Type your question	打字问我	Taip soalan anda
 ask_offPh	No internet	没有网络	Tiada internet

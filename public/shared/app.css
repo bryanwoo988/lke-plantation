@@ -2287,12 +2287,12 @@ dialog.tagcam [hidden]{display:none!important}
 .qa-pill{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 15px 0 8px;border-radius:21px;background:var(--brand,#013f30);color:#fff;font-weight:800;font-size:14.5px;white-space:nowrap;box-shadow:0 4px 14px rgba(1,63,48,.28);flex:none;transition:transform .12s}
 .qa-pill:active{transform:scale(.96)}.qa-pill .bot{width:29px;height:29px}.qa-pill.on{box-shadow:0 0 0 3px var(--hi,#ffd600)}.qa-pill .sm{display:none}
 :root[data-theme=dark] .qa-pill{background:#0c5a45}
-@media (max-width:699px){.qa-pill{padding:0 13px 0 7px;gap:6px}.qa-pill .lg{display:none}.qa-pill .sm{display:inline}}
-@media (max-width:360px){.qa-pill{padding:0 6px}.qa-pill .sm{display:none}}
+@media (max-width:699px){.qa-pill{padding:0 13px 0 7px;gap:6px}.qa-pill .lg{display:none}.qa-pill .sm{display:inline}.top>.brand{gap:8px}.top>.brand b{font-size:14.5px}.top-act{gap:5px}}
+@media (max-width:374px){.qa-pill{padding:0 6px}.qa-pill .sm,.qa-h small{display:none}.qa-k3{gap:5px}.qa-k3 div{padding:8px 7px}.qa-k3 b{font-size:19px}.qa-k3 small{font-size:11px}}
 .bot{display:block;flex:none;user-select:none;-webkit-user-drag:none}
 .qa-side{position:fixed;z-index:800;top:calc(76px + env(safe-area-inset-top,0px));right:20px;bottom:20px;width:432px;max-width:calc(100vw - 40px);background:var(--surface);border-radius:24px;box-shadow:0 24px 70px rgba(10,30,20,.28),0 0 0 1px var(--line);display:flex;flex-direction:column;overflow:hidden}
-@media (min-width:1280px){.qa-open .main{padding-right:452px}.qa-open .top{margin-right:-452px}}
-dialog.qa{height:calc(100dvh - 34px - var(--kb,0px));max-height:none!important;margin-bottom:var(--kb,0px);display:flex;flex-direction:column;padding:0;overflow:hidden}dialog.qa:not([open]){display:none}
+@media (min-width:1440px){.qa-open .main{padding-right:452px}.qa-open .top{margin-right:-452px}}
+dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!important;margin-bottom:var(--kb,0px);display:flex;flex-direction:column;padding:0;overflow:hidden}dialog.qa:not([open]){display:none}
 .qa-h{display:flex;align-items:center;gap:11px;padding:14px 14px 12px 18px;border-bottom:1px solid var(--line);flex:none}
 .qa-h .bot{width:42px;height:42px}.qa-h>div{flex:1;min-width:0}.qa-h b{display:block;font-size:18px;font-weight:800;line-height:1.25}.qa-h small{display:block;color:var(--ink-3);font-weight:600;font-size:12.5px;margin-top:1px;line-height:1.35}
 .qa-h button{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);flex:none}.qa-h button.clr{width:auto;padding:0 13px;font-weight:800;font-size:14px;background:var(--surface-2);height:38px}.qa-h button[hidden]{display:none}
