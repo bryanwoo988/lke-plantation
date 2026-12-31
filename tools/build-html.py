@@ -8,7 +8,8 @@ VER = re.search(r"APP_VERSION = '([^']+)'", open(os.path.join(ROOT, 'shared/conf
 VENDOR = ['vendor/leaflet.js', 'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js',
           'vendor/firebase-firestore-compat.js', 'vendor/firebase-storage-compat.js', 'vendor/firebase-messaging-compat.js']
 CORE = ['config.js', 'core.js', 'ui.js', 'store.js', 'photos.js', 'logic.js', 'notif-kinds.js', 'trees.js', 'map.js', 'excel.js', 'geo.js', 'app-base.js']
-PAGES = ['common', 'treetag', 'annotate', 'taskops', 'mats', 'problems', 'trees', 'tasks', 'work', 'reports', 'dash', 'people', 'ops', 'news', 'dm', 'admin', 'home', 'exports']
+PAGES = ['common', 'treetag', 'annotate', 'taskops', 'mats', 'problems', 'trees', 'tasks', 'work', 'reports', 'dash', 'people', 'ops', 'news', 'dm', 'admin', 'rain', 'home', 'exports']
+MGMT_PAGES = ['rainmath.js', 'pages/weather.js']   # only the management app shows the 天气 page
 AFTER = ['changelog.js', 'demo.js', 'push.js']
 APPS = {
   'management': dict(title='LKE · Management', color='#013f30'),
@@ -20,7 +21,7 @@ SPL = [(1320, 2868, 440, 956, 3), (1290, 2796, 430, 932, 3), (1284, 2778, 428, 9
        (2048, 2732, 1024, 1366, 2), (1668, 2388, 834, 1194, 2), (1640, 2360, 820, 1180, 2), (1536, 2048, 768, 1024, 2)]
 SPLASH_LINKS = '\n'.join('<link rel="apple-touch-startup-image" media="(device-width: %dpx) and (device-height: %dpx) and (-webkit-device-pixel-ratio: %d) and (orientation: portrait)" href="../shared/splash/splash-%dx%d.png">' % (dw, dh, r, w, h) for w, h, dw, dh, r in SPL)
 for app, o in APPS.items():
-    shared = CORE[:1] + VENDOR + CORE[1:] + ['pages/%s.js' % p for p in PAGES]
+    shared = CORE[:1] + VENDOR + CORE[1:] + ['pages/%s.js' % p for p in PAGES] + (MGMT_PAGES if app == 'management' else [])
     # config.js first (Firebase settings), then vendor, then our code; app.js before app-base (it reads APP_CFG)
     # the workers app fetches exports.js when it is first used (pages/common.js); the list of versions is fetched
     # by both apps when the version page or the what's-new box needs it. Both stay in the offline store (SHELL).

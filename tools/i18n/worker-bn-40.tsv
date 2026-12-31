@@ -1,0 +1,71 @@
+nav_rain	বৃষ্টির পরিমাণ লিখুন
+rn_mm	মিমি
+rn_mmLong	বৃষ্টি, মিলিমিটারে
+rn_away	আপনার থেকে {n} মিটার দূরে
+rn_awayKm	আপনার থেকে {n} কিলোমিটার দূরে
+rn_media	ছবি বা ভিডিও
+rn_mediaHint	না দিলেও চলবে। ভিডিও সর্বোচ্চ {n} সেকেন্ড।
+rn_photo	ছবি তুলুন
+rn_video	ভিডিও করুন
+rn_fromPhone	ফোন থেকে বাছুন
+rn_fromComputer	কম্পিউটার থেকে বাছুন
+rn_videoLong	ভিডিও বেশি লম্বা। সর্বোচ্চ {n} সেকেন্ড।
+rn_looking	আপনি কোন বাগানে আছেন দেখা হচ্ছে…
+rn_lookingToo	GPS দিয়ে মিলিয়ে দেখা হচ্ছে…
+rn_pickSite	কোন বাগান?
+rn_gpsSays	GPS বলছে আপনি এখানে
+rn_youPicked	আপনি নিজে বেছেছেন
+rn_orPick	নিজেও বেছে নিতে পারেন
+rn_otherSite	বাগান বদলান
+rn_pick	বাছুন
+rn_already	আজ আগেই লেখা হয়েছে: {v}, {who}, {t}।
+rn_alreadyMore	পানি ফেলার পরে আবার বৃষ্টি হলে তবেই আবার লিখুন। দুটি সংখ্যা যোগ হবে।
+rn_fixThat	ওই সংখ্যা বদলান
+rn_last	গতবার: {t}, {v}
+rn_wasEmptied	পানি ফেলা হয়েছে
+rn_notEmptied	পানি এখনো ফেলা হয়নি
+rn_howMuch	পানি যে দাগে পৌঁছেছে সেই সংখ্যা লিখুন
+rn_zero	বৃষ্টি হয়নি, 0 লিখুন
+rn_whichDay	কোন দিন দেখা হয়েছে
+rn_whichTime	কয়টায়
+rn_noGps	GPS বুঝতে পারছে না আপনি কোন বাগানে। নিজে বেছে নিন।
+rn_todayMm	আজ {v}
+rn_notYet	আজ এখনো লেখা হয়নি
+rn_saved	সেভ হয়েছে, {v}
+rn_offline	এখন ইন্টারনেট নেই। এই ফোনে রাখা আছে, ইন্টারনেট এলে নিজে আপলোড হবে।
+rn_doNow	এখন এই দুটি কাজ করুন
+rn_pour	পানি ফেলে দিন
+rn_pourWhy	পানি থেকে গেলে পরের সংখ্যা বেশি আসবে।
+rn_back	আবার বসিয়ে দিন
+rn_backWhy	সোজা করে রাখুন, উপরে যেন পাতা না থাকে।
+rn_poured	ফেলেছি, আবার বসিয়েছি
+rn_later	একটু পরে ফেলব
+rn_thanks	হয়ে গেছে, ধন্যবাদ!
+rn_rain	বৃষ্টি
+rn_when	দেখার সময়
+rn_who	কে লিখেছেন
+rn_gauge	বৃষ্টি মাপার পাত্র
+rn_wrong	ভুল লিখেছি, বদলাব
+rn_another	অন্য বাগান লিখুন
+rn_home	হোমে ফিরে যান
+rn_needNumber	আগে সংখ্যা লিখুন।
+rn_tooMuch	সংখ্যা অনেক বেশি। পাত্রটা আবার দেখুন।
+rn_muchAsk	{v} অনেক বেশি বৃষ্টি। ঠিক আছে?
+rn_yesRight	হ্যাঁ, ঠিক আছে
+rn_notFuture	এই সময় এখনো আসেনি। দিন আর সময় দেখুন।
+rn_askPoured	গতবারের পানি কি ফেলা হয়েছিল?
+rn_askPouredText	{t}-এ ছিল {v}, পানি ফেলা হয়েছে এমন কথা কেউ লেখেননি।
+rn_noStill	না, এখনো ভেতরে ছিল
+rn_yesPoured	হ্যাঁ, ফেলা হয়েছে
+rn_delete	এই সংখ্যা মুছুন
+rn_deleteAsk	{t}-এর {v} মুছবেন?
+rn_editTitle	বৃষ্টির সংখ্যা বদলান
+rn_homePour	{s}: পানি এখনো ফেলা হয়নি
+rn_homeOne	{s}, আজ {v}
+rn_homeOneNot	{s}, আজ এখনো লেখা হয়নি
+rn_homeMany	আজ {b}টির মধ্যে {a}টি বাগান লেখা হয়েছে
+rn_change	বদলান
+rn_byGps	বাগান GPS দিয়ে চেনা
+rn_byHand	বাগান নিজে বাছা
+rn_carry	পাত্রে ছিল {a}, গতবারের {b} বাদ
+rn_editLine	{who} {t}-এ বদলেছেন, আগে ছিল {v}

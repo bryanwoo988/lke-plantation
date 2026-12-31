@@ -365,6 +365,12 @@ exports.expireVideos = onSchedule({schedule: 'every day 03:17', timeZone: 'Asia/
   const n = await require('./videos.js').expire(db, getStorage().bucket());
   if (n) console.log('videos expired', n);
 });
+// weather of each garden from Open-Meteo, kept in our own database (weather.js). Every hour: a round does only what is due
+// (forecast every 3 hours, ERA5 once a day, older years until all are in), so a failed round is made up an hour later
+exports.weatherTick = onSchedule({schedule: '7 * * * *', timeZone: 'Asia/Kuala_Lumpur', maxInstances: 1, timeoutSeconds: 540, memory: '256MiB'}, async () => {
+  const r = await require('./weather.js')({db}).run({ms: 400e3});
+  if (r.err) console.warn('weather', JSON.stringify(r)); else console.log('weather', JSON.stringify(r));
+});
 // a voice message whose file is up: make the copy every phone plays (voice.js); the phone's own file stays until then
 async function voiceFix(id, b, a, col = 'taskMsgs') {
   const v = a && a.voice;

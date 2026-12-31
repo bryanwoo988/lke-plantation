@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', '..'), dir = path.join(root, 'tools/i18n');
 const LANGS = ['my', 'id', 'vi', 'th', 'km', 'bn', 'ne'];
 // files the workers app never opens a page from
-const SKIP = new Set(['exports.js', 'admin.js', 'dash.js', 'changelog.js', 'demo.js']);
+const SKIP = new Set(['exports.js', 'admin.js', 'dash.js', 'changelog.js', 'demo.js', 'weather.js']);
 // words in shared files that only management or Super Admin can see
 const MGMT_ONLY = new Set([
   'x_plan', 'x_work',                     // tasks: Excel export menu (management only)

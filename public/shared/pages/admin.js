@@ -42,6 +42,7 @@
         general: () => `<div class="card stack">
           <label class="fieldrow"><span><b>${esc(t('seasonGap'))}</b><br><small class="muted">${esc(t('seasonGapHint'))}</small></span><span class="inwrap sm"><input type="number" min="14" max="240" name="seasonGapDays" value="${esc(S.seasonGapDays)}"><b class="post">${esc(t('days'))}</b></span></label>
           <label class="fieldrow"><span><b>${esc(t('farMetres'))}</b><br><small class="muted">${esc(t('farMetresHint'))}</small></span><span class="inwrap sm"><input type="number" min="5" max="500" name="farMetres" value="${esc(S.farMetres)}"><b class="post">m</b></span></label>
+          ${['rainDayMm', 'rainDayEst'].map(k => `<label class="fieldrow"><span><b>${esc(t(k))}</b><br><small class="muted">${esc(t(k + 'Hint'))}</small></span><span class="inwrap sm"><input type="number" min="0.1" max="50" step="0.1" name="${k}" value="${esc(S[k])}"><b class="post">${esc(t('rn_mm'))}</b></span></label>`).join('')}
           <label class="fieldrow"><span><b>${esc(t('autoDeduct'))}</b><br><small class="muted">${esc(t('autoDeductHint'))}</small></span><span class="switch"><input type="checkbox" name="autoDeduct" ${S.autoDeduct ? 'checked' : ''}><span></span></span></label>
           <label class="fieldrow"><span><b>${esc(t('managersAdd'))}</b><br><small class="muted">${esc(t('managersAddHint'))}</small></span><span class="switch"><input type="checkbox" name="managersCanAddWorkers" ${S.managersCanAddWorkers ? 'checked' : ''} ${App.user.role !== 'superadmin' ? 'disabled' : ''}><span></span></span></label>
           <div class="savebar"><button class="btn primary block" data-save>${esc(t('save'))}</button></div></div>`,
@@ -160,7 +161,7 @@
     }
     function wire(body) {
       const S = App.settings, on = (q, f) => $$(q, body).forEach(b => b.onclick = e => f(b, e));
-      on('[data-save]', () => saveS({seasonGapDays: +$('[name=seasonGapDays]', body).value || 60, farMetres: +$('[name=farMetres]', body).value || 30, autoDeduct: $('[name=autoDeduct]', body).checked, managersCanAddWorkers: $('[name=managersCanAddWorkers]', body).checked}));
+      on('[data-save]', () => saveS({seasonGapDays: +$('[name=seasonGapDays]', body).value || 60, farMetres: +$('[name=farMetres]', body).value || 30, rainDayMm: +$('[name=rainDayMm]', body).value || 1, rainDayEst: +$('[name=rainDayEst]', body).value || 1, autoDeduct: $('[name=autoDeduct]', body).checked, managersCanAddWorkers: $('[name=managersCanAddWorkers]', body).checked}));
       // gardens
       $$('[data-sn]', body).forEach(i => i.onchange = () => { const v = i.value.trim(); if (v) DPStore.set('sites', i.dataset.sn, {name: v}).then(() => { App.audit('siteEdit', i.dataset.sn, {name: v}); toast(t('saved')); }); });
       const reorder = (i, d) => { const l = App.sites.slice(); [l[i], l[i + d]] = [l[i + d], l[i]]; DPStore.setMany('sites', l.map((s, k) => ({id: s.id, data: {order: k}}))); };

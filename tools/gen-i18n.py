@@ -23,7 +23,7 @@ for k, (en, zh, ms) in master.items():
     langs['en'][k] = en; langs['zh-Hans'][k] = zh; langs['ms'][k] = ms
 import opencc
 cc = opencc.OpenCC('s2t')
-langs['zh-Hant'] = {k: cc.convert(v) for k, v in langs['zh-Hans'].items()}
+langs['zh-Hant'] = {k: cc.convert(v).replace('纔', '才') for k, v in langs['zh-Hans'].items()}
 WL = ['my', 'id', 'vi', 'th', 'km', 'bn', 'ne']
 for l in WL:
     langs[l] = {}

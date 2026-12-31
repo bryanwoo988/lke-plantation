@@ -1,0 +1,71 @@
+nav_rain	वर्षा भर्नुहोस्
+rn_mm	मिमि
+rn_mmLong	वर्षा, मिलिमिटरमा
+rn_away	तपाईंबाट {n} मिटर टाढा
+rn_awayKm	तपाईंबाट {n} किलोमिटर टाढा
+rn_media	फोटो वा भिडियो
+rn_mediaHint	नराखे पनि हुन्छ। भिडियो बढीमा {n} सेकेन्ड।
+rn_photo	फोटो खिच्नुहोस्
+rn_video	भिडियो खिच्नुहोस्
+rn_fromPhone	फोनबाट छान्नुहोस्
+rn_fromComputer	कम्प्युटरबाट छान्नुहोस्
+rn_videoLong	भिडियो धेरै लामो भयो। बढीमा {n} सेकेन्ड।
+rn_looking	तपाईं कुन बगैंचामा हुनुहुन्छ खोज्दै…
+rn_lookingToo	GPS ले जाँच्दै…
+rn_pickSite	कुन बगैंचा?
+rn_gpsSays	GPS ले तपाईं यहाँ भएको देखायो
+rn_youPicked	तपाईं आफैंले छान्नुभयो
+rn_orPick	आफैं छान्न पनि सक्नुहुन्छ
+rn_otherSite	बगैंचा बदल्नुहोस्
+rn_pick	छान्नुहोस्
+rn_already	आज पहिले नै भरिएको छ: {v}, {who}, {t}।
+rn_alreadyMore	पानी फालेपछि फेरि वर्षा भए मात्र फेरि भर्नुहोस्। दुवै अंक जोडिन्छन्।
+rn_fixThat	त्यो अंक बदल्नुहोस्
+rn_last	अघिल्लो पटक: {t}, {v}
+rn_wasEmptied	पानी फालियो
+rn_notEmptied	पानी अझै फालिएको छैन
+rn_howMuch	पानी जुन चिन्हसम्म पुग्छ त्यही अंक भर्नुहोस्
+rn_zero	वर्षा भएन, 0 भर्नुहोस्
+rn_whichDay	कुन दिन हेरेको
+rn_whichTime	कति बजे
+rn_noGps	GPS ले तपाईं कुन बगैंचामा हुनुहुन्छ थाहा पाएन। आफैं छान्नुहोस्।
+rn_todayMm	आज {v}
+rn_notYet	आज अझै भरिएको छैन
+rn_saved	सेभ भयो, {v}
+rn_offline	अहिले इन्टरनेट छैन। यो फोनमा राखिएको छ, पछि आफैं अपलोड हुन्छ।
+rn_doNow	अब यी दुई काम गर्नुहोस्
+rn_pour	पानी फाल्नुहोस्
+rn_pourWhy	पानी रह्यो भने अर्को पटकको अंक बढी आउँछ।
+rn_back	फेरि राख्नुहोस्
+rn_backWhy	सिधा राख्नुहोस्, माथि पात नहोस्।
+rn_poured	फालें र फेरि राखें
+rn_later	पछि फाल्छु
+rn_thanks	सकियो, धन्यवाद!
+rn_rain	वर्षा
+rn_when	हेरेको समय
+rn_who	कसले भर्‍यो
+rn_gauge	वर्षा नाप्ने भाँडो
+rn_wrong	गलत भरें, बदल्छु
+rn_another	अर्को बगैंचा भर्नुहोस्
+rn_home	गृहपृष्ठमा फर्कनुहोस्
+rn_needNumber	पहिले अंक भर्नुहोस्।
+rn_tooMuch	अंक धेरै ठूलो भयो। भाँडो फेरि हेर्नुहोस्।
+rn_muchAsk	{v} धेरै ठूलो वर्षा हो। ठीक हो?
+rn_yesRight	हो, ठीक छ
+rn_notFuture	यो समय अझै आएको छैन। दिन र समय हेर्नुहोस्।
+rn_askPoured	अघिल्लो पटकको पानी फालियो?
+rn_askPouredText	{t} मा {v} थियो, पानी फालेको कसैले लेखेको छैन।
+rn_noStill	होइन, अझै भित्रै थियो
+rn_yesPoured	हो, फालियो
+rn_delete	यो अंक मेटाउनुहोस्
+rn_deleteAsk	{t} को {v} मेटाउने?
+rn_editTitle	वर्षाको अंक बदल्नुहोस्
+rn_homePour	{s}: पानी अझै फालिएको छैन
+rn_homeOne	{s}, आज {v}
+rn_homeOneNot	{s}, आज अझै भरिएको छैन
+rn_homeMany	आज {b} मध्ये {a} बगैंचा भरियो
+rn_change	बदल्नुहोस्
+rn_byGps	बगैंचा GPS ले चिन्यो
+rn_byHand	बगैंचा आफैंले छानेको
+rn_carry	भाँडोमा {a}, अघिल्लो पटकको {b} घटाएर
+rn_editLine	{who} ले {t} मा बदल्नुभयो, पहिले {v} थियो

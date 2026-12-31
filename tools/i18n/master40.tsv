@@ -1,0 +1,72 @@
+# 填雨量
+nav_rain	Fill in rain	填雨量	Isi hujan
+rn_mm	mm	毫米	mm
+rn_mmLong	Rain in millimetres	雨量，毫米	Hujan dalam milimeter
+rn_away	{n} metres from you	离你 {n} 米	{n} meter dari anda
+rn_awayKm	{n} kilometres from you	离你 {n} 公里	{n} kilometer dari anda
+rn_media	Photo or video	照片或视频	Gambar atau video
+rn_mediaHint	You can leave this out. Video: {n} seconds at most.	不放也可以，视频最长 {n} 秒	Boleh dibiarkan kosong. Video paling lama {n} saat.
+rn_photo	Take photo	拍照	Ambil gambar
+rn_video	Take video	拍视频	Rakam video
+rn_fromPhone	Choose from phone	从手机选	Pilih dari telefon
+rn_fromComputer	Choose from this computer	从电脑选	Pilih dari komputer
+rn_videoLong	The video is too long. {n} seconds at most.	视频太长，最长 {n} 秒。	Video terlalu panjang. Paling lama {n} saat.
+rn_looking	Finding which site you are in…	正在看你在哪个园地…	Mencari anda di tapak mana…
+rn_lookingToo	Checking with GPS…	GPS 正在核对…	Menyemak dengan GPS…
+rn_pickSite	Which site?	哪个园地？	Tapak mana?
+rn_gpsSays	GPS found you here	GPS 认到你在这里	GPS mendapati anda di sini
+rn_youPicked	You picked this site	你自己选的	Anda yang memilih
+rn_orPick	You can also pick it yourself	也可以自己选	Boleh juga pilih sendiri
+rn_otherSite	Change site	换园地	Tukar tapak
+rn_pick	Pick	自己选	Pilih
+rn_already	Today is already filled in: {v}, {who}, {t}.	今天已经填过：{v}，{who}，{t}。	Hari ini sudah diisi: {v}, {who}, {t}.
+rn_alreadyMore	Fill in again only if it rained after the water was poured out. The two figures are added together.	水倒掉后又下雨，才再填一次，两次会加在一起。	Isi lagi hanya jika hujan turun selepas air dibuang. Kedua-dua angka akan dicampur.
+rn_fixThat	Change that one	改那个数字	Ubah angka itu
+rn_last	Last time: {t}, {v}	上一次：{t}，{v}	Kali terakhir: {t}, {v}
+rn_wasEmptied	Water poured out	水倒掉了	Air sudah dibuang
+rn_notEmptied	Water not poured out yet	水还没倒掉	Air belum dibuang
+rn_howMuch	Fill in the mark the water reaches	水到哪一格，就填多少	Isi angka pada paras air
+rn_zero	No rain, fill in 0	没有下雨，填 0	Tiada hujan, isi 0
+rn_whichDay	Which day was it read	哪一天看的	Hari dibaca
+rn_whichTime	What time	几点看的	Pukul berapa
+rn_noGps	GPS can't tell which site you are in. Please pick it yourself.	GPS 看不出你在哪个园地，请自己选。	GPS tidak dapat tahu anda di tapak mana. Sila pilih sendiri.
+rn_todayMm	Today {v}	今天 {v}	Hari ini {v}
+rn_notYet	Not filled in today	今天还没填	Belum diisi hari ini
+rn_saved	Saved, {v}	记好了，{v}	Disimpan, {v}
+rn_offline	No internet now. It is kept on this phone and goes up by itself.	现在没有网络，先存在手机里，有网络会自己上传。	Tiada internet sekarang. Disimpan dalam telefon ini dan akan dimuat naik sendiri.
+rn_doNow	Now please do these two things	现在请做这两件事	Sekarang sila buat dua perkara ini
+rn_pour	Pour the water out	把水倒掉	Buang air itu
+rn_pourWhy	If the water stays in, the next figure will be too high.	没倒掉，下次的数字就会算多。	Jika air tidak dibuang, angka seterusnya akan terlebih.
+rn_back	Put it back	装回去	Pasang semula
+rn_backWhy	Straight up, with no leaves over it.	放直，上面不要有树叶挡住。	Tegak lurus, tiada daun yang menutupnya.
+rn_poured	Poured out and put back	倒掉了，也装回去了	Sudah dibuang dan dipasang semula
+rn_later	I'll pour it out later	等一下才倒	Saya buang nanti
+rn_thanks	All done, thank you!	做完了，谢谢！	Selesai, terima kasih!
+rn_rain	Rain	雨量	Hujan
+rn_when	Read at	什么时候看的	Dibaca pada
+rn_who	Filled in by	谁填的	Diisi oleh
+rn_gauge	Rain gauge	雨量筒	Tolok hujan
+rn_wrong	Filled in wrongly, change it	填错了，改一改	Salah isi, ubah
+rn_another	Fill in another site	填另一个园地	Isi tapak lain
+rn_home	Back to home	回首页	Kembali ke laman utama
+rn_needNumber	Fill in the figure first.	先填数字。	Isi angka dahulu.
+rn_tooMuch	That is too much. Look at the gauge again.	数字太大了，再看一次雨量筒。	Angka terlalu besar. Lihat tolok sekali lagi.
+rn_muchAsk	{v} is a lot of rain. Is it right?	{v} 是很大的雨，看清楚了吗？	{v} ialah hujan yang sangat banyak. Betulkah?
+rn_yesRight	Yes, it is right	对，没有错	Ya, betul
+rn_notFuture	This time has not come yet. Check the day and the time.	这个时间还没到，看一下日期和时间。	Masa ini belum tiba. Semak hari dan masa.
+rn_askPoured	Was the water poured out last time?	上一次的水倒掉了吗？	Adakah air kali terakhir sudah dibuang?
+rn_askPouredText	{t} it showed {v}, and nobody has said yet that it was poured out.	{t} 是 {v}，还没有人写水倒掉了。	{t} menunjukkan {v}, dan belum ada yang menyatakan air dibuang.
+rn_noStill	No, it was still in	没倒，还在里面	Belum, masih ada di dalam
+rn_yesPoured	Yes, poured out	倒掉了	Ya, sudah dibuang
+rn_delete	Delete this figure	删除这个数字	Padam angka ini
+rn_deleteAsk	Delete {v} from {t}?	删除 {t} 的 {v}？	Padam {v} pada {t}?
+rn_editTitle	Change the figure	改雨量	Ubah angka hujan
+rn_homePour	{s}: the water is not poured out yet	{s} 的水还没倒掉	{s}: air belum dibuang
+rn_homeOne	{s}, today {v}	{s}，今天 {v}	{s}, hari ini {v}
+rn_homeOneNot	{s}, not filled in today	{s}，今天还没填	{s}, belum diisi hari ini
+rn_homeMany	Today {a} of {b} sites are filled in	今天 {b} 个园地填了 {a} 个	Hari ini {a} daripada {b} tapak sudah diisi
+rn_change	Change	改	Ubah
+rn_byGps	Site found by GPS	园地由 GPS 认到	Tapak dikenal pasti oleh GPS
+rn_byHand	Site picked by the person	园地是自己选的	Tapak dipilih sendiri
+rn_carry	the gauge showed {a}, less {b} left from last time	雨量筒是 {a}，减掉上次留下的 {b}	tolok menunjukkan {a}, tolak {b} baki kali terakhir
+rn_editLine	{who} changed it on {t}, it was {v}	{who} 在 {t} 改过，原来是 {v}	{who} mengubahnya pada {t}, sebelum ini {v}

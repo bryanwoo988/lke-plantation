@@ -1,0 +1,71 @@
+nav_rain	Điền lượng mưa
+rn_mm	mm
+rn_mmLong	Lượng mưa tính bằng milimét
+rn_away	Cách bạn {n} mét
+rn_awayKm	Cách bạn {n} kilômét
+rn_media	Ảnh hoặc video
+rn_mediaHint	Không cần cũng được. Video dài nhất {n} giây.
+rn_photo	Chụp ảnh
+rn_video	Quay video
+rn_fromPhone	Chọn từ điện thoại
+rn_fromComputer	Chọn từ máy tính
+rn_videoLong	Video dài quá. Dài nhất {n} giây.
+rn_looking	Đang tìm bạn ở vườn nào…
+rn_lookingToo	Đang kiểm tra bằng GPS…
+rn_pickSite	Vườn nào?
+rn_gpsSays	GPS thấy bạn ở đây
+rn_youPicked	Bạn tự chọn
+rn_orPick	Bạn cũng có thể tự chọn
+rn_otherSite	Đổi vườn
+rn_pick	Chọn
+rn_already	Hôm nay đã điền: {v}, {who}, {t}.
+rn_alreadyMore	Chỉ điền thêm nếu trời mưa sau khi đã đổ nước. Hai số sẽ được cộng lại.
+rn_fixThat	Sửa số đó
+rn_last	Lần trước: {t}, {v}
+rn_wasEmptied	Đã đổ nước
+rn_notEmptied	Chưa đổ nước
+rn_howMuch	Nước đến vạch nào thì điền số đó
+rn_zero	Không mưa, điền 0
+rn_whichDay	Đọc ngày nào
+rn_whichTime	Lúc mấy giờ
+rn_noGps	GPS không biết bạn ở vườn nào. Hãy tự chọn.
+rn_todayMm	Hôm nay {v}
+rn_notYet	Hôm nay chưa điền
+rn_saved	Đã lưu, {v}
+rn_offline	Hiện không có mạng. Đã lưu trong điện thoại và sẽ tự tải lên.
+rn_doNow	Bây giờ hãy làm hai việc này
+rn_pour	Đổ nước đi
+rn_pourWhy	Nếu không đổ, số lần sau sẽ bị cao hơn.
+rn_back	Lắp lại
+rn_backWhy	Đặt thẳng, không để lá che ở trên.
+rn_poured	Đã đổ và lắp lại
+rn_later	Lát nữa tôi đổ
+rn_thanks	Xong rồi, cảm ơn bạn!
+rn_rain	Lượng mưa
+rn_when	Đọc lúc
+rn_who	Người điền
+rn_gauge	Ống đo mưa
+rn_wrong	Điền sai, sửa lại
+rn_another	Điền vườn khác
+rn_home	Về trang chủ
+rn_needNumber	Hãy điền số trước.
+rn_tooMuch	Số lớn quá. Xem lại ống đo.
+rn_muchAsk	{v} là mưa rất nhiều. Đúng không?
+rn_yesRight	Đúng
+rn_notFuture	Giờ này chưa đến. Kiểm tra ngày và giờ.
+rn_askPoured	Nước lần trước đã đổ chưa?
+rn_askPouredText	{t} là {v}, và chưa ai ghi là đã đổ nước.
+rn_noStill	Chưa, vẫn còn trong đó
+rn_yesPoured	Rồi, đã đổ
+rn_delete	Xóa số này
+rn_deleteAsk	Xóa {v} của {t}?
+rn_editTitle	Sửa lượng mưa
+rn_homePour	{s}: chưa đổ nước
+rn_homeOne	{s}, hôm nay {v}
+rn_homeOneNot	{s}, hôm nay chưa điền
+rn_homeMany	Hôm nay đã điền {a} trên {b} vườn
+rn_change	Sửa
+rn_byGps	Vườn do GPS nhận ra
+rn_byHand	Vườn do người điền chọn
+rn_carry	ống đo là {a}, trừ {b} còn lại từ lần trước
+rn_editLine	{who} đã sửa lúc {t}, trước đó là {v}

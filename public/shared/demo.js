@@ -156,6 +156,14 @@
       ms.push({id: id('ms'), data: {site: b.data.site, block: b.id, date: d, values: {ph: out ? 4.9 : +(5.6 + rnd() * .8).toFixed(1), ec: +(.4 + rnd() * .5).toFixed(2)}, note: '', by: managerOf(b.data.site), at: at(d, 10)}});
     }
     await S().setMany('measurements', ms);
+    // ---- weather (made up, like everything here): 11 years as the server keeps them, 7 days ahead, and a rain gauge read since October ----
+    { const D = (y, m, d) => new Date(Date.UTC(y, m, d)), iso = x => x.toISOString().slice(0, 10), wetM = [.42, .33, .48, .6, .52, .4, .37, .42, .52, .66, .74, .66], yest = add(today, -1), era = add(today, -6);
+      const kept = {}; for (let y = Y - 10; y <= Y; y++) { const r = [], hi = [], lo = [], k = []; for (let i = 0; iso(D(y, 0, 1 + i)).startsWith(String(y)); i++) { const d = iso(D(y, 0, 1 + i)), w = rnd() < wetM[+d.slice(5, 7) - 1], v = w ? Math.round((rnd() ** 2 * 38 + 1) * 10) / 10 : Math.round(rnd() * 8) / 10; if (d > yest) { r.push(''); hi.push(''); lo.push(''); k.push('-'); continue; } r.push(v); hi.push(+(32.8 - Math.min(3.4, v * .12) + rnd() - .5).toFixed(1)); lo.push(+(23.6 - Math.min(.8, v * .03) + (rnd() - .5) * .8).toFixed(1)); k.push(d > era ? 'b' : 'e'); kept[d] = v; }
+        for (const s of SITES) await S().set('weatherYears', s.id + '_' + y, {site: s.id, y, r: r.join(','), hi: hi.join(','), lo: lo.join(','), k: k.join('')}); }
+      const c = [95, 80, 2, 1, 61, 95, 63], pr = [80, 65, 30, 15, 55, 75, 60], m = [14, 8, 1.5, 0, 6, 19, 9.5];
+      for (const s of SITES) await S().set('weather', s.id, {site: s.id, lat: s.lat, lng: s.lng, err: '', eraTo: era, fc: {at: Date.now() - 36e5, h0: today, hp: Array.from({length: 48}, (_, h) => h % 24 >= 15 && h % 24 < 18 ? 80 : h % 24 > 11 && h % 24 < 21 ? 55 : 12).join(','), days: c.map((x, i) => ({d: add(today, i), c: x, p: pr[i], mm: m[i], hi: [31, 31, 32, 33, 32, 31, 31][i], lo: [24, 24, 24, 23, 24, 24, 24][i]}))}});
+      const gs = [], who = {DA: USERS[3], DB: USERS[1], DC: USERS[7]}; for (const s of SITES) for (let d = add(today, -88); d <= (s.id === 'DB' ? yest : today); d = add(d, 1)) { if (rnd() < .06 && d !== today) continue; const v = kept[add(d, -1)] || 0, q = Math.max(0, Math.round((v < 1 ? 0 : v * (.6 + rnd() * .9)) * 2) / 2); gs.push({id: id('rn'), data: {site: s.id, d, sd: s.id + '_' + d, at: Math.min(at(d, 8), Date.now() - 6e5), mm: q, how: rnd() < .8 ? 'gps' : 'pick', gps: null, emptied: true, by: who[s.id].id, byName: who[s.id].name}}); }
+      await S().setMany('rains', gs); }
     // ---- announcements ----
     await S().add('announcements', {title: '', preset: 'safetyGear', text: '', sites: [], pin: true, by: me.uid, byName: me.name, at: Date.now() - 3 * 864e5});
     await S().add('announcements', {title: '星期五开会', preset: '', text: '早上 8 点在示范园 A 办公室。', sites: ['DA', 'DB'], pin: false, by: USERS[1].id, byName: USERS[1].name, at: Date.now() - 864e5});
