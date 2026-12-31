@@ -8,7 +8,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '21'}
+        with: {distribution: temurin, java-version: '25'}
       - run: |
           mkdir -p /tmp/rt && cd /tmp/rt && npm init -y >/dev/null && npm i --silent @firebase/rules-unit-testing firebase firebase-admin
           cp "$GITHUB_WORKSPACE/tools/check/rules-import.test.mjs" /tmp/rt/t.mjs
