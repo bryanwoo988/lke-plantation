@@ -1728,7 +1728,7 @@ dialog.nfsheet[open]{height:min(85vh,760px);height:min(85dvh,760px)}
 :root[data-theme=dark] .nfi-dot{background:var(--hi,var(--accent))}
 .chat .cm{transition:transform .12s ease,box-shadow .12s ease}
 .chat .cm.sel{transform:scale(1.02);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent),var(--shadow-lg)}
-dialog.nfsheet:focus,dialog.nfsheet:focus-visible{outline:none}
+dialog.nfsheet:focus,dialog.nfsheet:focus-visible,dialog.r-day:focus,dialog.r-day:focus-visible{outline:none}
 /* 1.4.54 talk: translation, voice */
 .chat .cm-tr{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;margin:-1px 0 0;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer}
 .chat .cm-tr svg{width:13px;height:13px}.chat .cm-tr[disabled]{opacity:.6;cursor:default}

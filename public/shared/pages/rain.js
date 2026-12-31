@@ -290,7 +290,7 @@
     const i = String(sd).lastIndexOf('_'), site = sd.slice(0, i), d = sd.slice(i + 1); if (i < 1 || !/^\d{4}-\d\d-\d\d$/.test(d) || !App.mySites().includes(site)) return;
     let l = null, gone = [], was = '', un = null;
     const s = sheet({title: fmt.day(d), sub: App.siteName(site), body: `<div class="w-sub"><h4>${esc(t('rn_gauge'))}</h4></div><div data-rd><div class="loading"><div class="spin"></div></div></div>`, onClose: () => un && un()});
-    s.el.tabIndex = -1; s.el.focus();   // no ring on the close button when it opens by itself
+    s.el.classList.add('r-day'); s.el.tabIndex = -1; s.el.focus();   // no ring on the close button when it opens by itself
     const draw = () => { const b = s.q('[data-rd]'); if (!b || !l) return; const h = (l.length ? l.map(dayHtml).join('') : `<p class="sub">${esc(t('rn_dayNone'))}</p>`) + gone.map(goneHtml).join(''); if (h === was) return; was = h; b.innerHTML = h; wireDay(b, l, () => s.close()); };
     un = DPStore.watch('rains', x => { l = live(x); gone = hasDel() ? x.filter(y => y.deleted) : []; draw(); }, {where: [['sd', '==', sd]]}, () => { l = l || []; draw(); });
     return s;

@@ -282,7 +282,7 @@
         <div class="w-sub mt">${k('est', '', false)}<h4>${esc(t('w_kindEst'))}</h4></div>
         ${e ? PC.kv([[t('rn_rain'), esc(mm(e.r))], [t('w_tHi'), deg(e.hi)], [t('w_tLo'), deg(e.lo)], [t('w_from'), esc(e.k === 'b' ? t('w_srcTmp') : t('w_srcEra'))]]) : `<p class="sub">${esc(t(d === today() ? 'w_todayLater' : 'w_noEst'))}</p>`}`; };
       let was = body();
-      const s = sheet({title: fmt.day(d), sub: App.siteName(site), body: was, onClose: () => { dayLive = null; }});
+      const s = sheet({title: fmt.day(d), sub: App.siteName(site), body: was, onClose: () => { dayLive = null; }}); s.el.classList.add('r-day'); s.el.tabIndex = -1; s.el.focus();   // no ring on the close button
       const wire = () => { RL().wireDay(s.el, own, () => s.close()); const a = s.q('[data-add]'); if (a) a.onclick = () => { s.close(); RL().open({site, d}); }; };
       wire();
       dayLive = m => { rm = m; const h = body(); if (h === was || !s.el.isConnected) return; was = h; s.q('.sh-b').innerHTML = h; wire(); };   // a photo that arrives, or a change, shows by itself
