@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.5.6', date: '2026-12-31', items: {
+    'zh-Hans': ["雨量记录：谁可以填、谁可以更改、谁可以删除，在「设定」的「填雨量」里一个一个开。一开始只有超级管理员有。", "刚填完 10 分钟内，可以改自己填的，这个可以关掉。改过和删除的记录，都写明是谁、什么时候。删除的只是不算进去，记录还留着。", "没有填的日子当作没有雨：从每个园第一次填的那天起，没有填就算 0 毫米，旁边写明「没有填，当作没有雨」。第一次填以前的日子还是用预估。", "填雨量时拍的照片，传上去以后系统会自己接到那条记录，不用等手机再打开。"],
+    'zh-Hant': ["雨量記錄：誰可以填、誰可以更改、誰可以刪除，在「設定」的「填雨量」裡一個一個開。一開始只有超級管理員有。", "剛填完 10 分鐘內，可以改自己填的，這個可以關掉。改過和刪除的記錄，都寫明是誰、什麼時候。刪除的只是不算進去，記錄還留著。", "沒有填的日子當作沒有雨：從每個園第一次填的那天起，沒有填就算 0 毫米，旁邊寫明「沒有填，當作沒有雨」。第一次填以前的日子還是用預估。", "填雨量時拍的照片，傳上去以後系統會自己接到那條記錄，不用等手機再開啟。"],
+    en: ["Rain records: choose person by person who can fill in, who can change and who can delete, under Fill in rain in Settings. At first only the Super Admin can.", "For 10 minutes after filling in, people can change their own figure; this can be switched off. Changed and deleted records say who did it and when. A deleted record is only left out of the count, it is still kept.", "A day nobody filled in counts as no rain: from a garden's first reading on it is 0 mm and marked \"Not filled in, counted as no rain\". Days before the first reading still use the estimate.", "A photo taken with a rain reading is now joined to the record by the system once it is uploaded, without waiting for the phone to be opened again."],
+    ms: ["Rekod hujan: pilih seorang demi seorang siapa boleh mengisi, siapa boleh mengubah dan siapa boleh memadam, di bawah Isi hujan dalam Tetapan. Pada mulanya hanya Super Admin boleh.", "Selama 10 minit selepas mengisi, orang boleh mengubah angka sendiri; ini boleh ditutup. Rekod yang diubah dan dipadam menyatakan siapa dan bila. Rekod yang dipadam hanya tidak dikira, ia masih disimpan.", "Hari yang tidak diisi dikira tiada hujan: mulai bacaan pertama sesebuah kebun ia 0 mm dan ditanda \"Tidak diisi, dikira tiada hujan\". Hari sebelum bacaan pertama masih menggunakan anggaran.", "Gambar yang diambil bersama bacaan hujan kini disambung ke rekod oleh sistem sebaik sahaja dimuat naik, tanpa menunggu telefon dibuka semula."],
+  }},
   {v: '1.5.5', date: '2026-12-31', items: {
     'zh-Hans': ["修正：填雨量时拍的照片和影片现在传得上去了。跟数字一样，只有在「设定」里打开了填雨量的人才能传。"],
     'zh-Hant': ["修正：填雨量時拍的照片和影片現在傳得上去了。跟數字一樣，只有在「設定」裏打開了填雨量的人才能傳。"],

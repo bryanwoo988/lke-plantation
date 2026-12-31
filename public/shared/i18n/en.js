@@ -1229,7 +1229,7 @@ DP.words("en", {
 "rp_delD": "Take away a whole rain record",
 "rp_editD": "Change the figure, date and time, and add or take away photos later",
 "rp_fillD": "Fill in the figure in the garden, with photos and a video if wanted",
-"rp_n": "{n} people",
+"rp_n": "On for {n}",
 "rp_own": "For 10 minutes after filling in, people can change their own",
 "rp_ownD": "A typing mistake can be put right at once. After 10 minutes only people with Change can do it.",
 "save": "Save",
