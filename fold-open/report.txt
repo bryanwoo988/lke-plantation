@@ -1,0 +1,12 @@
+management #dash-en: squeezed "Measure trees" 12 lines in 1px | squeezed "示范园 B · B 区 · 12 trees ·" 29 lines in 1px
+management #dash-zh-Hans: squeezed "示范园 B · B 区 · 12 棵树 · Ng" 4 lines in 70px
+management #dash-zh-Hant: squeezed "示范园 B · B 区 · 12 棵樹 · Ng" 4 lines in 70px
+workers #dash-en: squeezed "Measure trees" 12 lines in 1px | squeezed "示范园 B · B 区 · 12 trees ·" 29 lines in 1px
+workers #dash-zh-Hans: squeezed "示范园 B · B 区 · 12 棵树 · Ng" 4 lines in 70px
+workers #dash-my: squeezed "DB 61 · 示范园 B · 58 minut" 5 lines in 49px | squeezed "DA 23 · 示范园 A · yesterda" 5 lines in 49px | squeezed "DA 57 · 示范园 A · 3 days a" 5 lines in 49px
+workers #dash-km: squeezed "វាស់ដើម" 4 lines in 10px | squeezed "示范园 B · B 区 · 12 ដើម · N" 26 lines in 10px | squeezed "DB 61 · 示范园 B · 59 minut" 5 lines in 42px | squeezed "សត្វល្អិត" 3 lines in 42px | squeezed "DA 23 · 示范园 A · yesterda" 5 lines in 42px | squeezed "DA 57 · 示范园 A · 3 days a" 5 lines in 42px
+workers #dash-th: squeezed "示范园 B · B 区 · 12 ต้น · N" 5 lines in 62px
+workers #dash-vi: squeezed "示范园 B · B 区 · 12 cây · N" 9 lines in 31px
+workers #dash-id: squeezed "DB 40 · 示范园 B · 6 hari y" 3 lines in 76px
+workers #dash-bn: squeezed "DB 40 · 示范园 B · ৬ দিন আগ" 3 lines in 72px
+workers #dash-zh-Hant: squeezed "示范园 B · B 区 · 12 棵樹 · Ng" 4 lines in 70px
