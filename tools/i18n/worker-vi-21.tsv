@@ -1,0 +1,22 @@
+y_season	Các vụ
+y_seasonsAll	Các vụ của từng vườn
+y_seasonsOf	Từng vụ của {s}
+y_howRead	Cách đọc biểu đồ này
+y_infoRows	Mỗi hàng là một vườn (chọn một vườn để xem từng vụ của vườn đó). Các tháng chạy từ trái sang phải.
+y_infoTie	Phần màu nhạt có sọc là thời gian buộc trái: từ ngày đầu buộc trái đến ngày đầu thu hoạch.
+y_infoPick	Phần màu đậm là thời gian thu hoạch: từ ngày đầu thu hoạch đến ngày thu hoạch cuối cùng, khi vụ kết thúc.
+y_infoTap	Chạm vào một vụ để xem các ngày và số trái đã buộc và đã thu hoạch.
+y_infoGap	Vụ mới bắt đầu sau hơn {n} ngày không buộc trái và không thu hoạch. Thời gian chờ trái chín sau khi buộc không cắt vụ làm hai (tối đa 180 ngày).
+y_infoOnlyPick	Vụ chỉ có ghi chép thu hoạch (ví dụ sản lượng cũ được nhập vào) chỉ hiện phần màu đậm.
+y_infoColors	Mỗi màu là một vườn (trong một vườn, là một lô). Chạm vào tên dưới biểu đồ để chỉ xem cái đó.
+y_infoPie	Mỗi miếng là phần của một vườn (trong một vườn, của một lô). Chạm vào miếng hoặc tên để xem con số.
+y_keyTie	Buộc trái: ngày đầu buộc trái đến ngày đầu thu hoạch
+y_keyPick	Thu hoạch: ngày đầu thu hoạch đến ngày thu hoạch cuối cùng
+y_swipe	Vuốt sang trái hoặc phải để xem các tháng khác
+y_tieStart	Bắt đầu buộc trái
+y_pickStart	Bắt đầu thu hoạch
+y_pickEnd	Lần thu hoạch cuối
+y_noPickYet	Chưa thu hoạch
+y_noTieRec	Không có ghi chép buộc trái
+y_noSeasons	Không có vụ nào được ghi trong những năm này
+y_yr	{y}

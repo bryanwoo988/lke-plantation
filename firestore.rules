@@ -208,6 +208,11 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if false;
     }
+    // the days of tying and picking per garden, for the seasons: written only by the server (functions/yield.js)
+    match /seasonDays/{d} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
     match /siteDays/{d} {
       allow read: if signedIn();
       allow create: if signedIn();

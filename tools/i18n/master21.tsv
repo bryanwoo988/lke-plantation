@@ -1,0 +1,22 @@
+y_season	Seasons	季节	Musim
+y_seasonsAll	Seasons of each site	每个园地的季节	Musim setiap tapak
+y_seasonsOf	Every season of {s}	{s} 的每一季	Setiap musim di {s}
+y_howRead	How to read this chart	怎么看这张图	Cara membaca carta ini
+y_infoRows	Each row is a site (pick a site to see each of its seasons). Months run from left to right.	每一行是一个园地（选了一个园地，就是那个园地的每一季）。横的是月份。	Setiap baris ialah satu tapak (pilih satu tapak untuk melihat setiap musimnya). Bulan berjalan dari kiri ke kanan.
+y_infoTie	The light striped part is the tying time: from the first day of tying to the first day of picking.	浅色斜线是绑果期：从第一天绑果，到第一天采收。	Bahagian cerah berjalur ialah masa ikat buah: dari hari pertama ikat hingga hari pertama petik.
+y_infoPick	The dark part is the picking time: from the first day of picking to the last day of picking, when the season ends.	深色是采收期：从第一天采收，到最后一天采收，这一季就结束。	Bahagian gelap ialah masa petik: dari hari pertama petik hingga hari terakhir petik, apabila musim itu tamat.
+y_infoTap	Tap a season to see its days and how many fruit were tied and picked.	点一段，看那一季的日期、绑了多少、收了多少。	Tekan satu musim untuk melihat tarikhnya dan berapa biji yang diikat dan dipetik.
+y_infoGap	A new season starts after more than {n} days with no tying and no picking. The wait for the fruit to ripen after tying does not cut a season in two (up to 180 days).	绑果和采收都停了 {n} 天以上，才算下一季；绑果后等果熟的那段时间不会把一季切开（最多等 180 天）。	Musim baharu bermula selepas lebih {n} hari tanpa ikat dan tanpa petik. Masa menunggu buah masak selepas diikat tidak memotong musim kepada dua (hingga 180 hari).
+y_infoOnlyPick	A season with picking records only (such as past yield that was imported) shows the dark part only.	只有采收记录的季（例如导入的旧产量），只看得到深色那段。	Musim yang hanya ada rekod petik (seperti hasil lama yang diimport) hanya menunjukkan bahagian gelap.
+y_infoColors	Each colour is a site (in one site, a block). Tap a name under the chart to see it alone.	每个颜色是一个园地（选了园地，就是区块）。点图下面的名字，只看那一个。	Setiap warna ialah satu tapak (dalam satu tapak, satu blok). Tekan nama di bawah carta untuk melihatnya sahaja.
+y_infoPie	Each slice is the share of a site (in one site, of a block). Tap a slice or a name to see its number.	每一片是一个园地占多少（选了园地，就是区块）。点一片或名字，看它的数字。	Setiap potongan ialah bahagian satu tapak (dalam satu tapak, satu blok). Tekan potongan atau nama untuk melihat nombornya.
+y_keyTie	Tying: first day of tying to first day of picking	绑果期：第一天绑果到第一天采收	Ikat buah: hari pertama ikat hingga hari pertama petik
+y_keyPick	Picking: first day of picking to last day of picking	采收期：第一天采收到最后一天采收	Petik: hari pertama petik hingga hari terakhir petik
+y_swipe	Swipe left or right to see other months	左右滑动看其他月份	Leret ke kiri atau ke kanan untuk melihat bulan lain
+y_tieStart	Tying began	开始绑果	Mula ikat
+y_pickStart	Picking began	开始采收	Mula petik
+y_pickEnd	Last picking	最后采收	Petik terakhir
+y_noPickYet	Not picked yet	还没有采收	Belum dipetik
+y_noTieRec	No tying records	没有绑果记录	Tiada rekod ikat
+y_noSeasons	No seasons were recorded in these years	这几年没有季节记录	Tiada musim direkodkan pada tahun-tahun ini
+y_yr	{y}	{y} 年	{y}

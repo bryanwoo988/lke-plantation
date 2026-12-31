@@ -2024,6 +2024,37 @@ button.ptree:focus-visible,.tchip:focus-visible{outline:3px solid var(--accent);
 .ych{justify-content:space-between}
 .ych .seg .i{width:17px;height:17px}
 .ychart{min-height:120px;user-select:none;-webkit-user-select:none}
+.yz-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.yz-i{width:36px;height:36px;border-radius:11px;background:var(--surface-2);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.yz-i.on{background:var(--info-soft);color:var(--info-ink)}.yz-i .i{width:19px;height:19px}
+.yz-info{background:var(--info-soft);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.55}
+.yz-info>b{display:block;margin-bottom:4px;color:var(--info-ink)}.yz-info ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.yz-info li .yz-k{margin-right:2px}
+/* the season chart: hatched light = tying, solid dark = picking, in one hue that no garden colour uses */
+:root{--ysz-tie:#c99a1e;--ysz-tie-bg:#fbf1d6;--ysz-pick:#8a5a12}
+:root[data-theme=dark]{--ysz-tie:#e3b847;--ysz-tie-bg:#3a2f10;--ysz-pick:#e3b847}
+.yz-wrap{display:flex;align-items:flex-start;position:relative}.yz-names{flex:none}
+.yz-scroll{overflow-x:auto;flex:1;min-width:0;padding-bottom:6px;border-left:1px solid var(--line-2);-webkit-overflow-scrolling:touch}
+.yz-in{position:relative}
+.ychart .yz-m{font-size:11px;fill:var(--ink-3);font-weight:600}.ychart .yz-y{font-size:13px;font-weight:800;fill:var(--ink)}
+.ychart .yz-yr{stroke:var(--line-2)}.ychart .yz-row{stroke:var(--line)}.ychart .yz-band{fill:var(--surface-2);opacity:.55}
+.ychart .yz-n{font-size:13px;font-weight:700;fill:var(--ink)}
+.ychart .yz-dt{font-size:10px;font-weight:700;fill:var(--ink-2)}
+.ychart .yz-d{font-size:12.5px;font-weight:800;fill:var(--ink)}.ychart .yz-ds{font-size:11px;fill:var(--ink-3);font-weight:600}
+.ychart .yz-on{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3}
+.ychart .ytap{cursor:pointer}
+.yz-tip{position:absolute;background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:12px;padding:10px 38px 10px 12px;display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--ink-2);min-width:230px;max-width:290px;z-index:2}
+.yz-tip b{color:var(--ink);font-size:13px}.yz-tip .yz-x{position:absolute;top:4px;right:4px}
+.yz-tip.below{position:relative;margin-top:8px;max-width:none}
+.yz-swipe{display:block;margin-top:6px}
+.yz-empty{padding:28px 6px;text-align:center}
+.yz-leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.yz-leg span{display:inline-flex;align-items:center;gap:7px}
+.yz-k{display:inline-block;width:26px;height:12px;border-radius:5px;flex:none;vertical-align:-1px}
+.yz-k.tie{background:repeating-linear-gradient(45deg,var(--ysz-tie) 0 2.4px,var(--ysz-tie-bg) 2.4px 6px);box-shadow:inset 0 0 0 1.2px var(--ysz-tie)}
+.yz-k.pick{background:var(--ysz-pick)}
+@media (max-width:430px){.yz-tools .seg .i{display:none}}
+@media (max-width:599px){.ych{flex-direction:column;align-items:stretch;gap:10px}.yz-tools{justify-content:space-between;flex-wrap:nowrap}.yz-tools .seg button{padding:0 8px}.ychart .yz-n{font-size:12px}}
 .ychart svg text{font-family:var(--font)}
 .ychart .yt-a{font-size:11px;fill:var(--ink-3)}
 .ychart .yt-x{font-size:12px;font-weight:700;fill:var(--ink-2)}.ychart .yt-x.on{fill:var(--accent);font-weight:800}

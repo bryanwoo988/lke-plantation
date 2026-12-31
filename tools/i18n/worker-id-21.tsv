@@ -1,0 +1,22 @@
+y_season	Musim
+y_seasonsAll	Musim setiap kebun
+y_seasonsOf	Setiap musim di {s}
+y_howRead	Cara membaca grafik ini
+y_infoRows	Setiap baris adalah satu kebun (pilih satu kebun untuk melihat setiap musimnya). Bulan berjalan dari kiri ke kanan.
+y_infoTie	Bagian terang bergaris adalah masa ikat buah: dari hari pertama ikat sampai hari pertama panen.
+y_infoPick	Bagian gelap adalah masa panen: dari hari pertama panen sampai hari terakhir panen, saat musim itu selesai.
+y_infoTap	Ketuk satu musim untuk melihat tanggalnya dan berapa buah yang diikat dan dipanen.
+y_infoGap	Musim baru dimulai setelah lebih dari {n} hari tanpa ikat dan tanpa panen. Masa menunggu buah matang setelah diikat tidak memotong musim menjadi dua (sampai 180 hari).
+y_infoOnlyPick	Musim yang hanya punya catatan panen (misalnya hasil lama yang diimpor) hanya menampilkan bagian gelap.
+y_infoColors	Setiap warna adalah satu kebun (di dalam satu kebun, satu blok). Ketuk nama di bawah grafik untuk melihatnya saja.
+y_infoPie	Setiap potongan adalah bagian satu kebun (di dalam satu kebun, satu blok). Ketuk potongan atau nama untuk melihat angkanya.
+y_keyTie	Ikat buah: hari pertama ikat sampai hari pertama panen
+y_keyPick	Panen: hari pertama panen sampai hari terakhir panen
+y_swipe	Geser ke kiri atau ke kanan untuk melihat bulan lain
+y_tieStart	Mulai ikat
+y_pickStart	Mulai panen
+y_pickEnd	Panen terakhir
+y_noPickYet	Belum dipanen
+y_noTieRec	Tidak ada catatan ikat
+y_noSeasons	Tidak ada musim yang tercatat pada tahun-tahun ini
+y_yr	{y}

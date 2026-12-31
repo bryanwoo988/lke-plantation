@@ -14,8 +14,8 @@
   App.page('yield', {title: 'nav_yield', icon: 'fruit', perm: 'reports', render(el, p) {
     const thisYear = new Date().getFullYear(), uid = App.user.uid, VKEY = 'dp.yieldView.' + uid;
     let view = (() => { try { return JSON.parse(DP.ls.get(VKEY) || 'null') || {}; } catch (e) { return {}; } })();
-    if (!['bar', 'line', 'pie'].includes(view.type)) view.type = 'bar';
-    const st = {y1: +p.y1 || 0, y2: +p.y2 || thisYear, n: p.n ? +p.n : null, site: p.site || '', block: p.block || '', focus: null, metric: 'harvested', hi: null};
+    if (!['bar', 'line', 'pie', 'season'].includes(view.type)) view.type = 'bar';
+    const st = {y1: +p.y1 || 0, y2: +p.y2 || thisYear, n: p.n ? +p.n : null, site: p.site || '', block: p.block || '', focus: null, metric: 'harvested', hi: null, info: false, pick: null};
     if (p.year && !p.y1) st.y1 = st.y2 = +p.year;   // an old link to one year
     let first = thisYear, data = null, seasons = {}, trees = {};
     el.innerHTML = DPUI.mtitle(t('nav_yield')) + `<div class="pagehead"><p>${esc(t('yieldLead'))}</p><div class="row">${App.can('importTrees') ? `<button class="btn line" data-yimp>${icon('upload')}${esc(t('x_yieldImport'))}</button>` : ''}${PC.xbtn(t('x_harvest'))}<button class="btn line" data-export>${icon('download')}${esc(t('x_export'))}</button></div></div>
@@ -25,7 +25,7 @@
     PC.wireX(el, () => PX.harvest({site: st.site}));
     { const yb = $('[data-yimp]', el); if (yb) yb.onclick = () => PX.yieldImport({onDone: () => load()}); }
     // the chart picked on another device
-    DPStore.get('prefs', uid).then(d => { const v = d && d.yieldView; if (v && ['bar', 'line', 'pie'].includes(v.type) && v.type !== view.type) { view = {...view, ...v}; DP.ls.set(VKEY, JSON.stringify(view)); draw(); } }).catch(() => {});
+    DPStore.get('prefs', uid).then(d => { const v = d && d.yieldView; if (v && ['bar', 'line', 'pie', 'season'].includes(v.type) && v.type !== view.type) { view = {...view, ...v}; DP.ls.set(VKEY, JSON.stringify(view)); draw(); } }).catch(() => {});
     const setType = k => { view = {...view, type: k}; DP.ls.set(VKEY, JSON.stringify(view)); DPStore.set('prefs', uid, {yieldView: {type: k}}).catch(() => {}); draw(); };
 
     const years = () => { const l = []; for (let y = st.y2; y >= st.y1; y--) l.push(y); return l; };
@@ -176,23 +176,30 @@
         <div class="cols2 wide-l"><div class="card pad0"><div class="tblwrap"><table class="tbl"><thead><tr><th>${esc(t(lv.kind === 'site' ? 'site' : lv.kind === 'block' ? 'block' : 'tree'))}</th><th class="r">${esc(t('tied'))}</th><th class="r">${esc(t('harvested'))}</th>${lv.kind !== 'tree' ? `<th class="r">${esc(t('avgPerTree'))}</th>` : ''}</tr></thead>
           <tbody>${lv.groups.map(g => { const a = sum(g.rows, 'tied'), h = sum(g.rows, 'harvested'); return `<tr class="tap" data-g="${esc(g.key)}"><td><b>${esc(g.label)}</b>${g.manual ? ` <span class="pill sm">${esc(t('handFilled'))}</span>` : ''}</td><td class="r num">${fmt.n(a)}</td><td class="r num ${h > a && a ? 'ywarn' : ''}">${fmt.n(h)}</td>${lv.kind !== 'tree' ? `<td class="r num">${g.trees ? (sum(g.rows, m) / g.trees / (st.focus ? 1 : ys.length)).toFixed(1) : '—'}</td>` : ''}</tr>`; }).join('')}</tbody></table></div></div>
           <div class="card"><div class="card-h"><h3>${icon('chart')}${esc(mName)}</h3></div>${PC.bars(lv.groups.slice(0, 25).map(g => ({key: g.key, label: g.label, a: sum(g.rows, 'tied'), b: sum(g.rows, 'harvested')})), {a: t('tied'), b: t('harvested'), click: true})}</div></div>`;
-      const types = [['bar', 'y_bar', 'bars'], ['line', 'y_line', 'trend'], ['pie', 'y_pie', 'pie']];
+      const types = [['bar', 'y_bar', 'bars'], ['line', 'y_line', 'trend'], ['pie', 'y_pie', 'pie'], ['season', 'y_season', 'gantt']];
       const pieTitle = st.block ? t('y_byYear', {m: mName}) : st.site ? t('y_shareBlocks') : t('y_shareSites');
+      const isS = view.type === 'season', title = isS ? (st.site ? t('y_seasonsOf', {s: App.siteName(st.site)}) : t('y_seasonsAll')) : view.type === 'pie' && !st.block ? pieTitle : t(st.n == null ? 'y_byYear' : 'y_bySeason', {m: mName, n: st.n});
+      // how to read the chart (Bryan 12-31: behind an i, left of the chart buttons)
+      const infoHtml = !st.info ? '' : isS ? `<div class="yz-info"><b>${esc(t('y_howRead'))}</b><ul><li>${esc(t('y_infoRows'))}</li><li><i class="yz-k tie"></i> ${esc(t('y_infoTie'))}</li><li><i class="yz-k pick"></i> ${esc(t('y_infoPick'))}</li><li>${esc(t('y_infoTap'))}</li><li>${esc(t('y_infoGap', {n: App.settings.seasonGapDays || 60}))}</li><li>${esc(t('y_infoOnlyPick'))}</li></ul></div>`
+        : `<div class="yz-info"><b>${esc(t('y_howRead'))}</b><ul><li>${esc(t(view.type === 'pie' ? 'y_infoPie' : 'y_infoColors'))}</li><li>${esc(t(st.n == null ? 'y_note' : 'y_noteSeason'))}</li></ul></div>`;
       $('[data-body]', el).innerHTML = `
         <div class="kpis ykpis"><div class="kpi"><small>${esc(t('y_totalOf', {r: rangeText(), m: mName}))}</small><b class="num">${fmt.n(all)}</b><small class="muted">${esc(t('y_nYears', {n: ys.length}))}</small></div>
           <div class="kpi"><small>${esc(t('y_perYear'))}</small><b class="num">${fmt.n(Math.round(all / ys.length))}</b></div>
           <div class="kpi"><small>${esc(t('y_bestYear'))}</small><b class="num">${bestI >= 0 ? ys[bestI] : '—'}</b><small class="muted">${bestI >= 0 ? fmt.n(tot[bestI]) : ''}</small></div>
           <div class="kpi"><small>${esc(t('y_perTreeYear'))}</small><b class="num">${nT ? (all / ys.length / nT).toFixed(1) : '—'}</b><small class="muted">${esc(t('overNTrees', {n: fmt.n(nT)}))}</small></div></div>
-        <div class="card ychartcard"><div class="card-h ych"><h3>${esc(view.type === 'pie' && !st.block ? pieTitle : t(st.n == null ? 'y_byYear' : 'y_bySeason', {m: mName, n: st.n}))}</h3><div class="seg sm" data-types>${types.map(([k, w, ic]) => `<button data-t="${k}" class="${view.type === k ? 'on' : ''}" aria-pressed="${view.type === k}">${icon(ic)}${esc(t(w))}</button>`).join('')}</div></div>
+        <div class="card ychartcard"><div class="card-h ych"><h3>${esc(title)}</h3><div class="yz-tools"><button class="iconbtn yz-i ${st.info ? 'on' : ''}" data-info aria-pressed="${st.info}" aria-label="${esc(t('y_howRead'))}" title="${esc(t('y_howRead'))}">${icon('info')}</button><div class="seg sm" data-types>${types.map(([k, w, ic]) => `<button data-t="${k}" class="${view.type === k ? 'on' : ''}" aria-pressed="${view.type === k}">${icon(ic)}${esc(t(w))}</button>`).join('')}</div></div></div>
+          ${infoHtml}
           <div class="ychart" data-chart></div>
-          ${ser.length > 1 && !(view.type === 'pie') ? `<small class="muted yleg-h">${esc(t(st.site ? 'y_tapBlock' : 'y_tapSite'))}</small><div class="yleg" data-leg>${view.type === 'line' ? `<span class="yl-all"><i></i>${esc(st.site ? App.siteName(st.site) : t('allSites'))}</span>` : ''}${ser.map(g => `<button class="${st.hi && st.hi !== g.key ? 'off' : ''} ${st.hi === g.key ? 'on' : ''}" data-hi="${esc(g.key)}"><i style="background:${g.color}"></i>${esc(g.label)}</button>`).join('')}</div>` : ''}
-          <div class="ynote">${icon('info')}<span>${esc(t(st.n == null ? 'y_note' : 'y_noteSeason'))}</span></div></div>
+          ${isS ? `<div class="yz-leg"><span><i class="yz-k tie"></i>${esc(t('y_keyTie'))}</span><span><i class="yz-k pick"></i>${esc(t('y_keyPick'))}</span></div>` : ''}
+          ${isS ? '' : ser.length > 1 && !(view.type === 'pie') ? `<small class="muted yleg-h">${esc(t(st.site ? 'y_tapBlock' : 'y_tapSite'))}</small><div class="yleg" data-leg>${view.type === 'line' ? `<span class="yl-all"><i></i>${esc(st.site ? App.siteName(st.site) : t('allSites'))}</span>` : ''}${ser.map(g => `<button class="${st.hi && st.hi !== g.key ? 'off' : ''} ${st.hi === g.key ? 'on' : ''}" data-hi="${esc(g.key)}"><i style="background:${g.color}"></i>${esc(g.label)}</button>`).join('')}</div>` : ''}
+          ${isS ? '' : `<div class="ynote">${icon('info')}<span>${esc(t(st.n == null ? 'y_note' : 'y_noteSeason'))}</span></div>`}</div>
         ${table}
         <div class="ydrill" data-drill>${drill}</div>`;
       chartModel = {ys, ser, tot, bestI};
       drawChart();
       const b = $('[data-body]', el);
       $('[data-types]', b).onclick = e => { const x = e.target.closest('[data-t]'); if (x && x.dataset.t !== view.type) setType(x.dataset.t); };
+      $('[data-info]', b).onclick = () => { st.info = !st.info; draw(); };
       const leg = $('[data-leg]', b); if (leg) leg.onclick = e => { const x = e.target.closest('[data-hi]'); if (!x) return; st.hi = st.hi === x.dataset.hi ? null : x.dataset.hi; $$('[data-hi]', leg).forEach(z => { z.classList.toggle('off', !!st.hi && z.dataset.hi !== st.hi); z.classList.toggle('on', z.dataset.hi === st.hi); }); drawChart(); };
       $$('[data-yr]', b).forEach(r => r.onclick = () => focusYear(+r.dataset.yr));
       const uf = $('[data-unfocus]', b); if (uf) uf.onclick = () => { st.focus = null; draw(); };
@@ -215,12 +222,81 @@
       return {kind: 'tree', groups: tl.filter(x => st.block === '-' ? !x.block : x.block === st.block).map(x => ({key: x.id, label: L.treeCode(x.id), rows: byTree[x.id] ? [{...byTree[x.id]}] : [], trees: 1, manual: byTree[x.id] && byTree[x.id].manual})).sort((a, b) => sum(b.rows, st.metric) - sum(a.rows, st.metric))};
     }
 
+    // ---------- the seasons (Bryan 12-31): one row per garden, months across; light hatched = tying (first tying to first
+    // picking), dark = picking (first to last picking, where the season ends); tap one for its days and counts ----------
+    function drawSeasons(box, W, phone) {
+      const one = !!st.site, sites = one ? [st.site] : App.mySites();
+      const rows = sites.map(s => ({s, l: (seasons[s] || []).filter(x => !x.manual && x.year >= st.y1 && x.year <= st.y2 && (st.n == null || x.n === st.n))})).filter(r => r.l.length);
+      if (!rows.length) { box.innerHTML = `<div class="yz-empty muted">${esc(t('y_noSeasons'))}</div>`; return; }
+      const all = rows.flatMap(r => r.l), ya = +all.map(x => x.start).sort()[0].slice(0, 4), yz = +all.map(x => x.end).sort().pop().slice(0, 4);
+      const months = (yz - ya + 1) * 12, from = Date.parse(`${ya}-01-01`), to = Date.parse(`${yz + 1}-01-01`);
+      const zh = /^zh/.test(DP.lang), loc = DP.locale ? DP.locale() : undefined;
+      const MF = new Intl.DateTimeFormat(loc, {month: zh ? 'numeric' : 'long'}), DF = new Intl.DateTimeFormat(loc, {month: 'long', day: 'numeric'}), DY = new Intl.DateTimeFormat(loc, {year: 'numeric', month: 'long', day: 'numeric'});
+      const mName = m => MF.format(new Date(2001, m, 15)), dShort = d => DF.format(new Date(d + 'T12:00')), dLong = d => DY.format(new Date(d + 'T12:00'));
+      const longest = Math.max(...Array.from({length: 12}, (_, m) => mName(m).length));
+      const NW = phone ? 112 : 150, avail = W - NW - 2, minMw = Math.max(phone ? (one ? 28 : 34) : one ? 44 : 38, zh ? 0 : longest * 6.4 + 8);
+      const mw = Math.max(minMw, Math.min(96, avail / months)), CW = Math.round(months * mw) + 6, top = 46, rowH = one ? 124 : 36, H = top + rows.length * rowH + 8;
+      const X = d => (Date.parse(d) - from) / (to - from) * months * mw;
+      let g = `<defs><pattern id="yztie" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--ysz-tie-bg)"/><rect width="2.4" height="6" fill="var(--ysz-tie)"/></pattern></defs>`, names = '';
+      for (let m = 0; m < months; m++) {
+        const x = m * mw, mo = m % 12;
+        if (m % 2) g += `<rect x="${x.toFixed(1)}" y="${top - 8}" width="${mw.toFixed(1)}" height="${H - top}" class="yz-band"/>`;
+        g += `<text x="${(x + mw / 2).toFixed(1)}" y="${top - 14}" text-anchor="middle" class="yz-m">${esc(mName(mo))}</text>`;
+        if (!mo) g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="2" y2="${H}" class="yz-yr"/><text x="${(x + 6).toFixed(1)}" y="15" class="yz-y">${esc(t('y_yr', {y: ya + m / 12}))}</text>`;
+      }
+      rows.forEach((r, i) => {
+        const y0 = top + i * rowH, cy = y0 + (one ? 64 : rowH / 2 + 3), bh = one ? 26 : 14, rr = bh / 2.6;
+        names += `<text x="${NW - 10}" y="${y0 + (one ? 69 : rowH / 2 + 7)}" text-anchor="end" class="yz-n">${esc(App.siteName(r.s))}</text>`;
+        if (i) { g += `<line x1="0" x2="${CW}" y1="${y0}" y2="${y0}" class="yz-row"/>`; names += `<line x1="0" x2="${NW}" y1="${y0}" y2="${y0}" class="yz-row"/>`; }
+        for (const x of r.l) {
+          const kinds = !!x.kinds, t1 = kinds ? x.tie1 : null, p1 = kinds ? x.pick1 : x.start;
+          const xs = X(t1 || p1), xp = p1 ? X(p1) : X(x.end) + mw * .15, xe = p1 ? Math.max(X(x.end), xp + 4) : xp, sk = `${r.s}|${x.key}`, on = st.pick === sk;
+          let seg = '';
+          if (t1) seg += `<rect x="${xs.toFixed(1)}" y="${cy - bh / 2}" width="${Math.max(4, xp - xs).toFixed(1)}" height="${bh}" rx="${rr}" fill="url(#yztie)" stroke="var(--ysz-tie)" stroke-width="1.2"/>`;
+          if (p1) seg += `<rect x="${(xp - (t1 ? rr : 0)).toFixed(1)}" y="${cy - bh / 2}" width="${(xe - xp + (t1 ? rr : 0)).toFixed(1)}" height="${bh}" rx="${rr}" fill="var(--ysz-pick)"/>`;
+          if (on) seg += `<rect x="${(xs - 3).toFixed(1)}" y="${cy - bh / 2 - 3}" width="${(xe - xs + 6).toFixed(1)}" height="${bh + 6}" rx="${rr + 2}" class="yz-on"/>`;
+          let lab = '';
+          if (one) {
+            if (t1) lab += `<text x="${xs.toFixed(1)}" y="${cy - bh / 2 - 22}" class="yz-d">${esc(dShort(t1))}</text><text x="${xs.toFixed(1)}" y="${cy - bh / 2 - 8}" class="yz-ds">${esc(t('y_tieStart'))}</text>`;
+            if (p1) lab += `<text x="${xp.toFixed(1)}" y="${cy + bh / 2 + 16}" class="yz-d" text-anchor="${t1 ? 'middle' : 'start'}">${esc(dShort(p1))}</text><text x="${xp.toFixed(1)}" y="${cy + bh / 2 + 30}" class="yz-ds" text-anchor="${t1 ? 'middle' : 'start'}">${esc(t('y_pickStart'))}</text>`;
+            if (p1 && xe - xs > 120) lab += `<text x="${xe.toFixed(1)}" y="${cy - bh / 2 - 22}" class="yz-d" text-anchor="end">${esc(dShort(x.end))}</text><text x="${xe.toFixed(1)}" y="${cy - bh / 2 - 8}" class="yz-ds" text-anchor="end">${esc(t('y_pickEnd'))}</text>`;
+            if (!p1) lab += `<text x="${(xp + 6).toFixed(1)}" y="${cy + 5}" class="yz-ds">${esc(t('y_noPickYet'))}</text>`;
+          } else if (!phone && xe - xs >= 84) {
+            lab += `<text x="${xs.toFixed(1)}" y="${cy - bh / 2 - 3}" class="yz-dt">${esc(dShort(t1 || p1))}</text><text x="${xe.toFixed(1)}" y="${cy - bh / 2 - 3}" class="yz-dt" text-anchor="end">${esc(dShort(x.end))}</text>`;
+          }
+          g += `<g class="ytap" data-sk="${esc(sk)}" role="button" aria-label="${esc(App.siteName(r.s) + ' ' + L.seasonLabel(x))}"><rect x="${(xs - 4).toFixed(1)}" y="${y0 + 2}" width="${(xe - xs + 8).toFixed(1)}" height="${rowH - 4}" fill="transparent"/>${seg}${lab}</g>`;
+        }
+      });
+      // the season tapped: its days and counts
+      let tip = '', tipAt = null;
+      if (st.pick) {
+        const [ps, pk] = st.pick.split('|'), r = rows.find(z => z.s === ps), x = r && r.l.find(z => z.key === pk);
+        if (x) {
+          const li = [];
+          if (x.kinds && x.tie1) li.push(`${t('y_tieStart')} ${dLong(x.tie1)}`);
+          const p1 = x.kinds ? x.pick1 : x.start;
+          if (p1) { li.push(`${t('y_pickStart')} ${dLong(p1)}`); li.push(`${t('y_pickEnd')} ${dLong(x.end)}`); } else li.push(t('y_noPickYet'));
+          if (x.kinds) li.push([x.tie1 ? `${t('tied')} ${fmt.n(x.tied)}` : t('y_noTieRec'), p1 ? `${t('harvested')} ${fmt.n(x.harvested)}` : ''].filter(Boolean).join(' · '));
+          tip = `<div class="yz-tip ${phone ? 'below' : ''}" data-tip><b>${esc(App.siteName(ps))} · ${esc(L.seasonLabel(x))}</b>${li.map(z => `<span>${esc(z)}</span>`).join('')}<button class="iconbtn sm yz-x" data-tipx aria-label="${esc(t('close'))}">${icon('x')}</button></div>`;
+          tipAt = {x: X((x.kinds && x.tie1) || p1 || x.start), y: top + rows.indexOf(r) * rowH + rowH - 2};
+        }
+      }
+      const inTip = tip && !phone ? tip.replace('<div class="yz-tip ', `<div style="left:${Math.max(0, Math.min(CW - 250, tipAt.x)).toFixed(0)}px;top:${tipAt.y.toFixed(0)}px" class="yz-tip `) : '';
+      const keep = (box.querySelector('.yz-scroll') || {}).scrollLeft;
+      box.innerHTML = `<div class="yz-wrap"><svg class="yz-names" viewBox="0 0 ${NW} ${H}" width="${NW}" height="${H}">${names}</svg><div class="yz-scroll" data-yzs><div class="yz-in" style="width:${CW}px"><svg viewBox="0 0 ${CW} ${H}" width="${CW}" height="${H}" role="img" aria-label="${esc(t('y_season'))}">${g}</svg>${inTip}</div></div></div>${phone ? tip : ''}${CW > avail + 2 ? `<small class="muted yz-swipe">${esc(t('y_swipe'))}</small>` : ''}`;
+      const sc = $('[data-yzs]', box);
+      sc.scrollLeft = keep != null ? keep : sc.scrollWidth;   // opens on the newest months
+      $$('[data-sk]', box).forEach(z => z.onclick = () => { st.pick = st.pick === z.dataset.sk ? null : z.dataset.sk; drawChart(); });
+      const tx = $('[data-tipx]', box); if (tx) tx.onclick = e => { e.stopPropagation(); st.pick = null; drawChart(); };
+    }
+
     // ---------- the chart (drawn to the card's own width, so text stays the same size on every screen) ----------
     function drawChart() {
       const box = $('[data-chart]', el); if (!box || !chartModel) return;
       const {ys, ser, tot, bestI} = chartModel, W = Math.max(260, Math.round(box.clientWidth || 600)), phone = W < 520;
       const yl = [...ys].reverse(), totL = [...tot].reverse(), best = bestI >= 0 ? ys[bestI] : null;   // oldest on the left
       const dim = k => st.hi && st.hi !== k;
+      if (view.type === 'season') return drawSeasons(box, W, phone);
       if (view.type === 'pie') {
         const parts = st.block ? yl.map((y, i) => ({key: String(y), label: String(y), color: YPAL[i % YPAL.length], total: totL[i]})).filter(x => x.total) : ser.filter(g => g.total);
         const all = parts.reduce((a, g) => a + g.total, 0) || 1, R = phone ? Math.min(110, (W - 20) / 2) : 128, r0 = R * .6, cx = R + 8, cy = R + 8;

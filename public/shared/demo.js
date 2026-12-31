@@ -66,6 +66,7 @@
     // ---- past seasons: tying then harvest about 2 months later, per block ----
     const tasks = [], days = {}, tied = {};
     const mark = (s, d) => { days[s] = days[s] || {}; days[s][d] = (days[s][d] || 0) + 1; };
+    const kd = {}, markK = (s, f, d, n) => { const o = kd[s] = kd[s] || {site: s, t: {}, h: {}}; o[f][d] = (o[f][d] || 0) + n; };
     for (const yr of [Y - 2, Y - 1, Y]) for (const b of blocks) {
       const s = b.data.site, ws = workersOf(s), ids = treesOf(b.id);
       const tieDay = `${yr}-05-${String(ri(6, 20)).padStart(2, '0')}`, harvDay = add(tieDay, ri(68, 80));
@@ -82,7 +83,7 @@
         tasks.push({id: id('tk'), data: {type, kind: 'tree', site: s, block: b.id, date: d, assignees: by, doneBy: by, planTrees: [], note: '', plan: {}, values: {},
           by: managerOf(s), byName: '', status: stat, entries, sessions: {}, treeIds: ids, returnedCount: 0, createdAt: at(d, 7), submittedAt: at(d, 17),
           review: stat === 'approved' ? {by: managerOf(s), at: at(d, 18), result: 'approved'} : null}});
-        mark(s, d);
+        mark(s, d); markK(s, type === 'tie' ? 't' : 'h', d, Object.values(entries).reduce((a, e) => a + (e.count || 0), 0));
       }
     }
     // ---- recent weeks: pruning, watering, weeding, fertilising, spraying ----
@@ -125,6 +126,7 @@
       todayTask('water', 'DC', 'DC_b2', [w], 'doing', {sessions: {[id('s')]: {by: w, startAt: Date.now() - 52e5, startGps: {lat: b[0][0] + .0001, lng: b[0][1] + .0001, acc: 6, at: Date.now() - 52e5}, startBlock: {block: 'DC_b2', inside: true, dist: 0}}}}); }
     for (let i = 0; i < tasks.length; i += 400) await S().setMany('tasks', tasks.slice(i, i + 400));
     await S().setMany('siteDays', Object.entries(days).map(([s, d]) => ({id: s, data: {days: d}})));
+    await S().setMany('seasonDays', Object.entries(kd).map(([s, d]) => ({id: s, data: d})));
 
     // ---- problems ----
     const probs = [['DA-23', 'pest', '树干有小洞，好像有虫', 'open', 1], ['DA-57', 'disease', '叶子黄，一边干', 'open', 3],

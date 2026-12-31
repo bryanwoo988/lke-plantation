@@ -338,7 +338,7 @@ exports.rebuildYield = onCall({timeoutSeconds: 300, memory: '512MiB', maxInstanc
   const me = (await db.doc(`users/${req.auth.uid}`).get()).data();
   if (!me || me.active === false || !['superadmin', 'management'].includes(me.role)) throw new HttpsError('permission-denied', 'role');
   const done = await db.doc('settings/yieldMonths').get();
-  if (done.exists && (done.data() || {}).v === 2 && !(req.data && req.data.force)) return {already: true};   // v 2: worked out again once, after imported numbers were counted twice
+  if (done.exists && (done.data() || {}).v >= 3 && !(req.data && req.data.force)) return {already: true};   // v 2: worked out again once, after imported numbers were counted twice; v 3: with the days of tying and picking
   return Y.rebuild();
 });
 exports.noticeTaskMsgs = onDocumentCreated('taskMsgs/{id}', ev => N.onTaskMsg(ev.params.id, ev.data && ev.data.data()));
