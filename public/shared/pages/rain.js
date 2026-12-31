@@ -37,7 +37,7 @@
 
   // ---------- pictures ----------
   function gauge(v) {   // the gauge the person looks at, with the water at the figure typed in
-    const top = v > 100 ? Math.ceil(v / 50) * 50 : v > 30 ? 100 : 30, step = top / 6, y0 = 158, y1 = 46, y = n => y0 - n / top * (y0 - y1), w = Math.max(0, Math.min(top, v || 0));
+    const top = v > 60 ? Math.ceil(v / 120) * 120 : v > 30 ? 60 : 30, step = top / 6, y0 = 158, y1 = 46, y = n => y0 - n / top * (y0 - y1), w = Math.max(0, Math.min(top, v || 0));
     const ticks = Array.from({length: 7}, (_, i) => `<path class="gk" d="M58 ${y(i * step)}h${i % 2 ? 7 : 11}"/>${i % 2 ? '' : `<text x="73" y="${y(i * step) + 4}">${Math.round(i * step)}</text>`}`).join('');
     return `<svg class="r-g" viewBox="0 0 100 178" aria-hidden="true"><path class="ga" d="M12 14h56l-10 20H22z"/><path class="gb" d="M22 34v122a8 8 0 0 0 8 8h20a8 8 0 0 0 8-8V34z"/>
       ${w > 0 ? `<path class="gw" d="M23.5 ${y(w)}h33V156a6.5 6.5 0 0 1-6.5 6.5H30a6.5 6.5 0 0 1-6.5-6.5z"/><path class="gl" d="M23.5 ${y(w)}h33"/>` : ''}${ticks}${v == null ? '' : `<path class="gm" d="M2 ${y(w)}l12-6v12z"/>`}</svg>`;
