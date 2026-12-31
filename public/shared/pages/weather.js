@@ -372,5 +372,5 @@
     }
     return {rows: [head, ...out], from: a0 || '', to: b0};
   }
-  window.DPWeather = {mapBox, exportRows, estOf, _: {quickRange, autoBy}};
+  window.DPWeather = {mapBox, exportRows, estOf, _: {quickRange, autoBy, readQ, hadBefore, sky, k}};
 })();

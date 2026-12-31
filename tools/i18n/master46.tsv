@@ -1,0 +1,130 @@
+# 「问我」 (1.6.0): key, en, zh-Hans, ms
+ask_name	Ask me anything	问我	Tanya saya
+ask_short	Ask	问我	Tanya
+ask_sub	Reads the system only, changes nothing	只看系统里的资料，不会改动	Hanya membaca data sistem, tidak mengubah apa-apa
+ask_clear	Clear	清空	Kosongkan
+ask_ph	Type your question	打字问我	Taip soalan anda
+ask_offPh	No internet	没有网络	Tiada internet
+ask_off	No internet, so I can't answer now. Earlier answers are still here.	没有网络，现在问不到。之前的答案还看得到。	Tiada internet, jadi saya tidak dapat menjawab sekarang. Jawapan sebelum ini masih ada.
+ask_check	It can make mistakes. Open the page to check important figures.	机器人也会看错，重要的数字请打开那一页核对。	Robot boleh tersilap. Buka halamannya untuk menyemak angka penting.
+ask_what	What would you like to know?	想知道什么？	Apa yang anda ingin tahu?
+ask_how	Type it in your own words, or tap one of these	用自己的话打字，或者按一个试试	Taip dengan kata-kata sendiri, atau tekan satu contoh
+ask_wait	Looking it up	正在查	Sedang mencari
+ask_looked	Looked at: {s}	查了：{s}	Semak: {s}
+ask_open	Open {p}	打开「{p}」	Buka {p}
+ask_dl	Download Excel	下载 Excel	Muat turun Excel
+ask_again	Try again	再试一次	Cuba lagi
+ask_err	I could not get an answer this time. Please try again.	这次没有拿到答案，请再试一次。	Saya tidak mendapat jawapan kali ini. Sila cuba lagi.
+ask_below	Here is what I found.	查到了，看下面。	Ini yang saya jumpa.
+ask_limit	Everyone together has used up today's questions. Please ask me again tomorrow.	今天大家一共问满次数了，明天再问我。	Soalan untuk hari ini sudah habis digunakan oleh semua orang. Sila tanya lagi esok.
+ask_noPerm	You do not have permission for this. Please ask the Super Admin to give you permission.	你的权限不足，请联系超级管理员获得权限。	Anda tidak mempunyai kebenaran untuk ini. Sila minta kebenaran daripada Super Admin.
+ask_permNote	What you can't open in the system, I can't show you either.	你在系统里看不到的，问我也看不到。	Apa yang anda tidak boleh buka dalam sistem, saya pun tidak boleh tunjukkan.
+ask_partPerm	Part of the question is about something you have no permission for, so it is left out.	问题里有一部分你没有权限看，所以没有回答那一部分。	Sebahagian soalan ini memerlukan kebenaran yang anda tiada, jadi bahagian itu tidak dijawab.
+ask_noFile	You can ask, but Get data is not switched on for you yet.	你可以问，但是还没有开「拿资料」。	Anda boleh bertanya, tetapi Ambil data belum dibuka untuk anda.
+ask_cNone	The system has no records of this, so I can't answer it.	系统没有记录这个，所以我答不到。	Sistem tidak menyimpan rekod tentang ini, jadi saya tidak dapat menjawabnya.
+ask_cGuess	I don't guess. I only answer from what is in the system.	我不猜。系统里有的，我才答。	Saya tidak meneka. Saya hanya menjawab daripada apa yang ada dalam sistem.
+ask_cRead	I can only look things up. I can't change, add, delete or send anything.	我只能帮你查，不能更改、新增、删除或发送。	Saya hanya boleh mencari maklumat. Saya tidak boleh mengubah, menambah, memadam atau menghantar apa-apa.
+ask_cPriv	This is private, so I can't show it here.	这是私人资料，不能在这里看。	Ini maklumat peribadi, jadi saya tidak boleh tunjukkan di sini.
+ask_cOut	This is not in the plantation system. I only know what is in here.	这个不在系统里，我只知道系统里有的。	Ini tiada dalam sistem ladang. Saya hanya tahu apa yang ada di sini.
+ask_cUnclear	I did not understand that. Can you say it in another way?	我看不懂这一句，可以换一个讲法吗？	Saya tidak faham. Boleh anda cakap dengan cara lain?
+ask_cHello	Hello! Ask me about the weather, the yield, the work or the trees.	你好！可以问我天气、产量、工作和树。	Helo! Tanya saya tentang cuaca, hasil, kerja atau pokok.
+ask_q_days	Will it rain in the next few days?	未来几天会不会下雨？	Adakah hujan dalam beberapa hari akan datang?
+ask_q_now	How hot is it now?	现在几度？	Berapa suhu sekarang?
+ask_q_yield	How much fruit was picked this year?	今年收成多少？	Berapa buah dipetik tahun ini?
+ask_q_today	How far is today's work?	今天的工作做到哪里？	Sampai mana kerja hari ini?
+ask_q_fert	When was the last fertilizing?	上次施肥是几时？	Bila kali terakhir membaja?
+ask_q_rainMonth	How many days did it rain in the past month?	过去一个月有几天下雨？	Berapa hari hujan dalam sebulan yang lalu?
+ask_q_hour	What time is it most likely to rain?	几点最可能下雨？	Pukul berapa paling mungkin hujan?
+ask_q_dry	How many days since the last rain?	已经几天没有下雨了？	Sudah berapa hari tidak hujan?
+ask_q_block	Which block had the most fruit?	哪一个区块收最多？	Blok mana paling banyak buah?
+ask_q_tied	How many were tied and how many were picked this season?	这一季绑了多少、收了多少？	Berapa yang diikat dan berapa yang dipetik musim ini?
+ask_q_late	Which tasks are overdue?	哪些工作逾期了？	Kerja mana yang sudah lewat?
+ask_q_prob	Which problems are not solved yet?	现在有什么问题还没有解决？	Masalah mana yang belum selesai?
+ask_q_pest	Which site has the most pests?	哪个园最多虫害？	Tapak mana paling banyak serangan perosak?
+ask_q_variety	How many trees of each variety?	每个品种有几棵？	Berapa pokok bagi setiap varieti?
+ask_q_noloc	Which trees have no location yet?	哪些树还没有位置？	Pokok mana yang belum ada lokasi?
+ask_q_useMonth	What was used this month?	这个月用了什么？	Apa yang digunakan bulan ini?
+ask_q_spray	Which block has gone longest without spraying?	哪个区块最久没有喷药？	Blok mana paling lama tidak disembur?
+ask_span	{a} to {b}	{a}到 {b}	{a} hingga {b}
+ask_wxSrc	Worked out by computer at Open-Meteo, not measured in the garden. Updated {t}.	Open-Meteo 用电脑算的，不是园里量的。{t} 更新。	Dikira oleh komputer di Open-Meteo, bukan diukur di kebun. Dikemas kini {t}.
+ask_nowAt	Temperature at {t}	{t} 的气温	Suhu pada {t}
+ask_7d	Next {n} days, chance of rain	接下来 {n} 天，下雨机率	{n} hari akan datang, peluang hujan
+ask_7key	Under each chance: rain in millimetres, then the highest temperature.	机率下面是雨量毫米，再下面是最高气温。	Di bawah peluang: hujan dalam milimeter, kemudian suhu tertinggi.
+ask_hours	Chance of rain, hour by hour	每个小时的下雨机率	Peluang hujan setiap jam
+ask_tmr	Tomorrow	明天	Esok
+ask_xForecast	{s} weather, next 7 days	{s} 接下来 7 天的天气	Cuaca {s}, 7 hari akan datang
+ask_xForecastD	One row for each day: chance of rain, rain, temperature. This is a forecast.	每天一行：下雨机率、雨量、气温。这是推测。	Satu baris setiap hari: peluang hujan, hujan, suhu. Ini ramalan.
+ask_noGauge	Nobody has filled in the rain gauge for this time.	这段时间没有人填雨量筒。	Tiada sesiapa mengisi tolok hujan untuk masa ini.
+ask_drySince	Days since the last rain	已经几天没有下雨	Hari sejak hujan terakhir
+ask_over90	more than 90 days	超过 90 天	lebih 90 hari
+ask_wet	days with rain	天下雨	hari hujan
+ask_dry	days without rain	天没有下雨	hari tanpa hujan
+ask_mm	millimetres in all	毫米，一共	milimeter semuanya
+ask_eachMm	Every site, rain in millimetres	每个园地，雨量毫米	Setiap tapak, hujan dalam milimeter
+ask_nWet	{n} days with rain	{n} 天下雨	{n} hari hujan
+ask_xRain	{s} weather, {d}	{s} 天气，{d}	Cuaca {s}, {d}
+ask_xRainD	Rain, rain day or not, temperature, measured or estimated	雨量、算不算下雨天、气温、真的还是预估	Hujan, hari hujan atau tidak, suhu, diukur atau dianggar
+ask_fruit	fruits	粒	biji
+ask_noYield	Nothing was recorded in this time.	这段时间没有记录。	Tiada rekod dalam masa ini.
+ask_theTree	this tree	这棵树	pokok ini
+ask_xYield	{s} yield, {d}	{s} 产量，{d}	Hasil {s}, {d}
+ask_xYieldD	Every entry: date, season, block, tree, variety, how many, by whom	每一笔：日期、季节、区块、树、品种、粒数、谁记的	Setiap rekod: tarikh, musim, blok, pokok, varieti, bilangan, oleh siapa
+ask_tieFrom	Tying started on	开始绑果	Mula mengikat pada
+ask_tieDays	Since tying started	从开始绑果到今天	Sejak mula mengikat
+ask_more	More	多了	Lebih
+ask_noneSuch	There is nothing like this.	没有这样的记录。	Tiada rekod seperti ini.
+ask_blankVar	Variety not filled in	没有填品种	Varieti tidak diisi
+ask_blankDate	Planted date not filled in	没有填种植日期	Tarikh tanam tidak diisi
+ask_noPerson	There is nobody called {n} in the system.	系统里没有叫 {n} 的人。	Tiada orang bernama {n} dalam sistem.
+ask_untilNow	up to now	到现在为止	sehingga kini
+ask_xWork	{s} work, {d}	{s} 工作，{d}	Kerja {s}, {d}
+ask_xWorkD	Every task: dates, block, people, status, times, trees, notes	每个工作：日期、区块、人员、状态、时间、树、备注	Setiap kerja: tarikh, blok, orang, status, masa, pokok, catatan
+ask_noStart	Nobody has started in this time.	这段时间还没有人开工。	Belum ada sesiapa mula dalam masa ini.
+ask_noWork	There is no work in this time.	这段时间没有工作。	Tiada kerja dalam masa ini.
+ask_perDay	Trees a day	一天几棵	Pokok sehari
+ask_nDone	{n} finished	{n} 个做完了	{n} siap
+ask_late	overdue {n} days	逾期 {n} 天	lewat {n} hari
+ask_never	No record yet	还没有记录	Belum ada rekod
+ask_ago	{n} days ago	{n} 天前	{n} hari lalu
+ask_older	over {n} years old	超过 {n} 年	lebih {n} tahun
+ask_younger	under {n} years old	不到 {n} 年	kurang {n} tahun
+ask_perSite	Trees at each site	每个园地几棵	Pokok di setiap tapak
+ask_perVar	Trees of each variety	每个品种几棵	Pokok bagi setiap varieti
+ask_xNoLoc	{s} trees without a location	{s} 缺位置的树	Pokok {s} tanpa lokasi
+ask_xNoLocD	Tree, block, variety, planted date, and what is wrong with the location	树、区块、品种、种植日期，和位置哪里不对	Pokok, blok, varieti, tarikh tanam, dan masalah lokasinya
+ask_xTrees	{s} tree list	{s} 树资料	Senarai pokok {s}
+ask_xTreesF	{s} tree list, {f}	{s} 树资料，{f}	Senarai pokok {s}, {f}
+ask_xTreesD	Tree number, location, variety, planted date, block, status, girth	树编号、坐标、品种、种植日期、区块、状态、树围	Nombor pokok, lokasi, varieti, tarikh tanam, blok, status, lilitan
+ask_age	Age in years	几岁	Umur dalam tahun
+ask_noTree	There is no tree {n}.	没有 {n} 这棵树。	Tiada pokok {n}.
+ask_notFilled	Not filled in	没有填	Tidak diisi
+ask_records	Latest records	最近的记录	Rekod terkini
+ask_noProb	No open problems now.	现在没有未解决的问题。	Tiada masalah yang belum selesai sekarang.
+ask_xProb	{s} problems	{s} 问题	Masalah {s}
+ask_xProbD	What the problem is, which tree, who reported it, how many days	什么问题、哪棵树、谁报的、几天了	Apa masalahnya, pokok mana, siapa melapor, berapa hari
+ask_noUse	Nothing was used in this time.	这段时间没有用量记录。	Tiada penggunaan dalam masa ini.
+ask_xUse	{s} usage, {d}	{s} 用量，{d}	Penggunaan {s}, {d}
+ask_xUseD	Every entry, and the total of each month	每一笔，和每个月合计	Setiap rekod, dan jumlah setiap bulan
+ask_before	Before	上一次	Sebelum
+ask_allOk	All readings are in the normal range.	全部都在标准里。	Semua bacaan dalam julat normal.
+ask_xMeas	{s} measurements	{s} 测量	Ukuran {s}
+ask_xMeasD	Every reading: date, block, value, normal range	每一次测量：日期、区块、数值、标准	Setiap bacaan: tarikh, blok, nilai, julat normal
+ask_area	Area	面积	Keluasan
+ask_notDrawn	Not drawn on the map yet	地图上还没有画范围	Belum dilukis di peta
+ask_nobody	Nobody	没有人	Tiada sesiapa
+ask_moreN	{n} more, open the page to see all	还有 {n} 个，打开那一页看全部	{n} lagi, buka halamannya untuk melihat semua
+set_askMe	Ask me anything	问我	Tanya saya
+setd_askMe	Who can ask, and who can get Excel files from it.	谁可以问，谁可以叫它拿 Excel。	Siapa boleh bertanya, dan siapa boleh mendapatkan fail Excel daripadanya.
+ask_swAsk	Ask	问我	Tanya
+ask_swI	What this switch does	这个开关做什么	Apa fungsi suis ini
+ask_swData	Get data	拿资料	Ambil data
+ask_iAsk	When this is on, the person sees Ask me anything at the top right and can type questions about the system. What they can't normally see is not answered.	开了，这个人的右上角会有「问我」，可以打字问系统里的资料。他平时看不到的，问了也不会答。	Apabila dibuka, orang ini nampak Tanya saya di kanan atas dan boleh menaip soalan tentang sistem. Apa yang biasanya tidak boleh dilihat tidak akan dijawab.
+ask_iData	When this is on, the person can have Excel files made to download, only with what they can normally see. Ask has to be on first.	开了，这个人可以叫「问我」做 Excel 给他下载。只拿得到他平时看得到的。要先开「问我」。	Apabila dibuka, orang ini boleh meminta fail Excel untuk dimuat turun, hanya dengan apa yang biasanya boleh dilihat. Tanya mesti dibuka dahulu.
+ask_nAsk	people can ask	人开了「问我」	orang boleh bertanya
+ask_nData	people can get data	人开了「拿资料」	orang boleh ambil data
+ask_def	At the start both are on for Management and off for managers and workers. Switch it on for whoever should have it.	管理层默认两个都开，经理和工人默认都关。要给谁，就开谁。	Pada mulanya kedua-duanya dibuka untuk Pengurusan dan ditutup untuk pengurus dan pekerja. Buka untuk sesiapa yang patut mendapatnya.
+ask_later	Managers and workers: you can switch it on now, but the button is not in the worker app yet.	经理和工人：现在可以先开，但是工人 app 里还没有「问我」的按钮，之后才加。	Pengurus dan pekerja: anda boleh buka sekarang, tetapi butangnya belum ada dalam aplikasi pekerja.
+ask_max	Most questions in a day	每天最多问几次	Soalan paling banyak sehari
+ask_maxD	Everyone together. {a} asked today, {b} this month.	全部人加起来。今天问了 {a} 次，这个月 {b} 次。	Semua orang sekali. {a} soalan hari ini, {b} bulan ini.
+ask_less	Less	少一点	Kurang
+ask_plus	More	多一点	Tambah

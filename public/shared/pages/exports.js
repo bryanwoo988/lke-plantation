@@ -86,7 +86,15 @@
 
   // the export sheet: fields + Excel/CSV + Export button. run(sheet, format) returns the number of rows written.
   const FMT = {xlsx: 'Excel (.xlsx)', csv: 'CSV', kml: 'KML'};
+  // the same export without the sheet, for 「问我」 (pages/ask.js): ctx = what the sheet's choices would be. Returns the number of rows.
+  let taken = null;
+  X.direct = async (kind, ctx, format = 'xlsx') => {
+    const o = taken = {}; try { X[kind]({}); } finally { taken = null; }
+    const n = await o.run(ctx, format); if (n) App.audit('export', o.title, {n, format, ask: true});
+    return n;
+  };
   X.open = ({title, sub = '', body, init, run, lead = '', formats = ['xlsx', 'csv']}) => {
+    if (taken) { Object.assign(taken, {title, run}); return null; }
     let format = DP.ls.get('dp.xfmt') || 'xlsx'; if (!formats.includes(format)) format = formats[0];
     const s = sheet({title, sub, wide: true, body: `${lead ? `<p class="muted">${esc(lead)}</p>` : ''}${body}
       ${field(t('x_format'), `<div class="seg" data-fmt>${formats.map((f, i) => `<button type="button" data-f="${f}">${i ? '' : icon('download')}${FMT[f]}</button>`).join('')}</div><small class="muted" data-fhint></small>`)}`,
@@ -318,7 +326,7 @@
     async run(c, format) {
       const head = [t('x_reported'), t('site'), t('block'), t('treeNo'), t('x_kind'), t('note'), t('status'), t('by'), t('x_daysOpen'), t('x_resolvedAt'), t('ps_resolved')], rows = [head];
       let all = [];
-      for (const site of c.sites.get()) { await PC.trees(site); all = all.concat((await DPStore.list('problems', {where: [['site', '==', site]]})).filter(x => !x.deleted && (c.ps === 'all' || x.status !== 'resolved'))); }
+      for (const site of c.sites.get()) { await PC.trees(site); all = all.concat((await DPStore.list('problems', {where: [['site', '==', site]]})).filter(x => !x.deleted && (!c.only || c.only.has(x.id)) && (c.ps === 'all' || x.status !== 'resolved'))); }
       all.sort((a, b) => (DP.toMs(a.at) || 0) - (DP.toMs(b.at) || 0));
       if (format === 'kml') {
         const folders = c.sites.get().map(site => ({name: `${App.siteName(site)} (${site})`, points: all.filter(x => x.site === site).map(x => {

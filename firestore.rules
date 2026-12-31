@@ -76,9 +76,12 @@ service cloud.firestore {
     match /access/{f} {
       allow read: if signedIn();
       allow create, update: if signedIn() && me().role == 'superadmin' &&
-        request.resource.data.keys().hasOnly(['on', 'own', 'updatedAt', 'updatedBy']) && request.resource.data.get('on', {}) is map && request.resource.data.get('own', true) is bool;
+        request.resource.data.keys().hasOnly(['on', 'own', 'max', 'updatedAt', 'updatedBy']) && request.resource.data.get('on', {}) is map && request.resource.data.get('own', true) is bool &&
+        request.resource.data.get('max', 1) is int && request.resource.data.get('max', 1) >= 1 && request.resource.data.get('max', 1) <= 1000;   // max: 问我, questions a day
       allow delete: if false;
     }
+    // 问我: how many questions a day (written by the server only)
+    match /askDays/{d} { allow read: if signedIn() && me().role == 'superadmin'; allow write: if false; }
     match /sites/{d} { allow read: if signedIn(); allow write: if setsUp(); }
     match /taskTypes/{d} { allow read: if signedIn(); allow write: if setsUp(); }
     match /measureItems/{d} { allow read: if signedIn(); allow write: if setsUp(); }

@@ -9,7 +9,7 @@ VENDOR = ['vendor/leaflet.js', 'vendor/firebase-app-compat.js', 'vendor/firebase
           'vendor/firebase-firestore-compat.js', 'vendor/firebase-storage-compat.js', 'vendor/firebase-messaging-compat.js']
 CORE = ['config.js', 'core.js', 'ui.js', 'store.js', 'photos.js', 'logic.js', 'notif-kinds.js', 'trees.js', 'map.js', 'excel.js', 'geo.js', 'app-base.js']
 PAGES = ['common', 'treetag', 'annotate', 'taskops', 'mats', 'problems', 'trees', 'tasks', 'work', 'reports', 'dash', 'people', 'ops', 'news', 'dm', 'admin', 'rain', 'home', 'exports']
-MGMT_PAGES = ['rainmath.js', 'pages/weather.js']   # only the management app shows the 天气 page
+MGMT_PAGES = ['rainmath.js', 'pages/weather.js', 'pages/askdata.js', 'pages/ask.js']   # only the management app shows the 天气 page and 「问我」
 AFTER = ['changelog.js', 'demo.js', 'push.js']
 APPS = {
   'management': dict(title='LKE · Management', color='#013f30'),
@@ -68,7 +68,7 @@ for app, o in APPS.items():
     langs = ['zh-Hans', 'zh-Hant', 'en', 'ms'] + ([] if app == 'management' else ['my', 'id', 'vi', 'th', 'km', 'bn', 'ne'])
     files += ['../shared/i18n/%s.js' % l for l in langs]
     files += ['../shared/login/p1-800.webp']  # the login photo (phone size) works offline too
-    if app == 'management': files.append('../shared/vendor/exceljs.min.js')  # loaded only when Excel is used
+    if app == 'management': files += ['../shared/ask/%s.svg' % p for p in ('small', 'sad', 'head')] + ['../shared/vendor/exceljs.min.js']  # exceljs: loaded only when Excel is used
     sw = open(os.path.join(ROOT, 'shared/sw-template.js')).read()
     sw = sw.replace('__CACHE__', 'dp-%s-%s' % (app, VER)).replace('__PREFIX__', 'dp-%s-' % app).replace('__SHELL__', ',\n  '.join("'%s'" % f for f in files))
     open(os.path.join(ROOT, app, 'sw.js'), 'w').write(sw)

@@ -343,6 +343,13 @@ exports.rainClaim = onCall({timeoutSeconds: 30}, async req => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'login');
   return {rain: await RC.set(req.auth.uid)};
 });
+// 「问我」: who may ask, today's limit, and Gemini (functions/ask.js). It reads only
+const ASK = () => { const A = require('./ask.js'), {applicationDefault} = require('firebase-admin/app'), cred = ASK.cred = ASK.cred || applicationDefault();
+  return ASK.one = ASK.one || A({db, FieldValue, fail, ai: A.gemini(process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT, async () => (await cred.getAccessToken()).access_token)}); };
+exports.ask = onCall({timeoutSeconds: 60, memory: '256MiB'}, async req => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'login');
+  return ASK().run(req.auth.uid, req.data || {});
+});
 exports.rebuildYield = onCall({timeoutSeconds: 300, memory: '512MiB', maxInstances: 1}, async req => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'login');
   const me = (await db.doc(`users/${req.auth.uid}`).get()).data();

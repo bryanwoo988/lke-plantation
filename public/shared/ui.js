@@ -2,6 +2,8 @@
 (function () {
   const {$, $$, esc, t} = DP;
   const P = {
+    askme: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M10.600 10a2.400 2.400 0 1 1 3.400 2.200c-.7.300-1 .8-1 1.500"/><path d="M13 16.600v.01"/>',
+    sendUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>',
     dash: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
     map: '<path d="m9 4-6 2.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>',

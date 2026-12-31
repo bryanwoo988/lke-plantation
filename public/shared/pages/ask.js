@@ -1,0 +1,141 @@
+// 「问我」 (Bryan 12-31): the durian in the top bar. A question in one's own words; the answer is one sentence, what was looked at,
+// a chart or list drawn here from the system's own figures, and the Excel for people who may take data out.
+// functions/ask.js checks who may ask and today's limit and speaks with Google's AI; pages/askdata.js reads the figures.
+// On a computer it opens at the right side and stays open while the pages change; on a phone it is a sheet.
+// The talk is kept only while the app is open on this device, it is never saved.
+(function () {
+  const {$, $$, esc, t} = DP, {icon, fmt, toast} = DPUI, L = DPLogic, R = DPRain;
+  const PIC = DP.BASE + 'ask/', bot = (m = 'small') => `<img class="bot" src="${PIC}${m}.svg" alt="" draggable="false">`;
+  const call = d => (window.DPAskCall || (x => DP.callFn('ask', x)))(d);
+  const may = () => App.user && App.feat('askMe') && (!DP.demo || window.DPAskCall), mayFile = () => may() && App.feat('askData');
+  let TALK = [], box = null, busy = false, mine = '';
+  const wide = () => innerWidth >= 700;
+
+  // ---------- the button in the top bar ----------
+  function pill() {
+    const at = $('.top [data-langmenu]'), old = $('.top .qa-pill'); if (!at) return;
+    if (!may()) { if (old) old.remove(); if (box) shut(); return; }
+    if (mine !== App.user.uid) { mine = App.user.uid; TALK = []; }
+    if (!old) { const b = document.createElement('button'); b.type = 'button'; b.className = 'qa-pill'; b.dataset.askme = ''; b.innerHTML = bot() + `<span class="lg">${esc(t('ask_name'))}</span><span class="sm">${esc(t('ask_short'))}</span>`; b.setAttribute('aria-label', t('ask_name')); b.onclick = () => box ? shut() : open(); at.before(b); }
+    $('.top .qa-pill').classList.toggle('on', !!box);
+  }
+  ['dp-shell', 'dp-access'].forEach(e => addEventListener(e, () => { if (e === 'dp-shell' && box) { const was = box; shut(); if (was.side) setTimeout(() => may() && open(), 0); } pill(); }));
+  addEventListener('online', () => foot()); addEventListener('offline', () => foot());
+
+  // ---------- pieces of a card ----------
+  const kind = (k, s) => `<span class="w-k ${k} sm">${icon({real: 'raingauge', est: 'calc', fc: 'cal'}[k])}${esc(s || t({real: 'w_real', est: 'w_est', fc: 'w_fc'}[k]))}</span>`;
+  const more = n => n > 0 ? `<div class="qa-more">${esc(t('ask_moreN', {n: fmt.n(n)}))}</div>` : '';
+  const wk = d => DP.intl('DateTimeFormat', {weekday: 'short'}).format(new Date(d + 'T12:00:00')).replace(/^周|^週/, ''), md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  const lab = (h, r = '') => h || r ? `<div class="qa-lab"><span>${esc(h || '')}</span>${r}</div>` : '';
+  const B = {
+    now: x => `<div class="qa-in qa-now">${DPWeather._.sky(x.code)}<strong class="num">${esc(x.big)}</strong><span class="x">${kind(x.kind)}<br>${esc(x.sub)}</span></div>`,
+    days: x => { const m = Math.max(...x.days.map(d => d.p || 0)); return `<div class="qa-in">${lab(t('ask_7d', {n: x.days.length}), kind('fc'))}<div class="qa-7" style="grid-template-columns:repeat(${x.days.length},1fr)">${x.days.map((d, i) => `<div class="${d.p >= 60 ? 'hot' : ''}">${esc(i === 0 && d.d === DP.today() ? t('today') : wk(d.d))}${DPWeather._.sky(d.c)}<b class="num">${d.p == null ? '' : d.p + '%'}</b>${x.more ? `<small class="num">${d.mm == null ? '' : fmt.n(d.mm, 1)}</small><small class="num">${d.hi == null ? '' : Math.round(d.hi) + '°'}</small>` : ''}</div>`).join('')}</div>${x.more ? `<div class="qa-key">${esc(t('ask_7key'))}</div>` : ''}</div>`; },
+    hours: x => { const l = x.list, W0 = 330, H = 84, w = W0 / l.length, y = v => H - v / 100 * (H - 14); let s = ''; l.forEach((h, i) => { s += `<rect x="${i * w + .8}" y="${y(h.p)}" width="${Math.max(1.5, w - 1.6)}" height="${Math.max(1.5, H - y(h.p))}" rx="2" class="${h.p >= 60 ? 'hi' : ''}"><title>${h.h}:00 ${h.p}%</title></rect>`; if (h.h % 6 === 0 && i > 0 && i < l.length - 1) s += `<text x="${i * w + w / 2}" y="${H + 14}" text-anchor="middle">${h.h}</text>`; if (h.h === 0 && i) s += `<line x1="${i * w}" x2="${i * w}" y1="0" y2="${H}" class="nd"/><text x="${i * w + 5}" y="10">${esc(t('ask_tmr'))}</text>`; });
+      return `<div class="qa-in">${lab(t('ask_hours'), kind('fc'))}<svg class="qa-hc" viewBox="0 0 ${W0} ${H + 20}" role="img"><line x1="0" x2="${W0}" y1="${y(50)}" y2="${y(50)}" class="gl"/><text x="${W0}" y="${y(50) - 3}" text-anchor="end">50%</text>${s}<line x1="0" x2="${W0}" y1="${H}" y2="${H}" class="ax"/></svg></div>`; },
+    k3: x => `<div class="qa-in"><div class="qa-k3" style="grid-template-columns:repeat(${x.items.length},1fr)">${x.items.map(([n, l]) => `<div><b class="num">${esc(n)}</b><small>${esc(l)}</small></div>`).join('')}</div></div>`,
+    rain: x => {
+      const P = x.parts, S = x.sums, day = x.by === 'day', W0 = 330, H = 96, w = W0 / P.length, v = p => p.mm, mx = Math.max(1, ...P.map(v)), st = Math.max(1, Math.ceil(P.length / (day ? 5 : 6))), rx = Math.min(2.2, w / 4), gp = w > 5 ? 1.4 : .3;
+      const bar = (p, i) => { const real = p.filled + p.blank >= p.estDays && p.filled + p.blank > 0 && !(p.wetE + p.dryE > p.filled + p.blank); if (day && p.blank) return `<circle cx="${i * w + w / 2}" cy="${H - 4}" r="${Math.min(2.6, w / 3)}" class="bl"/>`; if (p.none && !p.mm) return ''; const h = Math.max(1.5, v(p) / mx * (H - 16)); return `<rect x="${i * w + gp}" y="${H - h}" width="${Math.max(1, w - gp * 2)}" height="${h}" rx="${rx}" class="${real ? 'r' : 'e'}"><title>${esc(day ? fmt.day(p.key) : p.key)} ${esc(fmt.n(v(p), 1))} ${esc(t('rn_mm'))}</title></rect>`; };
+      const lb = P.map((p, i) => i % st ? '' : `<text x="${Math.max(0, i * w + (i ? w / 2 : 0))}" y="${H + 14}" text-anchor="${i ? i * w + w > W0 - 14 ? 'end' : 'middle' : 'start'}">${esc(day ? md(p.key) : x.by === 'month' ? (P.length > 12 && p.key.slice(5) !== '01' && i ? +p.key.slice(5) : p.key.slice(2).replace('-', '/')) : p.key)}</text>`).join('');
+      const est = S.wetE + S.dryE;
+      return `<div class="qa-in"><svg class="qa-rc" viewBox="0 0 ${W0} ${H + 20}" role="img">${[.5, 1].map(f => `<line x1="0" x2="${W0}" y1="${H - f * (H - 16)}" y2="${H - f * (H - 16)}" class="gl"/>`).join('')}<text x="0" y="11">${esc(fmt.n(mx, 1))} ${esc(t('rn_mm'))}</text>${P.map(bar).join('')}<line x1="0" x2="${W0}" y1="${H}" y2="${H}" class="ax"/>${lb}</svg><div class="qa-rl">${S.filled ? `<span><i></i>${esc(t('w_real') + ' ' + t('w_nDays', {n: fmt.n(S.filled)}))}</span>` : ''}${est ? `<span><i class="e"></i>${esc(t('w_est') + ' ' + t('w_nDays', {n: fmt.n(est)}))}</span>` : ''}${S.blank ? `<span><i class="b"></i>${esc(t('w_blankN', {n: fmt.n(S.blank)}))}</span>` : ''}</div></div>`; },
+    bars: x => { const mx = Math.max(1, ...x.rows.map(r => r.n)); return `<div class="qa-in">${lab(x.head, x.unit ? `<small>${esc(x.unit)}</small>` : '')}<div class="qa-v">${x.rows.map(r => `<span>${esc(r.l)}${r.x ? `<small>${esc(r.x)}</small>` : ''}</span><i${r.mut ? ' class="o"' : ''}><b style="width:${Math.max(r.n > 0 ? 2 : 0, r.n / mx * 100)}%"></b></i><span class="n num">${esc(fmt.n(r.n, x.d || 0))}</span>`).join('')}</div>${more(x.more)}</div>`; },
+    two: x => { const mx = Math.max(1, ...x.rows.map(r => r[1])); return `<div class="qa-in"><div class="qa-y">${x.rows.map(([l, n], i) => `<span class="${i && !x.same ? 'mut' : ''}">${esc(l)}</span><i class="${i && !x.same ? 'o' : ''}"><b style="width:${Math.max(n > 0 ? 2 : 0, n / mx * 100)}%"></b></i><span class="n num ${i && !x.same ? 'mut' : ''}">${esc(fmt.n(n, x.d || 0))}</span>`).join('')}</div></div>`; },
+    table: x => `<div class="qa-in qa-tw"><table class="qa-g num"><tr>${x.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${x.rows.map(r => `<tr>${r.map(c => c && typeof c === 'object' ? 'pc' in c ? `<td class="${c.pc == null ? '' : c.pc >= 0 ? 'up' : 'dn'}">${c.pc == null ? '' : (c.pc >= 0 ? '+' : '−') + Math.abs(c.pc) + '%'}</td>` : `<td class="${c.bad ? 'dn' : ''}">${esc(c.v)}</td>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>${more(x.more)}</div>`,
+    list: x => `${x.head ? `<div class="qa-in qa-lh">${lab(x.head)}</div>` : ''}<div class="qa-l"><div class="list">${x.rows.map(r => `<${r.go ? 'button type="button"' : 'div'} class="li${r.go ? ' tap' : ''}" ${r.go ? `data-go="${esc(r.go[0])}" data-p="${esc(JSON.stringify(r.go[1] || {}))}"` : ''}><span class="l-ic ${r.tone || 'brand'}">${icon(r.ic || r.icon || 'tasks')}</span><span class="l-main"><b>${esc(r.title)}</b><small>${esc(r.sub || '')}</small></span>${r.pill ? `<span class="pill ${esc(r.pill[1] || '')}">${esc(r.pill[0])}</span>` : ''}</${r.go ? 'button' : 'div'}>`).join('')}</div></div>${more(x.more)}`,
+    kv: x => `<div class="qa-in"><dl class="qa-kv">${x.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`,
+    chips: x => `<div class="qa-in qa-tc">${x.rows.map(r => `<button type="button" data-go="${esc(r.go[0])}" data-p="${esc(JSON.stringify(r.go[1]))}">${esc(r.l)}</button>`).join('')}${more(x.more)}</div>`,
+    note: x => `<div class="qa-s">${esc(x.text)}</div>`,
+    empty: x => `<div class="qa-in qa-no">${icon('info')}<span>${esc(x.text)}</span></div>`,
+  };
+  const PG = {weather: 'rain', yield: 'fruit', tasks: 'tasks', trees: 'tree', tree: 'tree', locations: 'pin', problems: 'bug', stock: 'box', measure: 'gauge', map: 'map', people: 'users', news: 'megaphone', rank: 'trophy', tievs: 'chart'};
+  function card(r, i, j) {
+    const body = r.card.map(b => (B[b.k] || (() => ''))(b)).join(''), pg = r.page && App.pages[r.page[0]] && (!App.pages[r.page[0]].perm || App.can(App.pages[r.page[0]].perm)) && (!App.pages[r.page[0]].show || App.pages[r.page[0]].show(App.user)) ? r.page : null, x = mayFile() && r.excel;
+    const goB = pg ? `<button type="button" class="qa-go" data-go="${esc(pg[0])}" data-p="${esc(JSON.stringify(pg[1] || {}))}">${icon(PG[pg[0]] || 'open')}<span>${esc(t('ask_open', {p: t(pg[2])}))}</span>${icon('chevR')}</button>` : '';
+    const file = x ? `<div class="qa-file"><span class="x">Excel</span><div><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></div></div><button type="button" class="qa-dl" data-xl="${i}.${j}">${icon('download')}${esc(t('ask_dl'))}</button>` : '';
+    return `${r.look && r.look.length ? `<div class="qa-w">${icon('search')}<span>${esc(t('ask_looked', {s: r.look.filter(Boolean).join(' · ')}))}</span></div>` : ''}<div class="qa-c">${body}${goB}${file}</div>`;
+  }
+  const bold = s => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '');
+  const says = (html, cardH = '', m) => `<div class="qa-r">${bot(m)}<div>${html ? `<p class="qa-t">${html}</p>` : ''}${cardH}</div></div>`, dots = `<span class="qa-dots" role="status" aria-label="${esc(t('ask_wait'))}"><i></i><i></i><i></i></span>`;
+  function answer(m, i) {
+    if (m.st === 'wait') return says(dots);
+    if (m.st === 'err') return says(esc(m.text), m.again ? `<div class="qa-alt"><button type="button" data-again="${i}">${esc(t('ask_again'))}</button></div>` : '', 'sad');
+    if (m.no) return says(esc(t('ask_noPerm')), `<div class="qa-note lock">${icon('lock')}<span>${esc(t(m.no === 'excel' ? 'ask_noFile' : 'ask_permNote'))}</span></div>`, 'sad');
+    if (m.cannot) return says(esc(m.text), m.instead ? `<div class="qa-alt"><button type="button" data-q="${esc(m.instead)}">${esc(m.instead)}</button></div>` : '', m.hello ? 'small' : 'sad');
+    const last = i === TALK.length - 1 && !busy, F = last ? follow(m) : [];
+    return says(m.text == null ? dots : bold(m.text), m.res.map((r, j) => card(r, i, j)).join('') + (m.also ? `<div class="qa-note lock">${icon('lock')}<span>${esc(t(m.also === 'excel' ? 'ask_noFile' : 'ask_partPerm'))}</span></div>` : '')) + (F.length ? `<div class="qa-ch">${F.map(k => `<button type="button" data-q="${esc(t(k))}">${esc(t(k))}</button>`).join('')}</div>` : '');
+  }
+  const FOL = {weather: ['ask_q_rainMonth', 'ask_q_hour'], rain: ['ask_q_dry', 'ask_q_days'], yield: ['ask_q_block', 'ask_q_tied'], tasks: ['ask_q_late', 'ask_q_prob'], problems: ['ask_q_pest'], trees: ['ask_q_variety', 'ask_q_noloc'], usage: ['ask_q_useMonth'], last_work: ['ask_q_spray']};
+  const asked = k => TALK.some(m => m.q === t(k));
+  const NEED = {ask_q_yield: 'reports', ask_q_block: 'reports', ask_q_tied: 'reports', ask_q_today: 'assign', ask_q_late: 'assign', ask_q_fert: 'assign', ask_q_spray: 'assign', ask_q_prob: 'problems', ask_q_pest: 'problems', ask_q_variety: 'trees', ask_q_noloc: 'trees', ask_q_useMonth: 'stock'};
+  const follow = m => (FOL[m.calls && m.calls[0]] || []).filter(k => !asked(k) && (!NEED[k] || App.can(NEED[k])));
+  const START = [['rain', 'blue', 'ask_q_days'], ['sun', 'gold', 'ask_q_now'], ['fruit', 'brand', 'ask_q_yield'], ['tasks', 'brand', 'ask_q_today'], ['leaf', 'brand', 'ask_q_fert']];
+  const empty = () => `<div class="qa-e">${bot('head')}<h3>${esc(t('ask_what'))}</h3><p>${esc(t('ask_how'))}</p></div><div class="qa-q">${START.filter(x => !NEED[x[2]] || App.can(NEED[x[2]])).map(([i, c, k]) => `<button type="button" data-q="${esc(t(k))}"><span class="l-ic ${c}">${icon(i)}</span><span>${esc(t(k))}</span>${icon('chevR')}</button>`).join('')}</div>`;
+
+  // ---------- the panel ----------
+  function draw(stay) {
+    if (!box) return; const b = $('.qa-b', box.el), y = b.scrollTop;
+    b.innerHTML = TALK.length ? TALK.map((m, i) => `<div class="qa-u" data-u="${i}">${esc(m.q)}</div>` + answer(m, i)).join('') : empty();
+    $('.qa-h .clr', box.el).hidden = !TALK.length;
+    if (stay) b.scrollTop = y; else { const u = $$('.qa-u', b).pop(); b.scrollTop = u ? u.offsetTop - b.offsetTop - 12 : 0; }
+    foot();
+  }
+  function foot() {
+    if (!box) return; const off = navigator.onLine === false, inp = $('.qa-box input', box.el), go = $('.qa-box button', box.el);
+    inp.placeholder = t(off ? 'ask_offPh' : 'ask_ph'); inp.disabled = off; go.disabled = off || busy || !inp.value.trim(); $('.qa-off', box.el).hidden = !off;
+  }
+  function open() {
+    if (box) return; const side = wide(), el = document.createElement(side ? 'aside' : 'dialog'); el.className = side ? 'qa-side' : 'sheet qa'; el.setAttribute('aria-label', t('ask_name'));
+    el.innerHTML = `<div class="qa-h">${bot()}<div><b>${esc(t('ask_name'))}</b><small>${esc(t('ask_sub'))}</small></div><button type="button" class="clr" hidden>${esc(t('ask_clear'))}</button><button type="button" data-shut aria-label="${esc(t('close'))}">${icon('x')}</button></div><div class="qa-b" aria-live="polite"></div>
+      <form class="qa-f"><div class="qa-note qa-off" hidden>${icon('cloudOff')}<span>${esc(t('ask_off'))}</span></div><div class="qa-box"><input type="text" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="${esc(t('ask_ph'))}"><button type="submit" aria-label="${esc(t('send'))}">${icon('sendUp')}</button></div><small>${esc(t('ask_check'))}</small></form>`;
+    document.body.append(el); box = {el, side}; document.documentElement.classList.toggle('qa-open', side);
+    const inp = $('.qa-box input', el);
+    $('form', el).onsubmit = e => { e.preventDefault(); const q = inp.value.trim(); if (q && !busy && navigator.onLine !== false) { inp.value = ''; ask(q); if (!side) inp.blur(); } };
+    inp.oninput = foot;
+    el.onclick = e => {
+      const g = s => e.target.closest(s); let x;
+      if (e.target === el && !side) return shut(); if (g('[data-shut]')) return shut(); if (g('.clr')) { if (!busy) { TALK = []; draw(); } return; }
+      if (x = g('[data-q]')) return busy ? null : ask(x.dataset.q); if (x = g('[data-again]')) { if (busy) return; const m = TALK.splice(+x.dataset.again, 1)[0]; return ask(m.q); }
+      if (x = g('[data-go]')) { const p = JSON.parse(x.dataset.p || '{}'); if (!side) shut(); return App.go(x.dataset.go, p); }
+      if (x = g('[data-xl]')) return file(x);
+    };
+    if (!side) {
+      el.addEventListener('close', () => { if (box && box.el === el) shut(); }); el.tabIndex = -1; el.showModal(); el.focus();
+      const vv = window.visualViewport; if (vv) { box.vv = () => { const kb = innerHeight - vv.height - vv.offsetTop; el.style.setProperty('--kb', (kb > 80 ? Math.round(kb) : 0) + 'px'); }; vv.addEventListener('resize', box.vv); vv.addEventListener('scroll', box.vv); }
+    } else setTimeout(() => inp.focus(), 60);
+    draw(); pill();
+  }
+  function shut() { const b = box; if (!b) return; box = null; document.documentElement.classList.remove('qa-open'); if (b.vv) { visualViewport.removeEventListener('resize', b.vv); visualViewport.removeEventListener('scroll', b.vv); } if (b.el.open) b.el.close(); b.el.remove(); pill(); }
+  addEventListener('keydown', e => { if (e.key === 'Escape' && box && box.side && box.el.contains(document.activeElement)) shut(); });
+  addEventListener('resize', () => { if (box && box.side !== wide()) { shut(); open(); } });
+  async function file(b) {
+    const [i, j] = b.dataset.xl.split('.').map(Number), r = TALK[i] && TALK[i].res[j]; if (!r || !r.excel || !mayFile()) return;
+    const keep = b.innerHTML; b.disabled = true; b.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))}`;
+    try { const n = await r.excel.run(); toast(n ? t('x_done', {n: fmt.n(n)}) : t('x_none'), !n); } catch (e) { console.warn(e); toast(t('netErr'), true); }
+    finally { b.disabled = false; b.innerHTML = keep; }
+  }
+
+  // ---------- one question ----------
+  const WHY = {not_recorded: 'ask_cNone', guess: 'ask_cGuess', read_only: 'ask_cRead', private: 'ask_cPriv', outside: 'ask_cOut', unclear: 'ask_cUnclear', hello: 'ask_cHello'};
+  async function ask(q) {
+    const hist = TALK.filter(m => m.st === 'done').slice(-3).map(m => ({q: m.q, a: m.text || '', did: m.did || ''})), m = {q, st: 'wait', res: []}, uid = App.user.uid; TALK.push(m); if (TALK.length > 30) TALK.shift(); busy = true; draw();
+    try {
+      const r = await call({op: 'ask', q, lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
+      m.calls = r.calls.map(c => c.name); m.did = r.calls.map(c => c.name + ' ' + JSON.stringify(c.args || {})).join('; ').slice(0, 300);
+      const c0 = r.calls.find(c => c.name === 'cannot'), rest = r.calls.filter(c => c.name !== 'cannot');
+      if (!rest.length) { m.cannot = true; m.hello = c0.args.why === 'hello'; m.text = c0.args.say || t(WHY[c0.args.why] || 'ask_cUnclear'); m.instead = c0.args.instead || ''; m.st = 'done'; return; }
+      const facts = [];
+      for (const c of rest) {
+        const x = c.no ? {no: c.no} : await DPAsk.run(c.name, c.args); if (!x) continue;
+        if (x.no) m.also = x.no; else { m.res.push(x); facts.push({looked_up: c.name, ...x.facts}); }
+      }
+      if (!m.res.length) { m.no = m.also || 'perm'; m.text = t('ask_noPerm'); m.st = 'done'; return; }
+      m.st = 'done'; m.text = null; if (box && App.user && App.user.uid === uid) draw();
+      try { m.text = (await call({op: 'say', q, lang: DP.lang, facts: facts.length === 1 ? facts[0] : facts})).text || t('ask_below'); } catch (e) { m.text = t('ask_below'); }
+    } catch (e) {
+      const c = e && e.code; m.st = 'err'; console.warn('ask', c || e);
+      m.text = t(c === 'limit' ? 'ask_limit' : c === 'noAccess' ? 'ask_noPerm' : c === 'net' ? 'ask_off' : 'ask_err'); m.again = !['limit', 'noAccess'].includes(c);
+    } finally { busy = false; draw(); }
+  }
+  window.DPAskUI = {open, shut, ask, pill, talk: () => TALK, busy: () => busy};
+})();

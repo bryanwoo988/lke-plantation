@@ -85,13 +85,18 @@
   // parts: several lists shown together on the first one's tab (each its own record), e.g. fill in, change, delete.
   // A new feature: one line here, the words set_<id>, setd_<id> (and <id>Note with note: true), then App.feat('<id>') where it is used.
   App.FEATS = [
+    // 问我: questions to the system (pages/ask.js, functions/ask.js) and 拿资料: the Excel from it. Two switches per person on one tab.
+    // Not in the list: Management has both from the start, managers and workers don't (Bryan 12-31). access/askMe.max = questions a day
+    {id: 'askMe', icon: 'askme', tab: 'ask'},
     // 填雨量: read the garden's rain gauge and fill it in (pages/rain.js). Changing and deleting a reading are lists of their own (Bryan 12-31);
     // access/rainEdit.own = false: nobody may change their own reading in the first 10 minutes
     {id: 'rainLog', icon: 'raingauge', parts: ['rainLog', 'rainEdit', 'rainDel']},
     {id: 'treeTag', icon: 'camera', note: true},   // photograph a tree's number tag to fill in the tree number
   ];
   App.access = {};
-  App.feat = (id, u = App.user) => { if (!u) return false; const v = ((App.access[id] || {}).on || {})[u.uid || u.id]; return typeof v === 'boolean' ? v : u.role === 'superadmin'; };
+  const FEAT_MGMT = new Set(['askMe', 'askData']);   // on from the start for Management too (the server says the same: functions/ask.js)
+  App.feat = (id, u = App.user) => { if (!u) return false; const v = ((App.access[id] || {}).on || {})[u.uid || u.id], own = typeof v === 'boolean' ? v : u.role === 'superadmin' || (FEAT_MGMT.has(id) && u.role === 'management');
+    return id === 'askData' ? own && App.feat('askMe', u) : own; };
   App.setFeat = (id, uid, on) => DPStore.set('access', id, {on: {[uid]: !!on}});
   App.setFeats = (id, map) => DPStore.set('access', id, {on: map});   // several people at once: {uid: true | false}
   App.isMgmt = () => DP.isMgmt(App.user);
@@ -517,6 +522,7 @@
     DPStore.onError = e => { const c = String((e && e.code) || (e && e.message) || '').split(':')[0].replace(/^firestore\//, '').slice(0, 30);
       toast(t(c === 'permission-denied' ? 'saveNoPerm' : 'saveFailed') + (c ? ' ' + t('errCode', {c}) : ''), true); };
     addEventListener('online', sync); addEventListener('offline', sync); sync();
+    dispatchEvent(new Event('dp-shell'));   // the top bar is new: 「问我」 puts its button back (pages/ask.js)
   }
   // a new language redraws everything in place: same page, same tab (kept in the address) and the same place on the page.
   // Lists can arrive a moment later, so the place is set again a few times until the page is long enough (unless the person scrolls).
