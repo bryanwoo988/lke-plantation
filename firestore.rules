@@ -76,7 +76,7 @@ service cloud.firestore {
     match /access/{f} {
       allow read: if signedIn();
       allow create, update: if signedIn() && me().role == 'superadmin' &&
-        request.resource.data.keys().hasOnly(['on', 'updatedAt', 'updatedBy']) && request.resource.data.on is map;
+        request.resource.data.keys().hasOnly(['on', 'own', 'updatedAt', 'updatedBy']) && request.resource.data.get('on', {}) is map && request.resource.data.get('own', true) is bool;
       allow delete: if false;
     }
     match /sites/{d} { allow read: if signedIn(); allow write: if setsUp(); }
@@ -228,21 +228,37 @@ service cloud.firestore {
     match /weather/{d} { allow read: if signedIn(); allow write: if false; }
     match /weatherYears/{d} { allow read: if signedIn(); allow write: if false; }
     // rain gauge readings (填雨量, Bryan 12-31): only people the Super Admin switched on (access/rainLog) write them.
-    // A person changes their own; management (switched on too) changes anyone's. Nothing is ever erased: a wrong one is marked deleted,
-    // and who filled it in and which record it is never change. Anyone switched on may say the water was poured out.
+    // Changing a reading (access/rainEdit) and deleting one (access/rainDel) are lists of their own, whatever the person's role (Bryan 12-31).
+    // The person who filled it in may change it for 10 minutes (by the server's clock, srv; 2 more for a slow connection), unless rainEdit.own is false.
+    // Nothing is ever erased: a wrong one is marked deleted, with who did it; a changed figure or time always leaves a line saying who (edits).
+    // Who filled it in and which garden it is never change. Anyone who may fill in may say the water was poured out.
     function rainOk(r) {
       return r.site is string && r.d is string && r.d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && r.sd == r.site + '_' + r.d &&
         r.mm is number && r.mm >= 0 && r.mm <= 500 && r.at is number && r.at < request.time.toMillis() + 600000;
     }
+    function rainOwn() { return !exists(/databases/$(database)/documents/access/rainEdit) || get(/databases/$(database)/documents/access/rainEdit).data.get('own', true); }
+    function rainFresh() {
+      return resource.data.by == uid() && resource.data.get('srv', null) is timestamp && request.time < resource.data.srv + duration.value(12, 'm') && feat('rainLog') && rainOwn();
+    }
+    function rainNoted() {
+      let was = resource.data.get('edits', []);
+      let now = request.resource.data.get('edits', []);
+      return !changes().hasAny(['mm', 'raw', 'at', 'd', 'sd', 'edits']) || (now.size() == was.size() + 1 && now[0:was.size()] == was && now[was.size()].by == uid());
+    }
+    // a photo or video of the person's own reading still going up: only its link is filled in, none added or taken away
+    function rainSameFiles() {
+      return request.resource.data.get('photos', {}).keys().toSet() == resource.data.get('photos', {}).keys().toSet() &&
+        request.resource.data.get('video', {}).get('id', '') == resource.data.get('video', {}).get('id', '');
+    }
     match /rains/{d} {
       allow read: if signedIn();
-      allow create: if feat('rainLog') && byMe() && rainOk(request.resource.data) && request.resource.data.get('deleted', false) == false;
+      allow create: if feat('rainLog') && byMe() && rainOk(request.resource.data) && request.resource.data.get('deleted', false) == false &&
+        (!('srv' in request.resource.data) || request.resource.data.srv == request.time) && !('edits' in request.resource.data);
       allow update: if signedIn() && rainOk(request.resource.data) && (
-        (feat('rainLog') && (resource.data.by == uid() || isMgmt()) &&
-          onlyChanges(['mm', 'raw', 'at', 'd', 'sd', 'edits', 'photos', 'video', 'emptied', 'emptiedAt', 'emptiedBy', 'deleted', 'deletedAt', 'deletedBy'])) ||
-        (feat('rainLog') && onlyChanges(['emptied', 'emptiedAt', 'emptiedBy'])) ||
-        // a photo or video still going up after the person was switched off
-        (resource.data.by == uid() && onlyChanges(['photos', 'video'])));
+        (onlyChanges(['emptied', 'emptiedAt', 'emptiedBy']) && feat('rainLog')) ||
+        (onlyChanges(['photos', 'video']) && resource.data.by == uid() && rainSameFiles()) ||
+        (onlyChanges(['mm', 'raw', 'at', 'd', 'sd', 'edits', 'photos', 'video', 'emptied', 'emptiedAt', 'emptiedBy']) && rainNoted() && (feat('rainEdit') || rainFresh())) ||
+        (onlyChanges(['deleted', 'deletedAt', 'deletedBy']) && request.resource.data.deleted == true && request.resource.data.deletedBy == uid() && feat('rainDel')));
       allow delete: if false;
     }
     match /siteDays/{d} {

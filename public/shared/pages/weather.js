@@ -262,12 +262,13 @@
       return `<div class="card pad0 w-tbl"><div class="card-h"><h3>${esc(t({day: 'w_eachDay', month: 'w_eachMonth', year: 'w_eachYear'}[by]))}</h3><small class="muted">${esc(t({day: 'w_tapDay', month: 'w_tapMonth', year: 'w_tapYear'}[by]))}</small></div><div class="tblwrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${rows.length > show.length ? `<div class="tblfoot"><button class="btn line block" data-more>${esc(t('w_more', {n: rows.length - show.length}))}</button></div>` : ''}</div>`;
     }
     function daySheet(d, rm) {
-      const g = rm.get(d), e = est.get(d), site = st.site, own = g ? g.list : [];
+      const g = rm.get(d), e = est.get(d), site = st.site, own = g ? g.list : [], gone = RL().hasDel() ? rd.filter(x => x.deleted && x.d === d) : [];
       const s = sheet({title: fmt.day(d), sub: App.siteName(site), body: `<div class="w-sub">${k('real', '', false)}<h4>${esc(t('rn_gauge'))}</h4></div>
         ${own.length ? (g.late ? `<p class="sub">${esc(t('w_lateLong', {n: g.n}))}</p>` : g.n > 1 ? `<p class="sub">${esc(t('w_togetherLong', {a: dShort(g.from), b: dShort(g.to), v: mm(g.mm)}))}</p>` : '') + own.map(RL().dayHtml).join('') : `<p class="sub">${esc(t('w_noneThatDay'))}</p>`}
+        ${gone.map(RL().goneHtml).join('')}
         ${RL().on() && !(own.length && g.to === d) ? `<button class="btn soft block" data-add>${icon('raingauge')}${esc(t('w_addDay'))}</button>` : ''}
         <div class="w-sub mt">${k('est', '', false)}<h4>${esc(t('w_kindEst'))}</h4></div>
-        ${e ? PC.kv([[t('rn_rain'), esc(mm(e.r))], [t('w_tHi'), deg(e.hi)], [t('w_tLo'), deg(e.lo)], [t('w_from'), esc(e.k === 'b' ? t('w_srcTmp') : t('w_srcEra'))]]) : `<p class="sub">${esc(t('w_noEst'))}</p>`}`});
+        ${e ? PC.kv([[t('rn_rain'), esc(mm(e.r))], [t('w_tHi'), deg(e.hi)], [t('w_tLo'), deg(e.lo)], [t('w_from'), esc(e.k === 'b' ? t('w_srcTmp') : t('w_srcEra'))]]) : `<p class="sub">${esc(t(d === today() ? 'w_todayLater' : 'w_noEst'))}</p>`}`});
       RL().wireDay(s.el, own, () => s.close());
       const a = s.q('[data-add]'); if (a) a.onclick = () => { s.close(); RL().open({site, d}); };
     }

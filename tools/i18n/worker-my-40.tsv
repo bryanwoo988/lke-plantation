@@ -57,7 +57,6 @@ rn_askPoured	ယခင်ရေကို သွန်ပြီးပြီလာ
 rn_askPouredText	{t} တွင် {v} ဖြစ်ပြီး ရေသွန်ပြီးကြောင်း မည်သူမျှ မမှတ်ရသေးပါ။
 rn_noStill	မသွန်ရသေး၊ ရှိနေသေးသည်
 rn_yesPoured	ဟုတ်ကဲ့၊ သွန်ပြီး
-rn_delete	ဤဂဏန်းကို ဖျက်မည်
 rn_deleteAsk	{t} ၏ {v} ကို ဖျက်မလား?
 rn_editTitle	မိုးရေ ဂဏန်းပြင်ရန်
 rn_homePour	{s}- ရေ မသွန်ရသေး

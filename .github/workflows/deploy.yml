@@ -43,7 +43,7 @@ jobs:
 
       # rain and temperature from Open-Meteo: what is kept, what is never overwritten, and how it is added up
       - name: Weather tests
-        run: node tools/check/weather-test.js && node tools/check/rainmath-test.js
+        run: node tools/check/weather-test.js && node tools/check/rainmath-test.js && node tools/check/rainclaims-test.js && node tools/check/rainphotos-test.js
 
       - name: Install function packages
         working-directory: functions

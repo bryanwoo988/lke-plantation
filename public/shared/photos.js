@@ -55,6 +55,23 @@
     count(); bgSync(); upload();
     return {id, url: u};
   }
+  // photos picked before their record exists: write(photos) saves the record with all of them in it, in one go
+  // (a rain gauge reading may not be changed later by everyone who may fill one in). A picture that can't be read is left out: bad() is told.
+  async function addWith(col, docId, files, write, bad = () => {}) {
+    const by = DP.cur.user && DP.cur.user.uid, at = Date.now(), out = {}, items = [];
+    for (const file of files) {
+      const id = newId();
+      try {
+        if (demo) { out[id] = {url: await toDataUrl(await shrink(file, 900, 0.62)), at, by}; continue; }
+        const blob = await shrink(file), path = `photos/${new Date().getFullYear()}/${col}/${docId}/${id}.jpg`;
+        local[id] = URL.createObjectURL(blob); out[id] = {url: '', path, at, by}; items.push({id, col, docId, path, blob, at, by});
+      } catch (e) { console.warn('photo', e); bad(e); }
+    }
+    for (const it of items) await qPut(it);
+    await write(out);
+    if (items.length) { count(); bgSync(); upload(); }
+    return out;
+  }
   // any other file with the same keep-and-send-later care (a voice message): the record is written by the caller,
   // with {url: '', path}; once the file is up, <field>.url is filled in. item: {id, col, docId, path, blob, type, field}
   async function queueFile(item) {
@@ -182,5 +199,5 @@
   setInterval(() => { if (pendingN) upload(); }, 30e3);
   setTimeout(() => { count().then(n => { if (n) bgSync(); }); upload(); }, 1500);
 
-  window.DPPhotos = {add, queueFile, remove, annotate, origSrc, srcOf, srcNow: id => local[id] || '', upload, count, status, onPending: f => listeners.push(f), get pending() { return pendingN; }, shrink};
+  window.DPPhotos = {add, addWith, queueFile, remove, annotate, origSrc, srcOf, srcNow: id => local[id] || '', upload, count, status, onPending: f => listeners.push(f), get pending() { return pendingN; }, shrink};
 })();

@@ -57,7 +57,6 @@ rn_askPoured	Nước lần trước đã đổ chưa?
 rn_askPouredText	{t} là {v}, và chưa ai ghi là đã đổ nước.
 rn_noStill	Chưa, vẫn còn trong đó
 rn_yesPoured	Rồi, đã đổ
-rn_delete	Xóa số này
 rn_deleteAsk	Xóa {v} của {t}?
 rn_editTitle	Sửa lượng mưa
 rn_homePour	{s}: chưa đổ nước

@@ -1,7 +1,9 @@
 // Runs in the Firestore and Storage emulators: rain gauge readings (rains) and their photos and videos may only be written by the
-// people switched on in access/rainLog; the weather from Open-Meteo is written by the server alone; nothing can be erased.
+// people switched on in access/rainLog, changed by access/rainEdit (or by the person within 10 minutes), deleted by access/rainDel; the weather from Open-Meteo is written by the server alone; nothing can be erased.
 import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
 import {readFileSync} from 'node:fs';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/firestore';
 const env = await initializeTestEnvironment({projectId: 'demo-lke', firestore: {rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080}, storage: {rules: readFileSync('storage.rules', 'utf8'), host: '127.0.0.1', port: 9199}});
 const people = {boss: {role: 'superadmin'}, boss2: {role: 'superadmin'}, mg: {role: 'management'}, mgOn: {role: 'management'}, w1: {role: 'worker'}, wOn: {role: 'worker'}, wOn2: {role: 'worker'}, gone: {role: 'worker', active: false}};
 let cur = {};   // the list as it stands; the storage rules read the server's mark on the sign-in, worked out the same way as functions/rainclaims.js
@@ -36,17 +38,57 @@ await step('words for a figure', false, () => make('wOn', 'x9', {mm: '12'}));
 await step('garden and day do not match', false, () => make('wOn', 'x10', {sd: 'S2_2026-12-31'}));
 await step('in the future', false, () => make('wOn', 'x11', {at: Date.now() + 36e5}));
 await step('already marked deleted', false, () => make('wOn', 'x12', {deleted: true}));
-await step('worker changes his own figure', true, () => upd('wOn', 'r1', {mm: 10, edits: [{at: 1, mm: 12.5}]}));
-await step('another switched-on worker changes it', false, () => upd('wOn2', 'r1', {mm: 1}));
+// changing and deleting are lists of their own (Bryan 12-31): at first the Super Admin only
+const lists = (e, d, own) => env.withSecurityRulesDisabled(async c => { await c.firestore().doc('access/rainEdit').set({on: e, ...(own === undefined ? {} : {own})}); await c.firestore().doc('access/rainDel').set({on: d}); });
+const aged = (id, min) => env.withSecurityRulesDisabled(c => c.firestore().doc('rains/' + id).set({srv: new Date(Date.now() - min * 6e4)}, {merge: true}));
+const now = () => firebase.firestore.FieldValue.serverTimestamp(), note = (u, mm = 12.5) => firebase.firestore.FieldValue.arrayUnion({at: Date.now() + Math.random(), by: u, byName: u, mm});
+const chg = (u, id, mm) => upd(u, id, {mm, edits: note(u)}), del = (u, id) => upd(u, id, {deleted: true, deletedAt: 1, deletedBy: u});
+await step('fill in with the server clock and a photo still to come', true, () => make('wOn', 'n1', {srv: now(), photos: {p1: {url: '', path: 'photos/2026/rains/n1/p1.jpg', at: 1, by: 'wOn'}}, video: {id: 'v1', url: '', path: 'videos/2026/rains/n1/v1.mp4'}}));
+await step('fill in with a made-up server time', false, () => make('wOn', 'n2', {srv: new Date(Date.now() + 36e5)}));
+await step('fill in with a made-up list of changes', false, () => make('wOn', 'n2', {edits: [{at: 1, by: 'boss', mm: 1}]}));
+await step('no lists yet: super admin changes anyone\'s', true, () => chg('boss', 'r1', 11));
+await step('no lists yet: management who may fill in changes a worker\'s', false, () => chg('mgOn', 'r1', 1));
+await step('no lists yet: management changes his own older one', false, () => chg('mgOn', 'r2', 1));
+await step('no lists yet: super admin deletes', true, () => del('boss', 'r3'));
+await step('no lists yet: worker deletes his own', false, () => del('wOn', 'r1'));
+await step('worker changes his own at once', true, () => chg('wOn', 'n1', 10));
+await step('and once more', true, () => chg('wOn', 'n1', 9));
+await step('he changes it without a line saying so', false, () => upd('wOn', 'n1', {mm: 8}));
+await step('he changes it in someone else\'s name', false, () => upd('wOn', 'n1', {mm: 8, edits: note('boss')}));
+await step('he wipes the lines saying who changed it', false, () => upd('wOn', 'n1', {mm: 8, edits: [{at: 1, by: 'wOn', mm: 9}]}));
+await step('he adds a photo at once', true, () => upd('wOn', 'n1', {photos: {p2: {url: '', path: 'x', at: 1, by: 'wOn'}}}));
+await step('he deletes his own at once', false, () => del('wOn', 'n1'));
+await step('another worker changes it', false, () => chg('wOn2', 'n1', 1));
+await aged('n1', 13);
+await step('after the 10 minutes: his own figure', false, () => chg('wOn', 'n1', 7));
+await step('after the 10 minutes: he adds a photo', false, () => upd('wOn', 'n1', {photos: {p3: {url: '', path: 'x', at: 1, by: 'wOn'}}}));
+await step('after the 10 minutes: he takes a photo away', false, () => fs('wOn').doc('rains/n1').update({'photos.p2': firebase.firestore.FieldValue.delete()}));
+await step('after the 10 minutes: the link of his photo still goes in', true, () => upd('wOn', 'n1', {photos: {p1: {url: 'u'}}}));
+await step('after the 10 minutes: the link of his video still goes in', true, () => upd('wOn', 'n1', {video: {url: 'u'}}));
+await step('after the 10 minutes: the water poured out', true, () => upd('wOn', 'n1', {emptied: true, emptiedAt: 1, emptiedBy: 'wOn'}));
+await step('he makes the server time new again', false, () => upd('wOn', 'n1', {srv: now()}));
+await lists({mg: true, w1: true}, {mgOn: true}, false);
+await step('own changes switched off: worker, at once', false, async () => { await make('wOn', 'n3', {srv: now()}); await chg('wOn', 'n3', 1); });
+await step('management who may change, not fill in: changes', true, () => chg('mg', 'n1', 6));
+await step('worker who may change: changes someone else\'s', true, () => chg('w1', 'n1', 5));
+await step('who may change adds a photo', true, () => upd('mg', 'n1', {photos: {p4: {url: '', path: 'x', at: 1, by: 'mg'}}}));
+await step('who may change takes a photo away', true, () => fs('mg').doc('rains/n1').update({'photos.p2': firebase.firestore.FieldValue.delete()}));
+await step('who may change deletes', false, () => del('mg', 'n1'));
+await step('who may delete changes', false, () => chg('mgOn', 'n1', 4));
+await step('who may delete deletes', true, () => del('mgOn', 'n1'));
+await step('who may delete says someone else did it', false, () => upd('mgOn', 'r2', {deleted: true, deletedAt: 1, deletedBy: 'mg'}));
+await step('who may change brings a deleted one back', false, () => upd('mg', 'n1', {deleted: false}));
+await step('who may change moves it to another garden', false, () => upd('mg', 'r2', {site: 'S2', sd: 'S2_2026-12-31'}));
+await step('who may change changes who filled it in', false, () => upd('mg', 'r2', {by: 'mg'}));
 await step('another switched-on worker says it was poured out', true, () => upd('wOn2', 'r1', {emptied: true, emptiedAt: 1, emptiedBy: 'wOn2'}));
-await step('worker not switched on says it was poured out', false, () => upd('w1', 'r1', {emptied: false}));
-await step('switched-on management changes a worker\'s figure', true, () => upd('mgOn', 'r1', {mm: 11}));
-await step('management not switched on changes it', false, () => upd('mg', 'r1', {mm: 1}));
-await step('someone changes who filled it in', false, () => upd('mgOn', 'r1', {by: 'mgOn'}));
-await step('someone moves it to another garden', false, () => upd('mgOn', 'r1', {site: 'S2', sd: 'S2_2026-12-31'}));
-await step('worker marks his own deleted', true, () => upd('wOn', 'r1', {deleted: true, deletedAt: 1, deletedBy: 'wOn'}));
+await step('worker who may not fill in says it was poured out', false, () => upd('gone', 'r1', {emptied: false}));
 await step('worker erases it', false, () => fs('wOn').doc('rains/r1').delete());
 await step('super admin erases it', false, () => fs('boss').doc('rains/r1').delete());
+await step('super admin switches own changes off', true, () => fs('boss').doc('access/rainEdit').set({own: false}, {merge: true}));
+await step('management switches own changes on', false, () => fs('mg').doc('access/rainEdit').set({own: true}, {merge: true}));
+await step('super admin writes something else there', false, () => fs('boss').doc('access/rainEdit').set({own: 'yes'}, {merge: true}));
+await lists({}, {});
+const make0 = id => env.withSecurityRulesDisabled(c => c.firestore().doc('rains/' + id).set(rec('wOn', {photos: {p: {url: '', path: 'x'}}})));
 await step('switched-on worker photo', true, () => put('wOn', 'photos/2026/rains/r1/p.jpg', 'image/jpeg'));
 await step('switched-on worker video', true, () => put('wOn', 'videos/2026/rains/r1/v.mp4', 'video/mp4'));
 await step('switched-off worker photo', false, () => put('w1', 'photos/2026/rains/r1/q.jpg', 'image/jpeg'));
@@ -58,7 +100,7 @@ await step('a file that is no picture', false, () => put('wOn', 'photos/2026/rai
 await list({wOn: false});
 await step('switched off again: his photo is refused', false, () => put('wOn', 'photos/2026/rains/r1/z.jpg', 'image/jpeg'));
 await step('a sign-in with no mark: rain photo refused', false, () => env.authenticatedContext('wOn2').storage().ref('photos/2026/rains/r1/n.jpg').put(pic, {contentType: 'image/jpeg'}));
-await step('photo link of his own reading, after he was switched off', true, () => upd('wOn', 'r1', {photos: {p: {url: 'u'}}}));
+await make0('z1'); await step('photo link of his own reading, after he was switched off', true, () => upd('wOn', 'z1', {photos: {p: {url: 'u'}}}));
 await step('figure of his own reading, after he was switched off', false, () => upd('wOn', 'r1', {mm: 3}));
 for (const c of ['weather/S1', 'weatherYears/S1_2026']) { await step(`super admin writes ${c}`, false, () => fs('boss').doc(c).set({r: '1'})); await step(`worker reads ${c}`, true, () => fs('w1').doc(c).get()); await step(`nobody signed in reads ${c}`, false, () => fs('').doc(c).get()); }
 await step('worker reads the readings', true, () => fs('w1').collection('rains').get());

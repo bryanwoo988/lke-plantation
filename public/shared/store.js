@@ -70,6 +70,7 @@
     async add(c, data) { const id = newId(); await demoStore.set(c, id, {...data, createdAt: data.createdAt || now(), createdBy: data.createdBy || who()}, false); return id; },
     async setMany(c, items) { items = items.map(x => ({...x, data: chk(x.data)})); const col = colOf(c); for (const {id, data, merge = true} of items) col[id] = clean(merge ? deep(col[id], {...data, updatedAt: now(), updatedBy: who()}) : {...strip(data), updatedAt: now(), updatedBy: who()}); save(); emit(c); },
     async updateMany(c, ids, patch) { patch = chk(patch); const col = colOf(c); for (const id of ids) if (col[id]) col[id] = clean(deep(col[id], {...patch, updatedAt: now(), updatedBy: who()})); save(); emit(c); },
+    serverNow: () => Date.now(),
     inc: n => ({__inc: n}), del: () => ({__del: 1}), union: (...a) => ({__union: a}), unionOf: a => ({__union: a}), removeOf: a => ({__remove: a}),
     async remove(c, id) { delete colOf(c)[id]; save(); emit(c); },
     async removeMany(c, ids) { const col = colOf(c); for (const id of ids) delete col[id]; save(); emit(c); },
@@ -175,6 +176,7 @@
     tracked: () => pendingWrites,   // only the changes made in this run of the app (no "still checking" item)
     _test: {toDb, fromDb, nested},
     inc: n => firebase.firestore.FieldValue.increment(n), del: () => firebase.firestore.FieldValue.delete(),
+    serverNow: () => firebase.firestore.FieldValue.serverTimestamp(),   // the server's own clock, set when the write arrives
     union: (...a) => firebase.firestore.FieldValue.arrayUnion(...a), unionOf: a => firebase.firestore.FieldValue.arrayUnion(...a), removeOf: a => firebase.firestore.FieldValue.arrayRemove(...a),
   };
 

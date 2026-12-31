@@ -58,14 +58,13 @@ rn_askPoured	Was the water poured out last time?	上一次的水倒掉了吗？	
 rn_askPouredText	{t} it showed {v}, and nobody has said yet that it was poured out.	{t} 是 {v}，还没有人写水倒掉了。	{t} menunjukkan {v}, dan belum ada yang menyatakan air dibuang.
 rn_noStill	No, it was still in	没倒，还在里面	Belum, masih ada di dalam
 rn_yesPoured	Yes, poured out	倒掉了	Ya, sudah dibuang
-rn_delete	Delete this figure	删除这个数字	Padam angka ini
 rn_deleteAsk	Delete {v} from {t}?	删除 {t} 的 {v}？	Padam {v} pada {t}?
 rn_editTitle	Change the figure	改雨量	Ubah angka hujan
 rn_homePour	{s}: the water is not poured out yet	{s} 的水还没倒掉	{s}: air belum dibuang
 rn_homeOne	{s}, today {v}	{s}，今天 {v}	{s}, hari ini {v}
 rn_homeOneNot	{s}, not filled in today	{s}，今天还没填	{s}, belum diisi hari ini
 rn_homeMany	Today {a} of {b} sites are filled in	今天 {b} 个园地填了 {a} 个	Hari ini {a} daripada {b} tapak sudah diisi
-rn_change	Change	改	Ubah
+rn_change	Change	更改	Ubah
 rn_byGps	Site found by GPS	园地由 GPS 认到	Tapak dikenal pasti oleh GPS
 rn_byHand	Site picked by the person	园地是自己选的	Tapak dipilih sendiri
 rn_carry	the gauge showed {a}, less {b} left from last time	雨量筒是 {a}，减掉上次留下的 {b}	tolok menunjukkan {a}, tolak {b} baki kali terakhir

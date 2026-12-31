@@ -1,0 +1,8 @@
+rn_left	Còn {n} phút để sửa
+rn_askWho	Điền sai? Hãy nhờ {who} sửa.
+rn_askBoth	Muốn sửa hoặc xóa, hãy nhờ {who}.
+rn_tooLate	Không tự sửa được nữa. Hãy nhờ {who}.
+rn_gone	{who} đã xóa, {t}. Không tính vào lượng mưa.
+rn_records	Ghi chép lượng mưa
+rn_recent	Ghi chép lượng mưa gần đây
+rn_noRecent	Không có ghi chép trong 14 ngày qua.
