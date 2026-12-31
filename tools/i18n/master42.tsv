@@ -11,7 +11,7 @@ set_rainDel	Delete rain records	删除雨量记录	Padam rekod hujan
 rp_fillD	Fill in the figure in the garden, with photos and a video if wanted	在园里填数字，填的时候可以放照片和视频	Mengisi angka di kebun, boleh disertakan gambar dan video
 rp_editD	Change the figure, date and time, and add or take away photos later	改数字、日期和时间，之后再加照片或拿掉照片	Mengubah angka, tarikh dan masa, serta menambah atau membuang gambar kemudian
 rp_delD	Take away a whole rain record	把整条雨量记录删掉	Memadam seluruh rekod hujan
-rp_n	{n} people	{n} 人	{n} orang
+rp_n	On for {n}	{n} 人	{n} orang
 rp_own	For 10 minutes after filling in, people can change their own	刚填完 10 分钟内，可以改自己填的	Selama 10 minit selepas mengisi, orang boleh mengubah angka sendiri
 rp_ownD	A typing mistake can be put right at once. After 10 minutes only people with Change can do it.	打错字可以马上改。10 分钟后，要有「更改」的人才能改。	Kesilapan menaip boleh dibetulkan segera. Selepas 10 minit, hanya orang yang ada Ubah boleh melakukannya.
 rp_allOn	Switch all on	全部打开	Buka semua

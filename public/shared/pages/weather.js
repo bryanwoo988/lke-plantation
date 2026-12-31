@@ -52,7 +52,8 @@
     const ph = phone(), W = ph ? 340 : 1040, H = h || (ph ? 236 : 290), fs = ph ? 10.5 : 12, Lf = left || (ph ? (max > 999 ? 42 : 34) : 48), R = 6, T = 24, B = 30, cw = (W - Lf - R) / n, ch = H - T - B;
     const y = v => T + ch - (v - min) / (max - min) * ch, x = i => Lf + cw * (i + .5);
     let g = ''; for (let v = min; v <= max + 1e-6; v += step) g += `<line x1="${Lf}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="gl" ${v > min ? 'stroke-dasharray="3 4"' : ''}/><text x="${Lf - 7}" y="${y(v) + 4}" text-anchor="end" font-size="${fs}" class="gt">${esc(fmt.n(v, 1))}${unit}</text>`;
-    const lab = labels.map((l, i) => l ? `<text x="${Math.min(W - R - (l.length > 3 ? 14 : 4), Math.max(Lf + 2, x(i)))}" y="${H - 9}" text-anchor="middle" font-size="${fs}" class="lb">${esc(l)}</text>` : '').join('');
+    const half = l => [...l].reduce((a, c) => a + (c > '\u2e80' ? 1 : .58), 0) * fs / 2;   // half the width of a label, so the last one is never cut
+    const lab = labels.map((l, i) => l ? `<text x="${Math.min(W - 1 - half(l), Math.max(Lf + 2, x(i)))}" y="${H - 9}" text-anchor="middle" font-size="${fs}" class="lb">${esc(l)}</text>` : '').join('');
     return {ph, W, H, T, ch, cw, x, y, fs, L: Lf, R,
       svg: (inner, keys, tips) => `<svg class="w-ch" viewBox="0 0 ${W} ${H}" width="100%" role="img">${g}${inner}${lab}${keys ? keys.map((key, i) => `<rect class="hit" data-key="${esc(key)}" x="${Lf + cw * i}" y="${T - 10}" width="${cw}" height="${ch + 10}"><title>${esc(tips[i])}</title></rect>`).join('') : ''}</svg>`};
   }
@@ -82,7 +83,7 @@
       if (!p.filled) { if (p.blank) bars += `<rect class="bl" x="${F.x(i) - bw / 2 + .7}" y="${F.y(0) - 4.6}" width="${Math.max(1.5, bw - 1.4)}" height="4" rx="2"/>`; return; }   // nobody filled in: an empty box on the line, never the green of a real 0
       const v = p.realMm, y = Math.min(F.y(v), F.y(0) - 2.5), up = Math.min(y, S.est && p.estDays ? F.y(p.estMm) : y);
       bars += `<rect class="rl" x="${F.x(i) - bw / 2}" y="${y}" width="${bw}" height="${F.y(0) - y}" rx="${rx}"/>`;
-      if (by === 'day' ? v >= top * .75 && n <= 45 : n <= 14) words += by === 'day' ? `<text x="${F.x(i)}" y="${y - 6}" text-anchor="middle" font-size="${F.ph ? 11 : 12.5}" class="tr" ${halo}>${n1(v)}</text>` : `<text x="${F.x(i)}" y="${up - (F.ph ? 7 : 11)}" text-anchor="middle" font-size="${F.ph ? 11 : 13}" class="tr" ${halo}>${n0(v)}</text>`; });
+      if (by === 'day' ? v >= top * .75 && n <= 45 : n <= 14) words += by === 'day' ? `<text x="${Math.min(F.x(i), F.W - 15)}" y="${y - 6}" text-anchor="middle" font-size="${F.ph ? 11 : 12.5}" class="tr" ${halo}>${n1(v)}</text>` : `<text x="${F.x(i)}" y="${up - (F.ph ? 7 : 11)}" text-anchor="middle" font-size="${F.ph ? 11 : 13}" class="tr" ${halo}>${n0(v)}</text>`; });
     const pts = S.est ? parts.map((p, i) => p.estDays ? [i, p.estMm, by === 'day' && p.tmp > 0] : null).filter(Boolean) : [];
     if (by === 'month' && n <= 14) pts.forEach(([i, v]) => { if (!(S.real && parts[i].filled)) words += `<text x="${F.x(i)}" y="${F.y(Math.max(v, avg[i] ? avg[i].mm : 0)) - (F.ph ? 8 : 12)}" text-anchor="middle" font-size="${F.ph ? 10.5 : 12.5}" class="te" ${halo}>${n0(v)}</text>`; });
     const w = F.ph ? 1.8 : 2.4, line = lineOf(F, pts, 'hal', w + 2.6) + (hasAvg ? lineOf(F, avg.map((a, i) => a ? [i, a.mm] : null).filter(Boolean), 'av', w - .3) : '') + lineOf(F, pts, 'es', w) + dots(F, pts, 'eo', F.ph ? 2.3 : 3.6);
