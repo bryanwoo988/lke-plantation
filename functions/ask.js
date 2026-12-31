@@ -109,12 +109,17 @@ function period(name, day) {
 }
 const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !isNaN(Date.parse(d));
 // a word that stands in the question and that the AI left out: the kind of problem, the thing measured, the kind of work
-function named(k, q, c, gardens) {
+function named(k, q, c, gardens, before) {
   const a = k.args, low = q.toLowerCase(), one = l => { const m = l.filter(x => x.name && low.includes(x.name.toLowerCase())); return m.length === 1 ? m[0].id : ''; };
   const set = (f, l) => { if (!a[f]) { const v = one(l); if (v) a[f] = v; } };
   if (k.name === 'problems') set('kind', c.problemKinds.map(x => { const [id, name] = x.split(' = '); return {id, name: name || id}; }));
   if (k.name === 'measure') set('item', c.measures); if (k.name === 'tasks') set('type', c.types);
   if (k.name === 'usage' && a.item && !a.kind) { const low2 = String(a.item).toLowerCase(), v = c.stockKinds.find(x => x.split(' = ').some(w => w.toLowerCase() === low2)); if (v) { a.kind = v.split(' = ')[0]; delete a.item; } }
+  // a garden that nobody spoke of, now or in the questions before: the AI made it up, so all gardens are meant
+  if (Array.isArray(a.sites) && a.sites.length && !a.tree && !a.code) {
+    const said = (q + ' ' + before).toLowerCase(), hint = /园|園|garden|kebun|tapak|\bsite/i.test(q);
+    if (!hint) a.sites = a.sites.filter(x => { const g = gardens.find(y => y.id === String(x).toUpperCase() || y.name === x); return g && (new RegExp('(^|[^a-z])' + g.id.toLowerCase() + '(?![a-z])').test(said) || g.name.toLowerCase().split(/[\s·（）()]+/).some(w => w.length > 1 && said.includes(w))); });
+  }
   if (k.name !== 'cannot' && !a.tree && !a.code && !/一共|总共|總共|全部|所有|每个|每個|哪个|哪個|哪一|\ball\b|total|every|each|semua|setiap|jumlah semua/i.test(q) && !(Array.isArray(a.sites) && a.sites.length)) {   // a garden that is named: also one that is not theirs, so that it is refused and not quietly swapped for the others
     let rest = q; const got = gardens.slice().sort((x, y) => y.name.length - x.name.length).filter(g => { const i = g.name.length > 1 ? rest.toLowerCase().indexOf(g.name.toLowerCase()) : -1; if (i >= 0) { rest = rest.slice(0, i) + ' ' + rest.slice(i + g.name.length); return true; } return new RegExp('(^|[^A-Za-z])' + g.id + '(?![A-Za-z])').test(rest); });
     if (got.length) a.sites = got.map(g => g.id);
@@ -144,7 +149,7 @@ function strange(text, facts, q) {
   return nums(text).filter(v => !ok.has(v));
 }
 // the app's own words: it says 你 and 工作
-const tidy = s => String(s).replace(/您/g, '你').replace(/任务/g, '工作').replace(/\*\([^)]*\)\*|\*（[^）]*）\*/g, '').trim();
+const tidy = s => String(s).replace(/您/g, '你').replace(/任务/g, '工作').replace(/\brecords?\s*(?=[\u4e00-\u9fff])/gi, '记录').replace(/\*\([^)]*\)\*|\*（[^）]*）\*/g, '').trim();
 // the app shows the download button itself: a sentence about files or buttons is left out
 const noFile = s => s.split(/(?<=[。！？])|(?<=[.!?])\s+/).filter(x => !/excel|下载|下載|导出|按钮|按鈕|点击|download|button|butang|muat turun/i.test(x)).join(/[\u4e00-\u9fff]/.test(s) ? '' : ' ').trim();
 // what the figures rest on, in words the AI can't mix up
@@ -220,7 +225,7 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     const base = {left: w.max - n, data: w.data};
     if (!calls.length) return {...base, calls: [{name: 'cannot', args: {why: 'unclear', say: ''}}]};
     const said = q + ' ' + past(d.hist).map(h => h.q).join(' ');
-    for (const k of calls) { dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim/i.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c, w.L.sites); }
+    for (const k of calls) { dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim/i.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c, w.L.sites, past(d.hist).map(h => h.q + ' ' + h.did + ' ' + h.a).join(' ')); }
     return {...base, calls: calls.map(k => check(k, w))};
   }
   // what the AI picked, against what this person may see

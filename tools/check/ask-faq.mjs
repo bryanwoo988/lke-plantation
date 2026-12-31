@@ -45,7 +45,7 @@ let bad = 0; export const count = () => bad;
 const same = (want, got) => { const miss = []; for (const [k, v] of Object.entries(want)) { const g = got[k]; const eq = k === 'why' ? [].concat(v).includes(g) : Array.isArray(v) ? JSON.stringify(v) === JSON.stringify(g) : typeof v === 'string' ? String(g || '').replace(/[\s-]/g, '').toUpperCase() === v.replace(/[\s-]/g, '').toUpperCase() : g === v; if (!eq) miss.push(`${k}: want ${JSON.stringify(v)}, got ${JSON.stringify(g)}`); } return miss; };
 if (!process.env.LIB) {
   const p = await person(''), out = []; col('access').askMe = {max: 1000};
-  for (const [id, q, want, args] of Q) {
+  for (const [id, q, want, args, must = []] of Q) {
         if (!/^c[2-9]/.test(id)) await p.evaluate(() => { const b = document.querySelector('.qa-h .clr'); if (b && !b.hidden) b.click(); });
     const orig = await p.evaluate(() => { if (!window.__w) { const c = window.DPAskCall; window.DPAskCall = async d => { const r = await c(d); if (d.op === 'ask') window.__calls = r.calls; return r; }; window.__w = 1; } });
     const r = await put(p, q), calls = await p.evaluate(() => window.__calls || []);
@@ -53,6 +53,7 @@ if (!process.env.LIB) {
     if (r.st !== 'done') miss.push('state ' + r.st + ' ' + r.text); if (!r.cannot && !r.no && r.text === '查到了，看下面。') miss.push('no sentence: ' + last);
     const plain = r.text.replace(/示范园|[A-Z] 区|肥|[\u4e00-\u9fff ]*?(?=\*\*)/g, m => /示范园|区/.test(m) ? '' : m), han = (plain.match(/[\u4e00-\u9fff]/g) || []).length;
     if (/^[es]\d/.test(id) && han > 6) miss.push('answered in Chinese'); if (/Excel|下载|导出/.test(r.text)) miss.push('talks about the file'); if (/您|任务/.test(r.text)) miss.push('您 / 任务');
+    if (REAL) for (const m of must) if (!r.text.replace(/\*/g, '').replace(/(\d),(?=\d{3})/g, '$1').includes(m)) miss.push('missing ' + m);
     if (miss.length) bad++; out.push({id, q, miss, calls, ...r});
     console.log(`${miss.length ? 'CHECK' : 'OK   '} ${id} ${q}\n      ${calls.map(c => c.name + ' ' + JSON.stringify(c.args || {}).slice(0, 220) + (c.no ? ' NO ' + c.no : '')).join(' | ')}\n      → ${r.text}${r.instead ? '  [' + r.instead + ']' : ''}${miss.length ? '\n      !! ' + miss.join('; ') : ''}${!REAL || process.env.SHOW ? '\n      ' + r.html : ''}`);
   }
