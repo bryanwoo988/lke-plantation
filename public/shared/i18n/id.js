@@ -234,6 +234,7 @@ DP.words("id", {
 "blockName": "Nama blok",
 "blocks": "Blok",
 "blocksOutOfRange": "Di luar batas normal: {b}",
+"bootSlow": "Jaringan belum menjawab. Masih mencoba menyambung…",
 "brand": "Kebun Durian LKE",
 "by": "Oleh",
 "calDoneLegend": "Selesai",

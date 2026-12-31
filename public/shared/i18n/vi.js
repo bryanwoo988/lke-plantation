@@ -234,6 +234,7 @@ DP.words("vi", {
 "blockName": "Tên lô",
 "blocks": "Lô",
 "blocksOutOfRange": "Ngoài mức bình thường: {b}",
+"bootSlow": "Mạng chưa phản hồi. Vẫn đang thử kết nối…",
 "brand": "Vườn sầu riêng LKE",
 "by": "Người ghi",
 "calDoneLegend": "Xong",

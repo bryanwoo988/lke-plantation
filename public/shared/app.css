@@ -472,6 +472,8 @@ dialog.sheet[open]{display:flex;flex-direction:column;animation:pop .18s ease-ou
 .boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg)}
 /* coming back from a refresh or an update: no launch screen and no centred spinner, only the small pull-down circle at the top */
 .quick .boot{place-items:start center;padding-top:calc(var(--safe-t) + 14px)}
+.bootin{display:grid;justify-items:center;gap:14px;padding:0 24px;text-align:center}
+.bootslow{margin:0;max-width:320px;color:var(--ink-2);font-size:14px;line-height:1.45}
 .quick .boot .spin{width:40px;height:40px;border-width:3px;box-shadow:var(--shadow);background:var(--surface)}
 .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface-3);border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}

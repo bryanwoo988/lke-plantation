@@ -234,6 +234,7 @@ DP.words("th", {
 "blockName": "ชื่อแปลง",
 "blocks": "แปลง",
 "blocksOutOfRange": "นอกค่าปกติ: {b}",
+"bootSlow": "เครือข่ายยังไม่ตอบกลับ กำลังพยายามเชื่อมต่อต่อไป…",
 "brand": "สวนทุเรียน LKE",
 "by": "โดย",
 "calDoneLegend": "เสร็จแล้ว",

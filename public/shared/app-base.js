@@ -740,10 +740,17 @@
 
   DP.onLang(() => { if (started) App.rebuild(); else if (loginUi) loginUi.redraw(); });
 
+  // the start screen's circle; if the start still waits after 15 seconds (a network that answers nothing), one line says so
+  let bootTimer = 0;
+  const bootSpin = () => {
+    clearTimeout(bootTimer);
+    root.innerHTML = '<div class="boot"><div class="bootin"><div class="spin"></div><p class="bootslow" hidden></p></div></div>';
+    bootTimer = setTimeout(() => { const el = root.querySelector('.bootslow'); if (el) { el.textContent = t('bootSlow'); el.hidden = false; } }, 15000);
+  };
   // start once the words are loaded and every page file has run
   const domReady = new Promise(r => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r());
   Promise.all([DP.ready, domReady]).then(() => {
-    root.innerHTML = '<div class="boot"><div class="spin"></div></div>';
+    bootSpin();
     DP.onUser(u => {
       const was = App.user && App.user.uid, before = App.user;
       App.user = u;
@@ -766,7 +773,7 @@
         return;
       }
       started = true;
-      root.innerHTML = '<div class="boot"><div class="spin"></div></div>';
+      bootSpin();
       const go = async () => {
         if (DP.demo && window.DPDemo) await DPDemo.seedIfEmpty(u);
         startData(() => {

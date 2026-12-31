@@ -263,6 +263,7 @@ DP.words("ms", {
 "blockName": "Nama blok",
 "blocks": "Blok",
 "blocksOutOfRange": "Di luar julat normal: {b}",
+"bootSlow": "Rangkaian belum menjawab lagi. Masih cuba menyambung…",
 "brand": "Ladang Durian LKE",
 "by": "Oleh",
 "calDoneLegend": "Siap",

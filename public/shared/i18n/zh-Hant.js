@@ -263,6 +263,7 @@ DP.words("zh-Hant", {
 "blockName": "區塊名稱",
 "blocks": "區塊",
 "blocksOutOfRange": "超出正常範圍：{b}",
+"bootSlow": "網絡還沒有回應，正在繼續嘗試連接…",
 "brand": "LKE 榴蓮園",
 "by": "記錄人",
 "calDoneLegend": "已完成",

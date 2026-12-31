@@ -139,6 +139,11 @@
   if (!demo) {
     firebase.initializeApp(cfg);
     auth = firebase.auth(); db = firebase.firestore();
+    // On Safari (computers too) Firebase first loads Google's pop-up sign-in helper (a script from apis.google.com, then a
+    // frame) and only then says who is signed in. That load has no time limit, so a network that never answers it kept the
+    // start screen spinning for ever (Bryan's office Wi-Fi, 01-01). This app signs in only with the SMS code, never with a
+    // Google pop-up, so the helper now starts only if it is ever needed, the same as on Chrome. Sign-ins and saved data stay.
+    try { const pr = auth._delegate && auth._delegate._popupRedirectResolver; if (pr) Object.defineProperty(pr, '_shouldInitProactively', {value: false, configurable: true}); } catch (e) {}
     // test copies only (tools/shots/live.mjs): the local Firebase emulators instead of the real project
     if (window.DP_EMU) { db.useEmulator('127.0.0.1', 8080); auth.useEmulator('http://127.0.0.1:9099', {disableWarnings: true}); }
     if (firebase.storage) storage = firebase.storage();

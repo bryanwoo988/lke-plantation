@@ -263,6 +263,7 @@ DP.words("en", {
 "blockName": "Block name",
 "blocks": "Blocks",
 "blocksOutOfRange": "Out of normal range: {b}",
+"bootSlow": "The network has not answered yet. Still trying to connect…",
 "brand": "LKE Durian Farm",
 "by": "By",
 "calDoneLegend": "Done",

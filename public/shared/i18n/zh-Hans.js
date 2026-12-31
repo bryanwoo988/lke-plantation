@@ -263,6 +263,7 @@ DP.words("zh-Hans", {
 "blockName": "区块名称",
 "blocks": "区块",
 "blocksOutOfRange": "超出正常范围：{b}",
+"bootSlow": "网络还没有回应，正在继续尝试连接…",
 "brand": "LKE 榴莲园",
 "by": "记录人",
 "calDoneLegend": "已完成",
