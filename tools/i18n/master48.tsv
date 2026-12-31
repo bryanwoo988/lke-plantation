@@ -1,0 +1,7 @@
+# 「问我」: the talk is kept 30 days on this device: key, en, zh-Hans, ms
+ask_keepPhone	The chat is kept for 30 days, then deleted by itself to save space. It is only on this phone.	聊天记录只留 30 天，之后自动删除，节省空间。只存在这台手机。	Sembang disimpan 30 hari, kemudian dipadam sendiri untuk menjimatkan ruang. Ia hanya ada pada telefon ini.
+ask_keepPad	The chat is kept for 30 days, then deleted by itself to save space. It is only on this tablet.	聊天记录只留 30 天，之后自动删除，节省空间。只存在这台平板。	Sembang disimpan 30 hari, kemudian dipadam sendiri untuk menjimatkan ruang. Ia hanya ada pada tablet ini.
+ask_keepPc	The chat is kept for 30 days, then deleted by itself to save space. It is only on this computer.	聊天记录只留 30 天，之后自动删除，节省空间。只存在这台电脑。	Sembang disimpan 30 hari, kemudian dipadam sendiri untuk menjimatkan ruang. Ia hanya ada pada komputer ini.
+ask_clearT	Clear the whole chat?	要清空全部聊天记录吗？	Kosongkan semua sembang?
+ask_clearD	Everything you asked and all the answers are deleted and can't be brought back. The records in the system and the Excel files you downloaded stay.	问过的和回答全部会删除，拿不回来。系统里的资料，和已经下载的 Excel，都不受影响。	Semua soalan dan jawapan akan dipadam dan tidak boleh dikembalikan. Data dalam sistem dan Excel yang sudah dimuat turun kekal.
+ask_clearOk	Clear all	全部清空	Kosongkan semua

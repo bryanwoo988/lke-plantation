@@ -73,9 +73,10 @@
   const empty = () => `<div class="qa-e">${bot('head')}<h3>${esc(t('ask_what'))}</h3><p>${esc(t('ask_how'))}</p></div><div class="qa-q">${START.filter(x => !NEED[x[2]] || App.can(NEED[x[2]])).map(([i, c, k]) => `<button type="button" data-q="${esc(t(k))}"><span class="l-ic ${c}">${icon(i)}</span><span>${esc(t(k))}</span>${icon('chevR')}</button>`).join('')}</div>`;
 
   // ---------- the panel ----------
+  const dayOf = m => DP.ymd(new Date(m.at || Date.now()));
   function draw(stay) {
     if (!box) return; const b = $('.qa-b', box.el), y = b.scrollTop;
-    b.innerHTML = TALK.length ? TALK.map((m, i) => `<div class="qa-u" data-u="${i}">${esc(m.q)}</div>` + answer(m, i)).join('') : empty();
+    b.innerHTML = TALK.length ? TALK.map((m, i) => (i && dayOf(TALK[i - 1]) === dayOf(m) ? '' : `<div class="qa-day"><span>${esc(dayOf(m) === DP.today() ? t('today') : DP.intl('DateTimeFormat', {month: 'long', day: 'numeric', weekday: 'long'}).format(new Date(m.at)))}</span></div>`) + `<div class="qa-u" data-u="${i}">${esc(m.q)}</div>` + answer(m, i)).join('') : empty();
     $('.qa-h .clr', box.el).hidden = !TALK.length;
     if (stay) b.scrollTop = y; else { const u = $$('.qa-u', b).pop(); b.scrollTop = u ? u.offsetTop - b.offsetTop - 12 : 0; }
     foot();
@@ -86,7 +87,7 @@
   }
   function open() {
     if (box) return; const side = wide(), el = document.createElement(side ? 'aside' : 'dialog'); el.className = side ? 'qa-side' : 'sheet qa'; el.setAttribute('aria-label', t('ask_name'));
-    el.innerHTML = `<div class="qa-h">${bot()}<div><b>${esc(t('ask_name'))}</b><small>${esc(t('ask_sub'))}</small></div><button type="button" class="clr" hidden>${esc(t('ask_clear'))}</button><button type="button" data-shut aria-label="${esc(t('close'))}">${icon('x')}</button></div><div class="qa-b" aria-live="polite"></div>
+    el.innerHTML = `<div class="qa-h">${bot()}<div><b>${esc(t('ask_name'))}</b><small>${esc(t('ask_sub'))}</small></div><button type="button" class="clr" hidden>${esc(t('ask_clear'))}</button><button type="button" data-shut aria-label="${esc(t('close'))}">${icon('x')}</button></div><div class="qa-keep">${icon('clock')}<span>${esc(t(side ? matchMedia('(pointer:coarse)').matches ? 'ask_keepPad' : 'ask_keepPc' : 'ask_keepPhone')).replace(/^(.+?[。.।။។])\s*(.+)$/, '<span>$1</span> <span>$2</span>')}</span></div><div class="qa-b" aria-live="polite"></div>
       <form class="qa-f"><div class="qa-note qa-off" hidden>${icon('cloudOff')}<span>${esc(t('ask_off'))}</span></div><div class="qa-box"><input type="text" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="${esc(t('ask_ph'))}"><button type="submit" aria-label="${esc(t('send'))}">${icon('sendUp')}</button></div><small>${esc(t('ask_check'))}</small></form>`;
     document.body.append(el); box = {el, side}; document.documentElement.classList.toggle('qa-open', side);
     const inp = $('.qa-box input', el);
@@ -94,7 +95,7 @@
     inp.oninput = foot;
     el.onclick = e => {
       const g = s => e.target.closest(s); let x;
-      if (e.target === el && !side) return shut(); if (g('[data-shut]')) return shut(); if (g('.clr')) { if (!busy) { TALK = []; draw(); } return; }
+      if (e.target === el && !side) return shut(); if (g('[data-shut]')) return shut(); if (g('.clr')) { if (!busy) DPUI.ask(t('ask_clearD'), {title: t('ask_clearT'), ok: t('ask_clearOk'), danger: true}).then(y => { if (y) { TALK = []; draw(); } }); return; }
       if (x = g('[data-q]')) return busy ? null : ask(x.dataset.q); if (x = g('[data-again]')) { if (busy) return; const m = TALK.splice(+x.dataset.again, 1)[0]; return ask(m.q); }
       if (x = g('[data-go]')) { const p = JSON.parse(x.dataset.p || '{}'); if (!side) shut(); return App.go(x.dataset.go, p); }
       if (x = g('[data-xl]')) return file(x);
@@ -118,7 +119,7 @@
   // ---------- one question ----------
   const WHY = {not_recorded: 'ask_cNone', guess: 'ask_cGuess', read_only: 'ask_cRead', private: 'ask_cPriv', outside: 'ask_cOut', unclear: 'ask_cUnclear', hello: 'ask_cHello'};
   async function ask(q) {
-    const hist = TALK.filter(m => m.st === 'done').slice(-3).map(m => ({q: m.q, a: m.text || '', did: m.did || ''})), m = {q, st: 'wait', res: []}, uid = App.user.uid; TALK.push(m); if (TALK.length > 30) TALK.shift(); busy = true; draw();
+    const hist = TALK.filter(m => m.st === 'done').slice(-3).map(m => ({q: m.q, a: m.text || '', did: m.did || ''})), m = {q, st: 'wait', res: [], at: Date.now()}, uid = App.user.uid; TALK.push(m); if (TALK.length > 30) TALK.shift(); busy = true; draw();
     try {
       const r = await call({op: 'ask', q, lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
       m.calls = r.calls.map(c => c.name); m.did = r.calls.map(c => c.name + ' ' + JSON.stringify(c.args || {})).join('; ').slice(0, 300);
@@ -137,5 +138,5 @@
       m.text = t(c === 'limit' ? 'ask_limit' : c === 'noAccess' ? 'ask_noPerm' : c === 'net' ? 'ask_off' : 'ask_err'); m.again = !['limit', 'noAccess'].includes(c);
     } finally { busy = false; draw(); }
   }
-  window.DPAskUI = {open, shut, ask, pill, talk: () => TALK, busy: () => busy};
+  window.DPAskUI = {draw, open, shut, ask, pill, talk: () => TALK, busy: () => busy};
 })();
