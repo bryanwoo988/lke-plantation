@@ -131,7 +131,7 @@
   const YW = {tied: 'tied', harvested: 'harvested'};
   async function yld(a) {
     const l = sites(a), page = ['yield', l.length === 1 ? {site: l[0]} : {}, 'nav_yield'], K = a.kind === 'tie' ? 'tied' : 'harvested', both = a.kind === 'both', least = a.order === 'least';
-    const kw = both ? t('tied') + '、' + t('harvested') : t(K), word = {tied: 'tied', harvested: 'picked'}, two = v => both ? {tied: v.tied, picked: v.harvested} : {[word[K]]: v[K]};
+    const kw = both ? t('tied') + '、' + t('harvested') : t(K), word = {tied: 'tied_fruits', harvested: 'picked_fruits'}, two = v => both ? {tied_fruits: v.tied, picked_fruits: v.harvested} : {[word[K]]: v[K]};
     const xl = (s, f, z, tree) => ({name: t('ask_xYield', {s: tree ? L.treeCode(tree) : sText(s), d: spanW(f, z)}), sub: t('ask_xYieldD'), run: direct('harvest', {sites: pickAll(s), range: rangeOf(f, z), ty: both ? 'both' : a.kind === 'tie' ? 'tie' : 'harvest', tree: {value: tree ? L.treeCode(tree) : ''}})});
     // one tree, year by year
     if (a.tree) {
@@ -169,7 +169,7 @@
       const g = {}; for (const [id, v] of ent) { const i = info(id), k = a.by === 'tree' ? id : a.by === 'variety' ? i.variety || '' : L.siteOfTree(id) + '|' + (i.block || ''); const o = g[k] = g[k] || {k, tied: 0, harvested: 0, trees: 0}; o.tied += v.tied; o.harvested += v.harvested; o.trees++; }
       const name = k => a.by === 'tree' ? L.treeCode(k) : a.by === 'variety' ? L.varName(k) || t('ask_blankVar') : (l.length > 1 ? sName(k.split('|')[0]) + ' · ' : '') + (App.blockName(k.split('|')[1]) || t('noBlock'));
       const rows = Object.values(g).filter(x => x[K] > 0).sort((p, q) => least ? p[K] - q[K] : q[K] - p[K]), n = cap(a.top, a.by === 'tree' ? 10 : 20);
-      return {facts: {...base, total: two(total), order: least ? 'least first' : 'most first', ['number_of_' + (a.by === 'tree' ? 'trees' : a.by === 'variety' ? 'varieties' : 'blocks')]: rows.length, rows: rows.slice(0, Math.min(n, 12)).map(x => ({name: name(x.k), ...two(x), ...(a.by === 'tree' ? {} : {trees: x.trees})})), ...(a.by === 'variety' && g[''] ? {trees_without_variety_filled_in: g[''].trees} : {})},
+      return {facts: {...base, all_together: two(total), order: least ? 'least first' : 'most first', ['number_of_' + (a.by === 'tree' ? 'trees' : a.by === 'variety' ? 'varieties' : 'blocks')]: rows.length, rows: rows.slice(0, Math.min(n, 12)).map(x => ({name: name(x.k), ...two(x), ...(a.by === 'tree' ? {} : {trees: x.trees})})), ...(a.by === 'variety' && g[''] ? {trees_without_variety_filled_in: g[''].trees} : {})},
         card: [rows.length ? {k: 'bars', head: kw, rows: rows.slice(0, n).map(x => ({l: name(x.k), n: x[K], mut: a.by === 'variety' && !x.k, x: both ? `${t('tied')} ${fmt.n(x.tied)}` : ''})), more: rows.length - n} : {k: 'empty', text: t('ask_noYield')}], look, page, excel: rows.length ? xl(l, from, to) : null};
     }
     const T = await perSite(l, from, to), sum = {tied: sumBy(l, s => T[s].tied), harvested: sumBy(l, s => T[s].harvested)}, f = {...base, total: two(sum)}, card = [];

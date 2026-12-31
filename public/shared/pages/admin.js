@@ -115,7 +115,7 @@
       const r = featRows(f);
       return `<div class="sec-h"><h2>${esc(t('set_askMe'))}</h2><p class="muted">${esc(t('setd_askMe'))}</p></div>
         <div class="ft-only">${icon('lock')}<span>${esc(t('ft_onlySuper'))}</span></div>
-        <div class="ft-sum"><div><b class="num" data-akn="askMe">${askN('askMe')}</b><span>${esc(t('ask_nAsk'))}</span></div><div><b class="num" data-akn="askData">${askN('askData')}</b><span>${esc(t('ask_nData'))}</span></div></div>
+        <div class="ft-sum two"><div><b class="num" data-akn="askMe">${askN('askMe')}</b><span>${esc(t('ask_nAsk'))}</span></div><div><b class="num" data-akn="askData">${askN('askData')}</b><span>${esc(t('ask_nData'))}</span></div></div>
         <div class="q-def">${icon('users')}<span>${esc(t('ask_def'))}<br>${esc(t('ask_later'))}</span></div>
         <div class="card qa-lim"><div><b>${esc(t('ask_max'))}</b><small data-akused>${esc(askUsed())}</small></div><div class="qa-st"><button type="button" data-akm="-10" aria-label="${esc(t('ask_less'))}">${icon('minus')}</button><b class="num" data-akmax>${askMax()}</b><button type="button" data-akm="10" aria-label="${esc(t('ask_plus'))}">${icon('plus')}</button></div></div>
         <div class="ft-tools">${PC.searchBox(t('searchPerson'), FS.q)}<div class="seg" data-fttabs>${['all', 'management', 'manager', 'worker'].map(k => `<button type="button" data-k="${k}" class="${FS.tab === k ? 'on' : ''}">${esc(t(k === 'all' ? 'all' : 'role_' + k))}<b class="ft-n num">${r.n(k)}</b></button>`).join('')}</div></div>

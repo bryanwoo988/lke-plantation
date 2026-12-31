@@ -37,7 +37,7 @@ const fn = (name, description, properties, required) => ({name, description, par
 const TOOLS = [
   fn('weather', 'Temperature now, the chance of rain hour by hour for 48 hours, and the forecast of the next 7 days. For past rain use rain.', {sites: SITES, what: str('now = how hot it is at this moment; hours = only for questions about a time of day (at what time, tonight, this afternoon); days = any question about a day, tomorrow included (chance of rain, millimetres, highest and lowest temperature).', ['now', 'hours', 'days']), excel: EXCEL}, ['what']),
   fn('rain', 'Rain that has already fallen: days with rain, millimetres, what the rain gauge showed and who filled it in, days since the last rain, past temperature. Figures go back to 2010.', {sites: SITES, period: WHEN, from: FROM, to: TO, what: str('total = rain days and millimetres in a period; gauge = the readings filled in (who, when); dry = how many days it has not rained up to today.', ['total', 'gauge', 'dry']), by: str('One bar for each', ['day', 'month', 'year']), last_year: bool('true to compare with the same dates of the year before.'), excel: EXCEL}, ['what']),
-  fn('yield', 'Durians picked (harvest, 收成) and durians tied before the harvest (tie, 绑果). Counted in fruits. Also seasons: when a season started, days since tying started.', {sites: SITES, period: WHEN, from: FROM, to: TO, season: str('this = the season going on now or the latest one; last = the one before. Leave out when dates or years are meant.', ['this', 'last']), kind: str('harvest = picked; tie = tied; both = tied and picked side by side.', ['harvest', 'tie', 'both']), by: str('Split by. total = one total.', ['total', 'year', 'site', 'block', 'tree', 'variety']), order: str('most or least first', ['most', 'least']), tree: str('One tree number such as DA 12, for the fruits of that tree.'), block: str('One block, by its name.'), more_picked_than_tied: bool('true for trees with more picked than tied.'), last_year: bool('true to compare this year with last year.'), top: TOP, excel: EXCEL}, ['kind', 'by']),
+  fn('yield', 'Durians picked (harvest, 收成) and durians tied before the harvest (tie, 绑果). Counted in fruits. Also seasons: when a season started, days since tying started.', {sites: SITES, period: WHEN, from: FROM, to: TO, season: str('this = the season going on now or the latest one; last = the one before. Always this for "since when" or "how many days since tying started". Leave out when dates or years are meant.', ['this', 'last']), kind: str('harvest = picked; tie = tied; both = tied and picked side by side.', ['harvest', 'tie', 'both']), by: str('Split by. total = one total.', ['total', 'year', 'site', 'block', 'tree', 'variety']), order: str('most or least first', ['most', 'least']), tree: str('One tree number such as DA 12, for the fruits of that tree.'), block: str('One block, by its name.'), more_picked_than_tied: bool('true for trees with more picked than tied.'), last_year: bool('true to compare this year with last year.'), top: TOP, excel: EXCEL}, ['kind', 'by']),
   fn('tasks', 'Work given to workers: what there is to do, how far it is, who does it, overdue work, work waiting for checking, work sent back and why, who started today, how much each person did.', {sites: SITES, period: WHEN, from: FROM, to: TO, status: str('any = the usual choice, also for "what work is there today"; open = only what is not finished; overdue; waiting = sent in, waiting for checking; returned = sent back; approved = checked and passed.', ['any', 'open', 'overdue', 'waiting', 'returned', 'approved']), type: str('Kind of work, one id from the list.'), person: str('Name of one worker, as the person wrote it.'), by: str('list = the tasks one by one; person = how many tasks and trees each person did, and trees a day; type; site; started = who pressed start or filled in trees in that time.', ['list', 'person', 'type', 'site', 'started']), excel: EXCEL}, ['by']),
   fn('last_work', 'When a kind of work was last done in each garden or block, and with what: last fertilizing, last spraying, which block has waited longest.', {type: str('Kind of work, one id from the list.'), sites: SITES, by: str('block when the question says block (区块), else site.', ['site', 'block'])}, ['type']),
   fn('trees', 'Trees as they are now: how many, by garden, variety or status, older than some years, dead, to be replanted, without a location, without variety or planted date. Also the tree list with locations as Excel.', {sites: SITES, variety: str('Variety as the person wrote it.'), status: str('', ['any', 'normal', 'dead', 'replant']), older_than: int('Years.'), younger_than: int('Years.'), missing: str('Trees where this is not filled in.', ['location', 'variety', 'planted']), by: str('list = the tree numbers.', ['total', 'site', 'variety', 'status', 'list']), excel: EXCEL}, ['by']),
@@ -78,8 +78,10 @@ Rules:
 }
 const SAY = c => `You write the answer of 「问我」, the helper in the app of a durian plantation in Malaysia. Today is ${c.today}.
 You get a question and the figures the system looked up, as JSON. The figures are shown to the person in a chart or list right under your sentence.
-Write 1 or 2 short sentences, with at most 4 figures (the list under your sentence shows the rest), in ${c.answer}. Start with the answer itself; when there is a total, give the total first. Plain everyday words, polite, no greeting, no list, no heading, no emoji, no dash as punctuation.
+Write 1 or 2 short sentences, with at most 4 figures (the list under your sentence shows the rest), in ${c.answer}. Start with the answer itself; when the question asks how many or how much in all, give the total first. Plain everyday words, polite, no greeting, no list, no heading, no emoji, no dash as punctuation.
 - Use only numbers that stand in the JSON. Never add up, subtract, work out a percentage or round by yourself. Write numbers in digits, not in words.
+- Asked for the most, the least or the best: name the first in the list with ITS OWN figure, never with the total of everything.
+- Every figure keeps the meaning its name has in the JSON: fruits are never days, trees are never tasks. If the JSON does not hold the answer, say that it is not in the records.
 - If the JSON says there is nothing, say that plainly. Never make up a cause and never give advice.
 - Say it when a figure is a forecast or an estimate by computer ("kind" in the JSON): real = read off the rain gauge, est = estimated by computer, fc = forecast.
 - Write percent with the sign, like 65%, and call a fact by its plain name: the last time something was done = last_time.
@@ -103,6 +105,14 @@ function period(name, day) {
     this_year: [y + '-01-01', day], last_year: [y - 1 + '-01-01', y - 1 + '-12-31'], past_365_days: [D(-365), D(-1)], all_years: ['2010-01-01', day]}[name] || null;
 }
 const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !isNaN(Date.parse(d));
+// a word that stands in the question and that the AI left out: the kind of problem, the thing measured, the kind of work
+function named(k, q, c) {
+  const a = k.args, low = q.toLowerCase(), one = l => { const m = l.filter(x => x.name && low.includes(x.name.toLowerCase())); return m.length === 1 ? m[0].id : ''; };
+  const set = (f, l) => { if (!a[f]) { const v = one(l); if (v) a[f] = v; } };
+  if (k.name === 'problems') set('kind', c.problemKinds.map(x => { const [id, name] = x.split(' = '); return {id, name: name || id}; }));
+  if (k.name === 'measure') set('item', c.measures); if (k.name === 'tasks') set('type', c.types);
+  if (k.name === 'yield' && !a.tree && /几天|多少天|幾天|多少日|how many days|berapa hari/i.test(q)) { a.season = a.season || 'this'; a.by = 'total'; delete a.from; delete a.to; }   // days since tying started
+}
 // a day in an earlier year although nobody named a year: the latest one that has begun is meant ("in November" asked in December)
 function dates(a, day, said) {
   const p = a.period && period(a.period, day); delete a.period;
@@ -197,7 +207,7 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     const base = {left: w.max - n, data: w.data};
     if (!calls.length) return {...base, calls: [{name: 'cannot', args: {why: 'unclear', say: ''}}]};
     const said = q + ' ' + past(d.hist).map(h => h.q).join(' ');
-    for (const k of calls) { dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim/i.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); }
+    for (const k of calls) { dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim/i.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c); }
     return {...base, calls: calls.map(k => check(k, w))};
   }
   // what the AI picked, against what this person may see
