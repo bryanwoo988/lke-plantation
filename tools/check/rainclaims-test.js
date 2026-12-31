@@ -21,6 +21,7 @@ for (const [id, u] of Object.entries(users)) { docs[`users/${id}`] = {active: tr
   const before = {}, after = {w1: true, boss2: false, gone: true, mg: true};
   docs['access/rainLog'] = {on: after};
   writes.length = 0;
+  docs['access/rainEdit'] = {on: {boss2: false}};   // taken off both lists
   const n = await RC.onAccess({on: before}, {on: after});
   ok('list change touches only the people whose entry changed', n === 4);
   ok('switched-on worker yes', claims.w1.rain === true);
@@ -31,10 +32,10 @@ for (const [id, u] of Object.entries(users)) { docs[`users/${id}`] = {active: tr
   writes.length = 0; await RC.set('w1');
   ok('nothing written when the mark is already right', writes.length === 0);
   // switched off again
-  docs['access/rainEdit'] = {on: {w2: true}};
+  docs['access/rainEdit'] = {on: {w2: true, boss2: false}};
   await RC.onAccess({on: {}}, {on: {w2: true}});
   ok('may change readings but not fill in: yes, for photos added later', claims.w2.rain === true);
-  delete docs['access/rainEdit']; await RC.onAccess({on: {w2: true}}, null);
+  docs['access/rainEdit'] = {on: {boss2: false}}; await RC.onAccess({on: {w2: true}}, null);
   ok('taken off that list: no', claims.w2.rain === false);
   const again = {...after, w1: false}; docs['access/rainLog'] = {on: again};
   await RC.onAccess({on: after}, {on: again});

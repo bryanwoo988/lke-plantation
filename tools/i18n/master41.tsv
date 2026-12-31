@@ -6,7 +6,7 @@ w_fc	Forecast	推测	Ramalan
 w_om	Weather data from Open-Meteo	天气数据来自 Open-Meteo	Data cuaca daripada Open-Meteo
 w_omSub	The coming days use Best Match. Past rain and temperature use ERA5. The rain gauge figures are our own, read in the garden.	接下来的预报用 Best Match，以前的雨量和气温用 ERA5。雨量筒的数字是我们自己在园里量的。	Hari akan datang menggunakan Best Match. Hujan dan suhu lepas menggunakan ERA5. Angka tolok hujan ialah bacaan kita sendiri di kebun.
 w_k1	Rain measured in the garden	在园里量到的雨量	Hujan yang diukur di kebun
-w_k1d	Someone read the rain gauge and filled it in. No model is used.	有人在园里看雨量筒填的数字。没有用模型。	Seseorang membaca tolok hujan dan mengisinya. Tiada model digunakan.
+w_k1d	Someone read the rain gauge and filled it in. No model is used. After the first reading, a day nobody filled in counts as no rain.	有人在园里看雨量筒填的数字，没有用模型。开始填了以后，没有填的日子就当作没有雨。	Seseorang membaca tolok hujan dan mengisinya. Tiada model digunakan. Selepas bacaan pertama, hari yang tidak diisi dikira tiada hujan.
 w_k2	Past weather, worked out by computer	以前的天气，电脑算回来的	Cuaca lepas, dikira oleh komputer
 w_k2d	From Open-Meteo, using ERA5. Not measured in the garden.	来源 Open-Meteo，用 ERA5。不是在园里量的。	Daripada Open-Meteo, menggunakan ERA5. Bukan diukur di kebun.
 w_k3	Coming weather, not happened yet	接下来的天气，还没发生	Cuaca akan datang, belum berlaku
@@ -84,20 +84,20 @@ w_wetMonth	Rain days in each month	每个月几天下雨	Hari hujan setiap bulan
 w_wetYear	Rain days in each year	每年几天下雨	Hari hujan setiap tahun
 w_wetOf	days with rain in this time, {n} days without.	这段时间总共下雨，没下雨 {n} 天。	hari hujan dalam masa ini, {n} hari tanpa hujan.
 w_wetNone	{n} days have no figure at all.	有 {n} 天完全没有数字。	{n} hari langsung tiada angka.
-w_wetReal	the rain gauge showed rain. {a} days are known from the gauge. For the other {b} days nobody can say if it rained.	雨量筒量到下雨。雨量筒看得出的有 {a} 天，还有 {b} 天没填，不知道有没有下雨。	tolok hujan menunjukkan hujan. {a} hari diketahui daripada tolok. Bagi {b} hari lagi, tidak diketahui sama ada hujan turun.
+w_wetReal	the rain gauge showed rain.	雨量筒量到下雨。	tolok hujan menunjukkan hujan.
 w_measured	measured {n} days	量到 {n} 天	diukur {n} hari
-w_estRest	estimated {n} days nobody filled in	没填的日子估 {n} 天	anggaran {n} hari yang tidak diisi
+w_estRest	estimated {n} days, before the first reading	第一次填以前，估 {n} 天	anggaran {n} hari, sebelum bacaan pertama
 w_lgReal	Measured: rain gauge	真的：雨量筒	Diukur: tolok hujan
 w_lgEst	Estimated: ERA5	预估：ERA5	Anggaran: ERA5
 w_lgTmp	Estimated: newest days, Best Match for now	预估：最近几天，暂时用 Best Match	Anggaran: hari terbaharu, Best Match buat sementara
 w_lgAvg	Average of the 10 years before, also ERA5	过去 10 年平均，也是 ERA5 估的	Purata 10 tahun sebelumnya, juga ERA5
-w_lgFill	Estimated: days nobody filled in	预估：没填的日子	Anggaran: hari yang tidak diisi
+w_lgFill	Estimated: before the first reading	预估：第一次填以前	Anggaran: sebelum bacaan pertama
 w_lgWetR	Measured: rain	真的：下雨	Diukur: hujan
-w_lgWetE	Estimated: rain, gauge not filled in that day	预估：下雨，那天雨量筒没填	Anggaran: hujan, tolok tidak diisi hari itu
+w_lgWetE	Estimated: rain, before the first reading	预估：下雨，第一次填以前	Anggaran: hujan, sebelum bacaan pertama
 w_lgWetE1	Estimated: rain	预估：下雨	Anggaran: hujan
 w_lgDry	No rain	没下雨	Tiada hujan
 w_lgNone	No figure	没有数字	Tiada angka
-w_lgNotFilled	Not filled in, not known	没填，不知道	Tidak diisi, tidak diketahui
+w_lgNotFilled	Before the first reading, no figure	第一次填以前，没有数字	Sebelum bacaan pertama, tiada angka
 w_lgOwn	Measured: each site's own rain gauge	真的：每个园自己的雨量筒	Diukur: tolok hujan setiap tapak
 w_lgSame	Estimated: {v}, the same for all sites	预估：{v}，全部园地都一样	Anggaran: {v}, sama untuk semua tapak
 w_hiDay	Highest each day	每天最高	Tertinggi setiap hari
@@ -107,23 +107,15 @@ w_loAvg	Average low	平均最低	Purata terendah
 w_noTempT	Nobody measures the temperature in the garden. There are only estimates.	气温没有人在园里量，只有预估的。	Tiada sesiapa mengukur suhu di kebun. Hanya ada anggaran.
 w_noTemp	Only "Measured" is picked now, so there are no figures here.	现在只选了「真的」，所以这里没有数字。	Sekarang hanya "Diukur" dipilih, jadi tiada angka di sini.
 w_alsoEst	Show estimates too	也看预估	Papar anggaran juga
-w_together	{n} days read together, {v}	{n} 天一起量，{v}	{n} hari dibaca sekali, {v}
-w_togetherS	{n} days together	{n} 天一起量	{n} hari sekali
-w_togetherLong	{a} to {b} were read together: {v}. Nobody can tell which day it rained.	{a} 到 {b} 一起量：{v}。分不出是哪一天下的。	{a} hingga {b} dibaca sekali: {v}. Tidak diketahui hari mana hujan turun.
-w_inLater	read together on {d}	{d} 一起量	dibaca sekali pada {d}
-w_late	{n} days since the last reading, not counted	隔了 {n} 天才量，不算进去	{n} hari sejak bacaan terakhir, tidak dikira
-w_lateLong	The reading before this one was {n} days earlier. After so long the gauge may have run over or dried up, so this figure is shown but not added up.	上一次量是 {n} 天前。隔这么久，雨量筒可能满出来或者干掉，所以这个数字看得到，但不加进总数。	Bacaan sebelumnya {n} hari lebih awal. Selepas begitu lama tolok mungkin melimpah atau kering, jadi angka ini dipaparkan tetapi tidak dijumlahkan.
 w_nBar	Bars (measured):	柱子（真的）：	Bar (diukur):
 w_nBarA	read off the rain gauge in the garden, from the last time it was emptied until this time. The figure is on the day it was read, so rain from last evening shows on this morning.	在园里看雨量筒填的，从上一次倒水算到这一次。数字写在去看的那一天，所以昨天傍晚下的雨，会算在今天早上。	dibaca daripada tolok hujan di kebun, dari kali terakhir dikosongkan hingga kali ini. Angka dicatat pada hari ia dibaca, jadi hujan petang semalam muncul pada pagi ini.
 w_nLine	Blue (estimated):	蓝色（预估）：	Biru (anggaran):
 w_nLineA	rain and temperature from Open-Meteo, using ERA5. ERA5 is about 5 days late, so the newest days use Best Match first and are replaced by themselves.	雨量和气温来自 Open-Meteo，用 ERA5。ERA5 慢大约 5 天，最近几天先用 Best Match，之后自动换。	hujan dan suhu daripada Open-Meteo, menggunakan ERA5. ERA5 lewat kira-kira 5 hari, jadi hari terbaharu menggunakan Best Match dahulu dan diganti sendiri.
 w_nTotal	How totals are added:	总数怎样算：	Cara jumlah dikira:
-w_nTotalA	days with a gauge reading use the measured figure, the other days use the estimate.	雨量筒有填的日子用真的，没填的日子用预估。	hari yang ada bacaan tolok menggunakan angka yang diukur, hari lain menggunakan anggaran.
+w_nTotalA	from a garden's first gauge reading on, only the gauge counts. Days before it use the estimate.	每个园从第一次填的那天起，都算雨量筒的数字。之前的日子用预估。	mulai bacaan tolok pertama sesebuah kebun, hanya angka tolok dikira. Hari sebelumnya menggunakan anggaran.
 w_nWet	What counts as a rain day:	怎样算下雨天：	Apa yang dikira hari hujan:
 w_nWetA	{v} or more in a day. This can be changed in Settings.	一天满 {v} 就算，可以在设定改。	{v} atau lebih dalam sehari. Boleh diubah dalam Tetapan.
 w_nWetE	For estimates it is {v} or more.	预估的日子要满 {v} 才算。	Untuk anggaran, {v} atau lebih.
-w_nTogether	When several days were read together, nobody can tell which day it rained, so those days use the estimate.	几天一起量的，分不出是哪天下雨，那几天用预估。	Jika beberapa hari dibaca sekali, hari hujan tidak diketahui, jadi hari itu menggunakan anggaran.
-w_nTogetherR	Days nobody filled in are not counted as dry. Several days read together count as not known.	没填的日子不会当成没下雨。几天一起量的，分不出是哪天下雨，也算不知道。	Hari yang tidak diisi tidak dikira sebagai tiada hujan. Beberapa hari yang dibaca sekali dikira tidak diketahui.
 w_nMany	Estimated rain days are often too many:	预估的下雨天常常会偏多：	Hari hujan anggaran selalunya terlebih:
 w_nManyA	ERA5 looks at an area of about 25 kilometres and turns many dry days into a little rain. Only the rain gauge can tell the true number.	ERA5 看的是大约 25 公里的一大片，常把没下雨的日子算成下一点点。真正几天下雨，要看雨量筒。	ERA5 melihat kawasan kira-kira 25 kilometer dan sering menganggap hari kering sebagai hujan sedikit. Hanya tolok hujan memberi bilangan sebenar.
 w_nAllA	each site reads its own gauge, so the figures differ. Tap a site to see it day by day.	每个园地自己量的，所以会不一样。点一个园地，看它每天的雨量。	setiap tapak membaca toloknya sendiri, jadi angkanya berbeza. Tekan satu tapak untuk melihat setiap hari.
@@ -152,7 +144,7 @@ w_tmpBM	Best Match for now	暂时用 Best Match	Best Match buat sementara
 w_kindEst	Estimated by computer	电脑估的	Anggaran komputer
 w_srcEra	Open-Meteo, ERA5	Open-Meteo，ERA5	Open-Meteo, ERA5
 w_srcTmp	Open-Meteo, Best Match for now. ERA5 replaces it when it is out.	Open-Meteo，暂时用 Best Match，ERA5 出来就换	Open-Meteo, Best Match buat sementara. Diganti apabila ERA5 keluar.
-w_noneThatDay	Not measured. Nobody filled in the rain gauge that day.	没有量。那天没有人填雨量筒。	Tidak diukur. Tiada sesiapa mengisi tolok hujan hari itu.
+w_noneThatDay	Not measured. Nobody had filled in the rain gauge of this garden yet.	没有量。那时候这个园还没开始填雨量。	Tidak diukur. Tolok hujan kebun ini belum mula diisi ketika itu.
 w_addDay	Fill in this day	补填这一天	Isi hari ini
 w_what	What ERA5 and Best Match are	ERA5 和 Best Match 是什么	Apa itu ERA5 dan Best Match
 w_eG	A tube in the garden that catches rain, with marks on its side. The mark the water reaches is how many millimetres fell. No computer model is used.	放在园里接雨的筒，旁边有刻度。水到哪一格，就是下了多少毫米。没有用电脑模型。	Tiub di kebun yang menadah hujan, dengan tanda di sisi. Paras air menunjukkan berapa milimeter hujan turun. Tiada model komputer digunakan.
@@ -176,7 +168,7 @@ w_s1	Rain in the rain gauge	雨量筒的雨量	Hujan dalam tolok
 w_s1a	People who read the gauge in the garden and fill it in	在园里看了雨量筒再填的人	Orang yang membaca tolok di kebun dan mengisinya
 w_s1b	No model	没有用模型	Tiada model
 w_s1c	As soon as it is filled in	一填就有	Sebaik sahaja diisi
-w_s1d	A wrong mark, or water not poured out, makes it wrong. That is why a photo can be added.	看错格子、没倒水，数字就会不准，所以可以附照片	Salah baca atau air tidak dibuang menjadikannya silap. Sebab itu gambar boleh ditambah.
+w_s1d	A wrong mark, or water not poured out, makes it wrong. That is why a photo can be added. A day nobody filled in counts as no rain, so a rainy day that was forgotten counts as dry.	看错格子、没倒水，数字就会不准，所以可以附照片。没有填的日子当作没有雨，所以下了雨忘记填，也会算成没雨	Salah baca atau air tidak dibuang menjadikannya silap. Sebab itu gambar boleh ditambah. Hari yang tidak diisi dikira tiada hujan, jadi hari hujan yang terlupa diisi dikira kering.
 w_s2	Past rain	以前的雨量	Hujan lepas
 w_s2a	Open-Meteo, past weather	Open-Meteo 的历史天气	Open-Meteo, cuaca lepas
 w_s2c	Every day, about 5 days late	每天更新，慢大约 5 天	Setiap hari, lewat kira-kira 5 hari
@@ -201,7 +193,7 @@ w_s7c	With the figures above	跟着上面的数字	Bersama angka di atas
 w_s7d	All estimates, no measured figure in it	全部是预估，没有真的数字在里面	Semuanya anggaran, tiada angka yang diukur
 w_s8	Number of rain days	下雨天有几天	Bilangan hari hujan
 w_s8a	The system counts them: {v} or more in a day	系统自己数的：一天满 {v} 就算下雨天	Dikira oleh sistem: {v} atau lebih dalam sehari
-w_s8b	The rain gauge where there is a reading, else ERA5	有真的就用真的，没有才用 ERA5	Tolok hujan jika ada bacaan, jika tidak ERA5
+w_s8b	The rain gauge from the first reading on, ERA5 before it	从第一次填的那天起用雨量筒，之前用 ERA5	Tolok hujan mulai bacaan pertama, ERA5 sebelumnya
 w_s8c	With the figures above	跟着上面的数字	Bersama angka di atas
 w_s8d	Counted from ERA5 there are often too many rain days. The limit can be changed in Settings.	用 ERA5 数的下雨天常常偏多。几毫米才算，可以在设定改	Hari hujan yang dikira daripada ERA5 selalunya terlebih. Had ini boleh diubah dalam Tetapan.
 w_credit	Weather data by Open-Meteo.com (CC BY 4.0). ERA5 is made by ECMWF for the Copernicus Climate Change Service.	天气数据：Open-Meteo.com（CC BY 4.0）。ERA5 由欧洲天气中心 ECMWF 制作（Copernicus）。	Data cuaca oleh Open-Meteo.com (CC BY 4.0). ERA5 dibuat oleh ECMWF untuk Copernicus Climate Change Service.
@@ -220,7 +212,7 @@ w_xRow	One row is	一行是	Satu baris ialah
 w_oneDay	One day	一天	Satu hari
 w_oneMonth	One month	一个月	Satu bulan
 w_oneYear	One year	一年	Satu tahun
-w_xRowHint	By month or year you also get the number of rain days, dry days and days not filled in.	选「一个月」或「一年」，就有几天下雨、几天没下雨、几天没填。	Mengikut bulan atau tahun, anda juga mendapat bilangan hari hujan, hari kering dan hari tidak diisi.
+w_xRowHint	By month or year you also get the number of rain days, dry days and how many of them nobody filled in.	选「一个月」或「一年」，就有几天下雨、几天没下雨、其中几天没有填。	Mengikut bulan atau tahun, anda juga mendapat bilangan hari hujan, hari kering dan berapa yang tidak diisi.
 w_xKinds	Which figures	要哪一种	Jenis angka
 w_xKindsHint	Pick both, or only one. Temperature is estimated only.	可以两个都选，也可以只选一个。气温只有预估的。	Pilih kedua-dua, atau satu sahaja. Suhu hanya anggaran.
 w_xAbout	About the figures	数字从哪里来	Tentang angka
@@ -230,13 +222,12 @@ w_xHi	Highest (°C)	最高气温（度）	Tertinggi (°C)
 w_xLo	Lowest (°C)	最低气温（度）	Terendah (°C)
 w_xWetN	Rain days	几天下雨	Hari hujan
 w_xDryN	Dry days	几天没下雨	Hari tanpa hujan
-w_xNoneN	Days not known	几天没填或不知道	Hari tidak diketahui
+w_xNoneN	Days without a figure	几天没有数字	Hari tanpa angka
 w_xHiA	Average high (°C)	平均最高气温（度）	Purata tertinggi (°C)
 w_xLoA	Average low (°C)	平均最低气温（度）	Purata terendah (°C)
 w_yes	Yes	下雨	Ya
 w_no	No	没下雨	Tidak
 w_xBoth	Together	合起来	Digabung
-w_xTogether	{a} to {b} read together	{a} 到 {b} 一起量	{a} hingga {b} dibaca sekali
 w_xTwice	{n} readings that day, added together	那天填了 {n} 次，加起来	{n} bacaan hari itu, dijumlahkan
 w_xTmp	Best Match for now, replaced when ERA5 is out	暂时用 Best Match，ERA5 出来就换	Best Match buat sementara, diganti apabila ERA5 keluar
 w_xTmpN	{n} newest days use Best Match for now	最近 {n} 天暂时用 Best Match	{n} hari terbaharu menggunakan Best Match buat sementara
@@ -245,6 +236,6 @@ setd_rainLog	Who can fill in, who can change and who can delete. Switch each one
 rainDayMm	Rain day: how much rain counts	下雨天：几毫米才算	Hari hujan: berapa banyak hujan dikira
 rainDayMmHint	A day counts as a rain day when the rain gauge shows at least this much.	雨量筒一天满这么多，才算下雨天。	Sehari dikira hari hujan apabila tolok menunjukkan sekurang-kurangnya sebanyak ini.
 rainDayEst	Rain day for estimates	预估的下雨天：几毫米才算	Hari hujan untuk anggaran
-rainDayEstHint	For days nobody filled in, from ERA5. ERA5 counts too many days with a little rain; a higher number here makes fewer of them count.	没填的日子用 ERA5 估。ERA5 常把没下雨的日子算成一点点雨，这里填大一点，就会少算一些。	Untuk hari yang tidak diisi, daripada ERA5. ERA5 mengira terlalu banyak hari dengan hujan sedikit; angka lebih besar mengurangkannya.
+rainDayEstHint	For days before the first gauge reading, from ERA5. ERA5 counts too many days with a little rain; a higher number here makes fewer of them count.	第一次填雨量以前的日子，用 ERA5 估。ERA5 常把没下雨的日子算成一点点雨，这里填大一点，就会少算一些。	Untuk hari sebelum bacaan tolok pertama, daripada ERA5. ERA5 mengira terlalu banyak hari dengan hujan sedikit; angka lebih besar mengurangkannya.
 a_rainEdit	Changed a rain figure	改雨量	Mengubah angka hujan
 a_rainDelete	Deleted a rain figure	删除雨量	Memadam angka hujan
