@@ -1,0 +1,22 @@
+name: Weather check (real Open-Meteo, no database)
+
+# compares what the server would keep with what Open-Meteo answers; writes nothing anywhere
+on:
+  workflow_dispatch:
+  push:
+    branches: [weather]
+    paths: [functions/weather.js, tools/check/weather-live.js, tools/check/weather-test.js, .github/workflows/weather-check.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/check/weather-test.js
+      - run: node tools/check/weather-live.js
