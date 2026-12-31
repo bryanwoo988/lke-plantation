@@ -8,12 +8,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - name: Past years of weather
+      - name: Rain photos
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           cd functions && npm install --silent && cd ..
-          NODE_PATH=functions/node_modules node tools/check/weather-years.js || F=1
+          NODE_PATH=functions/node_modules node tools/check/rain-photos.js || F=1
           shred -u "$RUNNER_TEMP/sa.json"; exit ${F:-0}
