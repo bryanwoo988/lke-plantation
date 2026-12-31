@@ -1,0 +1,29 @@
+name: 问我 live check (read-only)
+# After a deploy: is the live server part of 「问我」 up, does it turn away someone who is not signed in, and may its account use
+# Google's AI? Reads settings only, prints yes or no, writes nothing and asks the AI nothing. Also counts its errors in the log.
+on:
+  push:
+    branches: [ask-me]
+    paths: ['.github/workflows/ask-live.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: |
+          P=lke-plantation
+          SA=$(gcloud functions describe ask --gen2 --region asia-southeast1 --project $P --format='value(serviceConfig.serviceAccountEmail)'); echo "::add-mask::$SA"
+          echo "function: $(gcloud functions describe ask --gen2 --region asia-southeast1 --project $P --format='value(state,updateTime)')"
+          for R in $(gcloud projects get-iam-policy $P --flatten=bindings[].members --filter="bindings.members:serviceAccount:$SA" --format='value(bindings.role)'); do
+            gcloud iam roles describe "$R" --format='value(includedPermissions)' 2>/dev/null | grep -q 'aiplatform.endpoints.predict' && echo "its account may use the AI: yes ($R)"; done
+          echo "not signed in: $(curl -sS -X POST -H 'Content-Type: application/json' -d '{"data":{"op":"ask","q":"x"}}' https://asia-southeast1-$P.cloudfunctions.net/ask | head -c 200)"
+          echo "warnings and errors in 2 hours: $(gcloud logging read 'resource.labels.service_name="ask" AND severity>=WARNING' --project $P --freshness=2h --limit 50 --format='value(severity)' | sort | uniq -c | tr '\n' ' ')"
+          for a in management workers; do echo "$a page: $(curl -fsS -H 'Cache-Control: no-cache' "https://$P.web.app/$a/" | grep -c 'pages/ask.js')"; done
+          curl -fsS "https://$P.web.app/shared/config.js?x=$RANDOM" | grep -o "APP_VERSION = '[^']*'"
+          for f in shared/pages/ask.js shared/pages/askdata.js shared/ask/head.svg shared/ask/small.svg shared/ask/sad.svg; do echo "$f $(curl -s -o /dev/null -w '%{http_code}' "https://$P.web.app/$f")"; done
