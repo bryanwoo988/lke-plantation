@@ -20,8 +20,8 @@ const U = (role, o = {}) => ({name: role, role, active: true, phone: '6012345678
   ok('switched off for one manager of the office: works at once', (await ask('mg')).err === 'noAccess'); let r = await ask('m1'); ok('a manager who is switched on asks', r.calls[0].name === 'tasks' && r.data === false, r);
   ok('the AI only hears of the manager\'s own gardens', sent[sent.length - 1].includes('甲园') && !sent[sent.length - 1].includes('乙园'));
   ok('the AI is never told a phone number', !sent.some(s => s.includes('60123456789')));
-  reply = [call('tasks', {by: 'list', sites: ['BB']})]; ok('someone else\'s garden is refused', (await ask('m1')).calls[0].no === 'perm');
-  reply = [call('tasks', {by: 'list', sites: ['AA', 'BB']})]; r = await ask('m1'); ok('of two gardens only the own one is looked up', r.calls[0].args.sites.join() === 'AA', r);
+  reply = [call('tasks', {by: 'list', sites: ['BB']})]; ok('someone else\'s garden is refused', (await ask('m1', '乙园今天有什么工作？')).calls[0].no === 'perm');
+  reply = [call('tasks', {by: 'list', sites: ['AA', 'BB']})]; r = await ask('m1', '甲园和乙园今天有什么工作？'); ok('of two gardens only the own one is looked up', r.calls[0].args.sites.join() === 'AA', r);
   reply = [call('problems', {status: 'any', by: 'list', tree: 'BB 12'})]; ok('a tree in someone else\'s garden is refused', (await ask('m1')).calls[0].no === 'perm');
   reply = [call('trees', {by: 'total'})]; ok('the tree list needs the tree permission: refused for a manager', (await ask('m1')).calls[0].no === 'perm'); 
   reply = [call('tasks', {by: 'list'})]; ok('a worker who is switched on still can\'t see tasks of others', (await ask('wk')).calls[0].no === 'perm'); S.access.askMe.on.mx = true; ok('a permission taken away from one person counts here too', (await ask('mx')).calls[0].no === 'perm');

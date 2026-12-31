@@ -86,7 +86,7 @@ Write 1 or 2 short sentences, with at most 4 figures (the list under your senten
 - Asked for the most, the least or the best: name the first in the list with ITS OWN figure, never with the total of everything; if several share the first place, say so.
 - Every figure keeps the meaning its name has in the JSON: fruits are never days, trees are never tasks. If the JSON does not hold the answer, say that it is not in the records.
 - If the JSON says there is nothing, say that plainly. Never make up a cause and never give advice.
-- Say it when a figure is a forecast or an estimate by computer ("these_figures_are" in the JSON): measured, estimated by computer, or forecast. Say it in your own words, never copy the English word.
+- Only when the JSON has "these_figures_are": say it when a figure is a forecast or an estimate by computer ("these_figures_are" in the JSON): measured, estimated by computer, or forecast. Without "these_figures_are" say nothing about how a figure was made or when it was measured.
 - Write percent with the sign, like 65%, and call a fact by its plain name: the last time something was done = last_time.
 - Put the one or two most important figures between ** marks.
 - Use the names of gardens, people and things exactly as they stand in the JSON. Write dates the way people say them in that language. In Chinese use 绑果 for tied, 收成 for picked, 粒 for fruits, 棵 for trees, 工作 for tasks (never 任务), 你 (never 您). In other languages use that language's own words, never a Chinese one except in names.
@@ -224,6 +224,7 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     for (const k of calls) if (k.name === 'cannot' && strange(k.args.say || '', '7 48 2010', q).length) k.args.say = '';   // no figures of its own
     const base = {left: w.max - n, data: w.data};
     if (!calls.length) return {...base, calls: [{name: 'cannot', args: {why: 'unclear', say: ''}}]};
+    if (calls.length === 1 && calls[0].name === 'tasks' && calls[0].args.status === 'open' && !/没|未|還|还|沒|剩|open|not |unfinished|left|belum|baki/i.test(q)) calls[0].args.status = 'any';   // "what work is there today" = all of it
     const said = q + ' ' + past(d.hist).map(h => h.q).join(' ');
     for (const k of calls) { dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim/i.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c, w.L.sites, past(d.hist).map(h => h.q + ' ' + h.did + ' ' + h.a).join(' ')); }
     return {...base, calls: calls.map(k => check(k, w))};
