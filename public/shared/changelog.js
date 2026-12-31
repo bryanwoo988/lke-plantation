@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.6.4', date: '2027-01-01', items: {
+    'zh-Hans': ["电脑上的 Safari 在某些 Wi-Fi 打开时会一直转圈，现在修好了，没登入和已登入都一样。如果网络一直没有回应，等 15 秒后会显示一行说明。"],
+    'zh-Hant': ["電腦上的 Safari 在某些 Wi-Fi 打開時會一直轉圈，現在修好了，沒登入和已登入都一樣。如果網絡一直沒有回應，等 15 秒後會顯示一行說明。"],
+    en: ["Safari on a computer no longer keeps spinning when it opens on some Wi-Fi networks, signed in or not. If the network still does not answer, one line says so after 15 seconds."],
+    ms: ["Safari pada komputer tidak lagi terus berpusing apabila dibuka pada sesetengah rangkaian Wi-Fi, sama ada sudah log masuk atau belum. Jika rangkaian masih tidak menjawab, satu baris akan memberitahu selepas 15 saat."],
+  }},
   {v: '1.6.3', date: '2027-01-01', items: {
     'zh-Hans': ["所有选园地的地方都照你在地图上拖好的顺序：园地选单、园地按钮、筛选和表格，两个 app 都一样。每个人看到的是自己的顺序，没开过地图的装置也一样。"],
     'zh-Hant': ["所有選園地的地方都照你在地圖上拖好的順序：園地選單、園地按鈕、篩選和表格，兩個 app 都一樣。每個人看到的是自己的順序，沒開過地圖的裝置也一樣。"],
