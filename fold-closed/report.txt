@@ -1,0 +1,20 @@
+management #yield-en: sticks out "Post-harvest by year" 44px
+management #yield-ms: sticks out "Dituai setiap tahun" 42px
+management #stock-ms: sticks out "Tambah" 16px
+workers #yield-en: sticks out "Post-harvest by year" 44px
+workers #yield-ms: sticks out "Dituai setiap tahun" 42px
+workers #stock-ms: sticks out "Tambah" 16px
+workers #newtask-my: sticks out "အလုပ် ပို့ရန်" 23px
+workers #yield-my: sticks out "နှစ်အလိုက် ခူးပြီး" 105px
+workers #dash-my: squeezed "DB 61 · 示范园 B · 58 minut" 4 lines in 63px | squeezed "DA 23 · 示范园 A · yesterda" 3 lines in 63px | squeezed "DA 57 · 示范园 A · 3 days a" 3 lines in 63px
+workers #stock-my: squeezed "အသုံးပြုမှု မှတ်တမ်း" 3 lines in 122px
+workers #profile-my: squeezed "超级管理员" 3 lines in 35px
+workers #yield-km: sticks out "បានបេះ តាមឆ្នាំ" 144px
+workers #dash-km: squeezed "DB 61 · 示范园 B · 59 minut" 5 lines in 55px | squeezed "DA 23 · 示范园 A · yesterda" 5 lines in 55px | squeezed "DA 57 · 示范园 A · 3 days a" 4 lines in 55px
+workers #stock-km: squeezed "កំណត់ត្រាការប្រើប្រាស់" 4 lines in 122px
+workers #yield-th: sticks out "เก็บแล้ว แต่ละปี" 34px
+workers #yield-vi: sticks out "Đã thu hoạch theo năm" 98px
+workers #yield-id: sticks out "Dipanen per tahun" 158px
+workers #yield-bn: sticks out "বছর অনুযায়ী তোলা" 70px
+workers #stock-bn: sticks out "যোগ করুন" 20px
+workers #yield-ne: sticks out "वर्ष अनुसार टिपिएको" 86px
