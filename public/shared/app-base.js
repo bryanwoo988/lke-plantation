@@ -423,7 +423,7 @@
     App.emit = emit;
     unsubs.push(DPStore.watch('settings', l => {
       const s = l.find(x => x.id === 'app') || {};
-      App.yieldReady = !!l.find(x => x.id === 'yieldMonths' && x.v === 2);
+      { const ym = l.find(x => x.id === 'yieldMonths'); App.yieldReady = !!ym && ym.v >= 2; App.seasonDaysReady = DP.demo || (!!ym && ym.v >= 3); }   // v 3: seasonDays kept too
       App.stockReady = !!l.find(x => x.id === 'stockBal' && x.v === 1);   // stock on hand per item is kept (functions/stock.js)   // tying and harvest per tree and month are kept (functions/yield.js)
       const namesBefore = JSON.stringify((App.settings || {}).names || {}), modeBefore = (App.settings || {}).stockMode;
       App.settings = {...L.DEFAULT_SETTINGS, ...s};

@@ -127,7 +127,9 @@
   C.age = planted => { const a = DPTrees.ageYears(planted); return a == null ? '' : a < 1 ? t('ageMonths', {n: Math.max(1, Math.round(a * 12))}) : t('ageYears', {n: Math.floor(a)}); };
 
   // ---------- seasons per garden (from the days that had tying or harvest) ----------
+  // the server's days of tying and picking where it has them (then a tying stretch goes with the picking after it), else the older days list
   C.seasons = async site => {
+    if (App.seasonDaysReady) { const k = await DPStore.get('seasonDays', site).catch(() => null); if (k) return L.seasonsFromKinds(k.t, k.h, App.settings.seasonGapDays); }
     const d = await DPStore.get('siteDays', site);
     return L.seasonsFrom(Object.keys((d && d.days) || {}), App.settings.seasonGapDays);
   };
@@ -145,7 +147,7 @@
     return out;
   };
   // once: the server works the months out (the app asks while they are missing or of an older kind)
-  C.askYield = () => { if (!App.yieldReady && App.isMgmt() && !C._yieldAsked) { C._yieldAsked = true; DP.callFn('rebuildYield', {}).catch(e => console.warn('rebuildYield', e)); } };
+  C.askYield = () => { if (!App.seasonDaysReady && App.isMgmt() && !C._yieldAsked) { C._yieldAsked = true; DP.callFn('rebuildYield', {}).catch(e => console.warn('rebuildYield', e)); } };
 
   // ---------- tasks with their rows, read once and kept live while the app is open (opening the page again reads nothing) ----------
   // the last two lists asked for are kept; cb gets the list now and after every change. Returns stop().

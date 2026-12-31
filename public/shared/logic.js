@@ -111,6 +111,27 @@
     for (const s of out) { const y = s.start.slice(0, 4); perYear[y] = (perYear[y] || 0) + 1; s.year = +y; s.n = perYear[y]; s.key = s.start; }
     return out;
   }
+  // From the tying days and the picking days, each with how many fruit (t, h: {day: n}; functions/yield.js keeps them per garden).
+  // A gap longer than gapDays starts a new season, except that a season that has only tying so far always goes on with the
+  // picking that follows (Bryan 12-31: the wait for the fruit to ripen does not cut a season in two), if that picking
+  // comes within waitDays of the last tying. Each season: start, end (last picking), tie1 (first tying), pick1 (first picking), tied, harvested.
+  function seasonsFromKinds(t0, h0, gapDays = 60, waitDays = 180) {
+    const tt = {}, hh = {};
+    for (const [d, n] of Object.entries(t0 || {})) if (+n > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)) tt[d] = +n;
+    for (const [d, n] of Object.entries(h0 || {})) if (+n > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)) hh[d] = +n;
+    const ds = [...new Set([...Object.keys(tt), ...Object.keys(hh)])].sort(), out = [];
+    for (const d of ds) {
+      const last = out[out.length - 1], gap = last ? (Date.parse(d) - Date.parse(last.end)) / 864e5 : Infinity;
+      if (last && (gap <= gapDays || (!last.pick1 && hh[d] && gap <= waitDays))) last.end = d;
+      else out.push({start: d, end: d, tie1: null, pick1: null, tied: 0, harvested: 0});
+      const s = out[out.length - 1];
+      if (tt[d]) { s.tied += tt[d]; if (!s.tie1) s.tie1 = d; }
+      if (hh[d]) { s.harvested += hh[d]; if (!s.pick1) s.pick1 = d; }
+    }
+    const perYear = {};
+    for (const s of out) { const y = s.start.slice(0, 4); perYear[y] = (perYear[y] || 0) + 1; s.year = +y; s.n = perYear[y]; s.key = s.start; s.kinds = true; }
+    return out;
+  }
   const seasonLabel = s => s ? t('seasonLabel', {y: s.year, n: s.n}) : '';
   const seasonOf = (seasons, date) => seasons.find(s => date >= s.start && date <= s.end) || null;
   // manual past seasons use keys like "2019-1"; give them the same shape
@@ -347,7 +368,7 @@
   };
 
   window.DPLogic = {MAX_DAYS, stShow, treeList, workerCanFinish, siteOfTree, taskSites, onSite, onSites, dueOf, multiDay, timeState, inRange, treeKey, treeCode, ENTRY_FIELDS, TASK_FIELDS, fieldsOfKind, DEFAULT_TYPES, mergeTypes, typeName, mode, nameIn, varName, itemName, measName, customOf, cfKey, cfName, optName,
-    seasonsFrom, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, isOutside, hasOutline, centroid, polyArea,
+    seasonsFrom, seasonsFromKinds, seasonLabel, seasonOf, manualSeason, yieldByTree, redReasons, metres, inPoly, blockAt, isOutside, hasOutline, centroid, polyArea,
     PERMS, can, roleCan, canManage, roleLabel, entryChecks, STATUS, statusPill, planGap, entryList, treeCount, hasAgg, rowSums, rowsByDay, sessionList, sessionFlags, taskFlags,
     ranking, stockBalance, stockBalFrom, DEFAULT_SETTINGS};
 })();

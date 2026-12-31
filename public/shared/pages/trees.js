@@ -61,7 +61,7 @@
     return ctx;
   };
   // the season going on now, or the last one if it ended less than a gap ago
-  PC.currentSeason = ss => { const s = ss[ss.length - 1]; if (!s) return null; const gap = App.settings.seasonGapDays || 60; return (Date.parse(DP.today()) - Date.parse(s.end)) / 864e5 <= gap ? s : null; };
+  PC.currentSeason = ss => { const s = ss[ss.length - 1]; if (!s) return null; const gap = s.kinds && !s.pick1 ? 180 : App.settings.seasonGapDays || 60; return (Date.parse(DP.today()) - Date.parse(s.end)) / 864e5 <= gap ? s : null; };   // tied, not picked yet: still this season while the fruit ripens
   // newest reading per block and item; out of range → block shows red
   PC.badBlocks = readings => {
     const items = Object.fromEntries((App.settings.measureItems || []).map(i => [i.id, i])), seen = {}, bad = {};
