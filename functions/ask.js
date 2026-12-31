@@ -140,7 +140,7 @@ function named(k, q, c, gardens, before) {
   if (k.name === 'problems') set('kind', c.problemKinds.map(x => { const [id, name] = x.split(' = '); return {id, name: name || id}; }));
   if (k.name === 'measure') set('item', c.measures); if (k.name === 'tasks') set('type', c.types);
   if (k.name === 'usage' && a.item && !a.kind) { const low2 = String(a.item).toLowerCase(), v = c.stockKinds.find(x => x.split(' = ').some(w => w.toLowerCase() === low2)); if (v) { a.kind = v.split(' = ')[0]; delete a.item; } }
-  if (a.block && gardens.some(g => plain(g.name) === plain(a.block) || g.id === String(a.block).toUpperCase())) delete a.block;   // a garden is not a block
+  if (a.block && gardens.some(g => String(g.name).trim().toLowerCase() === String(a.block).trim().toLowerCase() || g.id === String(a.block).toUpperCase())) delete a.block;   // a garden is not a block
   if (k.name === 'problems' && !a.kind && /虫|蟲|\bpests?\b|serangga|perosak|\bhama\b|sâu bệnh|ပိုးမွှား|แมลง|សត្វល្អិត|পোকা|कीरा/i.test(q) && c.problemKinds.some(x => /^pest( |$)/.test(x))) a.kind = 'pest';
   // which block, asked in any language; and "me" only when the person speaks of themselves
   const blk = /区块|區塊|哪[一个個]*[区區]|block|blok|ကွက်|(?<!\p{L})lô(?!\p{L})|แปลง|ប្លុក|ব্লক|ब्लक/iu.test(q);
@@ -190,7 +190,7 @@ function sameFigures(text, facts, q) {
   return String(text).replace(/\d[\d.,]*\d/g, x => /[.,]/.test(x) && !nums(x).every(v => ok.has(v)) && nums(swap(x)).every(v => ok.has(v)) ? swap(x) : x);
 }
 // did the AI answer in the language it was asked in? Names out of the figures don't count
-const SCRIPTS = {Burmese: /[\u1000-\u109f]/, Thai: /[\u0e00-\u0e7f]/, Khmer: /[\u1780-\u17ff]/, Bengali: /[\u0980-\u09ff]/, Nepali: /[\u0900-\u097f]/};
+const SCRIPTS = {Burmese: /[\u1000-\u109f]/, Thai: /[\u0e00-\u0e7f]/, Khmer: /[\u1780-\u17ff]/, Bengali: /[\u0980-\u09ff]/, Nepali: /[\u0900-\u0963\u0966-\u097f]/};
 function wrongTongue(text, answer, facts) {
   if (Object.entries(SCRIPTS).some(([l, r]) => l !== answer && !(r === SCRIPTS[answer]) && r.test(String(text).replace(/["“][^"”]*["”]/g, '')) && !r.test(facts)) || /[\uac00-\ud7af\u3040-\u30ff]/.test(text)) return true;   // a Thai word in a Khmer sentence
   const zh = /^(Simplified|Traditional) Chinese/.test(answer), han = (String(text).match(/[\u3400-\u9fff]+/g) || []);
