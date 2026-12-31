@@ -1,0 +1,633 @@
+#more [首页]: opens #/home
+#more [我的记录]: opens #/mine
+#more [公告]: opens #/news
+#more [工作 #]: opens #/tasks
+#more [问题 #]: opens #/problems
+#more [报告问题]: opens #/report
+#more [我的工人]: opens #/team
+#more [地图]: opens #/map
+#more [测量]: opens #/measure
+#more [用量记录]: opens #/stock
+#more [排名]: opens #/rank
+#more [产量]: opens #/yield
+#more [语言]: no visible change
+#more [消息]: opens #/msgs
+#more [通知] > [全部]: dialog "通知"
+#more [通知] > [未读]: dialog "通知"
+#more [通知]: dialog "通知"
+#more [超级管理员 超级管理员]: no visible change
+#reviews [首页]: opens #/home
+#reviews [我的记录]: opens #/mine
+#reviews [公告]: opens #/news
+#reviews [工作 #]: opens #/tasks
+#reviews [问题 #]: opens #/problems
+#reviews [报告问题]: opens #/report
+#reviews [我的工人]: opens #/team
+#reviews [地图]: opens #/map
+#reviews [测量]: opens #/measure
+#reviews [用量记录]: opens #/stock
+#reviews [排名]: opens #/rank
+#reviews [产量]: opens #/yield
+#reviews [语言]: no visible change
+#reviews [消息]: opens #/msgs
+#reviews [通知] > [全部]: dialog "通知"
+#reviews [通知] > [未读]: dialog "通知"
+#reviews [通知]: dialog "通知"
+#reviews [超级管理员 超级管理员]: no visible change
+#reviews [在地图看] > [+]: dialog "DA 88"
+#reviews [在地图看] > [−]: dialog "DA 88"
+#reviews [在地图看]: dialog "DA 88"
+#reviews [保留旧的]: toast "已保存"
+#reviews [用新的]: toast "已保存"
+#tree [首页]: opens #/home
+#tree [我的记录]: opens #/mine
+#tree [公告]: opens #/news
+#tree [工作 #]: opens #/tasks
+#tree [问题 #]: opens #/problems
+#tree [报告问题]: opens #/report
+#tree [我的工人]: opens #/team
+#tree [地图]: opens #/map
+#tree [测量]: opens #/measure
+#tree [用量记录]: opens #/stock
+#tree [排名]: opens #/rank
+#tree [产量]: opens #/yield
+#tree [语言]: no visible change
+#tree [消息]: opens #/msgs
+#tree [通知] > [全部]: dialog "通知"
+#tree [通知] > [未读]: dialog "通知"
+#tree [通知]: dialog "通知"
+#tree [超级管理员 超级管理员]: no visible change
+#tree [返回]: opens #/msgs
+#tasks [首页]: opens #/home
+#tasks [我的记录]: opens #/mine
+#tasks [公告]: opens #/news
+#tasks [工作 #]: no visible change
+#tasks [问题 #]: opens #/problems
+#tasks [报告问题]: opens #/report
+#tasks [我的工人]: opens #/team
+#tasks [地图]: opens #/map
+#tasks [测量]: opens #/measure
+#tasks [用量记录]: opens #/stock
+#tasks [排名]: opens #/rank
+#tasks [产量]: opens #/yield
+#tasks [语言]: no visible change
+#tasks [消息]: opens #/msgs
+#tasks [通知] > [全部]: dialog "通知"
+#tasks [通知] > [未读]: dialog "通知"
+#tasks [通知]: dialog "通知"
+#tasks [超级管理员 超级管理员]: no visible change
+#tasks [导出]: no visible change
+#tasks [新工作]: opens #/newtask
+#tasks [列表]: no visible change
+#tasks [日历]: no visible change
+#tasks [时间线]: no visible change
+#tasks [本周] not found after reload
+#tasks [全部 #] not found after reload
+#tasks [进行中 #] not found after reload
+#tasks [待审核 #] not found after reload
+#tasks [更多] not found after reload
+#tasks [施肥 示范园 A · C 区 · Budi Santoso ] not found after reload
+#tasks [浇水 示范园 C · B 区 · Somchai Dee 进] not found after reload
+#tasks [浇水 示范园 A · B 区 · Aung Ko 进行中] not found after reload
+#tasks [修枝 示范园 A · A 区 · Aung Ko、Budi ] not found after reload
+#tasks [喷药 示范园 B · A 区 · Nguyen Van Mi] not found after reload
+#tasks [除草 示范园 A · A 区 · Aung Ko 进行中] not found after reload
+#tasks [量树 示范园 B · B 区 · # 棵树 · Nguyen] not found after reload
+#tasks [旧到新] not found after reload
+#tasks [修枝 示范园 B · B 区 · # 棵树 · Nguyen] not found after reload
+#tasks [修枝 示范园 C · A 区 · # 棵树 · Somcha] not found after reload
+#tasks [修枝 示范园 A · B 区 · # 棵树 · Aung K] not found after reload
+#tasks [施肥 示范园 B · C 区 · Rahim Uddin 已] not found after reload
+#tasks [喷药 示范园 A · B 区 · Budi Santoso ] not found after reload
+#tasks [浇水 示范园 C · A 区 · Bishal Gurung] not found after reload
+#tasks [浇水 示范园 C · B 区 · Somchai Dee 已] not found after reload
+#tasks [喷药 示范园 A · B 区 · Aung Ko 已通过] not found after reload
+#tasks [浇水 示范园 B · A 区 · Rahim Uddin 已] not found after reload
+#work [首页]: opens #/home
+#work [我的记录]: opens #/mine
+#work [公告]: opens #/news
+#work [工作 #]: opens #/tasks
+#work [问题 #]: opens #/problems
+#work [报告问题]: opens #/report
+#work [我的工人]: opens #/team
+#work [地图]: opens #/map
+#work [测量]: opens #/measure
+#work [用量记录]: opens #/stock
+#work [排名]: opens #/rank
+#work [产量]: opens #/yield
+#work [语言]: no visible change
+#work [消息]: opens #/msgs
+#work [通知] > [全部]: dialog "通知"
+#work [通知] > [未读]: dialog "通知"
+#work [通知]: dialog "通知"
+#work [超级管理员 超级管理员]: no visible change
+#rank [首页]: opens #/home
+#rank [我的记录]: opens #/mine
+#rank [公告]: opens #/news
+#rank [工作 #]: opens #/tasks
+#rank [问题 #]: opens #/problems
+#rank [报告问题]: opens #/report
+#rank [我的工人]: opens #/team
+#rank [地图]: opens #/map
+#rank [测量]: opens #/measure
+#rank [用量记录]: opens #/stock
+#rank [排名]: no visible change
+#rank [产量]: opens #/yield
+#rank [语言]: no visible change
+#rank [消息]: opens #/msgs
+#rank [通知] > [全部]: dialog "通知"
+#rank [通知] > [未读]: dialog "通知"
+#rank [通知]: dialog "通知"
+#rank [超级管理员 超级管理员]: no visible change
+#roles [首页]: opens #/home
+#roles [我的记录]: opens #/mine
+#roles [公告]: opens #/news
+#roles [工作 #]: opens #/tasks
+#roles [问题 #]: opens #/problems
+#roles [报告问题]: opens #/report
+#roles [我的工人]: opens #/team
+#roles [地图]: opens #/map
+#roles [测量]: opens #/measure
+#roles [用量记录]: opens #/stock
+#roles [排名]: opens #/rank
+#roles [产量]: opens #/yield
+#roles [语言]: no visible change
+#roles [消息]: opens #/msgs
+#roles [通知] > [全部]: dialog "通知"
+#roles [通知] > [未读]: dialog "通知"
+#roles [通知]: dialog "通知"
+#roles [超级管理员 超级管理员]: no visible change
+#roles [新自定义角色] > [保存]: dialog "新自定义角色" toast "请输入名称"
+#roles [新自定义角色]: dialog "新自定义角色" · toast "请输入名称"
+#loginIssues [首页]: opens #/home
+#loginIssues [我的记录]: opens #/mine
+#loginIssues [公告]: opens #/news
+#loginIssues [工作 #]: opens #/tasks
+#loginIssues [问题 #]: opens #/problems
+#loginIssues [报告问题]: opens #/report
+#loginIssues [我的工人]: opens #/team
+#loginIssues [地图]: opens #/map
+#loginIssues [测量]: opens #/measure
+#loginIssues [用量记录]: opens #/stock
+#loginIssues [排名]: opens #/rank
+#loginIssues [产量]: opens #/yield
+#loginIssues [语言]: no visible change
+#loginIssues [消息]: opens #/msgs
+#loginIssues [通知] > [全部]: dialog "通知"
+#loginIssues [通知] > [未读]: dialog "通知"
+#loginIssues [通知]: dialog "通知"
+#loginIssues [超级管理员 超级管理员]: no visible change
+#loginIssues [BUTTON|re|]: no visible change
+#measure [首页]: opens #/home
+#measure [我的记录]: opens #/mine
+#measure [公告]: opens #/news
+#measure [工作 #]: opens #/tasks
+#measure [问题 #]: opens #/problems
+#measure [报告问题]: opens #/report
+#measure [我的工人]: opens #/team
+#measure [地图]: opens #/map
+#measure [测量]: no visible change
+#measure [用量记录]: opens #/stock
+#measure [排名]: opens #/rank
+#measure [产量]: opens #/yield
+#measure [语言]: no visible change
+#measure [消息]: opens #/msgs
+#measure [通知] > [全部]: dialog "通知"
+#measure [通知] > [未读]: dialog "通知"
+#measure [通知]: dialog "通知"
+#measure [超级管理员 超级管理员]: no visible change
+#measure [导入测量记录] > [全部]: dialog "导入测量记录"
+#measure [导入测量记录] > [示范园 A]: dialog "导入测量记录"
+#measure [导入测量记录] > [示范园 B]: dialog "导入测量记录"
+#measure [导入测量记录] > [示范园 C]: dialog "导入测量记录"
+#measure [导入测量记录] > [测量模板 (Excel)]: dialog "导入测量记录"
+#measure [导入测量记录] > [CSV]: dialog "导入测量记录"
+#measure [导入测量记录]: dialog "导入测量记录"
+#measure [导出] > [全部]: dialog "测量记录"
+#measure [导出] > [示范园 A]: dialog "测量记录"
+#measure [导出] > [示范园 B]: dialog "测量记录"
+#measure [导出] > [示范园 C]: dialog "测量记录"
+#measure [导出] > [pH]: dialog "测量记录"
+#measure [导出] > [EC (mS/cm)]: dialog "测量记录"
+#measure [导出] > [#天]: dialog "测量记录"
+#measure [导出]: dialog "测量记录"
+#measure [新增记录] > [保存]: dialog "新增记录
+示范园 A" toast "请至少填一项"
+#measure [新增记录]: dialog "新增记录
+示范园 A" · toast "请至少填一项"
+#measure [#天]: toast "请至少填一项"
+#measure [#年]: no visible change
+#measure [全部]: no visible change
+#measure [全部]: no visible change
+#measure [A 区]: no visible change
+#measure [B 区]: no visible change
+#measure [C 区]: no visible change
+#dm [首页]: opens #/home
+#dm [我的记录]: opens #/mine
+#dm [公告]: opens #/news
+#dm [工作 #]: opens #/tasks
+#dm [问题 #]: opens #/problems
+#dm [报告问题]: opens #/report
+#dm [我的工人]: opens #/team
+#dm [地图]: opens #/map
+#dm [测量]: opens #/measure
+#dm [用量记录]: opens #/stock
+#dm [排名]: opens #/rank
+#dm [产量]: opens #/yield
+#dm [语言]: no visible change
+#dm [消息]: no visible change
+#dm [通知] > [全部]: dialog "通知"
+#dm [通知] > [未读]: dialog "通知"
+#dm [通知]: dialog "通知"
+#dm [超级管理员 超级管理员]: no visible change
+#dm [私聊]: no visible change
+#dm [任务对话]: opens #/msgs?tab=tasks
+#dm [新消息] > [LL Lim Mei Ling 管理层]: closed
+#dm [新消息] > [AH Ali Hassan 经理 · 示范园 A, 示范园 ]: closed
+#dm [新消息] > [TJ Tan Wei Jie 经理 · 示范园 C]: closed
+#dm [新消息] > [AK Aung Ko 工人 · 示范园 A]: closed
+#dm [新消息] > [BG Bishal Gurung 工人 · 示范园 C, 示]: closed
+#dm [新消息] > [BS Budi Santoso 工人 · 示范园 A]: closed
+#dm [新消息] > [NM Nguyen Van Minh 工人 · 示范园 B]: closed
+#dm [新消息]: dialog "新消息"
+#dm [新消息] > [LL Lim Mei Ling 管理层]: closed
+#dm [新消息] > [AH Ali Hassan 经理 · 示范园 A, 示范园 ]: closed
+#dm [新消息] > [TJ Tan Wei Jie 经理 · 示范园 C]: closed
+#dm [新消息] > [AK Aung Ko 工人 · 示范园 A]: closed
+#dm [新消息] > [BG Bishal Gurung 工人 · 示范园 C, 示]: closed
+#dm [新消息] > [BS Budi Santoso 工人 · 示范园 A]: closed
+#dm [新消息] > [NM Nguyen Van Minh 工人 · 示范园 B]: closed
+#dm [新消息]: dialog "新消息"
+#words [首页]: opens #/home
+#words [我的记录]: opens #/mine
+#words [公告]: opens #/news
+#words [工作 #]: opens #/tasks
+#words [问题 #]: opens #/problems
+#words [报告问题]: opens #/report
+#words [我的工人]: opens #/team
+#words [地图]: opens #/map
+#words [测量]: opens #/measure
+#words [用量记录]: opens #/stock
+#words [排名]: opens #/rank
+#words [产量]: opens #/yield
+#words [语言]: no visible change
+#words [消息]: opens #/msgs
+#words [通知] > [全部]: dialog "通知"
+#words [通知] > [未读]: dialog "通知"
+#words [通知]: dialog "通知"
+#words [超级管理员 超级管理员]: no visible change
+#words [一般]: opens #/settings?tab=general
+#words [通知]: opens #/settings?tab=notif
+#words [园地和区块]: opens #/settings?tab=sites
+#words [任务模板]: opens #/settings?tab=types
+#words [品种]: opens #/settings?tab=varieties
+#words [问题类型]: opens #/settings?tab=problems
+#words [测量项目]: opens #/settings?tab=measure
+#words [仓库设定]: opens #/settings?tab=units
+#words [用语与翻译]: no visible change
+#words [导出 / 导入档案] > [导出 Excel]: dialog "导出 / 导入档案"
+#words [导出 / 导入档案] > [CSV]: dialog "导出 / 导入档案"
+#words [导出 / 导入档案]: dialog "导出 / 导入档案"
+#words [寻找与替换] > [全选]: dialog "寻找与替换"
+#words [寻找与替换] > [全不选]: dialog "寻找与替换"
+#words [寻找与替换]: dialog "寻找与替换"
+#words [绑果 Pre-harvest · 任务模板] > [还原]: dialog "各语言名称"
+#words [绑果 Pre-harvest · 任务模板] > [全部还原]: dialog "各语言名称"
+#words [绑果 Pre-harvest · 任务模板] > [保存]: closed
+#words [绑果 Pre-harvest · 任务模板]: dialog "各语言名称"
+#words [收成 Post-harvest · 任务模板] > [还原]: dialog "各语言名称"
+#words [收成 Post-harvest · 任务模板] > [全部还原]: dialog "各语言名称"
+#words [收成 Post-harvest · 任务模板] > [保存]: closed
+#words [收成 Post-harvest · 任务模板]: dialog "各语言名称"
+#words [修枝 Pruning · 任务模板] > [还原]: dialog "各语言名称"
+#words [修枝 Pruning · 任务模板] > [全部还原]: dialog "各语言名称"
+#words [修枝 Pruning · 任务模板] > [保存]: closed
+#words [修枝 Pruning · 任务模板]: dialog "各语言名称"
+#words [量树 Measure trees · 任务模板] > [还原]: dialog "各语言名称"
+#words [量树 Measure trees · 任务模板] > [全部还原]: dialog "各语言名称"
+#words [量树 Measure trees · 任务模板] > [保存]: closed
+#words [量树 Measure trees · 任务模板]: dialog "各语言名称"
+#words [浇水 Watering · 任务模板] > [还原]: dialog "各语言名称"
+#words [浇水 Watering · 任务模板] > [全部还原]: dialog "各语言名称"
+#words [浇水 Watering · 任务模板] > [保存]: closed
+#words [浇水 Watering · 任务模板]: dialog "各语言名称"
+#words [除草 Weeding · 任务模板] > [还原]: dialog "各语言名称"
+#words [除草 Weeding · 任务模板] > [全部还原]: dialog "各语言名称"
+#words [除草 Weeding · 任务模板] > [保存]: closed
+#words [除草 Weeding · 任务模板]: dialog "各语言名称"
+#words [施肥 Fertilizing · 任务模板] > [还原]: dialog "各语言名称"
+#words [施肥 Fertilizing · 任务模板] > [全部还原]: dialog "各语言名称"
+#words [施肥 Fertilizing · 任务模板] > [保存]: closed
+#words [施肥 Fertilizing · 任务模板]: dialog "各语言名称"
+#words [喷药 Spraying · 任务模板] > [还原]: dialog "各语言名称"
+#words [喷药 Spraying · 任务模板] > [全部还原]: dialog "各语言名称"
+#words [喷药 Spraying · 任务模板] > [保存]: closed
+#words [喷药 Spraying · 任务模板]: dialog "各语言名称"
+#words [Musang King (D#) Musang King (] > [还原]: dialog "各语言名称"
+#words [Musang King (D#) Musang King (] > [全部还原]: dialog "各语言名称"
+#words [Musang King (D#) Musang King (] > [保存]: closed
+#words [Musang King (D#) Musang King (]: dialog "各语言名称"
+#words [Black Thorn (D#) Black Thorn (] > [还原]: dialog "各语言名称"
+#words [Black Thorn (D#) Black Thorn (] > [全部还原]: dialog "各语言名称"
+#words [Black Thorn (D#) Black Thorn (] > [保存]: closed
+#words [Black Thorn (D#) Black Thorn (]: dialog "各语言名称"
+#words [D# D# · 品种] > [还原]: dialog "各语言名称"
+#words [D# D# · 品种] > [全部还原]: dialog "各语言名称"
+#words [D# D# · 品种] > [保存]: closed
+#words [D# D# · 品种]: dialog "各语言名称"
+#words [XO XO · 品种] > [还原]: dialog "各语言名称"
+#words [XO XO · 品种] > [全部还原]: dialog "各语言名称"
+#words [XO XO · 品种] > [保存]: closed
+#words [XO XO · 品种]: dialog "各语言名称"
+#words [Red Prawn (D#) Red Prawn (D#) ] > [还原]: dialog "各语言名称"
+#words [Red Prawn (D#) Red Prawn (D#) ] > [全部还原]: dialog "各语言名称"
+#words [Red Prawn (D#) Red Prawn (D#) ] > [保存]: closed
+#words [Red Prawn (D#) Red Prawn (D#) ]: dialog "各语言名称"
+#words [IOI IOI · 品种] > [还原]: dialog "各语言名称"
+#words [IOI IOI · 品种] > [全部还原]: dialog "各语言名称"
+#words [IOI IOI · 品种] > [保存]: closed
+#words [IOI IOI · 品种]: dialog "各语言名称"
+#words [Tekka (D#) Tekka (D#) · 品种] > [还原]: dialog "各语言名称"
+#words [Tekka (D#) Tekka (D#) · 品种] > [全部还原]: dialog "各语言名称"
+#words [Tekka (D#) Tekka (D#) · 品种] > [保存]: closed
+#words [Tekka (D#) Tekka (D#) · 品种]: dialog "各语言名称"
+#words [虫害 Pests · 问题类型] > [还原]: dialog "各语言名称"
+#words [虫害 Pests · 问题类型] > [全部还原]: dialog "各语言名称"
+#words [虫害 Pests · 问题类型] > [保存]: closed
+#words [虫害 Pests · 问题类型]: dialog "各语言名称"
+#words [病害 Disease · 问题类型] > [还原]: dialog "各语言名称"
+#words [病害 Disease · 问题类型] > [全部还原]: dialog "各语言名称"
+#words [病害 Disease · 问题类型] > [保存]: closed
+#words [病害 Disease · 问题类型]: dialog "各语言名称"
+#words [树干裂开 Trunk crack · 问题类型] > [还原]: dialog "各语言名称"
+#words [树干裂开 Trunk crack · 问题类型] > [全部还原]: dialog "各语言名称"
+#words [树干裂开 Trunk crack · 问题类型] > [保存]: closed
+#words [树干裂开 Trunk crack · 问题类型]: dialog "各语言名称"
+#profile [首页]: opens #/home
+#profile [我的记录]: opens #/mine
+#profile [公告]: opens #/news
+#profile [工作 #]: opens #/tasks
+#profile [问题 #]: opens #/problems
+#profile [报告问题]: opens #/report
+#profile [我的工人]: opens #/team
+#profile [地图]: opens #/map
+#profile [测量]: opens #/measure
+#profile [用量记录]: opens #/stock
+#profile [排名]: opens #/rank
+#profile [产量]: opens #/yield
+#profile [语言]: no visible change
+#profile [消息]: opens #/msgs
+#profile [通知] > [全部]: dialog "通知"
+#profile [通知] > [未读]: dialog "通知"
+#profile [通知]: dialog "通知"
+#profile [超级管理员 超级管理员]: no visible change
+#profile [我的通知 手机通知: 未开启 · 勿扰时段 #:#–#:#]: opens #/mynotifs
+#profile [跟随手机]: no visible change
+#profile [浅色]: no visible change
+#profile [深色]: no visible change
+#profile [LKE 公司]: no visible change
+#profile [经典]: no visible change
+#profile [纸张]: no visible change
+#profile [薄荷]: no visible change
+#profile [薰衣草]: no visible change
+#profile [LKE 深色]: no visible change
+#profile [午夜]: no visible change
+#profile [纯黑 OLED]: no visible change
+#profile [石板]: no visible change
+#profile [葡萄]: no visible change
+#profile [改名字] > [保存]: closed toast "已保存"
+#profile [改名字]: dialog "改名字" · toast "已保存"
+#tree [首页]: opens #/home
+#tree [我的记录]: opens #/mine
+#tree [公告]: opens #/news
+#tree [工作 #]: opens #/tasks
+#tree [问题 #]: opens #/problems
+#tree [报告问题]: opens #/report
+#tree [我的工人]: opens #/team
+#tree [地图]: opens #/map
+#tree [测量]: opens #/measure
+#tree [用量记录]: opens #/stock
+#tree [排名]: opens #/rank
+#tree [产量]: opens #/yield
+#tree [语言]: no visible change
+#tree [消息]: opens #/msgs
+#tree [通知] > [全部]: dialog "通知"
+#tree [通知] > [未读]: dialog "通知"
+#tree [通知]: dialog "通知"
+#tree [超级管理员 超级管理员]: no visible change
+#tree [编辑] > [保存]: closed toast "已保存"
+#tree [编辑]: dialog "编辑 DA 1" · toast "已保存"
+#tree [报告]: opens #/report?site=DA&tree=DA-1 · toast "已保存"
+#tree [在这里更新位置（GPS）]: toast "拿不到位置，请开 GPS 再试。"
+#tree [+]: toast "拿不到位置，请开 GPS 再试。"
+#tree [−]: no visible change
+#tree [锁定地图（只能拖动，不会缩放）]: no visible change
+#tree [我的位置]: toast "拿不到位置，请开 GPS 再试。"
+#tree [显示全部]: toast "拿不到位置，请开 GPS 再试。"
+#tree [卫星图]: no visible change
+#tree [补填旧季节] > [保存]: dialog "补填旧季节
+DA 1" toast "请至少填一项"
+#tree [补填旧季节]: dialog "补填旧季节
+DA 1" · toast "请至少填一项"
+#tree [新到旧]: toast "请至少填一项"
+#tree [旧到新]: no visible change
+#settings-words [首页]: opens #/home
+#settings-words [我的记录]: opens #/mine
+#settings-words [公告]: opens #/news
+#settings-words [工作 #]: opens #/tasks
+#settings-words [问题 #]: opens #/problems
+#settings-words [报告问题]: opens #/report
+#settings-words [我的工人]: opens #/team
+#settings-words [地图]: opens #/map
+#settings-words [测量]: opens #/measure
+#settings-words [用量记录]: opens #/stock
+#settings-words [排名]: opens #/rank
+#settings-words [产量]: opens #/yield
+#settings-words [语言]: no visible change
+#settings-words [消息]: opens #/msgs
+#settings-words [通知] > [全部]: dialog "通知"
+#settings-words [通知] > [未读]: dialog "通知"
+#settings-words [通知]: dialog "通知"
+#settings-words [超级管理员 超级管理员]: no visible change
+#settings-words [一般]: opens #/settings?tab=general
+#settings-words [通知]: opens #/settings?tab=notif
+#settings-words [园地和区块]: opens #/settings?tab=sites
+#settings-words [任务模板]: opens #/settings?tab=types
+#settings-words [品种]: opens #/settings?tab=varieties
+#settings-words [问题类型]: opens #/settings?tab=problems
+#settings-words [测量项目]: opens #/settings?tab=measure
+#settings-words [仓库设定]: opens #/settings?tab=units
+#settings-words [用语与翻译]: no visible change
+#settings-words [导出 / 导入档案] > [导出 Excel]: dialog "导出 / 导入档案"
+#settings-words [导出 / 导入档案] > [CSV]: dialog "导出 / 导入档案"
+#settings-words [导出 / 导入档案]: dialog "导出 / 导入档案"
+#settings-words [寻找与替换] > [全选]: dialog "寻找与替换"
+#settings-words [寻找与替换] > [全不选]: dialog "寻找与替换"
+#settings-words [寻找与替换]: dialog "寻找与替换"
+#settings-words [绑果 Pre-harvest · 任务模板] > [还原]: dialog "各语言名称"
+#settings-words [绑果 Pre-harvest · 任务模板] > [全部还原]: dialog "各语言名称"
+#settings-words [绑果 Pre-harvest · 任务模板] > [保存]: closed
+#settings-words [绑果 Pre-harvest · 任务模板]: dialog "各语言名称"
+#settings-words [收成 Post-harvest · 任务模板] > [还原]: dialog "各语言名称"
+#settings-words [收成 Post-harvest · 任务模板] > [全部还原]: dialog "各语言名称"
+#settings-words [收成 Post-harvest · 任务模板] > [保存]: closed
+#settings-words [收成 Post-harvest · 任务模板]: dialog "各语言名称"
+#settings-words [修枝 Pruning · 任务模板] > [还原]: dialog "各语言名称"
+#settings-words [修枝 Pruning · 任务模板] > [全部还原]: dialog "各语言名称"
+#settings-words [修枝 Pruning · 任务模板] > [保存]: closed
+#settings-words [修枝 Pruning · 任务模板]: dialog "各语言名称"
+#settings-words [量树 Measure trees · 任务模板] > [还原]: dialog "各语言名称"
+#settings-words [量树 Measure trees · 任务模板] > [全部还原]: dialog "各语言名称"
+#settings-words [量树 Measure trees · 任务模板] > [保存]: closed
+#settings-words [量树 Measure trees · 任务模板]: dialog "各语言名称"
+#settings-words [浇水 Watering · 任务模板] > [还原]: dialog "各语言名称"
+#settings-words [浇水 Watering · 任务模板] > [全部还原]: dialog "各语言名称"
+#settings-words [浇水 Watering · 任务模板] > [保存]: closed
+#settings-words [浇水 Watering · 任务模板]: dialog "各语言名称"
+#settings-words [除草 Weeding · 任务模板] > [还原]: dialog "各语言名称"
+#settings-words [除草 Weeding · 任务模板] > [全部还原]: dialog "各语言名称"
+#settings-words [除草 Weeding · 任务模板] > [保存]: closed
+#settings-words [除草 Weeding · 任务模板]: dialog "各语言名称"
+#settings-words [施肥 Fertilizing · 任务模板] > [还原]: dialog "各语言名称"
+#settings-words [施肥 Fertilizing · 任务模板] > [全部还原]: dialog "各语言名称"
+#settings-words [施肥 Fertilizing · 任务模板] > [保存]: closed
+#settings-words [施肥 Fertilizing · 任务模板]: dialog "各语言名称"
+#settings-words [喷药 Spraying · 任务模板] > [还原]: dialog "各语言名称"
+#settings-words [喷药 Spraying · 任务模板] > [全部还原]: dialog "各语言名称"
+#settings-words [喷药 Spraying · 任务模板] > [保存]: closed
+#settings-words [喷药 Spraying · 任务模板]: dialog "各语言名称"
+#settings-words [Musang King (D#) Musang King (] > [还原]: dialog "各语言名称"
+#settings-words [Musang King (D#) Musang King (] > [全部还原]: dialog "各语言名称"
+#settings-words [Musang King (D#) Musang King (] > [保存]: closed
+#settings-words [Musang King (D#) Musang King (]: dialog "各语言名称"
+#settings-words [Black Thorn (D#) Black Thorn (] > [还原]: dialog "各语言名称"
+#settings-words [Black Thorn (D#) Black Thorn (] > [全部还原]: dialog "各语言名称"
+#settings-words [Black Thorn (D#) Black Thorn (] > [保存]: closed
+#settings-words [Black Thorn (D#) Black Thorn (]: dialog "各语言名称"
+#settings-words [D# D# · 品种] > [还原]: dialog "各语言名称"
+#settings-words [D# D# · 品种] > [全部还原]: dialog "各语言名称"
+#settings-words [D# D# · 品种] > [保存]: closed
+#settings-words [D# D# · 品种]: dialog "各语言名称"
+#settings-words [XO XO · 品种] > [还原]: dialog "各语言名称"
+#settings-words [XO XO · 品种] > [全部还原]: dialog "各语言名称"
+#settings-words [XO XO · 品种] > [保存]: closed
+#settings-words [XO XO · 品种]: dialog "各语言名称"
+#settings-words [Red Prawn (D#) Red Prawn (D#) ] > [还原]: dialog "各语言名称"
+#settings-words [Red Prawn (D#) Red Prawn (D#) ] > [全部还原]: dialog "各语言名称"
+#settings-words [Red Prawn (D#) Red Prawn (D#) ] > [保存]: closed
+#settings-words [Red Prawn (D#) Red Prawn (D#) ]: dialog "各语言名称"
+#settings-words [IOI IOI · 品种] > [还原]: dialog "各语言名称"
+#settings-words [IOI IOI · 品种] > [全部还原]: dialog "各语言名称"
+#settings-words [IOI IOI · 品种] > [保存]: closed
+#settings-words [IOI IOI · 品种]: dialog "各语言名称"
+#settings-words [Tekka (D#) Tekka (D#) · 品种] > [还原]: dialog "各语言名称"
+#settings-words [Tekka (D#) Tekka (D#) · 品种] > [全部还原]: dialog "各语言名称"
+#settings-words [Tekka (D#) Tekka (D#) · 品种] > [保存]: closed
+#settings-words [Tekka (D#) Tekka (D#) · 品种]: dialog "各语言名称"
+#settings-words [虫害 Pests · 问题类型] > [还原]: dialog "各语言名称"
+#settings-words [虫害 Pests · 问题类型] > [全部还原]: dialog "各语言名称"
+#settings-words [虫害 Pests · 问题类型] > [保存]: closed
+#settings-words [虫害 Pests · 问题类型]: dialog "各语言名称"
+#settings-words [病害 Disease · 问题类型] > [还原]: dialog "各语言名称"
+#settings-words [病害 Disease · 问题类型] > [全部还原]: dialog "各语言名称"
+#settings-words [病害 Disease · 问题类型] > [保存]: closed
+#settings-words [病害 Disease · 问题类型]: dialog "各语言名称"
+#settings-words [树干裂开 Trunk crack · 问题类型] > [还原]: dialog "各语言名称"
+#settings-words [树干裂开 Trunk crack · 问题类型] > [全部还原]: dialog "各语言名称"
+#settings-words [树干裂开 Trunk crack · 问题类型] > [保存]: closed
+#settings-words [树干裂开 Trunk crack · 问题类型]: dialog "各语言名称"
+#settings-sites [首页]: opens #/home
+#settings-sites [我的记录]: opens #/mine
+#settings-sites [公告]: opens #/news
+#settings-sites [工作 #]: opens #/tasks
+#settings-sites [问题 #]: opens #/problems
+#settings-sites [报告问题]: opens #/report
+#settings-sites [我的工人]: opens #/team
+#settings-sites [地图]: opens #/map
+#settings-sites [测量]: opens #/measure
+#settings-sites [用量记录]: opens #/stock
+#settings-sites [排名]: opens #/rank
+#settings-sites [产量]: opens #/yield
+#settings-sites [语言]: no visible change
+#settings-sites [消息]: opens #/msgs
+#settings-sites [通知] > [全部]: dialog "通知"
+#settings-sites [通知] > [未读]: dialog "通知"
+#settings-sites [通知]: dialog "通知"
+#settings-sites [超级管理员 超级管理员]: no visible change
+#settings-sites [一般]: opens #/settings?tab=general
+#settings-sites [通知]: opens #/settings?tab=notif
+#settings-sites [园地和区块]: no visible change
+#settings-sites [任务模板]: opens #/settings?tab=types
+#settings-sites [品种]: opens #/settings?tab=varieties
+#settings-sites [问题类型]: opens #/settings?tab=problems
+#settings-sites [测量项目]: opens #/settings?tab=measure
+#settings-sites [仓库设定]: opens #/settings?tab=units
+#settings-sites [用语与翻译]: opens #/settings?tab=words
+#settings-sites [新增]: toast "用 1 到 4 个大写字母"
+#settings-sites [BUTTON|down|]: toast "用 1 到 4 个大写字母"
+#settings-sites [BUTTON|dels|]: toast "这个园地还有 90 棵树"
+#settings-sites [BUTTON|up|]: toast "这个园地还有 90 棵树"
+#settings-varieties [首页]: opens #/home
+#settings-varieties [我的记录]: opens #/mine
+#settings-varieties [公告]: opens #/news
+#settings-varieties [工作 #]: opens #/tasks
+#settings-varieties [问题 #]: opens #/problems
+#settings-varieties [报告问题]: opens #/report
+#settings-varieties [我的工人]: opens #/team
+#settings-varieties [地图]: opens #/map
+#settings-varieties [测量]: opens #/measure
+#settings-varieties [用量记录]: opens #/stock
+#settings-varieties [排名]: opens #/rank
+#settings-varieties [产量]: opens #/yield
+#settings-varieties [语言]: no visible change
+#settings-varieties [消息]: opens #/msgs
+#settings-varieties [通知] > [全部]: dialog "通知"
+#settings-varieties [通知] > [未读]: dialog "通知"
+#settings-varieties [通知]: dialog "通知"
+#settings-varieties [超级管理员 超级管理员]: no visible change
+#settings-varieties [一般]: opens #/settings?tab=general
+#settings-varieties [通知]: opens #/settings?tab=notif
+#settings-varieties [园地和区块]: opens #/settings?tab=sites
+#settings-varieties [任务模板]: opens #/settings?tab=types
+#settings-varieties [品种]: no visible change
+#settings-varieties [问题类型]: opens #/settings?tab=problems
+#settings-varieties [测量项目]: opens #/settings?tab=measure
+#settings-varieties [仓库设定]: opens #/settings?tab=units
+#settings-varieties [用语与翻译]: opens #/settings?tab=words
+#settings-varieties [新增]: no visible change
+#settings-varieties [Musang King (D#)]: no visible change
+#settings-varieties [Musang King (D#)] > [还原]: dialog "各语言名称"
+#settings-varieties [Musang King (D#)] > [全部还原]: dialog "各语言名称"
+#settings-varieties [Musang King (D#)] > [保存]: closed
+#settings-varieties [Musang King (D#)]: dialog "各语言名称"
+#settings-varieties [删除]: dialog "删除"Musang King (D197)"？"
+#settings-varieties [Black Thorn (D#)]: no visible change
+#settings-varieties [Black Thorn (D#)] > [还原]: dialog "各语言名称"
+#settings-varieties [Black Thorn (D#)] > [全部还原]: dialog "各语言名称"
+#settings-varieties [Black Thorn (D#)] > [保存]: closed
+#settings-varieties [Black Thorn (D#)]: dialog "各语言名称"
+#settings-varieties [D#]: no visible change
+#settings-varieties [D#] > [还原]: dialog "各语言名称"
+#settings-varieties [D#] > [全部还原]: dialog "各语言名称"
+#settings-varieties [D#] > [保存]: closed
+#settings-varieties [D#]: dialog "各语言名称"
+#settings-varieties [XO]: no visible change
+#settings-varieties [XO] > [还原]: dialog "各语言名称"
+#settings-varieties [XO] > [全部还原]: dialog "各语言名称"
+#settings-varieties [XO] > [保存]: closed
+#settings-varieties [XO]: dialog "各语言名称"
+#settings-varieties [Red Prawn (D#)]: no visible change
+#settings-varieties [Red Prawn (D#)] > [还原]: dialog "各语言名称"
+#settings-varieties [Red Prawn (D#)] > [全部还原]: dialog "各语言名称"
+#settings-varieties [Red Prawn (D#)] > [保存]: closed
+#settings-varieties [Red Prawn (D#)]: dialog "各语言名称"
+#settings-varieties [IOI]: no visible change
+#settings-varieties [IOI] > [还原]: dialog "各语言名称"
+#settings-varieties [IOI] > [全部还原]: dialog "各语言名称"
+#settings-varieties [IOI] > [保存]: closed
+#settings-varieties [IOI]: dialog "各语言名称"
+#settings-varieties [Tekka (D#)]: no visible change
+#settings-varieties [Tekka (D#)] > [还原]: dialog "各语言名称"
+#settings-varieties [Tekka (D#)] > [全部还原]: dialog "各语言名称"
+#settings-varieties [Tekka (D#)] > [保存]: closed
+#settings-varieties [Tekka (D#)]: dialog "各语言名称"
