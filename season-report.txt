@@ -1,0 +1,90 @@
+phone: OK  a tying stretch and the picking 79 days later are one season 2025-02-01 2025-02-01 2025-05-10 2025-06-20 10 10
+phone: OK  (the old rule made two) 2
+phone: OK  picking stopped over 60 days: a new season 2
+phone: OK  tying again after 60 days with no picking: a new season 2
+phone: OK  picking over 180 days after tying: a new season 2
+phone: OK  four chart buttons 
+phone: OK  i sits left of the chart buttons 
+phone: OK  season chart: one row per site 15
+phone: OK  title 每个园地的季节
+phone: OK  key under the chart, always there 绑果期：第一天绑果到第一天采收采收期：第一天采收到最后一天采收
+phone: OK  nothing wider than the screen 
+phone: OK  PapayaX: one season, picking only 0/1
+phone: OK  LKE seasons: 4, the first from tying in February to picking in July 2025-1 2025-02-08>2025-05-25>2025-07-12 | 2025-2 2025-09-20>2025-11-15>2026-01-08 | 2026-1 2026-03-25>2026-06-20>2026-08-01 | 2026-2 2026-11-20>null>2026-12-05
+phone: OK  LKE last season: tied, not picked yet 2026-2 2026-11-20>null>2026-12-05
+phone: OK  chart shows the same seasons the map and tree pages use 
+phone: OK  i opens the explanation 怎么看这张图每一行是一个园地（选了一个园地，就是那个园地的每一季）。横的是月份。 浅色斜线是绑果期：从第一天绑果，到第一
+phone: OK  i closes again 
+phone: OK  tap a season: its dates and counts LKE · 2025 第 1 季开始绑果 2025年2月8日开始采收 2025年5月25日最后采收 2025年7月12日绑果 480 · 收成 850
+phone: OK  the box does not cover the site names 
+phone: OK  the box stays on the screen 
+phone: OK  the box closes 
+phone: OK  one site: its seasons with their days LKE 的每一季 开始绑果,开始采收,最后采收,还没有采收
+phone: OK  season 2 picked: only those seasons 
+phone: OK  dark look: picking colour changes 
+phone: OK  season chart kept after reopening 
+phone: OK  English: nothing wider than the screen 
+phone-s: OK  four chart buttons 
+phone-s: OK  i sits left of the chart buttons 
+phone-s: OK  season chart: one row per site 15
+phone-s: OK  title 每个园地的季节
+phone-s: OK  key under the chart, always there 绑果期：第一天绑果到第一天采收采收期：第一天采收到最后一天采收
+phone-s: OK  nothing wider than the screen 
+phone-s: OK  PapayaX: one season, picking only 0/1
+phone-s: OK  LKE seasons: 4, the first from tying in February to picking in July 2025-1 2025-02-08>2025-05-25>2025-07-12 | 2025-2 2025-09-20>2025-11-15>2026-01-08 | 2026-1 2026-03-25>2026-06-20>2026-08-01 | 2026-2 2026-11-20>null>2026-12-05
+phone-s: OK  LKE last season: tied, not picked yet 2026-2 2026-11-20>null>2026-12-05
+phone-s: OK  chart shows the same seasons the map and tree pages use 
+phone-s: OK  i opens the explanation 怎么看这张图每一行是一个园地（选了一个园地，就是那个园地的每一季）。横的是月份。 浅色斜线是绑果期：从第一天绑果，到第一
+phone-s: OK  i closes again 
+phone-s: OK  tap a season: its dates and counts LKE · 2025 第 1 季开始绑果 2025年2月8日开始采收 2025年5月25日最后采收 2025年7月12日绑果 480 · 收成 850
+phone-s: OK  the box does not cover the site names 
+phone-s: OK  the box stays on the screen 
+phone-s: OK  the box closes 
+phone-s: OK  one site: its seasons with their days LKE 的每一季 开始绑果,开始采收,最后采收,还没有采收
+phone-s: OK  season 2 picked: only those seasons 
+phone-s: OK  dark look: picking colour changes 
+phone-s: OK  season chart kept after reopening 
+phone-s: OK  English: nothing wider than the screen 
+ipad: OK  four chart buttons 
+ipad: OK  i sits left of the chart buttons 
+ipad: OK  season chart: one row per site 15
+ipad: OK  title 每个园地的季节
+ipad: OK  key under the chart, always there 绑果期：第一天绑果到第一天采收采收期：第一天采收到最后一天采收
+ipad: OK  nothing wider than the screen 
+ipad: OK  PapayaX: one season, picking only 0/1
+ipad: OK  LKE seasons: 4, the first from tying in February to picking in July 2025-1 2025-02-08>2025-05-25>2025-07-12 | 2025-2 2025-09-20>2025-11-15>2026-01-08 | 2026-1 2026-03-25>2026-06-20>2026-08-01 | 2026-2 2026-11-20>null>2026-12-05
+ipad: OK  LKE last season: tied, not picked yet 2026-2 2026-11-20>null>2026-12-05
+ipad: OK  chart shows the same seasons the map and tree pages use 
+ipad: OK  i opens the explanation 怎么看这张图每一行是一个园地（选了一个园地，就是那个园地的每一季）。横的是月份。 浅色斜线是绑果期：从第一天绑果，到第一
+ipad: OK  i closes again 
+ipad: OK  tap a season: its dates and counts LKE · 2025 第 1 季开始绑果 2025年2月8日开始采收 2025年5月25日最后采收 2025年7月12日绑果 480 · 收成 850
+ipad: OK  the box does not cover the site names 
+ipad: OK  the box stays on the screen 
+ipad: OK  the box closes 
+ipad: OK  one site: its seasons with their days LKE 的每一季 开始绑果,开始采收,最后采收,还没有采收
+ipad: OK  season 2 picked: only those seasons 
+ipad: OK  dark look: picking colour changes 
+ipad: OK  season chart kept after reopening 
+ipad: OK  English: nothing wider than the screen 
+desktop: OK  four chart buttons 
+desktop: OK  i sits left of the chart buttons 
+desktop: OK  season chart: one row per site 15
+desktop: OK  title 每个园地的季节
+desktop: OK  key under the chart, always there 绑果期：第一天绑果到第一天采收采收期：第一天采收到最后一天采收
+desktop: OK  nothing wider than the screen 
+desktop: OK  PapayaX: one season, picking only 0/1
+desktop: OK  LKE seasons: 4, the first from tying in February to picking in July 2025-1 2025-02-08>2025-05-25>2025-07-12 | 2025-2 2025-09-20>2025-11-15>2026-01-08 | 2026-1 2026-03-25>2026-06-20>2026-08-01 | 2026-2 2026-11-20>null>2026-12-05
+desktop: OK  LKE last season: tied, not picked yet 2026-2 2026-11-20>null>2026-12-05
+desktop: OK  chart shows the same seasons the map and tree pages use 
+desktop: OK  i opens the explanation 怎么看这张图每一行是一个园地（选了一个园地，就是那个园地的每一季）。横的是月份。 浅色斜线是绑果期：从第一天绑果，到第一
+desktop: OK  i closes again 
+desktop: OK  tap a season: its dates and counts LKE · 2025 第 1 季开始绑果 2025年2月8日开始采收 2025年5月25日最后采收 2025年7月12日绑果 480 · 收成 850
+desktop: OK  the box does not cover the site names 
+desktop: OK  the box stays on the screen 
+desktop: OK  the box closes 
+desktop: OK  one site: its seasons with their days LKE 的每一季 开始绑果,开始采收,最后采收,还没有采收
+desktop: OK  season 2 picked: only those seasons 
+desktop: OK  dark look: picking colour changes 
+desktop: OK  season chart kept after reopening 
+desktop: OK  English: nothing wider than the screen 
+RESULT: all checks passed
