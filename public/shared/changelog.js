@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.6.3', date: '2027-01-01', items: {
+    'zh-Hans': ["所有选园地的地方都照你在地图上拖好的顺序：园地选单、园地按钮、筛选和表格，两个 app 都一样。每个人看到的是自己的顺序，没开过地图的装置也一样。"],
+    'zh-Hant': ["所有選園地的地方都照你在地圖上拖好的順序：園地選單、園地按鈕、篩選和表格，兩個 app 都一樣。每個人看到的是自己的順序，沒開過地圖的裝置也一樣。"],
+    en: ["Every place where you pick a site now follows the order you dragged on the Map: site lists, site buttons, filters and forms, in both apps. Each person sees their own order, also on a device where the Map was never opened."],
+    ms: ["Setiap tempat untuk memilih tapak kini mengikut susunan yang anda seret pada Peta: senarai tapak, butang tapak, penapis dan borang, dalam kedua-dua app. Setiap orang melihat susunan sendiri, juga pada peranti yang belum pernah membuka Peta."],
+  }},
   {v: '1.6.2', date: '2027-01-01', items: {
     'zh-Hans': ["工作 app 也有「问我」了：右上角的榴莲按钮，11 种语言都可以问。只有在「设定」的「问我」里打开的人才看得到。", "经理问得到自己园地的天气、产量、工作、问题、用量、测量和树。工人只问得到自己的工作，还有自己园地的天气、树和公告，问别人的工作会说权限不足。", "开了「拿资料」的经理，可以下载自己园地的 Excel。树的坐标还是要「树和区块」的权限。", "用英文问，就用英文回答；数字的写法，每种语言都一样。", "总览的园地跟着你在地图上拖的顺序：地图从左到右，就是总览从上到下。每个人看到自己拖的顺序。"],
     'zh-Hant': ["工作 app 也有「問我」了：右上角的榴槤按鈕，11 種語言都可以問。只有在「設定」的「問我」裡開啟的人才看得到。", "經理問得到自己園地的天氣、產量、工作、問題、用量、測量和樹。工人只問得到自己的工作，還有自己園地的天氣、樹和公告，問別人的工作會說權限不足。", "開了「拿資料」的經理，可以下載自己園地的 Excel。樹的座標還是要「樹和區塊」的權限。", "用英文問，就用英文回答；數字的寫法，每種語言都一樣。", "總覽的園地跟著你在地圖上拖的順序：地圖從左到右，就是總覽從上到下。每個人看到自己拖的順序。"],
