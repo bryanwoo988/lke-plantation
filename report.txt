@@ -1,0 +1,2 @@
+workers iphone zh-Hans: 284 buttons pressed
+#settings-measure covered: "上移" covered by .btn | "下移" covered by .btn
