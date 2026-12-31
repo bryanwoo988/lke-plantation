@@ -1,5 +1,11 @@
 # 更新记录
 
+## 1.6.0 — 2027-01-01
+- 「问我」（只在管理系统）：functions/ask.js 检查谁可以问、每天上限、页面权限和园地，Gemini（gemini-3.5-flash-lite，lke-plantation 自己的 Google Cloud 帐号，没有 key）只选要查什么；shared/pages/askdata.js 用本人的登入和各页面同一套算法查；回一句话前，伺服器核对句子里每个数字都在资料里。
+- 名单 access/askMe（on、max）和 access/askData（on），设定 > 问我 开关，只有超级管理员可以改。askDays/{日} 只记次数和用量，不存问题。
+- 「拿资料」：用原有的导出（exports.js X.direct），跟「导出资料」一样写进导出记录。
+- 测试：tools/check/ask-test.js（每次部署都跑），tools/check/ask-faq.mjs（示范园，真的 Gemini，手动或 ask-me 分支跑）。
+
 ## 1.5.7 — 2026-12-31
 - 新通知 rainNew「收雨量通知」：新填一次雨量（rains 新建）就通知该园经理、管理层、超级管理员，每个园各一条（Bryan 选的）；改数字、照片接上、删除不再通知。点开：管理系统到天气页那一天，工作 app 打开那个园当天的记录。
 - 职位设定和「我的通知」各多一行，一开始都是「收到」。5 个新的字，11 种语言。

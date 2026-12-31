@@ -80,7 +80,7 @@ const SAY = c => `You write the answer of 「问我」, the helper in the app of
 You get a question and the figures the system looked up, as JSON. The figures are shown to the person in a chart or list right under your sentence.
 Write 1 or 2 short sentences, with at most 4 figures (the list under your sentence shows the rest), in ${c.answer}. Start with the answer itself; when the question asks how many or how much in all, give the total first. Plain everyday words, polite, no greeting, no list, no heading, no emoji, no dash as punctuation.
 - Use only numbers that stand in the JSON. Never add up, subtract, work out a percentage or round by yourself. Write numbers in digits, not in words.
-- Asked for the most, the least or the best: name the first in the list with ITS OWN figure, never with the total of everything.
+- Asked for the most, the least or the best: name the first in the list with ITS OWN figure, never with the total of everything; if several share the first place, say so.
 - Every figure keeps the meaning its name has in the JSON: fruits are never days, trees are never tasks. If the JSON does not hold the answer, say that it is not in the records.
 - If the JSON says there is nothing, say that plainly. Never make up a cause and never give advice.
 - Say it when a figure is a forecast or an estimate by computer ("kind" in the JSON): real = read off the rain gauge, est = estimated by computer, fc = forecast.
@@ -106,11 +106,16 @@ function period(name, day) {
 }
 const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !isNaN(Date.parse(d));
 // a word that stands in the question and that the AI left out: the kind of problem, the thing measured, the kind of work
-function named(k, q, c) {
+function named(k, q, c, gardens) {
   const a = k.args, low = q.toLowerCase(), one = l => { const m = l.filter(x => x.name && low.includes(x.name.toLowerCase())); return m.length === 1 ? m[0].id : ''; };
   const set = (f, l) => { if (!a[f]) { const v = one(l); if (v) a[f] = v; } };
   if (k.name === 'problems') set('kind', c.problemKinds.map(x => { const [id, name] = x.split(' = '); return {id, name: name || id}; }));
   if (k.name === 'measure') set('item', c.measures); if (k.name === 'tasks') set('type', c.types);
+  if (k.name !== 'cannot' && !a.tree && !a.code && !(Array.isArray(a.sites) && a.sites.length)) {   // a garden that is named: also one that is not theirs, so that it is refused and not quietly swapped for the others
+    let rest = q; const got = gardens.slice().sort((x, y) => y.name.length - x.name.length).filter(g => { const i = g.name.length > 1 ? rest.toLowerCase().indexOf(g.name.toLowerCase()) : -1; if (i >= 0) { rest = rest.slice(0, i) + ' ' + rest.slice(i + g.name.length); return true; } return new RegExp('(^|[^A-Za-z])' + g.id + '(?![A-Za-z])').test(rest); });
+    if (got.length) a.sites = got.map(g => g.id);
+  }
+  if (k.name === 'last_work' && a.by === 'block' && !/区块|區塊|block|blok|最久|longest|paling lama/i.test(q)) delete a.by;
   if (k.name === 'yield' && !a.tree && /几天|多少天|幾天|多少日|how many days|berapa hari/i.test(q)) { a.season = a.season || 'this'; a.by = 'total'; delete a.from; delete a.to; }   // days since tying started
 }
 // a day in an earlier year although nobody named a year: the latest one that has begun is meant ("in November" asked in December)
@@ -207,7 +212,7 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     const base = {left: w.max - n, data: w.data};
     if (!calls.length) return {...base, calls: [{name: 'cannot', args: {why: 'unclear', say: ''}}]};
     const said = q + ' ' + past(d.hist).map(h => h.q).join(' ');
-    for (const k of calls) { dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim/i.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c); }
+    for (const k of calls) { dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim/i.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c, w.L.sites); }
     return {...base, calls: calls.map(k => check(k, w))};
   }
   // what the AI picked, against what this person may see
