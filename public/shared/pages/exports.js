@@ -254,7 +254,7 @@
           for (const e of L.entryList(tk)) {
             if (!e.tree || !(e.count > 0) || !rowHere(tk, e, site)) continue;
             const ed = e.date || tk.date; if ((from && ed < from) || (to && ed > to)) continue;
-            const code = L.treeCode(e.tree); if (q && !code.replace(/\s+/g, '').includes(q)) continue;
+            const code = L.treeCode(e.tree); if (c.only ? !c.only.has(e.tree) : q && !code.replace(/\s+/g, '').includes(q)) continue;
             const d = e.date || tk.date, s = L.seasonOf(ss, d), tr = PC.treeNow(site, e.tree) || {};
             const flags = (e.checks || []).map(k => t('chk_' + k.kind)).join('、');
             rows.push([d, s ? L.seasonLabel(s) : '', App.siteName(site), App.blockName(tr.block || tk.block), code, e.variety || tr.variety || '', App.typeName(tk.type), +e.count, App.userName(e.by), t('st_' + L.stShow(tk.status)), e.eremark || '', flags]);
@@ -290,7 +290,7 @@
       const rows = [head], srows = [shead], red = [], sred = [];
       const flagName = f => f === 'outside' ? t('notInBlock') : t('chk_' + f), seenTk = new Set();
       for (const site of c.sites.get()) {
-        const tasks = (await tasksOf(site, from, to)).filter(x => !seenTk.has(x.id));   // a task over several gardens is listed once
+        const tasks = (await tasksOf(site, from, to)).filter(x => !seenTk.has(x.id) && (!c.only || c.only.has(x.id)));   // a task over several gardens is listed once
         tasks.forEach(x => seenTk.add(x.id));
         for (const tk of tasks.sort((a, b) => (a.date || '').localeCompare(b.date || ''))) {
           if (!types.includes(tk.type) || tk.imported) continue;   // imported past yield is not work done
