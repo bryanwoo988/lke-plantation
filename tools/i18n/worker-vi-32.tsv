@@ -1,0 +1,31 @@
+# 1.5.4: tree number by photo
+tagBtn	Chụp bảng số
+tagTitle	Chụp bảng số cây
+tagAim	Đưa bảng số vào khung. Nhỏ quá thì phóng to.
+tagSeen	Đã thấy {id}, chụp được rồi
+tagPick	Từ điện thoại
+tagLight	Đèn
+tagCloser	Phóng to
+tagFarther	Thu nhỏ
+tagReading	Đang đọc số…
+tagLoading	Lần đầu: đang tải {p}%
+tagNeedNet	Lần đầu cần có mạng
+tagNeedNetHint	Sau đó không có mạng vẫn dùng được. Bây giờ hãy tự nhập số.
+tagFound	Số đọc được
+tagSame	Có giống số trong ảnh không?
+tagYes	Giống, điền vào
+tagAgain	Chụp lại
+tagType	Tự nhập
+tagUnsure	Không rõ nên chưa điền
+tagUnsureHint	Xem ảnh rồi chọn số đúng. Không có thì tự nhập.
+tagNothing	Không đọc được số
+tagNothingHint	Đến gần hơn hoặc phóng to, tránh chỗ lóa. Bảng bẩn thì lau trước.
+tagNotIn	{id} không có trong danh sách cây
+tagNotInHint	Có thể đọc sai, hoặc cây này chưa được thêm vào
+tagOther	{id} là cây của vườn khác
+tagOtherHint	Ở đây chỉ điền được cây của {s}
+tagAway	cách bạn khoảng {m} m
+tagFar	Cây này cách bạn khoảng {m} m. Hãy xem kỹ lại số.
+tagNoCam	Không mở được máy ảnh
+tagNoCamHint	Cho phép app dùng máy ảnh trong cài đặt điện thoại, hoặc chọn một ảnh
+tagFail	Lần này không đọc được số. Hãy tự nhập.

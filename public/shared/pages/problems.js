@@ -27,7 +27,10 @@
     const f = $('form', el);
     const box = $('[data-pickbox]', el); const redraw = () => { box.innerHTML = pick.html(); pick.wire(box.firstElementChild, redraw); }; redraw();
     $('select[data-site]', el).onchange = e => { site = e.target.value; App.setSite(site); ti.site(); };
-    const ti = PC.wireTreeInput(f, 'tree', () => site, tr => { tree = tr; });
+    const ti = PC.wireTreeInput(f, 'tree', () => site, tr => { tree = tr; }, {sites: App.mySites, onTag: id => {
+      const s = L.siteOfTree(id), sel = $('select[data-site]', el);
+      if (s !== site) { site = s; App.setSite(s); if (sel) sel.value = s; }
+      ti.put(id); }});
     if (p.tree) { f.elements.tree.value = DPLogic.treeCode(p.tree); ti.check(); }
     $('[data-kinds]', el).onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; kind = b.dataset.k; $$('[data-k]', el).forEach(x => x.classList.toggle('on', x === b)); };
     f.onsubmit = async e => {

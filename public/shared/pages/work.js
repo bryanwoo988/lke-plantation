@@ -19,6 +19,7 @@
     App.keep(DPStore.watchDoc('tasks', p.id, d => { tk = d; if (!busy) draw(); TaskOps.checkAgg(d); }));
     PC.trees(App.site()); // warm the tree list for this garden
 
+    let fillTree = () => {};   // puts a tree in the form as it is now (the page may have been drawn again while the camera was open)
     let showAll = false, showPlan = false;   // the newest 50 rows first (a phone redraws them after every tree)
     function draw() {
       clearInterval(tickT);
@@ -215,13 +216,14 @@
           tree = tr;
           const vn = $('[data-varnote]', ef); if (vn) vn.textContent = tr && tr.variety ? t('profileVariety', {v: L.varName(tr.variety)}) : '';
           if (tr && ef.elements.variety && !ef.elements.variety.value && tr.variety) ef.elements.variety.value = App.settings.varieties.includes(tr.variety) ? tr.variety : '';
-        });
+        }, {sites: () => L.taskSites(tk), onTag: id => fillTree(id)});
         const pickTree = id => {
           const s = L.siteOfTree(id);
           if (L.taskSites(tk).includes(s) && s !== nowSite(tk)) { WSITE[tk.id] = s; $$('[data-ws]', ef).forEach(x => x.classList.toggle('on', x.dataset.ws === s)); }
           ti.put(id); keepForm.tree = ef.elements.tree.value;
           ef.scrollIntoView({behavior: 'smooth', block: 'start'});
         };
+        fillTree = pickTree;
         $$('[data-ptree]', el).forEach(b => b.onclick = () => pickTree(b.dataset.ptree));
         $$('[data-rtree]', ef).forEach(b => b.onclick = () => pickTree(b.dataset.rtree));
         $$('[data-st]', ef).forEach(b => b.onclick = () => { const i = ef.elements.count; i.value = Math.max(0, (Number(i.value) || 0) + Number(b.dataset.st)); });

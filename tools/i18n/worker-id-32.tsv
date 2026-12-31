@@ -1,0 +1,31 @@
+# 1.5.4: tree number by photo
+tagBtn	Foto papan nomor
+tagTitle	Foto papan nomor pohon
+tagAim	Masukkan papan nomor ke dalam bingkai. Terlalu kecil? Perbesar.
+tagSeen	{id} terlihat, silakan foto
+tagPick	Dari ponsel
+tagLight	Lampu
+tagCloser	Perbesar
+tagFarther	Perkecil
+tagReading	Sedang membaca nomor…
+tagLoading	Pertama kali: mengunduh {p}%
+tagNeedNet	Pertama kali perlu internet
+tagNeedNetHint	Setelah itu bisa dipakai tanpa internet. Untuk sekarang, ketik nomornya.
+tagFound	Nomor yang terbaca
+tagSame	Apakah sama dengan nomor di foto?
+tagYes	Sama, isikan
+tagAgain	Foto ulang
+tagType	Ketik sendiri
+tagUnsure	Tidak jelas, jadi belum diisi
+tagUnsureHint	Lihat fotonya, lalu tekan yang benar. Kalau tidak ada, ketik sendiri.
+tagNothing	Nomor tidak terbaca
+tagNothingHint	Lebih dekat atau perbesar, hindari pantulan cahaya. Lap papannya kalau kotor.
+tagNotIn	{id} tidak ada di daftar pohon
+tagNotInHint	Mungkin salah baca, atau pohon ini belum ditambahkan
+tagOther	{id} adalah pohon kebun lain
+tagOtherHint	Di sini hanya bisa diisi pohon {s}
+tagAway	sekitar {m} m dari Anda
+tagFar	Pohon ini sekitar {m} m dari Anda. Periksa nomornya dengan teliti.
+tagNoCam	Kamera tidak bisa dibuka
+tagNoCamHint	Izinkan kamera untuk aplikasi ini di pengaturan ponsel, atau pilih foto
+tagFail	Kali ini nomor tidak bisa dibaca. Silakan ketik.

@@ -546,9 +546,10 @@
   // tree number: the garden's code stays in front, the worker types only the number on the number keyboard (Bryan
   // 12-19: tree numbers have no letters; the code in front is the garden). With no garden known, the whole code is typed.
   C.treeInput = (name = 'tree', site = '', ph = '') => site
-    ? `<div class="treein num"><div class="inwrap"><span class="tin-pre" data-tpre>${esc(site)}</span><input name="${name}" autocomplete="off" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" maxlength="6"${ph ? ` placeholder="${esc(ph)}"` : ''}></div><div class="treeok" data-treeok></div></div>`
-    : `<div class="treein"><div class="inwrap">${icon('tree')}<input name="${name}" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="${esc(ph || t('treeNoPh', {s: 'LG'}))}"></div><div class="treeok" data-treeok></div></div>`;
-  C.wireTreeInput = (root, name, getSite, onTree) => {
+    ? `<div class="treein num"><div class="tinrow"><div class="inwrap"><span class="tin-pre" data-tpre>${esc(site)}</span><input name="${name}" autocomplete="off" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" maxlength="6"${ph ? ` placeholder="${esc(ph)}"` : ''}></div></div><div class="treeok" data-treeok></div></div>`
+    : `<div class="treein"><div class="tinrow"><div class="inwrap">${icon('tree')}<input name="${name}" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="${esc(ph || t('treeNoPh', {s: 'LG'}))}"></div></div><div class="treeok" data-treeok></div></div>`;
+  // tag = {sites(): gardens this box takes, onTag(id)}: where given, people who have it get the photo button (treetag.js)
+  C.wireTreeInput = (root, name, getSite, onTree, tag) => {
     const inp = root.querySelector(`[name="${name}"]`), box = inp.closest('.treein'), ok = box.querySelector('[data-treeok]'), pre = box.querySelector('[data-tpre]');
     let tm = null, cur = null, full = null;   // full: a tree tapped in a list, looked up by its whole number (any garden)
     // only digits in a number box (a pasted "RA 12" keeps its 12)
@@ -566,6 +567,7 @@
       if (val() !== v) return;
       show(tr, L.treeCode(L.treeKey(v, getSite())));
     };
+    if (tag && C.tagButton) C.tagButton(box, {sites: tag.sites, site: getSite, onTag: tag.onTag, type: () => { const i = inp.isConnected ? inp : document.querySelector(`.treein [name="${name}"]`); if (i) i.focus(); }});
     inp.oninput = () => { full = null; if (pre && /\D/.test(inp.value)) inp.value = val(); clearTimeout(tm); tm = setTimeout(check, 250); };
     return {get: () => cur, check, clear() { full = null; inp.value = ''; ok.innerHTML = ''; cur = null; },
       // another garden chosen: its code in front, and the number looked up again there
