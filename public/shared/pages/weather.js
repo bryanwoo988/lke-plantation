@@ -285,7 +285,7 @@
     App.keepState(() => ({site: st.site, q: st.q, from: st.q ? '' : st.from, to: st.q ? '' : st.to, by: st.by}));
     feat = !!(RL() && RL().on()); drawTop(); drawLoc(); drawFc(); load();
   }});
-  const bar = () => `<div class="w-om"><span class="ic">${icon('cloud')}</span><span><b>${esc(t('w_om'))}</b><small>${esc(t('w_omSub'))}</small></span></div>`;
+  const bar = () => `<div class="w-om"><span class="ic">${icon('cloud')}</span><span><b>${esc(t('w_om')).replace('Open-Meteo', '<span style="white-space:nowrap">Open-Meteo</span>')}</b><small>${esc(t('w_omSub'))}</small></span></div>`;
 
   // ---------- where every figure comes from ----------
   function sources(el) {
@@ -325,7 +325,7 @@
       async run(c, format) {
         const {rows, from, to} = await exportRows({sites: c.sites.get(), ...c.range.get(), ...c.sel}); if (rows.length < 2) return 0;
         const about = [[t('w_c0'), t('w_cK'), t('w_c1'), t('w_c2'), t('w_c4')], ...[['w_s1', 'w_real', 'w_s1a', 'w_s1b', 'w_s1d'], ['w_s2', 'w_est', 'w_s2a', '=ERA5', 'w_s2d'], ['w_s3', 'w_est', 'w_s3a', 'w_s3b', 'w_s3d'], ['w_s4', 'w_est', 'w_s2a', 'w_s4b', 'w_s4d'], ['w_s8', 'w_sysMade', 'w_s8a', 'w_s8b', 'w_s8d']].map(r => r.map(v => v[0] === '=' ? v.slice(1) : t(v, {v: mm(opt().mm)}))), [], [t('w_credit') + ' Open-Meteo.com']];
-        await PX.save(format, `${t('nav_weather')}-${from}-${to}`, [{name: t('nav_weather'), rows, widths: c.sel.by === 'day' ? [12, 18, 12, 14, 12, 14, 14, 18, 14, 30, 18, 10, 8] : [12, 18, 12, 12, 12, 12, 14, 16, 16, 24, 14, 34]}, {name: t('w_xAbout'), rows: about, widths: [26, 12, 44, 26, 60]}], rows);
+        const one = c.sites.get(); await PX.save(format, `${t('nav_weather')}${one.length === 1 ? '-' + App.siteName(one[0]) : ''}-${from}-${to}`, [{name: t('nav_weather'), rows, widths: c.sel.by === 'day' ? [12, 18, 12, 14, 12, 14, 14, 18, 14, 30, 18, 10, 8] : [12, 18, 12, 12, 12, 12, 14, 16, 16, 24, 14, 34]}, {name: t('w_xAbout'), rows: about, widths: [26, 12, 44, 26, 60]}], rows);
         return rows.length - 1;
       }});
   };
