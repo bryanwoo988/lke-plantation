@@ -1,0 +1,31 @@
+# 1.5.4: tree number by photo
+tagBtn	Photo of tag	拍号码牌	Foto tanda
+tagTitle	Photo of the number tag	拍号码牌	Foto tanda nombor
+tagAim	Put the tag in the frame. Too small? Zoom in.	把号码牌放进框里，太小就拉近	Letak tanda dalam bingkai. Terlalu kecil? Zum masuk.
+tagSeen	{id} seen, take the photo	看到 {id}，可以拍了	Nampak {id}, ambil gambar sekarang
+tagPick	From phone	从手机选	Dari telefon
+tagLight	Light	开灯	Lampu
+tagCloser	Zoom in	拉近	Zum masuk
+tagFarther	Zoom out	拉远	Zum keluar
+tagReading	Reading the number…	正在认号码…	Sedang membaca nombor…
+tagLoading	First time: downloading {p}%	第一次用，正在下载 {p}%	Kali pertama: memuat turun {p}%
+tagNeedNet	The first time needs internet	第一次用要有信号	Kali pertama perlukan internet
+tagNeedNetHint	After that it works without internet. For now, please type the number.	之后没有信号也能用。现在请先自己打号码。	Selepas itu ia berfungsi tanpa internet. Buat masa ini, sila taip nombor.
+tagFound	Number read	认到的号码	Nombor yang dibaca
+tagSame	Is it the same as in the photo?	跟照片里的号码一样吗？	Adakah sama dengan dalam gambar?
+tagYes	Same, fill it in	一样，填进去	Sama, isikan
+tagAgain	Take again	重拍	Ambil semula
+tagType	Type it myself	自己打	Taip sendiri
+tagUnsure	Not clear, so nothing is filled in	看不清楚，不敢乱填	Tidak jelas, jadi tidak diisi
+tagUnsureHint	Look at the photo and tap the right one. If it is not there, type it.	看照片，点对的那一棵。没有就自己打。	Lihat gambar dan tekan yang betul. Jika tiada, taip sendiri.
+tagNothing	No number could be read	看不到号码	Tiada nombor dapat dibaca
+tagNothingHint	Go closer or zoom in, and avoid glare. Wipe the tag if it is dirty.	走近一点或拉近，避开反光。牌子脏就先擦一擦。	Pergi lebih dekat atau zum masuk, dan elakkan silau. Lap tanda jika kotor.
+tagNotIn	{id} is not in the tree list	树的名单里没有 {id}	{id} tiada dalam senarai pokok
+tagNotInHint	It may have been read wrong, or this tree has not been added yet	可能认错了，也可能这棵树还没有加进系统	Mungkin salah baca, atau pokok ini belum ditambah
+tagOther	{id} belongs to another garden	{id} 是别的园地的树	{id} ialah pokok tapak lain
+tagOtherHint	Only trees of {s} can be filled in here	这里只能填 {s} 的树	Di sini hanya pokok {s} boleh diisi
+tagAway	about {m} m from you	离你约 {m} 米	kira-kira {m} m dari anda
+tagFar	This tree is about {m} m from you. Check the number carefully.	这棵树离你约 {m} 米，请看清楚号码对不对。	Pokok ini kira-kira {m} m dari anda. Semak nombor dengan teliti.
+tagNoCam	The camera could not be opened	打不开相机	Kamera tidak dapat dibuka
+tagNoCamHint	Allow the camera for this app in the phone's settings, or choose a photo	请在手机设定里允许这个 app 用相机，或选一张照片	Benarkan kamera untuk app ini dalam tetapan telefon, atau pilih gambar
+tagFail	The number could not be read this time. Please type it.	这次认不了号码，请自己打。	Nombor tidak dapat dibaca kali ini. Sila taip.

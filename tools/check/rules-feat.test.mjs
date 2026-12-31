@@ -1,0 +1,28 @@
+// Runs in the Firestore emulator: who may switch a feature on or off for a person (access/{feature})?
+import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
+import {readFileSync} from 'node:fs';
+const env = await initializeTestEnvironment({projectId: 'demo-lke', firestore: {rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080}});
+const people = {boss: {role: 'superadmin'}, mg: {role: 'management'}, mgAll: {role: 'management', permOver: {settings: true, roles: true, people: true}}, mgr: {role: 'manager'}, w1: {role: 'worker'}, gone: {role: 'superadmin', active: false}};
+await env.withSecurityRulesDisabled(async c => { for (const [id, u] of Object.entries(people)) await c.firestore().doc(`users/${id}`).set({active: true, sites: [], ...u, name: id}); });
+let bad = 0;
+const step = async (name, want, f) => { let ok; try { await f(); ok = true; } catch (e) { ok = false; } const pass = ok === want; if (!pass) bad++; console.log(pass ? 'OK  ' : 'FAIL', name, '->', ok ? 'allowed' : 'denied'); };
+const doc = (u, f = 'treeTag') => (u ? env.authenticatedContext(u) : env.unauthenticatedContext()).firestore().doc(`access/${f}`);
+const put = (u, uid, on, f) => doc(u, f).set({on: {[uid]: on}, updatedAt: 1, updatedBy: u}, {merge: true});
+await step('management starts the list', false, () => put('mg', 'mg', true));
+await step('management with every own permission starts the list', false, () => put('mgAll', 'mgAll', true));
+await step('worker starts the list', false, () => put('w1', 'w1', true));
+await step('super admin switches a worker on', true, () => put('boss', 'w1', true));
+await step('super admin switches another list', true, () => put('boss', 'mgr', true, 'rainLog'));
+await step('worker switches himself on in the other list', false, () => put('w1', 'w1', true, 'rainLog'));
+await step('management changes the list', false, () => put('mg', 'mg', true));
+await step('management with every own permission changes the list', false, () => put('mgAll', 'mgAll', true));
+await step('manager changes the list', false, () => put('mgr', 'mgr', true));
+await step('super admin who was switched off changes the list', false, () => put('gone', 'gone', true));
+await step('nobody signed in changes the list', false, () => put('', 'w1', true));
+await step('super admin puts something else in the list', false, () => doc('boss').set({on: 'all', updatedAt: 1}));
+await step('management deletes the list', false, () => doc('mg').delete());
+await step('super admin switches the worker off', true, () => put('boss', 'w1', false));
+await step('worker reads the list', true, () => doc('w1').get());
+await step('nobody signed in reads the list', false, () => doc('').get());
+await env.cleanup();
+console.log(bad ? `${bad} FAILED` : 'ALL OK'); process.exit(bad ? 1 : 0);

@@ -18,11 +18,15 @@
   const ordPending = () => SORTABLE.some(k => ORD[k]);
   let JUMP = null;   // a template just added: scroll to its card once it shows
 
+  // features opened person by person (App.FEATS): one tab each, for the Super Admin only
+  const featTabs = () => App.user.role === 'superadmin' ? App.FEATS.map(f => [f.id, f.icon]) : [];
+  const FS = {q: '', tab: 'all'};
   App.page('settings', {title: 'nav_settings', icon: 'settings', perm: 'settings', render(el, p) {
-    let tab = TABS.some(x => x[0] === p.tab) ? p.tab : 'general';   // an old or mistyped link opens the first tab
+    const tabs = [...featTabs(), ...TABS];
+    let tab = tabs.some(x => x[0] === p.tab) ? p.tab : 'general';   // an old or mistyped link opens the first tab
     App.keepState(() => ({tab}));
     const ws = WS;   // kept across re-renders, so saving a word keeps the search, the list length and the place
-    el.innerHTML = DPUI.mtitle(t('nav_settings')) + `<div class="settings"><nav class="snav">${TABS.map(([k, ic]) => `<button data-t="${k}">${icon(ic)}<span>${esc(t('set_' + k))}</span></button>`).join('')}</nav><div class="sbody" data-body></div></div>`;
+    el.innerHTML = DPUI.mtitle(t('nav_settings')) + `<div class="settings"><nav class="snav">${tabs.map(([k, ic]) => `<button data-t="${k}">${icon(ic)}<span>${esc(t('set_' + k))}</span></button>`).join('')}</nav><div class="sbody" data-body></div></div>`;
     $('.snav', el).onclick = async e => { const b = e.target.closest('[data-t]'); if (!b || b.dataset.t === tab) return;
       if (ordPending()) { if (!(await ask(t('orderLeaveAsk'), {ok: t('orderDrop')}))) return; SORTABLE.forEach(k => delete ORD[k]); }
       tab = b.dataset.t; history.replaceState(history.state, '', '#/settings?tab=' + tab); draw(); };
@@ -32,6 +36,8 @@
     function draw() {
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === tab));
       const body = $('[data-body]', el); const S = App.settings;
+      const feat = App.FEATS.find(f => f.id === tab);
+      if (feat) { body.innerHTML = featTab(feat); wireFeat(body, feat); return; }
       body.innerHTML = `<div class="sec-h"><h2>${esc(t('set_' + tab))}</h2><p class="muted">${esc(t('setd_' + tab))}</p></div>` + ({
         general: () => `<div class="card stack">
           <label class="fieldrow"><span><b>${esc(t('seasonGap'))}</b><br><small class="muted">${esc(t('seasonGapHint'))}</small></span><span class="inwrap sm"><input type="number" min="14" max="240" name="seasonGapDays" value="${esc(S.seasonGapDays)}"><b class="post">${esc(t('days'))}</b></span></label>
@@ -65,6 +71,36 @@
       }[tab])();
       wire(body);
       if (JUMP) { const c = body.querySelector(`[data-ty="${CSS.escape(JUMP)}"]`); if (c) { JUMP = null; setTimeout(() => c.scrollIntoView({behavior: 'smooth', block: 'start'}), 60); } }
+    }
+    // who has this feature: everyone with a switch; a tap saves at once and works on that person's phone right away
+    function featRows(f) {
+      const lv = u => DP.levelOf(u), q = FS.q.trim().toLowerCase();
+      const all = App.users.filter(u => !u.deleted && u.active !== false).sort((a, b) => lv(a) - lv(b) || (a.name || '').localeCompare(b.name || ''));
+      const inTab = (u, k) => k === 'all' || (k === 'management' ? ['management', 'superadmin'].includes(u.role) : u.role === k);
+      const list = all.filter(u => inTab(u, FS.tab) && (!q || DP.uname(u.name).toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q) || (u.phone || '').includes(q.replace(/\D/g, '') || '§')));
+      return {all, list, n: k => all.filter(u => inTab(u, k)).length, on: all.filter(u => App.feat(f.id, u)).length};
+    }
+    function featTab(f) {
+      const r = featRows(f);
+      return `<div class="sec-h"><h2>${esc(t('set_' + f.id))}</h2><p class="muted">${esc(t('setd_' + f.id))}</p></div>
+        <div class="ft-only">${icon('lock')}<span>${esc(t('ft_onlySuper'))}</span></div>
+        <div class="ft-sum"><div><b class="num" data-fton>${r.on}</b><span>${esc(t('ft_nOn'))}</span></div><div><b class="num" data-ftoff>${r.all.length - r.on}</b><span>${esc(t('ft_nOff'))}</span></div>${f.note ? `<p>${icon('download')}<span>${esc(t(f.id + 'Note'))}</span></p>` : ''}</div>
+        <div class="ft-tools">${PC.searchBox(t('searchPerson'), FS.q)}<div class="seg" data-fttabs>${['all', 'management', 'manager', 'worker'].map(k => `<button type="button" data-k="${k}" class="${FS.tab === k ? 'on' : ''}">${esc(t(k === 'all' ? 'all' : 'role_' + k))}<b class="ft-n num">${r.n(k)}</b></button>`).join('')}</div></div>
+        <div class="card pad0 ft-list" data-ftlist>${featList(f, r.list)}</div>`;
+    }
+    const featList = (f, list) => list.map(u => { const on = App.feat(f.id, u), name = DP.uname(u.name);
+      return `<label class="ft-p${on ? ' on' : ''}">${av(u, 'sm')}<span class="ft-name"><b>${esc(name)}${u.id === App.user.uid ? `<em>${esc(t('you'))}</em>` : ''}</b><small>${esc(L.roleLabel(u, App.settings))} · ${esc((u.sites || []).length ? u.sites.map(App.siteName).join('、') : t('allSites'))}</small></span><span class="ft-st">${esc(t(on ? 'ft_on' : 'ft_off'))}</span><span class="switch"><input type="checkbox" data-ft="${esc(u.id)}" ${on ? 'checked' : ''} aria-label="${esc(name)}"><span></span></span></label>`; }).join('') || empty('users', t('nobodyHere'));
+    function wireFeat(body, f) {
+      const redraw = () => { const r = featRows(f); $('[data-ftlist]', body).innerHTML = featList(f, r.list); $('[data-fton]', body).textContent = r.on; $('[data-ftoff]', body).textContent = r.all.length - r.on; $$('[data-k]', body).forEach(b => b.classList.toggle('on', b.dataset.k === FS.tab)); };
+      $('[data-q]', body).oninput = e => { FS.q = e.target.value; redraw(); };
+      $('[data-fttabs]', body).onclick = e => { const b = e.target.closest('[data-k]'); if (b) { FS.tab = b.dataset.k; redraw(); } };
+      $('[data-ftlist]', body).onchange = async e => {
+        const c = e.target.closest('[data-ft]'); if (!c) return;
+        const uid = c.dataset.ft, on = c.checked, name = App.userName(uid); c.blur();
+        try { await App.setFeat(f.id, uid, on); } catch (x) { return redraw(); }   // refused: the app says so, the switch goes back
+        App.audit(on ? 'featOn' : 'featOff', uid, {name: name + ' · ' + t('set_' + f.id)});
+        toast(t(on ? 'ft_opened' : 'ft_closed', {n: name})); redraw();
+      };
     }
     function listEditor(key, list, label) {
       return `<div class="card"><form class="row addtop" data-addf="${key}"><div class="inwrap grow"><input name="v" placeholder="${esc(t('addNew'))}"></div><button class="btn primary">${icon('plus')}${esc(t('add'))}</button></form><div class="chips edit" data-list="${key}">${list.map((v, i) => `<span class="chip on"><button type="button" class="ctr" data-tr="${i}" title="${esc(t('namesPerLang'))}">${esc(label(v))}${icon('globe')}</button><button class="x" data-rm="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('') || `<span class="muted">${esc(t('nothingYet'))}</span>`}</div>
