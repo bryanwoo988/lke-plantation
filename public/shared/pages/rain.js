@@ -91,7 +91,7 @@
   // ---------- the form. box: where it is drawn; o = {site, d (a day before today), rec (change an old reading), form: true = management's (types the figure, may pick day and time), onClose, onHome} ----------
   function mount(box, o = {}) {
     const rec = o.rec || null, sites = App.orderSites(App.mySites());
-    const st = {step: 'fill', site: rec ? rec.site : o.site || (sites.length === 1 ? sites[0] : ''), how: rec ? rec.how || 'pick' : 'pick', gps: null, looking: false, far: {}, val: rec ? String(rec.raw ?? rec.mm) : '', d: rec ? rec.d : o.d || DP.today(), tm: o.d && o.d !== DP.today() ? '08:00' : hm(rec ? rec.at : Date.now()), own: !!(rec || o.site), id: rec ? rec.id : '', saved: null, tmTouched: !!rec || !!o.d};
+    const st = {step: 'fill', site: rec ? rec.site : o.site || (sites.length === 1 ? sites[0] : ''), how: rec ? rec.how || 'pick' : 'pick', gps: null, looking: false, far: {}, val: rec ? String(rec.raw ?? rec.mm) : '', d: rec ? rec.d : o.d || DP.today(), tm: o.d && o.d !== DP.today() ? '08:00' : hm(rec ? rec.at : Date.now()), own: !!(rec || o.site), id: rec ? rec.id : '', saved: null, tmTouched: !!o.d};
     let list = [], ready = false, dead = false, saving = false;
     const pick = mediaPick(() => paintMedia());
     const un = DPStore.watch('rains', l => { list = l; ready = true; if (st.step === 'fill') paintInfo(); if (st.step === 'pick') draw(); }, q()); App.keep(() => { dead = true; un(); });
