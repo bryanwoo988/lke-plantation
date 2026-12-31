@@ -1,0 +1,89 @@
+phone: page ready in 942 ms (demo)
+phone: OK  opens on all years 2021-2026
+phone: OK  every year listed 6
+phone: OK  each year has the right total 2021:24960/24960 2022:26160/26160 2023:27360/27360 2024:28560/28560 2025:32281/32281 2026:31470/31470
+phone: OK  January 2026 counts in 2026 
+phone: OK  axis numbers written in full 0 | 10,000 | 20,000 | 30,000 | 40,000
+phone: OK  legend has the 12 sites 12
+phone: OK  nothing wider than the screen 
+phone: OK  tap a site in the legend picks it out 
+phone: OK  tap a year shows that year below 
+phone: OK  PapayaX 2025 = season 1 + Nov + Dec 4761
+phone: OK  season 2 shows whole, under 2025 3031 2025 年 11 月 – 2026 年 1 月
+phone: OK  season 2 says its months 2025 年 11 月 – 2026 年 1 月
+phone: OK  line chart drawn 13
+phone: OK  pie chart by site 
+phone: OK  pie adds up to the total 170791
+phone: OK  chart type kept after reopening 
+phone: OK  chart type saved to the account 
+phone: OK  last 3 years 
+phone: OK  one site: path shows it 
+phone: OK  tied shows 
+phone: OK  backwards range turned round 2022-2025
+phone-s: page ready in 938 ms (demo)
+phone-s: OK  opens on all years 2021-2026
+phone-s: OK  every year listed 6
+phone-s: OK  each year has the right total 2021:24960/24960 2022:26160/26160 2023:27360/27360 2024:28560/28560 2025:32281/32281 2026:31470/31470
+phone-s: OK  January 2026 counts in 2026 
+phone-s: OK  axis numbers written in full 0 | 10,000 | 20,000 | 30,000 | 40,000
+phone-s: OK  legend has the 12 sites 12
+phone-s: OK  nothing wider than the screen 
+phone-s: OK  tap a site in the legend picks it out 
+phone-s: OK  tap a year shows that year below 
+phone-s: OK  PapayaX 2025 = season 1 + Nov + Dec 4761
+phone-s: OK  season 2 shows whole, under 2025 3031 2025 年 11 月 – 2026 年 1 月
+phone-s: OK  season 2 says its months 2025 年 11 月 – 2026 年 1 月
+phone-s: OK  line chart drawn 13
+phone-s: OK  pie chart by site 
+phone-s: OK  pie adds up to the total 170791
+phone-s: OK  chart type kept after reopening 
+phone-s: OK  chart type saved to the account 
+phone-s: OK  last 3 years 
+phone-s: OK  one site: path shows it 
+phone-s: OK  tied shows 
+phone-s: OK  backwards range turned round 2022-2025
+ipad: page ready in 939 ms (demo)
+ipad: OK  opens on all years 2021-2026
+ipad: OK  every year listed 6
+ipad: OK  each year has the right total 2021:24960/24960 2022:26160/26160 2023:27360/27360 2024:28560/28560 2025:32281/32281 2026:31470/31470
+ipad: OK  January 2026 counts in 2026 
+ipad: OK  axis numbers written in full 0 | 10,000 | 20,000 | 30,000 | 40,000
+ipad: OK  legend has the 12 sites 12
+ipad: OK  nothing wider than the screen 
+ipad: OK  tap a site in the legend picks it out 
+ipad: OK  tap a year shows that year below 
+ipad: OK  PapayaX 2025 = season 1 + Nov + Dec 4761
+ipad: OK  season 2 shows whole, under 2025 3031 2025 年 11 月 – 2026 年 1 月
+ipad: OK  season 2 says its months 2025 年 11 月 – 2026 年 1 月
+ipad: OK  line chart drawn 13
+ipad: OK  pie chart by site 
+ipad: OK  pie adds up to the total 170791
+ipad: OK  chart type kept after reopening 
+ipad: OK  chart type saved to the account 
+ipad: OK  last 3 years 
+ipad: OK  one site: path shows it 
+ipad: OK  tied shows 
+ipad: OK  backwards range turned round 2022-2025
+desktop: page ready in 940 ms (demo)
+desktop: OK  opens on all years 2021-2026
+desktop: OK  every year listed 6
+desktop: OK  each year has the right total 2021:24960/24960 2022:26160/26160 2023:27360/27360 2024:28560/28560 2025:32281/32281 2026:31470/31470
+desktop: OK  January 2026 counts in 2026 
+desktop: OK  axis numbers written in full 0 | 10,000 | 20,000 | 30,000 | 40,000
+desktop: OK  legend has the 12 sites 12
+desktop: OK  nothing wider than the screen 
+desktop: OK  tap a site in the legend picks it out 
+desktop: OK  tap a year shows that year below 
+desktop: OK  PapayaX 2025 = season 1 + Nov + Dec 4761
+desktop: OK  season 2 shows whole, under 2025 3031 2025 年 11 月 – 2026 年 1 月
+desktop: OK  season 2 says its months 2025 年 11 月 – 2026 年 1 月
+desktop: OK  line chart drawn 13
+desktop: OK  pie chart by site 
+desktop: OK  pie adds up to the total 170791
+desktop: OK  chart type kept after reopening 
+desktop: OK  chart type saved to the account 
+desktop: OK  last 3 years 
+desktop: OK  one site: path shows it 
+desktop: OK  tied shows 
+desktop: OK  backwards range turned round 2022-2025
+RESULT: all checks passed
