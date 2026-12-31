@@ -1,0 +1,3 @@
+management #weather-en: squeezed "Not filled in, counted a" 3 lines in 69px
+management #weather-ms: squeezed "Tidak diisi, dikira tiad" 4 lines in 59px
+workers #dash-bn: squeezed "示范园 B · B 区 · 12টি গাছ ·" 5 lines in 75px
