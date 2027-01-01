@@ -435,7 +435,7 @@
       <label class="field"><span>${esc(t('block'))}<em>*</em></span><select name="block">${App.blocksOf(site).map(b => `<option value="${esc(b.id)}"${b.id === (r ? r.block : block) ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>
       <label class="field"><span>${esc(t('date'))}</span><input type="date" name="date" value="${esc(r ? r.date : DP.today())}" max="${DP.today()}"></label>
       ${items.map(i => `<label class="field"><span>${esc(DPLogic.measName(i))}${i.unit ? ` (${esc(i.unit)})` : ''}</span><input type="number" step="any" inputmode="decimal" name="v_${esc(i.id)}" value="${esc(r && r.values && r.values[i.id] != null ? r.values[i.id] : '')}" placeholder="${i.min != null || i.max != null ? esc(`${i.min ?? '…'}–${i.max ?? '…'}`) : ''}"></label>`).join('')}</div>
-      <label class="field"><span>${esc(t('note'))}</span><input name="note" value="${esc(r ? r.note || '' : '')}"></label></div>
+      <label class="field"><span>${esc(t('note'))}</span><input name="note" value="${esc(r ? r.note || '' : '')}"></label>
       ${r ? `${PC.photos(r, {add: canChange, del: canChange, col: 'measurements', id: r.id})}${DPRainLog.videoHtml(r)}` : '<div data-med></div>'}`,
       foot: `${r && App.feat('soilDel') ? `<button class="btn ghost danger" data-del aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}<button class="btn ghost" data-x>${esc(t(canChange ? 'cancel' : 'close'))}</button>${canChange ? `<button class="btn primary" data-ok>${esc(t('save'))}</button>` : ''}`});
     if (r) PC.wirePhotos(s.el, r, {col: 'measurements', id: r.id});
