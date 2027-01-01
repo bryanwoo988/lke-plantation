@@ -37,7 +37,7 @@ const NEED = {weather: '', rain: '', yield: 'reports', tasks: 'assign', last_wor
 const HOW = {
   notifications_on: 'turn on notifications on this phone', notification_kinds: 'choose which notifications one gets', quiet_hours: 'no notifications at night', my_language: 'change the language of the app', my_look: 'dark or light, colours', my_photo: 'change my own photo', my_name: 'change my own name', log_out: 'sign out', app_update: 'get the newest version, see what changed',
   person_add: 'make a new account or user, add a worker, manager or any person, register somebody', person_edit: 'change something of an existing person: name, phone number, role, gardens, language; stop or delete the account (give person and field)', person_permission: 'switch a permission of ONE person on or off, let a person see or do something, or not any more (give person and permission)', role_permissions: 'what a whole role (all managers, all workers) may see or do (give role and permission)', role_new: 'make a new kind of role', feature_switch: 'who may use 问我 (ask me), take out Excel from it, fill in rain, soil readings or photograph tree tags (give permission and person)', ask_limit: 'how many questions a day 问我 may get', person_contact: 'phone or WhatsApp a person', message_send: 'send a private message to a person',
-  task_add: 'give out new work', task_backfill: 'record work that was done before today', task_edit: 'change, extend or shorten work, other workers for it', task_cancel: 'cancel or delete work', task_copy: 'copy work', task_check: 'check, approve or send back work that was sent in', task_do: 'how a worker starts, fills in, finishes and sends own work', my_records: 'what I did before', problem_report: 'report a problem of a tree', problem_solve: 'mark a problem as solved',
+  task_add: 'give out new work', task_backfill: 'record work that was done before today', task_edit: 'change, extend or shorten work, other workers for it', task_cancel: 'cancel or delete work', task_copy: 'copy work', task_check: 'a manager checks, approves or sends back work that a worker sent in', task_do: 'how to start, fill in, finish and send one\'s OWN work', my_records: 'what I did before', problem_report: 'report a problem of a tree', problem_solve: 'mark a problem as solved',
   tree_edit: 'change a tree: variety, planted date, block, status (give tree when a number is said)', tree_add: 'add a tree', tree_import: 'import trees from a file', tree_update_many: 'change many trees at once with Excel', tree_location: 'fill in where a tree stands', garden_order: 'the order of the gardens', garden_add: 'add a garden', garden_edit: 'rename a garden, add or change its blocks', map_layers: 'satellite or other picture on the map',
   usage_add: 'record fertilizer, pesticide or other materials used', usage_items: 'the list of materials', soil_add: 'fill in a soil reading such as pH', soil_import: 'import soil readings', rain_add: 'fill in the rain gauge', yield_import: 'import the harvest of past years', export_data: 'where to export or download Excel files of all records', news_add: 'write an announcement', photo_post: 'post photos of the garden', dashboard_arrange: 'move or hide the cards of the overview page',
   set_task_kinds: 'kinds of work and what has to be filled in', set_varieties: 'the list of durian varieties', set_problem_kinds: 'the list of problem kinds', set_soil_items: 'what is measured in the soil and its normal range', set_units: 'units, kinds of materials, fields of the usage record', set_words: 'change a word or translation in the app', set_notifications: 'which role gets which notification', set_general: 'general rules: days between seasons, from how many millimetres a day counts as rain', open_page: 'only where a page is, when no other topic fits (give page)',
@@ -110,6 +110,7 @@ Write 1 or 2 short sentences, with at most 4 figures (the list under your senten
 - Say which time the figures are for when they belong to one (this year, last year, a month).
 - Use only numbers that stand in the JSON. Never add up, subtract, work out a percentage or round by yourself. Write numbers in digits, not in words.
 - Asked for the most, the least or the best: name the first in the list with ITS OWN figure, never with the total of everything; if several share the first place, say so.
+- When the JSON has both lowest and highest and the question asks for neither, give both, each with its place.
 - Every figure keeps the meaning its name has in the JSON: fruits are never days, trees are never tasks. If the JSON does not hold the answer, say that it is not in the records.
 - If the JSON says there is nothing, say that plainly. Never make up a cause and never give advice.
 - Only when the JSON has "these_figures_are": say it when a figure is a forecast or an estimate by computer ("these_figures_are" in the JSON): measured, estimated by computer, or forecast. Without "these_figures_are" say nothing about how a figure was made or when it was measured.
@@ -155,9 +156,16 @@ function chip(k, c) {
   const a = {...x[1]}; dates(a, c.today, ''); return {name: x[0], args: a};
 }
 // how_to: only names that are in the lists go on; a person's name is the one in the question
-function howArgs(a) {
+const FEATURES = ['askMe', 'askData', 'rainLog', 'rainEdit', 'rainDel', 'soil', 'soilEdit', 'soilDel', 'treeTag'];
+const SWITCH = [['askData', /excel|拿资料|拿資料/i], ['askMe', /问我|問我|\bask me\b/i], ['reports', /报表|報表|\breports?\b|\blaporan\b/i], ['map', /地图|地圖|\bmap\b|\bpeta\b/i]];
+function howArgs(a, q = '', role = '') {
   const o = {topic: Object.hasOwn(HOW, String(a.topic)) ? a.topic : ''}; for (const k of Object.keys(HOW_ARGS)) if (HOW_ARGS[k].includes(a[k])) o[k] = a[k];
   for (const k of ['person', 'tree']) if (a[k]) o[k] = String(a[k]).trim().slice(0, 40);
+  const sw = (SWITCH.find(x => x[1].test(q)) || [])[0];   // the switch that the question names
+  if (sw && !o.permission && (['person_permission', 'feature_switch', 'role_permissions'].includes(o.topic) || (o.topic === 'person_edit' && o.field === 'active'))) { o.permission = sw; if (o.topic === 'person_edit') o.topic = 'person_permission'; }
+  if (['person_permission', 'role_permissions'].includes(o.topic) && FEATURES.includes(o.permission)) o.topic = 'feature_switch'; else if (o.topic === 'feature_switch' && o.permission && !FEATURES.includes(o.permission)) o.topic = 'person_permission';
+  if (o.topic !== 'person_edit') delete o.field;
+  if (role === 'worker' && o.topic === 'task_check') o.topic = 'task_do';   // a worker sends work in, and does not check it
   return o;
 }
 function named(k, q, c, gardens, before) {
@@ -302,7 +310,7 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     for (const k of calls) if (k.name === 'cannot' && k.args.say && wrongTongue(k.args.say, c.answer, q + ' ' + c.sites.map(s => s.name).join(' '))) k.args.say = '';   // the app has the sentence in every language
     for (const k of calls) if (k.name === 'cannot' && strange(k.args.say || '', '7 48 2010', q).length) k.args.say = '';   // no figures of its own
     const base = {left: w.max - n, data: w.data}, hw = calls.find(k => k.name === 'how_to');
-    if (hw) { const a = howArgs(hw.args); return {...base, calls: [a.topic ? {name: 'how_to', args: a} : {name: 'cannot', args: {why: 'unclear', say: ''}}]}; }
+    if (hw) { const a = howArgs(hw.args, q, w.me.role); return {...base, calls: [a.topic ? {name: 'how_to', args: a} : {name: 'cannot', args: {why: 'unclear', say: ''}}]}; }
     if (!calls.length) return {...base, calls: [{name: 'cannot', args: {why: 'unclear', say: ''}}]};
     for (const k of calls) if (k.name === 'tasks' && k.args.status === 'open' && !/没|未|還|还|沒|剩|open|not |unfinished|left|belum|baki|chưa|còn|ยัง|ค้าง|မပြီး|သေး|មិនទាន់|នៅសល់|বাকি|হয়নি|বাকী|बाँकी|भएको छैन/i.test(q)) k.args.status = 'any';   // "what work is there today" = all of it
     const said = q + ' ' + past(d.hist).map(h => h.q).join(' ');
@@ -370,7 +378,7 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
       const o = {t: v.temperature_2m, c: v.weather_code ?? null, time: String(v.time || '').slice(11, 16), at: now()}; temp.set(site, o); return o;
     } catch (e) { console.warn('ask now', String(e && e.message || e).slice(0, 200)); return {t: null}; }
   }
-  return {run: (uid, d = {}) => d.op === 'say' ? say(uid, d) : d.op === 'now' ? nowTemp(uid, d) : ask(uid, d), _: {who, check, strange, nums, scrub, can, listed, answerIn, period, dates, wrongTongue, sameFigures, noFile, named}};
+  return {run: (uid, d = {}) => d.op === 'say' ? say(uid, d) : d.op === 'now' ? nowTemp(uid, d) : ask(uid, d), _: {who, check, strange, nums, scrub, can, listed, answerIn, period, dates, wrongTongue, sameFigures, noFile, named, howArgs}};
 };
 // Gemini on Google Cloud (paid, not used for training), with the functions' own Google account: no key anywhere
 module.exports.gemini = (project, token) => async body => {

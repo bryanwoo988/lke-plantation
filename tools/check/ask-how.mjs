@@ -36,7 +36,8 @@ for (const [uid, app, W, H] of RUN) {
     for (let i = 0; i < 40; i++) { await w(100); s = await p.evaluate((sel, page) => { const ring = document.querySelector('.qa-ring:not([hidden])'), d = document.querySelector('dialog[open]:not(.qa)'), cur = location.hash.replace(/^#\//, '').split('?')[0]; const o = {cur, ring: !!ring, dlg: d ? d.innerText.slice(0, 30).replace(/\n/g, ' ') : ''};
       if (ring) { const q = ring.getBoundingClientRect(), g = document.querySelector('.qa-tag').getBoundingClientRect(), x = Math.min(Math.max(q.left + Math.min(q.width, 320) / 2, 1), innerWidth - 1), y = q.top + q.height / 2, e = document.elementFromPoint(x, y); o.in = q.top > -12 && q.bottom < innerHeight + 12 && q.left > -12 && q.right < innerWidth + 12; o.tag = g.left >= 0 && g.right <= innerWidth && g.top >= 0 && g.bottom <= innerHeight; o.free = !!e && !e.closest('.qa-side,.dock,.top,.savebar.fixed') ; o.over = e ? (e.className && e.className.toString().slice(0, 40)) + ' ' + e.tagName : ''; o.box = [q.left, q.top, q.width, q.height].map(Math.round); } return o; }, r.sel, r.page); if (r.sel ? s.ring : s.cur && i > 3) break; }
     const okPage = r.page ? s.cur === r.page : s.cur === 'people' && !!s.dlg;
-    say(okPage && (!r.sel || (s.ring && s.in && s.tag && s.free)), name, r.btn.join('|'), JSON.stringify(s), r.text);
+    const none = topic === 'task_do' && await p.evaluate(() => !document.querySelector('[data-work]'));   // nobody has work for this person today: no ring
+    say(okPage && (!r.sel || none || (s.ring && s.in && s.tag && s.free)), name, r.btn.join('|'), JSON.stringify(s), r.text);
     if (dir && (process.env.PIC || '').split(',').includes(id)) { await w(500); await p.screenshot({path: `${dir}/${who.replace(' ', '-')}-${id.replace(':', '-')}-${n}.png`}); }
   }
   for (const id of NO[uid] || []) say(got[id] === 0, who, 'must not get a button:', id, got[id]);
