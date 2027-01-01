@@ -1,0 +1,7 @@
+OK  one-day order: the editor gives 每天的量 even when the phone remembers 整段总量: day
+OK  one-day order: the line says 一天 4: 每轮 2 升 × 2 轮 = 一天 4 升
+OK  one-day 补录: saved as 每天的量, 2 rounds, 用量记录 4 L: {"matsEach":"day","rounds":2,"sum":4}
+OK  one-day order: the text does not say 整段总量: 505 2 升 (每轮的量，一天 2 轮)
+OK  six-day 整段总量 finished on day one: still 12 L, not multiplied: 12
+OK  six-day 整段总量 shortened to one day: 12 L a round × 2 rounds = 24 L: 24
+RESULT: all checks passed

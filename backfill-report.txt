@@ -1,0 +1,21 @@
+OK  management phone history has the steps: ["超级管理员 通过1月1日 09:34","超级管理员 提交1月1日 09:34","超级管理员 建立1月1日 09:34"]
+OK  management phone 提交 by the person who filled it in, at the time they did: 超级管理员 提交1月1日 09:34
+OK  management phone 提交时间 row is the time it was filled in: 1月1日 09:34
+OK  management phone approved job has no 还没提交 line
+OK  management phone 准时完成 stays
+OK  management computer history has the steps: ["超级管理员 通过1月1日 09:34","超级管理员 提交1月1日 09:34","超级管理员 建立1月1日 09:34"]
+OK  management computer 提交 by the person who filled it in, at the time they did: 超级管理员 提交1月1日 09:34
+OK  management computer 提交时间 row is the time it was filled in: 1月1日 09:34
+OK  management computer approved job has no 还没提交 line
+OK  management computer 准时完成 stays
+OK  workers phone history has the steps: ["超级管理员 通过1月1日 09:34","超级管理员 提交1月1日 09:34","超级管理员 建立1月1日 09:34"]
+OK  workers phone 提交 by the person who filled it in, at the time they did: 超级管理员 提交1月1日 09:34
+OK  workers phone 提交时间 row is the time it was filled in: 1月1日 09:34
+OK  workers phone approved job has no 还没提交 line
+OK  workers phone 准时完成 stays
+OK  workers computer history has the steps: ["超级管理员 通过1月1日 09:34","超级管理员 提交1月1日 09:34","超级管理员 建立1月1日 09:34"]
+OK  workers computer 提交 by the person who filled it in, at the time they did: 超级管理员 提交1月1日 09:34
+OK  workers computer 提交时间 row is the time it was filled in: 1月1日 09:34
+OK  workers computer approved job has no 还没提交 line
+OK  workers computer 准时完成 stays
+RESULT: all checks passed
