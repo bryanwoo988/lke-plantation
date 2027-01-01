@@ -892,7 +892,7 @@
       if (v.exp) return `<div class="cm-vd exp">${icon('video')}<span>${esc(t('chatVideoExp'))}</span></div>`;
       const src = v.url || DPPhotos.srcNow(v.id);
       if (!src) return `<div class="cm-vd wait" style="${ar}">${v.poster ? `<img src="${esc(v.poster)}" alt="">` : ''}<span>${icon('clock')}${esc(t('chatVideoWait'))}</span></div>`;
-      return `<div class="cm-vd${m.keep ? ' kept' : ''}" style="${ar}"><video data-cmvd="${esc(m.id)}" src="${esc(v.poster ? src : src + '#t=0.1')}"${v.poster ? ` poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video></div>`;
+      return `<div class="cm-vd${m.keep ? ' kept' : ''}" style="${ar}"><video data-cmvd="${esc(m.id)}" src="${esc(v.poster ? src : src + '#t=0.1')}"${v.poster ? ` poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video><i class="cm-vhold" data-cmvh aria-hidden="true"></i></div>`;   // over the picture, not the video's buttons: tap plays, hold opens the menu (「保留」)
     };
     const bubble = m => {
       const mine = m.by === me(), ps = m.gone ? [] : photoList(m);
@@ -1236,6 +1236,8 @@
         if (!b) return;
         const m = find(b.dataset.cm); if (!m) return;
         if (Date.now() < swallow) return;   // the click that ends a hold
+        const vh = e.target.closest('[data-cmvh]');
+        if (vh) { const v = vh.parentNode.querySelector('video'); if (v) { if (v.paused) v.play().catch(() => {}); else v.pause(); } return; }
         if (e.target.closest('[data-cmvd],.cm-vd')) return;   // the video's own controls
         if (e.target.closest('[data-cmplay]')) return play(m);
         const sk = e.target.closest('[data-cmseek]'); if (sk) return seek(m, sk, e);

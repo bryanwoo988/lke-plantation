@@ -23,7 +23,7 @@ const addVideos = (p, col, extra) => p.evaluate(async (col, extra) => {
   await mk(95 * 864e5, 'kv_old'); await mk(60e3, 'kv_new');
 }, col, extra);
 async function hold(p, id) {
-  const r = await p.evaluate(id => { const v = document.querySelector(`[data-cm="${id}"] .cm-vd`); v.scrollIntoView({block: 'center'}); const b = v.getBoundingClientRect(); return {x: b.x + b.width / 2, y: b.y + b.height / 2}; }, id);
+  const r = await p.evaluate(id => { const v = document.querySelector(`[data-cm="${id}"] .cm-vd`); v.scrollIntoView({block: 'center'}); const b = v.getBoundingClientRect(); return {x: b.x + b.width / 2, y: b.y + b.height / 3}; }, id);
   await sleep(300); await p.mouse.move(r.x, r.y); await p.mouse.down(); await sleep(700); await p.mouse.up(); await sleep(500);
   return p.evaluate(() => [...document.querySelectorAll('.menu button, [role=menu] button, .dpmenu button')].map(x => x.textContent.trim()).filter(Boolean));
 }

@@ -2413,3 +2413,4 @@ dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!i
 .chat.dmchat .cms{height:calc(100dvh - var(--dock-h,64px) - 330px)}
 @media (max-width:899px){body.typing .chat.dmchat .cms{height:calc(100dvh - 330px)}}
 @media (min-width:900px){.chat.dmchat .cms{height:calc(100dvh - 330px)}}
+.chat .cm-vd .cm-vhold{position:absolute;left:0;right:0;top:0;bottom:56px;cursor:pointer;-webkit-touch-callout:none}
