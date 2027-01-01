@@ -40,6 +40,11 @@ for (const app of ['management', 'workers']) for (const [name, W, H, touch] of s
   for (let i = 1; i < 9; i++) { await p.keyboard.type('第 ' + i + ' 行'); await p.keyboard.press('Shift+Enter'); } await w(100);
   const l = await hi(); is('five lines and a bit, scrolls inside, button at the bottom', [l.h, l.scroll, l.low, l.in], [130, true, 5, true]); is('the last answer is still in sight', await gap(), true);
   is('the line being typed is in sight', await p.evaluate(() => { const t = document.querySelector('.qa-box textarea'); return t.scrollTop + t.clientHeight >= t.scrollHeight - 12; }), true); await p.screenshot({path: `${OUT}/${EN}-${app}-${name}-2.png`});
+  if (name === 'phone') {   // the phone's keyboard (336 high) comes up under the full box
+    await p.evaluate(() => { document.querySelector('.qa-b').scrollTop = 1e6; Object.defineProperty(visualViewport, 'height', {configurable: true, get: () => window.__kb ? innerHeight - 336 : innerHeight}); window.__kb = 1; visualViewport.dispatchEvent(new Event('resize')); }); await w(200);
+    is('above the keyboard, with the last answer', await p.evaluate(() => { const f = document.querySelector('.qa-f').getBoundingClientRect(), r = [...document.querySelectorAll('.qa-b .qa-r')].pop().getBoundingClientRect(), b = document.querySelector('.qa-b').getBoundingClientRect(); return [f.bottom <= innerHeight - 335, r.bottom <= f.top + 1, b.height > 60]; }), [true, true, true]); await p.screenshot({path: `${OUT}/${EN}-${app}-${name}-3.png`});
+    await p.evaluate(() => { window.__kb = 0; visualViewport.dispatchEvent(new Event('resize')); }); await w(200);
+  }
   await p.fill(T, '字'.repeat(299)); await p.click(T); await p.keyboard.press('End'); await p.keyboard.press('Shift+Enter'); await p.keyboard.type('多'); is('300 characters at most', (await val()).length, 300);
   await p.keyboard.press(EN === 'webkit' ? 'Meta+Enter' : 'Control+Enter'); await w(400); is('Ctrl or Command + Enter sends too', [await sent(), await val()], [7, '']);
   await p.evaluate(() => DPAskUI.shut()); await p.click('.qa-pill'); await w(300);

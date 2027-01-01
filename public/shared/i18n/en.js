@@ -1510,7 +1510,7 @@ DP.words("en", {
 "submitNote": "After you submit, your manager checks it.",
 "submitted": "Submitted",
 "submittedAt": "Submitted",
-"sumDates": "{a} to {b} ({n} days)",
+"sumDates": "{a} to {b} ({n} days)",
 "sumSitesMore": "{a} and others, {n} gardens in all",
 "superAdminName": "Super Admin",
 "superAlways": "Super admin always has every permission",

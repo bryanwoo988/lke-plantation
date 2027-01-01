@@ -1341,7 +1341,7 @@ DP.words("th", {
 "submitNote": "ส่งแล้วหัวหน้าจะตรวจ",
 "submitted": "ส่งแล้ว",
 "submittedAt": "เวลาส่ง",
-"sumDates": "{a} ถึง {b} ({n} วัน)",
+"sumDates": "{a} ถึง {b} ({n} วัน)",
 "sumSitesMore": "{a} และอื่น ๆ รวม {n} สวน",
 "superAdminName": "ผู้ดูแลสูงสุด",
 "superAlways": "ผู้ดูแลสูงสุดมีสิทธิ์ทุกอย่างเสมอ",

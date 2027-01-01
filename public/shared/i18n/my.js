@@ -1341,7 +1341,7 @@ DP.words("my", {
 "submitNote": "ပို့ပြီးနောက် မန်နေဂျာ စစ်ဆေးပါမည်။",
 "submitted": "ပို့ပြီး",
 "submittedAt": "ပို့ချိန်",
-"sumDates": "{a} မှ {b} ({n} ရက်)",
+"sumDates": "{a} မှ {b} ({n} ရက်)",
 "sumSitesMore": "{a} စသည့် ခြံ စုစုပေါင်း {n} ခု",
 "superAdminName": "အဓိက အက်ဒမင်",
 "superAlways": "အဓိက အက်ဒမင်တွင် ခွင့်ပြုချက်အားလုံး အမြဲရှိသည်",
