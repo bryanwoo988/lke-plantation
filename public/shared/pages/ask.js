@@ -144,7 +144,7 @@
   }
   function thumbs() {
     if (!box) return; const e = $('.qa-ths', box.el), b = $('.qa-b', box.el), end = b.scrollHeight - b.scrollTop - b.clientHeight < 40; e.hidden = !PH.length;
-    e.innerHTML = PH.length ? `<div class="l">${PH.map((x, i) => `<span class="th">${x.wait ? '<span class="spin sm"></span>' : `<img src="${x.pic}" alt="">`}<button type="button" class="rm" data-rmph="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}${PH.length < 5 ? `<button type="button" class="n" data-addph aria-label="${esc(t('ask_pAdd'))}">${icon('plus')}</button>` : ''}</div><div class="i">${icon('info')}<span>${esc(t('ask_pInfo', {n: 5}))}</span></div>` : '';
+    e.innerHTML = PH.length ? `<div class="l">${PH.map((x, i) => `<span class="th">${x.wait ? '<span class="spin sm"></span>' : `<img src="${x.pic}" alt="">`}<button type="button" class="rm" data-rmph="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}${PH.length < 5 ? `<button type="button" class="n" data-addph aria-label="${esc(t('ask_pAdd'))}">${icon('plus')}</button>` : ''}</div><div class="inf">${icon('info')}<span>${esc(t('ask_pInfo', {n: 5}))}</span></div>` : '';
     if (end) b.scrollTop = b.scrollHeight; foot();
   }
   const menu = on => { const m = box && $('.qa-mn', box.el); if (!m) return; m.hidden = !on; $('.qa-add', box.el).classList.toggle('on', on); $('.qa-add', box.el).setAttribute('aria-expanded', on); };
