@@ -1,0 +1,15 @@
+OK  workers normal: bars untouched, bottom bar at the screen's bottom: {"dock":"","top":"","dockBottom":844,"fix":false}
+OK  workers normal, page scrolled: bars untouched: {"dock":"","top":"","dockBottom":844,"fix":false}
+OK  workers part you see 200 down in a taller frame: both bars moved onto it: {"dock":"translateY(-256px)","top":"translateY(200px)","dockBottom":588,"fix":true}
+OK  workers pull down while moved: no refresh: no touch: Illegal constructor
+OK  workers back to normal: bars back as they were: {"dock":"","top":"","dockBottom":844,"fix":false}
+OK  workers typing (keyboard up): nothing moved: {"dock":"","top":"","dockBottom":0,"fix":false}
+OK  workers other page: bars untouched: {"dock":"","top":"","dockBottom":844,"fix":false}
+OK  management normal: bars untouched, bottom bar at the screen's bottom: {"dock":"","top":"","dockBottom":844,"fix":false}
+OK  management normal, page scrolled: bars untouched: {"dock":"","top":"","dockBottom":844,"fix":false}
+OK  management part you see 200 down in a taller frame: both bars moved onto it: {"dock":"translateY(-256px)","top":"translateY(200px)","dockBottom":588,"fix":true}
+OK  management pull down while moved: no refresh: no touch: Illegal constructor
+OK  management back to normal: bars back as they were: {"dock":"","top":"","dockBottom":844,"fix":false}
+OK  management typing (keyboard up): nothing moved: {"dock":"","top":"","dockBottom":0,"fix":false}
+OK  management other page: bars untouched: {"dock":"","top":"","dockBottom":844,"fix":false}
+RESULT: all checks passed
