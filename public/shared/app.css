@@ -2349,3 +2349,31 @@ dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!i
 .qa-day{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:12.5px;font-weight:700}.qa-day:before,.qa-day:after{content:"";flex:1;height:1px;background:var(--line)}
 .qa-keep span{text-wrap:pretty}
 .qa-old{justify-content:center;padding-left:0}.qa-old button{display:inline-flex;align-items:center;gap:7px}.qa-old svg.i{width:16px;height:16px}
+
+/* 土壤 page, 比较园地 (Bryan 01-01): one bar per garden (latest readings), or lines per month */
+.ms-mode{margin:0 0 12px}.ms-mode button{display:inline-flex;align-items:center;gap:6px}
+.ms-sites{margin:0 0 12px}
+.ms-cmp{padding:16px}
+.ms-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.ms-tools .seg button{display:inline-flex;align-items:center;gap:6px}
+.ms-how{margin:10px 2px 12px}
+.mbars{display:flex;flex-direction:column;gap:6px}
+.mb-row{display:grid;grid-template-columns:minmax(80px,150px) 1fr minmax(92px,auto);gap:12px;align-items:center;text-align:left;padding:8px 6px;border-radius:12px;color:var(--ink)}
+.mb-row:hover,.mb-row:focus-visible{background:var(--surface-2)}
+.mb-n{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-track{position:relative;height:22px;border-radius:8px;background:var(--surface-2);overflow:hidden}
+.mb-band{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 16%,transparent);border-left:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-right:2px dashed color-mix(in srgb,var(--accent) 55%,transparent)}
+.mb-bar{position:absolute;left:0;top:4px;bottom:4px;border-radius:6px;background:var(--accent)}
+.mb-bar.out{background:var(--bad)}
+.mb-v{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}.mb-v b{font-size:15px}.mb-v small{color:var(--ink-3);font-size:12px;white-space:nowrap}
+.mb-key{display:flex;flex-wrap:wrap;gap:14px;margin:12px 6px 0;font-size:12.5px;color:var(--ink-2)}
+.mb-key span{display:inline-flex;align-items:center;gap:6px}
+.mb-kb{width:16px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent)}
+.mb-ko{width:16px;height:10px;border-radius:3px;background:var(--bad)}
+.ms-small{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.ms-one{border:1px solid var(--line);border-radius:14px;padding:10px 10px 4px}
+.ms-one>.linkbtn{font-weight:800;font-size:14px;padding:2px 2px 6px}
+@media (max-width:600px){
+  .mb-row{grid-template-columns:1fr auto;grid-template-areas:'n v' 't t';row-gap:6px}
+  .mb-n{grid-area:n}.mb-v{grid-area:v}.mb-track{grid-area:t}
+}

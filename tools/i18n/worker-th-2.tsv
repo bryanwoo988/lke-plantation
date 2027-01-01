@@ -4,7 +4,7 @@ app_management	แอปฝ่ายบริหาร
 acre	เอเคอร์
 activeAccount	บัญชีใช้งานอยู่
 addItem	เพิ่มของ
-addMeasureItem	เพิ่มรายการวัด
+addMeasureItem	เพิ่มรายการดิน
 addNew	เพิ่มใหม่…
 addPastSeason	เพิ่มฤดูที่ผ่านมา
 addPerson	เพิ่มคน
@@ -66,7 +66,7 @@ customize	ปรับแต่ง
 days	วัน
 deleteBlockAsk	ลบแปลง {b}? ต้นยังอยู่แต่ไม่อยู่ในแปลงนี้แล้ว
 deleteItemAsk	ลบ {n}? บันทึกเก่ายังอยู่
-deleteMeasureAsk	ลบรายการวัดนี้?
+deleteMeasureAsk	ลบรายการดินนี้ไหม
 deleteMoveAsk	ลบบันทึกคลังนี้?
 deleteNewsAsk	ลบประกาศนี้?
 deletePersonAsk	ลบ {n}? เขาจะเข้าสู่ระบบไม่ได้อีก
@@ -150,7 +150,7 @@ managersAdd	หัวหน้าเพิ่มคนงานได้
 managersAddHint	ปิด: เฉพาะฝ่ายบริหารและผู้ดูแลสูงสุดเพิ่มคนได้
 markSeen	ทำเครื่องหมายว่าเห็นแล้ว
 maxNormal	ค่าปกติสูงสุด
-measureLead	ค่าที่วัดด้วยมือในแต่ละแปลง เช่น pH และ EC
+measureLead	ค่าดินที่วัดเองในแต่ละแปลง เช่น pH และ EC
 minNormal	ค่าปกติต่ำสุด
 moveDown	เลื่อนลง
 moveTreeAsk	ตรงนี้ห่างจากตำแหน่งที่บันทึกไว้ {d} ม. (GPS ±{a} ม.) บันทึกตำแหน่งใหม่ไหม?
@@ -186,16 +186,16 @@ noBlock	ไม่มีแปลง
 noBlocks	ยังไม่มีแปลง
 noBlocksYet	สวนนี้ยังไม่มีแปลง วาดบนแผนที่
 noCustomRoles	ไม่มีตำแหน่งกำหนดเอง
-noDashMeasure	ไม่มีการวัดบนภาพรวม
+noDashMeasure	ไม่มีรายการดินในหน้าภาพรวม
 noDashMeasureHint	ในตั้งค่า เปิด "แสดงบนภาพรวม" ให้รายการวัด
 noData	ไม่มีข้อมูล
 noHistory	ยังไม่มีประวัติ
 noLogins	ไม่มีการเข้าสู่ระบบในช่วงนี้
-noMeasureItems	ยังไม่มีรายการวัด
+noMeasureItems	ยังไม่มีรายการดิน
 noMeasureItemsHint	เพิ่มรายการเช่น pH หรือ EC ในตั้งค่า
 noMoves	ยังไม่มีบันทึก
 noProblems	ไม่มีปัญหาค้าง
-noReadings	ยังไม่มีค่าที่วัดของ {s}
+noReadings	{s} ยังไม่มีบันทึกดิน
 noReviews	ไม่มีอะไรต้องตรวจ
 noSeasonHint	ฤดูจะขึ้นเมื่อมีบันทึกการผูกผลหรือเก็บเกี่ยว
 noSeasonNow	ตอนนี้ไม่มีฤดู
@@ -401,7 +401,7 @@ w_map	แผนที่
 w_season	ผลผลิตฤดูนี้
 w_problems	ปัญหาค้าง
 w_rank	คนงานอันดับต้นเดือนนี้
-w_measure	การวัด
+w_measure	ดิน
 w_stock	ของในคลังเหลือน้อย
 w_news	ประกาศ
 nf_taskSubmitted	{who} ส่ง {type}
@@ -415,7 +415,7 @@ perm_assign	แจกงาน
 perm_review	ตรวจงาน
 perm_problems	แก้ปัญหา
 perm_stock	คลัง
-perm_measure	การวัด
+perm_measure	ดิน
 perm_reports	รายงาน
 perm_audit	บันทึกการเปลี่ยนแปลงและการเข้าสู่ระบบ
 perm_settings	ตั้งค่า
@@ -426,7 +426,7 @@ permd_assign	สร้างและแก้ไขงาน
 permd_review	อนุมัติหรือส่งงานกลับ
 permd_problems	ทำเครื่องหมายปัญหาว่าเห็นแล้วหรือแก้แล้ว
 permd_stock	บันทึกของเข้าออกคลัง
-permd_measure	เพิ่มค่าที่วัด
+permd_measure	เพิ่มบันทึกดิน
 permd_reports	ดูผลผลิตและอันดับ
 permd_audit	ดูว่าใครเปลี่ยนอะไรและใครเข้าสู่ระบบ
 permd_settings	เปลี่ยนการตั้งค่าแอป
@@ -435,14 +435,14 @@ set_sites	สวนและแปลง
 set_types	แม่แบบงาน
 set_varieties	พันธุ์
 set_problems	ประเภทปัญหา
-set_measure	รายการวัด
+set_measure	รายการดิน
 set_units	หน่วยของในคลัง
 setd_general	ฤดู การตรวจตำแหน่ง และกฎของคลัง
 setd_sites	สวนของคุณและแปลงในสวน
 setd_types	คนงานต้องบันทึกอะไรในงานแต่ละประเภท
 setd_varieties	พันธุ์ทุเรียนให้เลือก
 setd_problems	ประเภทปัญหาที่คนงานแจ้งได้
-setd_measure	ค่าที่วัดด้วยมือในแต่ละแปลง
+setd_measure	ค่าดินที่วัดเองในแต่ละแปลง
 setd_units	หน่วยสำหรับของในคลัง
 a_announce	โพสต์ประกาศ
 a_autoAssign	จัดต้นเข้าแปลง
@@ -450,7 +450,7 @@ a_blockAdd	เพิ่มแปลง
 a_blockDelete	ลบแปลง
 a_blockEdit	แก้ไขแปลง
 a_import	นำเข้าต้น
-a_measure	บันทึกการวัด
+a_measure	บันทึกค่าดินแล้ว
 a_pastSeason	กรอกฤดูที่ผ่านมา {t}
 a_permEdit	เปลี่ยนสิทธิ์
 a_roleDelete	ลบตำแหน่ง

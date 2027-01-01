@@ -357,7 +357,7 @@
     if ((n.kind === 'taskMsg' || n.kind === 'chatReact' || n.kind === 'dm') && !d.msg) d.msg = d.voice ? t('chatVoiceMsg') : d.video ? t('chatVideoMsg') : d.photo ? t('chatPhotoMsg') : '';
     return t('nf_' + n.kind, {...d, who: App.userOf(n.from) ? App.userName(n.from) : DP.uname(n.fromName) || ''}); };
   const NF_ICON = {taskNew: 'tasks', taskChanged: 'edit', workMoved: 'move', remind: 'bell', taskMsg: 'chat', chatReact: 'chat', dm: 'chat', taskCancelled: 'x', taskRemoved: 'x', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', todayWork: 'cal', taskOverdue: 'clock', reviewWaiting: 'review',
-    problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge', rainNew: 'raingauge', loginFail: 'alert', smsLow: 'alert'};
+    problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'soil', rainNew: 'raingauge', loginFail: 'alert', smsLow: 'alert'};
   // ---------- the notice list (Bryan 12-18: sorted by kind, like a real app) ----------
   // tabs: all · unread · talk · the settings groups; grouped by day; one colour per kind of notice
   const NF_CHAT = ['taskMsg', 'chatReact', 'dm'];

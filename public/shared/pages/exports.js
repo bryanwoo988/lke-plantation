@@ -1228,7 +1228,7 @@
   };
 
   // ---------- the export page ----------
-  const KINDS = [['measure', 'gauge', 'x_measure', 'x_measureD'], ['trees', 'tree', 'x_trees', 'x_treesD'], ['harvest', 'fruit', 'x_harvest', 'x_harvestD'], ['work', 'tasks', 'x_work', 'x_workD'], ['plan', 'gantt', 'x_plan', 'x_planD'],
+  const KINDS = [['measure', 'soil', 'x_measure', 'x_measureD'], ['trees', 'tree', 'x_trees', 'x_treesD'], ['harvest', 'fruit', 'x_harvest', 'x_harvestD'], ['work', 'tasks', 'x_work', 'x_workD'], ['plan', 'gantt', 'x_plan', 'x_planD'],
     ['problems', 'bug', 'x_problems', 'x_problemsD'], ['noLoc', 'pin', 'x_noLoc', 'x_noLocD'], ['stock', 'box', 'x_stock', 'x_stockD'], ['usage', 'box', 'x_usage', 'x_usageD'], ['weather', 'rain', 'x_weather', 'x_weatherD']];
   App.page('exports', {title: 'nav_exports', icon: 'download', show: u => DP.isMgmt(u), render(el) {
     if (!App.isMgmt()) { el.innerHTML = `<div class="card">${empty('lock', t('noAccess'))}</div>`; return; }

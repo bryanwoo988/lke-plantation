@@ -15,9 +15,9 @@ impBlocksDone	Saved {n} block outlines	已保存 {n} 个区块轮廓	{n} garis b
 xNotTree	{sheet} row {row}: "{code}" is not a tree number	{sheet} 第 {row} 行："{code}" 不是树编号	{sheet} baris {row}: "{code}" bukan nombor pokok
 x_kmlHint	KML opens in Google Earth, Google My Maps and most GPS apps. Only trees with a location and drawn blocks go in.	KML 可以用 Google Earth、Google 我的地图和大部分 GPS app 打开。只包含有位置的树和画好的区块。	KML boleh dibuka dalam Google Earth, Google My Maps dan kebanyakan aplikasi GPS. Hanya pokok yang ada lokasi dan blok yang dilukis dimasukkan.
 x_treeImportD	From Excel, CSV or a map file (KML, KMZ, GPX, GeoJSON). Outlines become blocks.	从 Excel、CSV 或地图文件（KML、KMZ、GPX、GeoJSON）导入。轮廓会变成区块。	Dari Excel, CSV atau fail peta (KML, KMZ, GPX, GeoJSON). Garis menjadi blok.
-x_measureImport	Import measurements	导入测量记录	Import bacaan
+x_measureImport	Import soil readings	导入土壤记录	Import bacaan tanah
 x_measureImportD	Lab results or readings written on paper, from Excel or CSV.	从 Excel 或 CSV 导入化验结果或纸上记的读数。	Keputusan makmal atau bacaan bertulis, dari Excel atau CSV.
-x_mTpl	Measurement template	测量模板	Templat bacaan
+x_mTpl	Soil template	土壤模板	Templat tanah
 x_mStep1H	Pick the sites. The template has a row for each block.	选园地。模板里每个区块一行。	Pilih tapak. Templat ada satu baris untuk setiap blok.
 x_mStep2H	Fill in the date and the numbers. Leave a box empty if it wasn't measured; rows with no numbers are skipped. Copy a row for another date.	填上日期和数字。没有测的格子留空，没有数字的行会跳过。别的日期可以复制一行。	Isi tarikh dan nombor. Biarkan kosong jika tidak diukur; baris tanpa nombor dilangkau. Salin baris untuk tarikh lain.
 x_mGuide1	One row per block and day. Date: 2025-03-15 or 15/3/2025.	每个区块每天一行。日期：2025-03-15 或 15/3/2025。	Satu baris setiap blok dan hari. Tarikh: 2025-03-15 atau 15/3/2025.
@@ -25,8 +25,8 @@ x_mGuide2	Site: the site code or name. Block: the block name as it is in the app
 x_mGuide3	If the block already has a reading that day, the new numbers are added to it.	如果那个区块那天已经有记录，新数字会加进去。	Jika blok sudah ada bacaan pada hari itu, nombor baharu ditambah kepadanya.
 x_errNum	"{v}" in {c} is not a number	{c} 的 "{v}" 不是数字	"{v}" dalam {c} bukan nombor
 x_errBlock	Block "{b}" is not in {s}	{s} 没有 "{b}" 这个区块	Blok "{b}" tiada di {s}
-x_mNoHead	The first row must have the column names: date, site, block and the measurements	第一行要有栏名：日期、园地、区块和测量项目	Baris pertama mesti ada nama lajur: tarikh, tapak, blok dan bacaan
+x_mNoHead	The first row must have the column names: date, site, block and the soil items	第一行要有栏名：日期、园地、区块和土壤项目	Baris pertama mesti ada nama lajur: tarikh, tapak, blok dan item tanah
 x_mMerged	Joined with row {r}	合并到第 {r} 行	Digabung dengan baris {r}
-x_mAsk	Save {n} readings?	保存 {n} 条测量记录？	Simpan {n} bacaan?
-x_mDone	Saved {n} readings	已保存 {n} 条测量记录	{n} bacaan disimpan
-a_measureImport	Imported measurements	导入测量记录	Import bacaan
+x_mAsk	Save {n} soil readings?	保存 {n} 条土壤记录？	Simpan {n} bacaan tanah?
+x_mDone	Saved {n} soil readings	已保存 {n} 条土壤记录	{n} bacaan tanah disimpan
+a_measureImport	Imported soil readings	导入土壤记录	Import bacaan tanah

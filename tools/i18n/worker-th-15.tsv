@@ -25,7 +25,7 @@ dateToMax	ครั้งละไม่เกิน {n} วัน
 usageDaysLine	{n} วัน × {q} {u} = {n} บันทึก รวม {total} {u}
 usageSavedN	บันทึกแล้ว {n} รายการ
 namesPerLang	ชื่อในแต่ละภาษา
-x_measureImport	นำเข้าการวัด
+x_measureImport	นำเข้าบันทึกดิน
 tasksView	แสดงแบบ
 viewList	รายการ
 viewCal	ปฏิทิน

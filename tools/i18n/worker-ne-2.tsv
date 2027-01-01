@@ -4,7 +4,7 @@ app_management	व्यवस्थापन एप
 acre	एकड
 activeAccount	खाता चालु छ
 addItem	सामान थप्नुहोस्
-addMeasureItem	नाप्ने कुरा थप्नुहोस्
+addMeasureItem	माटोको विषय थप्नुहोस्
 addNew	नयाँ थप्नुहोस्…
 addPastSeason	पुरानो सिजन थप्नुहोस्
 addPerson	मान्छे थप्नुहोस्
@@ -66,7 +66,7 @@ customize	मिलाउनुहोस्
 days	दिन
 deleteBlockAsk	ब्लक {b} मेटाउने? रूख रहन्छन् तर ब्लकमा हुँदैनन्।
 deleteItemAsk	{n} मेटाउने? पुराना रेकर्ड रहन्छन्।
-deleteMeasureAsk	यो नाप्ने कुरा मेटाउने?
+deleteMeasureAsk	यो माटोको विषय मेटाउने?
 deleteMoveAsk	यो स्टक रेकर्ड मेटाउने?
 deleteNewsAsk	यो सूचना मेटाउने?
 deletePersonAsk	{n} मेटाउने? उहाँ फेरि लगइन गर्न सक्नुहुन्न।
@@ -150,7 +150,7 @@ managersAdd	म्यानेजरले कामदार थप्न स�
 managersAddHint	बन्द: व्यवस्थापन र मुख्य एडमिनले मात्र मान्छे थप्छन्।
 markSeen	हेरियो भनी चिन्ह लगाउनुहोस्
 maxNormal	सामान्य बढीमा
-measureLead	हरेक ब्लकमा हातले लिइएको नाप, जस्तै pH र EC।
+measureLead	हरेक ब्लकमा हातले नापेको माटोको तथ्याङ्क, जस्तै pH र EC।
 minNormal	सामान्य कम्तीमा
 moveDown	तल सार्नुहोस्
 moveTreeAsk	यो राखिएको स्थानबाट {d} मि. टाढा छ (GPS ±{a} मि.)। नयाँ स्थान राख्ने?
@@ -186,16 +186,16 @@ noBlock	ब्लक छैन
 noBlocks	अझै ब्लक छैन
 noBlocksYet	यो बगैंचामा अझै ब्लक छैन। नक्सामा बनाउनुहोस्।
 noCustomRoles	आफ्नै पद छैन
-noDashMeasure	ड्यासबोर्डमा कुनै नाप छैन
+noDashMeasure	ड्यासबोर्डमा माटोको कुनै विषय छैन
 noDashMeasureHint	सेटिङमा कुनै कुराको "ड्यासबोर्डमा देखाउनुहोस्" खोल्नुहोस्।
 noData	डाटा छैन
 noHistory	अझै इतिहास छैन
 noLogins	यो समयमा कुनै लगइन छैन
-noMeasureItems	अझै नाप्ने कुरा छैन
+noMeasureItems	अहिलेसम्म माटोको विषय छैन
 noMeasureItemsHint	सेटिङमा pH वा EC जस्ता कुरा थप्नुहोस्।
 noMoves	अझै रेकर्ड छैन
 noProblems	खुला समस्या छैन
-noReadings	{s} को अझै नाप छैन
+noReadings	{s} को माटोको रेकर्ड अझै छैन
 noReviews	जाँच्नुपर्ने केही छैन
 noSeasonHint	फल बाँधेको वा टिपेको लेखेपछि सिजन देखिन्छ।
 noSeasonNow	अहिले सिजन छैन
@@ -401,7 +401,7 @@ w_map	नक्सा
 w_season	यो सिजन
 w_problems	खुला समस्या
 w_rank	यो महिनाका उत्कृष्ट कामदार
-w_measure	नाप
+w_measure	माटो
 w_stock	कम स्टक
 w_news	सूचनाहरू
 nf_taskSubmitted	{who} ले {type} पठाउनुभयो
@@ -415,7 +415,7 @@ perm_assign	काम दिने
 perm_review	काम जाँच्ने
 perm_problems	समस्या समाधान
 perm_stock	गोदाम
-perm_measure	नाप
+perm_measure	माटो
 perm_reports	रिपोर्ट
 perm_audit	परिवर्तन र लगइनको रेकर्ड
 perm_settings	सेटिङ
@@ -426,7 +426,7 @@ permd_assign	काम बनाउने र बदल्ने
 permd_review	काम स्वीकृत गर्ने वा फिर्ता पठाउने
 permd_problems	समस्यालाई हेरियो वा समाधान भयो भनी चिन्ह लगाउने
 permd_stock	स्टक आयो र गयो लेख्ने
-permd_measure	नाप थप्ने
+permd_measure	माटोको रेकर्ड थप्नुहोस्
 permd_reports	उत्पादन र श्रेणी हेर्ने
 permd_audit	कसले के बदल्यो र कसले लगइन गर्‍यो हेर्ने
 permd_settings	एपको सेटिङ बदल्ने
@@ -435,14 +435,14 @@ set_sites	बगैंचा र ब्लक
 set_types	कामको टेम्प्लेट
 set_varieties	जातहरू
 set_problems	समस्याका प्रकार
-set_measure	नाप्ने कुराहरू
+set_measure	माटोका विषय
 set_units	गोदामका एकाइ
 setd_general	सिजन, स्थान जाँच र गोदामका नियम।
 setd_sites	तपाईंका बगैंचा र तिनका ब्लक।
 setd_types	हरेक कामका लागि कामदारले के लेख्ने।
 setd_varieties	छान्न मिल्ने डुरियनका जातहरू।
 setd_problems	कामदारले जनाउन सक्ने समस्याका प्रकार।
-setd_measure	हरेक ब्लकमा हातले लिइने नाप।
+setd_measure	हरेक ब्लकमा हातले नापेको माटोको तथ्याङ्क।
 setd_units	गोदामका सामानका एकाइ।
 a_announce	सूचना पोस्ट गर्नुभयो
 a_autoAssign	रूखलाई ब्लकमा राख्नुभयो
@@ -450,7 +450,7 @@ a_blockAdd	ब्लक थप्नुभयो
 a_blockDelete	ब्लक मेटाउनुभयो
 a_blockEdit	ब्लक सम्पादन गर्नुभयो
 a_import	रूख ल्याउनुभयो
-a_measure	नाप सुरक्षित गर्नुभयो
+a_measure	माटोको रेकर्ड सुरक्षित गरियो
 a_pastSeason	पुरानो सिजन {t} भर्नुभयो
 a_permEdit	अनुमति बदल्नुभयो
 a_roleDelete	पद मेटाउनुभयो

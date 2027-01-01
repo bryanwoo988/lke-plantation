@@ -3,7 +3,7 @@ x_param	কী মাপা হয়েছে
 x_value	মান
 x_time	লেখার সময়
 x_long	প্রতি মাপে এক সারি
-x_measure	মাপ
+x_measure	মাটির রেকর্ড
 x_missingLoc	অবস্থান নেই
 x_perTree	প্রতি গাছে মোট
 x_season	মৌসুম
@@ -154,7 +154,7 @@ ask_xUse	{s} ব্যবহার, {d}
 ask_xUseD	প্রতিটি লেখা, আর মাসের মোট
 ask_before	আগের বার
 ask_allOk	সব মাপ স্বাভাবিক সীমায় আছে।
-ask_xMeas	{s} মাপ
+ask_xMeas	{s} মাটির রেকর্ড
 ask_xMeasD	প্রতিটি মাপ: তারিখ, ব্লক, মান, স্বাভাবিক সীমা
 ask_area	আয়তন
 ask_notDrawn	ম্যাপে এখনো আঁকা হয়নি

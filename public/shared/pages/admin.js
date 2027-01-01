@@ -7,7 +7,7 @@
   // a save bar that says "not saved yet" holds back redraws (see App.onData below); every save lets them through again
   const saveSet = patch => { $$('.savebar.ready').forEach(x => x.classList.remove('ready')); return DPStore.set('settings', 'app', patch); };
   const saveS = (patch, what) => saveSet(patch).then(() => { App.audit('settings', what || Object.keys(patch).join(',')); toast(t('saved')); });
-  const TABS = [['general', 'settings'], ['notif', 'bell'], ['sites', 'map'], ['types', 'tasks'], ['varieties', 'leaf'], ['problems', 'bug'], ['measure', 'gauge'], ['units', 'box'], ['words', 'globe']];
+  const TABS = [['general', 'settings'], ['notif', 'bell'], ['sites', 'map'], ['types', 'tasks'], ['varieties', 'leaf'], ['problems', 'bug'], ['measure', 'soil'], ['units', 'box'], ['words', 'globe']];
   const UNIT_BUILTIN = ['bag', 'kg', 'L', 'bottle', 'pack', 'g', 'ml'], STOCK_BUILTIN = ['fertilizer', 'pesticide', 'other'];
   const BUILTIN_KINDS = ['pest', 'disease', 'trunkCrack', 'waterlog', 'fruitDrop', 'other'];
   const WS = {q: '', lang: DP.lang, changed: false, shown: 80, ready: false, focus: null};

@@ -14,7 +14,7 @@
     {id: 'season', icon: 'fruit'},
     {id: 'problems', icon: 'bug'},
     {id: 'rank', icon: 'trophy'},
-    {id: 'measure', icon: 'gauge', wide: true, w: 12},
+    {id: 'measure', icon: 'soil', wide: true, w: 12},
     {id: 'stock', icon: 'box'},
     {id: 'news', icon: 'megaphone'},
   ];
@@ -117,8 +117,8 @@
       // report with many items still fits; tapping a row opens its trend.
       measure() {
         const items = (App.settings.measureItems || []).filter(i => i.onDash);
-        if (!items.length) return empty('gauge', t('noDashMeasure'), t('noDashMeasureHint'));
-        if (!meas.length) return empty('gauge', t('noReadings', {s: App.siteName(site)}));
+        if (!items.length) return empty('soil', t('noDashMeasure'), t('noDashMeasureHint'));
+        if (!meas.length) return empty('soil', t('noReadings', {s: App.siteName(site)}));
         const blocks = App.blocksOf(site), has = new Set(meas.map(r => r.block || ''));
         const places = [...blocks.filter(b => has.has(b.id)).map(b => ({id: b.id, name: b.name})), ...(has.has('') ? [{id: '', name: t('wholeSite')}] : []),
           ...[...has].filter(x => x && !blocks.some(b => b.id === x)).map(x => ({id: x, name: App.blockName(x) || x}))];

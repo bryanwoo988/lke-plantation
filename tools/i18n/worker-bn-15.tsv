@@ -25,7 +25,7 @@ dateToMax	একবারে সর্বোচ্চ {n} দিন
 usageDaysLine	{n} দিন × {q} {u} = {n}টি রেকর্ড, মোট {total} {u}
 usageSavedN	{n}টি রেকর্ড সেভ হয়েছে
 namesPerLang	প্রতিটি ভাষায় নাম
-x_measureImport	মাপ ইমপোর্ট
+x_measureImport	মাটির রেকর্ড আমদানি
 tasksView	দেখান
 viewList	তালিকা
 viewCal	ক্যালেন্ডার

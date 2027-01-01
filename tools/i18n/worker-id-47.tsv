@@ -3,7 +3,7 @@ x_param	Yang diukur
 x_value	Nilai
 x_time	Waktu dicatat
 x_long	Satu baris per pengukuran
-x_measure	Pengukuran
+x_measure	Catatan tanah
 x_missingLoc	Belum ada lokasi
 x_perTree	Total per pohon
 x_season	Musim
@@ -154,7 +154,7 @@ ask_xUse	Pemakaian {s}, {d}
 ask_xUseD	Setiap catatan, dan total tiap bulan
 ask_before	Sebelumnya
 ask_allOk	Semua dalam batas normal.
-ask_xMeas	Pengukuran {s}
+ask_xMeas	Catatan tanah {s}
 ask_xMeasD	Setiap pengukuran: tanggal, blok, nilai, batas normal
 ask_area	Luas
 ask_notDrawn	Belum digambar di peta

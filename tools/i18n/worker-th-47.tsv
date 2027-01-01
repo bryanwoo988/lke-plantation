@@ -3,7 +3,7 @@ x_param	ค่าที่วัด
 x_value	ค่า
 x_time	เวลาที่บันทึก
 x_long	หนึ่งแถวต่อหนึ่งค่า
-x_measure	การวัด
+x_measure	บันทึกดิน
 x_missingLoc	ไม่มีตำแหน่ง
 x_perTree	รวมต่อต้น
 x_season	ฤดู
@@ -154,7 +154,7 @@ ask_xUse	การใช้ {s} {d}
 ask_xUseD	ทุกรายการ และยอดรวมแต่ละเดือน
 ask_before	ครั้งก่อน
 ask_allOk	ทุกค่าอยู่ในเกณฑ์ปกติ
-ask_xMeas	การวัด {s}
+ask_xMeas	บันทึกดิน {s}
 ask_xMeasD	ทุกการวัด: วันที่ แปลง ค่า เกณฑ์ปกติ
 ask_area	พื้นที่
 ask_notDrawn	ยังไม่ได้วาดบนแผนที่

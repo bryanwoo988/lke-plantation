@@ -4,7 +4,7 @@ app_management	កម្មវិធីគ្រប់គ្រង
 acre	អាក្រ
 activeAccount	គណនីកំពុងប្រើ
 addItem	បន្ថែមរបស់
-addMeasureItem	បន្ថែមមុខការវាស់
+addMeasureItem	បន្ថែមធាតុដី
 addNew	បន្ថែមថ្មី…
 addPastSeason	បន្ថែមរដូវមុនៗ
 addPerson	បន្ថែមមនុស្ស
@@ -66,7 +66,7 @@ customize	កែតាមចិត្ត
 days	ថ្ងៃ
 deleteBlockAsk	លុបប្លុក {b}? ដើមនៅដដែល ប៉ុន្តែចេញពីប្លុក។
 deleteItemAsk	លុប {n}? កំណត់ត្រាចាស់នៅដដែល។
-deleteMeasureAsk	លុបមុខការវាស់នេះ?
+deleteMeasureAsk	លុបធាតុដីនេះឬ?
 deleteMoveAsk	លុបកំណត់ត្រាស្តុកនេះ?
 deleteNewsAsk	លុបសេចក្តីប្រកាសនេះ?
 deletePersonAsk	លុប {n}? គាត់នឹងមិនអាចចូលបានទៀតទេ។
@@ -150,7 +150,7 @@ managersAdd	អ្នកគ្រប់គ្រងអាចបន្ថែម�
 managersAddHint	បិទ៖ មានតែគណៈគ្រប់គ្រង និងអ្នកគ្រប់គ្រងកំពូលទេ ដែលបន្ថែមមនុស្សបាន។
 markSeen	សម្គាល់ថាបានឃើញ
 maxNormal	អតិបរមាធម្មតា
-measureLead	ការវាស់ដោយដៃនៅប្លុកនីមួយៗ ដូចជា pH និង EC។
+measureLead	ទិន្នន័យដីដែលវាស់ដោយដៃក្នុងប្លុកនីមួយៗ ដូចជា pH និង EC។
 minNormal	អប្បបរមាធម្មតា
 moveDown	ចុះក្រោម
 moveTreeAsk	ទីនេះឆ្ងាយ {d} ម៉ែត្រពីទីតាំងដែលបានរក្សា (GPS ±{a} ម៉ែត្រ)។ រក្សាទីតាំងថ្មី?
@@ -186,16 +186,16 @@ noBlock	គ្មានប្លុក
 noBlocks	មិនទាន់មានប្លុក
 noBlocksYet	ចម្ការនេះមិនទាន់មានប្លុក។ សូមគូរវាលើផែនទី។
 noCustomRoles	គ្មានតួនាទីផ្ទាល់ខ្លួន
-noDashMeasure	គ្មានការវាស់លើផ្ទាំងសង្ខេប
+noDashMeasure	គ្មានធាតុដីនៅលើផ្ទាំងទិដ្ឋភាពទូទៅ
 noDashMeasureHint	ក្នុងការកំណត់ សូមបើក "បង្ហាញលើផ្ទាំងសង្ខេប" សម្រាប់មុខណាមួយ។
 noData	គ្មានទិន្នន័យ
 noHistory	មិនទាន់មានប្រវត្តិ
 noLogins	គ្មានការចូលក្នុងរយៈពេលនេះ
-noMeasureItems	មិនទាន់មានមុខការវាស់
+noMeasureItems	មិនទាន់មានធាតុដីនៅឡើយ
 noMeasureItemsHint	បន្ថែមមុខដូចជា pH ឬ EC ក្នុងការកំណត់។
 noMoves	មិនទាន់មានកំណត់ត្រាចូលចេញ
 noProblems	គ្មានបញ្ហាដែលមិនទាន់ដោះស្រាយ
-noReadings	មិនទាន់មានការវាស់សម្រាប់ {s}
+noReadings	{s} មិនទាន់មានកំណត់ត្រាដីនៅឡើយ
 noReviews	គ្មានអ្វីត្រូវពិនិត្យ
 noSeasonHint	រដូវនឹងបង្ហាញ ពេលកត់ត្រាការចងផ្លែ ឬបេះផ្លែ។
 noSeasonNow	មិនមានរដូវកំពុងដំណើរការ
@@ -401,7 +401,7 @@ w_map	ផែនទី
 w_season	ទិន្នផលរដូវនេះ
 w_problems	បញ្ហាមិនទាន់ដោះស្រាយ
 w_rank	កម្មករល្អបំផុតខែនេះ
-w_measure	ការវាស់
+w_measure	ដី
 w_stock	ស្តុកតិច
 w_news	សេចក្តីប្រកាស
 nf_taskSubmitted	{who} បានផ្ញើ {type}
@@ -415,7 +415,7 @@ perm_assign	ចែកការងារ
 perm_review	ពិនិត្យការងារ
 perm_problems	ដោះស្រាយបញ្ហា
 perm_stock	ឃ្លាំង
-perm_measure	ការវាស់
+perm_measure	ដី
 perm_reports	របាយការណ៍
 perm_audit	ប្រវត្តិការផ្លាស់ប្តូរ និងការចូល
 perm_settings	ការកំណត់
@@ -426,7 +426,7 @@ permd_assign	បង្កើត និងកែការងារ
 permd_review	អនុម័ត ឬបញ្ជូនការងារត្រឡប់
 permd_problems	សម្គាល់បញ្ហាថាបានឃើញ ឬបានដោះស្រាយ
 permd_stock	កត់ត្រាចូល និងចេញពីឃ្លាំង
-permd_measure	បន្ថែមការវាស់
+permd_measure	បន្ថែមកំណត់ត្រាដី
 permd_reports	មើលទិន្នផល និងចំណាត់ថ្នាក់
 permd_audit	មើលអ្នកណាកែអ្វី និងអ្នកណាចូល
 permd_settings	ប្តូរការកំណត់កម្មវិធី
@@ -435,14 +435,14 @@ set_sites	ចម្ការ និងប្លុក
 set_types	គំរូការងារ
 set_varieties	ពូជ
 set_problems	ប្រភេទបញ្ហា
-set_measure	មុខការវាស់
+set_measure	ធាតុដី
 set_units	ឯកតាឃ្លាំង
 setd_general	រដូវ ការពិនិត្យទីតាំង និងច្បាប់ឃ្លាំង។
 setd_sites	ចម្ការរបស់អ្នក និងប្លុករបស់វា។
 setd_types	អ្វីដែលកម្មករកត់ត្រា សម្រាប់ការងារនីមួយៗ។
 setd_varieties	ពូជធូរេនសម្រាប់ជ្រើសរើស។
 setd_problems	ប្រភេទបញ្ហាដែលកម្មករអាចរាយការណ៍។
-setd_measure	ការវាស់ដោយដៃនៅប្លុកនីមួយៗ។
+setd_measure	ទិន្នន័យដីដែលវាស់ដោយដៃក្នុងប្លុកនីមួយៗ។
 setd_units	ឯកតាសម្រាប់របស់ក្នុងឃ្លាំង។
 a_announce	បានផ្សាយសេចក្តីប្រកាស
 a_autoAssign	បានដាក់ដើមចូលប្លុក
@@ -450,7 +450,7 @@ a_blockAdd	បានបន្ថែមប្លុក
 a_blockDelete	បានលុបប្លុក
 a_blockEdit	បានកែប្លុក
 a_import	បាននាំចូលដើម
-a_measure	បានរក្សាទុកការវាស់
+a_measure	បានរក្សាទុកកំណត់ត្រាដី
 a_pastSeason	បានបំពេញរដូវមុន {t}
 a_permEdit	បានប្តូរសិទ្ធិ
 a_roleDelete	បានលុបតួនាទី
