@@ -147,7 +147,8 @@
     return new Promise(done => {
       let n = 0; const look = () => { const e = target(sel); if (!e) return ++n > 50 ? done(false) : setTimeout(look, 100);
         e.scrollIntoView({block: 'center', inline: 'center', behavior: 'instant'});
-        const el = document.createElement('i'), tag = document.createElement('b'); el.className = 'qa-ring'; tag.className = 'qa-tag'; tag.textContent = t(edit ? 'how_here2' : 'how_here'); el.setAttribute('aria-hidden', 'true');
+        const el = document.createElement('i'), tag = document.createElement('b'); el.className = 'qa-ring'; tag.className = 'qa-tag'; const sw = $(sel), nm = sw && sw.dataset.p && sw.dataset.r ? t('role_' + sw.dataset.r) + ' · ' + t('perm_' + sw.dataset.p) : '';   // on a phone the names of the table have scrolled out of sight
+        tag.textContent = nm || t(edit ? 'how_here2' : 'how_here'); el.setAttribute('aria-hidden', 'true');
         R = {el, tag, gone: 0, at: Date.now()}; R.off = ev => { if (Date.now() - R.at > 400 || ev.type !== 'click') unring(); };
         const put = () => { const x = target(sel); if (!x) { if (++R.gone > 15) unring(); else { el.hidden = tag.hidden = true; } return; } R.gone = 0; if (Date.now() - R.at > 25000) return unring();
           const home = x.closest('dialog[open]') || document.body; if (el.parentNode !== home) home.append(el, tag); el.hidden = tag.hidden = false;
