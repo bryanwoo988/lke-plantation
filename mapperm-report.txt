@@ -1,0 +1,16 @@
+OK  workers phone Super Admin: map allowed
+OK  workers phone Management: map stays
+OK  workers phone manager, nothing set: no map, no map tile: {"nav":false,"dock":"home,tasks,report,problems,more","tile":false,"can":false}
+OK  workers phone manager, nothing set: the map page does not open
+OK  workers phone manager switched on: the map opens: {"nav":false,"dock":"home,tasks,report,problems,more","tile":true,"can":true}
+OK  workers phone worker, nothing set: no map in the bottom bar: home,mine,report,news,more
+OK  workers phone worker, nothing set: the map page does not open
+OK  workers phone worker switched on: map back in the bottom bar: home,mine,report,news,map
+OK  management computer Super Admin: map allowed
+OK  management computer Management: map stays
+OK  management computer manager, nothing set: no map, no map tile: {"nav":false,"dock":"dash,tasks,newtask,more","tile":false,"can":false}
+OK  management computer manager, nothing set: the map page does not open
+OK  management computer manager switched on: the map opens: {"nav":true,"dock":"dash,tasks,newtask,more","tile":true,"can":true}
+BAD management computer 人员 > a worker: only the 地图 switch: true ,map
+OK  management computer 人员 > a manager: 地图 right after 报表: ,people,trees,importTrees,assign,review,problems,stock,reports,map,audit,loginIssues,settings,contact
+RESULT: 1 problem(s)
