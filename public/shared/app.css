@@ -1558,7 +1558,7 @@ div.dbx{padding:0}
 .sendbar .sb-sum[hidden]{display:none}
 .sendbar.ready [data-send]{animation:pop .25s ease-out}
 .savebar{margin-top:4px}.savebar.ready [data-savem]{animation:pop .25s ease-out}.savebar .sb-msg:not(.ok){color:var(--warn, #b26a00)}
-@media (max-width:999px){.sendbar{bottom:calc(var(--dock-h) + var(--safe-b) + 8px);row-gap:6px}.sendbar .row{width:100%}.sendbar [data-send]{flex:1}.sendbar .sb-sum{flex:1 1 100%;font-size:13px;-webkit-line-clamp:1}}
+@media (max-width:999px){.sendbar{bottom:calc(var(--dock-h) + var(--safe-b) + 8px);row-gap:6px}.sendbar .row{width:100%}.sendbar [data-send]{flex:1}.sendbar .sb-sum{flex:1 1 100%;font-size:13px}}
 
 /* 工作 list: garden, work and person filters on one row (phone too); a long name ends with … */
 .frow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 520px;min-width:0;max-width:720px}
