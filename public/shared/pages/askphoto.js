@@ -103,8 +103,9 @@
       if (!g.id) { const ws = Object.values(WORK).reduce((s, re) => s.replace(new RegExp('(?:' + re.source + ')[a-z药藥水枝草]*', 'g'), ' '), flat(g0)); if (ws !== flat(g0)) { const g2 = find(ws, gardens(), noGarden); if (g2.id || g2.near.length) g = g2; if (!o.type) o.type = workOf(g0); } }   // the kind of work typed in the garden's line
       o.site = g.id || ''; o.near = g.near || [];
       o.items = r.items.map(x => { const a = amount(x.amount, x.unit), f = find(x.name.replace(/[\s\-:=]+$/, ''), stock()), it = {n: x.name.replace(/[\s\-:=]+$/, ''), id: f.id || '', near: f.near || [], a: x.amount, n0: a.n == null ? null : r4(a.n), u: a.u}; setItem(it); return it; });
-      const ps = r.items.map(x => perOf(x.per)), all = ps.length && ps[0] && ps.every(p => p === ps[0]) ? ps[0] : '', rd = roundsOf(r.rounds) || Math.max(0, ...r.items.map(x => roundsOf(x.per)));
-      o.per = all || perOf(r.rounds.replace(/[二两兩三四2-9]\s*(轮|輪)/g, '')); if (!o.per) { const some = [...new Set(ps.filter(Boolean))]; if (some.length === 1) o.perSug = some[0]; } if (rd) o.rounds = rd;
+      const ps = r.items.map(x => perOf(x.per)), all = ps.length && ps[0] && ps.every(p => p === ps[0]) ? ps[0] : '', aDay = s => { const n = roundsOf(s); return n > 1 || (n && /天|日|\b(day|hari|sehari)\b/.test(flat(s))) ? n : 0; }, rd = aDay(r.rounds) || aDay(r.per) || Math.max(0, ...r.items.map(x => aDay(x.per)));   // "一轮" says what the amount is for, not how many rounds a day
+     
+      o.per = all || (ps.some(Boolean) ? '' : perOf(r.per)) || perOf(r.rounds.replace(/[二两兩三四2-9]\s*(轮|輪)/g, '')); if (!o.per) { const some = [...new Set(ps.concat(perOf(r.per)).filter(Boolean))]; if (some.length === 1) o.perSug = some[0]; } if (rd) o.rounds = rd;
       return o;
     });
   }
@@ -116,7 +117,7 @@
 
   // ---------- the words of an order ----------
   const D = (d, y) => DP.intl('DateTimeFormat', {...(y ? {year: 'numeric'} : {}), month: 'long', day: 'numeric', timeZone: 'UTC'}).format(new Date(d + 'T12:00:00Z'));
-  const dayText = o => o.days ? runs(o.days).map((r, i) => { const y = !i && (o.noYear || r[0].slice(0, 4) !== DP.today().slice(0, 4)); return r.length > 1 ? t('ask_pTo', {a: D(r[0], y), b: D(r[r.length - 1])}) : D(r[0], y); }).join('、') : o.d || '';
+  const dayText = o => o.days ? runs(o.days).map((r, i) => { const y = !i && (o.noYear || r[0].slice(0, 4) !== DP.today().slice(0, 4)); return r.length > 1 ? t('ask_pTo', {a: D(r[0], y), b: D(r[r.length - 1])}) : D(r[0], y); }).join(DP.lang.startsWith('zh') ? '、' : ', ') : o.d || '';
   const list = l => l.join(DP.lang.startsWith('zh') ? '、' : ', ');
   const num = n => fmt.n(n, 4), iName = it => it.id ? L.itemName(App.stockItems.find(i => i.id === it.id)) : it.n;
   const iUnit = it => { const i = App.stockItems.find(x => x.id === it.id); return i ? i.unit : ''; };
@@ -182,7 +183,7 @@
         + (o.items.length && o.per ? row(esc(t('ask_pAmt')), `<b>${esc(o.per === 'round' ? o.rounds ? t('ask_pRound', {r: o.rounds}) : t('ask_pRound0') : t(o.per === 'day' ? 'ask_pDay' : 'ask_pTotal'))}</b>`) : '') + (R > 1 && mayOrder() ? `<div class="s">${esc(t('ask_pSplit', {n: R}))}</div>` : '') + '</div>'; }).join('');
     const Q = questions(O), B = mayOrder() ? O.flatMap((o, k) => { if (!ready(o) || !(asked || !open(o))) return []; const rs = runs(o.days); return rs.map((r, j) => ({k, j, full: !open(o), done: (o.done || [])[j], lab: (many ? t('ask_pNth', {n: k + 1}) : '') + (rs.length > 1 ? (many ? ' · ' : '') + (r.length > 1 ? t('ask_pTo', {a: D(r[0]), b: D(r[r.length - 1])}) : D(r[0])) : '')})); }) : [];
     return `<div class="qa-c">${body}</div>${Q.length ? `<div class="pq"><b>${esc(t('ask_pAskH', {n: Q.length}))}</b>${Q.length > 1 ? `<ol>${Q.map(q => `<li>${esc(q)}</li>`).join('')}</ol>` : `<p>${esc(Q[0])}</p>`}</div>` : ''}`
-      + B.map((b, n) => b.done ? `<div class="qa-w pdone">${icon('check')}<span>${esc((b.lab ? b.lab + ' · ' : '') + t('ask_pSaved'))}</span></div>` : `<button type="button" class="qa-goto${B.findIndex(x => !x.done) === n ? '' : ' alt'}" data-fill="${i}.${b.k}.${b.j}">${icon('plus')}<span>${esc((b.lab ? b.lab + ' · ' : '') + t(b.full ? 'ask_pOpen' : 'ask_pOpenL'))}</span>${icon('chevR')}</button>`).join('');
+      + B.map((b, n) => b.done ? `<div class="qa-w pdone">${icon('check')}<span>${esc((b.lab ? b.lab + ' · ' : '') + t('ask_pSaved'))}</span></div>` : `<button type="button" class="qa-goto${B.findIndex(x => !x.done) === n ? '' : ' alt'}" data-fill="${i}.${b.k}.${b.j}">${icon('plus')}<span>${b.lab ? `<small>${esc(b.lab)}</small>` : ''}${esc(t(b.full ? 'ask_pOpen' : 'ask_pOpenL'))}</span>${icon('chevR')}</button>`).join('');
   }
   const ready = o => !!(o.days && o.site && o.type), open = o => !ready(o) || o.items.some(x => x.bad || (!x.id && x.near.length)) || (o.items.length > 0 && !o.per) || (o.per === 'round' && !o.rounds);
   // one order as 新工作 takes it. What is not clear stays empty: the page doesn't send a half-filled material

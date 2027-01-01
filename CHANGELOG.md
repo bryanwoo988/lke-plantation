@@ -1,5 +1,12 @@
 # 更新记录
 
+## 1.8.0 — 2027-01-01
+- 「问我」看照片（Bryan 01-01 通话「可以让用户拍照或者从 album 加入照片…让这个 AI 去读」，设计图 19 到 22，21:26 说 Ok）。服务器 op read 只抄字（functions/ask.js READ），日期、园地、物品、单位和要问的问题全部在 pages/askphoto.js 算；回答走 op ask + places，一起打的字走 op fill。一次发送算一题，最多 5 张 JPEG，不存在服务器。
+- 帮我开单（access/askOrder，默认只有超级管理员，也要有 assign）：打开 newtask?fill=…，只填不存。区块和人不填。不清楚的留空，用料编辑器会挡。日期不连着分开开。
+- 新工作：st.mats 用 med.raw()，换园地、日期时填了一半的用料不会不见。
+- 问我清单：ask_photo、ask_order、askOrder 开关；task_rounds 去掉找不到的黄色圈。
+- 测试：askphoto-test.js、ask-test.js、ask-photo.mjs（编的照片，workflow ask-photo.yml 也用真的 Gemini）、ask-box.mjs（Chrome 和 Safari）。
+
 ## 1.7.8 — 2027-01-01
 - 修：一天的单（按计划的日期）如果手机记得整段总量（dp.matsEach），get() 给 total，rowsOf 不乘轮数，用量记录少一半。现在 eachOf(tk, each)：计划一天的单一律 day；editor 的 eff() 跟画面一致；几天的整段总量提早一天做完仍然不乘。测试 tools/shots/roundsday.mjs（先重现再修）。
 

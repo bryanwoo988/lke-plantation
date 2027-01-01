@@ -95,7 +95,7 @@
     ask_newline: () => ({say: [t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'how_newline' : 'how_newlineTouch')]}),
 
     task_add: P('newtask', () => [opens(t('newTask')), fill([t('x_types'), t('site'), t('date'), t('assignees')], t('sendTask'))], ''),
-    task_rounds: P('newtask', () => [opens(t('newTask')), t('how_rounds', {b: B(t('matRounds'))})], '.mrounds'),
+    task_rounds: P('newtask', () => [opens(t('newTask')), t('how_rounds', {b: B(t('matRounds'))})], ''),
     task_backfill: P('newtask', () => [opens(t('newTask')), t('how_past', {b: B(t('backfillBtn'))})], ''),
     task_edit: P('tasks', () => [at(title('tasks')), t('how_findTask'), tap(t('editTask'))], '', {params: {view: 'list', tab: 'all'}}),
     task_cancel: P('tasks', () => [at(title('tasks')), t('how_findTask'), tap(t('cancelTask'))], '', {params: {view: 'list', tab: 'all'}}),
