@@ -664,7 +664,7 @@
     const enough = r => !r || series.some(s => s.pts.filter(p => p.x >= Date.now() - r * 864e5).length >= 2);
     const RG = o.ranges ? RANGES.filter(r => o.ranges.includes(r[0])) : RANGES;
     const st = {range: (tcPref[key] && RG.some(r => r[0] === tcPref[key]) ? tcPref[key] : null) || (o.range && enough(+o.range) ? o.range : null) || (['30', '365'].find(r => enough(+r)) || 'all'), focus: series.length === 1 ? 0 : -1, anim: true, hover: null};
-    const showRanges = span > 8 && all.length > 2;
+    const showRanges = span > 8 && all.length > 2 && RG.length > 1;
     const top = el.querySelector('.tc-top'), plot = el.querySelector('.tc-plot'), leg = el.querySelector('.tc-leg');
     const vis = () => { const r = +(RANGES.find(x => x[0] === st.range) || [0, 0])[1], from = r ? Date.now() - r * 864e5 : -Infinity; return series.map((s, i) => ({...s, i, pts: s.pts.filter(p => p.x >= from)})); };
     function head(hv) {

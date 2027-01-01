@@ -40,6 +40,8 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
     await p.$eval('[data-slot="0"]', e => e.click()); await sleep(500);
     const mn = await p.evaluate(() => [...document.querySelectorAll('.menu [data-id]')].map(x => x.textContent.trim()));
     chk(mn.length === 13 && mn[0] === '全部园地', `${tag} list open: 全部园地 then 12 gardens`, mn.slice(0, 4).join('|'));
+    const ml = await p.evaluate(() => { const m = document.querySelector('.menu').getBoundingClientRect(), b = document.querySelector('[data-slot="0"]').getBoundingClientRect(), sd = document.querySelector('.side'); return {m: Math.round(m.left), b: Math.round(b.left), side: sd ? Math.round(sd.getBoundingClientRect().right) : 0}; });
+    chk(Math.abs(ml.m - ml.b) <= 1 || ml.m === 8, `${tag} list opens at the button's left edge, not over the side menu`, JSON.stringify(ml));
     await p.screenshot({path: pic('1-list-open')});
     await p.$eval('.menu [data-id="DA"]', e => e.click()); await sleep(900);
     // 2. one garden
@@ -54,6 +56,27 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
     await p.$eval('[data-addsite]', e => e.click()); await sleep(500); await p.$eval('.menu [data-id="DC"]', e => e.click()); await sleep(900);
     s = await state(p); k = await pk();
     chk(s.bars === 3 && k.slots.join('|') === '示范园 A|示范园 B|示范园 C' && k.add, `${tag} three gardens chosen: three bars`, JSON.stringify({s, k}));
+    const lg = await p.evaluate(() => ({key: document.querySelectorAll('.mb-key').length, scale: (document.querySelector('.ms-scale') || {}).textContent || ''}));
+    chk(!lg.key && /正常范围/.test(lg.scale) && /超出范围/.test(lg.scale), `${tag} normal range told once, above the bars, with 超出范围`, JSON.stringify(lg));
+    // the period: from which day to which day; the bars follow it
+    await p.$eval('[data-perbtn]', e => e.click()); await sleep(600);
+    await p.evaluate(() => { const d = document.querySelector('dialog[open]'); const f = d.querySelector('[data-f]'), t2 = d.querySelector('[data-t]'); f.value = DP.addDays(DP.today(), -75); t2.value = DP.addDays(DP.today(), -20); });
+    await p.screenshot({path: pic('3b-period-sheet')});
+    await p.$eval('dialog[open] [data-ok]', e => e.click()); await sleep(1000);
+    const pr = await p.evaluate(() => ({txt: document.querySelector('[data-perbtn]').textContent, dates: [...document.querySelectorAll('.mb-v small')].map(x => x.textContent.slice(0, 12)), lead: document.querySelector('.ms-how').textContent, bars: document.querySelectorAll('.mb-row').length}));
+    chk(/至/.test(pr.txt) && pr.bars === 3 && /所选时间/.test(pr.lead), `${tag} period chosen: button shows the dates, bars follow, line says 所选时间`, JSON.stringify(pr));
+    await p.screenshot({path: pic('3c-period-bars')});
+    // the export: the chosen gardens and period filled in
+    if (await p.$('[data-xp]')) {
+      await p.$eval('[data-xp]', e => e.click()); await sleep(900);
+      const xp = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return {on: [...d.querySelectorAll('[data-sites] .chip.on')].map(x => x.textContent.trim()).join('|'), from: d.querySelector('[data-range] [data-f]').value, to: d.querySelector('[data-range] [data-t]').value, fmt: [...d.querySelectorAll('button')].map(x => x.textContent.trim()).filter(x => /Excel|CSV/.test(x)).join('|')}; });
+      const want = await p.evaluate(() => [DP.addDays(DP.today(), -75), DP.addDays(DP.today(), -20)]);
+      chk(xp.on === '示范园 A|示范园 B|示范园 C' && xp.from === want[0] && xp.to === want[1] && /Excel/.test(xp.fmt) && /CSV/.test(xp.fmt), `${tag} 导出资料: the 3 chosen gardens and the period are filled in, Excel and CSV offered`, JSON.stringify(xp));
+      await p.screenshot({path: pic('3d-export')});
+      await p.keyboard.press('Escape'); await sleep(500);
+    } else chk(false, `${tag} 导出资料 button on 比较园地`);
+    await p.$eval('[data-perclr]', e => e.click()); await sleep(800);
+    chk(/全部时间/.test(await p.$eval('[data-perbtn]', e => e.textContent)), `${tag} 全部时间 again`);
     await p.screenshot({path: pic('3-three-gardens')});
     // × takes one out
     await p.$eval('[data-rm="1"]', e => e.click()); await sleep(800); k = await pk(); s = await state(p);
@@ -63,7 +86,13 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
     await p.$eval('[data-v="line"]', e => e.click()); await sleep(1500);
     s = await state(p); chk(s.lines === 1, `${tag} three gardens as lines in one chart`, JSON.stringify(s));
     const lh = await p.evaluate(() => ({rg: [...document.querySelectorAll('.tc-rng button')].map(x => x.textContent.trim()).join('|'), hl: (document.querySelector('.tc-hl') || {}).textContent || ''}));
-    chk(!/7天|30天/.test(lh.rg) && lh.hl === '当月的平均', `${tag} line chart: only 1年 and 全部, big number says it is that month's average`, JSON.stringify(lh));
+    chk(!lh.rg && lh.hl === '当月的平均', `${tag} line chart: no second period switch (the page's period counts), big number says it is that month's average`, JSON.stringify(lh));
+    // the chart answers a mouse or a finger: moving over it shows that point's figure and date
+    const h0 = await p.$eval('.tc-head', e => e.textContent);
+    const pb = await p.$eval('.tc-plot svg', e => { const r = e.getBoundingClientRect(); return {x: r.left + r.width * 0.3, y: r.top + r.height / 2}; });
+    await p.mouse.move(pb.x, pb.y); await sleep(400);
+    const h1 = await p.$eval('.tc-head', e => e.textContent);
+    chk(h1 !== h0, `${tag} line chart: moving over it shows another point's figure and date`, h1.slice(0, 60));
     await p.evaluate(() => { const c = document.querySelector('.ms-cmp'); if (c) c.scrollIntoView({block: 'start'}); window.scrollBy(0, -150); }); await sleep(500);
     await p.screenshot({path: pic('4-lines-three')});
     // 5. all gardens as lines: 全部园地 in the first list
@@ -107,8 +136,8 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
     await p.screenshot({path: pic('8-few-readings')});
     // 9. 设定: the tab is 土壤项目 with the soil icon
     await p.evaluate(() => App.go('settings', {tab: 'measure'})); await sleep(1500);
-    const stt = await p.evaluate(() => ({tab: ((document.querySelector('.snav [data-t="measure"]') || {}).textContent || '').trim(), h: ((document.querySelector('.sec-h h2') || {}).textContent || ''), add: ((document.querySelector('[data-addm]') || {}).textContent || '').trim(), any: /测量/.test(document.body.innerText)}));
-    chk(stt.tab === '土壤项目' && stt.h === '土壤项目' && stt.add === '新增土壤项目' && !stt.any, `${tag} 设定 tab says 土壤项目, button 新增土壤项目, no 测量 on the page`, JSON.stringify(stt));
+    const stt = await p.evaluate(() => ({tab: ((document.querySelector('.snav [data-t="measure"]') || {}).textContent || '').trim(), h: ((document.querySelector('.sec-h h2') || {}).textContent || ''), add: ((document.querySelector('[data-addm]') || {}).textContent || '').trim(), lbl: ((document.querySelector('.mitem .field span') || {}).textContent || '').trim(), any: /测量/.test(document.body.innerText)}));
+    chk(stt.tab === '土壤项目' && stt.h === '土壤项目' && stt.add === '新增土壤项目' && stt.lbl === '项目名称' && !stt.any, `${tag} 设定 tab says 土壤项目, button 新增土壤项目, no 测量 on the page`, JSON.stringify(stt));
     await p.evaluate(() => { const b = document.querySelector('.snav [data-t="measure"]'); if (b) b.scrollIntoView({block: 'nearest', inline: 'center'}); }); await sleep(300);
     await p.screenshot({path: pic('9-settings')});
   } catch (e) { bad++; rep.push(`BAD ${tag} script stopped: ${e.message.slice(0, 200)}`); }

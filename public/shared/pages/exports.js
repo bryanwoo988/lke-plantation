@@ -53,7 +53,7 @@
     return {get: () => sel.size ? items.filter(i => sel.has(i.v)).map(i => i.v) : items.map(i => i.v), all: () => !sel.size, picked: () => [...sel]};
   }
   // date range with quick picks
-  function range(box, preset = '30') {
+  function range(box, preset = '30', val = null) {
     const quick = [['30', 'tc_r30'], ['year', 'x_thisYear'], ['last', 'x_lastYear'], ['all', 'tc_all']];
     box.innerHTML = `<div class="chips wrap" data-q>${quick.map(([k, l]) => `<button type="button" class="chip sm" data-k="${k}">${esc(t(l))}</button>`).join('')}</div>
       <div class="drange"><label class="field"><span>${esc(t('x_from'))}</span><input type="date" data-f max="${DP.today()}"></label><label class="field"><span>${esc(t('x_to'))}</span><input type="date" data-t max="${DP.today()}"></label></div>`;
@@ -69,6 +69,7 @@
     $('[data-q]', box).onclick = e => { const b = e.target.closest('[data-k]'); if (b) set(b.dataset.k); };
     [f, to].forEach(i => i.onchange = () => $$('[data-k]', box).forEach(b => b.classList.remove('on')));
     set(preset);
+    if (val && (val.from || val.to)) { f.value = val.from || ''; to.value = val.to || ''; $$('[data-k]', box).forEach(b => b.classList.remove('on')); }
     return {get: () => { let a = f.value || '', b = to.value || ''; if (a && b && a > b) [a, b] = [b, a]; return {from: a, to: b}; }};
   }
   X.ui = {multi, range, field: (...a) => field(...a), siteItems: () => siteItems()};   // for an export written elsewhere (pages/weather.js)
@@ -143,9 +144,9 @@
   // ---------- measurements ----------
   X.measure = (pre = {}) => X.open({title: t('x_measure'), lead: t('x_measureD'),
     body: field(t('sites'), '<div data-sites></div>') + field(t('x_params'), '<div data-items></div>') + field(t('x_dates'), '<div data-range></div>'),
-    init: s => ({sites: multi(s.q('[data-sites]'), siteItems(), pre.site ? [pre.site] : []),
+    init: s => ({sites: multi(s.q('[data-sites]'), siteItems(), pre.sites || (pre.site ? [pre.site] : [])),
       items: multi(s.q('[data-items]'), (App.settings.measureItems || []).map(i => ({v: i.id, label: i.name + (i.unit ? ` (${i.unit})` : '')}))),
-      range: range(s.q('[data-range]'), 'year')}),
+      range: pre.fixed ? range(s.q('[data-range]'), 'all', {from: pre.from, to: pre.to}) : range(s.q('[data-range]'), 'year')}),
     async run(c, format) {
       const items = (App.settings.measureItems || []).filter(i => c.items.get().includes(i.id)), {from, to} = c.range.get();
       let list = [];

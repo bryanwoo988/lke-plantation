@@ -2388,3 +2388,8 @@ dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!i
   .mb-row{grid-template-columns:1fr auto;grid-template-areas:'n v' 't t';row-gap:6px}
   .mb-n{grid-area:n}.mb-v{grid-area:v}.mb-track{grid-area:t}
 }
+.ms-period{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.ms-perbtn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;max-width:100%}
+.ms-perbtn.on{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.ms-perbtn>svg{width:18px;height:18px;color:var(--accent);flex:none}.ms-perbtn>svg:last-child{width:16px;height:16px;color:var(--ink-3)}
+.ms-perbtn span{display:flex;flex-direction:column;line-height:1.2;min-width:0}.ms-perbtn small{font-size:11.5px;color:var(--ink-3);font-weight:700}.ms-perbtn b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

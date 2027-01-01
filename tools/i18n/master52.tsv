@@ -1,6 +1,6 @@
 ms_cmp	Compare gardens	比较园地	Banding tapak
 ms_one	One garden	一个园地	Satu tapak
-ms_barLead	One bar per garden: the average of each block's latest reading. Tap a garden to see its blocks.	每个园地一条：各区块最新一次的平均。点园地可以看每个区块。	Satu bar bagi setiap tapak: purata bacaan terkini setiap blok. Tekan tapak untuk melihat bloknya.
+ms_barLead	One bar per garden: the average of each block's latest reading in the chosen period. Tap a garden to see its blocks.	每个园地一条：各区块在所选时间里最新一次的平均。点园地可以看每个区块。	Satu bar bagi setiap tapak: purata bacaan terkini setiap blok dalam tempoh yang dipilih. Tekan tapak untuk melihat bloknya.
 ms_lineLead	One line per garden: the average of each month. Tap a garden to see its blocks.	每个园地一条线：每个月的平均。点园地可以看每个区块。	Satu garis bagi setiap tapak: purata setiap bulan. Tekan tapak untuk melihat bloknya.
 ms_blocksAvg	{d} · average of {n} of {m} blocks	{d} · {m} 个区块中 {n} 个的平均	{d} · purata {n} daripada {m} blok
 ms_noRec	No readings yet	还没有记录	Belum ada bacaan
@@ -11,3 +11,10 @@ ms_monthAvgTag	Average for that month	当月的平均	Purata bulan itu
 ms_addSite	Add a garden	加一个园地	Tambah satu tapak
 ms_pickSite	Choose a garden	选一个园地	Pilih satu tapak
 ms_removeSite	Take this garden out	拿掉这个园地	Keluarkan tapak ini
+ms_period	Period	时间段	Tempoh
+ms_allTime	All time	全部时间	Semua masa
+ms_periodFT	{a} to {b}	{a} 至 {b}	{a} hingga {b}
+ms_since	From {a}	{a} 起	Dari {a}
+ms_until	Until {b}	到 {b} 为止	Hingga {b}
+ms_noRecPer	No readings in this period	这段时间没有记录	Tiada bacaan dalam tempoh ini
+soilItemName	Item name	项目名称	Nama item
