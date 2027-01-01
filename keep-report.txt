@@ -1,0 +1,28 @@
+OK  workers phone a demo task to talk under: tk_demo_14
+OK  workers phone 工作对话: the 90-day line: 聊天里的视频满 90 天会自动删除，这是超级管理员的设定。要留的，长按视频按「保留」。
+OK  workers phone the line says nothing about photos or voice
+NOTE workers phone events on holding the video: pointerdown:I mousedown:I pointerup:I menu: 👍|❤️|😂|😮|🙏|✅|谁看过|保留|删除
+NOTE workers phone holding the time line: 👍|❤️|😂|😮|🙏|✅|谁看过|保留|删除
+OK  workers phone hold the video: 保留 in the menu: 👍|❤️|😂|😮|🙏|✅|谁看过|保留|删除
+OK  workers phone the message shows 已保留: 已保留
+OK  workers phone a kept video: the Super Admin sees 取消保留: 👍|❤️|😂|😮|🙏|✅|谁看过|取消保留|删除
+OK  workers phone keep the 95-day-old video
+OK  workers phone undo on a video past 90 days warns first: 这个视频已经满 90 天。取消保留后，今晚就会被删除，删了拿不回来。要取消保留吗？
+      保留取消保留
+OK  workers phone after pressing no on the warning it stays kept
+OK  workers phone the typing box is still on the screen: ok
+OK  management computer a demo task to talk under: tk_demo_14
+OK  management computer 工作对话: the 90-day line: 聊天里的视频满 90 天会自动删除，这是超级管理员的设定。要留的，长按视频按「保留」。
+OK  management computer the line says nothing about photos or voice
+NOTE management computer events on holding the video: pointerdown:I mousedown:I pointerup:I menu: 👍|❤️|😂|😮|🙏|✅|谁看过|保留|删除
+NOTE management computer holding the time line: 👍|❤️|😂|😮|🙏|✅|谁看过|保留|删除
+OK  management computer hold the video: 保留 in the menu: 👍|❤️|😂|😮|🙏|✅|谁看过|保留|删除
+OK  management computer the message shows 已保留: 已保留
+OK  management computer a kept video: the Super Admin sees 取消保留: 👍|❤️|😂|😮|🙏|✅|谁看过|取消保留|删除
+OK  management computer keep the 95-day-old video
+OK  management computer undo on a video past 90 days warns first: 这个视频已经满 90 天。取消保留后，今晚就会被删除，删了拿不回来。要取消保留吗？
+      保留取消保留
+OK  management computer after pressing no on the warning it stays kept
+OK  management computer the typing box is still on the screen: ok
+OK  workers phone 私聊: the 90-day line: 聊天里的视频满 90 天会自动删除，这是超级管理员的设定。要留的，长按视频按「保留」。
+RESULT: all checks passed

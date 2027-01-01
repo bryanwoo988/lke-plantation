@@ -1,0 +1,30 @@
+OK  management computer 设定 > 土壤记录: 看和填, 更改, 删除 person by person, with the 10-minute switch: {"tab":"土壤记录","h":"土壤记录","cols":["看和填","更改","删除"],"own":true,"sw":30}
+OK  management computer roles table: no 土壤 row (one place decides): 人员|角色权限|树和区块|导入树资料|派工作|审核工作|处理问题|仓库|报表|改动和登录记录|登录问题|设定|联络工人
+OK  management computer switched on: 土壤 in the menu: {"menu":1,"text":true,"page":"dash","tile":false,"card":true}
+OK  management computer switched off: no 土壤 in the menu, tiles or dashboard: {"menu":0,"text":false,"page":"dash","tile":false,"card":false}
+OK  management computer switched off: 更多 has no 土壤
+OK  management computer switched off: a direct link to 土壤 goes home: dash
+OK  management computer switched off: the map opens without soil readings (page errors would count)
+OK  management computer switched on again: 土壤 opens: measure
+OK  management computer without 更改 and 删除: someone else's reading is look-only: {"save":false,"del":false,"locked":true,"note":"你可以看这笔记录，但不能改。"}
+OK  management computer own reading filled in a minute ago can still be changed: {"save":true}
+OK  management phone 设定 > 土壤记录: 看和填, 更改, 删除 person by person, with the 10-minute switch: {"tab":"土壤记录","h":"土壤记录","cols":["看和填","更改","删除"],"own":true,"sw":30}
+OK  management phone roles table: no 土壤 row (one place decides): 人员|角色权限|树和区块|导入树资料|派工作|审核工作|处理问题|仓库|报表|改动和登录记录|登录问题|设定|联络工人
+OK  management phone switched on: 土壤 in the menu: {"menu":1,"text":true,"page":"dash","tile":false,"card":true}
+OK  management phone switched off: no 土壤 in the menu, tiles or dashboard: {"menu":0,"text":false,"page":"dash","tile":false,"card":false}
+OK  management phone switched off: 更多 has no 土壤
+OK  management phone switched off: a direct link to 土壤 goes home: dash
+OK  management phone switched off: the map opens without soil readings (page errors would count)
+OK  management phone switched on again: 土壤 opens: measure
+OK  management phone without 更改 and 删除: someone else's reading is look-only: {"save":false,"del":false,"locked":true,"note":"你可以看这笔记录，但不能改。"}
+OK  management phone own reading filled in a minute ago can still be changed: {"save":true}
+OK  workers phone switched on: 土壤 in the menu and a home tile: {"menu":1,"text":true,"page":"home","tile":true,"card":false}
+OK  workers phone switched on: 土壤 tile on the home page: {"menu":1,"text":true,"page":"home","tile":true,"card":false}
+OK  workers phone switched off: no 土壤 in the menu, tiles or dashboard: {"menu":0,"text":false,"page":"home","tile":false,"card":false}
+OK  workers phone switched off: 更多 has no 土壤
+OK  workers phone switched off: a direct link to 土壤 goes home: home
+OK  workers phone switched off: the map opens without soil readings (page errors would count)
+OK  workers phone switched on again: 土壤 opens: measure
+OK  workers phone without 更改 and 删除: someone else's reading is look-only: {"save":false,"del":false,"locked":true,"note":"你可以看这笔记录，但不能改。"}
+OK  workers phone own reading filled in a minute ago can still be changed: {"save":true}
+RESULT: all checks passed

@@ -1,0 +1,82 @@
+OK  management computer nothing added yet: one list says 全部园地, all 12 gardens as bars, 7 without readings say so: {"s":{"title":"土壤","bars":12,"none":7,"lines":0,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["全部园地"],"add":false,"chips":0}}
+OK  management computer menu: 土壤 right under 天气: 总览|天气|土壤|工作|问题
+OK  management computer every bar row has the same track; the line says what the band is and where bars start: {"l":1,"w":1,"band":1,"scale":"浅绿色是正常范围 5.5–6.5超出范围横条从 4.9 开始画，不是从 0 开始"}
+OK  management computer list open: 全部园地 then 12 gardens: 全部园地|示范园 A|示范园 B|示范园 C
+OK  management computer list opens at the button's left edge, not over the side menu: {"m":285,"b":285,"side":252}
+OK  management computer one garden chosen: one bar, 「加一个园地」 shown: {"s":{"title":"土壤","bars":1,"none":0,"lines":0,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["示范园 A"],"add":true,"chips":0}}
+OK  management computer second list: 示范园 A and 全部园地 not offered: 11 示范园 B|示范园 C|示范园 D
+OK  management computer three gardens chosen: three bars: {"s":{"title":"土壤","bars":3,"none":0,"lines":0,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["示范园 A","示范园 B","示范园 C"],"add":true,"chips":0}}
+OK  management computer normal range told once, above the bars, with 超出范围: {"key":0,"scale":"浅绿色是正常范围 5.5–6.5超出范围横条从 4.9 开始画，不是从 0 开始"}
+OK  management computer period chosen: button shows the dates, bars follow, line says 所选时间: {"txt":"时间段2026年10月18日 至 2026年12月12日","dates":["2026年11月29日 ","2026年12月2日 ·","2026年11月29日 "],"lead":"每个园地一条：各区块在所选时间里最新一次的平均。点园地可以看每个区块。","bars":3}
+OK  management computer 导出资料: the 3 chosen gardens and the period are filled in, Excel and CSV offered: {"on":"示范园 A|示范园 B|示范园 C","from":"2026-10-18","to":"2026-12-12","fmt":"Excel (.xlsx)|CSV"}
+OK  management computer 全部时间 again
+OK  management computer × takes 示范园 B out: {"slots":["示范园 A","示范园 C"],"add":true,"chips":0}
+OK  management computer three gardens as lines in one chart: {"title":"土壤","bars":0,"none":0,"lines":1,"menu":["总览","天气","土壤","工作","问题"]}
+OK  management computer line chart: no second period switch (the page's period counts), big number says it is that month's average: {"rg":"","hl":"当月的平均"}
+OK  management computer line chart: moving over it shows another point's figure and date: 6.08▲ 0.05 比上次
+        正常2026年7月31日 · 示范园 A当月的平均
+OK  management computer 全部园地 again: one small chart per garden with readings (5): {"s":{"title":"土壤","bars":0,"none":0,"lines":5,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["全部园地"],"add":false,"chips":0}}
+OK  management computer tap a garden: one-garden page with its blocks: {"block":true,"mode":"一个园地"}
+OK  management computer 8 soil items with long names: all in the switch, nothing runs off the card: {"items":8,"over":false}
+OK  management computer an added item (钾含量) as bars: {"title":"土壤","bars":12,"none":12,"lines":0,"menu":["总览","天气","土壤","工作","问题"]}
+OK  management computer an added item with no readings yet: line view says 还没有记录: {"lines":0,"empty":"还没有记录"}
+OK  management computer 新增记录 form has a box for each of the 8 items: 8
+OK  management computer one-garden page: a chart card for each of the 8 items: 8
+OK  management computer almost no readings: one garden with a figure and its date, 11 say no readings: {"title":"土壤","bars":12,"none":11,"lines":0,"menu":["总览","天气","土壤","工作","问题"]}
+OK  management computer 设定 tab says 土壤项目, button 新增土壤项目, no 测量 on the page: {"tab":"土壤项目","h":"土壤项目","add":"新增土壤项目","lbl":"项目名称","any":false}
+OK  management phone nothing added yet: one list says 全部园地, all 12 gardens as bars, 7 without readings say so: {"s":{"title":"土壤","bars":12,"none":7,"lines":0,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["全部园地"],"add":false,"chips":0}}
+OK  management phone every bar row has the same track; the line says what the band is and where bars start: {"l":1,"w":1,"band":1,"scale":"浅绿色是正常范围 5.5–6.5超出范围横条从 4.9 开始画，不是从 0 开始"}
+OK  management phone list open: 全部园地 then 12 gardens: 全部园地|示范园 A|示范园 B|示范园 C
+OK  management phone list opens at the button's left edge, not over the side menu: {"m":19,"b":19,"side":0}
+OK  management phone one garden chosen: one bar, 「加一个园地」 shown: {"s":{"title":"土壤","bars":1,"none":0,"lines":0,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["示范园 A"],"add":true,"chips":0}}
+OK  management phone second list: 示范园 A and 全部园地 not offered: 11 示范园 B|示范园 C|示范园 D
+OK  management phone three gardens chosen: three bars: {"s":{"title":"土壤","bars":3,"none":0,"lines":0,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["示范园 A","示范园 B","示范园 C"],"add":true,"chips":0}}
+OK  management phone normal range told once, above the bars, with 超出范围: {"key":0,"scale":"浅绿色是正常范围 5.5–6.5超出范围横条从 4.9 开始画，不是从 0 开始"}
+OK  management phone period chosen: button shows the dates, bars follow, line says 所选时间: {"txt":"时间段2026年10月18日 至 2026年12月12日","dates":["2026年11月29日 ","2026年12月2日 ·","2026年11月29日 "],"lead":"每个园地一条：各区块在所选时间里最新一次的平均。点园地可以看每个区块。","bars":3}
+OK  management phone 导出资料: the 3 chosen gardens and the period are filled in, Excel and CSV offered: {"on":"示范园 A|示范园 B|示范园 C","from":"2026-10-18","to":"2026-12-12","fmt":"Excel (.xlsx)|CSV"}
+OK  management phone 全部时间 again
+OK  management phone × takes 示范园 B out: {"slots":["示范园 A","示范园 C"],"add":true,"chips":0}
+OK  management phone three gardens as lines in one chart: {"title":"土壤","bars":0,"none":0,"lines":1,"menu":["总览","天气","土壤","工作","问题"]}
+OK  management phone line chart: no second period switch (the page's period counts), big number says it is that month's average: {"rg":"","hl":"当月的平均"}
+OK  management phone line chart: moving over it shows another point's figure and date: 6.08▲ 0.05 比上次
+        正常2026年7月31日 · 示范园 A当月的平均
+OK  management phone 全部园地 again: one small chart per garden with readings (5): {"s":{"title":"土壤","bars":0,"none":0,"lines":5,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["全部园地"],"add":false,"chips":0}}
+OK  management phone tap a garden: one-garden page with its blocks: {"block":true,"mode":"一个园地"}
+OK  management phone 8 soil items with long names: all in the switch, nothing runs off the card: {"items":8,"over":false}
+OK  management phone an added item (钾含量) as bars: {"title":"土壤","bars":12,"none":12,"lines":0,"menu":["总览","天气","土壤","工作","问题"]}
+OK  management phone an added item with no readings yet: line view says 还没有记录: {"lines":0,"empty":"还没有记录"}
+OK  management phone 新增记录 form has a box for each of the 8 items: 8
+OK  management phone one-garden page: a chart card for each of the 8 items: 8
+OK  management phone almost no readings: one garden with a figure and its date, 11 say no readings: {"title":"土壤","bars":12,"none":11,"lines":0,"menu":["总览","天气","土壤","工作","问题"]}
+OK  management phone 设定 tab says 土壤项目, button 新增土壤项目, no 测量 on the page: {"tab":"土壤项目","h":"土壤项目","add":"新增土壤项目","lbl":"项目名称","any":false}
+OK  management ipad nothing added yet: one list says 全部园地, all 12 gardens as bars, 7 without readings say so: {"s":{"title":"土壤","bars":12,"none":7,"lines":0,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["全部园地"],"add":false,"chips":0}}
+OK  management ipad every bar row has the same track; the line says what the band is and where bars start: {"l":1,"w":1,"band":1,"scale":"浅绿色是正常范围 5.5–6.5超出范围横条从 4.74 开始画，不是从 0 开始"}
+OK  management ipad list open: 全部园地 then 12 gardens: 全部园地|示范园 A|示范园 B|示范园 C
+OK  management ipad list opens at the button's left edge, not over the side menu: {"m":19,"b":19,"side":0}
+OK  management ipad one garden chosen: one bar, 「加一个园地」 shown: {"s":{"title":"土壤","bars":1,"none":0,"lines":0,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["示范园 A"],"add":true,"chips":0}}
+OK  management ipad second list: 示范园 A and 全部园地 not offered: 11 示范园 B|示范园 C|示范园 D
+OK  management ipad three gardens chosen: three bars: {"s":{"title":"土壤","bars":3,"none":0,"lines":0,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["示范园 A","示范园 B","示范园 C"],"add":true,"chips":0}}
+OK  management ipad normal range told once, above the bars, with 超出范围: {"key":0,"scale":"浅绿色是正常范围 5.5–6.5超出范围横条从 4.9 开始画，不是从 0 开始"}
+OK  management ipad period chosen: button shows the dates, bars follow, line says 所选时间: {"txt":"时间段2026年10月18日 至 2026年12月12日","dates":["2026年11月29日 ","2026年12月2日 ·","2026年11月29日 "],"lead":"每个园地一条：各区块在所选时间里最新一次的平均。点园地可以看每个区块。","bars":3}
+OK  management ipad 导出资料: the 3 chosen gardens and the period are filled in, Excel and CSV offered: {"on":"示范园 A|示范园 B|示范园 C","from":"2026-10-18","to":"2026-12-12","fmt":"Excel (.xlsx)|CSV"}
+OK  management ipad 全部时间 again
+OK  management ipad × takes 示范园 B out: {"slots":["示范园 A","示范园 C"],"add":true,"chips":0}
+OK  management ipad three gardens as lines in one chart: {"title":"土壤","bars":0,"none":0,"lines":1,"menu":["总览","天气","土壤","工作","问题"]}
+OK  management ipad line chart: no second period switch (the page's period counts), big number says it is that month's average: {"rg":"","hl":"当月的平均"}
+OK  management ipad line chart: moving over it shows another point's figure and date: 6.08▲ 0.05 比上次
+        正常2026年7月31日 · 示范园 A当月的平均
+OK  management ipad 全部园地 again: one small chart per garden with readings (5): {"s":{"title":"土壤","bars":0,"none":0,"lines":5,"menu":["总览","天气","土壤","工作","问题"]},"k":{"slots":["全部园地"],"add":false,"chips":0}}
+OK  management ipad tap a garden: one-garden page with its blocks: {"block":true,"mode":"一个园地"}
+OK  management ipad 8 soil items with long names: all in the switch, nothing runs off the card: {"items":8,"over":false}
+OK  management ipad an added item (钾含量) as bars: {"title":"土壤","bars":12,"none":12,"lines":0,"menu":["总览","天气","土壤","工作","问题"]}
+OK  management ipad an added item with no readings yet: line view says 还没有记录: {"lines":0,"empty":"还没有记录"}
+OK  management ipad 新增记录 form has a box for each of the 8 items: 8
+OK  management ipad one-garden page: a chart card for each of the 8 items: 8
+OK  management ipad almost no readings: one garden with a figure and its date, 11 say no readings: {"title":"土壤","bars":12,"none":11,"lines":0,"menu":["总览","天气","土壤","工作","问题"]}
+OK  management ipad 设定 tab says 土壤项目, button 新增土壤项目, no 测量 on the page: {"tab":"土壤项目","h":"土壤项目","add":"新增土壤项目","lbl":"项目名称","any":false}
+OK  management phone menu: 更多 shows 土壤, no 测量
+OK  management phone menu: 土壤 in 报表 right after 天气: 树:树,缺位置的树,导入树资料 / 工作:任务模板,问题,审核 / 报表:天气,土壤,产量,绑果对收成,排名,导出资料 / 管理:用量记录,公告,人员,角色权限,登录记录,登录问题,改动记录,用语与翻译,设定
+OK  workers phone menu: home tile says 土壤: 土壤
+OK  workers phone menu: 更多 shows 土壤, no 测量
+OK  workers phone menu: 土壤 in 报表: 树:地图 / 工作:我的记录,我的工人 / 报表:土壤,产量,排名 / 管理:用量记录,公告
+RESULT: all checks passed
