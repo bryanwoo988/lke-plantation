@@ -25,6 +25,29 @@
     document.addEventListener('focusin', e => { if (typing(e.target)) { clearTimeout(tm); document.body.classList.add('typing'); watch(); } }, true);
     document.addEventListener('focusout', () => { clearTimeout(tm); tm = setTimeout(() => { if (!typing(document.activeElement)) show(); }, 350); }, true);
   })();
+  // iPhone home-screen app (Bryan 01-01, screen recording): after the app had been open a while, the bottom bar and the top
+  // bar slid up with the page, and pulling down refreshed while the page looked scrolled; closing the app cured it. That is
+  // what the phone does when the part you see (visualViewport) moves inside a taller page frame: fixed and sticky bars stay
+  // on the frame. So whenever the part you see is not where the frame is, the two bars are moved onto the part you see.
+  // Nothing changes while they agree, which is the normal case, or while typing (the bar is hidden then).
+  (() => {
+    const vv = window.visualViewport; if (!vv) return;
+    let raf = 0;
+    const fix = () => {
+      raf = 0;
+      const dk = document.querySelector('.dock'), tp = document.querySelector('.main > .top');
+      const off = Math.round(vv.offsetTop), dBot = Math.round(vv.offsetTop + vv.height - innerHeight);
+      const bad = vv.scale <= 1.01 && !document.body.classList.contains('typing') && (off > 3 || dBot < -3);
+      document.body.classList.toggle('vvfix', bad);
+      if (dk) dk.style.transform = bad && dBot ? `translateY(${dBot}px)` : '';
+      if (tp) tp.style.transform = bad && off > 0 ? `translateY(${off}px)` : '';
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(fix); };
+    App.vvFix = ask;
+    vv.addEventListener('scroll', ask); vv.addEventListener('resize', ask);
+    addEventListener('scroll', ask, {passive: true}); addEventListener('resize', ask); addEventListener('pageshow', ask); addEventListener('orientationchange', ask);
+    document.addEventListener('visibilitychange', ask); document.addEventListener('focusout', () => setTimeout(ask, 400), true);
+  })();
   // A dropdown that is open while new data arrives: the page drew its part again, the <select> was replaced and the
   // phone's picker closed by itself (and a menu lost its button). So while a dropdown or a menu is open, what the
   // database sends waits; it is passed on as soon as a choice is made or the dropdown is closed (at most 20 s).
@@ -722,7 +745,7 @@
       || !(t instanceof Element) || !t.closest('.main') || t.closest('.leaflet-container,textarea,[data-nopull],.content.full') || scrolledUp(t);
     const draw = () => { el.style.setProperty('--p', d.toFixed(1)); el.classList.toggle('go', d >= GO); };
     const hide = () => { on = false; d = 0; el.classList.remove('show', 'go'); el.style.removeProperty('--p'); };
-    addEventListener('touchstart', e => { y0 = null; if (held || e.touches.length !== 1 || scrollY > 0 || blocked(e.target)) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, {passive: true});
+    addEventListener('touchstart', e => { y0 = null; if (held || e.touches.length !== 1 || scrollY > 0 || (window.visualViewport && visualViewport.offsetTop > 3) || blocked(e.target)) return; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, {passive: true});
     addEventListener('touchmove', e => {
       if (y0 == null) return;
       const p = e.touches[0], dy = p.clientY - y0, dx = p.clientX - x0;
@@ -777,7 +800,7 @@
       const go = async () => {
         if (DP.demo && window.DPDemo) await DPDemo.seedIfEmpty(u);
         startData(() => {
-          buildShell(); render(); DP.splashDone();
+          buildShell(); render(); DP.splashDone(); App.vvFix && App.vvFix();
           // the counts on the menu (my work, work to check, open problems) follow the data on every page, not only on the
           // first page; started once the person's sites are known (stopped with the rest of the data at logout)
           if (App.cfg.name === 'workers' && App.badgeWatch) unsubs.push(...App.badgeWatch());
