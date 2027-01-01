@@ -32,9 +32,7 @@
   // Nothing changes while they agree, which is the normal case, or while typing (the bar is hidden then).
   (() => {
     const vv = window.visualViewport; if (!vv) return;
-    let raf = 0;
     const fix = () => {
-      raf = 0;
       const dk = document.querySelector('.dock'), tp = document.querySelector('.main > .top');
       const off = Math.round(vv.offsetTop), dBot = Math.round(vv.offsetTop + vv.height - innerHeight);
       const bad = vv.scale <= 1.01 && !document.body.classList.contains('typing') && (off > 3 || dBot < -3);
@@ -42,7 +40,7 @@
       if (dk) dk.style.transform = bad && dBot ? `translateY(${dBot}px)` : '';
       if (tp) tp.style.transform = bad && off > 0 ? `translateY(${off}px)` : '';
     };
-    const ask = () => { if (!raf) raf = requestAnimationFrame(fix); };
+    const ask = () => fix();   // cheap (a few reads), and it must not wait for a frame that a phone in the background never draws
     App.vvFix = ask;
     vv.addEventListener('scroll', ask); vv.addEventListener('resize', ask);
     addEventListener('scroll', ask, {passive: true}); addEventListener('resize', ask); addEventListener('pageshow', ask); addEventListener('orientationchange', ask);
