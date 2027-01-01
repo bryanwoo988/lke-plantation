@@ -93,6 +93,8 @@ DP.words("vi", {
 "ask_blankVar": "Chưa điền giống",
 "ask_cGuess": "Tôi không đoán. Tôi chỉ trả lời theo những gì có trong hệ thống.",
 "ask_cHello": "Xin chào! Hãy hỏi tôi về thời tiết, sản lượng, công việc hoặc cây.",
+"ask_cNoHow": "Tôi không tìm thấy chức năng nào phù hợp. Bạn có thể hỏi lại theo cách khác, hoặc hỏi Quản trị chính.",
+"ask_cNoHowSuper": "Tôi không tìm thấy chức năng nào phù hợp. Bạn có thể hỏi lại theo cách khác.",
 "ask_cNone": "Hệ thống không ghi điều này nên tôi không trả lời được.",
 "ask_cOut": "Điều này không có trong hệ thống. Tôi chỉ biết những gì có ở đây.",
 "ask_cPriv": "Đây là thông tin riêng nên không thể hiện ở đây.",

@@ -6,7 +6,8 @@ Bryan's rule (2027-01-01): 「只要有新功能或者功能有 update，你都�
 Do it in the same release as the feature, for both apps, also when only a button, a step, a name or a permission changes.
 
 「问我」 answers "how do I…" from a list that we write. The AI only picks the topic; the steps, the button and who may are ours.
-A feature that is not in the list can't be taught, and a changed one is taught wrongly.
+A feature that is not in the list can't be taught (「问我」 then says that it found no such function: `ask_cNoHow`), and a changed one is
+taught wrongly.
 
 1. `public/shared/pages/askhow.js`: the topic in `HOW` (the sentences, the page or sheet it opens, `sel` = what gets the yellow ring,
    who may). Also `PAGES` for a new page and `FEAT` for a new person-by-person switch. It opens things and never presses a switch or saves.

@@ -110,6 +110,8 @@ DP.words("ms", {
 "ask_blankVar": "Varieti tidak diisi",
 "ask_cGuess": "Saya tidak meneka. Saya hanya menjawab daripada apa yang ada dalam sistem.",
 "ask_cHello": "Helo! Tanya saya tentang cuaca, hasil, kerja atau pokok.",
+"ask_cNoHow": "Saya tidak menemui fungsi yang berkaitan. Cuba tanya dengan cara lain, atau tanya Pentadbir Super.",
+"ask_cNoHowSuper": "Saya tidak menemui fungsi yang berkaitan. Cuba tanya dengan cara lain.",
 "ask_cNone": "Sistem tidak menyimpan rekod tentang ini, jadi saya tidak dapat menjawabnya.",
 "ask_cOut": "Ini tiada dalam sistem ladang. Saya hanya tahu apa yang ada di sini.",
 "ask_cPriv": "Ini maklumat peribadi, jadi saya tidak boleh tunjukkan di sini.",

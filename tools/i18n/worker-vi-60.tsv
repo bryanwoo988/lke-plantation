@@ -7,3 +7,5 @@ how_newline	Nhấn Shift và Enter cùng lúc để xuống dòng. Chỉ nhấn 
 how_newlineTouch	Nhấn phím xuống dòng trên bàn phím. Mũi tên xanh để gửi.
 how_tagPhoto	Bên cạnh số cây, bấm {a} rồi chụp bảng số của cây.
 how_phoneOnly	{p} chỉ dùng được trên điện thoại hoặc máy tính bảng.
+ask_cNoHow	Tôi không tìm thấy chức năng nào phù hợp. Bạn có thể hỏi lại theo cách khác, hoặc hỏi Quản trị chính.
+ask_cNoHowSuper	Tôi không tìm thấy chức năng nào phù hợp. Bạn có thể hỏi lại theo cách khác.

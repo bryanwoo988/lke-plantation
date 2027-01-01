@@ -7,3 +7,5 @@ how_newline	Press Shift and Enter together for a new line. Enter alone sends it.
 how_newlineTouch	Press the return key of the keyboard for a new line. The green arrow sends it.	按键盘的换行键就换行，按绿色箭头才发出。	Tekan kekunci baris baharu pada papan kekunci. Anak panah hijau untuk menghantar.
 how_tagPhoto	Beside the tree number, tap {a} and take a photo of the number tag.	在树编号旁边按 {a}，再拍号码牌。	Di sebelah nombor pokok, tekan {a} dan ambil gambar tag nombor.
 how_phoneOnly	{p} works on a phone or a tablet only.	「{p}」只能在手机或平板上用。	{p} hanya boleh digunakan pada telefon atau tablet.
+ask_cNoHow	I can't find a function for this. Ask it in other words, or ask the Super Admin.	没有找到相关的功能。你可以换个讲法再问，或者问超级管理员。	Saya tidak menemui fungsi yang berkaitan. Cuba tanya dengan cara lain, atau tanya Pentadbir Super.
+ask_cNoHowSuper	I can't find a function for this. Ask it in other words.	没有找到相关的功能。你可以换个讲法再问。	Saya tidak menemui fungsi yang berkaitan. Cuba tanya dengan cara lain.

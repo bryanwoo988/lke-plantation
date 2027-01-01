@@ -93,6 +93,8 @@ DP.words("id", {
 "ask_blankVar": "Varietas belum diisi",
 "ask_cGuess": "Saya tidak menebak. Saya hanya menjawab dari yang ada di sistem.",
 "ask_cHello": "Halo! Tanya saya tentang cuaca, hasil panen, tugas, atau pohon.",
+"ask_cNoHow": "Saya tidak menemukan fungsi yang sesuai. Coba tanyakan dengan kata lain, atau tanya Admin utama.",
+"ask_cNoHowSuper": "Saya tidak menemukan fungsi yang sesuai. Coba tanyakan dengan kata lain.",
 "ask_cNone": "Sistem tidak mencatat ini, jadi tidak bisa saya jawab.",
 "ask_cOut": "Ini tidak ada di sistem kebun. Saya hanya tahu yang ada di sini.",
 "ask_cPriv": "Ini data pribadi, jadi tidak bisa ditampilkan di sini.",

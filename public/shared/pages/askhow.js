@@ -121,7 +121,7 @@
     soil_compare: P('measure', () => [at(title('measure')), t('how_compare', {a: B(t('ms_addSite')), b: B(t('ms_period'))})], '.main [data-msites] [data-slot]', {params: {mode: 'cmp'}}),
     soil_import: P('measure', () => [at(title('measure')), tap(t('x_measureImport'))], '[data-mimp]', {can: () => mgmt() && App.feat('soilEdit'), what: () => t('x_measureImport')}),
     rain_add: P('rain', () => [opens(t('nav_rain')), t('how_rain'), t('how_media', {n: 10})], '', {what: () => t('nav_rain'), can: () => App.feat('rainLog')}),
-    rain_edit: P('rain', () => [at(t('rn_records')), t('how_findReading')], '.main [data-rl] [data-x]', {label: () => t('rn_records'), what: () => `${t('rn_records')} › ${t('rn_change')}`, can: () => App.feat('rainEdit') || App.feat('rainDel'), no: 'on'}),
+    rain_edit: P('rain', () => [at(t('rn_records')), t('how_findReading')], '.main [data-rl] [data-x]', {params: {site: App.mySites()[0]}, label: () => t('rn_records'), what: () => `${t('rn_records')} › ${t('rn_change')}`, can: () => App.feat('rainEdit') || App.feat('rainDel'), no: 'on'}),
     tree_tag: () => !App.feat('treeTag') ? {no: 'on', what: t('set_treeTag')} : !matchMedia('(pointer: coarse)').matches ? {say: [t('how_phoneOnly', {p: t('set_treeTag')})]}
       : {...HOW.problem_report(), say: [opens(t('reportProblem')), t('how_tagPhoto', {a: B(t('tagBtn'))})]},
     yield_import: P('yield', () => [at(title('yield')), tap(t('x_yieldImport'))], '[data-yimp]', {can: () => App.can('importTrees'), no: 'mgmt', what: () => t('x_yieldImport')}),

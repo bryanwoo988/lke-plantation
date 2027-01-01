@@ -110,6 +110,8 @@ DP.words("en", {
 "ask_blankVar": "Variety not filled in",
 "ask_cGuess": "I don't guess. I only answer from what is in the system.",
 "ask_cHello": "Hello! Ask me about the weather, the yield, the work or the trees.",
+"ask_cNoHow": "I can't find a function for this. Ask it in other words, or ask the Super Admin.",
+"ask_cNoHowSuper": "I can't find a function for this. Ask it in other words.",
 "ask_cNone": "The system has no records of this, so I can't answer it.",
 "ask_cOut": "This is not in the plantation system. I only know what is in here.",
 "ask_cPriv": "This is private, so I can't show it here.",

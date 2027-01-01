@@ -1,10 +1,10 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
   {v: '1.7.6', date: '2027-01-01', items: {
-    'zh-Hans': ["「问我」多教几样：怎样保留聊天里的视频、填土壤和雨量时放照片或视频、更改或删除土壤和雨量记录、比较园地的土壤、拍照认树编号，还有怎样清空聊天、怎样换行。"],
-    'zh-Hant': ["「問我」多教幾樣：怎樣保留聊天裡的視頻、填土壤和雨量時放照片或視頻、更改或刪除土壤和雨量記錄、比較園地的土壤、拍照認樹編號，還有怎樣清空聊天、怎樣換行。"],
-    en: ["Ask me anything teaches a few more things: keeping a video in a chat, adding photos or a video to soil and rain readings, changing or deleting those readings, comparing the soil of several sites, filling in a tree number by photo, clearing the chat, and typing a new line."],
-    ms: ["Tanya saya kini mengajar beberapa perkara lagi: menyimpan video dalam sembang, menambah gambar atau video pada bacaan tanah dan hujan, mengubah atau memadam bacaan itu, membandingkan tanah beberapa tapak, mengisi nombor pokok melalui foto, mengosongkan sembang, dan menaip baris baharu."],
+    'zh-Hans': ["「问我」多教几样：怎样保留聊天里的视频、填土壤和雨量时放照片或视频、更改或删除土壤和雨量记录、比较园地的土壤、拍照认树编号，还有怎样清空聊天、怎样换行。", "问到 app 没有的功能，「问我」会老实说「没有找到相关的功能。你可以换个讲法再问，或者问超级管理员。」，不会带你去别的页面。"],
+    'zh-Hant': ["「問我」多教幾樣：怎樣保留聊天裡的視頻、填土壤和雨量時放照片或視頻、更改或刪除土壤和雨量記錄、比較園地的土壤、拍照認樹編號，還有怎樣清空聊天、怎樣換行。", "問到 app 沒有的功能，「問我」會老實說「沒有找到相關的功能。你可以換個講法再問，或者問超級管理員。」，不會帶你去別的頁面。"],
+    en: ["Ask me anything teaches a few more things: keeping a video in a chat, adding photos or a video to soil and rain readings, changing or deleting those readings, comparing the soil of several sites, filling in a tree number by photo, clearing the chat, and typing a new line.", "Asked about something the app cannot do, it now says plainly that there is no such function and who to ask, instead of taking you to another page."],
+    ms: ["Tanya saya kini mengajar beberapa perkara lagi: menyimpan video dalam sembang, menambah gambar atau video pada bacaan tanah dan hujan, mengubah atau memadam bacaan itu, membandingkan tanah beberapa tapak, mengisi nombor pokok melalui foto, mengosongkan sembang, dan menaip baris baharu.", "Jika anda bertanya tentang sesuatu yang app tidak boleh buat, ia kini memberitahu dengan jelas bahawa tiada fungsi itu dan siapa yang boleh ditanya, dan tidak membawa anda ke halaman lain."],
   }},
   {v: '1.7.5', date: '2027-01-01', items: {
     'zh-Hans': ["不知道去哪里找，可以问「问我」了，例如「怎样开一个新账号？」「怎样让 Ali 看到地图？」「通知怎么开？」。它用一两句话讲清楚怎样做，下面有一个按钮，一按就跳到那个地方，要按的地方会亮一圈黄色。开关和保存由你自己按，「问我」不会帮你改。", "没有权限的人问到，会说明权限不足、要找谁，不会带过去。两个 app 都有，开了「问我」的人就能用。"],

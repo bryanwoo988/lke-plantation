@@ -166,7 +166,7 @@
   }
 
   // ---------- one question ----------
-  const WHY = {not_recorded: 'ask_cNone', guess: 'ask_cGuess', read_only: 'ask_cRead', private: 'ask_cPriv', outside: 'ask_cOut', unclear: 'ask_cUnclear', hello: 'ask_cHello'};
+  const WHY = {not_recorded: 'ask_cNone', guess: 'ask_cGuess', read_only: 'ask_cRead', private: 'ask_cPriv', outside: 'ask_cOut', unclear: 'ask_cUnclear', no_function: App.user && App.user.role === 'superadmin' ? 'ask_cNoHowSuper' : 'ask_cNoHow', hello: 'ask_cHello'};
   const CHIPS = [...new Set([START, START1].flat().map(x => x[2]).concat(Object.values(FOL).flat(), Object.values(FOL1).flat()))];   // the server knows what these look up
   async function ask(q) {
     const hist = TALK.filter(m => m.st === 'done' && m.at > Date.now() - 6 * 36e5).slice(-3).map(m => ({q: oneLine(m.q), a: m.text || '', did: m.did || ''})), q1 = oneLine(q), m = {q, st: 'wait', res: [], at: Date.now()}, uid = App.user.uid; TALK.push(m); busy = true; draw();

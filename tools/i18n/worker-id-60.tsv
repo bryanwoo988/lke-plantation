@@ -7,3 +7,5 @@ how_newline	Tekan Shift dan Enter bersamaan untuk baris baru. Enter saja akan me
 how_newlineTouch	Tekan tombol baris baru di keyboard. Panah hijau untuk mengirim.
 how_tagPhoto	Di samping nomor pohon, tekan {a} lalu foto papan nomornya.
 how_phoneOnly	{p} hanya bisa dipakai di ponsel atau tablet.
+ask_cNoHow	Saya tidak menemukan fungsi yang sesuai. Coba tanyakan dengan kata lain, atau tanya Admin utama.
+ask_cNoHowSuper	Saya tidak menemukan fungsi yang sesuai. Coba tanyakan dengan kata lain.
