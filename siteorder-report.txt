@@ -1,0 +1,17 @@
+OK  management computer 设定 lists the gardens in the own order, with the note: DA,DB,DC
+OK  management computer arrow down: first two swap in 设定: DB,DA,DC
+OK  management computer arrow down: saved as the own order (same as the map drag): DB,DA,DC
+OK  management computer the order for everyone (sites.order) is unchanged
+OK  management computer the map's garden row follows 设定: DB,DA
+OK  management computer a new order from the map (another device) shows in 设定 at once: DC,DB,DA
+OK  management computer arrow up on the last one: DC,DA,DB
+OK  management computer sites.order still unchanged
+OK  management phone 设定 lists the gardens in the own order, with the note: DA,DB,DC
+OK  management phone arrow down: first two swap in 设定: DB,DA,DC
+OK  management phone arrow down: saved as the own order (same as the map drag): DB,DA,DC
+OK  management phone the order for everyone (sites.order) is unchanged
+OK  management phone the map's garden row follows 设定: DB,DA
+OK  management phone a new order from the map (another device) shows in 设定 at once: DC,DB,DA
+OK  management phone arrow up on the last one: DC,DA,DB
+OK  management phone sites.order still unchanged
+RESULT: all checks passed
