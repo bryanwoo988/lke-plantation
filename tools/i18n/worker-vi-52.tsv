@@ -1,0 +1,6 @@
+ms_cmp	So sánh các vườn
+ms_one	Một vườn
+ms_barLead	Mỗi vườn một cột: trung bình lần đo mới nhất của từng lô. Chạm vào vườn để xem các lô.
+ms_lineLead	Mỗi vườn một đường: trung bình mỗi tháng. Chạm vào vườn để xem các lô.
+ms_blocksAvg	{d} · trung bình {n} trên {m} lô
+ms_noRec	Chưa có số đo
