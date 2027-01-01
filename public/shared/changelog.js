@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.7.6', date: '2027-01-01', items: {
+    'zh-Hans': ["「问我」多教几样：怎样保留聊天里的视频、填土壤和雨量时放照片或视频、更改或删除土壤和雨量记录、比较园地的土壤、拍照认树编号，还有怎样清空聊天、怎样换行。"],
+    'zh-Hant': ["「問我」多教幾樣：怎樣保留聊天裡的視頻、填土壤和雨量時放照片或視頻、更改或刪除土壤和雨量記錄、比較園地的土壤、拍照認樹編號，還有怎樣清空聊天、怎樣換行。"],
+    en: ["Ask me anything teaches a few more things: keeping a video in a chat, adding photos or a video to soil and rain readings, changing or deleting those readings, comparing the soil of several sites, filling in a tree number by photo, clearing the chat, and typing a new line."],
+    ms: ["Tanya saya kini mengajar beberapa perkara lagi: menyimpan video dalam sembang, menambah gambar atau video pada bacaan tanah dan hujan, mengubah atau memadam bacaan itu, membandingkan tanah beberapa tapak, mengisi nombor pokok melalui foto, mengosongkan sembang, dan menaip baris baharu."],
+  }},
   {v: '1.7.5', date: '2027-01-01', items: {
     'zh-Hans': ["不知道去哪里找，可以问「问我」了，例如「怎样开一个新账号？」「怎样让 Ali 看到地图？」「通知怎么开？」。它用一两句话讲清楚怎样做，下面有一个按钮，一按就跳到那个地方，要按的地方会亮一圈黄色。开关和保存由你自己按，「问我」不会帮你改。", "没有权限的人问到，会说明权限不足、要找谁，不会带过去。两个 app 都有，开了「问我」的人就能用。"],
     'zh-Hant': ["不知道去哪裡找，可以問「問我」了，例如「怎樣開一個新帳號？」「怎樣讓 Ali 看到地圖？」「通知怎麼開？」。它用一兩句話講清楚怎樣做，下面有一個按鈕，一按就跳到那個地方，要按的地方會亮一圈黃色。開關和儲存由你自己按，「問我」不會幫你改。", "沒有權限的人問到，會說明權限不足、要找誰，不會帶過去。兩個 app 都有，開了「問我」的人就能用。"],

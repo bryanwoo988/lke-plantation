@@ -1,5 +1,9 @@
 # 更新记录
 
+## 1.7.6 — 2027-01-01
+- 规则（Bryan 01-01 通话）：「只要有新功能或者功能有 update，你都要 update 这个清单」，写在 CLAUDE.md。deploy.yml 多一步 tools/check/howto-check.js：有新的页面、权限、一个人一个人开的开关或设定分页，而「问我」的清单没有，就不上线。
+- 「问我」补上 7 种：video_keep、soil_edit、soil_compare、rain_edit、tree_tag、ask_clear、ask_newline；soil_add 和 rain_add 说明可以放照片或视频。
+
 ## 1.7.5 — 2027-01-01
 - 「问我」教怎样用（Bryan 01-01 通话，设计图 15 到 18）：pages/askhow.js，60 多种，每一种有步骤、在哪一页、谁可以、要按的地方（黄色圈 .qa-ring）。AI 只选 how_to 的 topic（functions/ask.js HOW、HOW_ARGS、howArgs），句子都是 app 自己的字，所以 11 种语言都跟按钮上的字一样。只打开那一页或那个窗口，不按开关，不保存。
 - 没有权限：「你的权限不足，请联系超级管理员获得权限」加一行原因，没有按钮；「地图」权限也照看。工人只有工人用得到的。

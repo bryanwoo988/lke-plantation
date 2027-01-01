@@ -87,6 +87,10 @@
     ask_limit: () => sup() ? SET('askMe', () => [t('how_plusMinus', {a: B(t('ask_max'))})], '.qa-lim .qa-st')() : {no: 'super', what: t('ask_max')},
     person_contact: () => page('people') ? {say: [at(title('people')), t('how_findPerson'), tapOr()], path: inMenu('people'), go: {label: title('people'), icon: 'users', page: 'people', sel: '.main [data-q]'}} : P('team', () => [at(title('team')), t('how_findPerson'), tapOr()], '.main [data-q]')(),
     message_send: P('msgs', () => [at(title('msgs')), tap(t('dmNew'))], '[data-new],[data-new2]'),
+    video_keep: P('msgs', () => [t('how_keepVideo', {a: B(t('chatKeep'))})], ''),
+    // 问我 itself: already on the screen, so no button
+    ask_clear: () => ({say: [t('how_clear', {a: B(t('ask_clear'))})]}),
+    ask_newline: () => ({say: [t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'how_newline' : 'how_newlineTouch')]}),
 
     task_add: P('newtask', () => [opens(t('newTask')), fill([t('x_types'), t('site'), t('date'), t('assignees')], t('sendTask'))], ''),
     task_backfill: P('newtask', () => [opens(t('newTask')), t('how_past', {b: B(t('backfillBtn'))})], ''),
@@ -112,9 +116,14 @@
 
     usage_add: P('stock', () => [at(title('stock')), tap(t('add'))], '.main [data-add]'),
     usage_items: P('stock', () => [at(title('stock')), tap(t('stockItems'))], '[data-items]'),
-    soil_add: P('measure', () => [at(title('measure')), tap(t('addReading'))], '.main [data-add]'),
+    soil_add: P('measure', () => [at(title('measure')), tap(t('addReading')), t('how_media', {n: 10})], '.main [data-add]'),
+    soil_edit: P('measure', () => [at(title('measure')), t('how_findReading')], '.main tr[data-r]', {params: {mode: 'one'}, can: () => App.feat('soilEdit') || App.feat('soilDel'), no: 'on', what: () => `${title('measure')} › ${t('rn_change')}`}),
+    soil_compare: P('measure', () => [at(title('measure')), t('how_compare', {a: B(t('ms_addSite')), b: B(t('ms_period'))})], '.main [data-msites] [data-slot]', {params: {mode: 'cmp'}}),
     soil_import: P('measure', () => [at(title('measure')), tap(t('x_measureImport'))], '[data-mimp]', {can: () => mgmt() && App.feat('soilEdit'), what: () => t('x_measureImport')}),
-    rain_add: P('rain', () => [opens(t('nav_rain')), t('how_rain')], '', {what: () => t('nav_rain'), can: () => App.feat('rainLog')}),
+    rain_add: P('rain', () => [opens(t('nav_rain')), t('how_rain'), t('how_media', {n: 10})], '', {what: () => t('nav_rain'), can: () => App.feat('rainLog')}),
+    rain_edit: P('rain', () => [at(t('rn_records')), t('how_findReading')], '.main [data-rl] [data-x]', {label: () => t('rn_records'), what: () => `${t('rn_records')} › ${t('rn_change')}`, can: () => App.feat('rainEdit') || App.feat('rainDel'), no: 'on'}),
+    tree_tag: () => !App.feat('treeTag') ? {no: 'on', what: t('set_treeTag')} : !matchMedia('(pointer: coarse)').matches ? {say: [t('how_phoneOnly', {p: t('set_treeTag')})]}
+      : {...HOW.problem_report(), say: [opens(t('reportProblem')), t('how_tagPhoto', {a: B(t('tagBtn'))})]},
     yield_import: P('yield', () => [at(title('yield')), tap(t('x_yieldImport'))], '[data-yimp]', {can: () => App.can('importTrees'), no: 'mgmt', what: () => t('x_yieldImport')}),
     export_data: P('exports', () => [at(title('exports')), t('how_pickExport')], ''),
     news_add: P('news', () => [at(title('news')), tap(t('newAnnouncement'))], '.main [data-new]', {can: () => App.isManager(), what: () => t('newAnnouncement')}),
