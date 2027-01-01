@@ -892,7 +892,7 @@
       if (v.exp) return `<div class="cm-vd exp">${icon('video')}<span>${esc(t('chatVideoExp'))}</span></div>`;
       const src = v.url || DPPhotos.srcNow(v.id);
       if (!src) return `<div class="cm-vd wait" style="${ar}">${v.poster ? `<img src="${esc(v.poster)}" alt="">` : ''}<span>${icon('clock')}${esc(t('chatVideoWait'))}</span></div>`;
-      return `<div class="cm-vd" style="${ar}"><video data-cmvd="${esc(m.id)}" src="${esc(v.poster ? src : src + '#t=0.1')}"${v.poster ? ` poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video></div>`;
+      return `<div class="cm-vd${m.keep ? ' kept' : ''}" style="${ar}"><video data-cmvd="${esc(m.id)}" src="${esc(v.poster ? src : src + '#t=0.1')}"${v.poster ? ` poster="${esc(v.poster)}"` : ''} controls playsinline preload="metadata"></video></div>`;
     };
     const bubble = m => {
       const mine = m.by === me(), ps = m.gone ? [] : photoList(m);
@@ -900,7 +900,7 @@
       if (m.gone) return `<div class="cm gone${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}<p>${icon('x')} ${esc(t('chatGone'))}</p><small>${esc(fmt.dt(m.at))}</small></div>`;
       return `<div class="cm${mine ? ' mine' : ''}" data-cm="${esc(m.id)}">${head}
         ${ps.length ? `<div class="cm-ph${ps.length > 1 ? ' many' : ''}">${ps.map(p => { const src = C.photoSrc(p); return `<button type="button" class="cm-img" data-cmph="${esc(p.id)}">${src ? `<img src="${esc(src)}" alt="">` : `<img data-wait="${esc(p.id)}" alt="">`}</button>`; }).join('')}</div>` : ''}
-        ${m.voice ? voiceHtml(m) : ''}${m.video ? videoHtml(m) : ''}${m.text ? textHtml(m, mine) : ''}<small>${m.edited ? `<i>${esc(t('chatEdited'))}</i>` : ''}${esc(fmt.dt(m.at))}${mine ? tick(m) : ''}</small>${rxLine(m)}</div>`;
+        ${m.voice ? voiceHtml(m) : ''}${m.video ? videoHtml(m) : ''}${m.text ? textHtml(m, mine) : ''}<small>${m.keep && m.vd ? `<i class="cm-kept" title="${esc(t('chatKeptBy', {n: App.userName(m.keep.by)}))}">${icon('check')}${esc(t('chatKept'))}</i>` : ''}${m.edited ? `<i>${esc(t('chatEdited'))}</i>` : ''}${esc(fmt.dt(m.at))}${mine ? tick(m) : ''}</small>${rxLine(m)}</div>`;
     };
     // the talk is drawn in parts, so a change redraws only its part: a new message adds one bubble, and the
     // writing box (with the phone's keyboard on it) is never drawn again while it is on the screen
@@ -916,6 +916,7 @@
     const filesH = () => files.length ? `<div class="cmfiles">${files.map((f, i) => `<span class="cmfile${f.vd ? ' vd' : ''}">${f.vd ? f.vd.wait ? `<i class="cmvd0 wait" role="img" aria-label="${esc(t('loading'))}">${icon('refresh')}</i>` : `${f.vd.poster ? `<img src="${esc(f.vd.poster)}" alt="">` : `<i class="cmvd0">${icon('video')}</i>`}<b class="cmvdt">${icon('video')}${mmss(f.vd.dur)}</b>` : `<img src="${esc(f.url)}" alt="">`}<button type="button" class="phx" data-cmfx="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}</div>` : '';
     const fullHtml = () => `<div class="card chat${o.cls ? ' ' + o.cls : ''}" data-chat>${headH()}
         ${allH()}
+        <p class="cm-note muted sm">${icon('video')}<span>${esc(t('chatVideoNote'))}</span></p>
         <div class="cmwrap"><div class="cms">${listH() || shownList().map(bubble).join('')}</div>${newH()}</div>
         <form class="${formCls()}" novalidate>${recH()}${filesH()}
           <div class="cmrow"><label class="btn line ico cmcam" aria-label="${esc(t('addMedia'))}">${icon('camera')}<input type="file" accept="image/*,video/*" multiple hidden data-cmin></label>
@@ -1057,6 +1058,12 @@
       if (m.text) items.push({id: 'copy', icon: 'copy', label: t('chatCopy')});
       if (mine && m.text && !m._pend && Date.now() - (m.at || 0) < EDIT_MS) items.push({id: 'edit', icon: 'edit', label: t('edit')});
       if (mine && !m._pend) items.push({id: 'seen', icon: 'check2', label: t('chatSeenBy')});
+      // 「保留」 (Bryan 01-01): a video that is not deleted after 90 days. The sender, managers and above keep it; only managers and above undo it (the server checks the same)
+      const staff = ['superadmin', 'management', 'manager'].includes(App.user && App.user.role);
+      if (m.vd === true && m.video && !m.video.exp && !m._pend) {
+        if (!m.keep && (mine || staff)) items.push({id: 'keep', icon: 'check', label: t('chatKeep')});
+        else if (m.keep && staff) items.push({id: 'unkeep', icon: 'x', label: t('chatUnkeep')});
+      }
       if (mine) items.push({sep: true}, {id: 'del', icon: 'trash', label: t('delete'), danger: true});
       // the message the menu is for stays marked while the menu is open
       root && root.querySelectorAll('.cm.sel').forEach(x => x.classList.remove('sel'));
@@ -1066,6 +1073,9 @@
         if (id === 'copy') return copyText(m.by !== me() && trNow(m) && !showOrig[m.id] ? trNow(m) : m.text);
         if (id === 'edit') return editSheet(m);
         if (id === 'seen') return seenSheet(m);
+        if (id === 'keep') return DPStore.set(COL, m.id, {keep: {by: me(), at: DPStore.serverNow()}}).catch(() => toast(t('saveFail'), true));
+        if (id === 'unkeep') { if (Date.now() - (m.at || 0) >= 90 * 864e5 && !await ask(t('chatUnkeepOld'), {danger: true, ok: t('chatUnkeep')})) return;
+          return DPStore.set(COL, m.id, {keep: DPStore.del()}).catch(() => toast(t('saveFail'), true)); }
         if (id === 'del' && await ask(t('chatDelAsk'), {danger: true, ok: t('delete')}))
           DPStore.set(COL, m.id, {gone: true, text: '', photos: DPStore.del(), ph: DPStore.del(), rx: DPStore.del(), edited: DPStore.del(), voice: DPStore.del(), vc: DPStore.del(), video: DPStore.del(), vd: DPStore.del(), tr: DPStore.del(), trOf: DPStore.del(), src: DPStore.del()}).catch(() => toast(t('saveFail'), true));
       });
@@ -1214,13 +1224,13 @@
       const nb = box.querySelector('[data-cmnew]'); if (nb) nb.onclick = () => { newBelow = false; nb.remove(); toBottom(); keepPos(); };
       const stop = () => { clearTimeout(hold); hold = null; };
       cms.addEventListener('pointerdown', e => {
-        const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmrx],[data-cmplay],[data-cmseek],[data-cmtr],[data-cmvd]')) return;   // holding a photo opens the menu too (a photo-only message has nothing else)
+        const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmrx],[data-cmplay],[data-cmseek],[data-cmtr]')) return;   // holding a photo or a video opens the menu too (a photo-only or video-only message has nothing else)
         sx = e.clientX; sy = e.clientY; stop();
         hold = setTimeout(() => { hold = null; if (Date.now() < swallow) return; swallow = Date.now() + 800; if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} openMenu(b, find(b.dataset.cm)); }, 450);
       });
       cms.addEventListener('pointermove', e => { if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop(); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => cms.addEventListener(k, stop));
-      cms.addEventListener('contextmenu', e => { const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmvd]')) return; e.preventDefault(); stop(); if (Date.now() < swallow) return; swallow = Date.now() + 800; openMenu(b, find(b.dataset.cm)); });
+      cms.addEventListener('contextmenu', e => { const b = e.target.closest('[data-cm]'); if (!b) return; e.preventDefault(); stop(); if (Date.now() < swallow) return; swallow = Date.now() + 800; openMenu(b, find(b.dataset.cm)); });
       cms.addEventListener('click', e => {
         const ph = e.target.closest('[data-cmph]'), rx = e.target.closest('[data-cmrx]'), b = e.target.closest('[data-cm]');
         if (!b) return;

@@ -1,0 +1,6 @@
+chatVideoNote	Video trong trò chuyện tự động bị xóa sau 90 ngày, theo cài đặt của Quản trị viên cấp cao. Muốn giữ lại, hãy nhấn giữ video rồi bấm Giữ lại.
+chatKeep	Giữ lại
+chatUnkeep	Bỏ giữ lại
+chatKept	Đã giữ lại
+chatKeptBy	{n} đã giữ lại, không bị xóa sau 90 ngày
+chatUnkeepOld	Video này đã quá 90 ngày. Nếu bỏ giữ lại, video sẽ bị xóa tối nay và không lấy lại được. Bỏ giữ lại?

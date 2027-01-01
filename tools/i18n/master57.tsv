@@ -1,0 +1,6 @@
+chatVideoNote	Videos in chats are deleted automatically after 90 days, as set by the Super Admin. To keep one, hold the video and press Keep.	聊天里的视频满 90 天会自动删除，这是超级管理员的设定。要留的，长按视频按「保留」。	Video dalam perbualan dipadam secara automatik selepas 90 hari, mengikut tetapan Pentadbir Super. Untuk menyimpannya, tekan lama pada video dan tekan Simpan.
+chatKeep	Keep	保留	Simpan
+chatUnkeep	Stop keeping	取消保留	Batal simpan
+chatKept	Kept	已保留	Disimpan
+chatKeptBy	Kept by {n}, not deleted after 90 days	{n} 保留了，满 90 天也不会删除	Disimpan oleh {n}, tidak dipadam selepas 90 hari
+chatUnkeepOld	This video is older than 90 days. If you stop keeping it, it will be deleted tonight and cannot be brought back. Stop keeping it?	这个视频已经满 90 天。取消保留后，今晚就会被删除，删了拿不回来。要取消保留吗？	Video ini sudah lebih 90 hari. Jika anda batal simpan, ia akan dipadam malam ini dan tidak boleh dikembalikan. Batal simpan?

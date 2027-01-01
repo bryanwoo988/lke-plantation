@@ -158,6 +158,11 @@ service cloud.firestore {
         (resource.data.by == uid() && onlyChanges(['gone', 'text', 'photos', 'ph', 'rx', 'edited', 'voice', 'vc', 'video', 'vd', 'tr', 'trOf', 'src']) &&
           request.resource.data.gone == true && request.resource.data.text == '' && !('photos' in request.resource.data) &&
           !('voice' in request.resource.data) && !('video' in request.resource.data) && !('tr' in request.resource.data)) ||
+        // 「保留」 a chat video (Bryan 01-01): the sender or a manager and above sets it, only a manager and above takes it off; not an edit
+        (resource.data.get('gone', false) != true && resource.data.get('vd', false) == true && onlyChanges(['keep']) && !('keep' in resource.data) &&
+          request.resource.data.keep is map && request.resource.data.keep.keys().hasOnly(['by', 'at']) && request.resource.data.keep.by == uid() &&
+          request.resource.data.keep.at == request.time && (resource.data.by == uid() || isStaff()) && chatOk(resource.data.task)) ||
+        ('keep' in resource.data && onlyChanges(['keep']) && !('keep' in request.resource.data) && isStaff() && chatOk(resource.data.task)) ||
         // emoji
         (resource.data.get('gone', false) != true && onlyChanges(['rx']) && rxOk() && chatOk(resource.data.task)));
       allow delete: if false;
@@ -202,6 +207,11 @@ service cloud.firestore {
         (resource.data.by == uid() && onlyChanges(['gone', 'text', 'photos', 'ph', 'rx', 'edited', 'voice', 'vc', 'video', 'vd', 'tr', 'trOf', 'src']) &&
           request.resource.data.gone == true && request.resource.data.text == '' && !('photos' in request.resource.data) &&
           !('voice' in request.resource.data) && !('video' in request.resource.data) && !('tr' in request.resource.data)) ||
+        // 「保留」 a chat video (Bryan 01-01): the sender or a manager and above sets it, only a manager and above takes it off; not an edit
+        (resource.data.get('gone', false) != true && resource.data.get('vd', false) == true && onlyChanges(['keep']) && !('keep' in resource.data) &&
+          request.resource.data.keep is map && request.resource.data.keep.keys().hasOnly(['by', 'at']) && request.resource.data.keep.by == uid() &&
+          request.resource.data.keep.at == request.time && (resource.data.by == uid() || isStaff())) ||
+        ('keep' in resource.data && onlyChanges(['keep']) && !('keep' in request.resource.data) && isStaff()) ||
         (resource.data.get('gone', false) != true && onlyChanges(['rx']) && rxOk()));
       allow delete: if false;
     }

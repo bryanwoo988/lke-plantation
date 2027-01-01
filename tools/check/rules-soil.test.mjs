@@ -72,13 +72,13 @@ await step('erased for good', false, () => fs('mgOn').doc('measurements/r1').del
 await step('only the Super Admin changes the lists', false, () => fs('mgOn').doc('access/soil').set({on: {mg: true}}, {merge: true}));
 await step('the Super Admin changes the lists', true, () => fs('boss').doc('access/soil').set({on: {mg: true}}, {merge: true}));
 // photos and a video with a reading (Bryan 01-01): links of the person's own files filled in later, nothing added or taken away
-await list('soil', {wOn: true, mgOn: true});
+await list('soil', {wOn: true, mgOn: true, w1: true});
 await make('wOn', 'p1', {srv: now(), photos: {f1: {url: '', path: 'photos/2027/measurements/p1/f1.jpg', at: 1, by: 'wOn'}}, video: {id: 'v1', url: '', path: 'videos/2027/measurements/p1/v1.mp4'}});
 await aged('p1', 30);
 await step('photo link filled in 30 minutes later by the same person', true, () => upd('wOn', 'p1', {photos: {f1: {url: 'https://x/f1', path: 'photos/2027/measurements/p1/f1.jpg', at: 1, by: 'wOn'}}}));
 await step('video link filled in later by the same person', true, () => upd('wOn', 'p1', {video: {id: 'v1', url: 'https://x/v1', path: 'videos/2027/measurements/p1/v1.mp4'}}));
 await step('a new photo added after 30 minutes without 更改', false, () => upd('wOn', 'p1', {photos: {f2: {url: '', path: 'x', at: 2, by: 'wOn'}}}));
-await step('someone else fills in the photo link', false, () => fs('mgOn').doc('measurements/p1').set({photos: {f1: {url: 'https://evil', path: 'photos/2027/measurements/p1/f1.jpg', at: 1, by: 'wOn'}}, updatedAt: 3, updatedBy: 'mgOn'}, {merge: true}));
+await step('someone else fills in the photo link', false, () => fs('w1').doc('measurements/p1').set({photos: {f1: {url: 'https://evil', path: 'photos/2027/measurements/p1/f1.jpg', at: 1, by: 'wOn'}}, updatedAt: 3, updatedBy: 'w1'}, {merge: true}));
 const pic = new Uint8Array([255, 216, 255, 224]), put = (u, soil, p, type) => (u ? env.authenticatedContext(u, {soil}) : env.unauthenticatedContext()).storage().ref(p).put(pic, {contentType: type}).then(x => x);
 await step('storage: photo with the soil mark', true, () => put('wOn', true, 'photos/2027/measurements/p1/a.jpg', 'image/jpeg'));
 await step('storage: photo without the soil mark', false, () => put('w1', false, 'photos/2027/measurements/p1/b.jpg', 'image/jpeg'));

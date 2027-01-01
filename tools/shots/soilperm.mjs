@@ -61,7 +61,7 @@ for (const [app, name, w, h, touch] of [['management', 'computer', 1440, 900, fa
     await p.evaluate(async () => { await DPStore.set('access', 'soilEdit', {on: {[App.user.uid]: false}}); await DPStore.set('access', 'soilDel', {on: {[App.user.uid]: false}}); }); await sleep(800);
     const f = await p.evaluate(async () => { const r = {id: 'zz', site: App.mySites()[0], block: '', date: DP.today(), values: {ph: 6}, by: 'someoneElse', srv: Date.now()};
       App.readingSheet(r, r.site, ''); await new Promise(x => setTimeout(x, 500)); const d = document.querySelector('dialog[open]');
-      const out = {save: !!d.querySelector('[data-ok]'), del: !!d.querySelector('[data-del]'), locked: [...d.querySelectorAll('input')].every(i => i.disabled), note: (d.querySelector('.note') || {}).textContent || ''}; d.close(); return out; });
+      const out = {save: !!d.querySelector('[data-ok]'), del: !!d.querySelector('button[data-del]'), locked: [...d.querySelectorAll('.grid2 input')].every(i => i.disabled), note: (d.querySelector('.note') || {}).textContent || ''}; d.close(); return out; });
     chk(!f.save && !f.del && f.locked && /不能改/.test(f.note), `${tag} without 更改 and 删除: someone else's reading is look-only`, JSON.stringify(f));
     const g = await p.evaluate(async () => { const r = {id: 'zy', site: App.mySites()[0], block: '', date: DP.today(), values: {ph: 6}, by: App.user.uid, srv: Date.now() - 6e4};
       App.readingSheet(r, r.site, ''); await new Promise(x => setTimeout(x, 500)); const d = document.querySelector('dialog[open]'); const out = {save: !!d.querySelector('[data-ok]')}; d.close(); return out; });

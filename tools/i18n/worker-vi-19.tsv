@@ -4,6 +4,6 @@ addMedia	Ảnh hoặc video
 chatVideoLong	Video dài tối đa 30 giây. Hãy cắt ngắn trong ứng dụng Ảnh trước.
 chatVideoBig	Video này quá lớn (tối đa 100 MB).
 chatVideoBad	Không mở được video này.
-chatVideoExp	Video đã hết hạn (video chỉ giữ 90 ngày)
+chatVideoExp	Video đã đủ 90 ngày và tự động bị xóa theo cài đặt của Quản trị viên cấp cao
 chatVideoWait	Đang tải video lên…
 chatMaxVd	Tối đa {n} video mỗi lần.

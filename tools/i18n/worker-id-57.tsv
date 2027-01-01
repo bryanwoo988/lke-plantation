@@ -1,0 +1,6 @@
+chatVideoNote	Video di obrolan dihapus otomatis setelah 90 hari, sesuai pengaturan Super Admin. Untuk menyimpannya, tekan lama video lalu tekan Simpan.
+chatKeep	Simpan
+chatUnkeep	Batalkan simpan
+chatKept	Disimpan
+chatKeptBy	Disimpan oleh {n}, tidak dihapus setelah 90 hari
+chatUnkeepOld	Video ini sudah lebih dari 90 hari. Jika dibatalkan, video akan dihapus malam ini dan tidak bisa dikembalikan. Batalkan simpan?

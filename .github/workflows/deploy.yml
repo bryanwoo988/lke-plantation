@@ -43,7 +43,7 @@ jobs:
 
       # rain and temperature from Open-Meteo: what is kept, what is never overwritten, and how it is added up
       - name: Weather tests
-        run: node tools/check/weather-test.js && node tools/check/rainmath-test.js && node tools/check/rainclaims-test.js && node tools/check/rainphotos-test.js
+        run: node tools/check/weather-test.js && node tools/check/rainmath-test.js && node tools/check/rainclaims-test.js && node tools/check/videos-test.js && node tools/check/rainphotos-test.js
 
       # a rain gauge reading filled in: who hears of it, what it says and that nothing rings twice
       - name: Rain notice test

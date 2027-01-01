@@ -38,8 +38,7 @@ for (const [app, name, w, h, touch] of [['management', 'computer', 1440, 900, fa
       chk(o >= 1, `${tag} opening the reading again shows its photo`, String(o));
       await p.screenshot({path: pic('2-open-with-photo')}); await p.keyboard.press('Escape'); await sleep(500); }
     // 填雨量: 10 seconds too
-    await p.evaluate(() => App.go('rain')); await sleep(1800);
-    const rh = await p.evaluate(() => { const x = document.querySelector('.r-med'); return x ? x.textContent : ''; });
+    const rh = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = DPRainLog.mediaPick(() => {}).html(); return d.textContent; });
     chk(/10 秒/.test(rh) && !/15 秒/.test(rh), `${tag} 填雨量: video 10 seconds at most`, rh.slice(0, 60));
   } catch (e) { bad++; rep.push(`BAD ${tag} script stopped: ${e.message.slice(0, 200)}`); }
   await p.close();

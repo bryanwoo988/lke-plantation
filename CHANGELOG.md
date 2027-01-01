@@ -4,7 +4,9 @@
 - 土壤记录的照片和视频（Bryan 01-01 通话，「跟那个雨量的一样」，视频「十秒以内」）：rain.js mediaPick 变成共用（col、秒数），ops.js readingSheet 新记录用它（measurements，10 秒），打开旧记录显示 PC.photos 和视频；列表日期旁小图标。
 - 权限：登录标记 soil（functions/rainclaims.js 从 access/soil + soilEdit，index.js 名单触发），storage.rules soilOn() 管 measurements 的照片和视频；app-base rainMark 两个标记一起看。firestore.rules：自己填的记录，照片和视频的网址之后补上（不加不减）。
 - 填雨量视频改最长 10 秒（Bryan 01-01「一起改成 10 秒」）；已存的、还在排队上传的不变；聊天视频仍 30 秒。
-- 测试：rules-soil（照片、视频、storage）、rainclaims-test、tools/shots/soilmedia.mjs。
+- 聊天视频（Bryan 01-01 通话）：工作对话和私聊最上面一行 chatVideoNote（满 90 天自动删除，超级管理员的设定；长按保留）；过期字 chatVideoExp 改长。
+- 「保留」：消息菜单（长按视频也开），keep = {by, at}；发的人或经理以上保留，只有经理以上取消，满 90 天的先问（chatUnkeepOld）。firestore.rules 两个聊天都管，私聊只有那两人。functions/videos.js：分页往下走，交易里再读 keep，有 keep 就跳过，先标过期再删档案。照片、语音不变。
+- 测试：rules-soil（照片、视频、storage）、rules-keep、rainclaims-test、videos-test（假资料）、tools/shots/soilmedia.mjs、keepvideo.mjs。
 
 ## 1.7.1 — 2027-01-01
 - 土壤一个人一个人开（Bryan 01-01 通话）：App.FEATS soil（parts soil / soilEdit / soilDel，own = soilEdit.own），设定 > 土壤记录。没列的人：超级管理员开，其他人关（管理层也关）。App.can('measure') 改看 access/soil；角色表（logic.js PERMS）拿掉 measure。

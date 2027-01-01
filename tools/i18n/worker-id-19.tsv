@@ -4,6 +4,6 @@ addMedia	Foto atau video
 chatVideoLong	Video paling lama 30 detik. Potong dulu di aplikasi Foto.
 chatVideoBig	Video ini terlalu besar (maksimal 100 MB).
 chatVideoBad	Video ini tidak bisa dibuka.
-chatVideoExp	Video kedaluwarsa (video disimpan 90 hari)
+chatVideoExp	Video sudah 90 hari dan dihapus otomatis, sesuai pengaturan Super Admin
 chatVideoWait	Video sedang diunggah…
 chatMaxVd	Maksimal {n} video sekaligus.
