@@ -25,7 +25,7 @@ dateToMax	Paling banyak {n} hari sekaligus
 usageDaysLine	{n} hari × {q} {u} = {n} catatan, total {total} {u}
 usageSavedN	Tersimpan {n} catatan
 namesPerLang	Nama dalam tiap bahasa
-x_measureImport	Impor pengukuran
+x_measureImport	Impor catatan tanah
 tasksView	Tampilkan sebagai
 viewList	Daftar
 viewCal	Kalender

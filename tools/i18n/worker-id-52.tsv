@@ -1,0 +1,20 @@
+ms_cmp	Bandingkan kebun
+ms_one	Satu kebun
+ms_barLead	Satu batang per kebun: rata-rata catatan terakhir tiap blok dalam periode yang dipilih. Ketuk kebun untuk melihat bloknya.
+ms_lineLead	Satu garis per kebun: rata-rata tiap bulan. Ketuk kebun untuk melihat bloknya.
+ms_blocksAvg	{d} · rata-rata {n} dari {m} blok
+ms_noRec	Belum ada catatan
+ms_seeBlocks	Lihat blok dari:
+ms_bandIs	Pita hijau muda adalah rentang normal {r}.
+ms_barFrom	Batang dimulai dari {v}, bukan dari 0.
+ms_monthAvgTag	Rata-rata bulan itu
+ms_addSite	Tambah satu kebun
+ms_pickSite	Pilih satu kebun
+ms_removeSite	Keluarkan kebun ini
+ms_period	Periode
+ms_allTime	Semua waktu
+ms_periodFT	{a} sampai {b}
+ms_since	Sejak {a}
+ms_until	Sampai {b}
+ms_noRecPer	Tidak ada catatan dalam periode ini
+soilItemName	Nama item

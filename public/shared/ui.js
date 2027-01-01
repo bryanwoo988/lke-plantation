@@ -53,6 +53,8 @@
     layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
     drop: '<path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/>',
     leaf: '<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z"/><path d="M5 19 13 11"/>',
+    // 土壤 (soil readings): a sprout over two layers of ground
+    soil: '<path d="M3 20h18"/><path d="M6 16.5h12"/><path d="M12 16.5V10"/><path d="M12 11c0-3-2-5-5.5-5 0 3 2 5 5.5 5zM12 10c0-2.6 2-4.6 5-4.6 0 2.6-2 4.6-5 4.6z"/>',
     sprout: '<path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 10c0-3.5 2.5-6 7-6 0 3.5-2.5 6-7 6z"/>',
     scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/>',
     spray: '<path d="M8 10h7v11H8z"/><path d="M10 10V7h3v3M13 7h3M18 4v.01M20 6v.01M18 8v.01M21 3v.01"/>',

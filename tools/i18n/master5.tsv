@@ -317,7 +317,7 @@ ms_low	Low	偏低	Rendah
 ms_high	High	偏高	Tinggi
 ms_noRange	No normal range set	没有设正常范围	Tiada julat normal
 ms_latest	Latest {d}	最近一次 {d}	Terkini {d}
-ms_all	All readings	全部测量记录	Semua bacaan
+ms_all	All soil readings	全部土壤记录	Semua bacaan tanah
 mi_unsaved	Changes not saved yet	有更改还没保存	Perubahan belum disimpan
 mi_allSaved	All saved	全部已保存	Semua disimpan
 # 1.4.23: phone notifications, Settings > 通知, my notifications
@@ -341,7 +341,7 @@ nk_problemNew	New problem report	新问题回报	Laporan masalah baharu
 nk_problemDone	Problem resolved	问题已处理	Masalah selesai
 nk_review	Tree change to check	树资料改动待审核	Perubahan pokok untuk disemak
 nk_reviewDone	Your tree change was checked	你提交的树资料已审核	Perubahan pokok anda telah disemak
-nk_measureOut	Measurement out of range	测量超出范围	Ukuran luar julat
+nk_measureOut	Soil reading out of range	土壤超出范围	Bacaan tanah luar julat
 nk_lowStock	Low stock	库存不足	Stok rendah
 nk_announce	Announcements (pinned ones always)	公告（置顶的一定收到）	Pengumuman (yang disemat sentiasa)
 nk_postNew	New photo post	新照片帖	Hantaran foto baharu

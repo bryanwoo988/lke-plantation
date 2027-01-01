@@ -3,7 +3,7 @@ x_param	के नापिएको
 x_value	मान
 x_time	लेखिएको समय
 x_long	हरेक नापको एक पङ्क्ति
-x_measure	नाप
+x_measure	माटोको रेकर्ड
 x_missingLoc	स्थान छैन
 x_perTree	हरेक रूखको जम्मा
 x_season	सिजन
@@ -154,8 +154,8 @@ ask_xUse	{s} प्रयोग, {d}
 ask_xUseD	हरेक अभिलेख र महिनाको जम्मा
 ask_before	अघिल्लो पटक
 ask_allOk	सबै नाप सामान्य सीमाभित्र छन्।
-ask_xMeas	{s} नाप
-ask_xMeasD	हरेक नाप: मिति, ब्लक, मान, सामान्य सीमा
+ask_xMeas	{s} माटोको रेकर्ड
+ask_xMeasD	हरेक माटोको नाप: मिति, ब्लक, मान, सामान्य सीमा
 ask_area	क्षेत्रफल
 ask_notDrawn	नक्सामा अझै कोरिएको छैन
 ask_nobody	कोही छैन

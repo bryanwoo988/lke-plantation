@@ -4,7 +4,7 @@ app_management	Ứng dụng quản lý
 acre	mẫu Anh
 activeAccount	Tài khoản đang dùng
 addItem	Thêm vật tư
-addMeasureItem	Thêm mục đo
+addMeasureItem	Thêm mục đo đất
 addNew	Thêm mới…
 addPastSeason	Thêm vụ cũ
 addPerson	Thêm người
@@ -66,7 +66,7 @@ customize	Tùy chỉnh
 days	ngày
 deleteBlockAsk	Xóa lô {b}? Cây vẫn giữ nhưng không còn thuộc lô này.
 deleteItemAsk	Xóa {n}? Bản ghi cũ vẫn được giữ.
-deleteMeasureAsk	Xóa mục đo này?
+deleteMeasureAsk	Xóa mục đo đất này?
 deleteMoveAsk	Xóa bản ghi kho này?
 deleteNewsAsk	Xóa thông báo này?
 deletePersonAsk	Xóa {n}? Người này sẽ không đăng nhập được nữa.
@@ -150,7 +150,7 @@ managersAdd	Quản lý được thêm công nhân
 managersAddHint	Tắt: chỉ ban quản lý và quản trị chính được thêm người.
 markSeen	Đánh dấu đã xem
 maxNormal	Mức bình thường cao nhất
-measureLead	Số đo bằng tay ở từng lô, như pH và EC.
+measureLead	Số đo đất đo tay ở từng lô, ví dụ pH và EC.
 minNormal	Mức bình thường thấp nhất
 moveDown	Chuyển xuống
 moveTreeAsk	Chỗ này cách vị trí đã lưu {d} m (GPS ±{a} m). Lưu vị trí mới?
@@ -186,16 +186,16 @@ noBlock	Không có lô
 noBlocks	Chưa có lô
 noBlocksYet	Vườn này chưa có lô. Hãy vẽ trên bản đồ.
 noCustomRoles	Không có chức vụ riêng
-noDashMeasure	Không có mục đo nào trên tổng quan
+noDashMeasure	Không có mục đo đất trên trang tổng quan
 noDashMeasureHint	Trong Cài đặt, bật "Hiện trên tổng quan" cho một mục.
 noData	Không có dữ liệu
 noHistory	Chưa có lịch sử
 noLogins	Không có lần đăng nhập nào trong thời gian này
-noMeasureItems	Chưa có mục đo
+noMeasureItems	Chưa có mục đo đất
 noMeasureItemsHint	Thêm mục như pH hoặc EC trong Cài đặt.
 noMoves	Chưa có bản ghi
 noProblems	Không có sự cố chưa xử lý
-noReadings	Chưa có số đo cho {s}
+noReadings	{s} chưa có số đo đất
 noReviews	Không có gì cần kiểm tra
 noSeasonHint	Vụ sẽ hiện khi có ghi buộc trái hoặc thu hoạch.
 noSeasonNow	Hiện không có vụ nào
@@ -401,7 +401,7 @@ w_map	Bản đồ
 w_season	Sản lượng vụ này
 w_problems	Sự cố chưa xử lý
 w_rank	Công nhân giỏi nhất tháng này
-w_measure	Đo đạc
+w_measure	Đất
 w_stock	Kho sắp hết
 w_news	Thông báo chung
 nf_taskSubmitted	{who} đã gửi {type}
@@ -415,7 +415,7 @@ perm_assign	Giao việc
 perm_review	Kiểm tra việc
 perm_problems	Xử lý sự cố
 perm_stock	Kho
-perm_measure	Đo đạc
+perm_measure	Đất
 perm_reports	Báo cáo
 perm_audit	Nhật ký thay đổi và đăng nhập
 perm_settings	Cài đặt
@@ -426,7 +426,7 @@ permd_assign	Tạo và sửa việc
 permd_review	Duyệt hoặc trả lại công việc
 permd_problems	Đánh dấu sự cố đã xem hoặc đã xử lý
 permd_stock	Ghi nhập kho và xuất kho
-permd_measure	Thêm số đo
+permd_measure	Thêm số đo đất
 permd_reports	Xem sản lượng và xếp hạng
 permd_audit	Xem ai đã sửa gì và ai đã đăng nhập
 permd_settings	Đổi cài đặt ứng dụng
@@ -435,14 +435,14 @@ set_sites	Vườn và lô
 set_types	Mẫu công việc
 set_varieties	Giống
 set_problems	Loại sự cố
-set_measure	Mục đo
+set_measure	Mục đo đất
 set_units	Đơn vị kho
 setd_general	Vụ, kiểm tra vị trí và quy định kho.
 setd_sites	Các vườn của bạn và các lô.
 setd_types	Công nhân ghi gì cho mỗi loại việc.
 setd_varieties	Các giống sầu riêng để chọn.
 setd_problems	Các loại sự cố công nhân có thể báo.
-setd_measure	Số đo bằng tay ở từng lô.
+setd_measure	Số đo đất đo tay ở từng lô.
 setd_units	Đơn vị cho vật tư trong kho.
 a_announce	Đã đăng thông báo
 a_autoAssign	Đã xếp cây vào lô
@@ -450,7 +450,7 @@ a_blockAdd	Đã thêm lô
 a_blockDelete	Đã xóa lô
 a_blockEdit	Đã sửa lô
 a_import	Đã nhập cây
-a_measure	Đã lưu số đo
+a_measure	Đã lưu số đo đất
 a_pastSeason	Đã điền vụ cũ {t}
 a_permEdit	Đã đổi quyền
 a_roleDelete	Đã xóa chức vụ

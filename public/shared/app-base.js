@@ -308,8 +308,8 @@
   // ---------- the "more" page for phones ----------
   App.page('more', {title: 'nav_more', icon: 'grid', render(el) {
     // a few small groups, so a phone shows everything on about one screen; groups with nothing allowed are left out
-    const GROUPS = [['nav_trees', ['map', 'trees', 'locations', 'import']], ['g_work', ['mine', 'tasks', 'templates', 'problems', 'reviews', 'report', 'team', 'measure']],
-      ['g_reports', ['weather', 'yield', 'tievs', 'rank', 'exports']], ['g_manage', ['stock', 'news', 'people', 'roles', 'logins', 'loginIssues', 'audit', 'words', 'settings']]];
+    const GROUPS = [['nav_trees', ['map', 'trees', 'locations', 'import']], ['g_work', ['mine', 'tasks', 'templates', 'problems', 'reviews', 'report', 'team']],
+      ['g_reports', ['weather', 'measure', 'yield', 'tievs', 'rank', 'exports']], ['g_manage', ['stock', 'news', 'people', 'roles', 'logins', 'loginIssues', 'audit', 'words', 'settings']]];
     const items = App.cfg.nav.filter(n => !App.cfg.dock.includes(n.id)).map(n => App.pages[n.id]).filter(allowed);
     const inGroup = new Set(GROUPS.flatMap(g => g[1]));
     const groups = GROUPS.map(([k, ids]) => [k, ids.map(id => items.find(p => p.id === id)).filter(Boolean)]);
@@ -357,7 +357,7 @@
     if ((n.kind === 'taskMsg' || n.kind === 'chatReact' || n.kind === 'dm') && !d.msg) d.msg = d.voice ? t('chatVoiceMsg') : d.video ? t('chatVideoMsg') : d.photo ? t('chatPhotoMsg') : '';
     return t('nf_' + n.kind, {...d, who: App.userOf(n.from) ? App.userName(n.from) : DP.uname(n.fromName) || ''}); };
   const NF_ICON = {taskNew: 'tasks', taskChanged: 'edit', workMoved: 'move', remind: 'bell', taskMsg: 'chat', chatReact: 'chat', dm: 'chat', taskCancelled: 'x', taskRemoved: 'x', taskSubmitted: 'send', taskApproved: 'check', taskReturned: 'undo', todayWork: 'cal', taskOverdue: 'clock', reviewWaiting: 'review',
-    problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'gauge', rainNew: 'raingauge', loginFail: 'alert', smsLow: 'alert'};
+    problemNew: 'bug', problemDone: 'check', postNew: 'image', review: 'review', reviewDone: 'check', announce: 'megaphone', lowStock: 'box', measureOut: 'soil', rainNew: 'raingauge', loginFail: 'alert', smsLow: 'alert'};
   // ---------- the notice list (Bryan 12-18: sorted by kind, like a real app) ----------
   // tabs: all · unread · talk · the settings groups; grouped by day; one colour per kind of notice
   const NF_CHAT = ['taskMsg', 'chatReact', 'dm'];

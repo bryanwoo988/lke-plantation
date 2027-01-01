@@ -300,11 +300,15 @@
   }
 
   // ---------- measurements ----------
-  App.page('measure', {title: 'nav_measure', icon: 'gauge', perm: 'measure', render(el, p) {
+  App.page('measure', {title: 'nav_measure', icon: 'soil', perm: 'measure', render(el, p) {
+    // 比较园地 (Bryan 01-01): all gardens, or the ones picked, side by side; 一个园地 is the page as it was, with its blocks
+    const many = App.mySites().length > 1;
+    if (many && (p.mode === 'cmp' || (!p.site && p.mode !== 'one'))) return compareView(el, p);
     const st = {site: p.site || App.site(), block: p.block || '', item: ''};
     let list = [], un = null;
     el.innerHTML = DPUI.mtitle(t('nav_measure')) + `<div class="pagehead"><p>${esc(t('measureLead'))}</p><div class="row">${App.isMgmt() ? `<button class="btn line" data-mimp>${icon('upload')}${esc(t('x_measureImport'))}</button>` : ''}${PC.xbtn()}<button class="btn primary" data-add>${icon('plus')}${esc(t('addReading'))}</button></div></div>
-      <div class="toolbar">${App.siteSel(st.site)}<select data-block></select></div><div data-body></div>`;
+      ${many ? modeSeg('one') : ''}<div class="toolbar">${App.siteSel(st.site)}<select data-block></select></div><div data-body></div>`;
+    wireMode(el, () => ({site: st.site}));
     $('[data-add]', el).onclick = () => readingSheet(null, st.site, st.block);
     PC.wireX(el, () => PX.measure({site: st.site}));
     { const mi = $('[data-mimp]', el); if (mi) mi.onclick = () => PX.measureImport({site: st.site}); }
@@ -315,7 +319,7 @@
     function draw() {
       const items = App.settings.measureItems || [], blocks = App.blocksOf(st.site);
       $('[data-block]', el).innerHTML = `<option value="">${esc(t('allBlocks'))}</option>${blocks.map(b => `<option value="${esc(b.id)}"${b.id === st.block ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}`;
-      if (!items.length) { $('[data-body]', el).innerHTML = `<div class="card">${empty('gauge', t('noMeasureItems'), t('noMeasureItemsHint'), App.can('settings') ? `<a class="btn primary" href="#/settings?tab=measure">${esc(t('nav_settings'))}</a>` : '')}</div>`; return; }
+      if (!items.length) { $('[data-body]', el).innerHTML = `<div class="card">${empty('soil', t('noMeasureItems'), t('noMeasureItemsHint'), App.can('settings') ? `<a class="btn primary" href="#/settings?tab=measure">${esc(t('nav_settings'))}</a>` : '')}</div>`; return; }
       const bad = PC.badBlocks(list);
       const rows = list.filter(r => !st.block || r.block === st.block);
       const bs = st.block ? blocks.filter(b => b.id === st.block) : blocks;
@@ -328,6 +332,100 @@
     }
     load();
   }});
+  const modeSeg = on => `<div class="seg ms-mode" data-mmode><button type="button" data-m="cmp" class="${on === 'cmp' ? 'on' : ''}">${icon('bars')}${esc(t('ms_cmp'))}</button><button type="button" data-m="one" class="${on === 'one' ? 'on' : ''}">${icon('soil')}${esc(t('ms_one'))}</button></div>`;
+  const wireMode = (el, ctx) => { const m = $('[data-mmode]', el); if (m) m.onclick = e => { const b = e.target.closest('[data-m]'); if (b) App.go('measure', {mode: b.dataset.m, ...(b.dataset.m === 'one' ? ctx() : {})}); }; };
+  const MKEY = 'dp.soilCmp';
+  function compareView(el, p) {
+    const saved = (() => { try { return JSON.parse(DP.ls.get(MKEY) || '{}'); } catch (e) { return {}; } })();
+    const mine = App.mySitesInOrder();
+    const st = {adding: false, pick: [...new Set((saved.pick || []).filter(s => mine.includes(s)))], item: saved.item || '', view: saved.view === 'line' ? 'line' : 'bar', from: saved.from || '', to: saved.to || ''};
+    let list = [], un = null;
+    const keep = () => DP.ls.set(MKEY, JSON.stringify({pick: [...st.pick], item: st.item, view: st.view, from: st.from, to: st.to}));
+    el.innerHTML = DPUI.mtitle(t('nav_measure')) + `<div class="pagehead"><p>${esc(t('measureLead'))}</p><div class="row">${App.isMgmt() ? `<button class="btn line" data-mimp>${icon('upload')}${esc(t('x_measureImport'))}</button>` : ''}${PC.xbtn()}<button class="btn primary" data-add>${icon('plus')}${esc(t('addReading'))}</button></div></div>
+      ${modeSeg('cmp')}<div class="ms-sites" data-msites></div><div class="ms-period" data-mper></div><div data-body></div>`;
+    wireMode(el, () => ({site: [...st.pick][0] || mine[0]}));
+    $('[data-add]', el).onclick = () => readingSheet(null, [...st.pick][0] || App.site(), '');
+    // Excel / CSV of what is on the screen (Bryan 01-01): the gardens chosen (all while it says 全部园地) and the period chosen;
+    // the same export as everywhere else, opened with these filled in
+    PC.wireX(el, () => PX.measure({sites: st.pick.length ? sites() : null, from: st.from, to: st.to, fixed: true}));
+    // the period (Bryan 01-01): from which day to which day; the bars, the lines and the export follow it. Opens on all time.
+    const perText = () => st.from && st.to ? t('ms_periodFT', {a: fmt.date(st.from), b: fmt.date(st.to)}) : st.from ? t('ms_since', {a: fmt.date(st.from)}) : st.to ? t('ms_until', {b: fmt.date(st.to)}) : t('ms_allTime');
+    const per = () => { $('[data-mper]', el).innerHTML = `<button type="button" class="ms-perbtn${st.from || st.to ? ' on' : ''}" data-perbtn>${icon('cal')}<span><small>${esc(t('ms_period'))}</small><b>${esc(perText())}</b></span>${icon('chevD')}</button>${st.from || st.to ? `<button type="button" class="linkbtn sm" data-perclr>${esc(t('ms_allTime'))}</button>` : ''}`; };
+    $('[data-mper]', el).onclick = e => {
+      if (e.target.closest('[data-perclr]')) { st.from = st.to = ''; keep(); per(); draw(); return; }
+      if (!e.target.closest('[data-perbtn]')) return;
+      const s = sheet({title: t('ms_period'), body: '<div data-rg></div>', foot: `<button type="button" class="btn ghost" data-x>${esc(t('cancel'))}</button><button type="button" class="btn primary" data-ok>${esc(t('ok'))}</button>`});
+      const rg = PX.ui.range(s.q('[data-rg]'), st.from || st.to ? 'none' : 'all', {from: st.from, to: st.to});
+      s.q('[data-ok]').onclick = () => { const v = rg.get(); st.from = v.from; st.to = v.to; keep(); per(); draw(); s.close(); };
+    };
+    { const mi = $('[data-mimp]', el); if (mi) mi.onclick = () => PX.measureImport({site: [...st.pick][0] || App.site()}); }
+    // 比较园地 (Bryan 01-01 call): not every garden as a chip; choose one garden from a list, then 「加一个园地」 for the next one.
+    // The first list also offers 全部园地 (nothing chosen = all gardens); a garden already chosen is not offered again; × takes one out.
+    const chips = () => {
+      const slots = [...(st.pick.length ? st.pick : ['']), ...(st.adding ? [''] : [])];
+      $('[data-msites]', el).innerHTML = slots.map((s, i) => `<span class="ms-slot${s || i ? ' picked' : ''}"><button type="button" class="ms-pick${s || !i ? '' : ' empty'}" data-slot="${i}" aria-haspopup="true"><span>${esc(s ? App.siteName(s) : i ? t('ms_pickSite') : t('allSites'))}</span>${icon('chevD')}</button>${s || i ? `<button type="button" class="iconbtn sm ms-rm" data-rm="${i}" aria-label="${esc(t('ms_removeSite'))}" title="${esc(t('ms_removeSite'))}">${icon('x')}</button>` : ''}</span>`).join('')
+        + (st.pick.length && !st.adding && st.pick.length < mine.length ? `<button type="button" class="btn soft ms-addsite" data-addsite>${icon('plus')}${esc(t('ms_addSite'))}</button>` : '');
+    };
+    const choose = (i, v) => {
+      if (i === st.pick.length) { if (v) st.pick.push(v); st.adding = false; } else if (!v && i === 0) { st.pick = []; st.adding = false; } else if (v) st.pick[i] = v;
+      keep(); chips(); draw(); };
+    $('[data-msites]', el).onclick = e => {
+      if (e.target.closest('[data-addsite]')) { st.adding = true; chips(); const l = $$('[data-slot]', el).pop(); if (l) l.click(); return; }
+      const sb = e.target.closest('[data-slot]');
+      if (sb) { const i = +sb.dataset.slot, cur = st.pick[i] || '';
+        const m = DPUI.menu(sb, [...(i === 0 ? [{id: '', label: t('allSites'), on: !cur}] : []), ...mine.filter(s => s === cur || !st.pick.includes(s)).map(s => ({id: s, label: App.siteName(s), on: s === cur}))], v => choose(i, v));
+        // the list starts at the button's left edge (not over the side menu)
+        if (m) { const r = sb.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; }
+        return; }
+      const r = e.target.closest('[data-rm]'); if (!r) return; const i = +r.dataset.rm;
+      if (i >= st.pick.length) st.adding = false; else st.pick.splice(i, 1);
+      keep(); chips(); draw(); };
+    const sites = () => st.pick.length ? st.pick.filter(s => mine.includes(s)) : mine;
+    function load() { if (un) un(); const where = mine.length <= 30 ? [['site', 'in', mine]] : []; un = App.watch('measurements', {where, order: ['date', 'desc'], limit: 3000}, l => { list = l.filter(x => !x.deleted); draw(); }); }
+    App.onData(() => { chips(); draw(); });
+    const inP = r => (!st.from || String(r.date) >= st.from) && (!st.to || String(r.date) <= st.to), inPer = () => list.filter(inP);
+    const has = (r, id) => r.values && r.values[id] != null && r.values[id] !== '' && isFinite(+r.values[id]);
+    const avg = a => a.reduce((x, y) => x + y, 0) / a.length, r2 = v => Math.round(v * 100) / 100;
+    const outOf = (it, v) => (it.min != null && it.min !== '' && v < +it.min) || (it.max != null && it.max !== '' && v > +it.max);
+    // a garden's one figure: each block's latest reading of the item, averaged; the date is the newest of those readings
+    const latest = (s, it) => { const by = new Map(); for (const r of inPer()) if (r.site === s && has(r, it.id) && !by.has(r.block)) by.set(r.block, r); const rs = [...by.values()];
+      return rs.length ? {v: r2(avg(rs.map(r => +r.values[it.id]))), d: rs.map(r => r.date).sort().pop(), n: rs.length, m: Math.max(rs.length, App.blocksOf(s).length)} : null; };
+    // a garden's line: the average of its readings in each month
+    const monthly = (s, it) => { const g = new Map(), pl = inPer(); for (const r of pl) if (r.site === s && has(r, it.id)) { const k = String(r.date).slice(0, 7); (g.get(k) || g.set(k, []).get(k)).push(+r.values[it.id]); }
+      return [...g.entries()].map(([k, v]) => ({x: Date.parse(pl.filter(r => r.site === s && has(r, it.id) && String(r.date).startsWith(k)).map(r => r.date).sort().pop() + 'T12:00:00'), y: r2(avg(v))})).sort((a, b) => a.x - b.x); };
+    function draw() {
+      const items = App.settings.measureItems || [], body = $('[data-body]', el);
+      if (!items.length) { body.innerHTML = `<div class="card">${empty('soil', t('noMeasureItems'), t('noMeasureItemsHint'), App.can('settings') ? `<a class="btn primary" href="#/settings?tab=measure">${esc(t('nav_settings'))}</a>` : '')}</div>`; return; }
+      const it = items.find(i => i.id === st.item) || items[0], unit = it.unit || '', band = {min: it.min, max: it.max}, hasBand = [it.min, it.max].some(v => v != null && v !== '');
+      const tools = `<div class="ms-tools">${items.length > 1 ? (items.length > 3 ? `<div class="chips wrap ms-items" data-mitem>${items.map(i => `<button type="button" data-it="${esc(i.id)}" class="chip ${i.id === it.id ? 'on' : ''}">${esc(DPLogic.measName(i))}</button>`).join('')}</div>` : `<div class="seg" data-mitem>${items.map(i => `<button type="button" data-it="${esc(i.id)}" class="${i.id === it.id ? 'on' : ''}">${esc(DPLogic.measName(i))}</button>`).join('')}</div>`) : `<b>${esc(DPLogic.measName(it))}</b>`}
+        <div class="seg" data-mview><button type="button" data-v="bar" class="${st.view === 'bar' ? 'on' : ''}">${icon('bars')}${esc(t('y_bar'))}</button><button type="button" data-v="line" class="${st.view === 'line' ? 'on' : ''}">${icon('trend')}${esc(t('y_line'))}</button></div></div>`;
+      const ss = sites(); let chart = '';
+      if (st.view === 'bar') {
+        const rows = ss.map(s => ({s, x: latest(s, it)})), vals = rows.filter(r => r.x).map(r => r.x.v);
+        // the scale starts near the lowest figure, not at 0, so that gardens that differ a little (pH 5.6 and 6.2) look different
+        const lim = [...vals, ...(hasBand ? [it.min, it.max].filter(v => v != null && v !== '').map(Number) : [])], lo0 = lim.length ? Math.min(...lim) : 0, hi0 = lim.length ? Math.max(...lim) : 1;
+        const span = (hi0 - lo0) || Math.abs(hi0) || 1, lo = Math.max(0, lo0 - span * 0.6), top = hi0 + span * 0.25, pc = v => Math.max(0, Math.min(100, (v - lo) / (top - lo) * 100));
+        const bandCss = hasBand ? `left:${pc(it.min !== '' && it.min != null ? +it.min : lo).toFixed(1)}%;width:${(pc(it.max !== '' && it.max != null ? +it.max : top) - pc(it.min !== '' && it.min != null ? +it.min : lo)).toFixed(1)}%` : '';
+        // say what the shaded band is and where the bars start, since they don't start at 0
+        const scale = `<div class="muted sm ms-scale">${hasBand ? `<span><i class="mb-kb"></i>${esc(t('ms_bandIs', {r: `${it.min ?? '…'}–${it.max ?? '…'}${unit ? ' ' + unit : ''}`}))}</span>` : ''}${hasBand ? `<span><i class="mb-ko"></i>${esc(t('tc_out'))}</span>` : ''}${lo > 0 ? `<span>${esc(t('ms_barFrom', {v: fmt.n(r2(lo), 2)}))}</span>` : ''}</div>`;
+        chart = scale + `<div class="mbars">${rows.map(({s, x}) => `<button type="button" class="mb-row" data-gs="${esc(s)}" title="${esc(x ? `${App.siteName(s)} · ${x.v}${unit ? ' ' + unit : ''} · ${fmt.date(x.d)}` : App.siteName(s))}"><span class="mb-n">${esc(App.siteName(s))}</span>
+          <span class="mb-track">${hasBand ? `<i class="mb-band" style="${bandCss}"></i>` : ''}${x ? `<i class="mb-bar ${hasBand && outOf(it, x.v) ? 'out' : ''}" style="width:${pc(x.v).toFixed(1)}%"></i>` : ''}</span>
+          <span class="mb-v">${x ? `<b class="num">${esc(String(x.v))}${unit ? ` <small>${esc(unit)}</small>` : ''}</b><small>${esc(t('ms_blocksAvg', {d: fmt.date(x.d), n: x.n, m: x.m}))}</small>` : `<small class="muted">${esc(t(st.from || st.to ? 'ms_noRecPer' : 'ms_noRec'))}</small>`}</span></button>`).join('')}</div>`;
+      } else {
+        const series = ss.map(s => ({name: App.siteName(s), s, pts: monthly(s, it)}));
+        const withPts = series.filter(x => x.pts.length), none = series.filter(x => !x.pts.length);
+        chart = !withPts.length ? `<div class="yz-empty muted">${esc(t(st.from || st.to ? 'ms_noRecPer' : 'ms_noRec'))}</div>` : withPts.length <= 4
+          ? PC.lineChart(withPts, {band, unit, title: DPLogic.measName(it), key: 'msc_' + it.id, range: 'all', ranges: ['all'], headLabel: t('ms_monthAvgTag')}) + `<div class="ms-links"><span class="muted sm">${esc(t('ms_seeBlocks'))}</span>${withPts.map(x => `<button type="button" class="chip" data-gs="${esc(x.s)}">${esc(x.name)}</button>`).join('')}</div>`
+          : `<div class="mgrid ms-small">${withPts.map(x => `<div class="ms-one"><button type="button" class="linkbtn" data-gs="${esc(x.s)}">${esc(x.name)}</button>${PC.lineChart([x], {band, unit, key: 'msc_' + it.id, h: 96, noBandTitle: true, range: 'all', ranges: ['all'], headLabel: t('ms_monthAvgTag')})}</div>`).join('')}</div>`;
+        if (none.length) chart += `<p class="muted sm">${esc(t(st.from || st.to ? 'ms_noRecPer' : 'ms_noRec'))}: ${esc(none.map(x => x.name).join('、'))}</p>`;
+      }
+      body.innerHTML = `<div class="card ms-cmp">${tools}<p class="muted sm ms-how">${esc(t(st.view === 'bar' ? 'ms_barLead' : 'ms_lineLead'))}</p>${chart}</div>`;
+      { const mi = $('[data-mitem]', body); if (mi) mi.onclick = e => { const b = e.target.closest('[data-it]'); if (b) { st.item = b.dataset.it; keep(); draw(); } }; }
+      $('[data-mview]', body).onclick = e => { const b = e.target.closest('[data-v]'); if (b) { st.view = b.dataset.v; keep(); draw(); } };
+      $$('[data-gs]', body).forEach(b => b.onclick = () => App.go('measure', {mode: 'one', site: b.dataset.gs}));
+    }
+    chips(); per(); load();
+  }
   function readingSheet(r, site, block) {
     const items = App.settings.measureItems || [];
     const s = sheet({title: r ? t('editReading') : t('addReading'), sub: App.siteName(site), body: `<div class="grid2">

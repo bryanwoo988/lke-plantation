@@ -67,7 +67,7 @@
     note: x => `<div class="qa-s">${esc(x.text)}</div>`,
     empty: x => `<div class="qa-in qa-no">${icon('info')}<span>${esc(x.text)}</span></div>`,
   };
-  const PG = {mine: 'history', weather: 'rain', yield: 'fruit', tasks: 'tasks', trees: 'tree', tree: 'tree', locations: 'pin', problems: 'bug', stock: 'box', measure: 'gauge', map: 'map', people: 'users', news: 'megaphone', rank: 'trophy', tievs: 'chart'};
+  const PG = {mine: 'history', weather: 'rain', yield: 'fruit', tasks: 'tasks', trees: 'tree', tree: 'tree', locations: 'pin', problems: 'bug', stock: 'box', measure: 'soil', map: 'map', people: 'users', news: 'megaphone', rank: 'trophy', tievs: 'chart'};
   function card(r, i, j) {
     const body = r.card.map(b => (B[b.k] || (() => ''))(b)).join(''), pg = r.page && App.pages[r.page[0]] && (!App.pages[r.page[0]].perm || App.can(App.pages[r.page[0]].perm)) && (!App.pages[r.page[0]].show || App.pages[r.page[0]].show(App.user)) ? r.page : null, x = mayFile() && r.excel;
     const goB = pg ? `<button type="button" class="qa-go" data-go="${esc(pg[0])}" data-p="${esc(JSON.stringify(pg[1] || {}))}">${icon(PG[pg[0]] || 'open')}<span>${esc(t('ask_open', {p: t(pg[2])}))}</span>${icon('chevR')}</button>` : '';

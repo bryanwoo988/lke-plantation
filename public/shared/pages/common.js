@@ -662,8 +662,9 @@
     const span = (Date.now() - first) / 864e5;
     const key = o.key || o.title || '';
     const enough = r => !r || series.some(s => s.pts.filter(p => p.x >= Date.now() - r * 864e5).length >= 2);
-    const st = {range: tcPref[key] || (['30', '365'].find(r => enough(+r)) || 'all'), focus: series.length === 1 ? 0 : -1, anim: true, hover: null};
-    const showRanges = span > 8 && all.length > 2;
+    const RG = o.ranges ? RANGES.filter(r => o.ranges.includes(r[0])) : RANGES;
+    const st = {range: (tcPref[key] && RG.some(r => r[0] === tcPref[key]) ? tcPref[key] : null) || (o.range && enough(+o.range) ? o.range : null) || (['30', '365'].find(r => enough(+r)) || 'all'), focus: series.length === 1 ? 0 : -1, anim: true, hover: null};
+    const showRanges = span > 8 && all.length > 2 && RG.length > 1;
     const top = el.querySelector('.tc-top'), plot = el.querySelector('.tc-plot'), leg = el.querySelector('.tc-leg');
     const vis = () => { const r = +(RANGES.find(x => x[0] === st.range) || [0, 0])[1], from = r ? Date.now() - r * 864e5 : -Infinity; return series.map((s, i) => ({...s, i, pts: s.pts.filter(p => p.x >= from)})); };
     function head(hv) {
@@ -675,10 +676,10 @@
       const chg = dv == null ? '' : `<span class="tc-chg">${dv > 0 ? '▲' : dv < 0 ? '▼' : '='} ${dv ? numFmt(Math.abs(dv)) : ''} <small>${esc(t('tc_vsPrev'))}</small></span>`;
       const state = band ? `<span class="tc-st ${out ? 'bad' : 'good'}"><i></i>${esc(out ? t('tc_out') : t('tc_ok'))}</span>` : '';
       return `<div class="tc-v"><span class="tc-big num">${esc(numFmt(cur.y))}</span>${unit ? `<span class="tc-u">${esc(unit)}</span>` : ''}${chg}</div>
-        <div class="tc-sub">${state}<span>${esc(dFmt(cur.x, true))}${sname ? ' · ' + esc(sname) : ''}</span></div>`;
+        <div class="tc-sub">${state}<span>${esc(dFmt(cur.x, true))}${sname ? ' · ' + esc(sname) : ''}</span>${o.headLabel ? `<span class="tc-hl">${esc(o.headLabel)}</span>` : ''}</div>`;
     }
     function drawTop(hv) {
-      const rng = showRanges ? `<div class="tc-rng" role="group">${RANGES.map(([k]) => `<button type="button" data-rg="${k}" class="${k === st.range ? 'on' : ''}">${esc(t(rangeLabel[k]))}</button>`).join('')}</div>` : '';
+      const rng = showRanges ? `<div class="tc-rng" role="group">${RG.map(([k]) => `<button type="button" data-rg="${k}" class="${k === st.range ? 'on' : ''}">${esc(t(rangeLabel[k]))}</button>`).join('')}</div>` : '';
       const title = o.title ? `<div class="tc-t"><b>${esc(o.title)}</b>${band ? `<small>${esc(t('normalRange'))} ${band.min ?? '…'}–${band.max ?? '…'}${unit ? ' ' + esc(unit) : ''}</small>` : ''}</div>` : (band && !o.noBandTitle ? `<div class="tc-t"><small>${esc(t('normalRange'))} ${band.min ?? '…'}–${band.max ?? '…'}</small></div>` : '<div class="tc-t"></div>');
       top.innerHTML = `<div class="tc-row">${title}${rng}</div>${o.head === false ? '' : `<div class="tc-head">${head(hv)}</div>`}`;
     }

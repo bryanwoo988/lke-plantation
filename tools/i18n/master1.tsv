@@ -8,7 +8,7 @@ activeAccount	Account active	账号启用中	Akaun aktif
 add	Add	新增	Tambah
 addAPhoto	Please add a photo	请加一张照片	Sila tambah gambar
 addItem	Add item	新增物品	Tambah barang
-addMeasureItem	Add measurement item	新增测量项目	Tambah item ukuran
+addMeasureItem	Add soil item	新增土壤项目	Tambah item tanah
 addNew	Add new…	新增…	Tambah baharu…
 addPastSeason	Add past season	补填旧季节	Tambah musim lepas
 addPerson	Add person	新增人员	Tambah orang
@@ -99,7 +99,7 @@ daysWorked	Days worked	工作天数	Hari bekerja
 delete	Delete	删除	Padam
 deleteBlockAsk	Delete block {b}? Its trees stay but leave the block.	删除区块 {b}？树会保留，但不再属于这个区块。	Padam blok {b}? Pokok kekal tetapi keluar dari blok.
 deleteItemAsk	Delete {n}? Its past records stay.	删除 {n}？旧记录会保留。	Padam {n}? Rekod lama kekal.
-deleteMeasureAsk	Delete this measurement item?	删除这个测量项目？	Padam item ukuran ini?
+deleteMeasureAsk	Delete this soil item?	删除这个土壤项目？	Padam item tanah ini?
 deleteMoveAsk	Delete this stock record?	删除这笔库存记录？	Padam rekod stok ini?
 deleteNewsAsk	Delete this announcement?	删除这个公告？	Padam pengumuman ini?
 deletePersonAsk	Delete {n}? They will no longer be able to log in.	删除 {n}？对方将无法再登录。	Padam {n}? Mereka tidak boleh log masuk lagi.
@@ -229,7 +229,7 @@ mapStat	{n} trees · {r} red	{n} 棵树 · {r} 棵红色	{n} pokok · {r} merah
 markAllRead	Mark all as read	全部标为已读	Tanda semua sudah baca
 markSeen	Mark as seen	标为已看	Tanda sudah dilihat
 maxNormal	Normal max	正常最高	Maks normal
-measureLead	Readings you take by hand in each block, like pH and EC.	每个区块手动测量的数据，例如 pH、EC。	Bacaan manual di setiap blok, seperti pH dan EC.
+measureLead	Soil readings you take by hand in each block, like pH and EC.	每个区块手动量的土壤数据，例如 pH、EC。	Bacaan tanah yang anda ambil sendiri di setiap blok, seperti pH dan EC.
 minNormal	Normal min	正常最低	Min normal
 moveDown	Move down	下移	Alih ke bawah
 moveTreeAsk	This is {d} m from the saved location (GPS ±{a} m). Save the new location?	这里离原本的位置 {d} 米（GPS ±{a} 米），要保存新位置吗？	Ini {d} m dari lokasi tersimpan (GPS ±{a} m). Simpan lokasi baharu?
