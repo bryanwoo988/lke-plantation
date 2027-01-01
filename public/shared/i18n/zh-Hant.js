@@ -281,6 +281,7 @@ DP.words("zh-Hant", {
 "captionPh": "照片裏是什麼？",
 "cf_back": "回去改",
 "cf_count": "共 {n} 個：",
+"cf_countPeople": "共 {n} 人：",
 "cf_ok": "確認派工作",
 "cf_okBack": "確認補錄",
 "cf_title": "確認派工作？",

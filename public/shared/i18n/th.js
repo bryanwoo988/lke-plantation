@@ -252,6 +252,7 @@ DP.words("th", {
 "captionPh": "ในรูปคืออะไร?",
 "cf_back": "กลับไปแก้",
 "cf_count": "ทั้งหมด {n}:",
+"cf_countPeople": "{n} คน:",
 "cf_ok": "ใช่ ส่งงาน",
 "cf_okBack": "ใช่ บันทึก",
 "cf_title": "ส่งงานนี้ไหม",

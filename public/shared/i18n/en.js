@@ -281,6 +281,7 @@ DP.words("en", {
 "captionPh": "What is in the photo?",
 "cf_back": "Go back and change",
 "cf_count": "{n} in all:",
+"cf_countPeople": "{n} people:",
 "cf_ok": "Yes, send task",
 "cf_okBack": "Yes, record it",
 "cf_title": "Send this task?",

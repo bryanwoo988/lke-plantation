@@ -47,7 +47,9 @@ async function fill(p, {from, to, all}) {
   await p.evaluate(() => document.activeElement && document.activeElement.blur()); await sleep(500);
   return true;
 }
-const press = async p => { await p.$eval('[data-send]', e => e.click()); await sleep(1800); };
+const press = async p => { await p.$eval('[data-send]', e => e.click()); await sleep(1800);
+  // the same work already open for some of these people: the app asks first (older check); say 仍然派 and go on
+  const dup = await p.evaluate(() => { const d = document.querySelector('dialog[open]:not(.cf-sheet)'); const ok = d && d.querySelector('[data-ok]'); if (ok) { ok.click(); return true; } return false; }); if (dup) await sleep(1500); };
 for (const app of ['management', 'workers']) for (const [name, w, h, touch] of [['phone', 390, 844, true], ['computer', 1440, 900, false]]) {
   const p = await b.newPage(); await p.setViewport({width: w, height: h, deviceScaleFactor: 2, isMobile: touch, hasTouch: touch});
   const tag = `${app} ${name}`, pic = n => `${OUT}/${app}-${name}-${n}.png`;
@@ -61,7 +63,7 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of [
     let bi = await barInfo(p);
     chk(bi.btn === '派工作' && bi.msg === '请检查好再按派工作', `${tag} normal job: bar button 派工作`, JSON.stringify(bi));
     await press(p); let s = await sheetInfo(p);
-    chk(s.open && s.title === '确认派工作？' && s.ok === '确认派工作' && s.back === '回去改' && s.rows.some(r => /^工作=喷药/.test(r)) && s.rows.some(r => /5 天/.test(r)) && s.rows.some(r => /^用料=505/.test(r)) && s.rows.some(r => /^工人=/.test(r)) && s.footIn && !s.note,
+    chk(s.open && s.title === '确认派工作？' && s.ok === '确认派工作' && s.back === '回去改' && s.rows.some(r => /^工作=喷药/.test(r)) && s.rows.some(r => /5\s天/.test(r)) && s.rows.some(r => /^用料=505/.test(r)) && s.rows.some(r => /^工人=共 2 人/.test(r)) && s.footIn && !s.note,
       `${tag} normal job: window shows work, gardens, dates, workers, 用料, note; buttons in view`, JSON.stringify(s));
     await p.screenshot({path: pic('1-normal')});
     // 回去改 keeps everything
@@ -83,7 +85,7 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of [
     chk(bi.btn === '补录' && bi.msg === '请检查好再按补录', `${tag} past finished work: bar button says 补录`, JSON.stringify(bi));
     await p.$eval('[data-sendbar]', e => e.scrollIntoView({block: 'end'})); await sleep(300); await p.screenshot({path: pic('2-backfill-bar')});
     await press(p); s = await sheetInfo(p);
-    chk(s.open && s.title === '确认补录？' && s.ok === '确认补录' && s.note && s.rows.some(r => /3 天/.test(r)) && s.footIn, `${tag} back-fill: window says 确认补录 with the note`, JSON.stringify(s));
+    chk(s.open && s.title === '确认补录？' && s.ok === '确认补录' && s.note && s.rows.some(r => /3\s天/.test(r)) && s.footIn, `${tag} back-fill: window says 确认补录 with the note`, JSON.stringify(s));
     await p.screenshot({path: pic('3-backfill')});
     await p.$eval('dialog.cf-sheet [data-no]', e => e.click()); await sleep(500);
     // switch 已经做完了 off: back to 派工作

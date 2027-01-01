@@ -252,6 +252,7 @@ DP.words("vi", {
 "captionPh": "Ảnh này là gì?",
 "cf_back": "Quay lại sửa",
 "cf_count": "Tổng cộng {n}:",
+"cf_countPeople": "{n} người:",
 "cf_ok": "Có, gửi công việc",
 "cf_okBack": "Có, ghi lại",
 "cf_title": "Gửi công việc này?",

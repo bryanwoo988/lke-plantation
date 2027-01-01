@@ -281,6 +281,7 @@ DP.words("zh-Hans", {
 "captionPh": "照片里是什么？",
 "cf_back": "回去改",
 "cf_count": "共 {n} 个：",
+"cf_countPeople": "共 {n} 人：",
 "cf_ok": "确认派工作",
 "cf_okBack": "确认补录",
 "cf_title": "确认派工作？",

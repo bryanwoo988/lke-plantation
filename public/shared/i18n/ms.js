@@ -281,6 +281,7 @@ DP.words("ms", {
 "captionPh": "Apa dalam gambar ini?",
 "cf_back": "Kembali dan ubah",
 "cf_count": "{n} semuanya:",
+"cf_countPeople": "{n} orang:",
 "cf_ok": "Ya, hantar tugas",
 "cf_okBack": "Ya, rekod",
 "cf_title": "Hantar tugas ini?",

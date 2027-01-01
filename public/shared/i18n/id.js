@@ -252,6 +252,7 @@ DP.words("id", {
 "captionPh": "Ini foto apa?",
 "cf_back": "Kembali dan ubah",
 "cf_count": "Semuanya {n}:",
+"cf_countPeople": "{n} orang:",
 "cf_ok": "Ya, kirim tugas",
 "cf_okBack": "Ya, catat",
 "cf_title": "Kirim tugas ini?",

@@ -252,6 +252,7 @@ DP.words("bn", {
 "captionPh": "ছবিতে কী আছে?",
 "cf_back": "ফিরে গিয়ে বদলান",
 "cf_count": "মোট {n}টি:",
+"cf_countPeople": "{n} জন:",
 "cf_ok": "হ্যাঁ, কাজ পাঠান",
 "cf_okBack": "হ্যাঁ, লিখুন",
 "cf_title": "এই কাজ পাঠাবেন?",
