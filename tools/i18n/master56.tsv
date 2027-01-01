@@ -1,0 +1,9 @@
+set_soil	Soil records	土壤记录	Rekod tanah
+setd_soil	Who can see and fill in soil readings, who can change them and who can delete them. Switch each one on person by person. People who are off do not see Soil at all.	谁可以看和填土壤、谁可以更改、谁可以删除，在这里一个一个开。关掉的人完全看不到土壤。	Siapa boleh melihat dan mengisi bacaan tanah, siapa boleh mengubah dan siapa boleh memadam. Buka satu demi satu. Orang yang ditutup langsung tidak nampak Tanah.
+set_soilEdit	Change soil records	更改土壤记录	Ubah rekod tanah
+set_soilDel	Delete soil records	删除土壤记录	Padam rekod tanah
+sp_fill	See and fill in	看和填	Lihat dan isi
+sp_fillD	See the Soil page and fill in readings for their gardens	看土壤页，替自己的园地填土壤数据	Melihat halaman Tanah dan mengisi bacaan untuk tapak sendiri
+sp_editD	Change the figures, block and date of a reading	改一笔记录的数字、区块和日期	Mengubah angka, blok dan tarikh sesuatu bacaan
+sp_delD	Take away a whole soil reading	把整笔土壤记录删掉	Memadam seluruh bacaan tanah
+sp_noChange	You can look at this reading but not change it.	你可以看这笔记录，但不能改。	Anda boleh melihat bacaan ini tetapi tidak boleh mengubahnya.

@@ -21,6 +21,7 @@ const PERMS = {   // the same as DPLogic.PERMS in the app, only what is used her
   stock: ['superadmin', 'management', 'manager'], measure: ['superadmin', 'management', 'manager'], reports: ['superadmin', 'management', 'manager'], people: ['superadmin', 'management'],
 };
 function can(u, perm, S) {
+  if (perm === 'measure') return u.soil === true;   // 土壤 goes by its own list, access/soil (Bryan 01-01), set in who() below
   if (u.role === 'superadmin') return true;
   if (u.permOver && typeof u.permOver[perm] === 'boolean') return u.permOver[perm];
   const c = u.roleId && ((S && S.roles) || []).find(r => r.id === u.roleId);
@@ -217,8 +218,9 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
   // who is asking and what they may do; the switches are read each time, so turning one off works at once
   async function who(uid) {
     if (!uid) deny('login');
-    const [u, a, d, L] = await Promise.all([db.doc(`users/${uid}`).get(), db.doc('access/askMe').get(), db.doc('access/askData').get(), lists()]);
+    const [u, a, d, L, so] = await Promise.all([db.doc(`users/${uid}`).get(), db.doc('access/askMe').get(), db.doc('access/askData').get(), lists(), db.doc('access/soil').get()]);
     const me = u.exists ? {id: uid, ...u.data()} : null;
+    if (me) { const v = (((so.exists && so.data()) || {}).on || {})[uid]; me.soil = typeof v === 'boolean' ? v : me.role === 'superadmin'; }
     if (!me || me.active === false || me.deleted) deny('noAccess');
     const am = (a.exists && a.data()) || {};
     if (!listed(am, me)) deny('noAccess');

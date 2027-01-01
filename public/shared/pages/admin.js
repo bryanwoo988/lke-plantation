@@ -142,7 +142,8 @@
     }
     // a feature with several lists (填雨量: fill in, change, delete): one row per person, one switch per list, and a button per
     // group of people to switch a whole group at once. access/rainEdit.own: the person may change their own for 10 minutes
-    const PT = {rainLog: ['raingauge', 'blue', 'nav_rain', 'rp_fillD'], rainEdit: ['edit', 'brand', 'rn_change', 'rp_editD'], rainDel: ['trash', 'red', 'delete', 'rp_delD']};
+    const PT = {rainLog: ['raingauge', 'blue', 'nav_rain', 'rp_fillD'], rainEdit: ['edit', 'brand', 'rn_change', 'rp_editD'], rainDel: ['trash', 'red', 'delete', 'rp_delD'],
+      soil: ['soil', 'green', 'sp_fill', 'sp_fillD'], soilEdit: ['edit', 'brand', 'rn_change', 'sp_editD'], soilDel: ['trash', 'red', 'delete', 'sp_delD']};
     const ptSw = (attr, on, name, lab = '') => `<label class="rp-s ${on ? 'on' : ''}"><span class="switch"><input type="checkbox" ${attr} ${on ? 'checked' : ''} aria-label="${esc(name)}"><span></span></span>${lab ? `<span class="rp-lab">${esc(lab)}</span>` : ''}</label>`;
     function partRows(f) {
       const {all, list} = featRows(f), P = f.parts, on = (u, p) => App.feat(p, u), searching = !!FS.q.trim();
@@ -156,14 +157,14 @@
       return `<div class="sec-h"><h2>${esc(t('set_' + f.id))}</h2><p class="muted">${esc(t('setd_' + f.id))}</p></div>
         <div class="ft-only">${icon('lock')}<span>${esc(t('ft_onlySuper'))}</span></div>
         <div class="rp-l">${f.parts.map(p => `<div><span class="l-ic ${PT[p][1]}">${icon(PT[p][0])}</span><span><b>${esc(t(PT[p][2]))}<em data-ptn="${p}">${esc(t('rp_n', {n: n(p)}))}</em></b><small>${esc(t(PT[p][3]))}</small></span></div>`).join('')}</div>
-        <div class="card rp-own"><span><b>${esc(t('rp_own'))}</b><small>${esc(t('rp_ownD'))}</small></span>${ptSw('data-own', (App.access.rainEdit || {}).own !== false, t('rp_own'))}</div>
+        <div class="card rp-own"><span><b>${esc(t('rp_own'))}</b><small>${esc(t('rp_ownD'))}</small></span>${ptSw('data-own', (App.access[f.own || 'rainEdit'] || {}).own !== false, t('rp_own'))}</div>
         <div class="ft-tools">${PC.searchBox(t('searchPerson'), FS.q)}</div>
         <div class="card pad0 rp" data-rp>${partRows(f)}</div>`;
     }
     function wireParts(body, f) {
       const redraw = () => { $('[data-rp]', body).innerHTML = partRows(f); f.parts.forEach(p => { $(`[data-ptn="${p}"]`, body).textContent = t('rp_n', {n: App.users.filter(u => !u.deleted && u.active !== false && App.feat(p, u)).length}); }); };
       $('[data-q]', body).oninput = e => { FS.q = e.target.value; redraw(); };
-      $('[data-own]', body).onchange = async e => { const on = e.target.checked; e.target.blur(); try { await DPStore.set('access', 'rainEdit', {own: on}); } catch (x) { return draw(); } App.audit(on ? 'featOn' : 'featOff', 'rainEdit', {name: t('rp_own')}); toast(t('saved')); };
+      $('[data-own]', body).onchange = async e => { const on = e.target.checked; e.target.blur(); const ok = f.own || 'rainEdit'; try { await DPStore.set('access', ok, {own: on}); } catch (x) { return draw(); } App.audit(on ? 'featOn' : 'featOff', ok, {name: t('set_' + f.id) + ' · ' + t('rp_own')}); toast(t('saved')); };
       $('[data-rp]', body).onchange = async e => {
         const c = e.target.closest('[data-pt]'); if (!c) return;
         const p = c.dataset.pt, uid = c.dataset.u, on = c.checked, name = App.userName(uid); c.blur();

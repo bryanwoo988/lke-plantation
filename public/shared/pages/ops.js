@@ -306,7 +306,7 @@
     if (many && (p.mode === 'cmp' || (!p.site && p.mode !== 'one'))) return compareView(el, p);
     const st = {site: p.site || App.site(), block: p.block || '', item: ''};
     let list = [], un = null;
-    el.innerHTML = DPUI.mtitle(t('nav_measure')) + `<div class="pagehead"><p>${esc(t('measureLead'))}</p><div class="row">${App.isMgmt() ? `<button class="btn line" data-mimp>${icon('upload')}${esc(t('x_measureImport'))}</button>` : ''}${PC.xbtn()}<button class="btn primary" data-add>${icon('plus')}${esc(t('addReading'))}</button></div></div>
+    el.innerHTML = DPUI.mtitle(t('nav_measure')) + `<div class="pagehead"><p>${esc(t('measureLead'))}</p><div class="row">${App.isMgmt() && App.feat('soilEdit') ? `<button class="btn line" data-mimp>${icon('upload')}${esc(t('x_measureImport'))}</button>` : ''}${PC.xbtn()}<button class="btn primary" data-add>${icon('plus')}${esc(t('addReading'))}</button></div></div>
       ${many ? modeSeg('one') : ''}<div class="toolbar">${App.siteSel(st.site)}<select data-block></select></div><div data-body></div>`;
     wireMode(el, () => ({site: st.site}));
     $('[data-add]', el).onclick = () => readingSheet(null, st.site, st.block);
@@ -341,7 +341,7 @@
     const st = {adding: false, pick: [...new Set((saved.pick || []).filter(s => mine.includes(s)))], item: saved.item || '', view: saved.view === 'line' ? 'line' : 'bar', from: saved.from || '', to: saved.to || ''};
     let list = [], un = null;
     const keep = () => DP.ls.set(MKEY, JSON.stringify({pick: [...st.pick], item: st.item, view: st.view, from: st.from, to: st.to}));
-    el.innerHTML = DPUI.mtitle(t('nav_measure')) + `<div class="pagehead"><p>${esc(t('measureLead'))}</p><div class="row">${App.isMgmt() ? `<button class="btn line" data-mimp>${icon('upload')}${esc(t('x_measureImport'))}</button>` : ''}${PC.xbtn()}<button class="btn primary" data-add>${icon('plus')}${esc(t('addReading'))}</button></div></div>
+    el.innerHTML = DPUI.mtitle(t('nav_measure')) + `<div class="pagehead"><p>${esc(t('measureLead'))}</p><div class="row">${App.isMgmt() && App.feat('soilEdit') ? `<button class="btn line" data-mimp>${icon('upload')}${esc(t('x_measureImport'))}</button>` : ''}${PC.xbtn()}<button class="btn primary" data-add>${icon('plus')}${esc(t('addReading'))}</button></div></div>
       ${modeSeg('cmp')}<div class="ms-sites" data-msites></div><div class="ms-period" data-mper></div><div data-body></div>`;
     wireMode(el, () => ({site: [...st.pick][0] || mine[0]}));
     $('[data-add]', el).onclick = () => readingSheet(null, [...st.pick][0] || App.site(), '');
@@ -428,24 +428,28 @@
   }
   function readingSheet(r, site, block) {
     const items = App.settings.measureItems || [];
+    // a reading already there: changed by people on 更改土壤记录, or by whoever filled it in during the first 10 minutes (the server checks the same)
+    const srvMs = r && r.srv ? (r.srv.toMillis ? r.srv.toMillis() : +new Date(r.srv)) : 0;
+    const canChange = !r || App.feat('soilEdit') || (r.by === App.user.uid && srvMs && Date.now() - srvMs < 10 * 6e4 && (App.access.soilEdit || {}).own !== false);
     const s = sheet({title: r ? t('editReading') : t('addReading'), sub: App.siteName(site), body: `<div class="grid2">
       <label class="field"><span>${esc(t('block'))}<em>*</em></span><select name="block">${App.blocksOf(site).map(b => `<option value="${esc(b.id)}"${b.id === (r ? r.block : block) ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>
       <label class="field"><span>${esc(t('date'))}</span><input type="date" name="date" value="${esc(r ? r.date : DP.today())}" max="${DP.today()}"></label>
       ${items.map(i => `<label class="field"><span>${esc(DPLogic.measName(i))}${i.unit ? ` (${esc(i.unit)})` : ''}</span><input type="number" step="any" inputmode="decimal" name="v_${esc(i.id)}" value="${esc(r && r.values && r.values[i.id] != null ? r.values[i.id] : '')}" placeholder="${i.min != null || i.max != null ? esc(`${i.min ?? '…'}–${i.max ?? '…'}`) : ''}"></label>`).join('')}</div>
       <label class="field"><span>${esc(t('note'))}</span><input name="note" value="${esc(r ? r.note || '' : '')}"></label>`,
-      foot: `${r ? `<button class="btn ghost danger" data-del>${icon('trash')}</button>` : ''}<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('save'))}</button>`});
-    if (!App.blocksOf(site).length) { s.q('[data-ok]').disabled = true; s.q('.grid2').insertAdjacentHTML('beforebegin', `<div class="warnrow">${icon('alert')}<span>${esc(t('needBlocksFirst'))}</span></div>`); }
-    s.q('[data-ok]').onclick = async () => {
+      foot: `${r && App.feat('soilDel') ? `<button class="btn ghost danger" data-del aria-label="${esc(t('delete'))}">${icon('trash')}</button>` : ''}<button class="btn ghost" data-x>${esc(t(canChange ? 'cancel' : 'close'))}</button>${canChange ? `<button class="btn primary" data-ok>${esc(t('save'))}</button>` : ''}`});
+    if (!canChange) { $$('input,select', s.el).forEach(x => { x.disabled = true; }); s.q('.grid2').insertAdjacentHTML('beforebegin', `<div class="note">${icon('lock')}<span>${esc(t('sp_noChange'))}</span></div>`); }
+    if (!App.blocksOf(site).length && s.q('[data-ok]')) { s.q('[data-ok]').disabled = true; s.q('.grid2').insertAdjacentHTML('beforebegin', `<div class="warnrow">${icon('alert')}<span>${esc(t('needBlocksFirst'))}</span></div>`); }
+    if (s.q('[data-ok]')) s.q('[data-ok]').onclick = async () => {
       const values = {}; let any = false;
       items.forEach(i => { const v = s.q(`[name="v_${i.id}"]`).value; if (v !== '') { values[i.id] = +v; any = true; } });
       if (!any) return toast(t('enterAField'), true);
       const d = {site, block: s.q('[name=block]').value, date: s.q('[name=date]').value || DP.today(), values, note: s.q('[name=note]').value.trim()};
       // a reading that was cleared is removed (a merge would keep the old number)
-      if (r) { for (const k of Object.keys(r.values || {})) if (!(k in values)) values[k] = DPStore.del(); await DPStore.set('measurements', r.id, {...d, values}); } else await DPStore.add('measurements', {...d, by: App.user.uid, at: Date.now()});
+      if (r) { for (const k of Object.keys(r.values || {})) if (!(k in values)) values[k] = DPStore.del(); await DPStore.set('measurements', r.id, {...d, values}); } else await DPStore.add('measurements', {...d, by: App.user.uid, at: Date.now(), srv: DPStore.serverNow()});
       const bad = items.filter(i => values[i.id] != null && ((i.min != null && i.min !== '' && values[i.id] < +i.min) || (i.max != null && i.max !== '' && values[i.id] > +i.max)));
       App.audit('measure', d.block, {date: d.date}); s.close(); toast(bad.length ? t('savedOutOfRange') : t('saved'), !!bad.length);
     };
-    const d = s.q('[data-del]'); if (d) d.onclick = async () => { if (await ask(t('deleteReadingAsk'), {danger: true, ok: t('delete')})) { await DPStore.set('measurements', r.id, {deleted: true}); s.close(); } };
+    const d = s.q('[data-del]'); if (d) d.onclick = async () => { if (await ask(t('deleteReadingAsk'), {danger: true, ok: t('delete')})) { await DPStore.set('measurements', r.id, {deleted: true, deletedAt: Date.now(), deletedBy: App.user.uid}); s.close(); } };
   }
   App.readingSheet = readingSheet;
 })();

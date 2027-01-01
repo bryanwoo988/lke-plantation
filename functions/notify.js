@@ -379,7 +379,9 @@ module.exports = ({db, FieldValue, getMessaging}) => {
     const c = await ctx(), was = new Set(outItems(c, b).map(i => i.id)), out = outItems(c, a).filter(i => !was.has(i.id));
     if (!out.length) return;
     let block = ''; if (a.block) { const s = await db.doc(`blocks/${a.block}`).get(); block = (s.exists && s.data().name) || ''; }
-    await deliver('measureOut', [...managersOf(c, [a.site]), ...mgmt(c)], {s: siteName(c, a.site), b: block, i: out.map(i => i.name).join(', '), page: 'measure', params: {site: a.site, block: a.block || ''}},
+    // only people switched on for 土壤 (access/soil; nobody listed: the Super Admin only), Bryan 01-01
+    const so = await db.doc('access/soil').get(), on = ((so.exists && so.data()) || {}).on || {}, soil = id => { const v = on[id], u = (c.users || []).find(x => x.id === id); return typeof v === 'boolean' ? v : !!u && u.role === 'superadmin'; };
+    await deliver('measureOut', [...managersOf(c, [a.site]), ...mgmt(c)].filter(soil), {s: siteName(c, a.site), b: block, i: out.map(i => i.name).join(', '), page: 'measure', params: {site: a.site, block: a.block || ''}},
       {c, from: a.updatedBy || a.by, key: `mo_${id}_${out.map(i => i.id).join('-')}_${a.updatedAt || ''}`});
   }
   // a rain gauge reading was filled in (Bryan 12-31: one notice for every garden, at once): the garden's managers, management and

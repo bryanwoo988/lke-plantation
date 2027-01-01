@@ -220,7 +220,6 @@
     review:   ['superadmin', 'management', 'manager'],
     problems: ['superadmin', 'management', 'manager'],
     stock:    ['superadmin', 'management', 'manager'],
-    measure:  ['superadmin', 'management', 'manager'],
     reports:  ['superadmin', 'management', 'manager'],
     audit:    ['superadmin', 'management'],
     loginIssues: ['superadmin'],

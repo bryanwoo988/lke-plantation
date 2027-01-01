@@ -287,7 +287,24 @@ service cloud.firestore {
       allow update: if isStaff() || (signedIn() && resource.data.by == uid());
     }
     match /announcements/{d} { allow read: if signedIn(); allow write: if isStaff(); }
-    match /measurements/{d} { allow read: if signedIn(); allow write: if staffPerm('measure'); }
+    // soil readings (土壤, Bryan 01-01): person by person, like 填雨量. access/soil = may see the page and fill in; changing a reading
+    // (access/soilEdit) and deleting one (access/soilDel) are lists of their own. At first the Super Admin only; whoever is off does not
+    // even read them. The person who filled it in may change it for 10 minutes (srv, the server's clock; 2 more for a slow connection),
+    // unless soilEdit.own is false. Nothing is erased: a wrong one is marked deleted. Who filled it in and the garden never change.
+    function soilOk(r) { return r.site is string && r.values is map && r.get('date', '') is string; }
+    function soilOwn() { return !exists(/databases/$(database)/documents/access/soilEdit) || get(/databases/$(database)/documents/access/soilEdit).data.get('own', true); }
+    function soilFresh() {
+      return resource.data.get('by', '') == uid() && resource.data.get('srv', null) is timestamp && request.time < resource.data.srv + duration.value(12, 'm') && feat('soil') && soilOwn();
+    }
+    match /measurements/{d} {
+      allow read: if feat('soil');
+      allow create: if feat('soil') && byMe() && soilOk(request.resource.data) && request.resource.data.get('deleted', false) == false &&
+        (!('srv' in request.resource.data) || request.resource.data.srv == request.time);
+      allow update: if signedIn() && soilOk(request.resource.data) && !changes().hasAny(['by', 'site', 'srv', 'createdBy']) && (
+        (onlyChanges(['deleted', 'deletedAt', 'deletedBy']) && request.resource.data.deleted == true && request.resource.data.get('deletedBy', '') == uid() && feat('soilDel')) ||
+        (!changes().hasAny(['deleted', 'deletedAt', 'deletedBy']) && (feat('soilEdit') || soilFresh())));
+      allow delete: if false;
+    }
 
     // store
     match /stockItems/{d} { allow read: if signedIn(); allow write: if staffPerm('stock'); }

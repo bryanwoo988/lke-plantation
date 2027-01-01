@@ -24,7 +24,7 @@
     W('reviews', {where: [['site', '==', site], ['status', '==', 'open']]}, l => {
       ctx.revList = l; ctx.reviews = {}; l.forEach(x => { (ctx.reviews[x.tree] = ctx.reviews[x.tree] || []).push(x); }); emit();
     });
-    W('measurements', {where: [['site', '==', site]], order: ['date', 'desc'], limit: 300}, l => { ctx.badBlocks = PC.badBlocks(l.filter(x => !x.deleted)); emit(); });
+    if (App.feat('soil')) W('measurements', {where: [['site', '==', site]], order: ['date', 'desc'], limit: 300}, l => { ctx.badBlocks = PC.badBlocks(l.filter(x => !x.deleted)); emit(); }); else ctx.badBlocks = {};   // 土壤 is switched on person by person
     PC.seasons(site).then(ss => {
       const s = PC.currentSeason(ss);
       ctx.seasonInfo = s;

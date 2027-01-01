@@ -64,7 +64,7 @@
     if (App.can('stock')) { const d0 = new Date(); d0.setDate(1); d0.setMonth(d0.getMonth() - 2); if (App.usageMode()) watchMoves(DP.ymd(d0).slice(0, 7)); else if (!App.stockReady) watchMoves('');
       if (App.stockReady && !App.usageMode()) App.watch('stockBal', {}, l => { bals = l; draw(); }); }
     let measUn = null;
-    function loadSite() { if (measUn) measUn(); measUn = App.watch('measurements', {where: [['site', '==', site]], order: ['date', 'desc'], limit: 200}, l => { meas = l.filter(x => !x.deleted); draw(); }); }
+    function loadSite() { if (measUn) measUn(); measUn = null; if (!App.feat('soil')) { meas = []; return; } measUn = App.watch('measurements', {where: [['site', '==', site]], order: ['date', 'desc'], limit: 200}, l => { meas = l.filter(x => !x.deleted); draw(); }); }
     loadSite();
     Promise.all(App.mySites().map(async s => [s, await PC.seasons(s)])).then(l => { seasons = Object.fromEntries(l); draw(); });
     App.onData(() => draw());

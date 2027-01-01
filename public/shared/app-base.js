@@ -98,7 +98,7 @@
   App.userName = uid => { const u = App.userOf(uid); return u ? DP.uname(u.name) : '—'; };
   App.typeOf = id => App.types.find(x => x.id === id) || {id, name: id, kind: 'block', fields: {}};
   App.typeName = id => L.typeName(App.typeOf(id));
-  App.can = perm => L.can(App.user, perm, App.settings);
+  App.can = perm => perm === 'measure' ? !!(App.feat && App.feat('soil')) : L.can(App.user, perm, App.settings);   // 土壤 goes by its own list (App.FEATS), not the roles table
   // ---------- features opened person by person (Bryan 12-31) ----------
   // Each feature has its own list, in its own record: access/{id} = {on: {uid: true | false}}. Settings shows one tab per
   // feature, to the Super Admin only, and only the Super Admin can change a list (firestore.rules says the same: access/, feat()).
@@ -111,8 +111,11 @@
     {id: 'askMe', icon: 'askme', tab: 'ask'},
     // 填雨量: read the garden's rain gauge and fill it in (pages/rain.js). Changing and deleting a reading are lists of their own (Bryan 12-31);
     // access/rainEdit.own = false: nobody may change their own reading in the first 10 minutes
-    {id: 'rainLog', icon: 'raingauge', parts: ['rainLog', 'rainEdit', 'rainDel']},
+    {id: 'rainLog', icon: 'raingauge', parts: ['rainLog', 'rainEdit', 'rainDel'], own: 'rainEdit'},
     {id: 'treeTag', icon: 'camera', note: true},   // photograph a tree's number tag to fill in the tree number
+    // 土壤 (Bryan 01-01): see the page and fill in; changing and deleting are lists of their own, like 填雨量. Off = no soil icon,
+    // page, card, map colour, notice or answer anywhere (firestore.rules: measurements). access/soilEdit.own = the 10 minutes
+    {id: 'soil', icon: 'soil', parts: ['soil', 'soilEdit', 'soilDel'], own: 'soilEdit'},
   ];
   App.access = {};
   const FEAT_MGMT = new Set(['askMe', 'askData']);   // on from the start for Management too (the server says the same: functions/ask.js)
@@ -499,7 +502,8 @@
     App.access = {};
     // the garden order from the account (dragged on the map page on any device), so every picker has it without opening the map
     unsubs.push(DPStore.watchDoc('prefs', App.user.uid, d => { if (d && App.keepSiteOrder(d.siteOrder)) dispatchEvent(new Event('dp-siteorder')); }, () => {}));
-    unsubs.push(DPStore.watch('access', l => { App.access = Object.fromEntries(l.map(x => [x.id, x])); emit(); dispatchEvent(new Event('dp-access')); rainMark(); }, null, () => {}));
+    unsubs.push(DPStore.watch('access', l => { const soilWas = App.feat('soil'); App.access = Object.fromEntries(l.map(x => [x.id, x])); emit(); dispatchEvent(new Event('dp-access')); rainMark();
+      if (shell && App.feat('soil') !== soilWas) App.rebuild(); }, null, () => {}));
     unsubs.push(DPStore.watch('sites', l => {
       const had = (App.sites || []).length, seen = !!once.sites;
       App.sites = l.filter(x => !x.deleted).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.id.localeCompare(b.id)); first('sites'); emit();

@@ -1238,7 +1238,7 @@
         <button class="card xcard tap" data-x="people"><span class="l-ic brand">${icon('users')}</span><span class="grow"><b>${esc(t('x_people2'))}</b><small>${esc(t('x_peopleD'))}</small></span>${icon('chevR')}</button>
         ${App.can('importTrees') ? `<button class="card xcard tap" data-x="yieldImport"><span class="l-ic gold">${icon('upload')}</span><span class="grow"><b>${esc(t('x_yieldImport'))}</b><small>${esc(t('x_yieldImportD'))}</small></span>${icon('chevR')}</button>` : ''}
         ${App.can('importTrees') ? `<button class="card xcard tap" data-x="treeImport"><span class="l-ic gold">${icon('upload')}</span><span class="grow"><b>${esc(t('nav_import'))}</b><small>${esc(t('x_treeImportD'))}</small></span>${icon('chevR')}</button>` : ''}
-        ${App.can('measure') ? `<button class="card xcard tap" data-x="measureImport"><span class="l-ic gold">${icon('upload')}</span><span class="grow"><b>${esc(t('x_measureImport'))}</b><small>${esc(t('x_measureImportD'))}</small></span>${icon('chevR')}</button>` : ''}
+        ${App.can('measure') && App.feat('soilEdit') ? `<button class="card xcard tap" data-x="measureImport"><span class="l-ic gold">${icon('upload')}</span><span class="grow"><b>${esc(t('x_measureImport'))}</b><small>${esc(t('x_measureImportD'))}</small></span>${icon('chevR')}</button>` : ''}
         ${App.usageMode() ? '' : `<button class="card xcard tap" data-x="stockImport"><span class="l-ic gold">${icon('upload')}</span><span class="grow"><b>${esc(t('x_stockImport'))}</b><small>${esc(t('x_stockImportD'))}</small></span>${icon('chevR')}</button>`}</div>`;
     el.onclick = e => {
       const b = e.target.closest('[data-x]'); if (!b) return;

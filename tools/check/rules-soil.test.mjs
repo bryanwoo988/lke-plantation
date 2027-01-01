@@ -1,0 +1,76 @@
+// Runs in the Firestore emulator: soil readings (measurements, 土壤) may only be seen and filled in by the people switched on in
+// access/soil, changed by access/soilEdit (or by the person within 10 minutes, unless soilEdit.own is false), deleted by access/soilDel.
+// Nobody listed: the Super Admin only. Nothing can be erased.
+import {initializeTestEnvironment} from '@firebase/rules-unit-testing';
+import {readFileSync} from 'node:fs';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/firestore';
+const env = await initializeTestEnvironment({projectId: 'demo-lke', firestore: {rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080}});
+const people = {boss: {role: 'superadmin'}, boss2: {role: 'superadmin'}, mg: {role: 'management'}, mgOn: {role: 'management'}, m1: {role: 'manager'}, w1: {role: 'worker'}, wOn: {role: 'worker'}, gone: {role: 'worker', active: false}};
+await env.withSecurityRulesDisabled(async c => { for (const [id, u] of Object.entries(people)) await c.firestore().doc(`users/${id}`).set({active: true, sites: [], ...u, name: id}); });
+let bad = 0;
+const step = async (name, want, f) => { let ok, why = ''; try { await f(); ok = true; } catch (e) { ok = false; why = String((e && e.code) || e).slice(0, 60); } const pass = ok === want; if (!pass) bad++; console.log(pass ? 'OK ' : 'BAD', name, want ? '(allowed)' : '(refused)', pass ? '' : why); };
+const fs = u => (u ? env.authenticatedContext(u) : env.unauthenticatedContext()).firestore();
+const now = () => firebase.firestore.FieldValue.serverTimestamp();
+const rec = (u, x = {}) => ({site: 'S1', block: 'S1_b1', date: '2026-12-31', values: {ph: 6.1}, note: '', by: u, at: Date.now(), createdAt: 1, createdBy: u, updatedAt: 1, updatedBy: u, ...x});
+const make = (u, id, x) => fs(u).doc('measurements/' + id).set(rec(u, x)), upd = (u, id, x) => fs(u).doc('measurements/' + id).set({...x, updatedAt: 2, updatedBy: u}, {merge: true});
+const read = (u, id) => fs(u).doc('measurements/' + id).get();
+const list = (id, on, extra = {}) => env.withSecurityRulesDisabled(c => c.firestore().doc('access/' + id).set({on, ...extra}));
+const aged = (id, min) => env.withSecurityRulesDisabled(c => c.firestore().doc('measurements/' + id).set({srv: new Date(Date.now() - min * 6e4)}, {merge: true}));
+// nobody listed yet: the Super Admin only
+await step('no list yet: super admin fills in', true, () => make('boss', 'a0', {srv: now()}));
+await step('no list yet: super admin reads', true, () => read('boss', 'a0'));
+await step('no list yet: management fills in', false, () => make('mg', 'a1'));
+await step('no list yet: management reads', false, () => read('mg', 'a0'));
+await step('no list yet: manager reads', false, () => read('m1', 'a0'));
+await step('no list yet: worker reads', false, () => read('w1', 'a0'));
+await step('no list yet: worker fills in', false, () => make('w1', 'a2'));
+await step('nobody signed in reads', false, () => read('', 'a0'));
+await list('soil', {wOn: true, mgOn: true, boss2: false, gone: true});
+await step('switched-on worker fills in', true, () => make('wOn', 'r1', {srv: now()}));
+await step('switched-on worker reads', true, () => read('wOn', 'a0'));
+await step('switched-on management fills in', true, () => make('mgOn', 'r2', {srv: now()}));
+await step('super admin still fills in', true, () => make('boss', 'r3'));
+await step('management not switched on reads', false, () => read('mg', 'r1'));
+await step('manager not switched on fills in', false, () => make('m1', 'x1'));
+await step('super admin who switched himself off reads', false, () => read('boss2', 'r1'));
+await step('worker who left', false, () => make('gone', 'x2'));
+await step('in someone else\'s name', false, () => fs('wOn').doc('measurements/x3').set(rec('mgOn')));
+await step('with a made-up server time', false, () => make('wOn', 'x4', {srv: new Date(Date.now() + 36e5)}));
+await step('already marked deleted', false, () => make('wOn', 'x5', {deleted: true}));
+await step('no figures', false, () => make('wOn', 'x6', {values: 'x'}));
+// changing: no list yet = the Super Admin; the person who filled it in for 10 minutes
+await step('super admin changes anyone\'s', true, () => upd('boss', 'r1', {values: {ph: 6.2}}));
+await step('worker changes his own at once', true, () => upd('wOn', 'r1', {values: {ph: 6.3}}));
+await step('worker changes someone else\'s', false, () => upd('wOn', 'r2', {values: {ph: 5}}));
+await step('management on the list changes a worker\'s', false, () => upd('mgOn', 'r1', {values: {ph: 5}}));
+await step('worker moves his own to another garden', false, () => upd('wOn', 'r1', {site: 'S2'}));
+await step('worker puts it in another name', false, () => upd('wOn', 'r1', {by: 'mgOn'}));
+await step('worker resets the clock on it', false, () => upd('wOn', 'r1', {srv: now()}));
+await aged('r1', 20);
+await step('worker changes his own after 20 minutes', false, () => upd('wOn', 'r1', {values: {ph: 6.4}}));
+await list('soilEdit', {mgOn: true});
+await step('management on 更改 changes a worker\'s', true, () => upd('mgOn', 'r1', {values: {ph: 6.4}}));
+await step('super admin not listed on 更改 still changes', true, () => upd('boss', 'r1', {values: {ph: 6.5}}));
+await make('wOn', 'r4', {srv: now()});
+await list('soilEdit', {mgOn: true}, {own: false});
+await step('own change switched off: worker changes his own at once', false, () => upd('wOn', 'r4', {values: {ph: 6}}));
+await list('soil', {wOn: false, mgOn: true});
+await list('soilEdit', {mgOn: true}, {own: true});
+await step('worker switched off again: reads', false, () => read('wOn', 'r4'));
+await step('worker switched off again: changes his own at once', false, () => upd('wOn', 'r4', {values: {ph: 6}}));
+await step('worker switched off again: fills in', false, () => make('wOn', 'x7'));
+// deleting: a list of its own, marked deleted with who did it, never erased
+const del = (u, id, by = u) => upd(u, id, {deleted: true, deletedAt: 3, deletedBy: by});
+await step('no delete list yet: super admin deletes', true, () => del('boss', 'r3'));
+await step('no delete list yet: management on 更改 deletes', false, () => del('mgOn', 'r2'));
+await list('soilDel', {mgOn: true});
+await step('management on 删除 deletes', true, () => del('mgOn', 'r2'));
+await step('deleted in someone else\'s name', false, () => del('mgOn', 'r1', 'boss'));
+await step('a change that also deletes', false, () => upd('mgOn', 'r1', {values: {ph: 1}, deleted: true, deletedAt: 3, deletedBy: 'mgOn'}));
+await step('erased for good', false, () => fs('mgOn').doc('measurements/r1').delete());
+await step('only the Super Admin changes the lists', false, () => fs('mgOn').doc('access/soil').set({on: {mg: true}}, {merge: true}));
+await step('the Super Admin changes the lists', true, () => fs('boss').doc('access/soil').set({on: {mg: true}}, {merge: true}));
+await env.cleanup();
+console.log(bad ? `RESULT: ${bad} problem(s)` : 'RESULT: all checks passed');
+process.exit(bad ? 1 : 0);
