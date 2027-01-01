@@ -1,0 +1,41 @@
+OK  management phone normal job: bar button 派工作: {"btn":"派工作","msg":"请检查好再按派工作","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 1月1日周五 至 1月5日周二（5 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+BAD management phone normal job: window shows work, gardens, dates, workers, 用料, note; buttons in view: {"open":true,"title":"确认派工作？","rows":["工作=喷药","园地=共 3 个： 示范园 A、示范园 B、示范园 C","日期=1月1日周五 至 1月5日周二（5 天）","工人=共 2 个： 超级管理员、Lim Mei Ling","用料=505 2 升、MKP 8 公斤 (每天的量)","给工人的说明=先喷园地边上的树。确认视窗测试"],"ok":"确认派工作","back":"回去改","note":false,"footIn":true,"scrolls":false}
+OK  management phone 回去改: window closes, everything still filled in: {"btn":"派工作","msg":"请检查好再按派工作","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 1月1日周五 至 1月5日周二（5 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+OK  management phone Esc: window closes, form kept
+OK  management phone tap outside: window closes, form kept
+OK  management phone 确认派工作 pressed twice: one task sent: 0 → 1
+OK  management phone past finished work: bar button says 补录: {"btn":"补录","msg":"请检查好再按补录","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 12月18日周五 至 12月20日周日（3 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+BAD management phone back-fill: window says 确认补录 with the note: {"open":true,"title":"确认补录？","rows":["工作=喷药","园地=共 3 个： 示范园 A、示范园 B、示范园 C","日期=12月18日周五 至 12月20日周日（3 天）","工人=共 2 个： 超级管理员、Lim Mei Ling","用料=505 2 升、MKP 8 公斤 (每天的量)","给工人的说明=先喷园地边上的树。确认视窗测试"],"ok":"确认补录","back":"回去改","note":true,"footIn":true,"scrolls":false}
+OK  management phone 已经做完了 switched off: button back to 派工作: 派工作
+BAD management phone 12 gardens: count shown, buttons in view, list scrolls: {"open":false}
+OK  management computer normal job: bar button 派工作: {"btn":"派工作","msg":"请检查好再按派工作","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 1月1日周五 至 1月5日周二（5 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+BAD management computer normal job: window shows work, gardens, dates, workers, 用料, note; buttons in view: {"open":true,"title":"确认派工作？","rows":["工作=喷药","园地=共 3 个： 示范园 A、示范园 B、示范园 C","日期=1月1日周五 至 1月5日周二（5 天）","工人=共 2 个： 超级管理员、Lim Mei Ling","用料=505 2 升、MKP 8 公斤 (每天的量)","给工人的说明=先喷园地边上的树。确认视窗测试"],"ok":"确认派工作","back":"回去改","note":false,"footIn":true,"scrolls":false}
+OK  management computer 回去改: window closes, everything still filled in: {"btn":"派工作","msg":"请检查好再按派工作","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 1月1日周五 至 1月5日周二（5 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+OK  management computer Esc: window closes, form kept
+OK  management computer tap outside: window closes, form kept
+OK  management computer 确认派工作 pressed twice: one task sent: 0 → 1
+OK  management computer past finished work: bar button says 补录: {"btn":"补录","msg":"请检查好再按补录","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 12月18日周五 至 12月20日周日（3 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+BAD management computer back-fill: window says 确认补录 with the note: {"open":true,"title":"确认补录？","rows":["工作=喷药","园地=共 3 个： 示范园 A、示范园 B、示范园 C","日期=12月18日周五 至 12月20日周日（3 天）","工人=共 2 个： 超级管理员、Lim Mei Ling","用料=505 2 升、MKP 8 公斤 (每天的量)","给工人的说明=先喷园地边上的树。确认视窗测试"],"ok":"确认补录","back":"回去改","note":true,"footIn":true,"scrolls":false}
+OK  management computer 已经做完了 switched off: button back to 派工作: 派工作
+BAD management computer 12 gardens: count shown, buttons in view: {"open":false}
+OK  workers phone normal job: bar button 派工作: {"btn":"派工作","msg":"请检查好再按派工作","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 1月1日周五 至 1月5日周二（5 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+BAD workers phone normal job: window shows work, gardens, dates, workers, 用料, note; buttons in view: {"open":true,"title":"确认派工作？","rows":["工作=喷药","园地=共 3 个： 示范园 A、示范园 B、示范园 C","日期=1月1日周五 至 1月5日周二（5 天）","工人=共 2 个： 超级管理员、Lim Mei Ling","用料=505 2 升、MKP 8 公斤 (每天的量)","给工人的说明=先喷园地边上的树。确认视窗测试"],"ok":"确认派工作","back":"回去改","note":false,"footIn":true,"scrolls":false}
+OK  workers phone 回去改: window closes, everything still filled in: {"btn":"派工作","msg":"请检查好再按派工作","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 1月1日周五 至 1月5日周二（5 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+OK  workers phone Esc: window closes, form kept
+OK  workers phone tap outside: window closes, form kept
+OK  workers phone 确认派工作 pressed twice: one task sent: 0 → 1
+OK  workers phone past finished work: bar button says 补录: {"btn":"补录","msg":"请检查好再按补录","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 12月18日周五 至 12月20日周日（3 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+BAD workers phone back-fill: window says 确认补录 with the note: {"open":true,"title":"确认补录？","rows":["工作=喷药","园地=共 3 个： 示范园 A、示范园 B、示范园 C","日期=12月18日周五 至 12月20日周日（3 天）","工人=共 2 个： 超级管理员、Lim Mei Ling","用料=505 2 升、MKP 8 公斤 (每天的量)","给工人的说明=先喷园地边上的树。确认视窗测试"],"ok":"确认补录","back":"回去改","note":true,"footIn":true,"scrolls":false}
+OK  workers phone 已经做完了 switched off: button back to 派工作: 派工作
+BAD workers phone 12 gardens: count shown, buttons in view, list scrolls: {"open":false}
+OK  workers computer normal job: bar button 派工作: {"btn":"派工作","msg":"请检查好再按派工作","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 1月1日周五 至 1月5日周二（5 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+BAD workers computer normal job: window shows work, gardens, dates, workers, 用料, note; buttons in view: {"open":true,"title":"确认派工作？","rows":["工作=喷药","园地=共 3 个： 示范园 A、示范园 B、示范园 C","日期=1月1日周五 至 1月5日周二（5 天）","工人=共 2 个： 超级管理员、Lim Mei Ling","用料=505 2 升、MKP 8 公斤 (每天的量)","给工人的说明=先喷园地边上的树。确认视窗测试"],"ok":"确认派工作","back":"回去改","note":false,"footIn":true,"scrolls":false}
+OK  workers computer 回去改: window closes, everything still filled in: {"btn":"派工作","msg":"请检查好再按派工作","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 1月1日周五 至 1月5日周二（5 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+OK  workers computer Esc: window closes, form kept
+OK  workers computer tap outside: window closes, form kept
+OK  workers computer 确认派工作 pressed twice: one task sent: 0 → 1
+OK  workers computer past finished work: bar button says 补录: {"btn":"补录","msg":"请检查好再按补录","sum":"喷药 · 示范园 A、示范园 B 等 3 个园地 · 12月18日周五 至 12月20日周日（3 天）","mats":2,"note":"先喷园地边上的树。确认视窗测试"}
+BAD workers computer back-fill: window says 确认补录 with the note: {"open":true,"title":"确认补录？","rows":["工作=喷药","园地=共 3 个： 示范园 A、示范园 B、示范园 C","日期=12月18日周五 至 12月20日周日（3 天）","工人=共 2 个： 超级管理员、Lim Mei Ling","用料=505 2 升、MKP 8 公斤 (每天的量)","给工人的说明=先喷园地边上的树。确认视窗测试"],"ok":"确认补录","back":"回去改","note":true,"footIn":true,"scrolls":false}
+OK  workers computer 已经做完了 switched off: button back to 派工作: 派工作
+BAD workers computer 12 gardens: count shown, buttons in view: {"open":false}
+RESULT: 12 problem(s)
