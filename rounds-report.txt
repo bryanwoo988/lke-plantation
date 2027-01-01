@@ -1,0 +1,11 @@
+OK  workers phone one day, 2 rounds: 每轮 2 升 × 2 轮 = 一天 4 升 | 每轮 1.5 升 × 2 轮 = 一天 3 升 || 一天几轮下面的量是一轮的量 2
+OK  workers phone 6 days, 2 rounds: 每轮 2 升 × 2 轮 × 6 天 = 24 升 | 每轮 1.5 升 × 2 轮 × 6 天 = 18 升 || 一天几轮下面的量是一轮的量 2
+OK  workers phone total for all days is not multiplied: 共 2 升 ÷ 6 天 = 每天 0.333 升 | 共 1.5 升 ÷ 6 天 = 每天 0.25 升 || 一天几轮整段总量不会乘轮数 2
+OK  workers phone worker's finish form shows 用料 with rounds
+OK  workers phone worker sees 2 rounds: 每轮 2 升 × 2 轮 = 一天 4 升 | 每轮 1.5 升 × 2 轮 = 一天 3 升 || 一天几轮下面的量是一轮的量 2
+OK  management computer one day, 2 rounds: 每轮 2 升 × 2 轮 = 一天 4 升 | 每轮 1.5 升 × 2 轮 = 一天 3 升 || 一天几轮下面的量是一轮的量 2
+OK  management computer 6 days, 2 rounds: 每轮 2 升 × 2 轮 × 6 天 = 24 升 | 每轮 1.5 升 × 2 轮 × 6 天 = 18 升 || 一天几轮下面的量是一轮的量 2
+OK  management computer total for all days is not multiplied: 共 2 升 ÷ 6 天 = 每天 0.333 升 | 共 1.5 升 ÷ 6 天 = 每天 0.25 升 || 一天几轮整段总量不会乘轮数 2
+OK  management computer old finished order, 1 → 2 rounds, shows what it was: 每轮 2 升 × 2 轮 = 一天 4 升 （原本 2 升） || 一天几轮下面的量是一轮的量 2
+OK  management computer saved: the order has 2 rounds and 用量记录 takes 4 L (was 2): {"rounds":2,"sum":4,"n":1,"rv":true}
+RESULT: all checks passed
