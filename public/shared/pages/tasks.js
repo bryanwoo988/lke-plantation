@@ -563,7 +563,7 @@
       foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
     const days = () => { const d = s.q('[name=date]').value || tk.date, u = s.q('[name=due]').value || d; return Math.max(1, Math.round((Date.parse(u + 'T12:00:00') - Date.parse(d + 'T12:00:00')) / 864e5) + 1); };
     const mb = s.q('[data-ematsed]');
-    const med = mb ? TaskMats.editor(mb, {type: ty.id, req: L.mode(ty, 'mats') === 'required', mats: tk.mats || [], each: tk.matsEach || undefined}, () => ({days: days(), blocks: 1})) : null;
+    const med = mb ? TaskMats.editor(mb, {type: ty.id, req: L.mode(ty, 'mats') === 'required', mats: tk.mats || [], each: tk.matsEach || undefined, rounds: tk.rounds}, () => ({days: days(), blocks: 1})) : null;
     const wf = s.q('[name=wfin]'); if (wf) wf.onchange = () => { const sm = wf.closest('.fieldrow').querySelector('small'); if (sm) sm.textContent = t(wf.checked ? 'workerFinishOn' : 'workerFinishOff'); };
     s.q('[data-who]').onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; sel.has(b.dataset.u) ? sel.delete(b.dataset.u) : sel.add(b.dataset.u); b.classList.toggle('on'); };
     if (canSites) s.q('[data-esites]').onclick = e => {
@@ -666,7 +666,7 @@
         const c = $('[data-pastdone]', pb); if (c) c.onchange = () => { st.done = c.checked; bar(); }; };
       pastBox();
       const mb = $('[data-matsed]', el);
-      med = mb ? TaskMats.editor(mb, {type: ty.id, req: L.mode(ty, 'mats') === 'required', mats: st.mats && st.mats.mats, each: st.mats ? st.mats.each : undefined}, () => ({days: st.days, blocks: ty.kind === 'block' ? Math.max(1, st.blocks.size) : 1})) : null;
+      med = mb ? TaskMats.editor(mb, {type: ty.id, req: L.mode(ty, 'mats') === 'required', mats: st.mats && st.mats.mats, each: st.mats ? st.mats.each : undefined, rounds: st.mats ? st.mats.rounds : undefined}, () => ({days: st.days, blocks: ty.kind === 'block' ? Math.max(1, st.blocks.size) : 1})) : null;
       let lastDays = st.days;
       const follow = () => { pastBox(); bar(); if (med && (st.days > 1) !== (lastDays > 1)) { st.mats = med.get(); med.refresh(); } else if (med) med.update(); lastDays = st.days; };
       // one calendar: the first tap is the start, the second the end (the same day twice, or no second tap = one day)

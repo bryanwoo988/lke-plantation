@@ -2418,3 +2418,7 @@ dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!i
 @media (min-width:900px){.chat.dmchat .cms{height:calc(100dvh - 330px)}}
 .chat .cm-vd .cm-vhold{position:absolute;left:0;right:0;top:0;bottom:56px;cursor:pointer;-webkit-touch-callout:none}
 .chat .cm.mine .cm-kept{color:#c8f0b4}.chat .cm.mine .cm-vd.kept{box-shadow:0 0 0 2px #c8f0b4}
+.matsbox .mrounds{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:14px;background:var(--surface-2);margin:0 0 10px}
+.matsbox .mrounds>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}.matsbox .mrounds small{font-size:12.5px;line-height:1.35}
+.matsbox .stepper{display:flex;align-items:center;gap:4px;flex:none}.matsbox .stepper button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface);box-shadow:var(--shadow-sm)}
+.matsbox .stepper button:disabled{opacity:.35;box-shadow:none}.matsbox .stepper b{min-width:32px;text-align:center;font-size:20px;font-weight:800}

@@ -268,7 +268,7 @@
         wirePct(sf);
         // 用料: starts from what the task asked for; kept while the screen redraws
         const mb = $('[data-wmats]', sf), days = DPLogic.multiDay(tk) ? Math.round((Date.parse(TaskMats.endOf({...tk, doneDate: DP.today()}) + 'T12:00:00') - Date.parse(tk.date + 'T12:00:00')) / 864e5) + 1 : 1;
-        if (mb) { med = TaskMats.editor(mb, keepMats || {type: tk.type, req: L.mode(ty, 'mats') === 'required', mats: tk.mats, each: tk.matsEach}, () => ({days, blocks: 1})); }
+        if (mb) { med = TaskMats.editor(mb, keepMats || {type: tk.type, req: L.mode(ty, 'mats') === 'required', mats: tk.mats, each: tk.matsEach, rounds: tk.rounds}, () => ({days, blocks: 1})); }
         const keepM = () => setTimeout(() => { if (med) keepMats = {type: tk.type, req: L.mode(ty, 'mats') === 'required', ...med.raw()}; }, 0);
         ['input', 'change', 'click'].forEach(ev => sf.addEventListener(ev, keepM));
         sf.onsubmit = async e => {
