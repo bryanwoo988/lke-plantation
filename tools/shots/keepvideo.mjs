@@ -35,7 +35,8 @@ for (const [app, name, w, h, touch] of [['workers', 'phone', 390, 844, true], ['
   p.on('dialog', d => d.accept());
   try {
     await login(p, app);
-    const tid = await p.evaluate(() => { const l = (App.tasks || []).filter(x => !x.deleted); return (l.find(x => (x.assignees || []).length) || l[0] || {}).id; });
+    const tid = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); const m = JSON.parse(localStorage.getItem('dp.demo.v2') || '{}'), l = Object.entries(m.tasks || {}).filter(([, x]) => !x.deleted); const a = l.find(([, x]) => (x.assignees || []).includes(App.user.uid)) || l.find(([, x]) => (x.assignees || []).length) || l[0]; return a ? a[0] : ''; });
+    chk(!!tid, `${tag} a demo task to talk under`, tid);
     await addVideos(p, 'taskMsgs', {task: tid});
     await p.evaluate((id, a) => App.go(a === 'workers' ? 'work' : 'task', {id, chat: 1}), tid, app); await sleep(2500);
     const note = await p.evaluate(() => { const n = document.querySelector('.chat .cm-note'); if (!n) return null; n.scrollIntoView({block: 'start'}); return n.textContent.trim(); });
@@ -75,7 +76,8 @@ for (const [app, name, w, h, touch] of [['workers', 'phone', 390, 844, true], ['
   p.on('pageerror', e => { bad++; rep.push(`BAD dm page error ${e.message}`); });
   try {
     await login(p, 'workers');
-    const other = await p.evaluate(() => (App.users.find(u => u.id !== App.user.uid && u.active !== false && !u.deleted) || {}).id);
+    const other = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); const m = JSON.parse(localStorage.getItem('dp.demo.v2') || '{}'); const u = Object.entries(m.users || {}).find(([id, x]) => id !== App.user.uid && x.active !== false && !x.deleted && x.role === 'manager'); return u ? u[0] : ''; });
+    chk(!!other, 'a demo manager to talk to', other);
     const pair = await p.evaluate(o => [App.user.uid, o].sort().join('_'), other);
     await addVideos(p, 'dmMsgs', {dm: pair, members: pair.split('_')});
     await p.evaluate(id => App.go('dm', {id}), pair); await sleep(2500);
