@@ -380,7 +380,7 @@
                 (tk.planTrees || []).length ? [t('planTrees'), esc(tk.planTrees.map(L.treeCode).join(', '))] : null,
                 tk.plan && tk.plan.amount ? [t('planAmount'), esc(tk.plan.amount)] : null, tk.plan && tk.plan.product ? [t('f_product'), esc(stockName(tk.plan.product))] : null,
                 tk.note ? [t('instructions'), PC.noteHtml(tk)] : null, ...valueRows,
-                tk.submittedAt ? [t('submittedAt'), esc(fmt.dt(tk.submittedAt)) + '<br>' + PC.gpsLink(tk.submitGps)] : null])}
+                tk.submittedAt ? [t('submittedAt'), esc(fmt.dt(tk.backfill && tk.createdAt ? tk.createdAt : tk.submittedAt)) + '<br>' + PC.gpsLink(tk.submitGps)] : null])}
             </div>
             ${TaskMats.card(tk, tk.status !== 'cancelled' && (App.can('assign') || canReview))}
             ${ty.kind === 'block' && !tk.backfill ? `<div class="card"><div class="card-h"><h3>${esc(t('startFinish'))}</h3>${sessions.some(s => s.startGps || s.endGps) ? `<button class="btn sm soft" data-smap>${icon('map')}${esc(t('onMap'))}</button>` : ''}</div>
@@ -398,7 +398,7 @@
             ${canReview && tk.status !== 'cancelled' ? `<div class="card review"><div class="card-h"><h3>${esc(t('check'))}</h3></div>
               ${tk.status === 'approved' ? `<div class="note green">${icon('check')}<span>${esc(t('approvedBy', {who: DP.uname((tk.review || {}).byName) || '', at: fmt.dt((tk.review || {}).at)}))}</span></div>` : ''}
               ${planNote(tk)}
-              <p class="sub">${esc(t(tk.status === 'submitted' ? 'checkLead' : ty.kind === 'tree' && tk.status !== 'approved' ? 'finishLeadTree' : 'checkLeadEarly'))}</p>
+              ${tk.status === 'approved' ? '' : `<p class="sub">${esc(t(tk.status === 'submitted' ? 'checkLead' : ty.kind === 'tree' ? 'finishLeadTree' : 'checkLeadEarly'))}</p>`}
               <div class="row">${tk.status !== 'approved' ? `<button class="btn primary grow" data-ok>${icon('check')}${esc(t(early ? 'finishTask' : 'approve'))}</button>` : ''}
                 <button class="btn danger grow" data-ret>${icon('undo')}${esc(t('returnTask'))}</button></div>
               ${ty.kind === 'block' || valueRows.length ? `<button class="btn line block" data-vedit style="margin-top:10px">${icon('edit')}${esc(t('fixValues'))}</button>` : ''}
@@ -458,11 +458,15 @@
     // moved work was opened by the worker who moved, not by the one who gave out the first task
     const ev = [tk.movedFrom ? {at: tk.createdAt, ic: 'move', txt: t('moveTitle') + ' · ' + (DP.uname(tk.movedFrom.name) || App.userName(tk.movedFrom.by))} : {at: tk.createdAt, ic: 'plus', txt: t('h_created', {who: DP.uname(tk.byName) || App.userName(tk.by)})}];
     for (const s of L.sessionList(tk)) { ev.push({at: s.startAt, ic: 'play', txt: t('h_start', {who: App.userName(s.by)})}); if (s.endAt) ev.push({at: s.endAt, ic: 'flag', txt: t('h_finish', {who: App.userName(s.by)})}); }
-    if (tk.submittedAt) ev.push({at: tk.submittedAt, ic: 'send', txt: t('h_submitted', {who: App.userName(tk.submittedBy)})});
+    // 补录 (old work filled in later): sent by whoever filled it in, at the time they did; the stored time stays the work's day,
+    // which 准时完成 and the reports go by (Bryan 01-01)
+    if (tk.backfill) ev.push({at: tk.createdAt, ic: 'send', txt: t('h_submitted', {who: DP.uname(tk.byName) || App.userName(tk.by)})});
+    else if (tk.submittedAt) ev.push({at: tk.submittedAt, ic: 'send', txt: t('h_submitted', {who: App.userName(tk.submittedBy)})});
     if (tk.review) ev.push({at: tk.review.at, ic: tk.review.result === 'approved' ? 'check' : 'undo', txt: t('h_' + tk.review.result, {who: DP.uname(tk.review.byName) || ''}) + (tk.review.reason ? ' · ' + (PC.reasonTr(tk.review) || tk.review.reason) : '') + ((tk.review.planMissing || []).length ? ' · ' + t('h_planMissing', {n: tk.review.planMissing.length, list: treesShort(tk.review.planMissing)}) : '')});
     for (const r of tk.reminds || []) ev.push({at: r.at, ic: 'bell', txt: t('h_remind', {who: DP.uname(r.name) || App.userName(r.by), to: (r.to || []).map(App.userName).join(', '), msg: r.text || ''})});
     for (const e of edits) ev.push({at: e.at, ic: 'edit', txt: t('h_edit', {who: DP.uname(e.byName) || ''}) + ' · ' + Object.keys(e.to).map(k => `${t('f_' + k)}: ${e.from[k] ?? '—'} → ${e.to[k]}`).join(', ')});
-    return ev.filter(x => x.at).sort((a, b) => b.at - a.at).map(x => `<div class="tl"><span class="tl-ic">${icon(x.ic)}</span><div class="tl-b">${esc(x.txt)}<small>${esc(fmt.dt(x.at))}</small></div></div>`).join('');
+    ev.forEach((x, i) => { x.i = i; });   // same time (filled in and checked at once): the later step on top
+    return ev.filter(x => x.at).sort((a, b) => b.at - a.at || b.i - a.i).map(x => `<div class="tl"><span class="tl-ic">${icon(x.ic)}</span><div class="tl-b">${esc(x.txt)}<small>${esc(fmt.dt(x.at))}</small></div></div>`).join('');
   }
   // a short message to the workers of this task, always on their phone (Bryan 12-18)
   // also from the work page: a manager who is on the task too opens it there (Bryan 12-21)
