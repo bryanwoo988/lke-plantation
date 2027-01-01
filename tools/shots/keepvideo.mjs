@@ -43,6 +43,14 @@ for (const [app, name, w, h, touch] of [['workers', 'phone', 390, 844, true], ['
     chk(!!note && /90 天会自动删除/.test(note) && /超级管理员/.test(note) && /保留/.test(note), `${tag} 工作对话: the 90-day line`, note || 'none');
     chk(note && !/照片|语音/.test(note), `${tag} the line says nothing about photos or voice`);
     await sleep(400); await p.screenshot({path: pic('1-note')});
+    await p.evaluate(() => { window.__ev = []; ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'touchstart', 'contextmenu'].forEach(k => document.addEventListener(k, e => __ev.push(k + ':' + (e.target.tagName || '')), true)); });
+    const probe = await hold(p, 'kv_new'); await p.keyboard.press('Escape');
+    rep.push(`NOTE ${tag} events on holding the video: ${await p.evaluate(() => __ev.join(' '))} menu: ${probe.join('|')}`);
+    // the time line under the video
+    const tr = await p.evaluate(() => { const x = document.querySelector('[data-cm="kv_new"] small'); const b = x.getBoundingClientRect(); return {x: b.x + 10, y: b.y + b.height / 2}; });
+    await p.mouse.move(tr.x, tr.y); await p.mouse.down(); await sleep(700); await p.mouse.up(); await sleep(400);
+    rep.push(`NOTE ${tag} holding the time line: ${(await p.evaluate(() => [...document.querySelectorAll('.menu button')].map(x => x.textContent.trim()).filter(Boolean))).join('|')}`);
+    await p.mouse.click(5, 5); await sleep(300);
     let items = await hold(p, 'kv_new');
     chk(items.includes('保留') && !items.includes('取消保留'), `${tag} hold the video: 保留 in the menu`, items.join('|'));
     await p.screenshot({path: pic('2-hold-menu')});
