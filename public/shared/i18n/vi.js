@@ -1303,6 +1303,7 @@ DP.words("vi", {
 "sitesHint": "Người này làm ở vườn nào",
 "sitesManyNote": "Một việc cho tất cả các vườn đã chọn. Mỗi cây được tính ở vườn của nó.",
 "sitesOneLeft": "Giữ lại ít nhất một vườn",
+"sitesOrderMine": "Thứ tự này giống thứ tự bạn kéo trên bản đồ. Nó chỉ đổi thứ tự bạn thấy.",
 "sitesPick": "Vườn (có thể chọn nhiều)",
 "sitesPickNote": "Bấm vườn khác để thêm vào việc này.",
 "smsErr": "Tạm thời không gửi được mã. Vui lòng liên hệ ban quản lý.",

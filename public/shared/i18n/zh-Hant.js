@@ -1465,6 +1465,7 @@ DP.words("zh-Hant", {
 "sitesHint": "這個人負責哪些園地",
 "sitesManyNote": "一個工作包含選的所有園地。每棵樹算在自己的園地。",
 "sitesOneLeft": "至少要留一個園地",
+"sitesOrderMine": "這裏的順序跟你在地圖上拖的順序一樣，只改你自己看到的順序",
 "sitesPick": "園地（可以選多個）",
 "sitesPickNote": "再點別的園地，就加進這個工作。",
 "smsBalance": "Twilio 餘額",

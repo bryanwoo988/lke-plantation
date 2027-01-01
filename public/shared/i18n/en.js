@@ -1465,6 +1465,7 @@ DP.words("en", {
 "sitesHint": "Which sites this person works at",
 "sitesManyNote": "One work in all the gardens picked. Each tree is counted in its own garden.",
 "sitesOneLeft": "Keep at least one garden",
+"sitesOrderMine": "This order is the same as the one you drag on the map. It changes only the order you see.",
 "sitesPick": "Gardens (you can pick more than one)",
 "sitesPickNote": "Tap another garden to add it to this work.",
 "smsBalance": "Twilio balance",

@@ -31,7 +31,9 @@
       if (ordPending()) { if (!(await ask(t('orderLeaveAsk'), {ok: t('orderDrop')}))) return; SORTABLE.forEach(k => delete ORD[k]); }
       tab = b.dataset.t; history.replaceState(history.state, '', '#/settings?tab=' + tab); draw(); };
     App.leaveGuard = () => ordPending() ? t('orderLeaveAsk') : '';
-    App.onLeave = () => SORTABLE.forEach(k => delete ORD[k]);
+    const onOrder = () => { if (tab === 'sites' && el.isConnected) draw(); };
+    addEventListener('dp-siteorder', onOrder);
+    App.onLeave = () => { SORTABLE.forEach(k => delete ORD[k]); removeEventListener('dp-siteorder', onOrder); };
     App.onData(() => { if ($('.chips.sorting', el) || $('.savebar.ready', el)) return; if (!document.activeElement || !el.contains(document.activeElement) || document.activeElement.tagName === 'BUTTON') draw(); });
     function draw() {
       $$('[data-t]', el).forEach(b => b.classList.toggle('on', b.dataset.t === tab));
@@ -48,7 +50,7 @@
           <div class="savebar"><button class="btn primary block" data-save>${esc(t('save'))}</button></div></div>`,
         notif: () => notifTab(S),
         sites: () => `<div class="card addtop"><div class="card-h"><h3>${esc(t('addSite'))}</h3></div><div class="grid2"><label class="field"><span>${esc(t('siteCode'))}</span><input name="code" maxlength="4" placeholder="AX" style="text-transform:uppercase"><small>${esc(t('siteCodeHint'))}</small></label><label class="field"><span>${esc(t('siteName'))}</span><input name="name"></label></div><div class="savebar"><button class="btn primary block" data-adds>${icon('plus')}${esc(t('add'))}</button></div></div>
-          <div class="card pad0"><div class="list">${App.sites.map((s, i) => `<div class="li"><span class="l-ic brand"><b>${esc(s.id)}</b></span><span class="l-main"><input class="cellin" data-sn="${esc(s.id)}" value="${esc(s.name)}"></span><span class="l-end"><button class="iconbtn sm" data-up="${i}" ${i ? '' : 'disabled'}>${icon('chevU')}</button><button class="iconbtn sm" data-down="${i}" ${i < App.sites.length - 1 ? '' : 'disabled'}>${icon('chevD')}</button><button class="iconbtn sm" data-dels="${esc(s.id)}">${icon('trash')}</button></span></div>`).join('') || empty('map', t('noSites'))}</div></div>`,
+          <p class="muted sm ordnote">${icon('info')}${esc(t('sitesOrderMine'))}</p><div class="card pad0"><div class="list">${App.orderSites(App.sites.map(x => x.id)).map(id => App.sites.find(x => x.id === id)).filter(Boolean).map((s, i) => `<div class="li"><span class="l-ic brand"><b>${esc(s.id)}</b></span><span class="l-main"><input class="cellin" data-sn="${esc(s.id)}" value="${esc(s.name)}"></span><span class="l-end"><button class="iconbtn sm" data-up="${i}" ${i ? '' : 'disabled'}>${icon('chevU')}</button><button class="iconbtn sm" data-down="${i}" ${i < App.sites.length - 1 ? '' : 'disabled'}>${icon('chevD')}</button><button class="iconbtn sm" data-dels="${esc(s.id)}">${icon('trash')}</button></span></div>`).join('') || empty('map', t('noSites'))}</div></div>`,
         types: () => `<button class="btn primary block addtop" data-addtype>${icon('plus')}${esc(t('addTaskType'))}</button><div class="stack"><div class="card"><label class="fieldrow"><span><b>${esc(t('durChipsSet'))}</b><br><small class="muted">${esc(t('durChipsSetHint'))}</small></span><span class="switch"><input type="checkbox" data-durchips ${S.taskDurChips ? 'checked' : ''}><span></span></span></label></div>${App.types.map(ty => typeCard(ty)).join('')}</div>`,
         varieties: () => listEditor('varieties', S.varieties || [], x => L.varName(x)),
         problems: () => listEditor('problemKinds', S.problemKinds || [], k => window.problemKindName ? problemKindName(k) : k),
@@ -236,7 +238,9 @@
       on('[data-save]', () => saveS({seasonGapDays: +$('[name=seasonGapDays]', body).value || 60, farMetres: +$('[name=farMetres]', body).value || 30, rainDayMm: +$('[name=rainDayMm]', body).value || 1, rainDayEst: +$('[name=rainDayEst]', body).value || 1, autoDeduct: $('[name=autoDeduct]', body).checked, managersCanAddWorkers: $('[name=managersCanAddWorkers]', body).checked}));
       // gardens
       $$('[data-sn]', body).forEach(i => i.onchange = () => { const v = i.value.trim(); if (v) DPStore.set('sites', i.dataset.sn, {name: v}).then(() => { App.audit('siteEdit', i.dataset.sn, {name: v}); toast(t('saved')); }); });
-      const reorder = (i, d) => { const l = App.sites.slice(); [l[i], l[i + d]] = [l[i + d], l[i]]; DPStore.setMany('sites', l.map((s, k) => ({id: s.id, data: {order: k}}))); };
+      // the arrows move the garden in the person's own order (Bryan 01-01: the same order as the one dragged on the map, both ways);
+      // sites.order, the order for everyone, is left as it is
+      const reorder = (i, d) => { const l = App.orderSites(App.sites.map(x => x.id)); if (!l[i + d]) return; [l[i], l[i + d]] = [l[i + d], l[i]]; App.saveSiteOrder(l); draw(); };
       on('[data-up]', b => reorder(+b.dataset.up, -1)); on('[data-down]', b => reorder(+b.dataset.down, 1));
       on('[data-dels]', async b => { const id = b.dataset.dels, n = (await PC.trees(id)).length; if (n) return toast(t('siteHasTrees', {n}), true); if (await ask(t('deleteSiteAsk', {s: App.siteName(id)}), {danger: true, ok: t('delete')})) { await DPStore.set('sites', id, {deleted: true}); App.audit('siteDelete', id); } });
       on('[data-adds]', async () => { const code = $('[name=code]', body).value.trim().toUpperCase(), name = $('[name=name]', body).value.trim(); if (!/^[A-Z]{1,4}$/.test(code)) return toast(t('siteCodeBad'), true); if (!name) return toast(t('enterName'), true); const old = await DPStore.get('sites', code); if (old && !old.deleted) return toast(t('siteCodeUsed'), true); await DPStore.set('sites', code, {name, order: App.sites.length, deleted: false}); App.audit('siteAdd', code, {name}); toast(t('saved')); });

@@ -1303,6 +1303,7 @@ DP.words("id", {
 "sitesHint": "Kebun tempat orang ini bekerja",
 "sitesManyNote": "Satu pekerjaan untuk semua kebun yang dipilih. Setiap pohon dihitung di kebunnya sendiri.",
 "sitesOneLeft": "Sisakan minimal satu kebun",
+"sitesOrderMine": "Urutan ini sama dengan urutan yang Anda geser di peta. Ini hanya mengubah urutan yang Anda lihat.",
 "sitesPick": "Kebun (boleh pilih lebih dari satu)",
 "sitesPickNote": "Ketuk kebun lain untuk menambahkannya ke pekerjaan ini.",
 "smsErr": "Kode belum bisa dikirim. Silakan hubungi manajemen.",

@@ -1465,6 +1465,7 @@ DP.words("ms", {
 "sitesHint": "Tapak mana orang ini bekerja",
 "sitesManyNote": "Satu kerja di semua tapak yang dipilih. Setiap pokok dikira di tapaknya sendiri.",
 "sitesOneLeft": "Simpan sekurang-kurangnya satu tapak",
+"sitesOrderMine": "Susunan ini sama dengan susunan yang anda seret pada peta. Ia hanya mengubah susunan yang anda lihat.",
 "sitesPick": "Tapak (boleh pilih lebih dari satu)",
 "sitesPickNote": "Ketik tapak lain untuk tambah ke kerja ini.",
 "smsBalance": "Baki Twilio",
