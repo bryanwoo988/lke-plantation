@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.6.8 — 2027-01-01
+- iPhone（Bryan 01-01 录影）：app 开久了，底部那排（.dock）和顶部那排（.top）跟着页面跑，关了再开才好。原因没证明；最像 iPhone 看到的画面（visualViewport）在一个变高的页面框里移动。现在看到的画面和框对不上时，两排用 translateY 移到看到的画面上；对得上时（平常）完全不动，打字时也不动。那时拉下不刷新（app-base.js）。
+- 新工作底部摘要的天数不再断行（sumDates 用不断行的空格）。
+- 测试：tools/shots/vvbars.mjs（WebKit，模拟那个状态）。
+
 ## 1.6.7 — 2027-01-01
 - 新工作底部那一行的中间（Bryan 01-01）：工作 · 园地 · 日期（sumDates），没选的部分不写；园地超过两个写前两个加「等 N 个园地」（sumSitesMore）。电脑一行，手机和 iPad 在按钮上面，最多两行。表格一改就更新。
 - 测试：tools/shots/sendsum.mjs（12 个园地，两个 app，手机、iPad、电脑，Chrome 和 WebKit）。

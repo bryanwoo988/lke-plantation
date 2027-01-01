@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.6.8', date: '2027-01-01', items: {
+    'zh-Hans': ["iPhone 上 app 开久了，往上滑时底部那排按钮和顶部那排会跟着页面跑。现在它们会留在画面上；那时拉下也不会误刷新。新工作底部的「（5 天）」不会再断成两行。"],
+    'zh-Hant': ["iPhone 上 app 開久了，往上滑時底部那排按鈕和頂部那排會跟着頁面跑。現在它們會留在畫面上；那時拉下也不會誤刷新。新工作底部的「（5 天）」不會再斷成兩行。"],
+    en: ["On an iPhone, after the app had been open a while, the bottom and top bars could slide with the page. They now stay on the screen, and pulling down does not refresh by mistake then. The number of days on a new task's bottom bar no longer breaks over two lines."],
+    ms: ["Pada iPhone, selepas app dibuka lama, bar bawah dan atas boleh bergerak bersama halaman. Kini ia kekal di skrin, dan tarik ke bawah tidak menyegar semula secara tidak sengaja. Bilangan hari pada bar bawah tugas baharu tidak lagi terpecah kepada dua baris."],
+  }},
   {v: '1.6.7', date: '2027-01-01', items: {
     'zh-Hans': ["新工作底部那一行，中间写出要派的工作、园地和日期，例如「喷药 · 示范园 A · 1月1日 至 1月6日（6 天）」，不用再往上看。还没选的部分不写；园地超过两个就写「等 12 个园地」。一改就跟着变。"],
     'zh-Hant': ["新工作底部那一行，中間寫出要派的工作、園地和日期，例如「噴藥 · 示範園 A · 1月1日 至 1月6日（6 天）」，不用再往上看。還沒選的部分不寫；園地超過兩個就寫「等 12 個園地」。一改就跟着變。"],

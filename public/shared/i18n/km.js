@@ -1341,7 +1341,7 @@ DP.words("km", {
 "submitNote": "ក្រោយផ្ញើ អ្នកគ្រប់គ្រងនឹងពិនិត្យ។",
 "submitted": "បានផ្ញើ",
 "submittedAt": "ពេលផ្ញើ",
-"sumDates": "{a} ដល់ {b} ({n} ថ្ងៃ)",
+"sumDates": "{a} ដល់ {b} ({n} ថ្ងៃ)",
 "sumSitesMore": "{a} ជាដើម សរុប {n} ចម្ការ",
 "superAdminName": "អ្នកគ្រប់គ្រងកំពូល",
 "superAlways": "អ្នកគ្រប់គ្រងកំពូលមានសិទ្ធិទាំងអស់ជានិច្ច",
