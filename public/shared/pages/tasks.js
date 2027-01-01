@@ -580,7 +580,7 @@
       if (f('amount') || f('product')) { const np = {...plan}; if (f('amount')) np.amount = f('amount').value; if (f('product')) np.product = f('product').value; patch.plan = np; }
       if (f('recipe')) patch.showRecipe = f('recipe').checked;
       if (f('wfin') && f('wfin').checked !== wfOn) patch.workerFinish = f('wfin').checked;   // an old task keeps how it worked until the switch is changed
-      if (med) { if (med.half()) return DPUI.miss(mb, t('matHalf')); const m = med.get(); patch.mats = m.mats; patch.matsEach = m.each; }
+      if (med) { if (med.half()) return med.showHalf(); const m = med.get(); patch.mats = m.mats; patch.matsEach = m.each; }
       if (canSites && sites.join() !== L.taskSites(tk).join()) Object.assign(patch, {site: sites[0], sites: sites.slice()});
       await TaskOps.editTask(tk, patch); s.close(); toast(t('saved'));
     };
@@ -645,7 +645,7 @@
         <div class="sendbar" data-sendbar><span class="sb-msg" data-sbmsg></span><div class="row nowrap"><button type="button" class="btn ghost" data-cancel>${esc(t('cancel'))}</button><button class="btn primary lg" data-send>${icon('send')}${esc(t('sendTask'))}</button></div></div>
       </form>`;
       const f = $('form', el);
-      const bar = () => { const m = missing(), b = $('[data-sbmsg]', el); if (!b) return; b.textContent = m ? t('stillNeed', {x: t(m)}) : t('readyToSend'); b.classList.toggle('ok', !m); $('[data-sendbar]', el).classList.toggle('ready', !m); };
+      const bar = () => { const m = missing(), b = $('[data-sbmsg]', el); if (!b) return; b.textContent = m ? t('stillNeed', {x: t(m)}) : t('checkSend'); b.classList.toggle('ok', !m); $('[data-sendbar]', el).classList.toggle('ready', !m); };
       bar();
       if (f.elements.wfin) f.elements.wfin.onchange = () => { st.wfin = f.elements.wfin.checked; const sm = f.elements.wfin.closest('.fieldrow').querySelector('small'); if (sm) sm.textContent = t(st.wfin ? 'workerFinishOn' : 'workerFinishOff'); };
       $$('[data-d]', el).forEach(b => b.classList.toggle('on', b.dataset.d === st.date));
@@ -736,7 +736,7 @@
         e.preventDefault(); save();
         if (!ty) { goStep('[data-step="1"]'); return toast(t('pickTypeShort'), true); }
         if (!st.who.size) return DPUI.miss($('[data-who]', el) || $('[data-whofield]', el), t('pickPeopleFirst'));
-        if (med && med.half()) return DPUI.miss($('[data-matsed]', el), t('matHalf'));
+        if (med && med.half()) return med.showHalf();
         const mats = med ? med.get() : {mats: []}, done = pastDone();
         if (med && L.mode(ty, 'mats') === 'required' && done && !mats.mats.length) return DPUI.miss($('[data-matsed]', el), t('needField', {f: t('f_mats')}));
         if (mats.mats.length) TaskMats.remember(ty.id, mats.mats, mats.each);

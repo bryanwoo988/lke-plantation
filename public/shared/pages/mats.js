@@ -119,7 +119,7 @@
       box.innerHTML = `<div class="field matsbox"><span>${esc(t('f_mats'))}${init.req ? '<em>*</em>' : ` <small class="muted">${esc(t('optional'))}</small>`}</span>
         ${App.stockItems.length || canAdd ? `${days > 1 ? `<div class="seg full" data-each><button type="button" data-e="day" class="${st.each === 'day' ? 'on' : ''}">${esc(t('matEach_day'))}</button><button type="button" data-e="total" class="${st.each === 'total' ? 'on' : ''}">${esc(t('matEach_total'))}</button></div>` : ''}
           <div class="stack sm mrows">${st.mats.map((m, i) => `<div class="mrow" data-i="${i}"><div class="row nowrap"><span class="mname"><input data-mn value="${esc(m.item ? nameOf(m.item) : m.text || '')}" placeholder="${esc(t('matNamePh'))}" autocomplete="off" aria-label="${esc(t('item'))}"><span class="msug" hidden></span></span>
-            <span class="inwrap mqty"><input data-mq type="number" inputmode="decimal" step="any" min="0" value="${esc(m.qty ?? '')}" placeholder="${esc(t(days > 1 && st.each === 'day' ? 'matPerDay' : 'quantity'))}" aria-label="${esc(t('quantity'))}"><b class="post">${esc(unitOf(m.item))}</b></span>
+            <span class="inwrap mqty"><input data-mq type="number" inputmode="decimal" step="any" min="0" value="${esc(m.qty ?? '')}" placeholder="${esc(t('matAmt'))}" aria-label="${esc(t('quantity'))}"><b class="post">${esc(unitOf(m.item))}</b></span>
             <button type="button" class="iconbtn sm" data-mrm aria-label="${esc(t('delete'))}">${icon('x')}</button></div><small class="muted" data-mline></small></div>`).join('')}</div>
           <div class="row"><button type="button" class="btn sm line" data-madd>${icon('plus')}${esc(t('matsAdd'))}</button>${lp ? `<button type="button" class="btn sm soft" data-mcopy>${icon('copy')}${esc(t('matsCopy'))}</button>` : ''}</div>
           <small class="muted" data-mprev></small>`
@@ -176,9 +176,26 @@
       if (e.target.closest('[data-mcopy]')) { const lp = last(); if (!lp) return; st.mats = lp.mats.filter(m => itemOf(m.item)).map(m => ({...m})); if (!st.mats.length) st.mats.push({item: '', qty: ''}); st.each = lp.each === 'total' ? 'total' : 'day'; draw(); DPUI.toast(t('matsCopied')); return; }
       const rm = e.target.closest('[data-mrm]'); if (rm) { st.mats.splice(+rm.closest('.mrow').dataset.i, 1); if (!st.mats.length) st.mats.push({item: '', qty: ''}); draw(); }
     };
+    const halfMsg = () => { const m = st.mats.find(x => x.item && !(Number(x.qty) > 0)); if (m) return t('matNoQty', {n: nameOf(m.item)});
+      return st.mats.some(x => !x.item && (Number(x.qty) > 0 || x.text)) ? t('matHalf') : ''; };
     draw();
     return {get: () => ({mats: clean(st.mats), each: st.each}), raw: () => ({mats: st.mats.map(m => ({...m})), each: st.each}), refresh: draw, update: lines,
-      half: () => st.mats.some(m => (m.item && !(Number(m.qty) > 0)) || (!m.item && (Number(m.qty) > 0 || m.text)))};
+      half: () => st.mats.some(m => (m.item && !(Number(m.qty) > 0)) || (!m.item && (Number(m.qty) > 0 || m.text))),
+      // what a half-filled row still needs, naming the item where there is one ("D-shield still needs an amount")
+      halfMsg,
+      // on send: a red frame on every amount box still empty (or name box, for a row with no item), the page moves to the
+      // first one and the message names the item; each frame goes once that box is filled in
+      showHalf: () => {
+        DPUI.toast(halfMsg(), true);
+        let first = null;
+        $$('.mrow', box).forEach(r => {
+          const m = st.mats[+r.dataset.i], w = m.item && !(Number(m.qty) > 0) ? $('.mqty', r) : !m.item && (Number(m.qty) > 0 || m.text) ? $('.mname', r) : null;
+          if (!w) return; w.classList.add('miss'); first = first || w;
+          const inp = $('input', w), clear = () => { if (inp.value.trim() && (w.classList.contains('mqty') ? Number(inp.value) > 0 : true)) { w.classList.remove('miss'); inp.removeEventListener('input', clear); } };
+          inp.addEventListener('input', clear);
+        });
+        if (first) { try { first.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e) { first.scrollIntoView(); } setTimeout(() => { try { $('input', first).focus({preventScroll: true}); } catch (e) {} }, 380); }
+      }};
   }
 
   // the 用料 card on a task page (management): what was used and whether it is in 用量记录 yet
@@ -199,7 +216,7 @@
       foot: `<button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-save>${esc(t('save'))}</button>`});
     const ed = editor(s.q('[data-med]'), {type: tk.type, req: L.mode(App.typeOf(tk.type), 'mats') === 'required', mats: tk.mats, each: tk.matsEach || (days > 1 ? lastEach() : 'day')}, () => ({days, blocks: 1}));
     s.q('[data-save]').onclick = async e => {
-      if (ed.half()) return DPUI.toast(t('matHalf'), true);
+      if (ed.half()) return ed.showHalf();
       const btn = e.currentTarget; btn.disabled = true;
       try { const v = ed.get(); await save(tk, v.mats, v.each, {log: true}); App.audit('taskEdit', tk.id, {mats: text(v.mats, v.each)}); s.close(); DPUI.toast(t('saved')); }
       catch (er) { btn.disabled = false; DPUI.toast(t('saveFail'), true); }

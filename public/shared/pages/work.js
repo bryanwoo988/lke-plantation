@@ -276,7 +276,7 @@
           const vals = {}; $$('[name]', sf).forEach(x => { vals[x.name] = x.type === 'number' && x.value !== '' ? Number(x.value) : x.value; });
           const pctLast = L.sessionList(tk).filter(s => s.percent != null).pop();
           if (pctLast) vals.percent = pctLast.percent;
-          if (med && med.half()) return DPUI.miss($('.matsbox', sf), t('matHalf'));
+          if (med && med.half()) return med.showHalf();
           const miss = TaskOps.missing(tk, vals, med ? med.get().mats : undefined);
           // also take the page to the first required field still empty, so nobody has to scroll up to find it
           if (miss.length) { const first = $$('.field', sf).find(x => x.querySelector('em') && [...x.querySelectorAll('input,select,textarea')].some(i => i.type !== 'checkbox' && !String(i.value).trim()));

@@ -1476,8 +1476,10 @@ dialog.mk::backdrop{background:#000}
 .mrow .row.nowrap{gap:8px;align-items:center}
 .mrow .mname{position:relative;flex:1;min-width:0}
 .mrow .mname>input{width:100%}
-.mrow .mqty{flex:0 0 132px;width:132px}
-.mrow .mqty>input{width:100%}
+.mrow .mqty{flex:0 0 172px;width:172px}
+.mrow .mqty>input{width:100%;-moz-appearance:textfield;appearance:textfield}
+/* no up/down arrows in the amount box: they covered the word in it (Safari on a computer) */
+.mrow .mqty>input::-webkit-inner-spin-button,.mrow .mqty>input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .mrow [data-mline]{display:block;margin:4px 2px 0;min-height:0}
 .mrow [data-mline]:empty{display:none}
 .mrow .linkbtn{font-size:13px;padding:2px 0}
