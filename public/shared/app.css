@@ -2358,14 +2358,16 @@ dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!i
 .ms-tools .seg button{display:inline-flex;align-items:center;gap:6px}
 .ms-how{margin:10px 2px 12px}
 .mbars{display:flex;flex-direction:column;gap:6px}
-.mb-row{display:grid;grid-template-columns:minmax(80px,150px) 1fr minmax(92px,auto);gap:12px;align-items:center;text-align:left;padding:8px 6px;border-radius:12px;color:var(--ink)}
+.mb-row{display:grid;grid-template-columns:clamp(80px,14%,150px) minmax(0,1fr) clamp(150px,27%,300px);gap:12px;align-items:center;text-align:left;padding:8px 6px;border-radius:12px;color:var(--ink)}
 .mb-row:hover,.mb-row:focus-visible{background:var(--surface-2)}
 .mb-n{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mb-track{position:relative;height:22px;border-radius:8px;background:var(--surface-2);overflow:hidden}
 .mb-band{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 16%,transparent);border-left:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-right:2px dashed color-mix(in srgb,var(--accent) 55%,transparent)}
 .mb-bar{position:absolute;left:0;top:4px;bottom:4px;border-radius:6px;background:var(--accent)}
 .mb-bar.out{background:var(--bad)}
-.mb-v{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}.mb-v b{font-size:15px}.mb-v small{color:var(--ink-3);font-size:12px;white-space:nowrap}
+.mb-v{display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.25;min-width:0}.mb-v b{font-size:15px}.mb-v small{color:var(--ink-3);font-size:12px}
+.ms-scale{margin:-4px 2px 12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.ms-scale span{display:inline-flex;align-items:center;gap:6px}
+.tc-hl{color:var(--ink-3);font-weight:700}
 .mb-key{display:flex;flex-wrap:wrap;gap:14px;margin:12px 6px 0;font-size:12.5px;color:var(--ink-2)}
 .mb-key span{display:inline-flex;align-items:center;gap:6px}
 .mb-kb{width:16px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent)}

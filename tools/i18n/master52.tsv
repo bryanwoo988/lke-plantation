@@ -5,3 +5,6 @@ ms_lineLead	One line per garden: the average of each month. Tap a garden to see 
 ms_blocksAvg	{d} · average of {n} of {m} blocks	{d} · {m} 个区块中 {n} 个的平均	{d} · purata {n} daripada {m} blok
 ms_noRec	No readings yet	还没有记录	Belum ada bacaan
 ms_seeBlocks	See the blocks of:	看每个区块：	Lihat blok bagi:
+ms_bandIs	The light green band is the normal range {r}.	浅绿色是正常范围 {r}	Jalur hijau muda ialah julat normal {r}.
+ms_barFrom	The bars start at {v}, not at 0.	横条从 {v} 开始画，不是从 0 开始	Bar bermula dari {v}, bukan dari 0.
+ms_monthAvgTag	Average for that month	当月的平均	Purata bulan itu

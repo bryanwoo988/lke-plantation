@@ -375,7 +375,9 @@
         const lim = [...vals, ...(hasBand ? [it.min, it.max].filter(v => v != null && v !== '').map(Number) : [])], lo0 = lim.length ? Math.min(...lim) : 0, hi0 = lim.length ? Math.max(...lim) : 1;
         const span = (hi0 - lo0) || Math.abs(hi0) || 1, lo = Math.max(0, lo0 - span * 0.6), top = hi0 + span * 0.25, pc = v => Math.max(0, Math.min(100, (v - lo) / (top - lo) * 100));
         const bandCss = hasBand ? `left:${pc(it.min !== '' && it.min != null ? +it.min : lo).toFixed(1)}%;width:${(pc(it.max !== '' && it.max != null ? +it.max : top) - pc(it.min !== '' && it.min != null ? +it.min : lo)).toFixed(1)}%` : '';
-        chart = `<div class="mbars">${rows.map(({s, x}) => `<button type="button" class="mb-row" data-gs="${esc(s)}"><span class="mb-n">${esc(App.siteName(s))}</span>
+        // say what the shaded band is and where the bars start, since they don't start at 0
+        const scale = `<div class="muted sm ms-scale">${hasBand ? `<span><i class="mb-kb"></i>${esc(t('ms_bandIs', {r: `${it.min ?? '…'}–${it.max ?? '…'}${unit ? ' ' + unit : ''}`}))}</span>` : ''}${lo > 0 ? `<span>${esc(t('ms_barFrom', {v: fmt.n(r2(lo), 2)}))}</span>` : ''}</div>`;
+        chart = scale + `<div class="mbars">${rows.map(({s, x}) => `<button type="button" class="mb-row" data-gs="${esc(s)}"><span class="mb-n">${esc(App.siteName(s))}</span>
           <span class="mb-track">${hasBand ? `<i class="mb-band" style="${bandCss}"></i>` : ''}${x ? `<i class="mb-bar ${hasBand && outOf(it, x.v) ? 'out' : ''}" style="width:${pc(x.v).toFixed(1)}%"></i>` : ''}</span>
           <span class="mb-v">${x ? `<b class="num">${esc(String(x.v))}${unit ? ` <small>${esc(unit)}</small>` : ''}</b><small>${esc(t('ms_blocksAvg', {d: fmt.date(x.d), n: x.n, m: x.m}))}</small>` : `<small class="muted">${esc(t('ms_noRec'))}</small>`}</span></button>`).join('')}</div>
           ${hasBand ? `<div class="mb-key"><span><i class="mb-kb"></i>${esc(t('normalRange'))} ${esc(String(it.min ?? '…'))}–${esc(String(it.max ?? '…'))}${unit ? ' ' + esc(unit) : ''}</span><span><i class="mb-ko"></i>${esc(t('tc_out'))}</span></div>` : ''}`;
@@ -383,8 +385,8 @@
         const series = ss.map(s => ({name: App.siteName(s), s, pts: monthly(s, it)}));
         const withPts = series.filter(x => x.pts.length), none = series.filter(x => !x.pts.length);
         chart = !withPts.length ? `<div class="yz-empty muted">${esc(t('ms_noRec'))}</div>` : withPts.length <= 4
-          ? PC.lineChart(withPts, {band, unit, title: DPLogic.measName(it), key: 'msc_' + it.id, range: '365'}) + `<div class="ms-links"><span class="muted sm">${esc(t('ms_seeBlocks'))}</span>${withPts.map(x => `<button type="button" class="chip" data-gs="${esc(x.s)}">${esc(x.name)}</button>`).join('')}</div>`
-          : `<div class="mgrid ms-small">${withPts.map(x => `<div class="ms-one"><button type="button" class="linkbtn" data-gs="${esc(x.s)}">${esc(x.name)}</button>${PC.lineChart([x], {band, unit, key: 'msc_' + it.id, h: 96, noBandTitle: true, range: '365'})}</div>`).join('')}</div>`;
+          ? PC.lineChart(withPts, {band, unit, title: DPLogic.measName(it), key: 'msc_' + it.id, range: '365', ranges: ['365', 'all'], headLabel: t('ms_monthAvgTag')}) + `<div class="ms-links"><span class="muted sm">${esc(t('ms_seeBlocks'))}</span>${withPts.map(x => `<button type="button" class="chip" data-gs="${esc(x.s)}">${esc(x.name)}</button>`).join('')}</div>`
+          : `<div class="mgrid ms-small">${withPts.map(x => `<div class="ms-one"><button type="button" class="linkbtn" data-gs="${esc(x.s)}">${esc(x.name)}</button>${PC.lineChart([x], {band, unit, key: 'msc_' + it.id, h: 96, noBandTitle: true, range: '365', ranges: ['365', 'all'], headLabel: t('ms_monthAvgTag')})}</div>`).join('')}</div>`;
         if (none.length) chart += `<p class="muted sm">${esc(t('ms_noRec'))}: ${esc(none.map(x => x.name).join('、'))}</p>`;
       }
       body.innerHTML = `<div class="card ms-cmp">${tools}<p class="muted sm ms-how">${esc(t(st.view === 'bar' ? 'ms_barLead' : 'ms_lineLead'))}</p>${chart}</div>`;

@@ -308,8 +308,8 @@
   // ---------- the "more" page for phones ----------
   App.page('more', {title: 'nav_more', icon: 'grid', render(el) {
     // a few small groups, so a phone shows everything on about one screen; groups with nothing allowed are left out
-    const GROUPS = [['nav_trees', ['map', 'trees', 'locations', 'import']], ['g_work', ['mine', 'tasks', 'templates', 'problems', 'reviews', 'report', 'team', 'measure']],
-      ['g_reports', ['weather', 'yield', 'tievs', 'rank', 'exports']], ['g_manage', ['stock', 'news', 'people', 'roles', 'logins', 'loginIssues', 'audit', 'words', 'settings']]];
+    const GROUPS = [['nav_trees', ['map', 'trees', 'locations', 'import']], ['g_work', ['mine', 'tasks', 'templates', 'problems', 'reviews', 'report', 'team']],
+      ['g_reports', ['weather', 'measure', 'yield', 'tievs', 'rank', 'exports']], ['g_manage', ['stock', 'news', 'people', 'roles', 'logins', 'loginIssues', 'audit', 'words', 'settings']]];
     const items = App.cfg.nav.filter(n => !App.cfg.dock.includes(n.id)).map(n => App.pages[n.id]).filter(allowed);
     const inGroup = new Set(GROUPS.flatMap(g => g[1]));
     const groups = GROUPS.map(([k, ids]) => [k, ids.map(id => items.find(p => p.id === id)).filter(Boolean)]);

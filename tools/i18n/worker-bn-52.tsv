@@ -5,3 +5,6 @@ ms_lineLead	প্রতি বাগানে একটি রেখা: প্
 ms_blocksAvg	{d} · {m}টি ব্লকের {n}টির গড়
 ms_noRec	এখনও কোনো রেকর্ড নেই
 ms_seeBlocks	ব্লক দেখুন:
+ms_bandIs	হালকা সবুজ অংশটি স্বাভাবিক সীমা {r}।
+ms_barFrom	দণ্ডগুলি 0 থেকে নয়, {v} থেকে শুরু হয়।
+ms_monthAvgTag	সেই মাসের গড়

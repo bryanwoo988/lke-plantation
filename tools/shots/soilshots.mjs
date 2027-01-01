@@ -29,12 +29,18 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
     let s = await state(p);
     chk(s.title === '土壤' && s.bars === 12 && s.none === 7, `${tag} all 12 gardens as bars, 7 without readings say so`, JSON.stringify(s));
     if (name === 'computer') chk(s.menu.join('|').includes('天气|土壤'), `${tag} menu: 土壤 right under 天气`, s.menu.join('|'));
+    const tr = await p.evaluate(() => { const r = [...document.querySelectorAll('.mb-track')].map(x => x.getBoundingClientRect()); const bd = [...document.querySelectorAll('.mb-band')].map(x => Math.round(x.getBoundingClientRect().left));
+      return {l: new Set(r.map(x => Math.round(x.left))).size, w: new Set(r.map(x => Math.round(x.width))).size, band: new Set(bd).size, scale: (document.querySelector('.ms-scale') || {}).textContent || ''}; });
+    chk(tr.l === 1 && tr.w === 1 && tr.band <= 1, `${tag} every bar row has the same track and band place`, JSON.stringify(tr));
+    chk(/正常范围/.test(tr.scale) && /不是从 0/.test(tr.scale), `${tag} line above the bars says what the band is and where bars start`, tr.scale);
     await p.screenshot({path: pic('1-bars-all')});
     if (name !== 'computer') await p.screenshot({path: pic('1-bars-all-full'), fullPage: true});
     // three gardens as lines
     await p.evaluate(() => { for (const id of ['DA', 'DB', 'DC']) { const c = document.querySelector(`[data-ms="${id}"]`); if (c) c.click(); } }); await sleep(500);
     await p.$eval('[data-v="line"]', e => e.click()); await sleep(1500);
     s = await state(p); chk(s.lines === 1, `${tag} three gardens as lines in one chart`, JSON.stringify(s));
+    const lh = await p.evaluate(() => ({rg: [...document.querySelectorAll('.tc-rng button')].map(x => x.textContent.trim()).join('|'), hl: (document.querySelector('.tc-hl') || {}).textContent || ''}));
+    chk(!/7天|30天/.test(lh.rg) && lh.hl === '当月的平均', `${tag} line chart: only 1年 and 全部, big number says it is that month's average`, JSON.stringify(lh));
     await p.evaluate(() => { const c = document.querySelector('.ms-cmp'); if (c) c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); }); await sleep(500);
     await p.screenshot({path: pic('2-lines-three')});
     // all gardens as lines: a small chart per garden
@@ -69,7 +75,9 @@ for (const app of ['management', 'workers']) {
       chk(tile === '土壤', `${tag}: home tile says 土壤`, tile); await p.screenshot({path: `${OUT}/workers-phone-home-tile.png`}); }
     const more = await p.$('.dock [data-nav="more"]');
     if (more) { await more.click(); await sleep(900); await p.screenshot({path: `${OUT}/${app}-phone-more.png`});
-      const txt = await p.evaluate(() => (document.querySelector('.sheet, dialog[open], .sh') || document.body).innerText); chk(/土壤/.test(txt) && !/测量/.test(txt), `${tag}: 更多 shows 土壤, no 测量`); }
+      const txt = await p.evaluate(() => (document.querySelector('.sheet, dialog[open], .sh') || document.body).innerText); chk(/土壤/.test(txt) && !/测量/.test(txt), `${tag}: 更多 shows 土壤, no 测量`);
+      const order = await p.evaluate(() => [...document.querySelectorAll('.moreg')].map(g => g.querySelector('h4').textContent + ':' + [...g.querySelectorAll('.t-l')].map(x => x.textContent).join(',')));
+      chk(order.some(g => /^报表:/.test(g) && (app === 'management' ? /天气,土壤/.test(g) : /:土壤/.test(g))), `${tag}: 土壤 in 报表${app === 'management' ? ' right after 天气' : ''}`, order.join(' / ')); }
   } catch (e) { bad++; rep.push(`BAD ${tag} script stopped: ${e.message.slice(0, 200)}`); }
   await p.close();
 }

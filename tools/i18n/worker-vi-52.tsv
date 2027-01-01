@@ -5,3 +5,6 @@ ms_lineLead	Mỗi vườn một đường: trung bình mỗi tháng. Chạm vào
 ms_blocksAvg	{d} · trung bình {n} trên {m} lô
 ms_noRec	Chưa có số đo
 ms_seeBlocks	Xem các lô của:
+ms_bandIs	Dải xanh nhạt là khoảng bình thường {r}.
+ms_barFrom	Các thanh bắt đầu từ {v}, không phải từ 0.
+ms_monthAvgTag	Trung bình của tháng đó

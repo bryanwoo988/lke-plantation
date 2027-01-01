@@ -5,3 +5,6 @@ ms_lineLead	Satu garis per kebun: rata-rata tiap bulan. Ketuk kebun untuk meliha
 ms_blocksAvg	{d} · rata-rata {n} dari {m} blok
 ms_noRec	Belum ada catatan
 ms_seeBlocks	Lihat blok dari:
+ms_bandIs	Pita hijau muda adalah rentang normal {r}.
+ms_barFrom	Batang dimulai dari {v}, bukan dari 0.
+ms_monthAvgTag	Rata-rata bulan itu
