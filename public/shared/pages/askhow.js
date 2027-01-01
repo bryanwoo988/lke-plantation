@@ -121,9 +121,9 @@
     soil_compare: P('measure', () => [at(title('measure')), t('how_compare', {a: B(t('ms_addSite')), b: B(t('ms_period'))})], '.main [data-msites] [data-slot]', {params: {mode: 'cmp'}}),
     soil_import: P('measure', () => [at(title('measure')), tap(t('x_measureImport'))], '[data-mimp]', {can: () => mgmt() && App.feat('soilEdit'), what: () => t('x_measureImport')}),
     rain_add: P('rain', () => [opens(t('nav_rain')), t('how_rain'), t('how_media', {n: 10})], '', {what: () => t('nav_rain'), can: () => App.feat('rainLog')}),
-    rain_edit: P('rain', () => [at(t('rn_records')), t('how_findReading')], '.main [data-rl] [data-x]', {params: {site: App.mySites()[0]}, label: () => t('rn_records'), what: () => `${t('rn_records')} › ${t('rn_change')}`, can: () => App.feat('rainEdit') || App.feat('rainDel'), no: 'on'}),
+    rain_edit: () => P('rain', () => [at(t('rn_records')), t('how_findReading')], '.main [data-rl] [data-x]', {params: {site: App.mySites()[0]}, label: () => t('rn_records'), what: () => `${t('rn_records')} › ${t('rn_change')}`, can: () => App.feat('rainEdit') || App.feat('rainDel'), no: 'on'})(),   // the garden is looked up when asked: nobody is signed in yet when this file loads
     tree_tag: () => !App.feat('treeTag') ? {no: 'on', what: t('set_treeTag')} : !matchMedia('(pointer: coarse)').matches ? {say: [t('how_phoneOnly', {p: t('set_treeTag')})]}
-      : {...HOW.problem_report(), say: [opens(t('reportProblem')), t('how_tagPhoto', {a: B(t('tagBtn'))})]},
+      : (r => ({...r, say: [opens(t('reportProblem')), t('how_tagPhoto', {a: B(t('tagBtn'))})], go: {...r.go, sel: '.main .tagbtn'}}))(HOW.problem_report()),
     yield_import: P('yield', () => [at(title('yield')), tap(t('x_yieldImport'))], '[data-yimp]', {can: () => App.can('importTrees'), no: 'mgmt', what: () => t('x_yieldImport')}),
     export_data: P('exports', () => [at(title('exports')), t('how_pickExport')], ''),
     news_add: P('news', () => [at(title('news')), tap(t('newAnnouncement'))], '.main [data-new]', {can: () => App.isManager(), what: () => t('newAnnouncement')}),

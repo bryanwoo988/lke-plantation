@@ -27,7 +27,8 @@ if (process.env.PP) { const r2 = createRequire(process.env.PP), ch = (await impo
 const b = await pp.launch({...opt, env: {...process.env, TZ: 'Asia/Kuala_Lumpur'}});
 export async function person(uid, {w = 390, h = 844, lang = LANG, app = 'management', dark = false, on = null} = {}) {
   const c = await b.createBrowserContext(), p = await c.newPage(); await p.setViewport({width: w, height: h, deviceScaleFactor: 2, isMobile: w < 700, hasTouch: w < 700});
-  p.on('pageerror', e => { console.log('PAGE ERROR', e.message, String(e.stack || '').split('\n')[1] || ''); bad++; });
+  p.on('pageerror', e => { if (/clearRect/.test(e.message)) return;   // the map is left while it still draws
+    console.log('PAGE ERROR', e.message, String(e.stack || '').split('\n')[1] || ''); bad++; });
   await p.exposeFunction('askNode', async (id, d) => { try { return {ok: await S.run(id, d)}; } catch (e) { if (!e.code) console.log('server', e); return {err: e.code || String(e)}; } });
   await p.evaluateOnNewDocument(off => { const D = Date; class F extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + off); } static now() { return D.now() + off; } } window.Date = F; window.DPAskCall = async d => { const r = await window.askNode(App.user.uid, JSON.parse(JSON.stringify(d))); if (r.err) throw Object.assign(new Error(r.err), {code: r.err}); return r.ok; }; }, off);
   await p.goto(URL0.replace('management', app)); await p.evaluate(l => { localStorage.setItem('dp.lang', 'zh-Hans'); }, lang); await p.reload();

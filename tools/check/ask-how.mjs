@@ -3,7 +3,7 @@
 // Demo gardens, no AI:  PP=... node tools/check/ask-how.mjs [folder for pictures]
 process.env.LIB = '1'; process.env.AI = 'fake';
 import {createRequire} from 'module'; const rq = createRequire(import.meta.url), A = rq('../../functions/ask.js');
-const {person, b, srv} = await import('./ask-faq.mjs'); const dir = process.argv[2], w = ms => new Promise(r => setTimeout(r, ms)); let bad = 0, n = 0;
+const {person, b, srv, count} = await import('./ask-faq.mjs'); const dir = process.argv[2], w = ms => new Promise(r => setTimeout(r, ms)); let bad = 0, n = 0;
 const say = (ok, ...x) => { n++; if (!ok) bad++; if (!ok || process.env.ALL) console.log(ok ? 'ok  ' : 'BAD ', ...x); };
 const X = [['person_edit', {person: 'Aung Ko', field: 'phone'}], ['person_edit', {person: 'Aung Ko', field: 'gardens'}], ['person_edit', {person: 'Aung Ko', field: 'active'}], ['person_edit', {person: 'Aung Ko', field: 'delete'}], ['person_edit', {person: 'Aung Ko', field: 'name'}], ['person_edit', {person: 'Aung Ko', field: 'role'}], ['person_edit', {person: 'Aung Ko', field: 'language'}], ['person_edit', {person: 'Nobody Xyz', field: 'phone'}], ['person_edit', {person: 'me', field: 'phone'}], ['person_edit', {person: 'Lim Mei Ling', field: 'phone'}],
   ['person_permission', {person: 'Ali', permission: 'reports'}], ['person_permission', {person: 'Ali', permission: 'map'}], ['person_permission', {person: 'Aung Ko', permission: 'map'}], ['person_permission', {person: 'Aung Ko', permission: 'reports'}], ['person_permission', {person: 'Ali'}], ['person_permission', {permission: 'map'}], ['person_permission', {person: 'Ali', permission: 'soil'}],
@@ -44,4 +44,5 @@ for (const [uid, app, W, H] of RUN) {
   for (const id of MUST[uid] || []) say(got[id] > 0, who, 'must get a button:', id, got[id]);
   await p.close();
 }
+bad += count();   // errors of the page, also while it loads before anybody is signed in
 await b.close(); srv.close(); console.log(n + ' checked, ' + (bad ? bad + ' bad' : 'how ok')); process.exit(bad ? 1 : 0);

@@ -317,6 +317,8 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     const named2 = w.L.sites.filter(s => new RegExp('(^|[^A-Za-z])' + s.id + '(?![A-Za-z])').test(q) || (s.name.length > 2 && q.toLowerCase().includes(s.name.toLowerCase()))); if (named2.length && !named2.some(s => w.mine.includes(s.id))) return {left: w.max - n, data: w.data, calls: [{name: calls[0] && calls[0].name !== 'cannot' ? calls[0].name : 'places', no: 'perm'}]};
     for (const k of calls) if (k.name === 'cannot' && k.args.say && wrongTongue(k.args.say, c.answer, q + ' ' + c.sites.map(s => s.name).join(' '))) k.args.say = '';   // the app has the sentence in every language
     for (const k of calls) if (k.name === 'cannot' && strange(k.args.say || '', '7 48 2010', q).length) k.args.say = '';   // no figures of its own
+    // "how do I…" answered with "not recorded": the function is what is missing
+    for (const k of calls) if (k.name === 'cannot' && ['not_recorded', 'read_only', 'unclear'].includes(k.args.why) && /怎样(?!的)|怎樣(?!的)|如何|\bhow (do|can) i\b|\bhow to\b|\bmacam mana (nak|hendak)\b|\bbagaimana (cara|nak)\b/i.test(q)) k.args = {why: 'no_function', say: ''};
     const base = {left: w.max - n, data: w.data}, hw = calls.find(k => k.name === 'how_to');
     if (hw) { const a = howArgs(hw.args, q, w.me.role); return {...base, calls: [a.topic ? {name: 'how_to', args: a} : {name: 'cannot', args: {why: 'no_function', say: ''}}]}; }
     for (const k of calls) if (k.name === 'yield' && /公斤|千克|\bkgs?\b|\bkilo/i.test(q)) { k.name = 'cannot'; k.args = {why: 'not_recorded', say: ''}; }   // fruits are counted, never weighed
