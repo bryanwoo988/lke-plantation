@@ -1341,6 +1341,7 @@ DP.words("ne", {
 "submitNote": "पठाएपछि म्यानेजरले जाँच गर्नुहुन्छ।",
 "submitted": "पठाइयो",
 "submittedAt": "पठाएको समय",
+"sumDates": "{a} देखि {b} ({n} दिन)",
 "superAdminName": "मुख्य एडमिन",
 "superAlways": "मुख्य एडमिनसँग सधैं सबै अनुमति हुन्छ",
 "supplier": "आपूर्तिकर्ता",

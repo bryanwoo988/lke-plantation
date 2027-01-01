@@ -1341,6 +1341,7 @@ DP.words("vi", {
 "submitNote": "Sau khi gửi, quản lý sẽ kiểm tra.",
 "submitted": "Đã gửi",
 "submittedAt": "Lúc gửi",
+"sumDates": "{a} đến {b} ({n} ngày)",
 "superAdminName": "Quản trị chính",
 "superAlways": "Quản trị chính luôn có mọi quyền",
 "supplier": "Nhà cung cấp",

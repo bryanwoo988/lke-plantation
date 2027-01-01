@@ -1510,6 +1510,7 @@ DP.words("ms", {
 "submitNote": "Selepas dihantar, pengurus akan semak.",
 "submitted": "Dihantar",
 "submittedAt": "Dihantar",
+"sumDates": "{a} hingga {b} ({n} hari)",
 "superAdminName": "Pentadbir Super",
 "superAlways": "Pentadbir super sentiasa ada semua kebenaran",
 "supplier": "Pembekal",

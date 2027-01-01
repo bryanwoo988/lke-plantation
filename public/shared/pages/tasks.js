@@ -646,10 +646,16 @@
           <label class="field"><span>${esc(t('noteForWorkers'))}</span><textarea name="note" placeholder="${esc(t('noteForWorkersPh'))}">${esc(st.note)}</textarea></label>
           ${ty ? `<div class="note info">${icon('info')}<span>${esc(fieldSummary(ty))}</span></div>` : ''}</div></div>
         ${ty ? `<label class="fieldrow wfin"><span><b>${esc(t('workerFinish'))}</b><br><small class="muted">${esc(t(st.wfin ? 'workerFinishOn' : 'workerFinishOff'))}</small></span><span class="switch"><input type="checkbox" name="wfin"${st.wfin ? ' checked' : ''}><i></i></span></label>` : ''}
-        <div class="sendbar" data-sendbar><span class="sb-msg" data-sbmsg></span><div class="row nowrap"><button type="button" class="btn ghost" data-cancel>${esc(t('cancel'))}</button><button class="btn primary lg" data-send>${icon('send')}${esc(t('sendTask'))}</button></div></div>
+        <div class="sendbar" data-sendbar><span class="sb-msg" data-sbmsg></span><span class="sb-sum" data-sbsum></span><div class="row nowrap"><button type="button" class="btn ghost" data-cancel>${esc(t('cancel'))}</button><button class="btn primary lg" data-send>${icon('send')}${esc(t('sendTask'))}</button></div></div>
       </form>`;
       const f = $('form', el);
-      const bar = () => { const m = missing(), b = $('[data-sbmsg]', el); if (!b) return; b.textContent = m ? t('stillNeed', {x: t(m)}) : t('checkSend'); b.classList.toggle('ok', !m); $('[data-sendbar]', el).classList.toggle('ready', !m); };
+      // what is about to be sent, so nobody has to scroll up to check (Bryan 01-01): the work, the gardens, the dates; a part not chosen yet is left out
+      const sum = () => { const s = $('[data-sbsum]', el); if (!s) return; const end = DP.addDays(st.date, Math.max(1, st.days || 1) - 1);
+        const parts = [st.type ? App.typeName(st.type) : '', st.sites.map(x => App.siteName(x)).filter(Boolean).join('、'),
+          st.date ? (end > st.date ? t('sumDates', {a: fmt.day(st.date), b: fmt.day(end), n: st.days}) : fmt.day(st.date)) : ''].filter(Boolean);
+        s.textContent = parts.join(' · '); s.title = s.textContent; s.hidden = !parts.length; };
+      f.addEventListener('click', () => setTimeout(sum, 0)); f.addEventListener('input', () => setTimeout(sum, 0)); f.addEventListener('change', () => setTimeout(sum, 0));
+      const bar = () => { sum(); const m = missing(), b = $('[data-sbmsg]', el); if (!b) return; b.textContent = m ? t('stillNeed', {x: t(m)}) : t('checkSend'); b.classList.toggle('ok', !m); $('[data-sendbar]', el).classList.toggle('ready', !m); };
       bar();
       if (f.elements.wfin) f.elements.wfin.onchange = () => { st.wfin = f.elements.wfin.checked; const sm = f.elements.wfin.closest('.fieldrow').querySelector('small'); if (sm) sm.textContent = t(st.wfin ? 'workerFinishOn' : 'workerFinishOff'); };
       $$('[data-d]', el).forEach(b => b.classList.toggle('on', b.dataset.d === st.date));

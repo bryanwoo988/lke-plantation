@@ -1341,6 +1341,7 @@ DP.words("id", {
 "submitNote": "Setelah dikirim, mandor akan memeriksanya.",
 "submitted": "Terkirim",
 "submittedAt": "Dikirim",
+"sumDates": "{a} sampai {b} ({n} hari)",
 "superAdminName": "Admin Utama",
 "superAlways": "Admin utama selalu punya semua izin",
 "supplier": "Pemasok",

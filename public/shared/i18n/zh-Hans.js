@@ -1510,6 +1510,7 @@ DP.words("zh-Hans", {
 "submitNote": "提交后，经理会检查。",
 "submitted": "已提交",
 "submittedAt": "提交时间",
+"sumDates": "{a} 至 {b}（{n} 天）",
 "superAdminName": "超级管理员",
 "superAlways": "超级管理员永远有所有权限",
 "supplier": "供应商",

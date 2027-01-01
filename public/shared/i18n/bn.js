@@ -1341,6 +1341,7 @@ DP.words("bn", {
 "submitNote": "পাঠানোর পর ম্যানেজার যাচাই করবেন।",
 "submitted": "পাঠানো হয়েছে",
 "submittedAt": "পাঠানোর সময়",
+"sumDates": "{a} থেকে {b} ({n} দিন)",
 "superAdminName": "প্রধান অ্যাডমিন",
 "superAlways": "প্রধান অ্যাডমিনের সব সময় সব অনুমতি থাকে",
 "supplier": "সরবরাহকারী",
