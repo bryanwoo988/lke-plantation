@@ -26,6 +26,12 @@
     const y = a.length > 1 ? is(n => n.includes(a) || (n.length > 2 && a.includes(n))) : []; if (y.length) return y.map(u => u.id);
     const w = String(name).toLowerCase().split(/\s+/).filter(s => s.length > 2); return w.length ? l.filter(u => w.some(s => String(u.name || '').toLowerCase().split(/\s+/).includes(s))).map(u => u.id) : [];
   }
+  // the AI left out the name: the one person of the company whose name stands in the question
+  function whoIn(topic, q) {
+    if (!['person_edit', 'person_permission', 'feature_switch'].includes(topic)) return ''; const low = String(q).toLowerCase(), has = n => /[\u4e00-\u9fff]/.test(n) ? n.length > 1 && low.includes(n) : n.length > 2 && !['super', 'admin'].includes(n) && new RegExp('(^|[^a-z])' + n.replace(/[^a-z0-9]/g, '.') + '(?![a-z])').test(low);
+    const l = App.users.filter(u => !u.deleted && u.name), all = l.filter(u => has(String(u.name).toLowerCase())); if (all.length === 1) return all[0].name;
+    const w = [...new Set(l.flatMap(u => String(u.name).toLowerCase().split(/\s+/)))].filter(has); return w.length ? w.sort((x, y) => people(x).length - people(y).length)[0] : '';
+  }
   const first = id => DP.uname((App.userOf(id) || {}).name || '');
   const mayEdit = u => u && u.id !== App.user.uid && L.canManage(App.user, u) && ({superadmin: ['management', 'manager', 'worker'], management: ['manager', 'worker'], manager: ['worker']}[role()] || []).includes(u.role);
   const openPerson = id => { App.go('people'); return later(() => $('.main [data-list] [data-u], .main [data-add]'), () => App.editPerson(App.users.find(u => u.id === id))); };
@@ -165,5 +171,5 @@
     unring(); if (g.run) await g.run(); else App.go(g.page, {...(g.params || {})});
     const e = await ringOn(g.sel, g.edit); return e;
   }
-  window.DPAskHow = {make, text, go, unring, topics: Object.keys(HOW), PAGES, FIELD: Object.keys(FIELD), FEAT: Object.keys(FEAT), _: {people, ringOn}};
+  window.DPAskHow = {whoIn, make, text, go, unring, topics: Object.keys(HOW), PAGES, FIELD: Object.keys(FIELD), FEAT: Object.keys(FEAT), _: {people, ringOn}};
 })();

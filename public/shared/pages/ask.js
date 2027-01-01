@@ -174,7 +174,7 @@
       const r = await call({op: 'ask', q: q1, chip: CHIPS.find(k => t(k) === q), lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
       m.calls = r.calls.map(c => c.name); m.did = r.calls.map(c => c.name + ' ' + JSON.stringify(c.args || {})).join('; ').slice(0, 300);
       const h = r.calls.find(c => c.name === 'how_to' && !c.no);
-      if (h) { await ready(); const x = DPAskHow.make(h.args); if (x) { m.how = h.args; m.text = DPAskHow.text(x).replace(/\*\*/g, ''); } else { m.cannot = true; m.text = t('ask_cUnclear'); } m.st = 'done'; return; }
+      if (h) { await ready(); const who = h.args.person ? '' : DPAskHow.whoIn(h.args.topic, q1); if (who) h.args.person = who; const x = DPAskHow.make(h.args); if (x) { m.how = h.args; m.text = DPAskHow.text(x).replace(/\*\*/g, ''); } else { m.cannot = true; m.text = t('ask_cUnclear'); } m.st = 'done'; return; }
       const c0 = r.calls.find(c => c.name === 'cannot'), rest = r.calls.filter(c => c.name !== 'cannot');
       if (!rest.length) { m.cannot = true; m.hello = c0.args.why === 'hello'; m.text = c0.args.say || t(WHY[c0.args.why] || 'ask_cUnclear'); m.instead = c0.args.instead || ''; m.st = 'done'; return; }
       const facts = []; await ready();

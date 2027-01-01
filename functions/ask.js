@@ -114,6 +114,7 @@ Write 1 or 2 short sentences, with at most 4 figures (the list under your senten
 - Every figure keeps the meaning its name has in the JSON: fruits are never days, trees are never tasks. If the JSON does not hold the answer, say that it is not in the records.
 - If the JSON says there is nothing, say that plainly. Never make up a cause and never give advice.
 - Only when the JSON has "these_figures_are": say it when a figure is a forecast or an estimate by computer ("these_figures_are" in the JSON): measured, estimated by computer, or forecast. Without "these_figures_are" say nothing about how a figure was made or when it was measured.
+- Say "you" only when the JSON has whose = the person asking. Otherwise the figures are about the person named in the JSON: use that name, never "you".
 - Write percent with the sign, like 65%, and call a fact by its plain name: the last time something was done = last_time.
 - In every language write figures with the digits 0 to 9, a point for decimals and a comma for thousands: 226.5 and 9,385.
 - Put the one or two most important figures between ** marks.
@@ -162,7 +163,7 @@ function howArgs(a, q = '', role = '') {
   const o = {topic: Object.hasOwn(HOW, String(a.topic)) ? a.topic : ''}; for (const k of Object.keys(HOW_ARGS)) if (HOW_ARGS[k].includes(a[k])) o[k] = a[k];
   for (const k of ['person', 'tree']) if (a[k]) o[k] = String(a[k]).trim().slice(0, 40);
   const sw = (SWITCH.find(x => x[1].test(q)) || [])[0];   // the switch that the question names
-  if (sw && !o.permission && (['person_permission', 'feature_switch', 'role_permissions'].includes(o.topic) || (o.topic === 'person_edit' && o.field === 'active'))) { o.permission = sw; if (o.topic === 'person_edit') o.topic = 'person_permission'; }
+  if (sw && !o.permission && (['person_permission', 'feature_switch', 'role_permissions'].includes(o.topic) || (o.topic === 'person_edit' && ['active', 'gardens', undefined].includes(o.field)))) { o.permission = sw; if (o.topic === 'person_edit') o.topic = 'person_permission'; }
   if (['person_permission', 'role_permissions'].includes(o.topic) && FEATURES.includes(o.permission)) o.topic = 'feature_switch'; else if (o.topic === 'feature_switch' && o.permission && !FEATURES.includes(o.permission)) o.topic = 'person_permission';
   if (o.topic === 'open_page' && !o.page) { const p = /改过|改過|谁改|誰改|who changed|siapa (yang )?ubah/i.test(q) ? 'audit' : /登录|登入|登錄|sign.?in|log.?in|log masuk/i.test(q) ? 'logins' : ''; if (p) o.page = p; else o.topic = ''; }   // no page named: not clear
   if (o.topic !== 'person_edit') delete o.field;
