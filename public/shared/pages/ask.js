@@ -105,9 +105,9 @@
   }
   // the box is one line high and grows with the question, to about five lines; then it scrolls inside. What stood just above it stays in sight.
   function grow() {
-    if (!box) return; const i = $('.qa-box textarea', box.el), b = $('.qa-b', box.el), end = b.scrollHeight - b.scrollTop - b.clientHeight < 40, was = i.offsetHeight;
+    if (!box) return; const i = $('.qa-box textarea', box.el), b = $('.qa-b', box.el), end = b.scrollHeight - b.scrollTop - b.clientHeight < 40, y = b.scrollTop;
     i.style.height = ''; i.classList.remove('full'); if (i.value) { const h = Math.max(i.scrollHeight, i.clientHeight); i.classList.toggle('full', h > 130); i.style.height = Math.min(h, 130) + 'px'; }
-    if (end && i.offsetHeight !== was) b.scrollTop = b.scrollHeight;
+    b.scrollTop = end ? b.scrollHeight : y;   // Safari moves the talk while the box is measured
   }
   // a computer: Enter sends, Shift + Enter makes a new line. On a phone or tablet the return key makes a new line and the arrow sends (Bryan 01-01).
   const desk = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
