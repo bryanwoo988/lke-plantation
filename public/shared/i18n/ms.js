@@ -1511,6 +1511,7 @@ DP.words("ms", {
 "submitted": "Dihantar",
 "submittedAt": "Dihantar",
 "sumDates": "{a} hingga {b} ({n} hari)",
+"sumSitesMore": "{a} dan lain-lain, {n} tapak semuanya",
 "superAdminName": "Pentadbir Super",
 "superAlways": "Pentadbir super sentiasa ada semua kebenaran",
 "supplier": "Pembekal",

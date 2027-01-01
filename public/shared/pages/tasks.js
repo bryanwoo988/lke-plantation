@@ -651,7 +651,7 @@
       const f = $('form', el);
       // what is about to be sent, so nobody has to scroll up to check (Bryan 01-01): the work, the gardens, the dates; a part not chosen yet is left out
       const sum = () => { const s = $('[data-sbsum]', el); if (!s) return; const end = DP.addDays(st.date, Math.max(1, st.days || 1) - 1);
-        const parts = [st.type ? App.typeName(st.type) : '', st.sites.map(x => App.siteName(x)).filter(Boolean).join('、'),
+        const parts = [st.type ? App.typeName(st.type) : '', (n => n.length > 2 ? t('sumSitesMore', {a: n.slice(0, 2).join('、'), n: n.length}) : n.join('、'))(st.sites.map(x => App.siteName(x)).filter(Boolean)),
           st.date ? (end > st.date ? t('sumDates', {a: fmt.day(st.date), b: fmt.day(end), n: st.days}) : fmt.day(st.date)) : ''].filter(Boolean);
         s.textContent = parts.join(' · '); s.title = s.textContent; s.hidden = !parts.length; };
       f.addEventListener('click', () => setTimeout(sum, 0)); f.addEventListener('input', () => setTimeout(sum, 0)); f.addEventListener('change', () => setTimeout(sum, 0));

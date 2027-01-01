@@ -1511,6 +1511,7 @@ DP.words("zh-Hant", {
 "submitted": "已提交",
 "submittedAt": "提交時間",
 "sumDates": "{a} 至 {b}（{n} 天）",
+"sumSitesMore": "{a} 等 {n} 個園地",
 "superAdminName": "超級管理員",
 "superAlways": "超級管理員永遠有所有權限",
 "supplier": "供應商",

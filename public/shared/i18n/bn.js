@@ -1342,6 +1342,7 @@ DP.words("bn", {
 "submitted": "পাঠানো হয়েছে",
 "submittedAt": "পাঠানোর সময়",
 "sumDates": "{a} থেকে {b} ({n} দিন)",
+"sumSitesMore": "{a} সহ মোট {n}টি বাগান",
 "superAdminName": "প্রধান অ্যাডমিন",
 "superAlways": "প্রধান অ্যাডমিনের সব সময় সব অনুমতি থাকে",
 "supplier": "সরবরাহকারী",

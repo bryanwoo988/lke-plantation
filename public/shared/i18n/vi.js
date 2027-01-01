@@ -1342,6 +1342,7 @@ DP.words("vi", {
 "submitted": "Đã gửi",
 "submittedAt": "Lúc gửi",
 "sumDates": "{a} đến {b} ({n} ngày)",
+"sumSitesMore": "{a} và các vườn khác, tổng {n} vườn",
 "superAdminName": "Quản trị chính",
 "superAlways": "Quản trị chính luôn có mọi quyền",
 "supplier": "Nhà cung cấp",

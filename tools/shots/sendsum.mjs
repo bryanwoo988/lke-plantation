@@ -32,7 +32,8 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
   try {
     await login(p, app);
     await p.evaluate(async () => { for (const [n, u] of [['505', 'L'], ['MKP', 'kg'], ['Boroplus', 'L'], ['Silicon', 'mL']]) if (!App.stockItems.some(i => i.name === n)) { const id = await DPStore.add('stockItems', {name: n, kind: 'pesticide', unit: u, low: null, recipe: ''}); App.stockItems = [...App.stockItems, {id, name: n, kind: 'pesticide', unit: u}]; } });
-    const before = await p.evaluate(() => document.querySelector('.sendbar') ? 0 : 1);
+    // 12 gardens like the real farm (demo has 3): 9 more, made-up names
+    await p.evaluate(async () => { for (const c of 'DEFGHIJKL') if (!App.sites.some(x => x.id === 'Z' + c)) await DPStore.set('sites', 'Z' + c, {name: '示范园 ' + c, order: 10}); }); await sleep(1200);
     await p.evaluate(() => App.go('newtask')); await sleep(1400);
     if (!(await p.$('[data-ty="spray"]'))) { rep.push(`-- ${tag}: no 新工作 page for this sign-in here, skipped`); await p.close(); continue; }
     // nothing picked yet: the work is left out, never a made-up value
@@ -58,7 +59,7 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
     await p.evaluate(() => window.scrollTo(0, 0)); await sleep(200);
     await p.evaluate(() => [...document.querySelectorAll('[data-nsites] [data-ns]:not(.on)')].forEach(x => x.click())); await sleep(700);
     s = await barInfo(p);
-    chk(s.buttonsIn && !s.overlap && s.barH <= h1 + 22, `${tag} every garden picked: buttons stay, bar grows little`, JSON.stringify(s));
+    chk(/等 12 个园地/.test(s.sum) && /（6 天）/.test(s.sum) && !s.cut && s.buttonsIn && !s.overlap && s.barH <= h1 + 22, `${tag} all 12 gardens picked: count shown, dates readable, buttons stay, bar grows little`, JSON.stringify(s));
     await p.$eval('[data-matsed]', e => e.scrollIntoView({block: 'end'})); await sleep(400); await p.screenshot({path: pic('2-all-gardens')});
   } catch (e) { bad++; rep.push(`BAD ${tag} script stopped: ${e.message.slice(0, 200)}`); }
   await p.close();

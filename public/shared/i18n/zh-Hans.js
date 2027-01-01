@@ -1511,6 +1511,7 @@ DP.words("zh-Hans", {
 "submitted": "已提交",
 "submittedAt": "提交时间",
 "sumDates": "{a} 至 {b}（{n} 天）",
+"sumSitesMore": "{a} 等 {n} 个园地",
 "superAdminName": "超级管理员",
 "superAlways": "超级管理员永远有所有权限",
 "supplier": "供应商",

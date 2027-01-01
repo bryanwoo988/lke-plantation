@@ -1342,6 +1342,7 @@ DP.words("id", {
 "submitted": "Terkirim",
 "submittedAt": "Dikirim",
 "sumDates": "{a} sampai {b} ({n} hari)",
+"sumSitesMore": "{a} dan lainnya, semuanya {n} kebun",
 "superAdminName": "Admin Utama",
 "superAlways": "Admin utama selalu punya semua izin",
 "supplier": "Pemasok",

@@ -1511,6 +1511,7 @@ DP.words("en", {
 "submitted": "Submitted",
 "submittedAt": "Submitted",
 "sumDates": "{a} to {b} ({n} days)",
+"sumSitesMore": "{a} and others, {n} gardens in all",
 "superAdminName": "Super Admin",
 "superAlways": "Super admin always has every permission",
 "supplier": "Supplier",
