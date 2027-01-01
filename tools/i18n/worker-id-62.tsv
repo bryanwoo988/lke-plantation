@@ -1,0 +1,52 @@
+ask_pAdd	Tambah foto
+ask_pAlbum	Pilih dari album
+ask_pInfo	Paling banyak {n} sekali kirim. Foto dikirim ke AI Google untuk dibaca.
+ask_pBad	Foto ini tidak bisa dibuka. Coba foto lain.
+ask_pGot	{p} foto, {n} perintah kerja terbaca:
+ask_pClear	Baik, semuanya sudah jelas:
+ask_pLeft	Baik. {n} hal lagi belum jelas:
+ask_pNone	Tidak ada perintah kerja di foto. Yang tertulis:
+ask_pNoText	Tidak ada tulisan. Saya hanya membaca tulisan di foto, tidak bisa mengenali penyakit atau hama.
+ask_pNth	Perintah {n}
+ask_pTo	{a} sampai {b}
+ask_pTyped	Di foto: {x}
+ask_pNoYear	Tidak ada tahun di foto, dipakai tahun terdekat
+ask_pNoUnit	tanpa satuan
+ask_pNotIn	tidak ada di daftar
+ask_pAmt	Jumlah adalah
+ask_pDay	untuk sehari
+ask_pRound	untuk satu putaran, {r} putaran sehari
+ask_pRound0	untuk satu putaran
+ask_pTotal	untuk semua hari
+ask_pSplit	Harinya tidak berurutan, jadi dibagi menjadi {n} tugas.
+ask_pAskH	{n} hal belum jelas. Jawab dalam satu pesan:
+ask_pqIs	Apakah "{x}" itu {g}?
+ask_pqWhich	"{x}" yang mana: {g}?
+ask_pqDateNo	Tidak ada tanggal. Tanggal dan bulan berapa?
+ask_pqDate	"{x}" itu tanggal dan bulan berapa?
+ask_pqDate2	Apakah "{x}" itu {a}, atau tanggal {b} sampai {c}? Kalau beberapa hari, sebutkan bulannya juga.
+ask_pqYear	"{x}" itu tahun berapa?
+ask_pqSiteNo	Tidak ada nama kebun. Kebun yang mana?
+ask_pqSite	"{x}" itu kebun yang mana?
+ask_pqWork	Jenis tugasnya apa?
+ask_pqWork1	Apakah tugasnya {w}?
+ask_pqUnit	{l}: tanpa satuan. Satuannya apa?
+ask_pqUnit1	{l}: tanpa satuan. Apakah {u}?
+ask_pqConv	{n} tertulis {a}, tetapi sistem memakai {u}. Berapa {u}?
+ask_pqAmt	Jumlah {n} tidak jelas. Berapa?
+ask_pqPer	Jumlahnya untuk satu putaran, sehari, atau semua hari?
+ask_pqPer1	Jumlahnya untuk satu putaran atau sehari?
+ask_pqRounds	Berapa putaran sehari?
+ask_pOpen	Buka tugas, sudah terisi
+ask_pOpenL	Buka tugas, yang belum jelas dikosongkan
+ask_pSaved	Sudah disimpan sebagai tugas
+ask_pNote	Diisi dari foto. Periksa semuanya sebelum menekan tombol. Blok dan orang tidak diambil dari foto: pilih sendiri.
+ask_pNoteYear	Foto tidak ada tahun: dipakai {y}.
+ask_pNoteEmpty	Jumlah yang belum jelas dikosongkan: isi sendiri.
+ask_pNoteIn	Tidak ada di daftar barang: {x}. Pilih atau tambah sendiri.
+ask_pNoteMats	{w} tidak punya isian bahan, jadi bahan di foto tidak diisi.
+ask_pGone	Perintah dari foto ini tidak ada lagi di perangkat ini.
+ask_swOrder	Isi tugas
+how_photo	Tekan kamera di samping kotak ketik, ambil foto atau pilih dari album, paling banyak {n} sekali kirim. Lalu tekan panah.
+how_photoPc	Tekan gambar di samping kotak ketik, atau salin tangkapan layar dan tempel di kotak, paling banyak {n} sekali kirim. Lalu tekan panah.
+how_photoOrder	Kirim foto pesannya kepada saya. Saya tanya yang belum jelas, lalu tekan {b}. Periksa dan tekan {s} atau {r} sendiri.

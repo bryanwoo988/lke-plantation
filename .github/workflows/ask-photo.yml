@@ -1,0 +1,42 @@
+name: 问我 reads photos (made-up pictures, demo gardens)
+
+# way: everything from choosing a photo to saving the work, with a stand-in for the AI. ai: the same made-up pictures read by the real Gemini.
+# The real database is never read or written. Never put a real screenshot here: this log is public.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ask-photo]
+
+permissions:
+  contents: read
+
+jobs:
+  way:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm i --no-save --no-audit --no-fund puppeteer-core@23 >/dev/null
+          node tools/check/askphoto-test.js && AI=fake node tools/check/ask-photo.mjs
+  ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          create_credentials_file: true
+          export_environment_variables: true
+      - run: |
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-core >/dev/null
+          npm i --no-save --no-audit --no-fund puppeteer-core@23 >/dev/null
+          TOKEN=$(gcloud auth print-access-token); echo "::add-mask::$TOKEN"; export TOKEN
+          AI=real TIMES=4 node tools/check/ask-photo.mjs

@@ -114,7 +114,7 @@ ask_notDrawn	Not drawn on the map yet	地图上还没有画范围	Belum dilukis 
 ask_nobody	Nobody	没有人	Tiada sesiapa
 ask_moreN	{n} more, open the page to see all	还有 {n} 个，打开那一页看全部	{n} lagi, buka halamannya untuk melihat semua
 set_askMe	Ask me anything	问我	Tanya saya
-setd_askMe	Who can ask, and who can get Excel files from it.	谁可以问，谁可以叫它拿 Excel。	Siapa boleh bertanya, dan siapa boleh mendapatkan fail Excel daripadanya.
+setd_askMe	Who can ask, who can get Excel files from it, and who gets new tasks filled in from a photo.	谁可以问，谁可以叫它拿 Excel，谁可以叫它照着照片填新工作。	Siapa boleh bertanya, siapa boleh mendapatkan fail Excel, dan siapa boleh minta tugas baharu diisi daripada gambar.
 ask_swAsk	Ask	问我	Tanya
 ask_swI	What this switch does	这个开关做什么	Apa fungsi suis ini
 ask_swData	Get data	拿资料	Ambil data
@@ -122,7 +122,7 @@ ask_iAsk	When this is on, the person sees Ask me anything at the top right and c
 ask_iData	When this is on, the person can have Excel files made to download, only with what they can normally see. Ask has to be on first.	开了，这个人可以叫「问我」做 Excel 给他下载。只拿得到他平时看得到的。要先开「问我」。	Apabila dibuka, orang ini boleh meminta fail Excel untuk dimuat turun, hanya dengan apa yang biasanya boleh dilihat. Tanya mesti dibuka dahulu.
 ask_nAsk	people can ask	人开了「问我」	orang boleh bertanya
 ask_nData	people can get data	人开了「拿资料」	orang boleh ambil data
-ask_def	At the start both are on for Management and off for managers and workers. Switch it on for whoever should have it.	管理层默认两个都开，经理和工人默认都关。要给谁，就开谁。	Pada mulanya kedua-duanya dibuka untuk Pengurusan dan ditutup untuk pengurus dan pekerja. Buka untuk sesiapa yang patut mendapatnya.
+ask_def	At the start Ask and Get data are on for Management and off for managers and workers. Fill in tasks is on for the Super Admin only. Switch it on for whoever should have it.	「问我」和「拿资料」管理层默认开，经理和工人默认关。「帮我开单」默认只有超级管理员开。要给谁，就开谁。	Pada mulanya Tanya dan Ambil data dibuka untuk Pengurusan dan ditutup untuk pengurus dan pekerja. Isi tugas dibuka untuk Pentadbir Super sahaja. Buka untuk sesiapa yang patut mendapatnya.
 ask_max	Most questions in a day	每天最多问几次	Soalan paling banyak sehari
 ask_maxD	Everyone together. {a} asked today, {b} this month.	全部人加起来。今天问了 {a} 次，这个月 {b} 次。	Semua orang sekali. {a} soalan hari ini, {b} bulan ini.
 ask_less	Less	少一点	Kurang

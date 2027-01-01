@@ -24,7 +24,7 @@ same(H.topics, Object.keys(A.HOW), 'topics'); same(H.PAGES, A.HOW_ARGS.page, 'pa
 
 const src = files('public').map(rd).join('\n'), all = (re, s = src) => [...new Set([...s.matchAll(re)].map(m => m[1]))];
 const pages = all(/App\.page\('([A-Za-z]+)'/g), perms = all(/^\s*([A-Za-z]+):\s*\[/gm, (rd('public/shared/logic.js').match(/const PERMS = \{([\s\S]*?)\n\s*\};/) || [])[1] || '');
-const feats = (rd('public/shared/app-base.js').match(/App\.FEATS = \[([\s\S]*?)\n\s*\];/) || [])[1] || '', lists = [...new Set([...all(/\{id: '([A-Za-z]+)'/g, feats), ...[...feats.matchAll(/parts: \[([^\]]*)\]/g)].flatMap(m => all(/'([A-Za-z]+)'/g, m[1])), 'askData'])];
+const feats = (rd('public/shared/app-base.js').match(/App\.FEATS = \[([\s\S]*?)\n\s*\];/) || [])[1] || '', lists = [...new Set([...all(/\{id: '([A-Za-z]+)'/g, feats), ...[...feats.matchAll(/parts: \[([^\]]*)\]/g)].flatMap(m => all(/'([A-Za-z]+)'/g, m[1])), 'askData', 'askOrder'])];
 const tabs = all(/\['([A-Za-z]+)',/g, (rd('public/shared/pages/admin.js').match(/const TABS = \[(.*)\];/) || [])[1] || '');
 // reading found nothing: the code was written another way, and this check would pass without looking
 for (const [n, l, min] of [['pages', pages, 30], ['permissions', perms, 10], ['features', lists, 5], ['settings tabs', tabs, 5]]) need(l.length >= min, `this check found only ${l.length} ${n}`, 'the way they are written in the code changed: correct tools/check/howto-check.js');

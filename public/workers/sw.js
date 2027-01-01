@@ -58,6 +58,7 @@ const SHELL = [
   '../shared/pages/weather.js',
   '../shared/pages/askdata.js',
   '../shared/pages/askhow.js',
+  '../shared/pages/askphoto.js',
   '../shared/pages/ask.js',
   '../shared/changelog.js',
   '../shared/demo.js',

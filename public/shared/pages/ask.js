@@ -3,16 +3,17 @@
 // functions/ask.js checks who may ask and today's limit and speaks with Google's AI; pages/askdata.js reads the figures.
 // On a computer it opens at the right side and stays open while the pages change; on a phone it is a sheet.
 // The talk is kept 30 days on this device only (Bryan 01-01), each person's apart: the words and the small cards, never the rows of an Excel
-// (the download reads the figures again, with today's permissions). 「清空」 asks first. The server keeps no question and no answer.
+// (the download reads the figures again, with today's permissions). Photos that were sent are kept with it, smaller, and go with it.
+// 「清空」 asks first. The server keeps no question and no answer.
 (function () {
   const {$, $$, esc, t} = DP, {icon, fmt, toast} = DPUI, L = DPLogic;
   const PIC = DP.BASE + 'ask/', bot = (m = 'small') => `<img class="bot" src="${PIC}${m}.svg" alt="" draggable="false">`;
   const call = d => (window.DPAskCall || (x => DP.callFn('ask', x)))(d);
   const may = () => App.user && App.feat('askMe') && (!DP.demo || window.DPAskCall), mayFile = () => may() && App.feat('askData');
   // the workers app fetches the lookups when 「问我」 is first used (they are in the offline store too): most phones never need them
-  let got = null; const ready = () => window.DPAsk && window.DPWeather && window.DPAskHow ? Promise.resolve() : got || (got = ['rainmath.js', 'pages/weather.js', 'pages/askdata.js', 'pages/askhow.js'].reduce((p, f) => p.then(() => DP.loadScript(DP.BASE + f)), Promise.resolve()).then(() => { if (!window.DPAsk || !window.DPWeather || !window.DPAskHow) { got = null; throw Object.assign(new Error('lookups not loaded'), {code: 'net'}); } }));
+  let got = null; const ready = () => window.DPAsk && window.DPWeather && window.DPAskHow && window.DPAskPhoto ? Promise.resolve() : got || (got = ['rainmath.js', 'pages/weather.js', 'pages/askdata.js', 'pages/askhow.js', 'pages/askphoto.js'].reduce((p, f) => p.then(() => DP.loadScript(DP.BASE + f)), Promise.resolve()).then(() => { if (!window.DPAsk || !window.DPWeather || !window.DPAskHow || !window.DPAskPhoto) { got = null; throw Object.assign(new Error('lookups not loaded'), {code: 'net'}); } }));
   const alone = () => !App.can('assign');
-  let TALK = [], box = null, busy = false, mine = '';
+  let TALK = [], box = null, busy = false, mine = '', PH = [], loaded = Promise.resolve();   // PH: photos chosen and not sent yet {full, pic} or {wait}
   const wide = () => innerWidth >= 700;
 
   // ---------- the talk of the last 30 days, on this device ----------
@@ -21,11 +22,12 @@
   const store = (mode, f) => db().then(d => new Promise((res, rej) => { const x = d.transaction('talk', mode), q = f(x.objectStore('talk')); x.oncomplete = () => res(q && q.result); x.onerror = x.onabort = () => rej(x.error); })).catch(e => { console.warn('ask talk', e); return null; });
   // older than 30 days goes, whoever asked it; so does everything of one person when they press 清空
   const drop = f => store('readwrite', s => { s.openCursor().onsuccess = e => { const c = e.target.result; if (c) { if (f(c.value)) c.delete(); c.continue(); } }; });
-  const save = (m, uid) => store('readwrite', s => s.put({id: uid + '|' + m.at, uid, app: App.cfg.name, at: m.at, q: m.q, text: m.text, calls: m.calls, did: m.did, cannot: m.cannot, hello: m.hello, instead: m.instead, no: m.no, also: m.also, how: m.how, res: JSON.parse(JSON.stringify(m.res.map(r => ({card: r.card, look: r.look, page: r.page, call: r.call, xl: r.excel ? {name: r.excel.name, sub: r.excel.sub} : null}))))}));
+  const save = async (m, uid) => { const r = await put(m, uid, m.pics); if (r == null && m.pics) await put(m, uid, null); };   // no room for the photos: the words are kept
+  const put = (m, uid, pics) => store('readwrite', s => s.put({pics: pics || undefined, orders: m.orders, asked: m.asked, other: m.other, id: uid + '|' + m.at, uid, app: App.cfg.name, at: m.at, q: m.q, text: m.text, calls: m.calls, did: m.did, cannot: m.cannot, hello: m.hello, instead: m.instead, no: m.no, also: m.also, how: m.how, res: JSON.parse(JSON.stringify(m.res.map(r => ({card: r.card, look: r.look, page: r.page, call: r.call, xl: r.excel ? {name: r.excel.name, sub: r.excel.sub} : null}))))}));
   async function load(uid) {
     await drop(x => !(x.at > since())); const l = await store('readonly', s => s.getAll()); if (!l || mine !== uid) return;
     const old = l.filter(x => x.uid === uid && x.app === App.cfg.name && !TALK.some(m => m.at === x.at)).sort((a, b) => a.at - b.at).map(x => ({...x, st: 'done', res: x.res.map(r => ({...r, excel: r.xl && {...r.xl, again: true}}))}));
-    if (old.some(x => x.res.length || x.how)) await ready().catch(() => 0);   // the small weather pictures of older cards
+    if (old.some(x => x.res.length || x.how || x.orders)) await ready().catch(() => 0);   // the small weather pictures of older cards
     if (old.length && mine === uid) { TALK = old.concat(TALK); if (box) draw(TALK.length > old.length); }
   }
 
@@ -33,7 +35,7 @@
   function pill() {
     const at = $('.top [data-langmenu]'), old = $('.top .qa-pill'); if (!at) return;
     if (!may()) { if (old) old.remove(); if (box) shut(); return; }
-    if (mine !== App.user.uid) { mine = App.user.uid; TALK = []; shown = PAGE; load(mine); }
+    if (mine !== App.user.uid) { mine = App.user.uid; TALK = []; PH = []; shown = PAGE; loaded = load(mine); }
     if (!old) { const b = document.createElement('button'); b.type = 'button'; b.className = 'qa-pill'; b.dataset.askme = ''; b.innerHTML = bot() + `<span class="lg">${esc(t('ask_name'))}</span><span class="sm">${esc(t('ask_short'))}</span>`; b.setAttribute('aria-label', t('ask_name')); b.onclick = () => box ? shut() : open(); at.before(b); }
     $('.top .qa-pill').classList.toggle('on', !!box);
   }
@@ -80,6 +82,7 @@
     if (m.st === 'wait') return says(dots);
     if (m.st === 'err') return says(esc(m.text), m.again ? `<div class="qa-alt"><button type="button" data-again="${i}">${esc(t('ask_again'))}</button></div>` : '', 'sad');
     if (m.how) return how(m, i);
+    if (m.orders) return window.DPAskPhoto ? says(bold(m.text), m.orders.length ? DPAskPhoto.card(m.orders, i, m.asked) : m.other ? `<div class="qa-c"><div class="qa-in qa-otx">${esc(m.other)}</div></div>` : '', m.orders.length || m.other ? 'small' : 'sad') : says(esc(m.text));
     if (m.no) return says(esc(t('ask_noPerm')), `<div class="qa-note lock">${icon('lock')}<span>${esc(t(m.no === 'excel' ? 'ask_noFile' : m.no === 'treeFile' ? 'ask_noTreeFile' : 'ask_permNote'))}</span></div>`, 'sad');
     if (m.cannot) return says(esc(m.text), m.instead ? `<div class="qa-alt"><button type="button" data-q="${esc(m.instead)}">${esc(m.instead)}</button></div>` : '', m.hello ? 'small' : 'sad');
     const last = i === TALK.length - 1 && !busy, F = last ? follow(m) : [];
@@ -111,9 +114,9 @@
   function draw(stay) {
     if (!box) return; const b = $('.qa-b', box.el), y = b.scrollTop;
     const at0 = Math.max(0, TALK.length - shown);
-    b.innerHTML = TALK.length ? (at0 ? `<div class="qa-ch qa-old"><button type="button" data-old>${icon('clock')}${esc(t('ask_earlier'))}</button></div>` : '') + TALK.map((m, i) => i < at0 ? '' : (i > at0 && dayOf(TALK[i - 1]) === dayOf(m) ? '' : `<div class="qa-day"><span>${esc(dayOf(m) === DP.today() ? t('today') : DP.intl('DateTimeFormat', {month: 'long', day: 'numeric', weekday: 'long'}).format(new Date(m.at)))}</span></div>`) + `<div class="qa-u" data-u="${i}">${esc(m.q)}</div>` + answer(m, i)).join('') : empty();
+    b.innerHTML = TALK.length ? (at0 ? `<div class="qa-ch qa-old"><button type="button" data-old>${icon('clock')}${esc(t('ask_earlier'))}</button></div>` : '') + TALK.map((m, i) => i < at0 ? '' : (i > at0 && dayOf(TALK[i - 1]) === dayOf(m) ? '' : `<div class="qa-day"><span>${esc(dayOf(m) === DP.today() ? t('today') : DP.intl('DateTimeFormat', {month: 'long', day: 'numeric', weekday: 'long'}).format(new Date(m.at)))}</span></div>`) + (m.pics ? `<div class="qa-up" ${m.q ? '' : `data-u="${i}"`}>${m.pics.map((s, k) => `<button type="button" data-big="${i}.${k}" aria-label="${esc(t('photos') + ' ' + (k + 1))}"><img src="${esc(s)}" alt=""></button>`).join('')}</div>` : '') + (m.q ? `<div class="qa-u" data-u="${i}">${esc(m.q)}</div>` : '') + answer(m, i)).join('') : empty();
     $('.qa-h .clr', box.el).hidden = !TALK.length;
-    if (stay) b.scrollTop = y; else { const u = $$('.qa-u', b).pop(); b.scrollTop = u ? u.offsetTop - b.offsetTop - 12 : 0; }
+    if (stay) b.scrollTop = y; else { let u = $$('[data-u]', b).pop(); if (u && u.previousElementSibling && u.previousElementSibling.matches('.qa-up')) u = u.previousElementSibling; b.scrollTop = u ? u.offsetTop - b.offsetTop - 12 : 0; }
     foot();
   }
   // the box is one line high and grows with the question, to about five lines; then it scrolls inside. What stood just above it stays in sight.
@@ -126,25 +129,50 @@
   const desk = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
   const oneLine = s => String(s || '').replace(/\s*\n\s*/g, ' ');   // the AI gets the question as one line, as before
   function foot() {
-    if (!box) return; const off = navigator.onLine === false, inp = $('.qa-box textarea', box.el), go = $('.qa-box button', box.el);
-    inp.placeholder = t(off ? 'ask_offPh' : 'ask_ph'); inp.disabled = off; go.disabled = off || busy || !inp.value.trim(); $('.qa-off', box.el).hidden = !off;
+    if (!box) return; const off = navigator.onLine === false, inp = $('.qa-box textarea', box.el), go = $('.qa-box [type=submit]', box.el), add = $('.qa-add', box.el);
+    inp.placeholder = t(off ? 'ask_offPh' : 'ask_ph'); inp.disabled = off; go.disabled = off || busy || (!inp.value.trim() && !PH.length) || PH.some(x => x.wait); add.disabled = off; $('.qa-off', box.el).hidden = !off;
   }
+  // ---------- photos: at most 5 a send, made smaller here; the full one goes out once, a smaller one stays with the talk ----------
+  const touch = () => matchMedia('(pointer: coarse)').matches, read64 = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); });
+  async function take(files) {
+    const l = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp|gif|bmp)$/i.test(f.name || '')); if (!l.length) { if (files.length) toast(t('ask_pBad'), true); return; }
+    for (const f of l) {
+      if (PH.length >= 5) { toast(t('chatMaxPh', {n: 5}), true); break; } const x = {wait: true}; PH.push(x); thumbs();
+      try { const a = await DPPhotos.shrink(f, 1600, .82); x.full = await read64(a); x.pic = await read64(await DPPhotos.shrink(a, 1000, .6)); x.wait = false; } catch (e) { PH = PH.filter(y => y !== x); toast(t('ask_pBad'), true); }
+      thumbs();
+    }
+  }
+  function thumbs() {
+    if (!box) return; const e = $('.qa-ths', box.el), b = $('.qa-b', box.el), end = b.scrollHeight - b.scrollTop - b.clientHeight < 40; e.hidden = !PH.length;
+    e.innerHTML = PH.length ? `<div class="l">${PH.map((x, i) => `<span class="th">${x.wait ? '<span class="spin sm"></span>' : `<img src="${x.pic}" alt="">`}<button type="button" class="rm" data-rmph="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}${PH.length < 5 ? `<button type="button" class="n" data-addph aria-label="${esc(t('ask_pAdd'))}">${icon('plus')}</button>` : ''}</div><div class="i">${icon('info')}<span>${esc(t('ask_pInfo', {n: 5}))}</span></div>` : '';
+    if (end) b.scrollTop = b.scrollHeight; foot();
+  }
+  const menu = on => { const m = box && $('.qa-mn', box.el); if (!m) return; m.hidden = !on; $('.qa-add', box.el).classList.toggle('on', on); $('.qa-add', box.el).setAttribute('aria-expanded', on); };
+  const addPhoto = () => { if (navigator.onLine === false) return; if (PH.length >= 5) return toast(t('chatMaxPh', {n: 5}), true); if (touch()) menu($('.qa-mn', box.el).hidden); else $('[data-lib]', box.el).click(); };
+  function big(src) { const d = document.createElement('dialog'); d.className = 'qa-big'; d.innerHTML = `<img src="${esc(src)}" alt=""><button type="button" aria-label="${esc(t('close'))}">${icon('x')}</button>`; d.onclick = () => d.close(); d.onclose = () => d.remove(); document.body.append(d); d.showModal(); }
+
   function open() {
     if (box) return; if (TALK.length && !(TALK[0].at > since())) { TALK = TALK.filter(m => m.at > since()); drop(x => !(x.at > since())); }
     const side = wide(), el = document.createElement(side ? 'aside' : 'dialog'); el.className = side ? 'qa-side' : 'sheet qa'; el.setAttribute('aria-label', t('ask_name'));
     el.innerHTML = `<div class="qa-h">${bot()}<div><b>${esc(t('ask_name'))}</b><small>${esc(t('ask_sub'))}</small></div><button type="button" class="clr" hidden>${esc(t('ask_clear'))}</button><button type="button" data-shut aria-label="${esc(t('close'))}">${icon('x')}</button></div><div class="qa-keep">${icon('clock')}<span>${esc(t('ask_keep'))}</span></div><div class="qa-b" aria-live="polite"></div>
-      <form class="qa-f"><div class="qa-note qa-off" hidden>${icon('cloudOff')}<span>${esc(t('ask_off'))}</span></div><div class="qa-box"><textarea rows="1" maxlength="300" autocomplete="off" aria-label="${esc(t('ask_ph'))}"></textarea><button type="submit" aria-label="${esc(t('send'))}">${icon('sendUp')}</button></div><small>${esc(t('ask_check'))}</small></form>`;
+      <form class="qa-f"><div class="qa-mn" hidden><label>${icon('camera')}<span>${esc(t('rn_photo'))}</span><input type="file" accept="image/*" capture="environment" hidden data-cam></label><label>${icon('image')}<span>${esc(t('ask_pAlbum'))}</span><input type="file" accept="image/*" multiple hidden data-lib></label></div><div class="qa-note qa-off" hidden>${icon('cloudOff')}<span>${esc(t('ask_off'))}</span></div><div class="qa-ths" hidden></div><div class="qa-box"><button type="button" class="qa-add" aria-label="${esc(t('ask_pAdd'))}" title="${esc(t('ask_pAdd'))}" aria-expanded="false">${icon(touch() ? 'camera' : 'image')}</button><textarea rows="1" maxlength="300" autocomplete="off" aria-label="${esc(t('ask_ph'))}"></textarea><button type="submit" aria-label="${esc(t('send'))}">${icon('sendUp')}</button></div><small>${esc(t('ask_check'))}</small></form>`;
     document.body.append(el); box = {el, side}; document.documentElement.classList.toggle('qa-open', side);
     const inp = $('.qa-box textarea', el), form = $('form', el);
-    form.onsubmit = e => { e.preventDefault(); const q = inp.value.trim().replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n'); if (q && !busy && navigator.onLine !== false) { inp.value = ''; grow(); ask(q); if (!side) inp.blur(); } };
+    form.onsubmit = e => { e.preventDefault(); const q = inp.value.trim().replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n'); if ((q || PH.length) && !busy && navigator.onLine !== false && !PH.some(x => x.wait)) { const ph = PH; PH = []; inp.value = ''; grow(); thumbs(); menu(false); ask(q, ph.length ? ph : null); if (!side) inp.blur(); } };
+    $$('.qa-mn input', el).forEach(i => i.onchange = () => { const l = [...i.files]; i.value = ''; menu(false); take(l); });
+    inp.onpaste = e => { const l = [...((e.clipboardData || {}).files || [])].filter(f => /^image\//.test(f.type)); if (l.length) { e.preventDefault(); take(l); } };   // a copied screenshot
+    el.addEventListener('pointerdown', e => { if (!e.target.closest('.qa-mn,.qa-add')) menu(false); });
     inp.oninput = () => { grow(); foot(); };
     inp.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;   // 229: the Enter that only picks a word (Safari says so after the picking is over)
-      if (e.metaKey || e.ctrlKey || (desk() && !e.shiftKey && !e.altKey)) { e.preventDefault(); if (!e.repeat) form.requestSubmit ? form.requestSubmit() : $('.qa-box button', el).click(); } };
+      if (e.metaKey || e.ctrlKey || (desk() && !e.shiftKey && !e.altKey)) { e.preventDefault(); if (!e.repeat) form.requestSubmit ? form.requestSubmit() : $('.qa-box [type=submit]', el).click(); } };
     el.onclick = e => {
       const g = s => e.target.closest(s); let x;
       if (e.target === el && !side) return shut(); if (g('[data-shut]')) return shut(); if (g('.clr')) { if (!busy) DPUI.ask(t('ask_clearD'), {title: t('ask_clearT'), ok: t('ask_clearOk'), danger: true}).then(y => { if (y && !busy) { const uid = mine; TALK = []; shown = PAGE; drop(x => x.uid === uid); draw(); } }); return; }
+      if (g('.qa-add') || g('[data-addph]')) return addPhoto(); if (x = g('[data-rmph]')) { PH.splice(+x.dataset.rmph, 1); return thumbs(); }
+      if (x = g('[data-big]')) { const [i, k] = x.dataset.big.split('.'); return big(TALK[i].pics[k]); }
+      if (x = g('[data-fill]')) { const [i, k, j] = x.dataset.fill.split('.'); if (!side) shut(); return App.go('newtask', {fill: [TALK[i].at, k, j].join('.')}); }
       if (g('[data-old]')) { const b = $('.qa-b', el), h = b.scrollHeight; shown += PAGE; draw(true); b.scrollTop = b.scrollHeight - h; return; }
-      if (x = g('[data-q]')) return busy ? null : ask(x.dataset.q); if (x = g('[data-again]')) { if (busy) return; const m = TALK.splice(+x.dataset.again, 1)[0]; return ask(m.q); }
+      if (x = g('[data-q]')) return busy ? null : ask(x.dataset.q); if (x = g('[data-again]')) { if (busy) return; const m = TALK.splice(+x.dataset.again, 1)[0]; return ask(m.q, m.ph); }
       if (x = g('[data-how]')) { const [i, k] = x.dataset.how.split('.'); return goHow(TALK[+i], +k, side); }
       if (x = g('[data-go]')) { const p = JSON.parse(x.dataset.p || '{}'); if (!side) shut(); return App.go(x.dataset.go, p); }
       if (x = g('[data-xl]')) return file(x);
@@ -153,7 +181,7 @@
       el.addEventListener('close', () => { if (box && box.el === el) shut(); }); el.tabIndex = -1; el.showModal(); el.focus();
       const vv = window.visualViewport; if (vv) { box.vv = () => { const kb = innerHeight - vv.height - vv.offsetTop; /* the keyboard came up: what stood just above the box stays in sight */ const b = $('.qa-b', el), end = b.scrollHeight - b.scrollTop - b.clientHeight < 40; el.style.setProperty('--kb', (kb > 80 ? Math.round(kb) : 0) + 'px'); if (end) b.scrollTop = b.scrollHeight; }; vv.addEventListener('resize', box.vv); vv.addEventListener('scroll', box.vv); }
     } else setTimeout(() => inp.focus(), 60);
-    draw(); pill();
+    draw(); thumbs(); pill();
   }
   function shut() { const b = box; if (!b) return; box = null; document.documentElement.classList.remove('qa-open'); if (b.vv) { visualViewport.removeEventListener('resize', b.vv); visualViewport.removeEventListener('scroll', b.vv); } if (b.el.open) b.el.close(); b.el.remove(); pill(); }
   addEventListener('keydown', e => { if (e.key === 'Escape' && box && box.side && box.el.contains(document.activeElement)) shut(); });
@@ -168,10 +196,21 @@
   // ---------- one question ----------
   const WHY = {not_recorded: 'ask_cNone', guess: 'ask_cGuess', read_only: 'ask_cRead', private: 'ask_cPriv', outside: 'ask_cOut', unclear: 'ask_cUnclear', no_function: 'ask_cNoHow', hello: 'ask_cHello'};
   const CHIPS = [...new Set([START, START1].flat().map(x => x[2]).concat(Object.values(FOL).flat(), Object.values(FOL1).flat()))];   // the server knows what these look up
-  async function ask(q) {
-    const hist = TALK.filter(m => m.st === 'done' && m.at > Date.now() - 6 * 36e5).slice(-3).map(m => ({q: oneLine(m.q), a: m.text || '', did: m.did || ''})), q1 = oneLine(q), m = {q, st: 'wait', res: [], at: Date.now()}, uid = App.user.uid; TALK.push(m); busy = true; draw();
+  // the orders of a photo that this message may be answering: the latest ones, while the talk is still about them
+  const pend = () => { if (!window.DPAskPhoto || !DPAskPhoto.maySort()) return null; const l = TALK.slice(-3).reverse(), i = l.findIndex(m => m.orders && m.orders.length && m.st === 'done' && m.at > Date.now() - 6 * 36e5); return i < 0 || (i > 0 && !DPAskPhoto.questions(l[i].orders).length) ? null : l[i]; };
+  const copyO = o => JSON.parse(JSON.stringify(o)), leftText = o => { const n = DPAskPhoto.questions(o).length; return n ? t('ask_pLeft', {n}) : t('ask_pClear'); };
+  async function photo(m, q1) {
+    await ready(); const P = DPAskPhoto, r = await call({op: 'read', photos: m.ph.map(x => x.full.slice(x.full.indexOf(',') + 1)), lang: DP.lang}), O = P.build(r.orders); let said = 0;
+    if (q1 && O.length && P.questions(O).length) try { said = P.apply(O, (await call({op: 'fill', q: q1, places: P.places(O), lang: DP.lang})).set || []); } catch (e) { console.warn('ask fill', e && e.code || e); }   // what was typed with the photos may already answer it
+    m.orders = O; m.asked = said > 0; m.other = O.length ? '' : r.other; m.calls = ['photo']; m.did = 'read orders in photos';
+    m.text = O.length ? t('ask_pGot', {p: m.ph.length, n: '**' + O.length + '**'}) : t(r.other ? 'ask_pNone' : 'ask_pNoText'); delete m.ph; m.st = 'done';
+  }
+  async function ask(q, ph) {
+    const was = ph ? null : pend(), hist = TALK.filter(m => m.st === 'done' && m.at > Date.now() - 6 * 36e5).slice(-3).map(m => ({q: oneLine(m.q), a: m.text || '', did: m.did || ''})), q1 = oneLine(q), m = {q, st: 'wait', res: [], at: Date.now(), ...(ph ? {ph, pics: ph.map(x => x.pic)} : {})}, uid = App.user.uid; TALK.push(m); busy = true; draw();
     try {
-      const r = await call({op: 'ask', q: q1, chip: CHIPS.find(k => t(k) === q), lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
+      if (ph) return await photo(m, q1);
+      const r = await call({op: 'ask', q: q1, ...(was ? {places: DPAskPhoto.places(was.orders)} : {}), chip: CHIPS.find(k => t(k) === q), lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
+      if (r.set) { m.orders = copyO(was.orders); DPAskPhoto.apply(m.orders, r.set); m.asked = true; m.calls = ['photo']; m.did = 'orders in photos'; m.text = leftText(m.orders); m.st = 'done'; return; }
       m.calls = r.calls.map(c => c.name); m.did = r.calls.map(c => c.name + ' ' + JSON.stringify(c.args || {})).join('; ').slice(0, 300);
       const h = r.calls.find(c => c.name === 'how_to' && !c.no);
       if (h) { await ready(); const who = h.args.person ? '' : DPAskHow.whoIn(h.args.topic, q1); if (who) h.args.person = who; const x = DPAskHow.make(h.args); if (x) { m.how = h.args; m.text = DPAskHow.text(x).replace(/\*\*/g, ''); } else { m.cannot = true; m.text = t('ask_cUnclear'); } m.st = 'done'; return; }
@@ -191,5 +230,9 @@
       m.text = t(c === 'limit' ? 'ask_limit' : c === 'noAccess' ? 'ask_noPerm' : c === 'net' ? 'ask_off' : 'ask_err'); m.again = !['limit', 'noAccess'].includes(c);
     } finally { busy = false; if (m.st === 'done' && TALK.includes(m)) save(m, uid); draw(); }
   }
-  window.DPAskUI = {draw, open, shut, ask, pill, talk: () => TALK, busy: () => busy};
+  // 新工作 asks for one order of a photo (key = time of the message . order . piece), and says when it is saved
+  const at = key => { const [a, k, j] = String(key).split('.').map(Number), m = TALK.find(x => x.at === a); return m && m.orders && m.orders[k] ? {m, o: m.orders[k], j} : null; };
+  async function order(key) { await Promise.all([ready(), loaded]); const x = at(key), r = x && DPAskPhoto.mayOrder() ? DPAskPhoto.task(x.o, x.j) : null; return r && App.mySites().includes(r.site) ? {...r, key} : null; }
+  function filed(key) { const x = at(key); if (!x) return; (x.o.done = x.o.done || [])[x.j] = true; save(x.m, mine); draw(true); }
+  window.DPAskUI = {order, filed, take, draw, open, shut, ask, pill, talk: () => TALK, busy: () => busy};
 })();

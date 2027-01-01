@@ -1,0 +1,52 @@
+ask_pAdd	Thêm ảnh
+ask_pAlbum	Chọn từ album
+ask_pInfo	Tối đa {n} ảnh mỗi lần. Ảnh được gửi đến AI của Google để đọc.
+ask_pBad	Không mở được ảnh này. Hãy thử ảnh khác.
+ask_pGot	{p} ảnh, đọc được {n} phiếu việc:
+ask_pClear	Tốt, mọi thứ đã rõ:
+ask_pLeft	Đã ghi. Còn {n} điều chưa rõ:
+ask_pNone	Không thấy phiếu việc trong ảnh. Trong ảnh có viết:
+ask_pNoText	Không thấy chữ. Tôi chỉ đọc chữ trong ảnh, không nhận ra bệnh hay sâu.
+ask_pNth	Phiếu {n}
+ask_pTo	{a} đến {b}
+ask_pTyped	Trong ảnh: {x}
+ask_pNoYear	Ảnh không ghi năm, dùng năm gần nhất
+ask_pNoUnit	không có đơn vị
+ask_pNotIn	không có trong danh sách
+ask_pAmt	Số lượng là
+ask_pDay	cho một ngày
+ask_pRound	cho một lượt, {r} lượt mỗi ngày
+ask_pRound0	cho một lượt
+ask_pTotal	cho tất cả các ngày
+ask_pSplit	Các ngày không liền nhau nên chia thành {n} việc.
+ask_pAskH	{n} điều chưa rõ. Hãy trả lời trong một tin nhắn:
+ask_pqIs	"{x}" có phải là {g} không?
+ask_pqWhich	"{x}" là loại nào: {g}?
+ask_pqDateNo	Không thấy ngày. Ngày nào, tháng nào?
+ask_pqDate	"{x}" là ngày nào, tháng nào?
+ask_pqDate2	"{x}" là {a}, hay từ ngày {b} đến ngày {c}? Nếu là nhiều ngày, hãy ghi cả tháng.
+ask_pqYear	"{x}" là năm nào?
+ask_pqSiteNo	Không thấy tên vườn. Vườn nào?
+ask_pqSite	"{x}" là vườn nào?
+ask_pqWork	Đây là công việc gì?
+ask_pqWork1	Công việc là {w} phải không?
+ask_pqUnit	{l}: không ghi đơn vị. Đơn vị gì?
+ask_pqUnit1	{l}: không ghi đơn vị. Có phải {u} không?
+ask_pqConv	{n} ghi {a}, nhưng hệ thống tính bằng {u}. Bằng bao nhiêu {u}?
+ask_pqAmt	Số lượng của {n} không đọc được. Bao nhiêu?
+ask_pqPer	Số lượng là cho một lượt, một ngày, hay tất cả các ngày?
+ask_pqPer1	Số lượng là cho một lượt hay cả ngày?
+ask_pqRounds	Mỗi ngày mấy lượt?
+ask_pOpen	Mở việc, đã điền sẵn
+ask_pOpenL	Mở việc, chỗ chưa rõ để trống
+ask_pSaved	Đã lưu thành việc
+ask_pNote	Điền từ ảnh. Hãy kiểm tra từng mục trước khi bấm. Lô và người không lấy từ ảnh: hãy tự chọn.
+ask_pNoteYear	Ảnh không ghi năm: dùng năm {y}.
+ask_pNoteEmpty	Số lượng chưa rõ được để trống: hãy tự điền.
+ask_pNoteIn	Không có trong danh sách vật tư: {x}. Hãy tự chọn hoặc thêm.
+ask_pNoteMats	{w} không có mục vật tư nên vật tư trong ảnh không được điền.
+ask_pGone	Phiếu từ ảnh này không còn trên thiết bị này.
+ask_swOrder	Điền việc
+how_photo	Bấm máy ảnh cạnh ô gõ, chụp hoặc chọn từ album, tối đa {n} ảnh mỗi lần. Rồi bấm mũi tên.
+how_photoPc	Bấm hình ảnh cạnh ô gõ, hoặc sao chép ảnh chụp màn hình rồi dán vào ô, tối đa {n} ảnh mỗi lần. Rồi bấm mũi tên.
+how_photoOrder	Gửi cho tôi ảnh tin nhắn. Tôi hỏi chỗ chưa rõ, rồi bấm {b}. Kiểm tra và tự bấm {s} hoặc {r}.

@@ -592,7 +592,7 @@
 
   // ---------------- new task ----------------
   App.page('newtask', {title: 'newTask', icon: 'plus', nav: 'tasks', perm: 'assign', render(el, p) {
-    const st = {type: p.type || '', site: p.site || App.site(), sites: [p.site || App.site()].filter(Boolean), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null, plan: {}, recipe: false, from: null, wfin: false};
+    const st = {type: p.type || '', site: p.site || App.site(), sites: [p.site || App.site()].filter(Boolean), blocks: new Set(p.block ? [p.block] : []), date: p.date || DP.today(), days: 1, who: new Set(), trees: p.trees || '', note: p.note || '', done: null, mats: null, plan: {}, recipe: false, from: null, wfin: false, photo: null};
     let med = null, pick = p.date && !p.copy ? 'end' : 'start', calMon = st.date.slice(0, 7), guideTo = null;
     const dayDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / 864e5);
     // 复制任务: the same work, garden, blocks, people and 用料, starting the day after the old one ended, for as many days
@@ -604,6 +604,8 @@
         plan: {...(tk.plan || {})}, recipe: !!tk.showRecipe, wfin: L.workerCanFinish(tk, App.typeOf(tk.type)), from: tk});
       calMon = st.date.slice(0, 7);
     };
+    // from a photo that 「问我」 read (帮我开单, pages/askphoto.js): filled in, never sent by itself; blocks and people are picked here
+    const fillFrom = x => { Object.assign(st, {type: x.type, site: x.site, sites: [x.site], date: x.date, days: Math.max(1, Math.min(L.MAX_DAYS, x.days)), mats: x.mats && x.mats.mats.length ? x.mats : null, photo: x}); calMon = st.date.slice(0, 7); pick = 'start'; };
     // the first step that still needs something, for the bar at the bottom
     const missing = () => !st.type ? 'pickTypeShort' : !st.who.size ? 'pickPeopleShort' : '';
     // move the page so a step's card is in view (below the top bar)
@@ -619,6 +621,7 @@
       const chips = !!App.settings.taskDurChips;
       el.innerHTML = DPUI.mtitle(t('newTask')) + `<form class="stack formpage" novalidate>
         ${st.from ? `<div class="note info">${icon('copy')}<span>${esc(t('copiedFrom', {x: L.typeName(App.typeOf(st.from.type)) + ' · ' + PC.taskWhere(st.from) + ' · ' + PC.daysText(st.from)}))}</span></div>` : ''}
+        ${st.photo ? `<div class="note info" data-photonote>${icon('camera')}<span>${esc(st.photo.note)}</span></div>` : ''}
         <div class="card" data-step="1"><div class="card-h"><span class="stepn">1</span><h3>${esc(t('pickType'))}</h3></div>
           <div class="typegrid">${App.types.filter(x => x.active !== false).map(x => `<button type="button" class="typebtn ${x.id === st.type ? 'on' : ''}" data-ty="${x.id}"><span class="t-ic">${icon(x.icon || 'tasks')}</span><b>${esc(L.typeName(x))}</b><small>${esc(t('kind_' + x.kind))}</small></button>`).join('')}</div></div>
         <div class="card ${ty ? '' : 'dim'}" data-step="2"><div class="card-h"><span class="stepn">2</span><h3>${esc(t('where'))}</h3></div>
@@ -668,7 +671,7 @@
       const mb = $('[data-matsed]', el);
       med = mb ? TaskMats.editor(mb, {type: ty.id, req: L.mode(ty, 'mats') === 'required', mats: st.mats && st.mats.mats, each: st.mats ? st.mats.each : undefined, rounds: st.mats ? st.mats.rounds : undefined}, () => ({days: st.days, blocks: ty.kind === 'block' ? Math.max(1, st.blocks.size) : 1})) : null;
       let lastDays = st.days;
-      const follow = () => { pastBox(); bar(); if (med && (st.days > 1) !== (lastDays > 1)) { st.mats = med.get(); med.refresh(); } else if (med) med.update(); lastDays = st.days; };
+      const follow = () => { pastBox(); bar(); if (med && (st.days > 1) !== (lastDays > 1)) { st.mats = med.raw(); med.refresh(); } else if (med) med.update(); lastDays = st.days; };
       // one calendar: the first tap is the start, the second the end (the same day twice, or no second tap = one day)
       const cal = () => {
         const box = $('[data-cal]', el); if (!box) return;
@@ -742,7 +745,8 @@
         } catch (e) { /* offline or slow: no check, the work is still sent */ }
         return null;
       }
-      function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; if (med) st.mats = med.get();
+      function save() { if (f.elements.note) st.note = f.elements.note.value; if (f.elements.trees) st.trees = f.elements.trees.value; if (med) st.mats = med.raw();   // also the rows that are not finished yet: choosing another garden must not lose them
+       
         if (f.elements.amount) st.plan.amount = f.elements.amount.value; if (f.elements.product) st.plan.product = f.elements.product.value; if (f.elements.recipe) st.recipe = f.elements.recipe.checked; if (f.elements.wfin) st.wfin = f.elements.wfin.checked; }
       f.onsubmit = async e => {
         e.preventDefault(); save();
@@ -766,9 +770,10 @@
         let last = null;
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
           last = await TaskOps.create({type: ty.id, site: ty.kind === 'block' && b ? (App.blocks.find(x => x.id === b) || {}).site || st.site : st.site, sites: ty.kind === 'block' && b ? null : st.sites, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, rounds: mats.rounds, done, workerFinish: !!st.wfin});
+        if (st.photo && window.DPAskUI) DPAskUI.filed(st.photo.key);
         // 补录 many in a row: stay on this page with a clean form (Bryan 12-16: the old choices staying made him afraid of
         // entering something wrong). 「复制上次配方」 in 用料 still brings back the last materials when he wants them.
-        if (done) { toast(t('backfillSaved', {n: ty.kind === 'block' ? blocks.length : 1})); Object.assign(st, {type: '', site: App.site(), sites: [App.site()].filter(Boolean), blocks: new Set(), date: DP.today(), days: 1, who: new Set(), trees: '', note: '', done: null, mats: null, plan: {}, recipe: false, from: null, wfin: false}); med = null; calMon = st.date.slice(0, 7); pick = 'start'; draw(); window.scrollTo(0, 0); return; }
+        if (done) { toast(t('backfillSaved', {n: ty.kind === 'block' ? blocks.length : 1})); Object.assign(st, {type: '', site: App.site(), sites: [App.site()].filter(Boolean), blocks: new Set(), date: DP.today(), days: 1, who: new Set(), trees: '', note: '', done: null, mats: null, plan: {}, recipe: false, from: null, wfin: false, photo: null}); med = null; calMon = st.date.slice(0, 7); pick = 'start'; draw(); window.scrollTo(0, 0); return; }
         toast(t('taskSent', {n: ty.kind === 'block' ? blocks.length : 1}));
         App.go('tasks', {range: st.date <= DP.today() ? 'today' : st.date === DP.addDays(DP.today(), 1) ? 'tomorrow' : 'upcoming'}); // show the list the new task is in
       };
@@ -798,6 +803,9 @@
       el.innerHTML = '<div class="loading"><div class="spin"></div></div>';
       const tk = COPY && COPY.id === p.copy ? COPY : null;
       (tk ? Promise.resolve(tk) : DPStore.get('tasks', p.copy).catch(() => null)).then(x => { if (App.cur && App.cur.id !== 'newtask') return; if (x) copyFrom(x); else toast(t('taskGone'), true); draw(); });
+    } else if (p.fill && window.DPAskUI) {
+      el.innerHTML = '<div class="loading"><div class="spin"></div></div>';
+      DPAskUI.order(p.fill).catch(() => null).then(x => { if (App.cur && App.cur.id !== 'newtask') return; if (x) fillFrom(x); else toast(t('ask_pGone'), true); draw(); });
     } else draw();
   }});
 })();

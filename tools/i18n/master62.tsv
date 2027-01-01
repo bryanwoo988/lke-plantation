@@ -1,0 +1,54 @@
+ask_pAdd	Add photos	加照片	Tambah gambar
+ask_pAlbum	Choose from album	从相册选	Pilih dari album
+ask_pInfo	At most {n} at a time. Photos go to Google's AI to be read.	一次最多 {n} 张。照片会送去 Google 的 AI 读。	Paling banyak {n} setiap kali. Gambar dihantar kepada AI Google untuk dibaca.
+ask_pBad	This photo can't be opened. Try another one.	这张照片打不开，换一张试试。	Gambar ini tidak dapat dibuka. Cuba gambar lain.
+ask_pGot	{p} photo(s), {n} order(s) read:	{p} 张照片，读到 {n} 张单：	{p} gambar, {n} pesanan kerja dibaca:
+ask_pClear	Good, everything is clear now:	好，都清楚了：	Baik, semuanya sudah jelas:
+ask_pLeft	Noted. {n} still not clear:	好，还有 {n} 样不清楚：	Baik. {n} perkara lagi belum jelas:
+ask_pNone	No work order in the photo. This is what is written:	没有看到工作单。照片里写的是：	Tiada pesanan kerja dalam gambar. Inilah yang tertulis:
+ask_pNoText	No writing found. I only read the words in a photo; I can't tell a disease or pest from it.	没有看到字。我只会读照片里的字，看不出是什么病或虫。	Tiada tulisan ditemui. Saya hanya membaca tulisan dalam gambar, tidak dapat mengenal penyakit atau serangga.
+ask_pNth	Order {n}	第 {n} 张	Pesanan {n}
+ask_pTo	{a} to {b}	{a} 到 {b}	{a} hingga {b}
+ask_pTyped	In the photo: {x}	照片里写：{x}	Dalam gambar: {x}
+ask_pNoYear	No year in the photo, the nearest one is used	照片没写年份，用了最近的一年	Tiada tahun dalam gambar, tahun terdekat digunakan
+ask_pNoUnit	no unit	没写单位	tiada unit
+ask_pNotIn	not in the list	清单里没有	tiada dalam senarai
+ask_pAmt	Amounts are	数量	Jumlah ialah
+ask_pDay	for one day	一天的量	untuk sehari
+ask_pRound	for one round, {r} rounds a day	一轮的量，一天 {r} 轮	untuk satu pusingan, {r} pusingan sehari
+ask_pRound0	for one round	一轮的量	untuk satu pusingan
+ask_pTotal	for all the days together	几天加起来的量	untuk semua hari
+ask_pSplit	The days are not in a row, so this becomes {n} tasks.	日期不连着，会分成 {n} 张单。	Hari tidak berturut-turut, jadi dipecah kepada {n} tugas.
+ask_pAskH	{n} not clear. Please answer in one message:	有 {n} 样没写清楚，一次问你：	{n} perkara tidak jelas. Jawab dalam satu mesej:
+ask_pqIs	Is "{x}" {g}?	「{x}」是 {g} 吗？	Adakah "{x}" ialah {g}?
+ask_pqWhich	Which one is "{x}": {g}?	「{x}」是哪一种：{g}？	"{x}" yang mana satu: {g}?
+ask_pqDateNo	No date found. Which day and month?	没看到日期，是几月几日？	Tiada tarikh. Hari dan bulan berapa?
+ask_pqDate	Which day and month is "{x}"?	「{x}」是几月几日？	"{x}" hari dan bulan berapa?
+ask_pqDate2	Is "{x}" {a}, or day {b} to day {c}? If it is several days, please give the month too.	「{x}」是 {a}，还是 {b} 号到 {c} 号？如果是几天，请也写月份。	Adakah "{x}" {a}, atau dari {b} hingga {c} hari bulan? Jika beberapa hari, beritahu bulannya juga.
+ask_pqYear	Which year is "{x}"?	「{x}」是哪一年？	"{x}" tahun berapa?
+ask_pqSiteNo	No garden found. Which garden is it?	没看到园地，是哪一个园？	Tiada tapak ditulis. Tapak yang mana?
+ask_pqSite	Which garden is "{x}"?	「{x}」是哪一个园？	"{x}" tapak yang mana?
+ask_pqWork	What kind of work is it?	是什么工作？	Apakah jenis kerja?
+ask_pqWork1	Is the work {w}?	是{w}吗？	Adakah kerjanya {w}?
+ask_pqUnit	{l}: no unit is written. Which unit?	{l} 没写单位，是什么单位？	{l}: tiada unit. Unit apa?
+ask_pqUnit1	{l}: no unit is written. Is it {u}?	{l} 没写单位，是{u}吗？	{l}: tiada unit. Adakah {u}?
+ask_pqConv	{n} says {a}, but the app counts it in {u}. How many {u} is that?	{n} 写 {a}，系统里用{u}算，等于多少{u}？	{n} ditulis {a}, tetapi sistem guna {u}. Berapa {u}?
+ask_pqAmt	The amount of {n} can't be read. How much is it?	{n} 的数量看不清楚，是多少？	Jumlah {n} tidak jelas. Berapa?
+ask_pqPer	Are the amounts for one round, one day, or all the days together?	数量是一轮、一天，还是几天加起来的？	Jumlah itu untuk satu pusingan, sehari, atau semua hari?
+ask_pqPer1	Are the amounts for one round or for the whole day?	数量是一轮的，还是一天的？	Jumlah itu untuk satu pusingan atau sehari?
+ask_pqRounds	How many rounds a day?	一天做几轮？	Berapa pusingan sehari?
+ask_pOpen	Open the task, filled in	打开新工作，已经填好	Buka tugas, sudah diisi
+ask_pOpenL	Open the task, what is not clear stays empty	打开新工作，没清楚的留空	Buka tugas, yang tidak jelas dibiar kosong
+ask_pSaved	Already saved as a task	已经存成工作了	Sudah disimpan sebagai tugas
+ask_pNote	Filled in from a photo. Please check every item before you press the button. Blocks and people are not taken from the photo: choose them yourself.	从照片填好的，请每一样看过再按。区块和人不会从照片填，要自己选。	Diisi daripada gambar. Semak setiap perkara sebelum menekan butang. Blok dan orang tidak diambil daripada gambar: pilih sendiri.
+ask_pNoteYear	The photo has no year: {y} is used.	照片没写年份，用了 {y} 年。	Gambar tiada tahun: {y} digunakan.
+ask_pNoteEmpty	Amounts that were not clear are left empty: fill them in yourself.	没清楚的数量留空了，要自己填。	Jumlah yang tidak jelas dibiar kosong: isi sendiri.
+ask_pNoteIn	Not in the list of items: {x}. Choose or add the item yourself.	物品清单里没有：{x}。要自己选或新加。	Tiada dalam senarai barang: {x}. Pilih atau tambah sendiri.
+ask_pNoteMats	{w} has no place for materials, so those in the photo are not filled in.	{w}没有开「用料」，照片里的用料没有填进去。	{w} tiada ruang bahan, jadi bahan dalam gambar tidak diisi.
+ask_pGone	This photo's orders are no longer on this device.	这张照片的单已经不在这个装置了。	Pesanan daripada gambar ini tiada lagi pada peranti ini.
+ask_swOrder	Fill in tasks	帮我开单	Isi tugas
+how_photo	Press the camera beside the typing box, take a photo or choose from the album, at most {n} at a time. Then press the arrow.	按打字格子左边的相机，拍照或从相册选，一次最多 {n} 张，再按箭头发出去。	Tekan kamera di sebelah kotak menaip, ambil gambar atau pilih dari album, paling banyak {n} setiap kali. Kemudian tekan anak panah.
+how_photoPc	Press the picture beside the typing box, or copy a screenshot and paste it in the box, at most {n} at a time. Then press the arrow.	按打字格子左边的图片选照片，或复制截图，在格子里贴上，一次最多 {n} 张，再按箭头发出去。	Tekan gambar di sebelah kotak menaip, atau salin tangkapan skrin dan tampal dalam kotak, paling banyak {n} setiap kali. Kemudian tekan anak panah.
+how_photoOrder	Send me the photo of the message. I ask what is not clear, then press {b}. Check it and press {s} or {r} yourself.	把有单的照片发给我，没写清楚的我会问你，再按{b}。你看过没有错，自己按{s}或{r}。	Hantar gambar mesej itu kepada saya. Saya tanya apa yang tidak jelas, kemudian tekan {b}. Semak dan tekan {s} atau {r} sendiri.
+ask_iOrder	When this is on, Ask me anything can fill in a new task from a photo of a message. The person checks it and presses the button themselves; nothing is saved by itself. It also needs Ask, and the permission to assign work.	开了，「问我」读完照片可以帮他把新工作填好。他自己检查，自己按派工作或补录，不会自己存。要先开「问我」，也要有派工作的权限。	Apabila dibuka, Tanya saya boleh mengisi tugas baharu daripada gambar mesej. Orang itu menyemak dan menekan butang sendiri; tiada apa disimpan dengan sendirinya. Tanya mesti dibuka dahulu, dan perlu kebenaran memberi tugas.
+ask_nOrder	people get tasks filled in	人开了「帮我开单」	orang boleh guna Isi tugas

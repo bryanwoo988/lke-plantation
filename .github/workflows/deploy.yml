@@ -57,6 +57,10 @@ jobs:
       - name: Ask me anything test
         run: node tools/check/ask-test.js
 
+      # photos: how typed dates, amounts and names are understood, and what is asked back
+      - name: Orders in photos test
+        run: node tools/check/askphoto-test.js
+
       - name: Install function packages
         working-directory: functions
         run: npm install --no-audit --no-fund

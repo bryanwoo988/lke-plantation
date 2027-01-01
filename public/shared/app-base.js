@@ -107,7 +107,8 @@
   // A new feature: one line here, the words set_<id>, setd_<id> (and <id>Note with note: true), then App.feat('<id>') where it is used.
   App.FEATS = [
     // 问我: questions to the system (pages/ask.js, functions/ask.js) and 拿资料: the Excel from it. Two switches per person on one tab.
-    // Not in the list: Management has both from the start, managers and workers don't (Bryan 12-31). access/askMe.max = questions a day
+    // 帮我开单 (askOrder, Bryan 01-01): 新工作 filled in from a photo; the third switch, at first on for the Super Admin only, and only for people with 派工作.
+    // Not in the list: Management has the first two from the start, managers and workers don't (Bryan 12-31). access/askMe.max = questions a day
     {id: 'askMe', icon: 'askme', tab: 'ask'},
     // 填雨量: read the garden's rain gauge and fill it in (pages/rain.js). Changing and deleting a reading are lists of their own (Bryan 12-31);
     // access/rainEdit.own = false: nobody may change their own reading in the first 10 minutes
@@ -120,7 +121,7 @@
   App.access = {};
   const FEAT_MGMT = new Set(['askMe', 'askData']);   // on from the start for Management too (the server says the same: functions/ask.js)
   App.feat = (id, u = App.user) => { if (!u) return false; const v = ((App.access[id] || {}).on || {})[u.uid || u.id], own = typeof v === 'boolean' ? v : u.role === 'superadmin' || (FEAT_MGMT.has(id) && u.role === 'management');
-    return id === 'askData' ? own && App.feat('askMe', u) : own; };
+    return id === 'askData' ? own && App.feat('askMe', u) : id === 'askOrder' ? own && App.feat('askMe', u) && L.can(u, 'assign', App.settings) : own; };
   App.setFeat = (id, uid, on) => DPStore.set('access', id, {on: {[uid]: !!on}});
   App.setFeats = (id, map) => DPStore.set('access', id, {on: map});   // several people at once: {uid: true | false}
   App.isMgmt = () => DP.isMgmt(App.user);

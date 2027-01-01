@@ -105,26 +105,27 @@
         toast(t(on ? 'ft_opened' : 'ft_closed', {n: name})); redraw();
       };
     }
-    // 问我: two switches per person (ask, take the data out), a small i beside each, and how many questions a day for everyone (pages/ask.js)
+    // 问我: three switches per person (ask, take the data out, get 新工作 filled in from a photo), a small i beside each, and how many questions a day for everyone (pages/ask.js)
     const ASK = {pop: '', days: null}, askMax = () => { const m = (App.access.askMe || {}).max; return m > 0 ? m : 100; };
     const askN = p => App.users.filter(u => !u.deleted && u.active !== false && App.feat(p, u)).length;
-    const askRows = l => l.map(u => { const name = DP.uname(u.name), on = App.feat('askMe', u), d = App.feat('askData', u), sw = (p, c, dim) => `<label class="switch${dim ? ' dim' : ''}"><input type="checkbox" data-ak="${p}" data-u="${esc(u.id)}" ${c ? 'checked' : ''} ${dim ? 'disabled' : ''} aria-label="${esc(name + ' · ' + t(p === 'askMe' ? 'ask_swAsk' : 'ask_swData'))}"><span></span></label>`;
-      return `<div class="q2"><div class="who">${av(u, 'sm')}<span class="ft-name"><b>${esc(name)}${u.id === App.user.uid ? `<em>${esc(t('you'))}</em>` : ''}</b><small>${esc(L.roleLabel(u, App.settings))} · ${esc((u.sites || []).length ? u.sites.map(App.siteName).join('、') : t('allSites'))}</small></span></div><div class="sw">${sw('askMe', on)}</div><div class="sw">${sw('askData', d, !on)}</div></div>`; }).join('') || empty('users', t('nobodyHere'));
+    const ASKW = {askMe: 'ask_swAsk', askData: 'ask_swData', askOrder: 'ask_swOrder'};
+    const askRows = l => l.map(u => { const name = DP.uname(u.name), on = App.feat('askMe', u), d = App.feat('askData', u), o = App.feat('askOrder', u), sw = (p, c, dim) => `<label class="switch${dim ? ' dim' : ''}"><input type="checkbox" data-ak="${p}" data-u="${esc(u.id)}" ${c ? 'checked' : ''} ${dim ? 'disabled' : ''} aria-label="${esc(name + ' · ' + t(ASKW[p]))}"><span></span></label>`;
+      return `<div class="q2"><div class="who">${av(u, 'sm')}<span class="ft-name"><b>${esc(name)}${u.id === App.user.uid ? `<em>${esc(t('you'))}</em>` : ''}</b><small>${esc(L.roleLabel(u, App.settings))} · ${esc((u.sites || []).length ? u.sites.map(App.siteName).join('、') : t('allSites'))}</small></span></div><div class="sw">${sw('askMe', on)}</div><div class="sw">${sw('askData', d, !on)}</div><div class="sw">${sw('askOrder', o, !on || !L.can(u, 'assign', App.settings))}</div></div>`; }).join('') || empty('users', t('nobodyHere'));
     const askHead = () => { const H = (k, w) => `<span class="h">${esc(t(w))}<button type="button" class="qi${ASK.pop === k ? ' on' : ''}" data-qi="${k}" aria-expanded="${ASK.pop === k}" aria-label="${esc(t(w) + ' · ' + t('ask_swI'))}">${icon('info')}</button></span>`;
-      return `<span>${esc(t('nav_people'))}</span>${H('ask', 'ask_swAsk')}${H('data', 'ask_swData')}${ASK.pop ? `<div class="qpop ${ASK.pop}" role="note"><b>${esc(t(ASK.pop === 'ask' ? 'ask_name' : 'ask_swData'))}</b>${esc(t(ASK.pop === 'ask' ? 'ask_iAsk' : 'ask_iData'))}</div>` : ''}`; };
+      return `<span>${esc(t('nav_people'))}</span>${H('ask', 'ask_swAsk')}${H('data', 'ask_swData')}${H('order', 'ask_swOrder')}${ASK.pop ? `<div class="qpop ${ASK.pop}" role="note"><b>${esc(t({ask: 'ask_name', data: 'ask_swData', order: 'ask_swOrder'}[ASK.pop]))}</b>${esc(t({ask: 'ask_iAsk', data: 'ask_iData', order: 'ask_iOrder'}[ASK.pop]))}</div>` : ''}`; };
     const askUsed = () => t('ask_maxD', {a: ASK.days ? fmt.n((ASK.days.find(x => x.id === DP.today()) || {}).n || 0) : '…', b: ASK.days ? fmt.n(ASK.days.reduce((a, x) => a + (x.n || 0), 0)) : '…'});
     function askTab(f) {
       const r = featRows(f);
       return `<div class="sec-h"><h2>${esc(t('set_askMe'))}</h2><p class="muted">${esc(t('setd_askMe'))}</p></div>
         <div class="ft-only">${icon('lock')}<span>${esc(t('ft_onlySuper'))}</span></div>
-        <div class="ft-sum two"><div><b class="num" data-akn="askMe">${askN('askMe')}</b><span>${esc(t('ask_nAsk'))}</span></div><div><b class="num" data-akn="askData">${askN('askData')}</b><span>${esc(t('ask_nData'))}</span></div></div>
+        <div class="ft-sum two three"><div><b class="num" data-akn="askMe">${askN('askMe')}</b><span>${esc(t('ask_nAsk'))}</span></div><div><b class="num" data-akn="askData">${askN('askData')}</b><span>${esc(t('ask_nData'))}</span></div><div><b class="num" data-akn="askOrder">${askN('askOrder')}</b><span>${esc(t('ask_nOrder'))}</span></div></div>
         <div class="q-def">${icon('users')}<span>${esc(t('ask_def'))}</span></div>
         <div class="card qa-lim"><div><b>${esc(t('ask_max'))}</b><small data-akused>${esc(askUsed())}</small></div><div class="qa-st"><button type="button" data-akm="-10" aria-label="${esc(t('ask_less'))}">${icon('minus')}</button><b class="num" data-akmax>${askMax()}</b><button type="button" data-akm="10" aria-label="${esc(t('ask_plus'))}">${icon('plus')}</button></div></div>
         <div class="ft-tools">${PC.searchBox(t('searchPerson'), FS.q)}<div class="seg" data-fttabs>${['all', 'management', 'manager', 'worker'].map(k => `<button type="button" data-k="${k}" class="${FS.tab === k ? 'on' : ''}">${esc(t(k === 'all' ? 'all' : 'role_' + k))}<b class="ft-n num">${r.n(k)}</b></button>`).join('')}</div></div>
         <div class="card pad0 q2-l"><div class="q2 hd" data-akh>${askHead()}</div><div data-akl>${askRows(r.list)}</div></div>`;
     }
     function wireAsk(body, f) {
-      const redraw = () => { $('[data-akl]', body).innerHTML = askRows(featRows(f).list); ['askMe', 'askData'].forEach(p => { $(`[data-akn="${p}"]`, body).textContent = askN(p); }); $$('[data-k]', body).forEach(b => b.classList.toggle('on', b.dataset.k === FS.tab)); };
+      const redraw = () => { $('[data-akl]', body).innerHTML = askRows(featRows(f).list); ['askMe', 'askData', 'askOrder'].forEach(p => { $(`[data-akn="${p}"]`, body).textContent = askN(p); }); $$('[data-k]', body).forEach(b => b.classList.toggle('on', b.dataset.k === FS.tab)); };
       const m0 = DP.today().slice(0, 8) + '01';
       if (!ASK.at || Date.now() - ASK.at > 3e4) { ASK.at = Date.now(); DPStore.list('askDays', {where: [['at', '>=', new Date(m0 + 'T00:00:00+08:00').getTime()]]}).then(l => { ASK.days = l.filter(x => x.id >= m0); const e = $('[data-akused]', body); if (e) e.textContent = askUsed(); }).catch(() => { ASK.at = 0; }); }
       $('[data-q]', body).oninput = e => { FS.q = e.target.value; redraw(); };
@@ -136,7 +137,7 @@
         const c = e.target.closest('[data-ak]'); if (!c) return;
         const p = c.dataset.ak, uid = c.dataset.u, on = c.checked, name = App.userName(uid); c.blur();
         try { await App.setFeat(p, uid, on); } catch (x) { return redraw(); }
-        const w = t(p === 'askMe' ? 'ask_swAsk' : 'ask_swData'); App.audit(on ? 'featOn' : 'featOff', uid, {name: name + ' · ' + t('ask_name') + ' · ' + w});
+        const w = t(ASKW[p]); App.audit(on ? 'featOn' : 'featOff', uid, {name: name + ' · ' + t('ask_name') + ' · ' + w});
         toast(`${t(on ? 'ft_opened' : 'ft_closed', {n: name})} · ${w}`); redraw();
       };
     }

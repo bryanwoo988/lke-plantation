@@ -44,7 +44,7 @@
     return {say: [].concat(say()), path: inMenu(id).concat(sub), go: {label: o.label ? o.label() : title(id), icon: o.icon || (App.pages[id].icon), page: id, params: o.params, sel, edit: o.edit}}; };
   const SET = (tab, say, sel, o = {}) => P('settings', () => [at(t('set_' + tab))].concat(say ? say() : []), sel, {params: {tab}, label: () => t('set_' + tab), sub: () => t('set_' + tab), icon: 'settings', ...o});
   const FIELD = {name: ['name', '[name=name]'], phone: ['phone', '.phone'], role: ['role', '[name=role]'], gardens: ['sites', 'dialog[open] .chips[data-sites]'], language: ['language', '[name=lang]'], active: ['activeAccount', '[name=active]'], delete: ['delete', '[data-del]']};
-  const FEAT = {askMe: ['askMe', 'ask_swAsk'], askData: ['askMe', 'ask_swData'], rainLog: ['rainLog', 'nav_rain'], rainEdit: ['rainLog', 'rn_change'], rainDel: ['rainLog', 'delete'], soil: ['soil', 'sp_fill'], soilEdit: ['soil', 'rn_change'], soilDel: ['soil', 'delete'], treeTag: ['treeTag', 'set_treeTag']};
+  const FEAT = {askMe: ['askMe', 'ask_swAsk'], askData: ['askMe', 'ask_swData'], askOrder: ['askMe', 'ask_swOrder'], rainLog: ['rainLog', 'nav_rain'], rainEdit: ['rainLog', 'rn_change'], rainDel: ['rainLog', 'delete'], soil: ['soil', 'sp_fill'], soilEdit: ['soil', 'rn_change'], soilDel: ['soil', 'delete'], treeTag: ['treeTag', 'set_treeTag']};
   const person = (a, f) => {   // f(u) makes the button for one person; nobody or nobody found: the list of people
     const ids = people(a.person); if (!ids.length) return null; const l = ids.map(id => App.users.find(u => u.id === id)).filter(Boolean);
     return l.length > 1 ? {say: [t('how_which')], many: l.slice(0, 5).map(u => f(u)).filter(x => x.go)} : l.length ? f(l[0]) : null;
@@ -81,7 +81,7 @@
     role_new: P('roles', () => [at(title('roles')), tap(t('newCustomRole'))], '.main [data-add]', {no: 'super', label: () => t('nav_roles')}),
     feature_switch: a => {
       const [tab, w] = FEAT[a.permission] || FEAT.askMe; if (!sup()) return {no: 'superSwitch', what: t('set_' + tab)};
-      const ids = people(a.person).filter(id => App.users.some(u => u.id === id)), id = ids.length === 1 ? ids[0] : '', s = id ? (tab === 'askMe' ? `[data-ak="${a.permission === 'askData' ? 'askData' : 'askMe'}"][data-u="${id}"]` : tab === 'treeTag' ? `[data-ft="${id}"]` : `[data-pt="${a.permission}"][data-u="${id}"]`) : '.main [data-q]';
+      const ids = people(a.person).filter(id => App.users.some(u => u.id === id)), id = ids.length === 1 ? ids[0] : '', s = id ? (tab === 'askMe' ? `[data-ak="${['askData', 'askOrder'].includes(a.permission) ? a.permission : 'askMe'}"][data-u="${id}"]` : tab === 'treeTag' ? `[data-ft="${id}"]` : `[data-pt="${a.permission}"][data-u="${id}"]`) : '.main [data-q]';
       return {say: [at(t('nav_settings') + ' › ' + t('set_' + tab)), id ? t('how_row', {n: first(id), a: B(t(w))}) : t('how_rowAny')], path: inMenu('settings').concat(t('set_' + tab)), go: {label: t('set_' + tab), icon: 'settings', page: 'settings', params: {tab}, sel: s}};
     },
     ask_limit: () => sup() ? SET('askMe', () => [t('how_plusMinus', {a: B(t('ask_max'))})], '.qa-lim .qa-st')() : {no: 'super', what: t('ask_max')},
@@ -89,6 +89,8 @@
     message_send: P('msgs', () => [at(title('msgs')), tap(t('dmNew'))], '[data-new],[data-new2]'),
     video_keep: P('msgs', () => [t('how_keepVideo', {a: B(t('chatKeep'))})], ''),
     // 问我 itself: already on the screen, so no button
+    ask_photo: () => ({say: [t(matchMedia('(pointer: coarse)').matches ? 'how_photo' : 'how_photoPc', {n: 5})]}),
+    ask_order: () => !App.can('assign') ? {no: 'on', what: t('sendTask')} : App.feat('askOrder') ? {say: [t('how_photoOrder', {b: B(t('ask_pOpen')), s: B(t('sendTask')), r: B(t('backfillBtn'))})]} : {no: 'superSwitch', what: t('ask_swOrder')},
     ask_clear: () => ({say: [t('how_clear', {a: B(t('ask_clear'))})]}),
     ask_newline: () => ({say: [t(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'how_newline' : 'how_newlineTouch')]}),
 
