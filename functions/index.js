@@ -167,7 +167,7 @@ const permMap = (next, prev) => {
 
 // A custom role's own permissions are copied onto each person who has it (users/{uid}.rolePerms),
 // so the database rules can check them; only true/false values of known permissions are kept.
-const PERM_KEYS_ALL = ['people', 'trees', 'importTrees', 'loginIssues', 'assign', 'review', 'problems', 'stock', 'measure', 'reports', 'audit', 'settings', 'contact'];
+const PERM_KEYS_ALL = ['people', 'trees', 'importTrees', 'loginIssues', 'assign', 'review', 'problems', 'stock', 'measure', 'reports', 'map', 'audit', 'settings', 'contact'];
 const rolePermsOf = (settings, roleId, prev) => {
   const r = roleId && (settings.roles || []).find(x => x && x.id === roleId);
   const next = {};
@@ -179,7 +179,7 @@ const rolePermsOf = (settings, roleId, prev) => {
 exports.saveUser = onCall(async req => {
   const {me, may, settings} = await giver(req);
   const {uid, name, phone, role, roleId = null, lang = 'zh-Hans', active = true, sites = [], permOver} = req.data || {};
-  const PERM_KEYS = ['people', 'trees', 'importTrees', 'loginIssues', 'assign', 'review', 'problems', 'stock', 'measure', 'reports', 'audit', 'settings', 'contact'];
+  const PERM_KEYS = ['people', 'trees', 'importTrees', 'loginIssues', 'assign', 'review', 'problems', 'stock', 'measure', 'reports', 'map', 'audit', 'settings', 'contact'];
   if (permOver !== undefined) {
     if (!['superadmin', 'management'].includes(me.role)) throw new HttpsError('permission-denied', 'perms');
     if (!permOver || typeof permOver !== 'object' || Array.isArray(permOver) || Object.entries(permOver).some(([k, v]) => !PERM_KEYS.includes(k) || typeof v !== 'boolean')) fail('bad-perms');
@@ -217,7 +217,7 @@ exports.saveUser = onCall(async req => {
     tx.set(db.doc(`contacts/${id}`), {phone});
     tx.set(db.doc(`users/${id}`), {name: keepName, phone: FieldValue.delete(), role, roleId: roleId || null, lang, active: !!active, sites,
       rolePerms: rolePermsOf(settings, roleId, old && old.data().rolePerms),
-      ...(permOver !== undefined ? {permOver: permMap(['superadmin', 'worker'].includes(role) ? {} : permOver, old && old.data().permOver)} : {}),
+      ...(permOver !== undefined ? {permOver: permMap(role === 'superadmin' ? {} : role === 'worker' ? (typeof permOver.map === 'boolean' ? {map: permOver.map} : {}) : permOver, old && old.data().permOver)} : {}),
       ...(old ? {} : {createdAt: Date.now(), createdBy: req.auth.uid}),
       updatedAt: Date.now(), updatedBy: req.auth.uid, deleted: FieldValue.delete()}, {merge: true});
   });

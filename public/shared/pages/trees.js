@@ -94,7 +94,7 @@
     const p = DPStore.list('tasks', {...q, noRows: true}).catch(e => { console.warn('area tasks', e); AREA.delete(key); return []; });
     AREA.set(key, {at: Date.now(), p}); return p;
   };
-  App.page('map', {title: 'nav_map', icon: 'map', full: true, render(el, p) {
+  App.page('map', {title: 'nav_map', icon: 'map', full: true, perm: 'map', render(el, p) {
     let site = p.site || App.site(); let ctx = {}, trees = [], m = null, loaded = false, panelOpen = innerWidth >= 1100;
     const canEdit = App.can('trees');
     el.innerHTML = `<div class="mapwrap"><div class="mapbox" data-map></div>
@@ -575,7 +575,7 @@
       $$('[data-sk]', el).forEach(x => x.onclick = () => { const k = x.dataset.sk; if (openS.has(k)) openS.delete(k); else openS.add(k); draw0(); });
       drawHist();
       // keep the small map between redraws (opening a season or a new record must not rebuild it)
-      const mb = $('[data-mini]', el), locKey = hasLoc(tree) ? tree.lat + ',' + tree.lng : '';
+      const mb = App.can('map') ? $('[data-mini]', el) : null, locKey = hasLoc(tree) ? tree.lat + ',' + tree.lng : '';
       if (mb && mini && miniEl && miniLoc === locKey) { mb.replaceWith(miniEl); mini.setData({trees: [tree], blocks: App.blocksOf(site), ctx}); mini.invalidate(); }
       else if (mb) { if (mini) mini.destroy(); mini = DPMap.treeMap(mb, {showLocate: true, center: [tree.lat, tree.lng], zoom: 19, noStat: true}); miniEl = mb; miniLoc = locKey; mini.setData({trees: [tree], blocks: App.blocksOf(site), ctx}); if (!miniKept) { miniKept = true; App.keep(() => mini && mini.destroy()); } }
       else if (mini) { mini.destroy(); mini = null; miniEl = null; }

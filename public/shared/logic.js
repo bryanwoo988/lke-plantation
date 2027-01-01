@@ -221,6 +221,7 @@
     problems: ['superadmin', 'management', 'manager'],
     stock:    ['superadmin', 'management', 'manager'],
     reports:  ['superadmin', 'management', 'manager'],
+    map:      ['superadmin', 'management'],   // 地图 (Bryan 01-01): managers and workers see no map until switched on one by one
     audit:    ['superadmin', 'management'],
     loginIssues: ['superadmin'],
     settings: ['superadmin', 'management'],

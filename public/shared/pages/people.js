@@ -80,9 +80,10 @@
     const po = {...((u && u.permOver) || {})}, poEdit = DP.isMgmt(me) && editable;
     const drawPO = () => {
       const r = s.q('[name=role]').value, rid = s.q('[name=roleId]').value || null, box = s.q('[data-po]');
-      if (!DP.isMgmt(me) || r === 'superadmin' || r === 'worker') { box.innerHTML = ''; return; }
+      if (!DP.isMgmt(me) || r === 'superadmin') { box.innerHTML = ''; return; }
+      const keys = r === 'worker' ? ['map'] : Object.keys(L.PERMS).filter(p => p !== 'roles');   // a worker: only 地图 (Bryan 01-01)
       const who = {role: r, roleId: rid};
-      box.innerHTML = `<div class="sec-h"><h4>${icon('shield')} ${esc(t('personPerms'))}</h4><p class="muted sm">${esc(t('personPermsHint'))}</p></div><div class="fmodes">${Object.keys(L.PERMS).filter(p => p !== 'roles').map(p => {
+      box.innerHTML = `<div class="sec-h"><h4>${icon('shield')} ${esc(t('personPerms'))}</h4><p class="muted sm">${esc(t('personPermsHint'))}</p></div><div class="fmodes">${keys.map(p => {
         const def = L.roleCan(who, p, App.settings), cur = typeof po[p] === 'boolean' ? (po[p] ? 'on' : 'off') : 'def';
         return `<div class="fm"><span><b>${esc(t('perm_' + p))}</b><small class="muted block">${esc(t('permd_' + p))}</small></span><div class="seg sm" data-po="${p}">${[['def', t('po_default', {v: t(def ? 'po_on' : 'po_off')})], ['on', t('po_on')], ['off', t('po_off')]].map(([k, l]) => `<button type="button" data-m="${k}" class="${cur === k ? 'on' : ''}" ${poEdit ? '' : 'disabled'}>${esc(l)}</button>`).join('')}</div></div>`; }).join('')}</div>`;
       $$('[data-po]', box).forEach(sg => sg.onclick = e => { const b = e.target.closest('[data-m]'); if (!b || b.disabled) return; const p = sg.dataset.po; if (b.dataset.m === 'def') delete po[p]; else po[p] = b.dataset.m === 'on'; drawPO(); });
@@ -104,7 +105,7 @@
       if (!phone) return DPUI.miss(s.q('[name=p]'), t('badPhone'));
       if (!sel.size) return DPUI.miss(s.q('[data-sites]'), t('pickSites'));
       const d = {uid: u ? u.id : null, name, phone, role: s.q('[name=role]').value, roleId: s.q('[name=roleId]').value || null, lang: s.q('[name=lang]').value, sites: allOn() && pick.length === App.sites.length ? [] : pick.filter(x => sel.has(x)), active: u ? s.q('[name=active]').checked : true};
-      if (DP.isMgmt(me)) d.permOver = ['superadmin', 'worker'].includes(d.role) ? {} : po;
+      if (DP.isMgmt(me)) d.permOver = d.role === 'superadmin' ? {} : d.role === 'worker' ? ('map' in po ? {map: po.map} : {}) : po;
       const oldPO = JSON.stringify((u && u.permOver) || {}), permChanged = DP.isMgmt(me) && JSON.stringify(d.permOver || {}) !== oldPO;
       ok.disabled = true;
       try {

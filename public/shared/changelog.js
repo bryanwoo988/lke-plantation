@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.7.4', date: '2027-01-01', items: {
+    'zh-Hans': ["「地图」有自己的权限了，在「人员」里点一个人，「这个人的权限」里「报表」下面就是「地图」。超级管理员和管理层照样看得到；经理和工人先全部看不到，要给谁看就单独开。工人的页面现在也有这个开关（只有这一个）。", "关了地图的人：选单、底部那排、首页和总览都没有地图，天气页的「在地图上看」也不出现，树的资料页不显示小地图。工作和问题里看一棵树在哪里、开工收工的位置，还是照样看得到，只显示位置，没有绑果和收成数字。"],
+    'zh-Hant': ["「地圖」有自己的權限了，在「人員」裡點一個人，「這個人的權限」裡「報表」下面就是「地圖」。超級管理員和管理層照樣看得到；經理和工人先全部看不到，要給誰看就單獨開。工人的頁面現在也有這個開關（只有這一個）。", "關了地圖的人：選單、底部那排、首頁和總覽都沒有地圖，天氣頁的「在地圖上看」也不出現，樹的資料頁不顯示小地圖。工作和問題裡看一棵樹在哪裡、開工收工的位置，還是照樣看得到，只顯示位置，沒有綁果和收成數字。"],
+    en: ["The map now has its own permission: in People, open a person, and Map is right under Reports in This person's permissions. The Super Admin and Management still see it; managers and workers start without it, and you switch it on one by one. A worker's page now has this switch too (only this one).", "Someone without the map sees no map in the menu, the bottom bar, Home or the Dashboard, no On the map button on Weather, and no small map on a tree's page. Inside a task or a problem report, where a tree is and where work started and finished still show, as places only, without tied or picked fruits."],
+    ms: ["Peta kini ada kebenarannya sendiri: dalam Orang, buka seseorang, dan Peta terletak betul-betul di bawah Laporan dalam Kebenaran orang ini. Pentadbir Super dan Pengurusan masih melihatnya; pengurus dan pekerja bermula tanpanya, dan anda membukanya seorang demi seorang. Halaman pekerja kini juga ada suis ini (hanya yang ini).", "Orang tanpa peta tidak melihat peta dalam menu, bar bawah, Utama atau Papan pemuka, tiada butang Di peta pada Cuaca, dan tiada peta kecil pada halaman pokok. Dalam tugas atau laporan masalah, lokasi pokok dan tempat kerja bermula dan tamat masih ditunjukkan, sebagai tempat sahaja, tanpa buah diikat atau dipetik."],
+  }},
   {v: '1.7.3', date: '2027-01-01', items: {
     'zh-Hans': ["土壤记录窗口里，「照片或视频」的框现在跟上面的格子对齐；没有更改权限的人，备注也不能改。自己发的视频，「已保留」几个字更清楚。"],
     'zh-Hant': ["土壤記錄窗口裡，「照片或視頻」的框現在跟上面的格子對齊；沒有更改權限的人，備註也不能改。自己發的視頻，「已保留」幾個字更清楚。"],

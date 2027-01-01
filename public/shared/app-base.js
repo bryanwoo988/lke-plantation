@@ -530,7 +530,8 @@
   }
   function buildShell() {
     const nav = App.cfg.nav.map(n => ({...n, ...App.pages[n.id]})).filter(allowed).map(p => ({id: p.id, icon: p.icon, label: App.pageTitle(p), short: p.short ? t(p.short) : null, group: p.group ? t(p.group) : ''}));
-    const dock = App.cfg.dockFor ? App.cfg.dockFor(App.user) : App.cfg.dock;
+    const dock0 = App.cfg.dockFor ? App.cfg.dockFor(App.user) : App.cfg.dock;
+    const dock = [...new Set(dock0.map(id => id === 'more' || !App.pages[id] || allowed(App.pages[id]) ? id : 'more'))];   // e.g. no 地图 for this person
     App.cfg.dock = dock;
     shell = DPUI.shell(root, {sub: t(App.cfg.sub), nav: [...nav, {id: 'more', icon: 'grid', label: t('nav_more'), hideSide: true}],
       dock, fab: App.cfg.fab ? {...App.cfg.fab(App.user), label: t('add')} : null, langs: App.cfg.langs, user: App.user, alias: App.cfg.alias || {},

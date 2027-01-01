@@ -258,7 +258,7 @@
       $$('[data-uc]', b).forEach(x => x.onclick = () => { UV = {...UV, color: x.dataset.uc}; saveUV(); again(); });
       const nm = $('[data-unum]', b); if (nm) nm.onchange = () => { UV = {...UV, nums: nm.checked}; saveUV(); again(); };
     }
-    const allowedW = w => ({review: App.can('review'), problems: App.can('problems'), rank: App.can('reports'), season: App.can('reports'), stock: App.can('stock'), measure: App.can('measure'), map: App.can('trees')}[w.id] ?? true);
+    const allowedW = w => ({review: App.can('review'), problems: App.can('problems'), rank: App.can('reports'), season: App.can('reports'), stock: App.can('stock'), measure: App.can('measure'), map: App.can('trees') && App.can('map')}[w.id] ?? true);
     let RO = null, dtm; function draw() { clearTimeout(dtm); dtm = setTimeout(draw0, 40); }
     function draw0() {
       if (dragOn) { redrawLater = true; return; } // new data while a card is being dragged: redraw after the drop

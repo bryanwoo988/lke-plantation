@@ -66,7 +66,7 @@
       if (later.length) h += `<div class="sec-h"><h2>${esc(t('laterWork'))}</h2></div><div class="stack">${later.map(bigCard).join('')}</div>`;
       h += `<div class="tiles quick"><button class="tile" data-go="report"><span class="t-ic red">${icon('bug')}</span><span>${esc(t('reportProblem'))}</span></button>
         <button class="tile" data-go="mine"><span class="t-ic">${icon('history')}</span><span>${esc(t('nav_mine'))}</span></button>
-        ${mgr ? `<button class="tile" data-go="map"><span class="t-ic">${icon('map')}</span><span>${esc(t('nav_map'))}</span></button>` : `<button class="tile" data-go="news"><span class="t-ic">${icon('megaphone')}</span><span>${esc(t('nav_news'))}</span></button>`}${App.feat('soil') ? `<button class="tile" data-go="measure"><span class="t-ic">${icon('soil')}</span><span>${esc(t('nav_measure'))}</span></button>` : ''}</div>`;
+        ${mgr && App.can('map') ? `<button class="tile" data-go="map"><span class="t-ic">${icon('map')}</span><span>${esc(t('nav_map'))}</span></button>` : `<button class="tile" data-go="news"><span class="t-ic">${icon('megaphone')}</span><span>${esc(t('nav_news'))}</span></button>`}${App.feat('soil') ? `<button class="tile" data-go="measure"><span class="t-ic">${icon('soil')}</span><span>${esc(t('nav_measure'))}</span></button>` : ''}</div>`;
       const body = $('[data-body]', el); if (!body) return;   // the page was left before this draw ran
       body.innerHTML = h;
       if (window.DPRainLog) DPRainLog.wireHome(body);
