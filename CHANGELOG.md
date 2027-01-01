@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.6.10 — 2027-01-01
+- 设定 > 园地和区块（Bryan 01-01）：列表和上下箭头用这个人自己的园地顺序（App.orderSites / App.saveSiteOrder），跟地图拖的同一个；另一台装置拖了，这里马上跟着变（dp-siteorder）。sites.order（没拖过的人看到的预设顺序）不再被箭头改。每个人只改自己的（Bryan："都是跟自己的账号吧"）。
+- 新字 sitesOrderMine（4 种管理语言和 7 种工人语言）。
+- 测试：tools/shots/siteorder.mjs。
+
 ## 1.6.9 — 2027-01-01
 - 「问我」的格子可以换行（Bryan 01-01）：input 改成 textarea，最高约 5 行，再多就在里面滚动，发出后缩回。电脑（hover 加 fine pointer）Enter 发出、Shift + Enter 换行；手机和平板换行键换行、箭头发出；Cmd / Ctrl + Enter 到处都发出。选字的 Enter（isComposing、keyCode 229）不发出。
 - 问题照分行显示和保存；给 AI 的还是一行。

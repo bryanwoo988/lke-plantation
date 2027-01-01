@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.6.10', date: '2027-01-01', items: {
+    'zh-Hans': ["设定 > 园地和区块的上下排列，现在跟你在地图上拖的园地顺序一样：在地图上拖，设定这里跟着变；在设定按上下，地图和每个选园地的地方也跟着变。每个人用自己的顺序，不会改到别人的。"],
+    'zh-Hant': ["設定 > 園地和區塊的上下排列，現在跟你在地圖上拖的園地順序一樣：在地圖上拖，設定這裡跟着變；在設定按上下，地圖和每個選園地的地方也跟着變。每個人用自己的順序，不會改到別人的。"],
+    en: ["The list in Settings > Sites and blocks now has the same garden order as the one you drag on the map. Drag on the map and this list follows; use the up and down arrows here and the map and every garden list follow. Each person keeps their own order, so nobody changes anyone else's."],
+    ms: ["Senarai dalam Tetapan > Tapak dan blok kini mengikut susunan tapak yang anda seret pada peta. Seret pada peta dan senarai ini mengikut; tekan anak panah atas dan bawah di sini dan peta serta setiap senarai tapak mengikut. Setiap orang ada susunan sendiri, jadi tiada siapa mengubah susunan orang lain."],
+  }},
   {v: '1.6.9', date: '2027-01-01', items: {
     'zh-Hans': ["「问我」打字可以换行了，格子跟着字变高。电脑：按 Shift 加 Enter 换行，按 Enter 发出。手机和平板：按键盘的换行键换行，按绿色箭头发出。"],
     'zh-Hant': ["「問我」打字可以換行了，格子跟著字變高。電腦：按 Shift 加 Enter 換行，按 Enter 發出。手機和平板：按鍵盤的換行鍵換行，按綠色箭頭發出。"],
