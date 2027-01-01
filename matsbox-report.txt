@@ -1,0 +1,56 @@
+OK  WebKit management phone amount box says 一天用 and both words fit in every language: room 197px ["14px","56px",267,"270px","0 1 auto","border-box",270,270,"inwrap mqty"], longest ms 105px
+OK  WebKit management phone several days set to the total: box says 总共用: 总共用
+OK  WebKit management phone bar before pressing: 请检查好再按派工作
+OK  WebKit management phone after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  WebKit management phone message names the item: 「D-shield」还没填用量
+OK  WebKit management phone message sits above the bottom bar, covers neither the words nor the button
+OK  WebKit management phone red frame goes once the amount is filled in
+OK  WebKit management phone list open: amount box and × stay level with the item box: {"list":true,"dq":161,"dx":1,"phone":true}
+OK  WebKit management phone list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+BAD WebKit management ipad amount box says 一天用 and both words fit in every language: room 99px ["14px","56px",169,"172px","0 1 auto","border-box",172,172,"inwrap mqty"], longest ms 105px
+OK  WebKit management ipad several days set to the total: box says 总共用: 总共用
+OK  WebKit management ipad bar before pressing: 请检查好再按派工作
+OK  WebKit management ipad after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  WebKit management ipad message names the item: 「D-shield」还没填用量
+OK  WebKit management ipad message sits above the bottom bar, covers neither the words nor the button
+OK  WebKit management ipad red frame goes once the amount is filled in
+OK  WebKit management ipad list open: amount box and × stay level with the item box: {"list":true,"dq":0,"dx":1,"phone":false}
+OK  WebKit management ipad list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+BAD WebKit management computer page error undefined is not an object (evaluating 'this._ctx.clearRect')
+BAD WebKit management computer amount box says 一天用 and both words fit in every language: room 99px ["14px","56px",169,"172px","0 1 auto","border-box",172,172,"inwrap mqty"], longest ms 105px
+OK  WebKit management computer several days set to the total: box says 总共用: 总共用
+OK  WebKit management computer bar before pressing: 请检查好再按派工作
+OK  WebKit management computer after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  WebKit management computer message names the item: 「D-shield」还没填用量
+OK  WebKit management computer message sits above the bottom bar, covers neither the words nor the button
+OK  WebKit management computer red frame goes once the amount is filled in
+OK  WebKit management computer list open: amount box and × stay level with the item box: {"list":true,"dq":0,"dx":1,"phone":false}
+OK  WebKit management computer list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+OK  WebKit workers phone amount box says 一天用 and both words fit in every language: room 197px ["14px","56px",267,"270px","0 1 auto","border-box",270,270,"inwrap mqty"], longest ms 105px
+OK  WebKit workers phone several days set to the total: box says 总共用: 总共用
+OK  WebKit workers phone bar before pressing: 请检查好再按派工作
+OK  WebKit workers phone after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  WebKit workers phone message names the item: 「D-shield」还没填用量
+OK  WebKit workers phone message sits above the bottom bar, covers neither the words nor the button
+OK  WebKit workers phone red frame goes once the amount is filled in
+OK  WebKit workers phone list open: amount box and × stay level with the item box: {"list":true,"dq":161,"dx":1,"phone":true}
+OK  WebKit workers phone list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+BAD WebKit workers ipad amount box says 一天用 and both words fit in every language: room 99px ["14px","56px",169,"172px","0 1 auto","border-box",172,172,"inwrap mqty"], longest ms 105px
+OK  WebKit workers ipad several days set to the total: box says 总共用: 总共用
+OK  WebKit workers ipad bar before pressing: 请检查好再按派工作
+OK  WebKit workers ipad after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  WebKit workers ipad message names the item: 「D-shield」还没填用量
+OK  WebKit workers ipad message sits above the bottom bar, covers neither the words nor the button
+OK  WebKit workers ipad red frame goes once the amount is filled in
+OK  WebKit workers ipad list open: amount box and × stay level with the item box: {"list":true,"dq":0,"dx":1,"phone":false}
+OK  WebKit workers ipad list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+BAD WebKit workers computer amount box says 一天用 and both words fit in every language: room 99px ["14px","56px",169,"172px","0 1 auto","border-box",172,172,"inwrap mqty"], longest ms 105px
+OK  WebKit workers computer several days set to the total: box says 总共用: 总共用
+OK  WebKit workers computer bar before pressing: 请检查好再按派工作
+OK  WebKit workers computer after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  WebKit workers computer message names the item: 「D-shield」还没填用量
+OK  WebKit workers computer message sits above the bottom bar, covers neither the words nor the button
+OK  WebKit workers computer red frame goes once the amount is filled in
+OK  WebKit workers computer list open: amount box and × stay level with the item box: {"list":true,"dq":0,"dx":1,"phone":false}
+OK  WebKit workers computer list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+RESULT: 5 problem(s)

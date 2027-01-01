@@ -1,0 +1,55 @@
+OK  management phone amount box says 一天用 and both words fit in every language: room 198px ["14px","56px",198,"270px","0 1 auto","border-box",270,270,"inwrap mqty"], longest ms 105px
+OK  management phone several days set to the total: box says 总共用: 总共用
+OK  management phone bar before pressing: 请检查好再按派工作
+OK  management phone after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  management phone message names the item: 「D-shield」还没填用量
+OK  management phone message sits above the bottom bar, covers neither the words nor the button
+OK  management phone red frame goes once the amount is filled in
+OK  management phone list open: amount box and × stay level with the item box: {"list":true,"dq":160,"dx":0,"phone":true}
+OK  management phone list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+BAD management ipad amount box says 一天用 and both words fit in every language: room 100px ["14px","56px",100,"172px","0 1 auto","border-box",172,172,"inwrap mqty"], longest ms 105px
+OK  management ipad several days set to the total: box says 总共用: 总共用
+OK  management ipad bar before pressing: 请检查好再按派工作
+OK  management ipad after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  management ipad message names the item: 「D-shield」还没填用量
+OK  management ipad message sits above the bottom bar, covers neither the words nor the button
+OK  management ipad red frame goes once the amount is filled in
+OK  management ipad list open: amount box and × stay level with the item box: {"list":true,"dq":0,"dx":0,"phone":false}
+OK  management ipad list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+BAD management computer amount box says 一天用 and both words fit in every language: room 100px ["14px","56px",100,"172px","0 1 auto","border-box",172,172,"inwrap mqty"], longest ms 105px
+OK  management computer several days set to the total: box says 总共用: 总共用
+OK  management computer bar before pressing: 请检查好再按派工作
+OK  management computer after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  management computer message names the item: 「D-shield」还没填用量
+OK  management computer message sits above the bottom bar, covers neither the words nor the button
+OK  management computer red frame goes once the amount is filled in
+OK  management computer list open: amount box and × stay level with the item box: {"list":true,"dq":0,"dx":0,"phone":false}
+OK  management computer list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+OK  workers phone amount box says 一天用 and both words fit in every language: room 198px ["14px","56px",198,"270px","0 1 auto","border-box",270,270,"inwrap mqty"], longest ms 105px
+OK  workers phone several days set to the total: box says 总共用: 总共用
+OK  workers phone bar before pressing: 请检查好再按派工作
+OK  workers phone after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  workers phone message names the item: 「D-shield」还没填用量
+OK  workers phone message sits above the bottom bar, covers neither the words nor the button
+OK  workers phone red frame goes once the amount is filled in
+OK  workers phone list open: amount box and × stay level with the item box: {"list":true,"dq":160,"dx":0,"phone":true}
+OK  workers phone list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+BAD workers ipad amount box says 一天用 and both words fit in every language: room 100px ["14px","56px",100,"172px","0 1 auto","border-box",172,172,"inwrap mqty"], longest ms 105px
+OK  workers ipad several days set to the total: box says 总共用: 总共用
+OK  workers ipad bar before pressing: 请检查好再按派工作
+OK  workers ipad after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  workers ipad message names the item: 「D-shield」还没填用量
+OK  workers ipad message sits above the bottom bar, covers neither the words nor the button
+OK  workers ipad red frame goes once the amount is filled in
+OK  workers ipad list open: amount box and × stay level with the item box: {"list":true,"dq":0,"dx":0,"phone":false}
+OK  workers ipad list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+BAD workers computer amount box says 一天用 and both words fit in every language: room 100px ["14px","56px",100,"172px","0 1 auto","border-box",172,172,"inwrap mqty"], longest ms 105px
+OK  workers computer several days set to the total: box says 总共用: 总共用
+OK  workers computer bar before pressing: 请检查好再按派工作
+OK  workers computer after pressing: red frame on D-shield's amount, in view, not sent: {"clear":true,"framed":["D-shield"],"inView":true,"toast":"「D-shield」还没填用量","page":"newtask"}
+OK  workers computer message names the item: 「D-shield」还没填用量
+OK  workers computer message sits above the bottom bar, covers neither the words nor the button
+OK  workers computer red frame goes once the amount is filled in
+OK  workers computer list open: amount box and × stay level with the item box: {"list":true,"dq":0,"dx":0,"phone":false}
+OK  workers computer list open and cursor in the item box, then 派工作: only the empty amount box is red: {"block":false,"names":0,"amounts":["D-shield"],"toast":"「D-shield」还没填用量"}
+RESULT: 4 problem(s)
