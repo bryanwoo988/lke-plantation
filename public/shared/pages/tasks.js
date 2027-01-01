@@ -584,7 +584,7 @@
       if (f('amount') || f('product')) { const np = {...plan}; if (f('amount')) np.amount = f('amount').value; if (f('product')) np.product = f('product').value; patch.plan = np; }
       if (f('recipe')) patch.showRecipe = f('recipe').checked;
       if (f('wfin') && f('wfin').checked !== wfOn) patch.workerFinish = f('wfin').checked;   // an old task keeps how it worked until the switch is changed
-      if (med) { if (med.half()) return med.showHalf(); const m = med.get(); patch.mats = m.mats; patch.matsEach = m.each; patch.rounds = m.rounds; patch.matsAt = DPStore.serverNow(); }
+      if (med) { if (med.half()) return med.showHalf(); const m = med.get(); patch.mats = m.mats; patch.matsEach = TaskMats.eachOf({...tk, ...patch}, m.each); patch.rounds = m.rounds; patch.matsAt = DPStore.serverNow(); }
       if (canSites && sites.join() !== L.taskSites(tk).join()) Object.assign(patch, {site: sites[0], sites: sites.slice()});
       await TaskOps.editTask(tk, patch); s.close(); toast(t('saved'));
     };

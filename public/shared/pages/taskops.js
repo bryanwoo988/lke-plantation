@@ -34,7 +34,7 @@
       planTrees: d.planTrees || [], note: d.note || '', plan: d.plan || {}, showRecipe: !!d.showRecipe, workerFinish: !!d.workerFinish, by: me(), byName: App.user.name,
       status: 'todo', entries: {}, sessions: {}, values: {}, treeIds: [], doneBy: [], returnedCount: 0, createdAt: Date.now(), ...(ty.kind === 'tree' ? {entSub: true, agg: {v: 1, chk: [], cnt: {}, ud: {}}} : {})};
     const mats = TaskMats.clean(d.mats);
-    if (mats.length) { doc.mats = mats; doc.matsEach = d.matsEach === 'total' ? 'total' : 'day'; doc.rounds = TaskMats.roundsOf(d); }
+    if (mats.length) { doc.mats = mats; doc.matsEach = TaskMats.eachOf(doc, d.matsEach); doc.rounds = TaskMats.roundsOf(d); }
     // 补录: work done before (Bryan fills in this year's old records) is saved as done and checked, with no notices
     if (d.done) {
       const end = [doc.due || doc.date, DP.today()].sort()[0], noon = new Date(end + 'T17:00:00').getTime();
@@ -188,7 +188,7 @@
     // the 用料 goes into 用量记录 now that the work is done (written first: once sent, the task is closed to the field)
     const mp = {};
     if (mats) {
-      const m = TaskMats.clean(mats.mats), each = mats.each === 'total' ? 'total' : 'day';
+      const m = TaskMats.clean(mats.mats), each = TaskMats.eachOf(tk, mats.each);
       const rounds = TaskMats.roundsOf(mats.rounds != null ? mats : tk);
       Object.assign(mp, {mats: m, matsEach: each, rounds, matsAt: S().serverNow()});
       if (m.length || (tk.matMoves || []).length) mp.matMoves = m.length ? await TaskMats.write({...tk, rounds, doneDate: DP.today()}, m, each) : (await TaskMats.unwrite(tk), []);

@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.7.8', date: '2027-01-01', items: {
+    'zh-Hans': ["修好一个问题：一天的单如果手机之前选过「整段总量」，两轮的单存进用量记录时只算一轮。现在一天的单一律当「每天的量」，乘轮数，画面和用量记录一样。"],
+    'zh-Hant': ["修好一個問題：一天的單如果手機之前選過「整段總量」，兩輪的單存進用量記錄時只算一輪。現在一天的單一律當「每天的量」，乘輪數，畫面和用量記錄一樣。"],
+    en: ["Fixed: on a one-day order, if the phone had earlier been set to Total for all days, a two-round order went into Usage Records as one round. A one-day order now always counts the amount per day times the rounds, the same as the screen shows."],
+    ms: ["Dibaiki: pada kerja satu hari, jika telefon sebelum ini ditetapkan kepada Jumlah semua hari, kerja dua pusingan masuk ke Rekod Penggunaan sebagai satu pusingan. Kerja satu hari kini sentiasa mengira jumlah sehari didarab pusingan, sama seperti yang ditunjukkan di skrin."],
+  }},
   {v: '1.7.7', date: '2027-01-01', items: {
     'zh-Hans': ["用料多了「一天几轮」：同一个配方一天用两次，就按 + 改成 2。格子会变成「一轮用」，下面写「每轮 2 升 × 2 轮 = 一天 4 升」，几天的单再乘天数。默认是 1，一天的单也有。", "整段总量不会乘轮数，因为那已经是全部的量。以前的单全部当 1 轮，数字都不变。", "按完成的人可以改轮数；做完的单，超级管理员和有派工作或审核权限的人，在工作页的「用料」按修改。用量记录会跟着重算，不会重复。", "「问我」也会教怎么用「一天几轮」。"],
     'zh-Hant': ["用料多了「一天幾輪」：同一個配方一天用兩次，就按 + 改成 2。格子會變成「一輪用」，下面寫「每輪 2 升 × 2 輪 = 一天 4 升」，幾天的單再乘天數。默認是 1，一天的單也有。", "整段總量不會乘輪數，因爲那已經是全部的量。以前的單全部當 1 輪，數字都不變。", "按完成的人可以改輪數；做完的單，超級管理員和有派工作或審覈權限的人，在工作頁的「用料」按修改。用量記錄會跟着重算，不會重複。", "「問我」也會教怎麼用「一天幾輪」。"],
