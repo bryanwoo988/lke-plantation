@@ -1,0 +1,19 @@
+OK  management phone nothing picked yet: {"sum":"示范园 A · 1月1日周五","msg":"需要处理：选工作","barH":123,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":258,"overlap":false}
+OK  management phone filled in: work, garden and 6 days shown: {"sum":"喷药 · 示范园 A · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":123,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":258,"overlap":false}
+OK  management phone all 12 gardens picked: count shown, dates readable, buttons stay, bar grows little: {"sum":"喷药 · 示范园 A、示范园 B 等 12 个园地 · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":141,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":258,"overlap":false}
+OK  management ipad nothing picked yet: {"sum":"示范园 A · 1月1日周五","msg":"需要处理：选工作","barH":123,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":688,"overlap":false}
+OK  management ipad filled in: work, garden and 6 days shown: {"sum":"喷药 · 示范园 A · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":123,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":688,"overlap":false}
+OK  management ipad all 12 gardens picked: count shown, dates readable, buttons stay, bar grows little: {"sum":"喷药 · 示范园 A、示范园 B 等 12 个园地 · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":123,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":688,"overlap":false}
+OK  management computer nothing picked yet: {"sum":"示范园 A · 1月1日周五","msg":"需要处理：选工作","barH":72,"barWithout":72,"cut":false,"buttonsIn":true,"sendW":118,"overlap":false}
+OK  management computer filled in: work, garden and 6 days shown: {"sum":"喷药 · 示范园 A · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":72,"barWithout":72,"cut":false,"buttonsIn":true,"sendW":118,"overlap":false}
+OK  management computer all 12 gardens picked: count shown, dates readable, buttons stay, bar grows little: {"sum":"喷药 · 示范园 A、示范园 B 等 12 个园地 · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":72,"barWithout":72,"cut":false,"buttonsIn":true,"sendW":118,"overlap":false}
+OK  workers phone nothing picked yet: {"sum":"示范园 A · 1月1日周五","msg":"需要处理：选工作","barH":123,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":258,"overlap":false}
+OK  workers phone filled in: work, garden and 6 days shown: {"sum":"喷药 · 示范园 A · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":123,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":258,"overlap":false}
+OK  workers phone all 12 gardens picked: count shown, dates readable, buttons stay, bar grows little: {"sum":"喷药 · 示范园 A、示范园 B 等 12 个园地 · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":141,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":258,"overlap":false}
+OK  workers ipad nothing picked yet: {"sum":"示范园 A · 1月1日周五","msg":"需要处理：选工作","barH":123,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":688,"overlap":false}
+OK  workers ipad filled in: work, garden and 6 days shown: {"sum":"喷药 · 示范园 A · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":123,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":688,"overlap":false}
+OK  workers ipad all 12 gardens picked: count shown, dates readable, buttons stay, bar grows little: {"sum":"喷药 · 示范园 A、示范园 B 等 12 个园地 · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":123,"barWithout":99,"cut":false,"buttonsIn":true,"sendW":688,"overlap":false}
+OK  workers computer nothing picked yet: {"sum":"示范园 A · 1月1日周五","msg":"需要处理：选工作","barH":72,"barWithout":72,"cut":false,"buttonsIn":true,"sendW":118,"overlap":false}
+OK  workers computer filled in: work, garden and 6 days shown: {"sum":"喷药 · 示范园 A · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":72,"barWithout":72,"cut":false,"buttonsIn":true,"sendW":118,"overlap":false}
+OK  workers computer all 12 gardens picked: count shown, dates readable, buttons stay, bar grows little: {"sum":"喷药 · 示范园 A、示范园 B 等 12 个园地 · 1月1日周五 至 1月6日周三（6 天）","msg":"请检查好再按派工作","barH":72,"barWithout":72,"cut":false,"buttonsIn":true,"sendW":118,"overlap":false}
+RESULT: all checks passed
