@@ -194,6 +194,10 @@ function named(k, q, c, gardens, before) {
   if (k.name === 'yield' && !a.tree && /几天|多少天|幾天|多少日|how many days|berapa hari/i.test(q)) { a.season = a.season || 'this'; a.by = 'total'; delete a.from; delete a.to; }   // days since tying started
 }
 // a day in an earlier year although nobody named a year: the latest one that has begun is meant ("in November" asked in December)
+// a time that the question names and the AI left out: only when it names one, and compares nothing
+const NAMED = [['yesterday', /昨天|\byesterday\b|\bsemalam\b/i], ['last_week', /上个?(星期|礼拜|周)|上個?(星期|禮拜|週)|\blast week\b|\bminggu (lepas|lalu)\b/i], ['this_week', /(这个?|這個?|本)(星期|礼拜|禮拜|周|週)|\bthis week\b|\bminggu ini\b/i], ['last_month', /上个?月|上個?月|\blast month\b|\bbulan (lepas|lalu)\b/i], ['this_month', /(这个?|這個?|本)月|\bthis month\b|\bbulan ini\b/i], ['last_year', /去年|\blast year\b|\btahun (lepas|lalu)\b/i], ['this_year', /今年|\bthis year\b|\btahun ini\b/i]];
+const timeIn = q => { const l = NAMED.filter(x => x[1].test(q)); return l.length === 1 && !/到|至|从|從|比|以来|以來|以前|之前|年初|月初|\d月|\d 月|since|until|before|than|compare|sejak|hingga|sebelum|daripada|banding/i.test(q) ? l[0][0] : ''; };
+const TIMED = new Set(TOOLS.filter(f => f.parameters.properties.period).map(f => f.name));
 function dates(a, day, said) {
   const p = a.period && period(a.period, day); delete a.period;
   if (p) { [a.from, a.to] = p; return; }
@@ -312,10 +316,11 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
     for (const k of calls) if (k.name === 'cannot' && strange(k.args.say || '', '7 48 2010', q).length) k.args.say = '';   // no figures of its own
     const base = {left: w.max - n, data: w.data}, hw = calls.find(k => k.name === 'how_to');
     if (hw) { const a = howArgs(hw.args, q, w.me.role); return {...base, calls: [a.topic ? {name: 'how_to', args: a} : {name: 'cannot', args: {why: 'unclear', say: ''}}]}; }
+    for (const k of calls) if (k.name === 'yield' && /公斤|千克|\bkgs?\b|\bkilo/i.test(q)) { k.name = 'cannot'; k.args = {why: 'not_recorded', say: ''}; }   // fruits are counted, never weighed
     if (!calls.length) return {...base, calls: [{name: 'cannot', args: {why: 'unclear', say: ''}}]};
     for (const k of calls) if (k.name === 'tasks' && k.args.status === 'open' && !/没|未|還|还|沒|剩|open|not |unfinished|left|belum|baki|chưa|còn|ยัง|ค้าง|မပြီး|သေး|មិនទាន់|នៅសល់|বাকি|হয়নি|বাকী|बाँकी|भएको छैन/i.test(q)) k.args.status = 'any';   // "what work is there today" = all of it
     const said = q + ' ' + past(d.hist).map(h => h.q).join(' ');
-    for (const k of calls) { if (k.args.type && ['tasks', 'last_work'].includes(k.name) && !c.types.some(x => x.id === k.args.type)) { const y = c.types.find(x => x.name.toLowerCase() === String(k.args.type).toLowerCase()); if (y) k.args.type = y.id; else if (k.name === 'tasks') delete k.args.type; } if (k.args.period === 'last_month' && /sebulan/i.test(q)) k.args.period = 'past_30_days'; dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim|(?<!\p{L})vụ(?!\p{L})|ฤดู|រដូវ|ရာသီ(?!ဥတု)|মৌসুম|सिजन/iu.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c, w.L.sites, past(d.hist).map(h => h.q + ' ' + h.did + ' ' + h.a).join(' ')); }
+    for (const k of calls) { if (k.args.type && ['tasks', 'last_work'].includes(k.name) && !c.types.some(x => x.id === k.args.type)) { const y = c.types.find(x => x.name.toLowerCase() === String(k.args.type).toLowerCase()); if (y) k.args.type = y.id; else if (k.name === 'tasks') delete k.args.type; } if (k.args.period === 'last_month' && /sebulan/i.test(q)) k.args.period = 'past_30_days'; if (TIMED.has(k.name) && !k.args.period && !k.args.from && !k.args.season && timeIn(q)) k.args.period = timeIn(q); dates(k.args, c.today, said); if (k.args.season && k.args.from && !/季|season|musim|(?<!\p{L})vụ(?!\p{L})|ฤดู|រដូវ|ရာသီ(?!ဥတု)|মৌসুম|सिजन/iu.test(said)) delete k.args.season; if (k.args.say) k.args.say = tidy(k.args.say); named(k, q, c, w.L.sites, past(d.hist).map(h => h.q + ' ' + h.did + ' ' + h.a).join(' ')); }
     const out = []; for (const k of calls) out.push(await scope(k, w, q) ? check(k, w) : {name: k.name, no: 'perm'});
     return {...base, calls: out};
   }
@@ -379,7 +384,7 @@ module.exports = ({db, FieldValue, fail, ai, fetch: get = fetch, now = () => Dat
       const o = {t: v.temperature_2m, c: v.weather_code ?? null, time: String(v.time || '').slice(11, 16), at: now()}; temp.set(site, o); return o;
     } catch (e) { console.warn('ask now', String(e && e.message || e).slice(0, 200)); return {t: null}; }
   }
-  return {run: (uid, d = {}) => d.op === 'say' ? say(uid, d) : d.op === 'now' ? nowTemp(uid, d) : ask(uid, d), _: {who, check, strange, nums, scrub, can, listed, answerIn, period, dates, wrongTongue, sameFigures, noFile, named, howArgs}};
+  return {run: (uid, d = {}) => d.op === 'say' ? say(uid, d) : d.op === 'now' ? nowTemp(uid, d) : ask(uid, d), _: {who, check, strange, nums, scrub, can, listed, answerIn, period, dates, wrongTongue, sameFigures, noFile, named, howArgs, timeIn}};
 };
 // Gemini on Google Cloud (paid, not used for training), with the functions' own Google account: no key anywhere
 module.exports.gemini = (project, token) => async body => {
