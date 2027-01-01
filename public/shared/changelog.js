@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.6.7', date: '2027-01-01', items: {
+    'zh-Hans': ["新工作底部那一行，中间写出要派的工作、园地和日期，例如「喷药 · 示范园 A · 1月1日 至 1月6日（6 天）」，不用再往上看。还没选的部分不写；园地超过两个就写「等 12 个园地」。一改就跟着变。"],
+    'zh-Hant': ["新工作底部那一行，中間寫出要派的工作、園地和日期，例如「噴藥 · 示範園 A · 1月1日 至 1月6日（6 天）」，不用再往上看。還沒選的部分不寫；園地超過兩個就寫「等 12 個園地」。一改就跟着變。"],
+    en: ["The bottom bar of a new task now shows the work, the gardens and the dates about to be sent, so there is no need to scroll up. A part not chosen yet is left out; with more than two gardens it gives how many there are in all. It changes as you change the form."],
+    ms: ["Bar bawah tugas baharu kini menunjukkan kerja, tapak dan tarikh yang akan dihantar, jadi tidak perlu menatal ke atas. Bahagian yang belum dipilih tidak ditulis; jika lebih daripada dua tapak, jumlah tapak ditunjukkan. Ia berubah mengikut borang."],
+  }},
   {v: '1.6.6', date: '2027-01-01', items: {
     'zh-Hans': ["补录的工作：工作详情的历史和提交时间，写的是填的人和真的填写时间，不再是被派的人和最后一天 17:00。以前补录的工作也一样。已通过的工作不再写「还没提交，可以先看目前进度。」"],
     'zh-Hant': ["補錄的工作：工作詳情的歷史和提交時間，寫的是填的人和真的填寫時間，不再是被派的人和最後一天 17:00。以前補錄的工作也一樣。已通過的工作不再寫「還沒提交，可以先看目前進度。」"],
