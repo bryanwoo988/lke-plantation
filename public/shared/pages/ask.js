@@ -166,7 +166,7 @@
   }
 
   // ---------- one question ----------
-  const WHY = {not_recorded: 'ask_cNone', guess: 'ask_cGuess', read_only: 'ask_cRead', private: 'ask_cPriv', outside: 'ask_cOut', unclear: 'ask_cUnclear', no_function: App.user && App.user.role === 'superadmin' ? 'ask_cNoHowSuper' : 'ask_cNoHow', hello: 'ask_cHello'};
+  const WHY = {not_recorded: 'ask_cNone', guess: 'ask_cGuess', read_only: 'ask_cRead', private: 'ask_cPriv', outside: 'ask_cOut', unclear: 'ask_cUnclear', no_function: 'ask_cNoHow', hello: 'ask_cHello'};
   const CHIPS = [...new Set([START, START1].flat().map(x => x[2]).concat(Object.values(FOL).flat(), Object.values(FOL1).flat()))];   // the server knows what these look up
   async function ask(q) {
     const hist = TALK.filter(m => m.st === 'done' && m.at > Date.now() - 6 * 36e5).slice(-3).map(m => ({q: oneLine(m.q), a: m.text || '', did: m.did || ''})), q1 = oneLine(q), m = {q, st: 'wait', res: [], at: Date.now()}, uid = App.user.uid; TALK.push(m); busy = true; draw();
@@ -176,7 +176,8 @@
       const h = r.calls.find(c => c.name === 'how_to' && !c.no);
       if (h) { await ready(); const who = h.args.person ? '' : DPAskHow.whoIn(h.args.topic, q1); if (who) h.args.person = who; const x = DPAskHow.make(h.args); if (x) { m.how = h.args; m.text = DPAskHow.text(x).replace(/\*\*/g, ''); } else { m.cannot = true; m.text = t('ask_cUnclear'); } m.st = 'done'; return; }
       const c0 = r.calls.find(c => c.name === 'cannot'), rest = r.calls.filter(c => c.name !== 'cannot');
-      if (!rest.length) { m.cannot = true; m.hello = c0.args.why === 'hello'; m.text = c0.args.say || t(WHY[c0.args.why] || 'ask_cUnclear'); m.instead = c0.args.instead || ''; m.st = 'done'; return; }
+      if (!rest.length) { m.cannot = true; m.hello = c0.args.why === 'hello'; m.text = c0.args.say || t(c0.args.why === 'no_function' && App.user.role === 'superadmin' ? 'ask_cNoHowSuper' : WHY[c0.args.why] || 'ask_cUnclear');   // the Super Admin is not told to ask the Super Admin
+        m.instead = c0.args.instead || ''; m.st = 'done'; return; }
       const facts = []; await ready();
       for (const c of rest) {
         const x = c.no ? {no: c.no} : await DPAsk.run(c.name, c.args); if (!x) continue;

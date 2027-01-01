@@ -40,6 +40,8 @@ for (const [uid, app, W, H] of RUN) {
     say(okPage && (!r.sel || none || (s.ring && s.in && s.tag && s.free)), name, r.btn.join('|'), JSON.stringify(s), r.text);
     if (dir && (process.env.PIC || '').split(',').includes(id)) { await w(500); await p.screenshot({path: `${dir}/${who.replace(' ', '-')}-${id.replace(':', '-')}-${n}.png`}); }
   }
+  { await p.evaluate(() => { window.DPAskCall = async () => ({calls: [{name: 'cannot', args: {why: 'no_function', say: ''}}]}); DPAskUI.open(); }); const x = await p.evaluate(async () => { DPAskUI.talk().length = 0; await DPAskUI.ask('怎样算工人薪水？'); return [DPAskUI.talk()[0].text, document.querySelectorAll('.qa-b [data-how]').length]; });
+    say(x[0] === (uid ? '没有找到相关的功能。你可以换个讲法再问，或者问超级管理员。' : '没有找到相关的功能。你可以换个讲法再问。') && !x[1], who, 'a function that is not there', x); }
   for (const id of NO[uid] || []) say(got[id] === 0, who, 'must not get a button:', id, got[id]);
   for (const id of MUST[uid] || []) say(got[id] > 0, who, 'must get a button:', id, got[id]);
   await p.close();
