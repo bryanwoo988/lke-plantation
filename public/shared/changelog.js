@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.6.8', date: '2027-01-01', items: {
+    'zh-Hans': ["「问我」打字可以换行了，格子跟着字变高。电脑：按 Shift 加 Enter 换行，按 Enter 发出。手机和平板：按键盘的换行键换行，按绿色箭头发出。"],
+    'zh-Hant': ["「問我」打字可以換行了，格子跟著字變高。電腦：按 Shift 加 Enter 換行，按 Enter 發出。手機和平板：按鍵盤的換行鍵換行，按綠色箭頭發出。"],
+    en: ["A question in Ask me anything can now have several lines, and the box grows with it. On a computer, Shift + Enter makes a new line and Enter sends. On a phone or tablet, the return key makes a new line and the green arrow sends."],
+    ms: ["Soalan dalam Tanya saya kini boleh ditulis dalam beberapa baris, dan kotaknya membesar mengikut teks. Pada komputer, Shift + Enter membuat baris baharu dan Enter menghantar. Pada telefon atau tablet, kekunci Enter membuat baris baharu dan anak panah hijau menghantar."],
+  }},
   {v: '1.6.7', date: '2027-01-01', items: {
     'zh-Hans': ["新工作底部那一行，中间写出要派的工作、园地和日期，例如「喷药 · 示范园 A · 1月1日 至 1月6日（6 天）」，不用再往上看。还没选的部分不写；园地超过两个就写「等 12 个园地」。一改就跟着变。"],
     'zh-Hant': ["新工作底部那一行，中間寫出要派的工作、園地和日期，例如「噴藥 · 示範園 A · 1月1日 至 1月6日（6 天）」，不用再往上看。還沒選的部分不寫；園地超過兩個就寫「等 12 個園地」。一改就跟着變。"],

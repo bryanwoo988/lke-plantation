@@ -103,19 +103,30 @@
     if (stay) b.scrollTop = y; else { const u = $$('.qa-u', b).pop(); b.scrollTop = u ? u.offsetTop - b.offsetTop - 12 : 0; }
     foot();
   }
+  // the box is one line high and grows with the question, to about five lines; then it scrolls inside. What stood just above it stays in sight.
+  function grow() {
+    if (!box) return; const i = $('.qa-box textarea', box.el), b = $('.qa-b', box.el), end = b.scrollHeight - b.scrollTop - b.clientHeight < 40, was = i.offsetHeight;
+    i.style.height = ''; i.classList.remove('full'); if (i.value) { const h = Math.max(i.scrollHeight, i.clientHeight); i.classList.toggle('full', h > 130); i.style.height = Math.min(h, 130) + 'px'; }
+    if (end && i.offsetHeight !== was) b.scrollTop = b.scrollHeight;
+  }
+  // a computer: Enter sends, Shift + Enter makes a new line. On a phone or tablet the return key makes a new line and the arrow sends (Bryan 01-01).
+  const desk = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const oneLine = s => String(s || '').replace(/\s*\n\s*/g, ' ');   // the AI gets the question as one line, as before
   function foot() {
-    if (!box) return; const off = navigator.onLine === false, inp = $('.qa-box input', box.el), go = $('.qa-box button', box.el);
+    if (!box) return; const off = navigator.onLine === false, inp = $('.qa-box textarea', box.el), go = $('.qa-box button', box.el);
     inp.placeholder = t(off ? 'ask_offPh' : 'ask_ph'); inp.disabled = off; go.disabled = off || busy || !inp.value.trim(); $('.qa-off', box.el).hidden = !off;
   }
   function open() {
     if (box) return; if (TALK.length && !(TALK[0].at > since())) { TALK = TALK.filter(m => m.at > since()); drop(x => !(x.at > since())); }
     const side = wide(), el = document.createElement(side ? 'aside' : 'dialog'); el.className = side ? 'qa-side' : 'sheet qa'; el.setAttribute('aria-label', t('ask_name'));
     el.innerHTML = `<div class="qa-h">${bot()}<div><b>${esc(t('ask_name'))}</b><small>${esc(t('ask_sub'))}</small></div><button type="button" class="clr" hidden>${esc(t('ask_clear'))}</button><button type="button" data-shut aria-label="${esc(t('close'))}">${icon('x')}</button></div><div class="qa-keep">${icon('clock')}<span>${esc(t('ask_keep'))}</span></div><div class="qa-b" aria-live="polite"></div>
-      <form class="qa-f"><div class="qa-note qa-off" hidden>${icon('cloudOff')}<span>${esc(t('ask_off'))}</span></div><div class="qa-box"><input type="text" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="${esc(t('ask_ph'))}"><button type="submit" aria-label="${esc(t('send'))}">${icon('sendUp')}</button></div><small>${esc(t('ask_check'))}</small></form>`;
+      <form class="qa-f"><div class="qa-note qa-off" hidden>${icon('cloudOff')}<span>${esc(t('ask_off'))}</span></div><div class="qa-box"><textarea rows="1" maxlength="300" autocomplete="off" aria-label="${esc(t('ask_ph'))}"></textarea><button type="submit" aria-label="${esc(t('send'))}">${icon('sendUp')}</button></div><small>${esc(t('ask_check'))}</small></form>`;
     document.body.append(el); box = {el, side}; document.documentElement.classList.toggle('qa-open', side);
-    const inp = $('.qa-box input', el);
-    $('form', el).onsubmit = e => { e.preventDefault(); const q = inp.value.trim(); if (q && !busy && navigator.onLine !== false) { inp.value = ''; ask(q); if (!side) inp.blur(); } };
-    inp.oninput = foot;
+    const inp = $('.qa-box textarea', el), form = $('form', el);
+    form.onsubmit = e => { e.preventDefault(); const q = inp.value.trim().replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n'); if (q && !busy && navigator.onLine !== false) { inp.value = ''; grow(); ask(q); if (!side) inp.blur(); } };
+    inp.oninput = () => { grow(); foot(); };
+    inp.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;   // 229: the Enter that only picks a word (Safari says so after the picking is over)
+      if (e.metaKey || e.ctrlKey || (desk() && !e.shiftKey && !e.altKey)) { e.preventDefault(); if (!e.repeat) form.requestSubmit ? form.requestSubmit() : $('.qa-box button', el).click(); } };
     el.onclick = e => {
       const g = s => e.target.closest(s); let x;
       if (e.target === el && !side) return shut(); if (g('[data-shut]')) return shut(); if (g('.clr')) { if (!busy) DPUI.ask(t('ask_clearD'), {title: t('ask_clearT'), ok: t('ask_clearOk'), danger: true}).then(y => { if (y && !busy) { const uid = mine; TALK = []; shown = PAGE; drop(x => x.uid === uid); draw(); } }); return; }
@@ -132,7 +143,7 @@
   }
   function shut() { const b = box; if (!b) return; box = null; document.documentElement.classList.remove('qa-open'); if (b.vv) { visualViewport.removeEventListener('resize', b.vv); visualViewport.removeEventListener('scroll', b.vv); } if (b.el.open) b.el.close(); b.el.remove(); pill(); }
   addEventListener('keydown', e => { if (e.key === 'Escape' && box && box.side && box.el.contains(document.activeElement)) shut(); });
-  addEventListener('resize', () => { if (box && box.side !== wide()) { shut(); open(); } });
+  addEventListener('resize', () => { if (box && box.side !== wide()) { shut(); open(); } else grow(); });
   async function file(b) {
     const [i, j] = b.dataset.xl.split('.').map(Number), r = TALK[i] && TALK[i].res[j]; if (!r || !r.excel || !mayFile()) return;
     const keep = b.innerHTML; b.disabled = true; b.innerHTML = `<span class="spin sm"></span>${esc(t('x_working'))}`;
@@ -144,9 +155,9 @@
   const WHY = {not_recorded: 'ask_cNone', guess: 'ask_cGuess', read_only: 'ask_cRead', private: 'ask_cPriv', outside: 'ask_cOut', unclear: 'ask_cUnclear', hello: 'ask_cHello'};
   const CHIPS = [...new Set([START, START1].flat().map(x => x[2]).concat(Object.values(FOL).flat(), Object.values(FOL1).flat()))];   // the server knows what these look up
   async function ask(q) {
-    const hist = TALK.filter(m => m.st === 'done' && m.at > Date.now() - 6 * 36e5).slice(-3).map(m => ({q: m.q, a: m.text || '', did: m.did || ''})), m = {q, st: 'wait', res: [], at: Date.now()}, uid = App.user.uid; TALK.push(m); busy = true; draw();
+    const hist = TALK.filter(m => m.st === 'done' && m.at > Date.now() - 6 * 36e5).slice(-3).map(m => ({q: oneLine(m.q), a: m.text || '', did: m.did || ''})), q1 = oneLine(q), m = {q, st: 'wait', res: [], at: Date.now()}, uid = App.user.uid; TALK.push(m); busy = true; draw();
     try {
-      const r = await call({op: 'ask', q, chip: CHIPS.find(k => t(k) === q), lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
+      const r = await call({op: 'ask', q: q1, chip: CHIPS.find(k => t(k) === q), lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
       m.calls = r.calls.map(c => c.name); m.did = r.calls.map(c => c.name + ' ' + JSON.stringify(c.args || {})).join('; ').slice(0, 300);
       const c0 = r.calls.find(c => c.name === 'cannot'), rest = r.calls.filter(c => c.name !== 'cannot');
       if (!rest.length) { m.cannot = true; m.hello = c0.args.why === 'hello'; m.text = c0.args.say || t(WHY[c0.args.why] || 'ask_cUnclear'); m.instead = c0.args.instead || ''; m.st = 'done'; return; }
@@ -157,7 +168,7 @@
       }
       if (!m.res.length) { m.no = m.also || 'perm'; m.text = t('ask_noPerm'); m.st = 'done'; return; }
       m.st = 'done'; m.text = null; if (box && App.user && App.user.uid === uid) draw();
-      try { m.text = (await call({op: 'say', q, lang: DP.lang, facts: facts.length === 1 ? facts[0] : facts})).text || t('ask_below'); } catch (e) { m.text = t('ask_below'); }
+      try { m.text = (await call({op: 'say', q: q1, lang: DP.lang, facts: facts.length === 1 ? facts[0] : facts})).text || t('ask_below'); } catch (e) { m.text = t('ask_below'); }
     } catch (e) {
       const c = e && e.code; m.st = 'err'; console.warn('ask', c || e);
       m.text = t(c === 'limit' ? 'ask_limit' : c === 'noAccess' ? 'ask_noPerm' : c === 'net' ? 'ask_off' : 'ask_err'); m.again = !['limit', 'noAccess'].includes(c);

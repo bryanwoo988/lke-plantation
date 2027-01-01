@@ -25,6 +25,10 @@ await p.evaluate(() => { window.__f = App.feat; App.feat = k => k === 'askMe' ? 
 is('switched off: no button, closed', await p.evaluate(() => [!!document.querySelector('.qa-pill'), !!document.querySelector('.qa-b')]), [false, false]);
 await p.evaluate(() => { App.feat = window.__f; dispatchEvent(new Event('dp-access')); }); await w(200);
 await p.evaluate(() => { window.__f = App.feat; App.feat = k => k === 'askData' ? false : window.__f(k); }); await p.evaluate(() => { if (!document.querySelector('.qa-b')) DPAskUI.open(); else DPAskUI.draw(); }); is('拿资料 off: no download in old answers', await p.evaluate(() => document.querySelectorAll('.qa-dl').length), 0); await p.evaluate(() => { App.feat = window.__f; DPAskUI.draw(); });
+// a question on several lines: shown with its lines, also after reopening; the AI gets one line; <b> stays text
+await p.evaluate(() => { const c = window.DPAskCall; window.DPAskCall = d => { if (d.op === 'ask') window.__q = d.q; return c(d); }; }); const two = '明天会下雨吗？\n\n<b>后天</b>\n呢？'; console.log('     ', JSON.stringify((await put(p, two)).st));
+is('one line for the AI', await p.evaluate(() => window.__q), '明天会下雨吗？ <b>后天</b> 呢？'); await back(p); r = await see(p); is('lines kept after reopening', r.q.slice(-1), [two]); is('four lines high, no tag', await p.evaluate(() => { const u = [...document.querySelectorAll('.qa-u')].pop(), c = getComputedStyle(u); return [Math.round((u.clientHeight - 20) / parseFloat(c.lineHeight)), u.querySelectorAll('b').length]; }), [4, 0]);
+await db(p, "const l=(await get(s.getAll())).filter(x=>x.uid===a[0]).sort((x,y)=>x.at-y.at);await get(s.delete(l.pop().id))", me); await back(p); await see(p);
 // clear: ask, cancel, then all
 const ok = s => p.evaluate(s => { const e = [...document.querySelectorAll(`dialog ${s}`)].pop(); e.click(); }, s);
 await p.evaluate(() => document.querySelector('.qa-h .clr').click()); await shot(p, 'ask'); await ok('[data-no]'); await w(400); is('cancel keeps all', (await see(p)).q.length, 3);
