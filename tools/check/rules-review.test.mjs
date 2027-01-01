@@ -44,7 +44,7 @@ await step('manager given Settings changes a setting', true, () => db('mgrSet').
 await step('manager changes a setting', false, () => db('mgr').doc('settings/app').set({seasonGapDays: 40}, {merge: true}));
 // roles table and custom roles
 await step('manager writes a reading after Measure was turned off for managers', false, () => db('mgr').collection('measurements').add({site: 'DA', values: {}}));
-await step('management writes a reading', true, () => db('mg').collection('measurements').add({site: 'DA', values: {}}));
+await step('management not on the soil list writes a reading', false, () => db('mg').collection('measurements').add({site: 'DA', values: {}, by: 'mg'}));
 await step('worker with a custom role that has Store adds an item', true, () => db('wStock').collection('stockItems').add({name: 'NPK'}));
 await step('plain worker adds an item', false, () => db('w1').collection('stockItems').add({name: 'NPK'}));
 await step('manager whose custom role has Store off adds an item', false, () => db('mgrNoStock').collection('stockItems').add({name: 'NPK'}));
