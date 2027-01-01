@@ -1,0 +1,263 @@
+OK  chromium management phone: one line at first
+OK  chromium management phone: Shift + Enter makes a new line
+OK  chromium management phone: not sent
+OK  chromium management phone: two lines high
+OK  chromium management phone: Enter that picks a word is left alone
+OK  chromium management phone: a real input method: not sent, the word is in
+OK  chromium management phone: return key: a new line
+OK  chromium management phone: sent once, one line for the AI
+OK  chromium management phone: empty and one line again
+OK  chromium management phone: shown with its lines
+OK  chromium management phone: only empty lines: not sent
+OK  chromium management phone: five lines and a bit, scrolls inside, button at the bottom
+OK  chromium management phone: the last answer is still in sight
+OK  chromium management phone: the line being typed is in sight
+OK  chromium management phone: above the keyboard, with the last answer
+OK  chromium management phone: 300 characters at most
+OK  chromium management phone: Ctrl or Command + Enter sends too
+OK  chromium management phone: menu of the camera
+OK  chromium management phone: one taken out
+OK  chromium management phone: the row of photos stays inside
+OK  chromium management phone: sent as one JPEG, made smaller
+OK  chromium management phone: the row is gone, the photo is in the talk
+OK  chromium management phone: kept on this device
+OK  chromium management phone: one line in en
+OK  chromium management phone: one line in ms
+OK  chromium management phone: one line in zh-Hant
+OK  chromium management phone: opened for person_add
+OK  chromium management phone: ring for person_permission
+OK  chromium management phone: ring for role_permissions
+OK  chromium management phone: ring for ask_limit
+OK  chromium management ipad: one line at first
+OK  chromium management ipad: Shift + Enter makes a new line
+OK  chromium management ipad: not sent
+OK  chromium management ipad: two lines high
+OK  chromium management ipad: Enter that picks a word is left alone
+OK  chromium management ipad: a real input method: not sent, the word is in
+OK  chromium management ipad: return key: a new line
+OK  chromium management ipad: sent once, one line for the AI
+OK  chromium management ipad: empty and one line again
+OK  chromium management ipad: shown with its lines
+OK  chromium management ipad: only empty lines: not sent
+OK  chromium management ipad: five lines and a bit, scrolls inside, button at the bottom
+OK  chromium management ipad: the last answer is still in sight
+OK  chromium management ipad: the line being typed is in sight
+OK  chromium management ipad: 300 characters at most
+OK  chromium management ipad: Ctrl or Command + Enter sends too
+OK  chromium management ipad: menu of the camera
+OK  chromium management ipad: one taken out
+OK  chromium management ipad: the row of photos stays inside
+OK  chromium management ipad: sent as one JPEG, made smaller
+OK  chromium management ipad: the row is gone, the photo is in the talk
+OK  chromium management ipad: kept on this device
+OK  chromium management ipad: opened for person_add
+OK  chromium management ipad: ring for person_permission
+OK  chromium management ipad: ring for role_permissions
+OK  chromium management ipad: ring for ask_limit
+OK  chromium management ipadwide: one line at first
+OK  chromium management ipadwide: Shift + Enter makes a new line
+OK  chromium management ipadwide: not sent
+OK  chromium management ipadwide: two lines high
+OK  chromium management ipadwide: Enter that picks a word is left alone
+OK  chromium management ipadwide: a real input method: not sent, the word is in
+OK  chromium management ipadwide: return key: a new line
+OK  chromium management ipadwide: sent once, one line for the AI
+OK  chromium management ipadwide: empty and one line again
+OK  chromium management ipadwide: shown with its lines
+OK  chromium management ipadwide: only empty lines: not sent
+OK  chromium management ipadwide: five lines and a bit, scrolls inside, button at the bottom
+OK  chromium management ipadwide: the last answer is still in sight
+OK  chromium management ipadwide: the line being typed is in sight
+OK  chromium management ipadwide: 300 characters at most
+OK  chromium management ipadwide: Ctrl or Command + Enter sends too
+OK  chromium management ipadwide: menu of the camera
+OK  chromium management ipadwide: one taken out
+OK  chromium management ipadwide: the row of photos stays inside
+OK  chromium management ipadwide: sent as one JPEG, made smaller
+OK  chromium management ipadwide: the row is gone, the photo is in the talk
+OK  chromium management ipadwide: kept on this device
+OK  chromium management ipadwide: opened for person_add
+OK  chromium management ipadwide: ring for person_permission
+OK  chromium management ipadwide: ring for role_permissions
+OK  chromium management ipadwide: ring for ask_limit
+OK  chromium management computer: one line at first
+OK  chromium management computer: Shift + Enter makes a new line
+OK  chromium management computer: not sent
+OK  chromium management computer: two lines high
+OK  chromium management computer: Enter that picks a word is left alone
+OK  chromium management computer: a real input method: not sent, the word is in
+OK  chromium management computer: sent once, one line for the AI
+OK  chromium management computer: empty and one line again
+OK  chromium management computer: shown with its lines
+OK  chromium management computer: Enter on an empty box does nothing
+OK  chromium management computer: only empty lines: not sent
+OK  chromium management computer: five lines and a bit, scrolls inside, button at the bottom
+OK  chromium management computer: the last answer is still in sight
+OK  chromium management computer: the line being typed is in sight
+OK  chromium management computer: 300 characters at most
+OK  chromium management computer: Ctrl or Command + Enter sends too
+OK  chromium management computer: no menu on a computer
+OK  chromium management computer: one taken out
+OK  chromium management computer: the row of photos stays inside
+OK  chromium management computer: sent as one JPEG, made smaller
+OK  chromium management computer: the row is gone, the photo is in the talk
+OK  chromium management computer: kept on this device
+OK  chromium management computer: opened for person_add
+OK  chromium management computer: ring for person_permission
+OK  chromium management computer: ring for role_permissions
+OK  chromium management computer: ring for ask_limit
+OK  chromium management narrow: one line at first
+OK  chromium management narrow: Shift + Enter makes a new line
+OK  chromium management narrow: not sent
+OK  chromium management narrow: two lines high
+OK  chromium management narrow: Enter that picks a word is left alone
+OK  chromium management narrow: a real input method: not sent, the word is in
+OK  chromium management narrow: sent once, one line for the AI
+OK  chromium management narrow: empty and one line again
+OK  chromium management narrow: shown with its lines
+OK  chromium management narrow: Enter on an empty box does nothing
+OK  chromium management narrow: only empty lines: not sent
+OK  chromium management narrow: five lines and a bit, scrolls inside, button at the bottom
+OK  chromium management narrow: the last answer is still in sight
+OK  chromium management narrow: the line being typed is in sight
+OK  chromium management narrow: 300 characters at most
+OK  chromium management narrow: Ctrl or Command + Enter sends too
+OK  chromium management narrow: no menu on a computer
+OK  chromium management narrow: one taken out
+OK  chromium management narrow: the row of photos stays inside
+OK  chromium management narrow: sent as one JPEG, made smaller
+OK  chromium management narrow: the row is gone, the photo is in the talk
+OK  chromium management narrow: kept on this device
+OK  chromium management narrow: opened for person_add
+OK  chromium management narrow: ring for person_permission
+OK  chromium management narrow: ring for role_permissions
+OK  chromium management narrow: ring for ask_limit
+OK  chromium workers phone: one line at first
+OK  chromium workers phone: Shift + Enter makes a new line
+OK  chromium workers phone: not sent
+OK  chromium workers phone: two lines high
+OK  chromium workers phone: Enter that picks a word is left alone
+OK  chromium workers phone: a real input method: not sent, the word is in
+OK  chromium workers phone: return key: a new line
+OK  chromium workers phone: sent once, one line for the AI
+OK  chromium workers phone: empty and one line again
+OK  chromium workers phone: shown with its lines
+OK  chromium workers phone: only empty lines: not sent
+OK  chromium workers phone: five lines and a bit, scrolls inside, button at the bottom
+OK  chromium workers phone: the last answer is still in sight
+OK  chromium workers phone: the line being typed is in sight
+OK  chromium workers phone: above the keyboard, with the last answer
+OK  chromium workers phone: 300 characters at most
+OK  chromium workers phone: Ctrl or Command + Enter sends too
+OK  chromium workers phone: menu of the camera
+OK  chromium workers phone: one taken out
+OK  chromium workers phone: the row of photos stays inside
+OK  chromium workers phone: sent as one JPEG, made smaller
+OK  chromium workers phone: the row is gone, the photo is in the talk
+OK  chromium workers phone: kept on this device
+OK  chromium workers phone: one line in my
+OK  chromium workers phone: one line in km
+OK  chromium workers phone: one line in th
+OK  chromium workers phone: one line in ne
+OK  chromium workers phone: one line in bn
+OK  chromium workers phone: one line in vi
+OK  chromium workers phone: one line in id
+OK  chromium workers phone: ring for my_language
+OK  chromium workers phone: opened for problem_report
+OK  chromium workers ipad: one line at first
+OK  chromium workers ipad: Shift + Enter makes a new line
+OK  chromium workers ipad: not sent
+OK  chromium workers ipad: two lines high
+OK  chromium workers ipad: Enter that picks a word is left alone
+OK  chromium workers ipad: a real input method: not sent, the word is in
+OK  chromium workers ipad: return key: a new line
+OK  chromium workers ipad: sent once, one line for the AI
+OK  chromium workers ipad: empty and one line again
+OK  chromium workers ipad: shown with its lines
+OK  chromium workers ipad: only empty lines: not sent
+OK  chromium workers ipad: five lines and a bit, scrolls inside, button at the bottom
+OK  chromium workers ipad: the last answer is still in sight
+OK  chromium workers ipad: the line being typed is in sight
+OK  chromium workers ipad: 300 characters at most
+OK  chromium workers ipad: Ctrl or Command + Enter sends too
+OK  chromium workers ipad: menu of the camera
+OK  chromium workers ipad: one taken out
+OK  chromium workers ipad: the row of photos stays inside
+OK  chromium workers ipad: sent as one JPEG, made smaller
+OK  chromium workers ipad: the row is gone, the photo is in the talk
+OK  chromium workers ipad: kept on this device
+OK  chromium workers ipad: ring for my_language
+OK  chromium workers ipad: opened for problem_report
+OK  chromium workers ipadwide: one line at first
+OK  chromium workers ipadwide: Shift + Enter makes a new line
+OK  chromium workers ipadwide: not sent
+OK  chromium workers ipadwide: two lines high
+OK  chromium workers ipadwide: Enter that picks a word is left alone
+OK  chromium workers ipadwide: a real input method: not sent, the word is in
+OK  chromium workers ipadwide: return key: a new line
+OK  chromium workers ipadwide: sent once, one line for the AI
+OK  chromium workers ipadwide: empty and one line again
+OK  chromium workers ipadwide: shown with its lines
+OK  chromium workers ipadwide: only empty lines: not sent
+OK  chromium workers ipadwide: five lines and a bit, scrolls inside, button at the bottom
+OK  chromium workers ipadwide: the last answer is still in sight
+OK  chromium workers ipadwide: the line being typed is in sight
+OK  chromium workers ipadwide: 300 characters at most
+OK  chromium workers ipadwide: Ctrl or Command + Enter sends too
+OK  chromium workers ipadwide: menu of the camera
+OK  chromium workers ipadwide: one taken out
+OK  chromium workers ipadwide: the row of photos stays inside
+OK  chromium workers ipadwide: sent as one JPEG, made smaller
+OK  chromium workers ipadwide: the row is gone, the photo is in the talk
+OK  chromium workers ipadwide: kept on this device
+OK  chromium workers ipadwide: ring for my_language
+OK  chromium workers ipadwide: opened for problem_report
+OK  chromium workers computer: one line at first
+OK  chromium workers computer: Shift + Enter makes a new line
+OK  chromium workers computer: not sent
+OK  chromium workers computer: two lines high
+OK  chromium workers computer: Enter that picks a word is left alone
+OK  chromium workers computer: a real input method: not sent, the word is in
+OK  chromium workers computer: sent once, one line for the AI
+OK  chromium workers computer: empty and one line again
+OK  chromium workers computer: shown with its lines
+OK  chromium workers computer: Enter on an empty box does nothing
+OK  chromium workers computer: only empty lines: not sent
+OK  chromium workers computer: five lines and a bit, scrolls inside, button at the bottom
+OK  chromium workers computer: the last answer is still in sight
+OK  chromium workers computer: the line being typed is in sight
+OK  chromium workers computer: 300 characters at most
+OK  chromium workers computer: Ctrl or Command + Enter sends too
+OK  chromium workers computer: no menu on a computer
+OK  chromium workers computer: one taken out
+OK  chromium workers computer: the row of photos stays inside
+OK  chromium workers computer: sent as one JPEG, made smaller
+OK  chromium workers computer: the row is gone, the photo is in the talk
+OK  chromium workers computer: kept on this device
+OK  chromium workers computer: ring for my_language
+OK  chromium workers computer: opened for problem_report
+OK  chromium workers narrow: one line at first
+OK  chromium workers narrow: Shift + Enter makes a new line
+OK  chromium workers narrow: not sent
+OK  chromium workers narrow: two lines high
+OK  chromium workers narrow: Enter that picks a word is left alone
+OK  chromium workers narrow: a real input method: not sent, the word is in
+OK  chromium workers narrow: sent once, one line for the AI
+OK  chromium workers narrow: empty and one line again
+OK  chromium workers narrow: shown with its lines
+OK  chromium workers narrow: Enter on an empty box does nothing
+OK  chromium workers narrow: only empty lines: not sent
+OK  chromium workers narrow: five lines and a bit, scrolls inside, button at the bottom
+OK  chromium workers narrow: the last answer is still in sight
+OK  chromium workers narrow: the line being typed is in sight
+OK  chromium workers narrow: 300 characters at most
+OK  chromium workers narrow: Ctrl or Command + Enter sends too
+OK  chromium workers narrow: no menu on a computer
+OK  chromium workers narrow: one taken out
+OK  chromium workers narrow: the row of photos stays inside
+OK  chromium workers narrow: sent as one JPEG, made smaller
+OK  chromium workers narrow: the row is gone, the photo is in the talk
+OK  chromium workers narrow: kept on this device
+OK  chromium workers narrow: ring for my_language
+OK  chromium workers narrow: opened for problem_report
+ask box ok

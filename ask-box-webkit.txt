@@ -1,0 +1,253 @@
+OK  webkit management phone: one line at first
+OK  webkit management phone: Shift + Enter makes a new line
+OK  webkit management phone: not sent
+OK  webkit management phone: two lines high
+OK  webkit management phone: Enter that picks a word is left alone
+OK  webkit management phone: return key: a new line
+OK  webkit management phone: sent once, one line for the AI
+OK  webkit management phone: empty and one line again
+OK  webkit management phone: shown with its lines
+OK  webkit management phone: only empty lines: not sent
+OK  webkit management phone: five lines and a bit, scrolls inside, button at the bottom
+OK  webkit management phone: the last answer is still in sight
+OK  webkit management phone: the line being typed is in sight
+OK  webkit management phone: above the keyboard, with the last answer
+OK  webkit management phone: 300 characters at most
+OK  webkit management phone: Ctrl or Command + Enter sends too
+OK  webkit management phone: menu of the camera
+OK  webkit management phone: one taken out
+OK  webkit management phone: the row of photos stays inside
+OK  webkit management phone: sent as one JPEG, made smaller
+OK  webkit management phone: the row is gone, the photo is in the talk
+OK  webkit management phone: kept on this device
+OK  webkit management phone: one line in en
+OK  webkit management phone: one line in ms
+OK  webkit management phone: one line in zh-Hant
+OK  webkit management phone: opened for person_add
+OK  webkit management phone: ring for person_permission
+OK  webkit management phone: ring for role_permissions
+OK  webkit management phone: ring for ask_limit
+OK  webkit management ipad: one line at first
+OK  webkit management ipad: Shift + Enter makes a new line
+OK  webkit management ipad: not sent
+OK  webkit management ipad: two lines high
+OK  webkit management ipad: Enter that picks a word is left alone
+OK  webkit management ipad: return key: a new line
+OK  webkit management ipad: sent once, one line for the AI
+OK  webkit management ipad: empty and one line again
+OK  webkit management ipad: shown with its lines
+OK  webkit management ipad: only empty lines: not sent
+OK  webkit management ipad: five lines and a bit, scrolls inside, button at the bottom
+OK  webkit management ipad: the last answer is still in sight
+OK  webkit management ipad: the line being typed is in sight
+OK  webkit management ipad: 300 characters at most
+OK  webkit management ipad: Ctrl or Command + Enter sends too
+OK  webkit management ipad: menu of the camera
+OK  webkit management ipad: one taken out
+OK  webkit management ipad: the row of photos stays inside
+OK  webkit management ipad: sent as one JPEG, made smaller
+OK  webkit management ipad: the row is gone, the photo is in the talk
+OK  webkit management ipad: kept on this device
+OK  webkit management ipad: opened for person_add
+OK  webkit management ipad: ring for person_permission
+OK  webkit management ipad: ring for role_permissions
+OK  webkit management ipad: ring for ask_limit
+OK  webkit management ipadwide: one line at first
+OK  webkit management ipadwide: Shift + Enter makes a new line
+OK  webkit management ipadwide: not sent
+OK  webkit management ipadwide: two lines high
+OK  webkit management ipadwide: Enter that picks a word is left alone
+OK  webkit management ipadwide: return key: a new line
+OK  webkit management ipadwide: sent once, one line for the AI
+OK  webkit management ipadwide: empty and one line again
+OK  webkit management ipadwide: shown with its lines
+OK  webkit management ipadwide: only empty lines: not sent
+OK  webkit management ipadwide: five lines and a bit, scrolls inside, button at the bottom
+OK  webkit management ipadwide: the last answer is still in sight
+OK  webkit management ipadwide: the line being typed is in sight
+OK  webkit management ipadwide: 300 characters at most
+OK  webkit management ipadwide: Ctrl or Command + Enter sends too
+OK  webkit management ipadwide: menu of the camera
+OK  webkit management ipadwide: one taken out
+OK  webkit management ipadwide: the row of photos stays inside
+OK  webkit management ipadwide: sent as one JPEG, made smaller
+OK  webkit management ipadwide: the row is gone, the photo is in the talk
+OK  webkit management ipadwide: kept on this device
+OK  webkit management ipadwide: opened for person_add
+OK  webkit management ipadwide: ring for person_permission
+OK  webkit management ipadwide: ring for role_permissions
+OK  webkit management ipadwide: ring for ask_limit
+OK  webkit management computer: one line at first
+OK  webkit management computer: Shift + Enter makes a new line
+OK  webkit management computer: not sent
+OK  webkit management computer: two lines high
+OK  webkit management computer: Enter that picks a word is left alone
+OK  webkit management computer: sent once, one line for the AI
+OK  webkit management computer: empty and one line again
+OK  webkit management computer: shown with its lines
+OK  webkit management computer: Enter on an empty box does nothing
+OK  webkit management computer: only empty lines: not sent
+OK  webkit management computer: five lines and a bit, scrolls inside, button at the bottom
+OK  webkit management computer: the last answer is still in sight
+OK  webkit management computer: the line being typed is in sight
+OK  webkit management computer: 300 characters at most
+OK  webkit management computer: Ctrl or Command + Enter sends too
+OK  webkit management computer: no menu on a computer
+OK  webkit management computer: one taken out
+OK  webkit management computer: the row of photos stays inside
+OK  webkit management computer: sent as one JPEG, made smaller
+OK  webkit management computer: the row is gone, the photo is in the talk
+OK  webkit management computer: kept on this device
+OK  webkit management computer: opened for person_add
+OK  webkit management computer: ring for person_permission
+OK  webkit management computer: ring for role_permissions
+OK  webkit management computer: ring for ask_limit
+OK  webkit management narrow: one line at first
+OK  webkit management narrow: Shift + Enter makes a new line
+OK  webkit management narrow: not sent
+OK  webkit management narrow: two lines high
+OK  webkit management narrow: Enter that picks a word is left alone
+OK  webkit management narrow: sent once, one line for the AI
+OK  webkit management narrow: empty and one line again
+OK  webkit management narrow: shown with its lines
+OK  webkit management narrow: Enter on an empty box does nothing
+OK  webkit management narrow: only empty lines: not sent
+OK  webkit management narrow: five lines and a bit, scrolls inside, button at the bottom
+OK  webkit management narrow: the last answer is still in sight
+OK  webkit management narrow: the line being typed is in sight
+OK  webkit management narrow: 300 characters at most
+OK  webkit management narrow: Ctrl or Command + Enter sends too
+OK  webkit management narrow: no menu on a computer
+OK  webkit management narrow: one taken out
+OK  webkit management narrow: the row of photos stays inside
+OK  webkit management narrow: sent as one JPEG, made smaller
+OK  webkit management narrow: the row is gone, the photo is in the talk
+OK  webkit management narrow: kept on this device
+OK  webkit management narrow: opened for person_add
+OK  webkit management narrow: ring for person_permission
+OK  webkit management narrow: ring for role_permissions
+OK  webkit management narrow: ring for ask_limit
+OK  webkit workers phone: one line at first
+OK  webkit workers phone: Shift + Enter makes a new line
+OK  webkit workers phone: not sent
+OK  webkit workers phone: two lines high
+OK  webkit workers phone: Enter that picks a word is left alone
+OK  webkit workers phone: return key: a new line
+OK  webkit workers phone: sent once, one line for the AI
+OK  webkit workers phone: empty and one line again
+OK  webkit workers phone: shown with its lines
+OK  webkit workers phone: only empty lines: not sent
+OK  webkit workers phone: five lines and a bit, scrolls inside, button at the bottom
+OK  webkit workers phone: the last answer is still in sight
+OK  webkit workers phone: the line being typed is in sight
+OK  webkit workers phone: above the keyboard, with the last answer
+OK  webkit workers phone: 300 characters at most
+OK  webkit workers phone: Ctrl or Command + Enter sends too
+OK  webkit workers phone: menu of the camera
+OK  webkit workers phone: one taken out
+OK  webkit workers phone: the row of photos stays inside
+OK  webkit workers phone: sent as one JPEG, made smaller
+OK  webkit workers phone: the row is gone, the photo is in the talk
+OK  webkit workers phone: kept on this device
+OK  webkit workers phone: one line in my
+OK  webkit workers phone: one line in km
+OK  webkit workers phone: one line in th
+OK  webkit workers phone: one line in ne
+OK  webkit workers phone: one line in bn
+OK  webkit workers phone: one line in vi
+OK  webkit workers phone: one line in id
+OK  webkit workers phone: ring for my_language
+OK  webkit workers phone: opened for problem_report
+OK  webkit workers ipad: one line at first
+OK  webkit workers ipad: Shift + Enter makes a new line
+OK  webkit workers ipad: not sent
+OK  webkit workers ipad: two lines high
+OK  webkit workers ipad: Enter that picks a word is left alone
+OK  webkit workers ipad: return key: a new line
+OK  webkit workers ipad: sent once, one line for the AI
+OK  webkit workers ipad: empty and one line again
+OK  webkit workers ipad: shown with its lines
+OK  webkit workers ipad: only empty lines: not sent
+OK  webkit workers ipad: five lines and a bit, scrolls inside, button at the bottom
+OK  webkit workers ipad: the last answer is still in sight
+OK  webkit workers ipad: the line being typed is in sight
+OK  webkit workers ipad: 300 characters at most
+OK  webkit workers ipad: Ctrl or Command + Enter sends too
+OK  webkit workers ipad: menu of the camera
+OK  webkit workers ipad: one taken out
+OK  webkit workers ipad: the row of photos stays inside
+OK  webkit workers ipad: sent as one JPEG, made smaller
+OK  webkit workers ipad: the row is gone, the photo is in the talk
+OK  webkit workers ipad: kept on this device
+OK  webkit workers ipad: ring for my_language
+OK  webkit workers ipad: opened for problem_report
+OK  webkit workers ipadwide: one line at first
+OK  webkit workers ipadwide: Shift + Enter makes a new line
+OK  webkit workers ipadwide: not sent
+OK  webkit workers ipadwide: two lines high
+OK  webkit workers ipadwide: Enter that picks a word is left alone
+OK  webkit workers ipadwide: return key: a new line
+OK  webkit workers ipadwide: sent once, one line for the AI
+OK  webkit workers ipadwide: empty and one line again
+OK  webkit workers ipadwide: shown with its lines
+OK  webkit workers ipadwide: only empty lines: not sent
+OK  webkit workers ipadwide: five lines and a bit, scrolls inside, button at the bottom
+OK  webkit workers ipadwide: the last answer is still in sight
+OK  webkit workers ipadwide: the line being typed is in sight
+OK  webkit workers ipadwide: 300 characters at most
+OK  webkit workers ipadwide: Ctrl or Command + Enter sends too
+OK  webkit workers ipadwide: menu of the camera
+OK  webkit workers ipadwide: one taken out
+OK  webkit workers ipadwide: the row of photos stays inside
+OK  webkit workers ipadwide: sent as one JPEG, made smaller
+OK  webkit workers ipadwide: the row is gone, the photo is in the talk
+OK  webkit workers ipadwide: kept on this device
+OK  webkit workers ipadwide: ring for my_language
+OK  webkit workers ipadwide: opened for problem_report
+OK  webkit workers computer: one line at first
+OK  webkit workers computer: Shift + Enter makes a new line
+OK  webkit workers computer: not sent
+OK  webkit workers computer: two lines high
+OK  webkit workers computer: Enter that picks a word is left alone
+OK  webkit workers computer: sent once, one line for the AI
+OK  webkit workers computer: empty and one line again
+OK  webkit workers computer: shown with its lines
+OK  webkit workers computer: Enter on an empty box does nothing
+OK  webkit workers computer: only empty lines: not sent
+OK  webkit workers computer: five lines and a bit, scrolls inside, button at the bottom
+OK  webkit workers computer: the last answer is still in sight
+OK  webkit workers computer: the line being typed is in sight
+OK  webkit workers computer: 300 characters at most
+OK  webkit workers computer: Ctrl or Command + Enter sends too
+OK  webkit workers computer: no menu on a computer
+OK  webkit workers computer: one taken out
+OK  webkit workers computer: the row of photos stays inside
+OK  webkit workers computer: sent as one JPEG, made smaller
+OK  webkit workers computer: the row is gone, the photo is in the talk
+OK  webkit workers computer: kept on this device
+OK  webkit workers computer: ring for my_language
+OK  webkit workers computer: opened for problem_report
+OK  webkit workers narrow: one line at first
+OK  webkit workers narrow: Shift + Enter makes a new line
+OK  webkit workers narrow: not sent
+OK  webkit workers narrow: two lines high
+OK  webkit workers narrow: Enter that picks a word is left alone
+OK  webkit workers narrow: sent once, one line for the AI
+OK  webkit workers narrow: empty and one line again
+OK  webkit workers narrow: shown with its lines
+OK  webkit workers narrow: Enter on an empty box does nothing
+OK  webkit workers narrow: only empty lines: not sent
+OK  webkit workers narrow: five lines and a bit, scrolls inside, button at the bottom
+OK  webkit workers narrow: the last answer is still in sight
+OK  webkit workers narrow: the line being typed is in sight
+OK  webkit workers narrow: 300 characters at most
+OK  webkit workers narrow: Ctrl or Command + Enter sends too
+OK  webkit workers narrow: no menu on a computer
+OK  webkit workers narrow: one taken out
+OK  webkit workers narrow: the row of photos stays inside
+OK  webkit workers narrow: sent as one JPEG, made smaller
+OK  webkit workers narrow: the row is gone, the photo is in the talk
+OK  webkit workers narrow: kept on this device
+OK  webkit workers narrow: ring for my_language
+OK  webkit workers narrow: opened for problem_report
+ask box ok
