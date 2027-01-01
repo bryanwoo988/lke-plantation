@@ -1,0 +1,9 @@
+matRounds	दिनमा कति पटक
+matRoundsOne	दिनमा एक पटक प्रयोग हुन्छ। एउटै मिश्रण दुई पटक प्रयोग भए + थिच्नुहोस्।
+matRoundsHint	तलको मात्रा एक पटकको हो।
+matRoundsTotal	सबै दिनको जम्मा मात्रा पटकले गुणा हुँदैन।
+matUseRound	एक पटकमा
+matLineRound	प्रति पटक {q} {u} × {r} पटक = दिनमा {s} {u}
+matLineRoundDays	प्रति पटक {q} {u} × {r} पटक × {d} दिन = {s} {u}
+matEach_round	प्रति पटकको मात्रा, दिनमा {r} पटक
+matWas	(पहिले {a} {u})

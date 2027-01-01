@@ -1,0 +1,9 @@
+matRounds	ជុំក្នុងមួយថ្ងៃ
+matRoundsOne	ប្រើម្ដងក្នុងមួយថ្ងៃ។ បើរូបមន្តដដែលប្រើពីរដង សូមចុច +
+matRoundsHint	បរិមាណខាងក្រោមគឺសម្រាប់មួយជុំ។
+matRoundsTotal	សរុបគ្រប់ថ្ងៃ មិនគុណនឹងចំនួនជុំទេ។
+matUseRound	មួយជុំ
+matLineRound	មួយជុំ {q} {u} × {r} ជុំ = មួយថ្ងៃ {s} {u}
+matLineRoundDays	មួយជុំ {q} {u} × {r} ជុំ × {d} ថ្ងៃ = {s} {u}
+matEach_round	បរិមាណមួយជុំ {r} ជុំក្នុងមួយថ្ងៃ
+matWas	(ពីមុន {a} {u})

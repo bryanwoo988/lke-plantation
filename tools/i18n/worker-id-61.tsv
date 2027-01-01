@@ -1,0 +1,9 @@
+matRounds	Putaran sehari
+matRoundsOne	Dipakai sekali sehari. Tekan + jika resep yang sama dipakai dua kali.
+matRoundsHint	Jumlah di bawah untuk satu putaran.
+matRoundsTotal	Jumlah semua hari tidak dikalikan putaran.
+matUseRound	Seputaran
+matLineRound	{q} {u} seputaran × {r} putaran = {s} {u} sehari
+matLineRoundDays	{q} {u} seputaran × {r} putaran × {d} hari = {s} {u}
+matEach_round	jumlah seputaran, {r} putaran sehari
+matWas	(sebelumnya {a} {u})

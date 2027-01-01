@@ -1,0 +1,9 @@
+matRounds	Số lượt mỗi ngày
+matRoundsOne	Dùng một lần mỗi ngày. Bấm + nếu cùng công thức dùng hai lần.
+matRoundsHint	Lượng bên dưới là cho một lượt.
+matRoundsTotal	Tổng cho tất cả các ngày không nhân với số lượt.
+matUseRound	Mỗi lượt
+matLineRound	{q} {u} mỗi lượt × {r} lượt = {s} {u} mỗi ngày
+matLineRoundDays	{q} {u} mỗi lượt × {r} lượt × {d} ngày = {s} {u}
+matEach_round	lượng mỗi lượt, {r} lượt mỗi ngày
+matWas	(trước là {a} {u})

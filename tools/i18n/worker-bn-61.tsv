@@ -1,0 +1,9 @@
+matRounds	দিনে কত বার
+matRoundsOne	দিনে একবার ব্যবহার হয়। একই মিশ্রণ দুবার ব্যবহার হলে + চাপুন।
+matRoundsHint	নিচের পরিমাণ এক বারের।
+matRoundsTotal	সব দিনের মোট পরিমাণ বার দিয়ে গুণ হয় না।
+matUseRound	এক বারে
+matLineRound	প্রতি বার {q} {u} × {r} বার = দিনে {s} {u}
+matLineRoundDays	প্রতি বার {q} {u} × {r} বার × {d} দিন = {s} {u}
+matEach_round	প্রতি বারের পরিমাণ, দিনে {r} বার
+matWas	(আগে {a} {u})

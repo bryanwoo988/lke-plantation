@@ -1,0 +1,9 @@
+matRounds	รอบต่อวัน
+matRoundsOne	ใช้วันละครั้ง ถ้าสูตรเดียวกันใช้สองครั้ง ให้กด +
+matRoundsHint	ปริมาณด้านล่างคือของหนึ่งรอบ
+matRoundsTotal	ยอดรวมทุกวันไม่คูณด้วยจำนวนรอบ
+matUseRound	ต่อรอบ
+matLineRound	รอบละ {q} {u} × {r} รอบ = วันละ {s} {u}
+matLineRoundDays	รอบละ {q} {u} × {r} รอบ × {d} วัน = {s} {u}
+matEach_round	ปริมาณต่อรอบ วันละ {r} รอบ
+matWas	(เดิม {a} {u})

@@ -1,0 +1,9 @@
+matRounds	Rounds a day	一天几轮	Pusingan sehari
+matRoundsOne	Used once a day. Press + if the same recipe is used twice.	一天用一次。同一个配方一天用两次，就按 +	Digunakan sekali sehari. Tekan + jika resipi yang sama digunakan dua kali.
+matRoundsHint	The amount below is for one round.	下面的量是一轮的量	Jumlah di bawah ialah untuk satu pusingan.
+matRoundsTotal	A total for all days is not multiplied by the rounds.	整段总量不会乘轮数	Jumlah semua hari tidak didarab dengan pusingan.
+matUseRound	Per round	一轮用	Sepusingan
+matLineRound	{q} {u} a round × {r} rounds = {s} {u} a day	每轮 {q} {u} × {r} 轮 = 一天 {s} {u}	{q} {u} sepusingan × {r} pusingan = {s} {u} sehari
+matLineRoundDays	{q} {u} a round × {r} rounds × {d} days = {s} {u}	每轮 {q} {u} × {r} 轮 × {d} 天 = {s} {u}	{q} {u} sepusingan × {r} pusingan × {d} hari = {s} {u}
+matEach_round	amount per round, {r} rounds a day	每轮的量，一天 {r} 轮	jumlah sepusingan, {r} pusingan sehari
+matWas	(was {a} {u})	（原本 {a} {u}）	(dahulu {a} {u})
