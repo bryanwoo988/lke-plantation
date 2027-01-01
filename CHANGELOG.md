@@ -1,5 +1,8 @@
 # 更新记录
 
+## 1.7.3 — 2027-01-01
+- 土壤记录窗口：照片框放回窗口内容里（对齐），没有更改权限时备注也锁住；自己消息上的「已保留」颜色看得清楚。
+
 ## 1.7.2 — 2027-01-01
 - 土壤记录的照片和视频（Bryan 01-01 通话，「跟那个雨量的一样」，视频「十秒以内」）：rain.js mediaPick 变成共用（col、秒数），ops.js readingSheet 新记录用它（measurements，10 秒），打开旧记录显示 PC.photos 和视频；列表日期旁小图标。
 - 权限：登录标记 soil（functions/rainclaims.js 从 access/soil + soilEdit，index.js 名单触发），storage.rules soilOn() 管 measurements 的照片和视频；app-base rainMark 两个标记一起看。firestore.rules：自己填的记录，照片和视频的网址之后补上（不加不减）。

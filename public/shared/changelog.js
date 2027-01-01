@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.7.3', date: '2027-01-01', items: {
+    'zh-Hans': ["土壤记录窗口里，「照片或视频」的框现在跟上面的格子对齐；没有更改权限的人，备注也不能改。自己发的视频，「已保留」几个字更清楚。"],
+    'zh-Hant': ["土壤記錄窗口裡，「照片或視頻」的框現在跟上面的格子對齊；沒有更改權限的人，備註也不能改。自己發的視頻，「已保留」幾個字更清楚。"],
+    en: ["In the soil reading window, the Photo or video box now lines up with the fields above it, and people without Change cannot change the note either. On your own videos, Kept is easier to read."],
+    ms: ["Dalam tetingkap bacaan tanah, kotak Gambar atau video kini sejajar dengan ruangan di atasnya, dan orang tanpa Ubah juga tidak boleh mengubah catatan. Pada video anda sendiri, Disimpan lebih mudah dibaca."],
+  }},
   {v: '1.7.2', date: '2027-01-01', items: {
     'zh-Hans': ["填土壤记录时可以拍照和拍视频，跟填雨量一样：照片最多 5 张，视频一个，最长 10 秒。不放也可以。打开那次记录就看得到；列表里有照片或视频的那次，日期旁边有个小图标。", "只有在设定 > 土壤记录开了的人，才能放照片和视频，服务器也会挡。以前的记录和导入的记录不变。", "填雨量的视频也改成最长 10 秒（原本 15 秒）。已经存好的视频不变，照样可以看。", "工作对话和私聊最上面多了一行：聊天里的视频满 90 天会自动删除，这是超级管理员的设定。", "聊天的视频可以「保留」：长按视频，按「保留」，满 90 天也不会删除，视频下面写「已保留」。发视频的人、经理、管理层和超级管理员可以保留；取消保留只有经理以上可以，已经满 90 天的会先问你，因为取消后当晚就删除。私聊只有那两个人可以按。照片和语音一直都留着，没有变。", "被删除的视频现在写「视频已满 90 天，系统按超级管理员的设定自动删除」。"],
     'zh-Hant': ["填土壤記錄時可以拍照和拍視頻，跟填雨量一樣：照片最多 5 張，視頻一個，最長 10 秒。不放也可以。打開那次記錄就看得到；列表裡有照片或視頻的那次，日期旁邊有個小圖標。", "只有在設定 > 土壤記錄開了的人，才能放照片和視頻，服務器也會擋。以前的記錄和導入的記錄不變。", "填雨量的視頻也改成最長 10 秒（原本 15 秒）。已經存好的視頻不變，照樣可以看。", "工作對話和私聊最上面多了一行：聊天裡的視頻滿 90 天會自動刪除，這是超級管理員的設定。", "聊天的視頻可以「保留」：長按視頻，按「保留」，滿 90 天也不會刪除，視頻下面寫「已保留」。發視頻的人、經理、管理層和超級管理員可以保留；取消保留只有經理以上可以，已經滿 90 天的會先問你，因爲取消後當晚就刪除。私聊只有那兩個人可以按。照片和語音一直都留着，沒有變。", "被刪除的視頻現在寫「視頻已滿 90 天，系統按超級管理員的設定自動刪除」。"],
