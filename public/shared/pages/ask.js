@@ -137,7 +137,7 @@
     };
     if (!side) {
       el.addEventListener('close', () => { if (box && box.el === el) shut(); }); el.tabIndex = -1; el.showModal(); el.focus();
-      const vv = window.visualViewport; if (vv) { box.vv = () => { const kb = innerHeight - vv.height - vv.offsetTop; const b = $('.qa-b', el), end = b.scrollHeight - b.scrollTop - b.clientHeight < 40; el.style.setProperty('--kb', (kb > 80 ? Math.round(kb) : 0) + 'px'); if (end) b.scrollTop = b.scrollHeight; };   // the keyboard came up: what stood just above the box stays in sight vv.addEventListener('resize', box.vv); vv.addEventListener('scroll', box.vv); }
+      const vv = window.visualViewport; if (vv) { box.vv = () => { const kb = innerHeight - vv.height - vv.offsetTop; /* the keyboard came up: what stood just above the box stays in sight */ const b = $('.qa-b', el), end = b.scrollHeight - b.scrollTop - b.clientHeight < 40; el.style.setProperty('--kb', (kb > 80 ? Math.round(kb) : 0) + 'px'); if (end) b.scrollTop = b.scrollHeight; }; vv.addEventListener('resize', box.vv); vv.addEventListener('scroll', box.vv); }
     } else setTimeout(() => inp.focus(), 60);
     draw(); pill();
   }
