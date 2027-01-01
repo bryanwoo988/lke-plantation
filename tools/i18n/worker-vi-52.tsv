@@ -8,3 +8,6 @@ ms_seeBlocks	Xem các lô của:
 ms_bandIs	Dải xanh nhạt là khoảng bình thường {r}.
 ms_barFrom	Các thanh bắt đầu từ {v}, không phải từ 0.
 ms_monthAvgTag	Trung bình của tháng đó
+ms_addSite	Thêm một vườn
+ms_pickSite	Chọn một vườn
+ms_removeSite	Bỏ vườn này

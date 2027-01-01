@@ -8,3 +8,6 @@ ms_seeBlocks	ব্লক দেখুন:
 ms_bandIs	হালকা সবুজ অংশটি স্বাভাবিক সীমা {r}।
 ms_barFrom	দণ্ডগুলি 0 থেকে নয়, {v} থেকে শুরু হয়।
 ms_monthAvgTag	সেই মাসের গড়
+ms_addSite	আরেকটি বাগান যোগ করুন
+ms_pickSite	একটি বাগান বেছে নিন
+ms_removeSite	এই বাগানটি বাদ দিন

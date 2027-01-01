@@ -2352,7 +2352,15 @@ dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!i
 
 /* 土壤 page, 比较园地 (Bryan 01-01): one bar per garden (latest readings), or lines per month */
 .ms-mode{margin:0 0 12px}.ms-mode button{display:inline-flex;align-items:center;gap:6px}
-.ms-sites{margin:0 0 12px}
+.ms-sites{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ms-slot{display:inline-flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:3px 4px;max-width:100%}
+.ms-pick{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 10px 0 12px;font-weight:700;font-size:14.5px;color:var(--ink);max-width:min(280px,66vw)}
+.ms-pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ms-pick.empty span{color:var(--ink-3)}.ms-pick svg{width:16px;height:16px;color:var(--ink-3);flex:none}
+.ms-slot.picked{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.ms-rm svg{width:16px;height:16px}
+.ms-addsite{min-height:48px}
+.ms-items{flex:1 1 100%;order:2}
+.ms-tools .ms-items .chip{max-width:100%;white-space:normal;text-align:left}
 .ms-cmp{padding:16px}
 .ms-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .ms-tools .seg button{display:inline-flex;align-items:center;gap:6px}

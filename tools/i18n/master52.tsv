@@ -8,3 +8,6 @@ ms_seeBlocks	See the blocks of:	看每个区块：	Lihat blok bagi:
 ms_bandIs	The light green band is the normal range {r}.	浅绿色是正常范围 {r}	Jalur hijau muda ialah julat normal {r}.
 ms_barFrom	The bars start at {v}, not at 0.	横条从 {v} 开始画，不是从 0 开始	Bar bermula dari {v}, bukan dari 0.
 ms_monthAvgTag	Average for that month	当月的平均	Purata bulan itu
+ms_addSite	Add a garden	加一个园地	Tambah satu tapak
+ms_pickSite	Choose a garden	选一个园地	Pilih satu tapak
+ms_removeSite	Take this garden out	拿掉这个园地	Keluarkan tapak ini

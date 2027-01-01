@@ -25,34 +25,77 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
   p.on('pageerror', e => { bad++; rep.push(`BAD ${tag} page error ${e.message}`); });
   try {
     await login(p, 'management'); await twelve(p); await sleep(1000);
-    await p.evaluate(() => App.go('measure')); await sleep(1800);
-    let s = await state(p);
-    chk(s.title === '土壤' && s.bars === 12 && s.none === 7, `${tag} all 12 gardens as bars, 7 without readings say so`, JSON.stringify(s));
+    await p.evaluate(() => { localStorage.removeItem('dp.soilCmp'); App.go('measure'); }); await sleep(1800);
+    const pk = () => p.evaluate(() => ({slots: [...document.querySelectorAll('[data-slot]')].map(x => x.textContent.trim()), add: !!document.querySelector('[data-addsite]'), chips: document.querySelectorAll('[data-ms]').length}));
+    const pickIn = async (slot, id) => { await p.$eval(`[data-slot="${slot}"]`, e => e.click()); await sleep(400); await p.$eval(`.menu [data-id="${id}"]`, e => e.click()); await sleep(900); };
+    // 0. nothing added yet: one list that says 全部园地, all gardens as bars
+    let s = await state(p), k = await pk();
+    chk(s.title === '土壤' && s.bars === 12 && s.none === 7 && k.slots.join('|') === '全部园地' && !k.add && !k.chips, `${tag} nothing added yet: one list says 全部园地, all 12 gardens as bars, 7 without readings say so`, JSON.stringify({s, k}));
     if (name === 'computer') chk(s.menu.join('|').includes('天气|土壤'), `${tag} menu: 土壤 right under 天气`, s.menu.join('|'));
     const tr = await p.evaluate(() => { const r = [...document.querySelectorAll('.mb-track')].map(x => x.getBoundingClientRect()); const bd = [...document.querySelectorAll('.mb-band')].map(x => Math.round(x.getBoundingClientRect().left));
       return {l: new Set(r.map(x => Math.round(x.left))).size, w: new Set(r.map(x => Math.round(x.width))).size, band: new Set(bd).size, scale: (document.querySelector('.ms-scale') || {}).textContent || ''}; });
-    chk(tr.l === 1 && tr.w === 1 && tr.band <= 1, `${tag} every bar row has the same track and band place`, JSON.stringify(tr));
-    chk(/正常范围/.test(tr.scale) && /不是从 0/.test(tr.scale), `${tag} line above the bars says what the band is and where bars start`, tr.scale);
-    await p.screenshot({path: pic('1-bars-all')});
-    if (name !== 'computer') await p.screenshot({path: pic('1-bars-all-full'), fullPage: true});
-    // three gardens as lines
-    await p.evaluate(() => { for (const id of ['DA', 'DB', 'DC']) { const c = document.querySelector(`[data-ms="${id}"]`); if (c) c.click(); } }); await sleep(500);
+    chk(tr.l === 1 && tr.w === 1 && tr.band <= 1 && /正常范围/.test(tr.scale) && /不是从 0/.test(tr.scale), `${tag} every bar row has the same track; the line says what the band is and where bars start`, JSON.stringify(tr));
+    await p.screenshot({path: pic('0-nothing-added')});
+    // 1. the list open: 全部园地 first, then the gardens in the dragged order
+    await p.$eval('[data-slot="0"]', e => e.click()); await sleep(500);
+    const mn = await p.evaluate(() => [...document.querySelectorAll('.menu [data-id]')].map(x => x.textContent.trim()));
+    chk(mn.length === 13 && mn[0] === '全部园地', `${tag} list open: 全部园地 then 12 gardens`, mn.slice(0, 4).join('|'));
+    await p.screenshot({path: pic('1-list-open')});
+    await p.$eval('.menu [data-id="DA"]', e => e.click()); await sleep(900);
+    // 2. one garden
+    s = await state(p); k = await pk();
+    chk(s.bars === 1 && k.add && k.slots.length === 1 && k.slots[0] === '示范园 A', `${tag} one garden chosen: one bar, 「加一个园地」 shown`, JSON.stringify({s, k}));
+    await p.screenshot({path: pic('2-one-garden')});
+    // 3. three gardens: 加一个园地 twice; a garden already chosen is not offered again
+    await p.$eval('[data-addsite]', e => e.click()); await sleep(500);
+    const mn2 = await p.evaluate(() => [...document.querySelectorAll('.menu [data-id]')].map(x => x.textContent.trim()));
+    chk(!mn2.includes('示范园 A') && !mn2.includes('全部园地') && mn2.length === 11, `${tag} second list: 示范园 A and 全部园地 not offered`, mn2.length + ' ' + mn2.slice(0, 3).join('|'));
+    await p.$eval('.menu [data-id="DB"]', e => e.click()); await sleep(900);
+    await p.$eval('[data-addsite]', e => e.click()); await sleep(500); await p.$eval('.menu [data-id="DC"]', e => e.click()); await sleep(900);
+    s = await state(p); k = await pk();
+    chk(s.bars === 3 && k.slots.join('|') === '示范园 A|示范园 B|示范园 C' && k.add, `${tag} three gardens chosen: three bars`, JSON.stringify({s, k}));
+    await p.screenshot({path: pic('3-three-gardens')});
+    // × takes one out
+    await p.$eval('[data-rm="1"]', e => e.click()); await sleep(800); k = await pk(); s = await state(p);
+    chk(k.slots.join('|') === '示范园 A|示范园 C' && s.bars === 2, `${tag} × takes 示范园 B out`, JSON.stringify(k));
+    await p.$eval('[data-addsite]', e => e.click()); await sleep(500); await p.$eval('.menu [data-id="DB"]', e => e.click()); await sleep(900);
+    // 4. three gardens as lines
     await p.$eval('[data-v="line"]', e => e.click()); await sleep(1500);
     s = await state(p); chk(s.lines === 1, `${tag} three gardens as lines in one chart`, JSON.stringify(s));
     const lh = await p.evaluate(() => ({rg: [...document.querySelectorAll('.tc-rng button')].map(x => x.textContent.trim()).join('|'), hl: (document.querySelector('.tc-hl') || {}).textContent || ''}));
     chk(!/7天|30天/.test(lh.rg) && lh.hl === '当月的平均', `${tag} line chart: only 1年 and 全部, big number says it is that month's average`, JSON.stringify(lh));
-    await p.evaluate(() => { const c = document.querySelector('.ms-cmp'); if (c) c.scrollIntoView({block: 'start'}); window.scrollBy(0, -90); }); await sleep(500);
-    await p.screenshot({path: pic('2-lines-three')});
-    // all gardens as lines: a small chart per garden
-    await p.$eval('[data-ms=""]', e => e.click()); await sleep(1500);
-    s = await state(p); chk(s.lines === 5, `${tag} all gardens as lines: one small chart per garden with readings (5)`, JSON.stringify(s));
-    await p.screenshot({path: pic('3-lines-all'), fullPage: name !== 'computer'});
-    // tap a garden: its own page with its blocks
+    await p.evaluate(() => { const c = document.querySelector('.ms-cmp'); if (c) c.scrollIntoView({block: 'start'}); window.scrollBy(0, -150); }); await sleep(500);
+    await p.screenshot({path: pic('4-lines-three')});
+    // 5. all gardens as lines: 全部园地 in the first list
+    await p.evaluate(() => window.scrollTo(0, 0)); await sleep(300);
+    await pickIn(0, ''); await sleep(700); s = await state(p); k = await pk();
+    chk(s.lines === 5 && k.slots.join('|') === '全部园地', `${tag} 全部园地 again: one small chart per garden with readings (5)`, JSON.stringify({s, k}));
+    await p.screenshot({path: pic('5-lines-all'), fullPage: name !== 'computer'});
+    // 6. tap a garden: its own page with its blocks
     await p.$eval('[data-gs]', e => e.click()); await sleep(1500);
     const one = await p.evaluate(() => ({block: !!document.querySelector('[data-block]'), mode: (document.querySelector('[data-mmode] .on') || {}).textContent}));
     chk(one.block && /一个园地/.test(one.mode || ''), `${tag} tap a garden: one-garden page with its blocks`, JSON.stringify(one));
-    await p.screenshot({path: pic('4-one-garden')});
-    // almost no readings, like now: 2 readings in one garden, over a year old
+    // 7. 8 soil items with long names (his own added in 设定 show the same way): the switch, both charts, the form, the one-garden page
+    await p.evaluate(() => { App.settings.measureItems = [...App.settings.measureItems.slice(0, 2),
+      ...['土壤湿度 (Soil moisture)', '土壤温度 (Soil temperature)', '氮含量 (Nitrogen)', '磷含量 (Phosphorus)', '钾含量 (Potassium)', '有机质含量 (Organic matter)'].map((n, i) => ({id: 'x' + i, name: n, unit: i < 2 ? (i ? '°C' : '%') : 'mg/kg', min: null, max: null}))];
+      App.go('measure', {mode: 'cmp'}); }); await sleep(1500);
+    const mi = await p.evaluate(() => { const tl = document.querySelector('.ms-tools'), c = document.querySelector('.ms-cmp'); return {items: document.querySelectorAll('[data-mitem] [data-it]').length, over: tl.scrollWidth > tl.clientWidth + 1 || c.scrollWidth > c.clientWidth + 1}; });
+    chk(mi.items === 8 && !mi.over, `${tag} 8 soil items with long names: all in the switch, nothing runs off the card`, JSON.stringify(mi));
+    await p.$eval('[data-mitem] [data-it="x4"]', e => e.click()); await sleep(900);
+    s = await state(p); chk(s.bars === 12, `${tag} an added item (钾含量) as bars`, JSON.stringify(s));
+    await p.screenshot({path: pic('7-many-items')});
+    await p.$eval('[data-v="line"]', e => e.click()); await sleep(900);
+    const ln = await p.evaluate(() => ({lines: document.querySelectorAll('.tc').length, empty: (document.querySelector('.yz-empty') || {}).textContent || ''}));
+    chk(ln.lines === 0 && /还没有记录/.test(ln.empty), `${tag} an added item with no readings yet: line view says 还没有记录`, JSON.stringify(ln));
+    await p.$eval('[data-add]', e => e.click()); await sleep(900);
+    const fm = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return d ? d.querySelectorAll('input[name^="v_"]').length : 0; });
+    chk(fm === 8, `${tag} 新增记录 form has a box for each of the 8 items`, String(fm));
+    await p.keyboard.press('Escape'); await sleep(500);
+    await p.evaluate(() => App.go('measure', {mode: 'one', site: 'DA'})); await sleep(1500);
+    const oc = await p.evaluate(() => document.querySelectorAll('.mcard').length);
+    chk(oc === 8, `${tag} one-garden page: a chart card for each of the 8 items`, String(oc));
+    await p.evaluate(() => { App.settings.measureItems = App.settings.measureItems.slice(0, 2); }); await sleep(300);
+    // 8. almost no readings, like now: 2 readings in one garden, over a year old
     await p.evaluate(async () => { const l = await new Promise(r => { const un = DPStore.watch('measurements', x => { setTimeout(() => un(), 0); r(x); }); });
       const keep = l.filter(x => x.site === 'DA').slice(0, 2).map(x => x.id);
       for (const x of l) if (!keep.includes(x.id)) await DPStore.set('measurements', x.id, {deleted: true});
@@ -60,7 +103,7 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
     await p.evaluate(() => App.go('measure', {mode: 'cmp'})); await sleep(1200);
     await p.evaluate(() => { const b = document.querySelector('[data-v="bar"]'); if (b) b.click(); }); await sleep(1200);
     s = await state(p); chk(s.bars === 12 && s.none === 11, `${tag} almost no readings: one garden with a figure and its date, 11 say no readings`, JSON.stringify(s));
-    await p.screenshot({path: pic('5-few-readings')});
+    await p.screenshot({path: pic('8-few-readings')});
   } catch (e) { bad++; rep.push(`BAD ${tag} script stopped: ${e.message.slice(0, 200)}`); }
   await p.close();
 }

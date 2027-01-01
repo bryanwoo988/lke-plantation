@@ -338,19 +338,34 @@
   function compareView(el, p) {
     const saved = (() => { try { return JSON.parse(DP.ls.get(MKEY) || '{}'); } catch (e) { return {}; } })();
     const mine = App.mySitesInOrder();
-    const st = {pick: new Set((saved.pick || []).filter(s => mine.includes(s))), item: saved.item || '', view: saved.view === 'line' ? 'line' : 'bar'};
+    const st = {adding: false, pick: [...new Set((saved.pick || []).filter(s => mine.includes(s)))], item: saved.item || '', view: saved.view === 'line' ? 'line' : 'bar'};
     let list = [], un = null;
     const keep = () => DP.ls.set(MKEY, JSON.stringify({pick: [...st.pick], item: st.item, view: st.view}));
     el.innerHTML = DPUI.mtitle(t('nav_measure')) + `<div class="pagehead"><p>${esc(t('measureLead'))}</p><div class="row">${App.isMgmt() ? `<button class="btn line" data-mimp>${icon('upload')}${esc(t('x_measureImport'))}</button>` : ''}<button class="btn primary" data-add>${icon('plus')}${esc(t('addReading'))}</button></div></div>
-      ${modeSeg('cmp')}<div class="chips wrap ms-sites" data-msites></div><div data-body></div>`;
+      ${modeSeg('cmp')}<div class="ms-sites" data-msites></div><div data-body></div>`;
     wireMode(el, () => ({site: [...st.pick][0] || mine[0]}));
     $('[data-add]', el).onclick = () => readingSheet(null, [...st.pick][0] || App.site(), '');
     { const mi = $('[data-mimp]', el); if (mi) mi.onclick = () => PX.measureImport({site: [...st.pick][0] || App.site()}); }
-    const chips = () => { $('[data-msites]', el).innerHTML = `<button type="button" class="chip ${st.pick.size ? '' : 'on'}" data-ms="">${esc(t('allSites'))}</button>` + mine.map(s => `<button type="button" class="chip ${st.pick.has(s) ? 'on' : ''}" data-ms="${esc(s)}">${esc(App.siteName(s))}</button>`).join(''); };
-    $('[data-msites]', el).onclick = e => { const b = e.target.closest('[data-ms]'); if (!b) return; const s = b.dataset.ms;
-      if (!s) st.pick.clear(); else if (st.pick.has(s)) st.pick.delete(s); else st.pick.add(s);
-      if (st.pick.size === mine.length) st.pick.clear(); keep(); chips(); draw(); };
-    const sites = () => st.pick.size ? mine.filter(s => st.pick.has(s)) : mine;
+    // 比较园地 (Bryan 01-01 call): not every garden as a chip; choose one garden from a list, then 「加一个园地」 for the next one.
+    // The first list also offers 全部园地 (nothing chosen = all gardens); a garden already chosen is not offered again; × takes one out.
+    const chips = () => {
+      const slots = [...(st.pick.length ? st.pick : ['']), ...(st.adding ? [''] : [])];
+      $('[data-msites]', el).innerHTML = slots.map((s, i) => `<span class="ms-slot${s || i ? ' picked' : ''}"><button type="button" class="ms-pick${s || !i ? '' : ' empty'}" data-slot="${i}" aria-haspopup="true"><span>${esc(s ? App.siteName(s) : i ? t('ms_pickSite') : t('allSites'))}</span>${icon('chevD')}</button>${s || i ? `<button type="button" class="iconbtn sm ms-rm" data-rm="${i}" aria-label="${esc(t('ms_removeSite'))}" title="${esc(t('ms_removeSite'))}">${icon('x')}</button>` : ''}</span>`).join('')
+        + (st.pick.length && !st.adding && st.pick.length < mine.length ? `<button type="button" class="btn soft ms-addsite" data-addsite>${icon('plus')}${esc(t('ms_addSite'))}</button>` : '');
+    };
+    const choose = (i, v) => {
+      if (i === st.pick.length) { if (v) st.pick.push(v); st.adding = false; } else if (!v && i === 0) { st.pick = []; st.adding = false; } else if (v) st.pick[i] = v;
+      keep(); chips(); draw(); };
+    $('[data-msites]', el).onclick = e => {
+      if (e.target.closest('[data-addsite]')) { st.adding = true; chips(); const l = $$('[data-slot]', el).pop(); if (l) l.click(); return; }
+      const sb = e.target.closest('[data-slot]');
+      if (sb) { const i = +sb.dataset.slot, cur = st.pick[i] || '';
+        DPUI.menu(sb, [...(i === 0 ? [{id: '', label: t('allSites'), on: !cur}] : []), ...mine.filter(s => s === cur || !st.pick.includes(s)).map(s => ({id: s, label: App.siteName(s), on: s === cur}))], v => choose(i, v));
+        return; }
+      const r = e.target.closest('[data-rm]'); if (!r) return; const i = +r.dataset.rm;
+      if (i >= st.pick.length) st.adding = false; else st.pick.splice(i, 1);
+      keep(); chips(); draw(); };
+    const sites = () => st.pick.length ? st.pick.filter(s => mine.includes(s)) : mine;
     function load() { if (un) un(); const where = mine.length <= 30 ? [['site', 'in', mine]] : []; un = App.watch('measurements', {where, order: ['date', 'desc'], limit: 3000}, l => { list = l.filter(x => !x.deleted); draw(); }); }
     App.onData(() => { chips(); draw(); });
     const has = (r, id) => r.values && r.values[id] != null && r.values[id] !== '' && isFinite(+r.values[id]);
@@ -366,7 +381,7 @@
       const items = App.settings.measureItems || [], body = $('[data-body]', el);
       if (!items.length) { body.innerHTML = `<div class="card">${empty('soil', t('noMeasureItems'), t('noMeasureItemsHint'), App.can('settings') ? `<a class="btn primary" href="#/settings?tab=measure">${esc(t('nav_settings'))}</a>` : '')}</div>`; return; }
       const it = items.find(i => i.id === st.item) || items[0], unit = it.unit || '', band = {min: it.min, max: it.max}, hasBand = [it.min, it.max].some(v => v != null && v !== '');
-      const tools = `<div class="ms-tools">${items.length > 1 ? `<div class="seg" data-mitem>${items.map(i => `<button type="button" data-it="${esc(i.id)}" class="${i.id === it.id ? 'on' : ''}">${esc(DPLogic.measName(i))}</button>`).join('')}</div>` : `<b>${esc(DPLogic.measName(it))}</b>`}
+      const tools = `<div class="ms-tools">${items.length > 1 ? (items.length > 3 ? `<div class="chips wrap ms-items" data-mitem>${items.map(i => `<button type="button" data-it="${esc(i.id)}" class="chip ${i.id === it.id ? 'on' : ''}">${esc(DPLogic.measName(i))}</button>`).join('')}</div>` : `<div class="seg" data-mitem>${items.map(i => `<button type="button" data-it="${esc(i.id)}" class="${i.id === it.id ? 'on' : ''}">${esc(DPLogic.measName(i))}</button>`).join('')}</div>`) : `<b>${esc(DPLogic.measName(it))}</b>`}
         <div class="seg" data-mview><button type="button" data-v="bar" class="${st.view === 'bar' ? 'on' : ''}">${icon('bars')}${esc(t('y_bar'))}</button><button type="button" data-v="line" class="${st.view === 'line' ? 'on' : ''}">${icon('trend')}${esc(t('y_line'))}</button></div></div>`;
       const ss = sites(); let chart = '';
       if (st.view === 'bar') {

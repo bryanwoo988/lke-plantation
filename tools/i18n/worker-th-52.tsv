@@ -8,3 +8,6 @@ ms_seeBlocks	ดูแปลงของ:
 ms_bandIs	แถบสีเขียวอ่อนคือช่วงปกติ {r}
 ms_barFrom	แท่งเริ่มที่ {v} ไม่ได้เริ่มที่ 0
 ms_monthAvgTag	ค่าเฉลี่ยของเดือนนั้น
+ms_addSite	เพิ่มสวนอีกหนึ่งสวน
+ms_pickSite	เลือกสวนหนึ่งสวน
+ms_removeSite	เอาสวนนี้ออก

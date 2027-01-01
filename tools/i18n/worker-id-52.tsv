@@ -8,3 +8,6 @@ ms_seeBlocks	Lihat blok dari:
 ms_bandIs	Pita hijau muda adalah rentang normal {r}.
 ms_barFrom	Batang dimulai dari {v}, bukan dari 0.
 ms_monthAvgTag	Rata-rata bulan itu
+ms_addSite	Tambah satu kebun
+ms_pickSite	Pilih satu kebun
+ms_removeSite	Keluarkan kebun ini
