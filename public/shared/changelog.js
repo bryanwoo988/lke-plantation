@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.6.6', date: '2027-01-01', items: {
+    'zh-Hans': ["补录的工作：工作详情的历史和提交时间，写的是填的人和真的填写时间，不再是被派的人和最后一天 17:00。以前补录的工作也一样。已通过的工作不再写「还没提交，可以先看目前进度。」"],
+    'zh-Hant': ["補錄的工作：工作詳情的歷史和提交時間，寫的是填的人和真的填寫時間，不再是被派的人和最後一天 17:00。以前補錄的工作也一樣。已通過的工作不再寫「還沒提交，可以先看目前進度。」"],
+    en: ["Back-filled work: the history and Sent at on the task page show who filled it in and when, no longer the worker and the last day at 17:00. This also holds for work back-filled before. Approved work no longer says it has not been sent yet."],
+    ms: ["Kerja yang diisi kemudian: sejarah dan masa dihantar pada halaman tugas menunjukkan siapa yang mengisinya dan bila, bukan lagi pekerja dan hari terakhir pada 17:00. Ini juga untuk kerja yang diisi sebelum ini. Kerja yang diluluskan tidak lagi menyatakan ia belum dihantar."],
+  }},
   {v: '1.6.5', date: '2027-01-01', items: {
     'zh-Hans': ["新工作的用料：用量格子变宽，里面写「一天用」（几天的工作选了填总数就写「总共用」）。有用料没填用量就不能派工作：那一格会有红框，页面移过去，提示写出是哪一样。底部那一行改成「请检查好再按派工作」。"],
     'zh-Hant': ["新工作的用料：用量格子變寬，裡面寫「一天用」（幾天的工作選了填總數就寫「總共用」）。有用料沒填用量就不能派工作：那一格會有紅框，頁面移過去，提示寫出是哪一樣。底部那一行改成「請檢查好再按派工作」。"],
