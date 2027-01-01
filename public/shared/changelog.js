@@ -4,7 +4,7 @@ window.CHANGELOG = [
     'zh-Hans': ["新工作的用料：用量格子变宽，里面写「一天用」（几天的工作选了填总数就写「总共用」）。有用料没填用量就不能派工作：那一格会有红框，页面移过去，提示写出是哪一样。底部那一行改成「请检查好再按派工作」。"],
     'zh-Hant': ["新工作的用料：用量格子變寬，裡面寫「一天用」（幾天的工作選了填總數就寫「總共用」）。有用料沒填用量就不能派工作：那一格會有紅框，頁面移過去，提示寫出是哪一樣。底部那一行改成「請檢查好再按派工作」。"],
     en: ["Materials on a new task: the amount box is wider and says Per day (In total when a job of several days is set to the total). An item with no amount stops the task from being sent: that box gets a red frame, the page moves to it and the message names the item. The bottom line now says to check everything before pressing Send task."],
-    ms: ["Bahan pada tugas baharu: kotak jumlah lebih lebar dan tertulis Sehari (Jumlah semua apabila tugas beberapa hari diisi jumlah keseluruhan). Bahan tanpa jumlah menghalang tugas dihantar: kotak itu diberi bingkai merah, halaman bergerak ke situ dan mesej menyebut nama bahan. Baris di bawah kini meminta anda menyemak semuanya sebelum menekan Hantar tugas."],
+    ms: ["Bahan pada tugas baharu: kotak jumlah lebih lebar dan tertulis Sehari (Jumlah apabila tugas beberapa hari diisi jumlah keseluruhan). Bahan tanpa jumlah menghalang tugas dihantar: kotak itu diberi bingkai merah, halaman bergerak ke situ dan mesej menyebut nama bahan. Baris di bawah kini meminta anda menyemak semuanya sebelum menekan Hantar tugas."],
   }},
   {v: '1.6.4', date: '2027-01-01', items: {
     'zh-Hans': ["电脑上的 Safari 在某些 Wi-Fi 打开时会一直转圈，现在修好了，没登入和已登入都一样。如果网络一直没有回应，等 15 秒后会显示一行说明。"],

@@ -766,7 +766,7 @@ DP.words("ms", {
 "matPrev": "{d} hari × {k} bahan = {n} rekod",
 "matPrevBlocks": "(direkod sekali untuk setiap {b} blok)",
 "matUseDay": "Sehari",
-"matUseTotal": "Jumlah semua",
+"matUseTotal": "Jumlah",
 "matsAdd": "Tambah bahan",
 "matsCopied": "Resipi terakhir disalin. Anda masih boleh mengubahnya.",
 "matsCopy": "Salin resipi terakhir",
