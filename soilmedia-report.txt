@@ -1,0 +1,11 @@
+OK  management computer 新增记录: photo and video box, video 10 seconds at most: {"box":true,"hint":"照片或视频不放也可以，视频最长 10 秒\n        \n        从电脑选","inputs":1}
+OK  management computer the picked photo shows before saving: 1
+OK  management computer the list marks the reading that has a photo: mychg2t3nhm0q3
+OK  management computer opening the reading again shows its photo: 1
+BAD management computer 填雨量: video 10 seconds at most
+OK  workers phone 新增记录: photo and video box, video 10 seconds at most: {"box":true,"hint":"照片或视频不放也可以，视频最长 10 秒\n        \n        拍照拍视频从手机选","inputs":3}
+OK  workers phone the picked photo shows before saving: 1
+OK  workers phone the list marks the reading that has a photo: mychgeudem6mi1
+OK  workers phone opening the reading again shows its photo: 1
+BAD workers phone 填雨量: video 10 seconds at most
+RESULT: 2 problem(s)
