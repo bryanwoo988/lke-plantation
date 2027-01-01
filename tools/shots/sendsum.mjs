@@ -52,14 +52,14 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
     }
     await p.evaluate(() => document.activeElement && document.activeElement.blur()); await sleep(400);
     s = await barInfo(p);
-    chk(/喷药/.test(s.sum) && /6 天/.test(s.sum) && s.msg === '请检查好再按派工作' && s.buttonsIn && !s.overlap, `${tag} filled in: work, garden and 6 days shown`, JSON.stringify(s));
+    chk(/喷药/.test(s.sum) && /6\s天/.test(s.sum) && s.msg === '请检查好再按派工作' && s.buttonsIn && !s.overlap, `${tag} filled in: work, garden and 6 days shown`, JSON.stringify(s));
     await p.$eval('[data-matsed]', e => e.scrollIntoView({block: 'end'})); await sleep(400); await p.screenshot({path: pic('1-filled')});
     const h1 = s.barH;
     // every garden picked: a long line, cut with … and the buttons stay where they are
     await p.evaluate(() => window.scrollTo(0, 0)); await sleep(200);
     await p.evaluate(() => [...document.querySelectorAll('[data-nsites] [data-ns]:not(.on)')].forEach(x => x.click())); await sleep(700);
     s = await barInfo(p);
-    chk(/等 12 个园地/.test(s.sum) && /（6 天）/.test(s.sum) && !s.cut && s.buttonsIn && !s.overlap && s.barH <= h1 + 22, `${tag} all 12 gardens picked: count shown, dates readable, buttons stay, bar grows little`, JSON.stringify(s));
+    chk(/等 12 个园地/.test(s.sum) && /（6\s天）/.test(s.sum) && !s.cut && s.buttonsIn && !s.overlap && s.barH <= h1 + 22, `${tag} all 12 gardens picked: count shown, dates readable, buttons stay, bar grows little`, JSON.stringify(s));
     await p.$eval('[data-matsed]', e => e.scrollIntoView({block: 'end'})); await sleep(400); await p.screenshot({path: pic('2-all-gardens')});
   } catch (e) { bad++; rep.push(`BAD ${tag} script stopped: ${e.message.slice(0, 200)}`); }
   await p.close();
