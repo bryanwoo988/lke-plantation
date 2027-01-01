@@ -749,6 +749,7 @@ DP.words("id", {
 "ms_lineLead": "Satu garis per kebun: rata-rata tiap bulan. Ketuk kebun untuk melihat bloknya.",
 "ms_noRec": "Belum ada catatan",
 "ms_one": "Satu kebun",
+"ms_seeBlocks": "Lihat blok dari:",
 "multiBlockNote": "Tiap blok menjadi tugas sendiri.",
 "mustPill": "Selalu",
 "myLocation": "Lokasi saya",

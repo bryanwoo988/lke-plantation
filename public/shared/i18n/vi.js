@@ -749,6 +749,7 @@ DP.words("vi", {
 "ms_lineLead": "Mỗi vườn một đường: trung bình mỗi tháng. Chạm vào vườn để xem các lô.",
 "ms_noRec": "Chưa có số đo",
 "ms_one": "Một vườn",
+"ms_seeBlocks": "Xem các lô của:",
 "multiBlockNote": "Mỗi lô sẽ thành một việc riêng.",
 "mustPill": "Luôn bật",
 "myLocation": "Vị trí của tôi",

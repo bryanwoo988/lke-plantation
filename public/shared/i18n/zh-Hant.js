@@ -840,6 +840,7 @@ DP.words("zh-Hant", {
 "ms_noRange": "沒有設正常範圍",
 "ms_noRec": "還沒有記錄",
 "ms_one": "一個園地",
+"ms_seeBlocks": "看每個區塊：",
 "multiBlockNote": "每個區塊會變成一個工作。",
 "mustPill": "必收",
 "myLocation": "我的位置",

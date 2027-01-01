@@ -840,6 +840,7 @@ DP.words("zh-Hans", {
 "ms_noRange": "没有设正常范围",
 "ms_noRec": "还没有记录",
 "ms_one": "一个园地",
+"ms_seeBlocks": "看每个区块：",
 "multiBlockNote": "每个区块会变成一个工作。",
 "mustPill": "必收",
 "myLocation": "我的位置",

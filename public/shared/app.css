@@ -2370,6 +2370,7 @@ dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!i
 .mb-key span{display:inline-flex;align-items:center;gap:6px}
 .mb-kb{width:16px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--accent) 16%,transparent);border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent)}
 .mb-ko{width:16px;height:10px;border-radius:3px;background:var(--bad)}
+.ms-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
 .ms-small{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
 .ms-one{border:1px solid var(--line);border-radius:14px;padding:10px 10px 4px}
 .ms-one>.linkbtn{font-weight:800;font-size:14px;padding:2px 2px 6px}

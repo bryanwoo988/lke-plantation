@@ -840,6 +840,7 @@ DP.words("ms", {
 "ms_noRange": "Tiada julat normal",
 "ms_noRec": "Belum ada bacaan",
 "ms_one": "Satu tapak",
+"ms_seeBlocks": "Lihat blok bagi:",
 "multiBlockNote": "Setiap blok menjadi tugas sendiri.",
 "mustPill": "Sentiasa",
 "myLocation": "Lokasi saya",

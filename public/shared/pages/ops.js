@@ -381,7 +381,7 @@
         const series = ss.map(s => ({name: App.siteName(s), s, pts: monthly(s, it)}));
         const withPts = series.filter(x => x.pts.length), none = series.filter(x => !x.pts.length);
         chart = !withPts.length ? `<div class="yz-empty muted">${esc(t('ms_noRec'))}</div>` : withPts.length <= 4
-          ? PC.lineChart(withPts, {band, unit, title: DPLogic.measName(it), key: 'msc_' + it.id})
+          ? PC.lineChart(withPts, {band, unit, title: DPLogic.measName(it), key: 'msc_' + it.id}) + `<div class="ms-links"><span class="muted sm">${esc(t('ms_seeBlocks'))}</span>${withPts.map(x => `<button type="button" class="chip" data-gs="${esc(x.s)}">${esc(x.name)}</button>`).join('')}</div>`
           : `<div class="mgrid ms-small">${withPts.map(x => `<div class="ms-one"><button type="button" class="linkbtn" data-gs="${esc(x.s)}">${esc(x.name)}</button>${PC.lineChart([x], {band, unit, key: 'msc_' + it.id, h: 96, noBandTitle: true})}</div>`).join('')}</div>`;
         if (none.length) chart += `<p class="muted sm">${esc(t('ms_noRec'))}: ${esc(none.map(x => x.name).join('、'))}</p>`;
       }

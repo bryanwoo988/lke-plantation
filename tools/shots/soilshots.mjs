@@ -14,7 +14,9 @@ async function login(p, app) {
   await p.waitForSelector('.otp input', {timeout: 15000}); await p.type('.otp input', '123456');
   await p.waitForFunction(() => window.App && App.user && document.querySelector('[data-me]'), {timeout: 30000}); await sleep(1500);
 }
-const twelve = p => p.evaluate(async () => { for (const c of 'DEFGHIJKL') if (!App.sites.some(x => x.id === 'Z' + c)) await DPStore.set('sites', 'Z' + c, {name: '示范园 ' + c, order: 10}); });
+const twelve = p => p.evaluate(async () => { for (const c of 'DEFGHIJKL') if (!App.sites.some(x => x.id === 'Z' + c)) await DPStore.set('sites', 'Z' + c, {name: '示范园 ' + c, order: 10});
+  // made-up readings for two more gardens, so that five gardens have lines
+  for (const c of 'DE') for (let k = 6; k >= 0; k--) { const d = DP.addDays(DP.today(), -k * 30); await DPStore.add('measurements', {site: 'Z' + c, block: 'Z' + c + '_b1', date: d, values: {ph: +(5.4 + Math.random()).toFixed(1), ec: +(.3 + Math.random() * .6).toFixed(2)}, note: '', by: App.user.uid, at: Date.now()}); } });
 const state = p => p.evaluate(() => ({title: (document.querySelector('[data-title]') || {}).textContent, bars: document.querySelectorAll('.mb-row').length, none: [...document.querySelectorAll('.mb-row')].filter(r => /还没有记录/.test(r.textContent)).length,
   lines: document.querySelectorAll('.tc').length, menu: [...document.querySelectorAll('.side nav button, .side nav a')].map(x => x.textContent.trim()).slice(0, 5)}));
 for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390, 844, true], ['ipad', 820, 1180, true]]) {
@@ -25,7 +27,7 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
     await login(p, 'management'); await twelve(p); await sleep(1000);
     await p.evaluate(() => App.go('measure')); await sleep(1800);
     let s = await state(p);
-    chk(s.title === '土壤' && s.bars === 12 && s.none === 9, `${tag} all 12 gardens as bars, 9 without readings say so`, JSON.stringify(s));
+    chk(s.title === '土壤' && s.bars === 12 && s.none === 7, `${tag} all 12 gardens as bars, 7 without readings say so`, JSON.stringify(s));
     if (name === 'computer') chk(s.menu.join('|').includes('天气|土壤'), `${tag} menu: 土壤 right under 天气`, s.menu.join('|'));
     await p.screenshot({path: pic('1-bars-all')});
     if (name !== 'computer') await p.screenshot({path: pic('1-bars-all-full'), fullPage: true});
@@ -37,7 +39,7 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
     await p.screenshot({path: pic('2-lines-three')});
     // all gardens as lines: a small chart per garden
     await p.$eval('[data-ms=""]', e => e.click()); await sleep(1500);
-    s = await state(p); chk(s.lines === 3, `${tag} all gardens as lines: one small chart per garden with readings`, JSON.stringify(s));
+    s = await state(p); chk(s.lines === 5, `${tag} all gardens as lines: one small chart per garden with readings (5)`, JSON.stringify(s));
     await p.screenshot({path: pic('3-lines-all'), fullPage: name !== 'computer'});
     // tap a garden: its own page with its blocks
     await p.$eval('[data-gs]', e => e.click()); await sleep(1500);

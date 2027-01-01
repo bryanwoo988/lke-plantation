@@ -4,3 +4,4 @@ ms_barLead	One bar per garden: the average of each block's latest reading. Tap a
 ms_lineLead	One line per garden: the average of each month. Tap a garden to see its blocks.	每个园地一条线：每个月的平均。点园地可以看每个区块。	Satu garis bagi setiap tapak: purata setiap bulan. Tekan tapak untuk melihat bloknya.
 ms_blocksAvg	{d} · average of {n} of {m} blocks	{d} · {m} 个区块中 {n} 个的平均	{d} · purata {n} daripada {m} blok
 ms_noRec	No readings yet	还没有记录	Belum ada bacaan
+ms_seeBlocks	See the blocks of:	看每个区块：	Lihat blok bagi:

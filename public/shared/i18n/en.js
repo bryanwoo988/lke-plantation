@@ -840,6 +840,7 @@ DP.words("en", {
 "ms_noRange": "No normal range set",
 "ms_noRec": "No readings yet",
 "ms_one": "One garden",
+"ms_seeBlocks": "See the blocks of:",
 "multiBlockNote": "Each block becomes its own task.",
 "mustPill": "Always on",
 "myLocation": "My location",
