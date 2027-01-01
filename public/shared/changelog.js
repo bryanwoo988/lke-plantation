@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.7.5', date: '2027-01-01', items: {
+    'zh-Hans': ["不知道去哪里找，可以问「问我」了，例如「怎样开一个新账号？」「怎样让 Ali 看到地图？」「通知怎么开？」。它用一两句话讲清楚怎样做，下面有一个按钮，一按就跳到那个地方，要按的地方会亮一圈黄色。开关和保存由你自己按，「问我」不会帮你改。", "没有权限的人问到，会说明权限不足、要找谁，不会带过去。两个 app 都有，开了「问我」的人就能用。"],
+    'zh-Hant': ["不知道去哪裡找，可以問「問我」了，例如「怎樣開一個新帳號？」「怎樣讓 Ali 看到地圖？」「通知怎麼開？」。它用一兩句話講清楚怎樣做，下面有一個按鈕，一按就跳到那個地方，要按的地方會亮一圈黃色。開關和儲存由你自己按，「問我」不會幫你改。", "沒有權限的人問到，會說明權限不足、要找誰，不會帶過去。兩個 app 都有，開了「問我」的人就能用。"],
+    en: ["Can't find something? Ask me anything now shows you how to use the app, for example \"How do I make a new account?\", \"How do I let Ali see the map?\" or \"How do I turn on notifications?\". It answers in a sentence or two, with one button that takes you straight there and a yellow ring around the place to tap. You tap the switch and Save yourself; it never changes anything for you.", "Someone without the permission is told so and who to ask, and is not taken there. It is in both apps, for everyone who has Ask me anything switched on."],
+    ms: ["Tidak jumpa sesuatu? Tanya saya kini menunjukkan cara menggunakan app, contohnya \"Bagaimana membuka akaun baharu?\", \"Bagaimana membenarkan Ali melihat peta?\" atau \"Bagaimana menghidupkan pemberitahuan?\". Jawapannya satu dua ayat, dengan satu butang yang terus membawa anda ke sana dan bulatan kuning pada tempat yang perlu ditekan. Anda sendiri menekan suis dan Simpan; ia tidak mengubah apa-apa untuk anda.", "Orang tanpa kebenaran akan diberitahu dan diberitahu siapa yang perlu dihubungi, dan tidak dibawa ke sana. Ada dalam kedua-dua app, untuk semua orang yang Tanya saya dihidupkan."],
+  }},
   {v: '1.7.4', date: '2027-01-01', items: {
     'zh-Hans': ["「地图」有自己的权限了，在「人员」里点一个人，「这个人的权限」里「报表」下面就是「地图」。超级管理员和管理层照样看得到；经理和工人先全部看不到，要给谁看就单独开。工人的页面现在也有这个开关（只有这一个）。", "关了地图的人：选单、底部那排、首页和总览都没有地图，天气页的「在地图上看」也不出现，树的资料页不显示小地图。工作和问题里看一棵树在哪里、开工收工的位置，还是照样看得到，只显示位置，没有绑果和收成数字。"],
     'zh-Hant': ["「地圖」有自己的權限了，在「人員」裡點一個人，「這個人的權限」裡「報表」下面就是「地圖」。超級管理員和管理層照樣看得到；經理和工人先全部看不到，要給誰看就單獨開。工人的頁面現在也有這個開關（只有這一個）。", "關了地圖的人：選單、底部那排、首頁和總覽都沒有地圖，天氣頁的「在地圖上看」也不出現，樹的資料頁不顯示小地圖。工作和問題裡看一棵樹在哪裡、開工收工的位置，還是照樣看得到，只顯示位置，沒有綁果和收成數字。"],

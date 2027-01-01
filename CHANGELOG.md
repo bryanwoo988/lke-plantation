@@ -1,5 +1,12 @@
 # 更新记录
 
+## 1.7.5 — 2027-01-01
+- 「问我」教怎样用（Bryan 01-01 通话，设计图 15 到 18）：pages/askhow.js，60 多种，每一种有步骤、在哪一页、谁可以、要按的地方（黄色圈 .qa-ring）。AI 只选 how_to 的 topic（functions/ask.js HOW、HOW_ARGS、howArgs），句子都是 app 自己的字，所以 11 种语言都跟按钮上的字一样。只打开那一页或那个窗口，不按开关，不保存。
+- 没有权限：「你的权限不足，请联系超级管理员获得权限」加一行原因，没有按钮；「地图」权限也照看。工人只有工人用得到的。
+- 开始问题加「怎样开一个新账号？」（可以加人的人）和「怎样开启手机通知？」（工作 app，手机可以开而还没有开的人）。
+- 一个区块以上的土壤数值，没有问最高或最低时两个都说。
+- 测试：tools/check/ask-how.mjs（每个角色、两个 app、每一种都打开看圈在不在）、ask-howai.mjs（真的 Gemini，11 种语言）、.github/workflows/ask-how.yml、ask-test.js。
+
 ## 1.7.4 — 2027-01-01
 - 「地图」权限（Bryan 01-01 通话）：L.PERMS.map = 超级管理员、管理层；经理、工人默认关，「这个人的权限」一个一个开（工人只显示这一个，permOver 只留 map，functions saveUser 同样）。地图页 perm map；选单、底部（不能开的换成更多）、首页、总览地图、天气的在地图上看、树资料页小地图都跟着。工作、问题里的位置小地图（pointsMap、sessMap）保留，只有位置。
 - 测试：tools/shots/mapperm.mjs。

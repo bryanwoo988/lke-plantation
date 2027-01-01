@@ -15,7 +15,7 @@ const MGMT_ONLY = new Set([
   'smsLow',                               // Super Admin: Twilio balance notice
   'personPerms', 'personPermsHint', 'po_default', 'po_on', 'po_off',   // people: per-person permissions (Super Admin)
   'liLead', 'smsBalance', 'smsLowHint', 'liCodes', 'liRecent', 'liNone', 'liDemo', 'liNoBal', 'liCheckStep', 'liNote',   // login problems page (Super Admin)
-  'how_findWord', 'how_toggleRole', 'ask_q_howAcc', 'how_workerPerm', 'how_pickExport', 'how_rowAny', 'how_plusMinus', 'how_row', 'how_workerApp', 'ask_max',   // 问我 teaches: topics only the management system has
+  'how_findWord', 'how_toggleRole', 'ask_q_howAcc', 'how_workerPerm', 'how_pickExport', 'how_rowAny', 'how_plusMinus', 'how_row', 'how_workerApp', 'ask_max', 'ask_swAsk', 'ask_swData', 'set_treeTag',   // 问我 teaches: topics only the management system has
 ]);
 const tsvKeys = re => {
   const ks = new Set();

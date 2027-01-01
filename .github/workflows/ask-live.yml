@@ -26,4 +26,4 @@ jobs:
           echo "warnings and errors in 2 hours: $(gcloud logging read 'resource.labels.service_name="ask" AND severity>=WARNING' --project $P --freshness=2h --limit 50 --format='value(severity)' | sort | uniq -c | tr '\n' ' ')"
           for a in management workers; do echo "$a page: $(curl -fsS -H 'Cache-Control: no-cache' "https://$P.web.app/$a/" | grep -c 'pages/ask.js')"; done
           curl -fsS "https://$P.web.app/shared/config.js?x=$RANDOM" | grep -o "APP_VERSION = '[^']*'"
-          for f in shared/pages/ask.js shared/pages/askdata.js shared/ask/head.svg shared/ask/small.svg shared/ask/sad.svg; do echo "$f $(curl -s -o /dev/null -w '%{http_code}' "https://$P.web.app/$f")"; done
+          for f in shared/pages/ask.js shared/pages/askdata.js shared/pages/askhow.js shared/ask/head.svg shared/ask/small.svg shared/ask/sad.svg; do echo "$f $(curl -s -o /dev/null -w '%{http_code}' "https://$P.web.app/$f")"; done

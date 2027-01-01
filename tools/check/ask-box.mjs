@@ -50,6 +50,14 @@ for (const app of ['management', 'workers']) for (const [name, W, H, touch] of s
   await p.evaluate(() => DPAskUI.shut()); await p.click('.qa-pill'); await w(300);
   if (app === 'management' && name === 'phone') for (const g of ['en', 'ms', 'zh-Hant']) { await p.evaluate(l => DP.setLang(l), g); await w(900); if (!await p.$('.qa-box')) await p.evaluate(() => DPAskUI.open()); await w(300); is('one line in ' + g, (await hi()).h, 42); await p.screenshot({path: `${OUT}/${EN}-${app}-${name}-${g}.png`}); }
   if (app === 'workers' && name === 'phone') for (const g of ['my', 'km', 'th', 'ne', 'bn', 'vi', 'id']) { await p.evaluate(l => DP.setLang(l), g); await w(900); if (!await p.$('.qa-box')) await p.evaluate(() => DPAskUI.open()); await w(300); is('one line in ' + g, (await hi()).h, 42); await p.screenshot({path: `${OUT}/${EN}-${app}-${name}-${g}.png`}); }
+  // how to use the app: the button goes to the place, with the yellow ring around what has to be pressed
+  await p.evaluate(() => DP.setLang('zh-Hans')); await w(900);
+  for (const [a, where] of app === 'management' ? [[{topic: 'person_add'}, ''], [{topic: 'person_permission', person: 'Ali', permission: 'map'}, 'dialog[open] [data-po="map"]'], [{topic: 'role_permissions', role: 'manager', permission: 'reports'}, '[data-p="reports"][data-r="manager"]'], [{topic: 'ask_limit'}, '.qa-lim .qa-st']] : [[{topic: 'my_language'}, 'select'], [{topic: 'problem_report'}, '']]) {
+    await p.evaluate(a => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); App.go(App.cfg.home(App.user)); window.DPAskCall = async () => ({calls: [{name: 'how_to', args: a}], left: 9}); }, a); await w(300);
+    await p.evaluate(async () => { if (!document.querySelector('.qa-b')) DPAskUI.open(); await DPAskUI.ask('怎样做？'); }); await w(300); await p.evaluate(() => [...document.querySelectorAll('[data-how]')].pop().click()); await w(2500);
+    const o = await p.evaluate(() => { const r = document.querySelector('.qa-ring:not([hidden])'), q = r && r.getBoundingClientRect(), g = r && document.querySelector('.qa-tag').getBoundingClientRect(); return {ring: !!r, in: !!r && q.top > -12 && q.bottom < innerHeight + 12 && q.left > -12 && q.right < innerWidth + 12 && g.left >= 0 && g.right <= innerWidth && g.top >= 0 && g.bottom <= innerHeight, dlg: !!document.querySelector('dialog[open]:not(.qa)')}; });
+    if (where) is('ring for ' + a.topic, [o.ring, o.in], [true, true]); else is('opened for ' + a.topic, o.dlg || o.ring || await p.evaluate(() => location.hash !== '#/home'), true); await p.screenshot({path: `${OUT}/${EN}-${app}-${name}-how-${a.topic}.png`});
+  }
   await c.close();
 }
 await b.close(); rep.push(bad ? bad + ' bad' : 'ask box ok'); fs.writeFileSync(`${OUT}/ask-box-${EN}.txt`, rep.join('\n') + '\n'); console.log(rep.filter(x => !x.startsWith('OK')).join('\n')); process.exit(bad ? 1 : 0);
