@@ -46,14 +46,14 @@
   async function write(tk, mats, each) {
     await unwrite(tk);
     const note = App.typeName(tk.type), at = Date.now();
-    return Promise.all(rowsOf(tk, mats, each).map(r => S().add('stockMoves', {item: r.item, dir: 'out', qty: r.qty, site: tk.site, block: tk.block || null, date: r.date, task: tk.id, note, src: 'task', by: me(), at})));
+    return Promise.all(rowsOf(tk, mats, each).map(r => S().add('stockMoves', {item: r.item, dir: 'out', qty: r.qty, site: tk.site, block: tk.block || null, date: r.date, task: tk.id, note, src: 'task', by: me(), at, rv: 2})));
   }
   // save the 用料 on the task; when the task is done, 用量记录 follows. log = keep the change in the task's history
   async function save(tk, mats, each, {log = false, extra = {}, rounds} = {}) {
     const m = clean(mats), e = each === 'total' ? 'total' : 'day';
     if (rounds != null) { extra = {...extra, rounds: roundsOf({rounds})}; }
-    remember(tk.type, m, e);
-    const patch = {mats: m, matsEach: e, ...extra};
+    remember(tk.type, m, e, roundsOf({...tk, ...extra}));
+    const patch = {mats: m, matsEach: e, matsAt: S().serverNow(), ...extra};
     const done = isDone({...tk, ...extra});
     if (done) patch.matMoves = m.length ? await write({...tk, ...extra}, m, e) : (await unwrite(tk), []);
     // the single amount taken out when the task was approved (自动扣库存) is replaced by the 用料 records, so it doesn't count twice
@@ -71,11 +71,11 @@
   const lastQty = () => { try { return JSON.parse(DP.ls.get(QTY_KEY) || '{}'); } catch (e) { return {}; } };
   const recent = () => { try { return JSON.parse(DP.ls.get(REC_KEY) || '[]'); } catch (e) { return []; } };
   const lastOf = () => { try { return JSON.parse(DP.ls.get(LAST_KEY) || '{}'); } catch (e) { return {}; } };
-  function remember(type, mats, each) {
-    const m = clean(mats); if (!m.length) return;
+  function remember(type, mats, each, rounds = 1) {
+    const m = clean(mats); if (!m.length) return; rounds = roundsOf({rounds});
     DP.ls.set(REC_KEY, JSON.stringify([...new Set([...m.map(x => x.item), ...recent()])].slice(0, 40)));
-    const l = lastOf(); l[type || '_'] = {mats: m, each}; l._any = {mats: m, each}; DP.ls.set(LAST_KEY, JSON.stringify(l));
-    const lq = lastQty(); for (const x of m) lq[x.item] = {qty: x.qty, each}; DP.ls.set(QTY_KEY, JSON.stringify(lq));
+    const l = lastOf(); l[type || '_'] = {mats: m, each, rounds}; l._any = {mats: m, each, rounds}; DP.ls.set(LAST_KEY, JSON.stringify(l));
+    const lq = lastQty(); for (const x of m) lq[x.item] = {qty: x.qty, each, rounds}; DP.ls.set(QTY_KEY, JSON.stringify(lq));
   }
   // typed text → items: names that start with it, then contain it, then have its letters in order; each group A to Z.
   // Nothing typed → every item, A to Z (the list scrolls)
@@ -142,7 +142,7 @@
       $$('.mrow', box).forEach(r => {
         const m = st.mats[+r.dataset.i], q = Number(m.qty), u = unitOf(m.item), out = $('[data-mline]', r);
         const lq = m.item && !(q > 0) ? lastQty()[m.item] : null;
-        out.innerHTML = lq ? `<button type="button" class="linkbtn" data-mlast="${esc(String(lq.qty))}">${esc(t(lq.each === 'total' ? 'matLastTotal' : 'matLastDay', {q: fmt.n(lq.qty, 3), u}))}</button>`
+        out.innerHTML = lq ? `<button type="button" class="linkbtn" data-mlast="${esc(String(lq.qty))}" data-mlr="${esc(String(lq.each === 'total' ? 0 : lq.rounds || 1))}">${esc(t(lq.each === 'total' ? 'matLastTotal' : (lq.rounds || 1) > 1 ? 'matLastRound' : 'matLastDay', {q: fmt.n(lq.qty, 3), u, r: lq.rounds || 1}))}</button>`
           : esc(m.item && q > 0 ? lineOf(q, u, days, st.each, st.rounds) + (init.done && st.rounds !== r0 && !(days > 1 && st.each === 'total') ? ' ' + t('matWas', {a: fmt.n(r3(q * r0 * days), 3), u}) : '') : '');
       });
       const k = clean(st.mats).length, pv = $('[data-mprev]', box);
@@ -178,13 +178,13 @@
     box.addEventListener('mousedown', e => { if (e.target.closest('.msug')) e.preventDefault(); });   // keep the box open while picking
     box.onclick = async e => {
       const pk = e.target.closest('[data-pick]'); if (pk) return setItem(pk.closest('.mrow'), pk.dataset.pick);
-      const ml = e.target.closest('[data-mlast]'); if (ml) { const r = ml.closest('.mrow'), q = $('[data-mq]', r); q.value = ml.dataset.mlast; st.mats[+r.dataset.i].qty = ml.dataset.mlast; lines(); return; }
+      const ml = e.target.closest('[data-mlast]'); if (ml) { const r = ml.closest('.mrow'), q = $('[data-mq]', r); q.value = ml.dataset.mlast; st.mats[+r.dataset.i].qty = ml.dataset.mlast; const lr = +ml.dataset.mlr; if (lr && lr !== st.rounds) { st.rounds = lr; draw(); } else lines(); return; }
       const ni = e.target.closest('[data-newi]');
       if (ni) { const r = ni.closest('.mrow'), id = await newItemSheet($('[data-mn]', r).value.trim(), init.type); if (id) { draw(); setItem($$('.mrow', box)[+r.dataset.i], id); } return; }
       const rd = e.target.closest('[data-rd]'); if (rd) { st.rounds = Math.max(1, Math.min(9, st.rounds + Number(rd.dataset.rd))); draw(); return; }
       const b = e.target.closest('[data-e]'); if (b) { st.each = b.dataset.e; DP.ls.set(EACH_KEY, st.each); draw(); return; }
       if (e.target.closest('[data-madd]')) { st.mats.push({item: '', qty: ''}); draw(); const s2 = $$('[data-mn]', box).pop(); if (s2) s2.focus(); return; }
-      if (e.target.closest('[data-mcopy]')) { const lp = last(); if (!lp) return; st.mats = lp.mats.filter(m => itemOf(m.item)).map(m => ({...m})); if (!st.mats.length) st.mats.push({item: '', qty: ''}); st.each = lp.each === 'total' ? 'total' : 'day'; draw(); DPUI.toast(t('matsCopied')); return; }
+      if (e.target.closest('[data-mcopy]')) { const lp = last(); if (!lp) return; st.mats = lp.mats.filter(m => itemOf(m.item)).map(m => ({...m})); if (!st.mats.length) st.mats.push({item: '', qty: ''}); st.each = lp.each === 'total' ? 'total' : 'day'; st.rounds = roundsOf(lp); draw(); DPUI.toast(t('matsCopied')); return; }
       const rm = e.target.closest('[data-mrm]'); if (rm) { st.mats.splice(+rm.closest('.mrow').dataset.i, 1); if (!st.mats.length) st.mats.push({item: '', qty: ''}); draw(); }
     };
     const halfMsg = () => { const m = st.mats.find(x => x.item && !(Number(x.qty) > 0)); if (m) return t('matNoQty', {n: nameOf(m.item)});

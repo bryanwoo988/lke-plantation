@@ -7,3 +7,5 @@ matLineRound	{q} {u} a round × {r} rounds = {s} {u} a day	每轮 {q} {u} × {r}
 matLineRoundDays	{q} {u} a round × {r} rounds × {d} days = {s} {u}	每轮 {q} {u} × {r} 轮 × {d} 天 = {s} {u}	{q} {u} sepusingan × {r} pusingan × {d} hari = {s} {u}
 matEach_round	amount per round, {r} rounds a day	每轮的量，一天 {r} 轮	jumlah sepusingan, {r} pusingan sehari
 matWas	(was {a} {u})	（原本 {a} {u}）	(dahulu {a} {u})
+how_rounds	Above 用料 there is {b}: press + or −. The amount then is for one round. For work already done, open the task and press Edit on 用料.	在「用料」上面的 {b} 按 + 或 −，下面的量就是一轮的量。做完的工作：打开那个工作，在「用料」按修改。	Di atas Bahan ada {b}: tekan + atau −. Jumlahnya kemudian untuk satu pusingan. Untuk kerja yang sudah siap, buka tugas itu dan tekan Ubah pada Bahan.
+matLastRound	Last time: {q} {u} a round, {r} rounds a day. Tap to use it.	上次：每轮 {q} {u}，一天 {r} 轮，点一下填入	Kali lepas: {q} {u} sepusingan, {r} pusingan sehari. Tekan untuk guna.

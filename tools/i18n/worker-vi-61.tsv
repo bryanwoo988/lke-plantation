@@ -7,3 +7,5 @@ matLineRound	{q} {u} mỗi lượt × {r} lượt = {s} {u} mỗi ngày
 matLineRoundDays	{q} {u} mỗi lượt × {r} lượt × {d} ngày = {s} {u}
 matEach_round	lượng mỗi lượt, {r} lượt mỗi ngày
 matWas	(trước là {a} {u})
+how_rounds	Phía trên Vật tư có {b}: bấm + hoặc −. Lượng khi đó là cho một lượt. Với công việc đã xong, mở công việc đó và bấm Sửa ở Vật tư.
+matLastRound	Lần trước: {q} {u} mỗi lượt, {r} lượt mỗi ngày. Bấm để dùng.

@@ -1,5 +1,10 @@
 # 更新记录
 
+## 1.7.7 — 2027-01-01
+- 一天几轮（Bryan 01-01 通话，照设计图）：tasks.rounds（没有 = 1）；每天的量 × 轮数 × 天数，整段总量不乘。新工作、做完、改旧单、复制、上次配方、确认窗、文字、问我都跟着。
+- 旧版 app 不会把多轮的单存回一轮：rules 要 matsAt == request.time（任务）和 rv 2（用量记录）才让改多轮单的用料。
+- 问我：task_rounds。测试：rules-rounds.test.mjs、tools/shots/rounds.mjs。
+
 ## 1.7.6 — 2027-01-01
 - 规则（Bryan 01-01 通话）：「只要有新功能或者功能有 update，你都要 update 这个清单」，写在 CLAUDE.md。deploy.yml 多一步 tools/check/howto-check.js：有新的页面、权限、一个人一个人开的开关或设定分页，而「问我」的清单没有，就不上线。
 - 「问我」补上 7 种：video_keep、soil_edit、soil_compare、rain_edit、tree_tag、ask_clear、ask_newline；soil_add 和 rain_add 说明可以放照片或视频。

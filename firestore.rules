@@ -101,16 +101,23 @@ service cloud.firestore {
     match /manualSeasons/{d} { allow read: if signedIn(); allow write: if isStaff(); }
 
     // tasks: staff create and review; the people on a task record their own work on it
+    function roundsOk() {
+      return !(request.resource.data.get('rounds', 1) > 1 || resource.data.get('rounds', 1) > 1) ||
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['mats', 'matsEach', 'matMoves', 'rounds']) ||
+        request.resource.data.get('matsAt', null) == request.time;
+    }
     match /tasks/{d} {
       allow read: if signedIn();
       allow create, delete: if staffPerm('assign');
-      allow update: if staffPerm('assign') || staffPerm('review') || (signedIn() && uid() in resource.data.assignees &&
+      // 一天几轮 (Bryan 01-01): an order of more than one round takes 用料 writes only from an app that knows rounds
+      // (it sends matsAt = the server's time), so an old app can't save one round's amount over it
+      allow update: if roundsOk() && (staffPerm('assign') || staffPerm('review') || (signedIn() && uid() in resource.data.assignees &&
         onlyChanges(['status', 'entries', 'sessions', 'treeIds', 'doneBy', 'values', 'submittedAt', 'submittedBy',
-                     'submitGps', 'stockMove', 'edits', 'photos', 'mats', 'matsEach', 'matMoves', 'doneDate', 'entSub', 'agg']) &&
+                     'submitGps', 'stockMove', 'edits', 'photos', 'mats', 'matsEach', 'matMoves', 'doneDate', 'entSub', 'agg', 'rounds', 'matsAt']) &&
         request.resource.data.status in ['doing', 'submitted', resource.data.status] &&
         // once a task is sent for checking, approved or cancelled, a late (offline) write from the field may only
         // add photos still uploading; anything else is refused so it can't reopen or change checked work
-        (resource.data.status in ['todo', 'doing', 'returned'] || onlyChanges(['photos'])));
+        (resource.data.status in ['todo', 'doing', 'returned'] || onlyChanges(['photos']))));
     }
     // a task's tree rows, one record per row (named task_row). Staff any time; the people on a task
     // add and remove their own rows while the task is still open, like the rows kept inside the task before
@@ -328,7 +335,10 @@ service cloud.firestore {
       allow read: if signedIn();
       // a task's own fertiliser / spray use may be written by the person doing it
       allow create: if signedIn() && byMe() && (staffPerm('stock') || (request.resource.data.get('task', null) != null &&
-        (staffPerm('assign') || staffPerm('review') || openTask(request.resource.data.task))));
+        (staffPerm('assign') || staffPerm('review') || openTask(request.resource.data.task)))) &&
+        // 一天几轮: a task's record from an app that knows rounds (rv 2), or for an order of one round
+        (request.resource.data.get('task', null) == null || request.resource.data.get('rv', 0) == 2 ||
+          get(/databases/$(database)/documents/tasks/$(request.resource.data.task)).data.get('rounds', 1) <= 1);
       // a task's 用料 records are taken out again (marked deleted) by whoever wrote them, or by whoever assigns / checks tasks
       allow update: if staffPerm('stock') || (signedIn() && resource.data.get('task', null) != null && onlyChanges(['deleted']) &&
         request.resource.data.deleted == true && (resource.data.by == uid() || staffPerm('assign') || staffPerm('review')));

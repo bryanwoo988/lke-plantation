@@ -34,7 +34,7 @@
       planTrees: d.planTrees || [], note: d.note || '', plan: d.plan || {}, showRecipe: !!d.showRecipe, workerFinish: !!d.workerFinish, by: me(), byName: App.user.name,
       status: 'todo', entries: {}, sessions: {}, values: {}, treeIds: [], doneBy: [], returnedCount: 0, createdAt: Date.now(), ...(ty.kind === 'tree' ? {entSub: true, agg: {v: 1, chk: [], cnt: {}, ud: {}}} : {})};
     const mats = TaskMats.clean(d.mats);
-    if (mats.length) { doc.mats = mats; doc.matsEach = d.matsEach === 'total' ? 'total' : 'day'; }
+    if (mats.length) { doc.mats = mats; doc.matsEach = d.matsEach === 'total' ? 'total' : 'day'; doc.rounds = TaskMats.roundsOf(d); }
     // 补录: work done before (Bryan fills in this year's old records) is saved as done and checked, with no notices
     if (d.done) {
       const end = [doc.due || doc.date, DP.today()].sort()[0], noon = new Date(end + 'T17:00:00').getTime();
@@ -42,7 +42,7 @@
         review: {by: me(), byName: App.user.name, at: Date.now(), result: 'approved'}});
     }
     const id = await S().add('tasks', doc);
-    if (d.done && mats.length) { const ids = await TaskMats.write({...doc, id}, mats, doc.matsEach); await S().set('tasks', id, {matMoves: ids}); }
+    if (d.done && mats.length) { const ids = await TaskMats.write({...doc, id}, mats, doc.matsEach); await S().set('tasks', id, {matMoves: ids, matsAt: S().serverNow()}); }
     if (d.done) return id;
     return id;
   }
@@ -189,9 +189,10 @@
     const mp = {};
     if (mats) {
       const m = TaskMats.clean(mats.mats), each = mats.each === 'total' ? 'total' : 'day';
-      Object.assign(mp, {mats: m, matsEach: each});
-      if (m.length || (tk.matMoves || []).length) mp.matMoves = m.length ? await TaskMats.write({...tk, doneDate: DP.today()}, m, each) : (await TaskMats.unwrite(tk), []);
-      TaskMats.remember(tk.type, m, each);
+      const rounds = TaskMats.roundsOf(mats.rounds != null ? mats : tk);
+      Object.assign(mp, {mats: m, matsEach: each, rounds, matsAt: S().serverNow()});
+      if (m.length || (tk.matMoves || []).length) mp.matMoves = m.length ? await TaskMats.write({...tk, rounds, doneDate: DP.today()}, m, each) : (await TaskMats.unwrite(tk), []);
+      TaskMats.remember(tk.type, m, each, rounds);
     }
     await S().set('tasks', tk.id, {status: 'submitted', values: clean, submittedAt: Date.now(), submittedBy: me(), submitGps: g, doneBy: S().union(me()), doneDate: DP.today(), ...mp});
   }
@@ -204,7 +205,7 @@
     const early = {}, open = ['todo', 'doing', 'returned'].includes(tk.status);
     if (open) Object.assign(early, {submittedAt: tk.submittedAt || Date.now(), doneDate: DP.today()});
     if (open && !(tk.matMoves || []).length && TaskMats.clean(tk.mats).length) {
-      try { early.matMoves = await TaskMats.write({...tk, doneDate: early.doneDate}, TaskMats.clean(tk.mats), tk.matsEach === 'total' ? 'total' : 'day'); } catch (e) { console.warn('mats', e); }
+      try { early.matsAt = S().serverNow(); early.matMoves = await TaskMats.write({...tk, doneDate: early.doneDate}, TaskMats.clean(tk.mats), tk.matsEach === 'total' ? 'total' : 'day'); } catch (e) { console.warn('mats', e); }
     }
     await S().set('tasks', tk.id, {status: 'approved', ...early, review: {by: me(), byName: App.user.name, at: Date.now(), result: 'approved', ...((extra.planMissing || []).length ? {planMissing: extra.planMissing} : {})}});
     // take fertilizer / spray out of the store when this is switched on in settings

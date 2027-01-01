@@ -7,3 +7,5 @@ matLineRound	{q} {u} seputaran × {r} putaran = {s} {u} sehari
 matLineRoundDays	{q} {u} seputaran × {r} putaran × {d} hari = {s} {u}
 matEach_round	jumlah seputaran, {r} putaran sehari
 matWas	(sebelumnya {a} {u})
+how_rounds	Di atas Bahan ada {b}: tekan + atau −. Jumlahnya lalu untuk satu putaran. Untuk pekerjaan yang sudah selesai, buka tugas itu dan tekan Ubah pada Bahan.
+matLastRound	Terakhir: {q} {u} seputaran, {r} putaran sehari. Tekan untuk memakai.

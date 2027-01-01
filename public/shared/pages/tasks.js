@@ -584,7 +584,7 @@
       if (f('amount') || f('product')) { const np = {...plan}; if (f('amount')) np.amount = f('amount').value; if (f('product')) np.product = f('product').value; patch.plan = np; }
       if (f('recipe')) patch.showRecipe = f('recipe').checked;
       if (f('wfin') && f('wfin').checked !== wfOn) patch.workerFinish = f('wfin').checked;   // an old task keeps how it worked until the switch is changed
-      if (med) { if (med.half()) return med.showHalf(); const m = med.get(); patch.mats = m.mats; patch.matsEach = m.each; }
+      if (med) { if (med.half()) return med.showHalf(); const m = med.get(); patch.mats = m.mats; patch.matsEach = m.each; patch.rounds = m.rounds; patch.matsAt = DPStore.serverNow(); }
       if (canSites && sites.join() !== L.taskSites(tk).join()) Object.assign(patch, {site: sites[0], sites: sites.slice()});
       await TaskOps.editTask(tk, patch); s.close(); toast(t('saved'));
     };
@@ -600,7 +600,7 @@
       const due = L.dueOf(tk);
       Object.assign(st, {type: tk.type, site: tk.site, sites: L.taskSites(tk).filter(x => App.mySites().includes(x)).length ? L.taskSites(tk).filter(x => App.mySites().includes(x)) : [tk.site], blocks: new Set(tk.block ? [tk.block] : []), who: new Set(tk.assignees || []),
         days: Math.max(1, Math.min(L.MAX_DAYS, dayDiff(tk.date, due) + 1)), date: DP.addDays(due, 1), note: tk.note || '',
-        trees: (tk.planTrees || []).map(L.treeCode).join(', '), mats: (tk.mats || []).length ? {mats: tk.mats, each: tk.matsEach || 'day'} : null,
+        trees: (tk.planTrees || []).map(L.treeCode).join(', '), mats: (tk.mats || []).length ? {mats: tk.mats, each: tk.matsEach || 'day', rounds: TaskMats.roundsOf(tk)} : null,
         plan: {...(tk.plan || {})}, recipe: !!tk.showRecipe, wfin: L.workerCanFinish(tk, App.typeOf(tk.type)), from: tk});
       calMon = st.date.slice(0, 7);
     };
@@ -751,7 +751,7 @@
         if (med && med.half()) return med.showHalf();
         const mats = med ? med.get() : {mats: []}, done = pastDone();
         if (med && L.mode(ty, 'mats') === 'required' && done && !mats.mats.length) return DPUI.miss($('[data-matsed]', el), t('needField', {f: t('f_mats')}));
-        if (mats.mats.length) TaskMats.remember(ty.id, mats.mats, mats.each);
+        if (mats.mats.length) TaskMats.remember(ty.id, mats.mats, mats.each, mats.rounds);
         const planTrees = L.treeList(st.trees, st.site);
         const plan = {}; if (f.elements.amount && f.elements.amount.value) plan.amount = f.elements.amount.value; if (f.elements.product && f.elements.product.value) plan.product = f.elements.product.value;
         const blocks = st.blocks.size ? [...st.blocks] : [null];
@@ -765,7 +765,7 @@
         if (!okGo) { btn.disabled = false; return; }
         let last = null;
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
-          last = await TaskOps.create({type: ty.id, site: ty.kind === 'block' && b ? (App.blocks.find(x => x.id === b) || {}).site || st.site : st.site, sites: ty.kind === 'block' && b ? null : st.sites, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, done, workerFinish: !!st.wfin});
+          last = await TaskOps.create({type: ty.id, site: ty.kind === 'block' && b ? (App.blocks.find(x => x.id === b) || {}).site || st.site : st.site, sites: ty.kind === 'block' && b ? null : st.sites, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, rounds: mats.rounds, done, workerFinish: !!st.wfin});
         // 补录 many in a row: stay on this page with a clean form (Bryan 12-16: the old choices staying made him afraid of
         // entering something wrong). 「复制上次配方」 in 用料 still brings back the last materials when he wants them.
         if (done) { toast(t('backfillSaved', {n: ty.kind === 'block' ? blocks.length : 1})); Object.assign(st, {type: '', site: App.site(), sites: [App.site()].filter(Boolean), blocks: new Set(), date: DP.today(), days: 1, who: new Set(), trees: '', note: '', done: null, mats: null, plan: {}, recipe: false, from: null, wfin: false}); med = null; calMon = st.date.slice(0, 7); pick = 'start'; draw(); window.scrollTo(0, 0); return; }
@@ -783,7 +783,7 @@
         const body = `${done ? `<div class="note info">${icon('info')}<span>${esc(t('cf_backNote'))}</span></div>` : ''}
           <dl class="cf-list">${row(t('task'), `<b>${esc(App.typeName(ty.id))}</b>`)}${row(t('site'), list(st.sites.map(x => App.siteName(x))))}${row(t('block'), bl.length ? list(bl) : '')}
           ${row(t('workDates'), esc(end > st.date ? t('sumDates', {a: fmt.day(st.date), b: fmt.day(end), n: st.days}) : fmt.day(st.date)))}
-          ${row(t('assignees'), list(who, 'cf_countPeople'))}${row(t('f_mats'), mats.mats.length ? esc(TaskMats.text(mats.mats, mats.each)) : '')}${row(t('noteForWorkers'), st.note.trim() ? esc(st.note.trim()) : '', 'pre')}</dl>`;
+          ${row(t('assignees'), list(who, 'cf_countPeople'))}${row(t('f_mats'), mats.mats.length ? esc(TaskMats.text(mats.mats, mats.each, mats.rounds)) : '')}${row(t('noteForWorkers'), st.note.trim() ? esc(st.note.trim()) : '', 'pre')}</dl>`;
         const s = sheet({title: t(done ? 'cf_titleBack' : 'cf_title'), body,
           foot: `<button type="button" class="btn ghost" data-no>${icon('chevL')}${esc(t('cf_back'))}</button><button type="button" class="btn primary" data-ok>${icon(done ? 'check' : 'send')}${esc(t(done ? 'cf_okBack' : 'cf_ok'))}</button>`,
           onClose: () => res(ans)});

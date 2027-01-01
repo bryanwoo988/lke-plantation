@@ -40,7 +40,7 @@ for (const [app, name, w, h, touch] of [['workers', 'phone', 390, 844, true], ['
     await fill(p, [[0, '505', '2'], [1, 'Albarol', '1.5']]);
     await shotBox(p, `rounds-${app}-${name}-1-one-day-1-round`);
     await plus(p); await sleep(400);
-    let l = await lines(p); chk(/每轮 2 L × 2 轮 = 一天 4 L/.test(l), `${tag} one day, 2 rounds`, l);
+    let l = await lines(p); chk(/每轮 2 升 × 2 轮 = 一天 4 升/.test(l), `${tag} one day, 2 rounds`, l);
     await shotBox(p, `rounds-${app}-${name}-2-one-day-2-rounds`);
     // B. several days (6), per day, 2 rounds
     await p.evaluate(() => { const b = document.querySelector(`[data-cd="${DP.addDays(DP.today(), 5)}"]`); if (b) b.click(); }); await sleep(700);
@@ -59,8 +59,13 @@ for (const [app, name, w, h, touch] of [['workers', 'phone', 390, 844, true], ['
       await p.screenshot({path: `${OUT}/rounds-${app}-${name}-5-old-card.png`});
       await p.evaluate(() => document.querySelector('[data-matedit]').click()); await sleep(900);
       await plus(p); await sleep(400);
-      l = await lines(p); chk(/原本 2 L/.test(l), `${tag} old finished order, 1 → 2 rounds, shows what it was`, l);
+      l = await lines(p); chk(/原本 2 升/.test(l), `${tag} old finished order, 1 → 2 rounds, shows what it was`, l);
       await p.screenshot({path: `${OUT}/rounds-${app}-${name}-6-old-edit-2-rounds.png`});
+      await p.evaluate(() => document.querySelector('dialog[open] [data-save]').click()); await sleep(1800);
+      const saved = await p.evaluate(() => { const m = JSON.parse(localStorage.getItem('dp.demo.v2') || '{}'), tk = (m.tasks || {}).rd_demo_old || {};
+        const mv = Object.values(m.stockMoves || {}).filter(x => x.task === 'rd_demo_old' && !x.deleted); return {rounds: tk.rounds, sum: mv.reduce((a, x) => a + x.qty, 0), n: mv.length, rv: mv.every(x => x.rv === 2)}; });
+      chk(saved.rounds === 2 && saved.sum === 4 && saved.n === 1 && saved.rv, `${tag} saved: the order has 2 rounds and 用量记录 takes 4 L (was 2)`, JSON.stringify(saved));
+      await p.screenshot({path: `${OUT}/rounds-${app}-${name}-7-old-after-save.png`});
     } else {
       // E. what the worker sees when finishing the job
       const tid = await p.evaluate(async () => { const it = App.stockItems.find(i => i.name === '505'), it2 = App.stockItems.find(i => i.name === 'Albarol');

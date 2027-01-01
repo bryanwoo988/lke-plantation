@@ -285,7 +285,7 @@ exports.moveWork = onCall(async req => {
       doneBy: d.kind === 'block' ? [uid] : [], returnedCount: 0, createdAt: now, updatedAt: now, updatedBy: uid,
       movedFrom: {task: d.task, site: sites[0] || null, sites, block: a.block || null, type: a.type, by: uid, name, at: now, trees: rows.size},
       moveGps: g, moveWhere: where(d.where), ...(g ? {} : {moveGpsErr: gpsErr}), ...(d.kind === 'tree' ? {entSub: true, agg: {v: 1, chk: [], cnt: {}, ud: {}}} : {})};
-    if (same && Array.isArray(a.mats) && a.mats.length) { nw.mats = a.mats; nw.matsEach = a.matsEach || 'day'; }
+    if (same && Array.isArray(a.mats) && a.mats.length) { nw.mats = a.mats; nw.matsEach = a.matsEach || 'day'; if (a.rounds) nw.rounds = a.rounds; }
     if (d.kind === 'block') nw.sessions = {[`m${now.toString(36)}`]: {by: uid, startAt: now, startGps: g, startBlock: where(d.where), movedIn: true, ...(g ? {} : {startGpsErr: gpsErr})}};
     tx.set(nref, nw);
     tx.set(ref, {assignees: FieldValue.arrayRemove(uid), sessions: sess, updatedAt: now, updatedBy: uid,
