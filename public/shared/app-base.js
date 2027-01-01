@@ -467,10 +467,10 @@
   let rainBusy = false, rainTried = '';
   async function rainMark() {
     if (DP.demo || rainBusy || !App.user || !App.feat || !DP.auth || !DP.auth.currentUser || navigator.onLine === false) return;
-    const want = App.feat('rainLog') || App.feat('rainEdit'), key = (DP.auth.currentUser.uid || '') + want;
+    const want = App.feat('rainLog') || App.feat('rainEdit'), soil = App.feat('soil') || App.feat('soilEdit'), key = (DP.auth.currentUser.uid || '') + want + soil;
     try {
       const r = await DP.auth.currentUser.getIdTokenResult();
-      if ((r.claims.rain === true) === want || rainTried === key) return;
+      if (((r.claims.rain === true) === want && (r.claims.soil === true) === soil) || rainTried === key) return;
       rainBusy = true; rainTried = key;
       await DP.callFn('rainClaim', {});
       await DP.auth.currentUser.getIdToken(true);

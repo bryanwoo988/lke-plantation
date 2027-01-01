@@ -302,6 +302,7 @@ service cloud.firestore {
         (!('srv' in request.resource.data) || request.resource.data.srv == request.time);
       allow update: if signedIn() && soilOk(request.resource.data) && !changes().hasAny(['by', 'site', 'srv', 'createdBy']) && (
         (onlyChanges(['deleted', 'deletedAt', 'deletedBy']) && request.resource.data.deleted == true && request.resource.data.get('deletedBy', '') == uid() && feat('soilDel')) ||
+        (onlyChanges(['photos', 'video']) && resource.data.get('by', '') == uid() && rainSameFiles()) ||
         (!changes().hasAny(['deleted', 'deletedAt', 'deletedBy']) && (feat('soilEdit') || soilFresh())));
       allow delete: if false;
     }

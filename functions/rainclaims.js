@@ -7,24 +7,29 @@
 // It is written when the list changes (onAccess) and when the app asks (set, from the rainClaim call: when someone was
 // just switched on, or the mark on their sign-in is missing, as after this first went live).
 module.exports = ({db, getAuth}) => {
-  async function want(uid) {
-    const [a, b, u] = await Promise.all([db.doc('access/rainLog').get(), db.doc('access/rainEdit').get(), db.doc(`users/${uid}`).get()]);
-    const me = (u.exists && u.data()) || null;
-    if (!me || me.active === false) return false;
-    return [a, b].some(d => { const on = ((d.exists && d.data()) || {}).on || {}; return typeof on[uid] === 'boolean' ? on[uid] : me.role === 'superadmin'; });
+  // soil readings (土壤, Bryan 01-01) get the same kind of mark, soil: true, from access/soil and access/soilEdit
+  const LISTS = {rain: ['rainLog', 'rainEdit'], soil: ['soil', 'soilEdit']};
+  async function wantAll(uid) {
+    const names = Object.values(LISTS).flat();
+    const [u, ...docs] = await Promise.all([db.doc(`users/${uid}`).get(), ...names.map(n => db.doc('access/' + n).get())]);
+    const me = (u.exists && u.data()) || null, by = Object.fromEntries(names.map((n, i) => [n, docs[i]]));
+    const out = {};
+    for (const [k, l] of Object.entries(LISTS)) out[k] = !!me && me.active !== false && l.some(n => { const d = by[n], on = ((d.exists && d.data()) || {}).on || {}; return typeof on[uid] === 'boolean' ? on[uid] : me.role === 'superadmin'; });
+    return out;
   }
+  const want = async uid => (await wantAll(uid)).rain;
   async function set(uid) {
     if (!uid || /[\/]/.test(uid)) return null;
-    const v = await want(uid);
+    const w = await wantAll(uid);
     let rec;
     try { rec = await getAuth().getUser(uid); } catch (e) { if (e && e.code === 'auth/user-not-found') return null; throw e; }
     const c = rec.customClaims || {};
-    if (c.rain === v) return v;
-    await getAuth().setCustomUserClaims(uid, {...c, rain: v});   // other marks on the sign-in are kept
-    return v;
+    if (c.rain === w.rain && c.soil === w.soil) return w.rain;
+    await getAuth().setCustomUserClaims(uid, {...c, rain: w.rain, soil: w.soil});   // other marks on the sign-in are kept
+    return w.rain;
   }
   return {
-    want, set,
+    want, wantAll, set, LISTS,
     // a list changed: everyone whose entry changed
     async onAccess(b, a) {
       const ob = (b && b.on) || {}, oa = (a && a.on) || {};

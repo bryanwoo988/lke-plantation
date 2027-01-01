@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.7.2', date: '2027-01-01', items: {
+    'zh-Hans': ["填土壤记录时可以拍照和拍视频，跟填雨量一样：照片最多 5 张，视频一个，最长 10 秒。不放也可以。打开那次记录就看得到；列表里有照片或视频的那次，日期旁边有个小图标。", "只有在设定 > 土壤记录开了的人，才能放照片和视频，服务器也会挡。以前的记录和导入的记录不变。", "填雨量的视频也改成最长 10 秒（原本 15 秒）。已经存好的视频不变，照样可以看。"],
+    'zh-Hant': ["填土壤記錄時可以拍照和拍視頻，跟填雨量一樣：照片最多 5 張，視頻一個，最長 10 秒。不放也可以。打開那次記錄就看得到；列表裡有照片或視頻的那次，日期旁邊有個小圖標。", "只有在設定 > 土壤記錄開了的人，才能放照片和視頻，服務器也會擋。以前的記錄和導入的記錄不變。", "填雨量的視頻也改成最長 10 秒（原本 15 秒）。已經存好的視頻不變，照樣可以看。"],
+    en: ["A soil reading can now have photos and a video, like Fill in rain: up to 5 photos and one video of at most 10 seconds. You can leave them out. Open the reading to see them; in the list, a small icon next to the date shows which readings have them.", "Only people switched on in Settings > Soil records can add photos and videos, and the server checks this too. Older and imported readings stay as they are.", "Videos in Fill in rain are now at most 10 seconds too (they were 15). Videos already saved stay and still play."],
+    ms: ["Bacaan tanah kini boleh ada gambar dan video, seperti Isi hujan: sehingga 5 gambar dan satu video paling lama 10 saat. Boleh dibiarkan kosong. Buka bacaan itu untuk melihatnya; dalam senarai, ikon kecil di sebelah tarikh menunjukkan bacaan yang ada gambar atau video.", "Hanya orang yang dibuka dalam Tetapan > Rekod tanah boleh menambah gambar dan video, dan pelayan juga menyemaknya. Bacaan lama dan bacaan yang diimport kekal seperti sebelumnya.", "Video dalam Isi hujan kini juga paling lama 10 saat (dahulu 15). Video yang sudah disimpan kekal dan masih boleh dimainkan."],
+  }},
   {v: '1.7.1', date: '2027-01-01', items: {
     'zh-Hans': ["土壤改成一个人一个人开，像填雨量一样：设定 > 土壤记录，有「看和填」「更改」「删除」三个开关，刚填完 10 分钟内可以改自己填的。一开始只有超级管理员开着，其他人都关着。关掉的人两个 app 都看不到土壤。角色表里不再有土壤。", "开了「看和填」的人，工作 app 首页多一个土壤按钮，可以替自己的园地填。"],
     'zh-Hant': ["土壤改成一個人一個人開，像填雨量一樣：設定 > 土壤記錄，有「看和填」「更改」「刪除」三個開關，剛填完 10 分鐘內可以改自己填的。一開始只有超級管理員開着，其他人都關着。關掉的人兩個 app 都看不到土壤。角色表裡不再有土壤。", "開了「看和填」的人，工作 app 首頁多一個土壤按鈕，可以替自己的園地填。"],

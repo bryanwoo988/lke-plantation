@@ -9,7 +9,7 @@
 (function () {
   const {$, $$, esc, t} = DP;
   const {icon, fmt, sheet, toast, ask, menu} = DPUI;
-  const VD_SEC = 15, VD_MB = 100, BACK = 14;   // BACK: how many days of readings the form and the home card look at
+  const VD_SEC = 10, VD_MB = 100, BACK = 14;   // 10 seconds (Bryan 01-01, was 15); videos already saved or waiting to go up stay as they are   // BACK: how many days of readings the form and the home card look at
   const on = () => !!(App.feat && App.feat('rainLog'));
   const mmText = v => `${fmt.n(v, 1)} ${t('rn_mm')}`;
   const live = l => l.filter(x => !x.deleted).sort((a, b) => (a.at || 0) - (b.at || 0));
@@ -58,7 +58,8 @@
   const put = `<svg class="p" viewBox="0 0 126 126" aria-hidden="true"><rect width="126" height="126" rx="20" fill="#e2f5ea"/><path d="M0 104h126v2a20 20 0 0 1-20 20H20a20 20 0 0 1-20-20z" fill="#a9cfa0"/><rect x="72" y="34" width="11" height="76" rx="3" fill="#8a5a34"/><rect x="50" y="62" width="26" height="6" rx="2" fill="#53635d"/><rect x="50" y="84" width="26" height="6" rx="2" fill="#53635d"/><path d="M34 30h38l-7 12H41z" fill="#dfe8e4" stroke="#53635d" stroke-width="2.6" stroke-linejoin="round"/><path d="M41 42v50a6 6 0 0 0 6 6h12a6 6 0 0 0 6-6V42z" fill="#fff" stroke="#53635d" stroke-width="2.6"/><path d="M53 4v16" stroke="#1f9d63" stroke-width="5" stroke-linecap="round"/><path d="M44 16l9 10 9-10z" fill="#1f9d63"/><circle cx="102" cy="34" r="13" fill="#1f9d63"/><path d="M96 34.5l4.5 4.5 8-9" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   // ---------- photos and one video, picked before the record exists ----------
-  function mediaPick(redraw) {
+  function mediaPick(redraw, {col = 'rains', sec = 0} = {}) {
+    const MAXS = sec || VD_SEC;   // this picker's longest video (10 s for rain and soil)
     const ph = []; let vd = null;
     const phone = () => matchMedia('(pointer:coarse)').matches;
     const isVd = f => /^video\//.test(f.type) || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name || '');
@@ -67,15 +68,15 @@
         if (!isVd(f)) { if (ph.length >= 5) { toast(t('chatMaxPh', {n: 5}), true); continue; } ph.push({file: f, url: URL.createObjectURL(f)}); redraw(); continue; }
         if (f.size > VD_MB * 1048576) { toast(t('chatVideoBig'), true); continue; }
         vd = {file: f, wait: true}; const my = vd; redraw();
-        my.ready = PC.vidMeta(f, VD_SEC).catch(() => null); const m = await my.ready; if (vd !== my) continue;
-        if (!m || m.long) { vd = null; toast(t(m ? 'rn_videoLong' : 'chatVideoBad', m ? {n: VD_SEC} : undefined), true); } else vd = {file: f, m};
+        my.ready = PC.vidMeta(f, MAXS).catch(() => null); const m = await my.ready; if (vd !== my) continue;
+        if (!m || m.long) { vd = null; toast(t(m ? 'rn_videoLong' : 'chatVideoBad', m ? {n: MAXS} : undefined), true); } else vd = {file: f, m};
         redraw();
       }
     }
     const btn = (k, ic, txt, attr) => `<label class="r-mb">${icon(ic)}<span>${esc(t(txt))}</span><input type="file" ${attr} hidden data-m="${k}"></label>`;
     return {
       get any() { return ph.length > 0 || !!vd; }, get waiting() { return vd && vd.wait ? vd.ready : null; },
-      html: () => `<div class="r-med"><div class="h"><span>${esc(t('rn_media'))}</span><small>${esc(t('rn_mediaHint', {n: VD_SEC}))}</small></div>
+      html: () => `<div class="r-med"><div class="h"><span>${esc(t('rn_media'))}</span><small>${esc(t('rn_mediaHint', {n: MAXS}))}</small></div>
         ${ph.length || vd ? `<div class="r-ths">${ph.map((p, i) => `<span class="th"><img src="${p.url}" alt=""><button type="button" data-rmp="${i}" aria-label="${esc(t('delete'))}">${icon('x')}</button></span>`).join('')}${vd ? `<span class="th vd">${vd.m && vd.m.poster ? `<img src="${vd.m.poster}" alt="">` : ''}<i>${vd.wait ? '<span class="spin sm"></span>' : icon('video')}</i><button type="button" data-rmv aria-label="${esc(t('delete'))}">${icon('x')}</button></span>` : ''}</div>` : ''}
         <div class="b">${phone() ? btn('cam', 'camera', 'rn_photo', 'accept="image/*" capture="environment"') + btn('vid', 'video', 'rn_video', 'accept="video/*" capture="environment"') : ''}${btn('lib', 'image', phone() ? 'rn_fromPhone' : 'rn_fromComputer', 'accept="image/*,video/*" multiple')}</div></div>`,
       wire(root) {
@@ -87,11 +88,11 @@
       async save(id, write) {
         let video = null, file = null;
         if (vd && vd.m) {
-          const type = vd.file.type || 'video/mp4', ext = /quicktime/.test(type) ? 'mov' : /webm/.test(type) ? 'webm' : 'mp4', vid = DP.newId(), path = `videos/${new Date().getFullYear()}/rains/${id}/${vid}.${ext}`, m = vd.m;
+          const type = vd.file.type || 'video/mp4', ext = /quicktime/.test(type) ? 'mov' : /webm/.test(type) ? 'webm' : 'mp4', vid = DP.newId(), path = `videos/${new Date().getFullYear()}/${col}/${id}/${vid}.${ext}`, m = vd.m;
           video = {id: vid, url: '', path, mime: type, dur: Math.round(m.dur * 10) / 10, w: m.w || 0, h: m.h || 0, size: vd.file.size, poster: m.poster || ''};
-          file = {id: vid, col: 'rains', docId: id, path, blob: vd.file, type, field: 'video'};
+          file = {id: vid, col, docId: id, path, blob: vd.file, type, field: 'video'};
         }
-        const photos = await DPPhotos.addWith('rains', id, ph.map(p => p.file), photos => write({...(Object.keys(photos).length ? {photos} : {}), ...(video ? {video} : {})}), () => toast(t('photoFail'), true));
+        const photos = await DPPhotos.addWith(col, id, ph.map(p => p.file), photos => write({...(Object.keys(photos).length ? {photos} : {}), ...(video ? {video} : {})}), () => toast(t('photoFail'), true));
         if (file) DPPhotos.queueFile(file).catch(() => toast(t('chatFail'), true));
         ph.forEach(p => URL.revokeObjectURL(p.url));
         return Object.keys(photos).length + (video ? 1 : 0);
@@ -296,5 +297,5 @@
     return s;
   }
 
-  window.DPRainLog = {on, daySheet, open, edit, homeCard, wireHome, dayHtml, goneHtml, wireDay, mmText, live, canEdit, canDel, hasDel, nameOf, find, _: {gauge}};
+  window.DPRainLog = {mediaPick, videoHtml, on, daySheet, open, edit, homeCard, wireHome, dayHtml, goneHtml, wireDay, mmText, live, canEdit, canDel, hasDel, nameOf, find, _: {gauge}};
 })();

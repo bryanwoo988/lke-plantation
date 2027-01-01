@@ -17,6 +17,13 @@ for (const [id, u] of Object.entries(users)) { docs[`users/${id}`] = {active: tr
   ok('no list: super admin yes', await RC.set('boss') === true && claims.boss.rain === true);
   ok('no list: worker no', await RC.set('w1') === false && claims.w1.rain === false);
   ok('no list: management no, and its other mark kept', await RC.set('mg') === false && claims.mg.other === 1);
+  // soil (土壤, Bryan 01-01): a mark of its own, from access/soil and access/soilEdit
+  ok('no soil list: super admin soil yes, worker soil no', claims.boss.soil === true && claims.w1.soil === false);
+  docs['access/soil'] = {on: {w1: true}}; await RC.onAccess({on: {}}, {on: {w1: true}});
+  ok('worker switched on for soil: soil yes, rain still no', claims.w1.soil === true && claims.w1.rain === false);
+  docs['access/soil'] = {on: {w1: false}}; await RC.onAccess({on: {w1: true}}, {on: {w1: false}});
+  ok('worker switched off for soil again: soil no', claims.w1.soil === false);
+  delete docs['access/soil'];
   // list
   const before = {}, after = {w1: true, boss2: false, gone: true, mg: true};
   docs['access/rainLog'] = {on: after};

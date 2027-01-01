@@ -335,7 +335,7 @@ exports.noticeTasks = onDocumentWritten('tasks/{id}', ev => { const [id, b, a] =
 // tying and harvest per tree and month, for the map (yield.js)
 exports.yieldRows = onDocumentWritten('taskEntries/{id}', ev => { const [, b, a] = both(ev); return Y.onEntry(b, a); });
 // who may put photos and videos with a rain gauge reading: written onto each person's sign-in (rainclaims.js)
-exports.rainClaimsList = onDocumentWritten('access/{list}', ev => { const [, b, a] = both(ev); return ['rainLog', 'rainEdit'].includes(ev.params.list) ? RC.onAccess(b, a) : null; });
+exports.rainClaimsList = onDocumentWritten('access/{list}', ev => { const [, b, a] = both(ev); return ['rainLog', 'rainEdit', 'soil', 'soilEdit'].includes(ev.params.list) ? RC.onAccess(b, a) : null; });
 // the server itself puts the photo and video of a reading onto the record once the file is up (rainphotos.js)
 const rainPhotos = () => { const {getStorage, getDownloadURL} = require('firebase-admin/storage'); return require('./rainphotos.js')({db, bucket: getStorage().bucket(), urlOf: getDownloadURL}); };
 exports.rainPhotoLinks = onDocumentWritten({document: 'rains/{id}', timeoutSeconds: 300}, ev => { const [, b, a] = both(ev); return rainPhotos().onWrite(ev.params.id, b, a); });

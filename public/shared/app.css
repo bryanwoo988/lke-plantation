@@ -2404,3 +2404,4 @@ dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!i
 .cf-n{font-weight:800;color:var(--ink-2)}
 .cf-sheet .sh-f .btn{min-height:48px}
 @media (max-width:420px){.cf-r{grid-template-columns:1fr;gap:2px}}
+.ms-media svg{width:14px;height:14px;color:var(--ink-3);vertical-align:-2px}
