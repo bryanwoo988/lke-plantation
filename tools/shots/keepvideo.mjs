@@ -27,6 +27,7 @@ async function hold(p, id) {
   await sleep(300); await p.mouse.move(r.x, r.y); await p.mouse.down(); await sleep(700); await p.mouse.up(); await sleep(500);
   return p.evaluate(() => [...document.querySelectorAll('.menu button, [role=menu] button, .dpmenu button')].map(x => x.textContent.trim()).filter(Boolean));
 }
+const shutMenus = p => p.evaluate(() => document.querySelectorAll('.menu').forEach(m => m._shut ? m._shut() : m.remove()));
 const pressItem = (p, txt) => p.evaluate(txt => { const x = [...document.querySelectorAll('.menu button, [role=menu] button, .dpmenu button')].find(b => b.textContent.trim() === txt); if (x) x.click(); return !!x; }, txt);
 for (const [app, name, w, h, touch] of [['workers', 'phone', 390, 844, true], ['management', 'computer', 1440, 900, false]]) {
   const p = await b.newPage(); await p.setViewport({width: w, height: h, deviceScaleFactor: 2, isMobile: touch, hasTouch: false});
@@ -44,7 +45,7 @@ for (const [app, name, w, h, touch] of [['workers', 'phone', 390, 844, true], ['
     chk(note && !/照片|语音/.test(note), `${tag} the line says nothing about photos or voice`);
     await sleep(400); await p.screenshot({path: pic('1-note')});
     await p.evaluate(() => { window.__ev = []; ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'touchstart', 'contextmenu'].forEach(k => document.addEventListener(k, e => __ev.push(k + ':' + (e.target.tagName || '')), true)); });
-    const probe = await hold(p, 'kv_new'); await p.keyboard.press('Escape');
+    const probe = await hold(p, 'kv_new'); await shutMenus(p);
     rep.push(`NOTE ${tag} events on holding the video: ${await p.evaluate(() => __ev.join(' '))} menu: ${probe.join('|')}`);
     // the time line under the video
     const tr = await p.evaluate(() => { const x = document.querySelector('[data-cm="kv_new"] small'); const b = x.getBoundingClientRect(); return {x: b.x + 10, y: b.y + b.height / 2}; });
@@ -60,16 +61,16 @@ for (const [app, name, w, h, touch] of [['workers', 'phone', 390, 844, true], ['
     await p.evaluate(() => document.querySelector('[data-cm="kv_new"]').scrollIntoView({block: 'center'})); await sleep(300); await p.screenshot({path: pic('3-kept')});
     items = await hold(p, 'kv_new');
     chk(items.includes('取消保留'), `${tag} a kept video: the Super Admin sees 取消保留`, items.join('|'));
-    await p.keyboard.press('Escape'); await sleep(300);
+    await shutMenus(p); await sleep(300);
     // undo on a video past 90 days asks first
-    await hold(p, 'kv_old'); await pressItem(p, '保留'); await sleep(1200);
+    await hold(p, 'kv_old'); chk(await pressItem(p, '保留'), `${tag} keep the 95-day-old video`); await sleep(1200);
     let asked = '';
     p.removeAllListeners('dialog'); p.on('dialog', d => { asked = d.message(); d.dismiss(); });
     await hold(p, 'kv_old'); await pressItem(p, '取消保留'); await sleep(900);
     const sheetAsk = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); return d ? d.textContent : ''; });
     chk(/今晚就会被删除/.test(asked + sheetAsk), `${tag} undo on a video past 90 days warns first`, (asked + sheetAsk).slice(0, 80));
     await p.screenshot({path: pic('4-undo-warn')});
-    await p.keyboard.press('Escape'); await sleep(400);
+    await p.evaluate(() => { const d = document.querySelector('dialog[open] [data-no]'); if (d) d.click(); }); await sleep(600);
     const still = await p.evaluate(() => !!document.querySelector('[data-cm="kv_old"] .cm-kept'));
     chk(still, `${tag} after pressing no on the warning it stays kept`);
     // the notice fits: the typing box is still on the screen

@@ -1074,7 +1074,7 @@
         if (id === 'edit') return editSheet(m);
         if (id === 'seen') return seenSheet(m);
         if (id === 'keep') return DPStore.set(COL, m.id, {keep: {by: me(), at: DPStore.serverNow()}}).catch(() => toast(t('saveFail'), true));
-        if (id === 'unkeep') { if (Date.now() - (m.at || 0) >= 90 * 864e5 && !await ask(t('chatUnkeepOld'), {danger: true, ok: t('chatUnkeep')})) return;
+        if (id === 'unkeep') { if (Date.now() - (m.at || 0) >= 90 * 864e5 && !await ask(t('chatUnkeepOld'), {danger: true, ok: t('chatUnkeep'), cancel: t('chatKeep')})) return;
           return DPStore.set(COL, m.id, {keep: DPStore.del()}).catch(() => toast(t('saveFail'), true)); }
         if (id === 'del' && await ask(t('chatDelAsk'), {danger: true, ok: t('delete')}))
           DPStore.set(COL, m.id, {gone: true, text: '', photos: DPStore.del(), ph: DPStore.del(), rx: DPStore.del(), edited: DPStore.del(), voice: DPStore.del(), vc: DPStore.del(), video: DPStore.del(), vd: DPStore.del(), tr: DPStore.del(), trOf: DPStore.del(), src: DPStore.del()}).catch(() => toast(t('saveFail'), true));
