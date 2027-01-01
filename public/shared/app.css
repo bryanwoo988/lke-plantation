@@ -1473,7 +1473,10 @@ dialog.mk::backdrop{background:#000}
 /* task 用料: item + amount rows with suggestions as you type */
 .matsbox .seg{margin:6px 0 10px}
 .matsbox .mrows{gap:10px}
-.mrow .row.nowrap{gap:8px;align-items:center}
+.mrow .row.nowrap{gap:8px;align-items:flex-start}
+/* the amount box and × stay level with the item box while its list is open under it (Bryan 01-01) */
+.mrow .mqty{align-self:flex-start}
+.mrow [data-mrm]{margin-top:7px}
 .mrow .mname{position:relative;flex:1;min-width:0}
 .mrow .mname>input{width:100%}
 .mrow .mqty{flex:0 0 172px;width:172px}
