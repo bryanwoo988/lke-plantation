@@ -655,18 +655,20 @@
           st.date ? (end > st.date ? t('sumDates', {a: fmt.day(st.date), b: fmt.day(end), n: st.days}) : fmt.day(st.date)) : ''].filter(Boolean);
         s.textContent = parts.join(' · '); s.title = s.textContent; s.hidden = !parts.length; };
       f.addEventListener('click', () => setTimeout(sum, 0)); f.addEventListener('input', () => setTimeout(sum, 0)); f.addEventListener('change', () => setTimeout(sum, 0));
-      const bar = () => { sum(); const m = missing(), b = $('[data-sbmsg]', el); if (!b) return; b.textContent = m ? t('stillNeed', {x: t(m)}) : t('checkSend'); b.classList.toggle('ok', !m); $('[data-sendbar]', el).classList.toggle('ready', !m); };
+      const bar = () => { sum(); const m = missing(), b = $('[data-sbmsg]', el); if (!b) return; b.textContent = m ? t('stillNeed', {x: t(m)}) : t(pastDone() ? 'checkBackfill' : 'checkSend'); b.classList.toggle('ok', !m); $('[data-sendbar]', el).classList.toggle('ready', !m);
+        // finished past work is 补录, so the button says so (Bryan 01-01)
+        const sb = $('[data-send]', el); if (sb) { const lbl = t(pastDone() ? 'backfillBtn' : 'sendTask'); if (sb.dataset.lbl !== lbl) { sb.dataset.lbl = lbl; sb.innerHTML = icon(pastDone() ? 'check' : 'send') + esc(lbl); } } };
       bar();
       if (f.elements.wfin) f.elements.wfin.onchange = () => { st.wfin = f.elements.wfin.checked; const sm = f.elements.wfin.closest('.fieldrow').querySelector('small'); if (sm) sm.textContent = t(st.wfin ? 'workerFinishOn' : 'workerFinishOff'); };
       $$('[data-d]', el).forEach(b => b.classList.toggle('on', b.dataset.d === st.date));
       // 补录 switch (only for a start date before today) and the 用料 box, which follows the days and blocks picked
       const pastBox = () => { const pb = $('[data-pastbox]', el); if (!pb) return; pb.innerHTML = st.date < DP.today() && App.typeOf(st.type).kind === 'block' ? `<label class="fieldrow"><span><b>${esc(t('backfillDone'))}</b><br><small class="muted">${esc(t('backfillDoneNote'))}</small></span><span class="switch"><input type="checkbox" data-pastdone${pastDone() ? ' checked' : ''}><i></i></span></label>` : '';
-        const c = $('[data-pastdone]', pb); if (c) c.onchange = () => { st.done = c.checked; }; };
+        const c = $('[data-pastdone]', pb); if (c) c.onchange = () => { st.done = c.checked; bar(); }; };
       pastBox();
       const mb = $('[data-matsed]', el);
       med = mb ? TaskMats.editor(mb, {type: ty.id, req: L.mode(ty, 'mats') === 'required', mats: st.mats && st.mats.mats, each: st.mats ? st.mats.each : undefined}, () => ({days: st.days, blocks: ty.kind === 'block' ? Math.max(1, st.blocks.size) : 1})) : null;
       let lastDays = st.days;
-      const follow = () => { pastBox(); if (med && (st.days > 1) !== (lastDays > 1)) { st.mats = med.get(); med.refresh(); } else if (med) med.update(); lastDays = st.days; };
+      const follow = () => { pastBox(); bar(); if (med && (st.days > 1) !== (lastDays > 1)) { st.mats = med.get(); med.refresh(); } else if (med) med.update(); lastDays = st.days; };
       // one calendar: the first tap is the start, the second the end (the same day twice, or no second tap = one day)
       const cal = () => {
         const box = $('[data-cal]', el); if (!box) return;
@@ -755,7 +757,12 @@
         const blocks = st.blocks.size ? [...st.blocks] : [null];
         // the same work, the same day, the same place and some of the same people already open: ask first (Bryan 12-19)
         if (!done) { const dup = await sameOpen(ty, ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null]); if (dup && !await DPUI.ask(t('dupTaskAsk', {w: App.typeName(ty.id), b: dup.block ? App.blockName(dup.block) : App.siteName(dup.site), who: dup.who}), {ok: t('sendAnyway')})) return; }
-        const btn = $('[data-send]', f); if (btn.disabled) return; btn.disabled = true;
+        const btn = $('[data-send]', f); if (btn.disabled) return;
+        // one more look before it goes out (Bryan 01-01): what, where, when, who and the 用料, in a window;
+        // 回去改, Esc or a tap outside keep everything as it was filled in
+        btn.disabled = true;
+        const okGo = await confirmSend(ty, blocks, mats, done);
+        if (!okGo) { btn.disabled = false; return; }
         let last = null;
         for (const b of ty.kind === 'block' ? blocks : [blocks.length === 1 ? blocks[0] : null])
           last = await TaskOps.create({type: ty.id, site: ty.kind === 'block' && b ? (App.blocks.find(x => x.id === b) || {}).site || st.site : st.site, sites: ty.kind === 'block' && b ? null : st.sites, block: b, date: st.date, due: DP.addDays(st.date, st.days - 1), assignees: [...st.who], note: st.note, planTrees, plan, showRecipe: !!(f.elements.recipe && f.elements.recipe.checked), mats: mats.mats, matsEach: mats.each, done, workerFinish: !!st.wfin});
@@ -766,6 +773,25 @@
         App.go('tasks', {range: st.date <= DP.today() ? 'today' : st.date === DP.addDays(DP.today(), 1) ? 'tomorrow' : 'upcoming'}); // show the list the new task is in
       };
     };
+    // the window that shows what is about to be sent; resolves true only on 确认派工作 / 确认补录, and only once
+    function confirmSend(ty, blocks, mats, done) {
+      return new Promise(res => {
+        let ans = false;
+        const end = DP.addDays(st.date, st.days - 1), who = [...st.who].map(App.userName).filter(Boolean), bl = blocks.filter(Boolean).map(App.blockName);
+        const row = (k, v, cls = '') => v ? `<div class="cf-r ${cls}"><dt>${esc(k)}</dt><dd>${v}</dd></div>` : '';
+        const list = (a, k = 'cf_count') => a.length > 1 ? `<span class="cf-n">${esc(t(k, {n: a.length}))}</span> ${esc(a.join('、'))}` : esc(a.join('、'));
+        const body = `${done ? `<div class="note info">${icon('info')}<span>${esc(t('backfillDoneNote'))}</span></div>` : ''}
+          <dl class="cf-list">${row(t('task'), `<b>${esc(App.typeName(ty.id))}</b>`)}${row(t('site'), list(st.sites.map(x => App.siteName(x))))}${row(t('block'), bl.length ? list(bl) : '')}
+          ${row(t('workDates'), esc(end > st.date ? t('sumDates', {a: fmt.day(st.date), b: fmt.day(end), n: st.days}) : fmt.day(st.date)))}
+          ${row(t('assignees'), list(who, 'cf_countPeople'))}${row(t('f_mats'), mats.mats.length ? esc(TaskMats.text(mats.mats, mats.each)) : '')}${row(t('noteForWorkers'), st.note.trim() ? esc(st.note.trim()) : '', 'pre')}</dl>`;
+        const s = sheet({title: t(done ? 'cf_titleBack' : 'cf_title'), body,
+          foot: `<button type="button" class="btn ghost" data-no>${icon('chevL')}${esc(t('cf_back'))}</button><button type="button" class="btn primary" data-ok>${icon(done ? 'check' : 'send')}${esc(t(done ? 'cf_okBack' : 'cf_ok'))}</button>`,
+          onClose: () => res(ans)});
+        s.el.classList.add('cf-sheet');
+        s.q('[data-no]').onclick = () => s.close();
+        s.q('[data-ok]').onclick = e => { if (ans) return; ans = true; e.currentTarget.disabled = true; s.close(); };
+      });
+    }
     const fieldSummary = ty => t('workerFills') + ': ' + L.fieldsOfKind(ty.kind).filter(f => L.mode(ty, f) !== 'off').map(f => t('f_' + f) + (L.mode(ty, f) === 'required' ? '*' : '')).join('、');
     if (!st.type && App.types[0]) st.type = '';
     if (p.copy) {

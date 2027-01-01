@@ -1,0 +1,9 @@
+checkBackfill	Check everything, then press Record past task.	请检查好再按补录	Semak semuanya, kemudian tekan Rekod tugas lalu.
+backfillBtn	Record past task	补录	Rekod tugas lalu
+cf_title	Send this task?	确认派工作？	Hantar tugas ini?
+cf_titleBack	Record this past task?	确认补录？	Rekod tugas lalu ini?
+cf_back	Go back and change	回去改	Kembali dan ubah
+cf_ok	Yes, send task	确认派工作	Ya, hantar tugas
+cf_okBack	Yes, record it	确认补录	Ya, rekod
+cf_count	{n} in all:	共 {n} 个：	{n} semuanya:
+cf_countPeople	{n} people:	共 {n} 人：	{n} orang:
