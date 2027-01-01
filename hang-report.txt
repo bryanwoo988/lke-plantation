@@ -1,0 +1,24 @@
+--  WebKit 27.2
+OK  live /management/ signed out, normal network: sign-in page after 1.5 s {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  live /management/ signed out, Google helper never answers: sign-in page after 1.3 s {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  live /workers/ signed out, normal network: sign-in page after 1.5 s {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  live /workers/ signed out, Google helper never answers: sign-in page after 1.7 s {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  copy 1.6.3 /management/ signed out, normal network: sign-in page after 1.7 s {"v":"1.6.3","login":true,"shell":false,"spin":false,"slow":"","gapi":true}
+--  copy 1.6.3 /management/ signed out, Google helper never answers: still spinning after 30 s {"v":"1.6.3","login":false,"shell":false,"spin":true,"slow":"","gapi":true}
+OK  copy 1.6.3 /workers/ signed out, normal network: sign-in page after 1.7 s {"v":"1.6.3","login":true,"shell":false,"spin":false,"slow":"","gapi":true}
+--  copy 1.6.3 /workers/ signed out, Google helper never answers: still spinning after 30 s {"v":"1.6.3","login":false,"shell":false,"spin":true,"slow":"","gapi":true}
+OK  fix /management/ signed out, normal network: sign-in page after 1.7 s {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  fix /management/ signed out, Google helper never answers: sign-in page after 1.7 s {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  fix /workers/ signed out, normal network: sign-in page after 1.7 s {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  fix /workers/ signed out, Google helper never answers: sign-in page after 1.7 s {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  fix /management/ emulators, Google helper never answers, signed out: sign-in page after 1.7 s {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  fix /management/ sign in with the code's token while Google helper never answers: app open after 1.0 s {"v":"1.6.4","login":false,"shell":true,"spin":false,"slow":"","gapi":false}
+OK  fix /management/ reopened with the saved sign-in, Google helper never answers: app open after 0.7 s {"v":"1.6.4","login":false,"shell":true,"spin":false,"slow":"","gapi":false}
+OK  fix /management/ reopened with the saved sign-in, database never answers: app open after 0.7 s (from the copy on the device) {"v":"1.6.4","login":false,"shell":true,"spin":false,"slow":"","gapi":false}
+--  fix /management/ first sign-in while the database never answers (the form's own wait not copied here): silent spin {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  fix /workers/ emulators, Google helper never answers, signed out: sign-in page after 1.7 s {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+OK  fix /workers/ sign in with the code's token while Google helper never answers: app open after 0.5 s {"v":"1.6.4","login":false,"shell":true,"spin":false,"slow":"","gapi":false}
+OK  fix /workers/ reopened with the saved sign-in, Google helper never answers: app open after 0.7 s {"v":"1.6.4","login":false,"shell":true,"spin":false,"slow":"","gapi":false}
+OK  fix /workers/ reopened with the saved sign-in, database never answers: app open after 0.7 s (from the copy on the device) {"v":"1.6.4","login":false,"shell":true,"spin":false,"slow":"","gapi":false}
+--  fix /workers/ first sign-in while the database never answers (the form's own wait not copied here): silent spin {"v":"1.6.4","login":true,"shell":false,"spin":false,"slow":"","gapi":false}
+RESULT: all counted checks passed
