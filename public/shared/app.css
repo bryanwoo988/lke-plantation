@@ -2409,3 +2409,7 @@ dialog.qa{outline:0;height:calc(100dvh - 34px - var(--kb,0px));max-height:none!i
 .chat .cm-kept{display:inline-flex;align-items:center;gap:3px;font-style:normal;color:var(--green,#1f8a4c);font-weight:600;margin-right:6px}.chat .cm-kept svg{width:12px;height:12px}
 .chat .cm-vd.kept{box-shadow:0 0 0 2px var(--green,#1f8a4c)}
 @media (max-width:899px){.chat.dmchat .cm-note{font-size:12px;margin-bottom:6px}}
+.chat .cm-vd video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.chat.dmchat .cms{height:calc(100dvh - var(--dock-h,64px) - 330px)}
+@media (max-width:899px){body.typing .chat.dmchat .cms{height:calc(100dvh - 330px)}}
+@media (min-width:900px){.chat.dmchat .cms{height:calc(100dvh - 330px)}}

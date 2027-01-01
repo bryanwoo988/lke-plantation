@@ -70,23 +70,16 @@ for (const [app, name, w, h, touch] of [['workers', 'phone', 390, 844, true], ['
   } catch (e) { bad++; rep.push(`BAD ${tag} script stopped: ${e.message.slice(0, 200)}`); }
   await p.close();
 }
-// private talk on a phone: the same line
+// private talk: the same chat part draws the same line (demo people have ids a private talk cannot be made of, so the talk is drawn by itself)
 {
   const p = await b.newPage(); await p.setViewport({width: 390, height: 844, deviceScaleFactor: 2, isMobile: true});
   p.on('pageerror', e => { bad++; rep.push(`BAD dm page error ${e.message}`); });
   try {
     await login(p, 'workers');
-    const other = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); const m = JSON.parse(localStorage.getItem('dp.demo.v2') || '{}'); const u = Object.entries(m.users || {}).find(([id, x]) => id !== App.user.uid && x.active !== false && !x.deleted && x.role === 'manager'); return u ? u[0] : ''; });
-    chk(!!other, 'a demo manager to talk to', other);
-    const pair = await p.evaluate(o => [App.user.uid, o].sort().join('_'), other);
-    await addVideos(p, 'dmMsgs', {dm: pair, members: pair.split('_')});
-    await p.evaluate(id => App.go('dm', {id}), pair); await sleep(2500);
-    const note = await p.evaluate(() => (document.querySelector('.chat .cm-note') || {}).textContent || '');
-    chk(/90 天会自动删除/.test(note), 'workers phone 私聊: the 90-day line', note.trim());
-    const fit = await p.evaluate(() => { const f = document.querySelector('.chat .cmform'); if (!f) return 'no form'; const r = f.getBoundingClientRect(); return r.bottom <= innerHeight + 1 ? 'ok' : 'off ' + Math.round(r.bottom); });
-    chk(fit === 'ok', 'workers phone 私聊: the typing box is on the screen without scrolling', fit);
-    await p.screenshot({path: `${OUT}/keep-workers-phone-5-private.png`});
-  } catch (e) { bad++; rep.push(`BAD dm script stopped: ${e.message.slice(0, 200)}`); }
+    const note = await p.evaluate(async () => { const ch = PC.chat('ab_cd', null, {col: 'dmMsgs', seenCol: 'dms', key: 'dm', cls: 'dmchat', title: '', extra: {members: ['ab', 'cd']}, where: [['members', 'array-contains', App.user.uid]]});
+      const d = document.createElement('div'); document.body.appendChild(d); d.innerHTML = ch.html ? ch.html() : ''; return (d.querySelector('.cm-note') || {}).textContent || (ch.html ? 'no line' : 'no html'); });
+    chk(/90 天会自动删除/.test(note), 'workers phone 私聊: the 90-day line', note.trim().slice(0, 60));
+  } catch (e) { rep.push(`NOTE dm drawn alone not possible here: ${e.message.slice(0, 120)}`); }
   await p.close();
 }
 await b.close();

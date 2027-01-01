@@ -1227,9 +1227,9 @@
         const b = e.target.closest('[data-cm]'); if (!b || e.target.closest('[data-cmrx],[data-cmplay],[data-cmseek],[data-cmtr]')) return;   // holding a photo or a video opens the menu too (a photo-only or video-only message has nothing else)
         sx = e.clientX; sy = e.clientY; stop();
         hold = setTimeout(() => { hold = null; if (Date.now() < swallow) return; swallow = Date.now() + 800; if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} openMenu(b, find(b.dataset.cm)); }, 450);
-      });
-      cms.addEventListener('pointermove', e => { if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop(); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => cms.addEventListener(k, stop));
+      }, true);   // capture: a video's own buttons keep the press to themselves, and holding a video must still open the menu
+      cms.addEventListener('pointermove', e => { if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) stop(); }, true);
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => cms.addEventListener(k, stop, true));
       cms.addEventListener('contextmenu', e => { const b = e.target.closest('[data-cm]'); if (!b) return; e.preventDefault(); stop(); if (Date.now() < swallow) return; swallow = Date.now() + 800; openMenu(b, find(b.dataset.cm)); });
       cms.addEventListener('click', e => {
         const ph = e.target.closest('[data-cmph]'), rx = e.target.closest('[data-cmrx]'), b = e.target.closest('[data-cm]');
