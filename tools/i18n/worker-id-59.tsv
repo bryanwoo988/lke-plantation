@@ -1,0 +1,40 @@
+how_at	Buka {p}.
+how_atPerson	Buka data {n}.
+how_atPerms	Buka data {n} dan cari {p}.
+how_atTree	Buka pohon {n}.
+how_opens	Tombol di bawah membuka {p}.
+how_tap	Tekan {a}.
+how_tapThen	Tekan {a}, dan {b} kalau pekerjaan sudah selesai.
+how_tapOr	Tekan {a} atau {b}.
+how_tapAllow	Tekan {a}, lalu izinkan saat HP bertanya.
+how_fill	Isi {l}, lalu tekan {b}.
+how_change	Ubah {a}, lalu tekan {b}.
+how_editSave	Ubah yang perlu, lalu tekan {b}.
+how_autoSave	Tekan nama lalu ubah. Tersimpan sendiri.
+how_ring	Tekan tempat yang bergaris kuning.
+how_toggle	Tekan sakelar untuk menyalakan atau mematikan.
+how_toggleOf	Tekan sakelar {a}.
+how_onoff	Di {a}, tekan {on} atau {off}, lalu tekan {b}.
+how_onoffAny	Tekan {on} atau {off} di samping izin, lalu tekan {b}.
+how_choose	Pilih di bagian {a}.
+how_findPerson	Cari orangnya, lalu tekan namanya.
+how_findTask	Cari pekerjaannya, lalu tekan.
+how_findTree	Cari pohonnya, lalu tekan.
+how_findProblem	Cari masalahnya, lalu tekan.
+how_month	Pilih bulan di bagian atas.
+how_past	Pilih pekerjaan per blok dan tanggal yang sudah lewat. Tombol di bawah berubah menjadi {b}.
+how_atTreeSide	Berdiri di samping pohon, lalu catat lokasinya.
+how_drag	Tekan lama nama kebun, lalu geser ke tempat yang diinginkan.
+how_rain	Pilih kebun, lalu isi milimeternya.
+how_which	Siapa yang dimaksud?
+how_goPerson	Buka data {n}
+how_goPerms	Buka izin {n}
+how_notSelf	Anda tidak bisa mengubah data sendiri di sini.
+how_notifOn	Notifikasi HP sudah aktif.
+how_onlyMgmt	Hanya manajemen yang bisa memakai {p}.
+how_onlySuper	Hanya Super Admin yang bisa memakai {p}.
+how_superSwitch	Hanya Super Admin yang bisa menyalakan atau mematikan {p}.
+how_notOn	{p} belum dibuka untuk Anda.
+how_here	Tekan di sini
+how_here2	Ubah di sini
+ask_q_howNotif	Bagaimana cara menyalakan notifikasi HP?

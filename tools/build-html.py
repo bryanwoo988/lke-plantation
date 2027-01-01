@@ -9,8 +9,8 @@ VENDOR = ['vendor/leaflet.js', 'vendor/firebase-app-compat.js', 'vendor/firebase
           'vendor/firebase-firestore-compat.js', 'vendor/firebase-storage-compat.js', 'vendor/firebase-messaging-compat.js']
 CORE = ['config.js', 'core.js', 'ui.js', 'store.js', 'photos.js', 'logic.js', 'notif-kinds.js', 'trees.js', 'map.js', 'excel.js', 'geo.js', 'app-base.js']
 PAGES = ['common', 'treetag', 'annotate', 'taskops', 'mats', 'problems', 'trees', 'tasks', 'work', 'reports', 'dash', 'people', 'ops', 'news', 'dm', 'admin', 'rain', 'home', 'exports']
-MGMT_PAGES = ['rainmath.js', 'pages/weather.js', 'pages/askdata.js', 'pages/ask.js']   # the 天气 page and 「问我」
-WORK_PAGES = MGMT_PAGES   # the workers app has the button (ask.js); the other three are fetched when 「问我」 is first used
+MGMT_PAGES = ['rainmath.js', 'pages/weather.js', 'pages/askdata.js', 'pages/askhow.js', 'pages/ask.js']   # the 天气 page and 「问我」
+WORK_PAGES = MGMT_PAGES   # the workers app has the button (ask.js); the other four are fetched when 「问我」 is first used
 AFTER = ['changelog.js', 'demo.js', 'push.js']
 APPS = {
   'management': dict(title='LKE · Management', color='#013f30'),
@@ -26,7 +26,7 @@ for app, o in APPS.items():
     # config.js first (Firebase settings), then vendor, then our code; app.js before app-base (it reads APP_CFG)
     # the workers app fetches exports.js when it is first used (pages/common.js); the list of versions is fetched
     # by both apps when the version page or the what's-new box needs it. Both stay in the offline store (SHELL).
-    lazy = ['pages/exports.js'] + WORK_PAGES[:3] if app == 'workers' else []
+    lazy = ['pages/exports.js'] + WORK_PAGES[:4] if app == 'workers' else []
     tags = '\n'.join('<script src="../shared/%s"></script>' % f for f in shared if f not in lazy)
     html = f"""<!doctype html>
 <html lang="zh-Hans">

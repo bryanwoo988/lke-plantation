@@ -1,0 +1,49 @@
+how_at	Go to {p}.	在「{p}」。	Pergi ke {p}.
+how_atPerson	Open the details of {n}.	在 {n} 的资料。	Buka maklumat {n}.
+how_atPerms	Open the details of {n} and look for {p}.	在 {n} 的「{p}」。	Buka maklumat {n} dan cari {p}.
+how_atTree	Open tree {n}.	在 {n} 的树资料。	Buka pokok {n}.
+how_opens	The button below opens {p}.	按下面就会打开「{p}」。	Butang di bawah membuka {p}.
+how_tap	Tap {a}.	按 {a}。	Tekan {a}.
+how_tapThen	Tap {a}, and {b} when the work is done.	按 {a}，做完再按 {b}。	Tekan {a}, dan {b} apabila kerja siap.
+how_tapOr	Tap {a} or {b}.	按 {a} 或 {b}。	Tekan {a} atau {b}.
+how_tapAllow	Tap {a}, and allow it when the phone asks.	按 {a}，手机问你时再按允许。	Tekan {a}, dan benarkan apabila telefon bertanya.
+how_fill	Fill in {l}, then tap {b}.	填好{l}，再按 {b}。	Isi {l}, kemudian tekan {b}.
+how_change	Change {a}, then tap {b}.	改 {a}，再按 {b}。	Ubah {a}, kemudian tekan {b}.
+how_editSave	Change what you need, then tap {b}.	改你要改的，再按 {b}。	Ubah apa yang perlu, kemudian tekan {b}.
+how_autoSave	Tap the name and change it. It saves by itself.	按名字就可以改，改了自动保存。	Tekan nama dan ubah. Ia disimpan sendiri.
+how_ring	Tap the place with the yellow ring.	按亮一圈黄色的地方。	Tekan tempat yang bergelang kuning.
+how_toggle	Tap a switch to turn it on or off.	按一下开关，就可以开或关。	Tekan suis untuk menghidupkan atau mematikannya.
+how_toggleOf	Tap the switch of {a}.	按 {a} 的开关。	Tekan suis {a}.
+how_onoff	At {a}, tap {on} or {off}, then tap {b}.	「{a}」那里按 {on} 或 {off}，再按 {b}。	Di {a}, tekan {on} atau {off}, kemudian tekan {b}.
+how_onoffAny	Tap {on} or {off} beside a permission, then tap {b}.	每个权限旁边可以按 {on} 或 {off}，再按 {b}。	Tekan {on} atau {off} di sebelah kebenaran, kemudian tekan {b}.
+how_choose	Choose under {a}.	在 {a} 选你要的。	Pilih di bawah {a}.
+how_findPerson	Find the person and tap the name.	找到那个人，按名字。	Cari orang itu dan tekan namanya.
+how_findTask	Find the task and tap it.	找到那个工作，按一下。	Cari tugas itu dan tekan.
+how_findTree	Find the tree and tap it.	找到那棵树，按一下。	Cari pokok itu dan tekan.
+how_findProblem	Find the problem and tap it.	找到那个问题，按一下。	Cari masalah itu dan tekan.
+how_findWord	Search for the word, then change it.	找到那个词，就可以改。	Cari perkataan itu, kemudian ubah.
+how_row	In the row of {n}, tap the switch {a}.	{n} 那一行，按一下 {a} 的开关。	Di baris {n}, tekan suis {a}.
+how_rowAny	Find the person and tap the switch.	找到那个人，按一下开关。	Cari orang itu dan tekan suisnya.
+how_toggleRole	Each role has its own switches. They count for everyone with that role.	每个角色有自己的开关，同一个角色的人都一样。	Setiap peranan ada suisnya sendiri. Ia terpakai kepada semua orang dengan peranan itu.
+how_plusMinus	Tap + or − beside {a}.	在 {a} 旁边按 + 或 −。	Tekan + atau − di sebelah {a}.
+how_past	Choose work done by block and dates in the past. The button at the bottom then reads {b}.	选按区块做的工作，日期选过去的日子，下面的按钮就会变成 {b}。	Pilih kerja mengikut blok dan tarikh yang sudah lepas. Butang di bawah akan bertukar kepada {b}.
+how_month	Choose the month at the top.	上面可以选月份。	Pilih bulan di bahagian atas.
+how_atTreeSide	Stand beside the tree, then record where it is.	走到树旁边，再记位置。	Berdiri di sebelah pokok, kemudian rekod lokasinya.
+how_drag	Hold the name of a garden and drag it to where you want it.	按住园地的名字，拖到你要的位置。	Tekan lama nama tapak dan seret ke tempat yang anda mahu.
+how_rain	Choose the garden, then fill in the millimetres.	选园地，再填毫米。	Pilih tapak, kemudian isi milimeter.
+how_pickExport	Choose what you want, then download it.	选你要的，再下载。	Pilih yang anda mahu, kemudian muat turun.
+how_which	Who do you mean?	你说的是哪一个人？	Siapa yang anda maksudkan?
+how_goPerson	Open the details of {n}	打开 {n} 的资料	Buka maklumat {n}
+how_goPerms	Open the permissions of {n}	打开 {n} 的权限	Buka kebenaran {n}
+how_notSelf	You cannot change your own details here.	你不能在这里改自己的资料。	Anda tidak boleh mengubah maklumat sendiri di sini.
+how_workerPerm	Workers do not have a switch for this permission. Change the role first.	工人没有这个权限的开关，要先改角色。	Pekerja tiada suis untuk kebenaran ini. Ubah peranan dahulu.
+how_notifOn	Phone notifications are already on.	手机通知已经开了。	Pemberitahuan telefon sudah dihidupkan.
+how_workerApp	{p} is in the workers app.	「{p}」在工作 app 里。	{p} ada dalam app pekerja.
+how_onlyMgmt	Only Management can use {p}.	「{p}」要管理层才可以用。	Hanya Pengurusan boleh menggunakan {p}.
+how_onlySuper	Only the Super Admin can use {p}.	「{p}」只有超级管理员可以用。	Hanya Pentadbir Super boleh menggunakan {p}.
+how_superSwitch	Only the Super Admin can turn {p} on or off.	「{p}」的开关，只有超级管理员可以按。	Hanya Pentadbir Super boleh menghidupkan atau mematikan {p}.
+how_notOn	{p} is not switched on for you.	还没有给你开「{p}」。	{p} belum dibuka untuk anda.
+how_here	Tap here	按这里	Tekan sini
+how_here2	Change here	改这里	Ubah di sini
+ask_q_howAcc	How do I make a new account?	怎样开一个新账号？	Bagaimana membuka akaun baharu?
+ask_q_howNotif	How do I turn on phone notifications?	怎样开启手机通知？	Bagaimana menghidupkan pemberitahuan telefon?

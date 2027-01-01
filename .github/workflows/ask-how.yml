@@ -1,0 +1,55 @@
+name: 问我 teaches the app (demo gardens)
+
+# pages: every topic opened for every role in both apps, no AI. ai: the real Gemini picks the topic in 11 languages.
+# The real database is never read or written.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ask-howto]
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        who: ['', u_demo_mg, u_demo_m1, u_demo_w1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Open every topic
+        env:
+          ONLY: ${{ matrix.who || 'super' }}
+        run: |
+          npm i --no-save --no-audit --no-fund puppeteer-core@23 >/dev/null
+          node tools/check/ask-how.mjs
+  ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        lang: [zh-Hans, zh-Hant, en, ms, my, id, vi, th, km, bn, ne]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          create_credentials_file: true
+          export_environment_variables: true
+      - name: Ask
+        env:
+          LANG_APP: ${{ matrix.lang }}
+        run: |
+          TOKEN=$(gcloud auth print-access-token); echo "::add-mask::$TOKEN"; export TOKEN
+          node tools/check/ask-howai.mjs

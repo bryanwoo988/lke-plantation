@@ -10,7 +10,7 @@
   const call = d => (window.DPAskCall || (x => DP.callFn('ask', x)))(d);
   const may = () => App.user && App.feat('askMe') && (!DP.demo || window.DPAskCall), mayFile = () => may() && App.feat('askData');
   // the workers app fetches the lookups when 「问我」 is first used (they are in the offline store too): most phones never need them
-  let got = null; const ready = () => window.DPAsk && window.DPWeather ? Promise.resolve() : got || (got = ['rainmath.js', 'pages/weather.js', 'pages/askdata.js'].reduce((p, f) => p.then(() => DP.loadScript(DP.BASE + f)), Promise.resolve()).then(() => { if (!window.DPAsk || !window.DPWeather) { got = null; throw Object.assign(new Error('lookups not loaded'), {code: 'net'}); } }));
+  let got = null; const ready = () => window.DPAsk && window.DPWeather && window.DPAskHow ? Promise.resolve() : got || (got = ['rainmath.js', 'pages/weather.js', 'pages/askdata.js', 'pages/askhow.js'].reduce((p, f) => p.then(() => DP.loadScript(DP.BASE + f)), Promise.resolve()).then(() => { if (!window.DPAsk || !window.DPWeather || !window.DPAskHow) { got = null; throw Object.assign(new Error('lookups not loaded'), {code: 'net'}); } }));
   const alone = () => !App.can('assign');
   let TALK = [], box = null, busy = false, mine = '';
   const wide = () => innerWidth >= 700;
@@ -21,11 +21,11 @@
   const store = (mode, f) => db().then(d => new Promise((res, rej) => { const x = d.transaction('talk', mode), q = f(x.objectStore('talk')); x.oncomplete = () => res(q && q.result); x.onerror = x.onabort = () => rej(x.error); })).catch(e => { console.warn('ask talk', e); return null; });
   // older than 30 days goes, whoever asked it; so does everything of one person when they press 清空
   const drop = f => store('readwrite', s => { s.openCursor().onsuccess = e => { const c = e.target.result; if (c) { if (f(c.value)) c.delete(); c.continue(); } }; });
-  const save = (m, uid) => store('readwrite', s => s.put({id: uid + '|' + m.at, uid, app: App.cfg.name, at: m.at, q: m.q, text: m.text, calls: m.calls, did: m.did, cannot: m.cannot, hello: m.hello, instead: m.instead, no: m.no, also: m.also, res: JSON.parse(JSON.stringify(m.res.map(r => ({card: r.card, look: r.look, page: r.page, call: r.call, xl: r.excel ? {name: r.excel.name, sub: r.excel.sub} : null}))))}));
+  const save = (m, uid) => store('readwrite', s => s.put({id: uid + '|' + m.at, uid, app: App.cfg.name, at: m.at, q: m.q, text: m.text, calls: m.calls, did: m.did, cannot: m.cannot, hello: m.hello, instead: m.instead, no: m.no, also: m.also, how: m.how, res: JSON.parse(JSON.stringify(m.res.map(r => ({card: r.card, look: r.look, page: r.page, call: r.call, xl: r.excel ? {name: r.excel.name, sub: r.excel.sub} : null}))))}));
   async function load(uid) {
     await drop(x => !(x.at > since())); const l = await store('readonly', s => s.getAll()); if (!l || mine !== uid) return;
     const old = l.filter(x => x.uid === uid && x.app === App.cfg.name && !TALK.some(m => m.at === x.at)).sort((a, b) => a.at - b.at).map(x => ({...x, st: 'done', res: x.res.map(r => ({...r, excel: r.xl && {...r.xl, again: true}}))}));
-    if (old.some(x => x.res.length)) await ready().catch(() => 0);   // the small weather pictures of older cards
+    if (old.some(x => x.res.length || x.how)) await ready().catch(() => 0);   // the small weather pictures of older cards
     if (old.length && mine === uid) { TALK = old.concat(TALK); if (box) draw(TALK.length > old.length); }
   }
 
@@ -79,19 +79,32 @@
   function answer(m, i) {
     if (m.st === 'wait') return says(dots);
     if (m.st === 'err') return says(esc(m.text), m.again ? `<div class="qa-alt"><button type="button" data-again="${i}">${esc(t('ask_again'))}</button></div>` : '', 'sad');
+    if (m.how) return how(m, i);
     if (m.no) return says(esc(t('ask_noPerm')), `<div class="qa-note lock">${icon('lock')}<span>${esc(t(m.no === 'excel' ? 'ask_noFile' : m.no === 'treeFile' ? 'ask_noTreeFile' : 'ask_permNote'))}</span></div>`, 'sad');
     if (m.cannot) return says(esc(m.text), m.instead ? `<div class="qa-alt"><button type="button" data-q="${esc(m.instead)}">${esc(m.instead)}</button></div>` : '', m.hello ? 'small' : 'sad');
     const last = i === TALK.length - 1 && !busy, F = last ? follow(m) : [];
     return says(m.text == null ? dots : bold(m.text), m.res.map((r, j) => card(r, i, j)).join('') + (m.also ? `<div class="qa-note lock">${icon('lock')}<span>${esc(t(m.also === 'excel' ? 'ask_noFile' : m.also === 'treeFile' ? 'ask_noTreeFile' : 'ask_partPerm'))}</span></div>` : '')) + (F.length ? `<div class="qa-ch">${F.map(k => `<button type="button" data-q="${esc(t(k))}">${esc(t(k))}</button>`).join('')}</div>` : '');
   }
+  // how to use the app (pages/askhow.js): what to do, where it is, and a button that goes there
+  function how(m, i) {
+    const r = window.DPAskHow && DPAskHow.make(m.how); if (!r) return says(esc(m.text || t('ask_cUnclear')), '', 'sad');
+    const say = bold(DPAskHow.text(r)); if (r.no) return says(say, r.note ? `<div class="qa-note lock">${icon('lock')}<span>${esc(r.note)}</span></div>` : '', 'sad');
+    const btn = (x, k) => `<button type="button" class="qa-goto" data-how="${i}.${k}">${icon(x.go.icon || 'open')}<span>${esc(x.go.full ? x.go.label : t('ask_open', {p: x.go.label}))}</span>${icon('chevR')}</button>`;
+    return says(say, r.many ? r.many.map(btn).join('') : r.go ? `<div class="qa-w">${icon('pin')}<span>${esc(r.path.join(' › '))}</span></div>${btn(r, 0)}` : '');
+  }
+  async function goHow(m, k, side) {
+    const r = DPAskHow.make(m.how), x = r && (r.many ? r.many[k] : r); if (!x || !x.go) return draw(true); if (!side) shut();
+    const e = await DPAskHow.go(x.go); if (!e || !box || e.closest('dialog')) return;
+    const a = e.getBoundingClientRect(), b = box.el.getBoundingClientRect(); if (a.right > b.left - 8 && a.bottom > b.top && a.top < b.bottom) shut();   // the panel would lie over the place to press
+  }
   const FOL = {weather: ['ask_q_rainMonth', 'ask_q_hour'], rain: ['ask_q_dry', 'ask_q_days'], yield: ['ask_q_block', 'ask_q_tied'], tasks: ['ask_q_late', 'ask_q_prob'], problems: ['ask_q_pest'], trees: ['ask_q_variety', 'ask_q_noloc'], usage: ['ask_q_useMonth'], last_work: ['ask_q_spray']};
   const asked = k => TALK.some(m => m.q === t(k));
-  const NEED = {ask_q_yield: 'reports', ask_q_block: 'reports', ask_q_tied: 'reports', ask_q_today: 'assign', ask_q_late: 'assign', ask_q_fert: 'assign', ask_q_spray: 'assign', ask_q_prob: 'problems', ask_q_pest: 'problems', ask_q_variety: 'trees', ask_q_noloc: 'trees', ask_q_useMonth: 'stock'};
+  const NEED = {ask_q_yield: 'reports', ask_q_block: 'reports', ask_q_tied: 'reports', ask_q_today: 'assign', ask_q_late: 'assign', ask_q_fert: 'assign', ask_q_spray: 'assign', ask_q_prob: 'problems', ask_q_pest: 'problems', ask_q_variety: 'trees', ask_q_noloc: 'trees', ask_q_useMonth: 'stock', ask_q_howAcc: 'people'};
   const FOL1 = {weather: ['ask_q_rainMonth', 'ask_q_mine'], rain: ['ask_q_dry', 'ask_q_days'], tasks: ['ask_q_mineMonth', 'ask_q_mineLate'], news: ['ask_q_mine'], tree: ['ask_q_mine'], trees: ['ask_q_variety']};   // for workers: their own work
   const follow = m => ((alone() ? FOL1 : FOL)[m.calls && m.calls[0]] || []).filter(k => !asked(k) && (!NEED[k] || App.can(NEED[k]) || (NEED[k] === 'trees' && k === 'ask_q_variety')));
-  const START = [['rain', 'blue', 'ask_q_days'], ['sun', 'gold', 'ask_q_now'], ['fruit', 'brand', 'ask_q_yield'], ['tasks', 'brand', 'ask_q_today'], ['leaf', 'brand', 'ask_q_fert']];
-  const START1 = [['tasks', 'brand', 'ask_q_mine'], ['rain', 'blue', 'ask_q_days'], ['sun', 'gold', 'ask_q_now'], ['check', 'brand', 'ask_q_mineMonth'], ['megaphone', 'gold', 'ask_q_news']];
-  const empty = () => `<div class="qa-e">${bot('head')}<h3>${esc(t('ask_what'))}</h3><p>${esc(t('ask_how'))}</p></div><div class="qa-q">${(alone() ? START1 : START).filter(x => !NEED[x[2]] || App.can(NEED[x[2]])).map(([i, c, k]) => `<button type="button" data-q="${esc(t(k))}"><span class="l-ic ${c}">${icon(i)}</span><span>${esc(t(k))}</span>${icon('chevR')}</button>`).join('')}</div>`;
+  const START = [['rain', 'blue', 'ask_q_days'], ['sun', 'gold', 'ask_q_now'], ['fruit', 'brand', 'ask_q_yield'], ['tasks', 'brand', 'ask_q_today'], ['leaf', 'brand', 'ask_q_fert'], ['users', 'gold', 'ask_q_howAcc']];
+  const START1 = [['tasks', 'brand', 'ask_q_mine'], ['rain', 'blue', 'ask_q_days'], ['sun', 'gold', 'ask_q_now'], ['check', 'brand', 'ask_q_mineMonth'], ['megaphone', 'gold', 'ask_q_news'], ['bell', 'brand', 'ask_q_howNotif']];
+  const empty = () => `<div class="qa-e">${bot('head')}<h3>${esc(t('ask_what'))}</h3><p>${esc(t('ask_how'))}</p></div><div class="qa-q">${(alone() ? START1 : START).filter(x => !NEED[x[2]] || App.can(NEED[x[2]])).map(([i, c, k]) => k === 'ask_q_howNotif' && !(window.DPPush && DPPush.supported() && DPPush.state() === 'default') ? '' : `<button type="button" data-q="${esc(t(k))}"><span class="l-ic ${c}">${icon(i)}</span><span>${esc(t(k))}</span>${icon('chevR')}</button>`).join('')}</div>`;
 
   // ---------- the panel ----------
   const dayOf = m => DP.ymd(new Date(m.at || Date.now()));
@@ -132,6 +145,7 @@
       if (e.target === el && !side) return shut(); if (g('[data-shut]')) return shut(); if (g('.clr')) { if (!busy) DPUI.ask(t('ask_clearD'), {title: t('ask_clearT'), ok: t('ask_clearOk'), danger: true}).then(y => { if (y && !busy) { const uid = mine; TALK = []; shown = PAGE; drop(x => x.uid === uid); draw(); } }); return; }
       if (g('[data-old]')) { const b = $('.qa-b', el), h = b.scrollHeight; shown += PAGE; draw(true); b.scrollTop = b.scrollHeight - h; return; }
       if (x = g('[data-q]')) return busy ? null : ask(x.dataset.q); if (x = g('[data-again]')) { if (busy) return; const m = TALK.splice(+x.dataset.again, 1)[0]; return ask(m.q); }
+      if (x = g('[data-how]')) { const [i, k] = x.dataset.how.split('.'); return goHow(TALK[+i], +k, side); }
       if (x = g('[data-go]')) { const p = JSON.parse(x.dataset.p || '{}'); if (!side) shut(); return App.go(x.dataset.go, p); }
       if (x = g('[data-xl]')) return file(x);
     };
@@ -159,6 +173,8 @@
     try {
       const r = await call({op: 'ask', q: q1, chip: CHIPS.find(k => t(k) === q), lang: DP.lang, hist, types: App.types.map(x => ({id: x.id, name: L.typeName(x)})), kinds: (App.settings.problemKinds || []).map(k => k + ' = ' + problemKindName(k))});
       m.calls = r.calls.map(c => c.name); m.did = r.calls.map(c => c.name + ' ' + JSON.stringify(c.args || {})).join('; ').slice(0, 300);
+      const h = r.calls.find(c => c.name === 'how_to' && !c.no);
+      if (h) { await ready(); const x = DPAskHow.make(h.args); if (x) { m.how = h.args; m.text = DPAskHow.text(x).replace(/\*\*/g, ''); } else { m.cannot = true; m.text = t('ask_cUnclear'); } m.st = 'done'; return; }
       const c0 = r.calls.find(c => c.name === 'cannot'), rest = r.calls.filter(c => c.name !== 'cannot');
       if (!rest.length) { m.cannot = true; m.hello = c0.args.why === 'hello'; m.text = c0.args.say || t(WHY[c0.args.why] || 'ask_cUnclear'); m.instead = c0.args.instead || ''; m.st = 'done'; return; }
       const facts = []; await ready();
