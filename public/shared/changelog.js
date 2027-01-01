@@ -1,5 +1,11 @@
 // What changed in each version, in the management app's 4 languages (the version page and the "what's new" pop-up read this).
 window.CHANGELOG = [
+  {v: '1.7.1', date: '2027-01-01', items: {
+    'zh-Hans': ["土壤改成一个人一个人开，像填雨量一样：设定 > 土壤记录，有「看和填」「更改」「删除」三个开关，刚填完 10 分钟内可以改自己填的。一开始只有超级管理员开着，其他人都关着。关掉的人两个 app 都看不到土壤。角色表里不再有土壤。", "开了「看和填」的人，工作 app 首页多一个土壤按钮，可以替自己的园地填。"],
+    'zh-Hant': ["土壤改成一個人一個人開，像填雨量一樣：設定 > 土壤記錄，有「看和填」「更改」「刪除」三個開關，剛填完 10 分鐘內可以改自己填的。一開始只有超級管理員開着，其他人都關着。關掉的人兩個 app 都看不到土壤。角色表裡不再有土壤。", "開了「看和填」的人，工作 app 首頁多一個土壤按鈕，可以替自己的園地填。"],
+    en: ["Soil is now switched on person by person, like Fill in rain: Settings > Soil records has See and fill in, Change and Delete, and people may change their own reading for 10 minutes. At first only the Super Admin has it; everyone else is off. People who are off do not see Soil in either app. Soil is no longer in the roles table.", "People switched on for See and fill in get a Soil button on the workers app's home page, to fill in readings for their gardens."],
+    ms: ["Tanah kini dibuka satu demi satu, seperti Isi hujan: Tetapan > Rekod tanah ada Lihat dan isi, Ubah dan Padam, dan orang boleh mengubah bacaan sendiri dalam 10 minit. Pada mulanya hanya Pentadbir Super; orang lain ditutup. Orang yang ditutup tidak nampak Tanah dalam kedua-dua app. Tanah tiada lagi dalam jadual peranan.", "Orang yang dibuka untuk Lihat dan isi mendapat butang Tanah di halaman utama app pekerja, untuk mengisi bacaan tapak mereka."],
+  }},
   {v: '1.7.0', date: '2027-01-01', items: {
     'zh-Hans': ["「测量」改名「土壤」，有自己的土壤图标，放在「天气」下面。设定里的「测量项目」也改成「土壤项目」。", "土壤页可以比较园地：一开始看全部园地，按下拉选一个园地，再按「加一个园地」加下一个。有柱状图（各区块最新一次的平均）和线形图（每个月的平均），点园地看它的每个区块。", "土壤页可以选时间段，从哪天到哪天，柱状图和线形图都跟着；这段时间没有记录的园地会写明，不会当作 0。", "比较园地可以导出 Excel 或 CSV，选的园地和时间段已经帮你填好。", "你在设定加的每个土壤项目都有柱状图和线形图，手指或滑鼠移过去就看到那一点的数字和日期。", "按「派工作」会先出一个小视窗，列出工作、园地、日期、工人、用料和说明，按「确认派工作」才派出，按「回去改」刚才填的都还在。已经做完的过去工作，按钮写「补录」，视窗写「确认补录」。"],
     'zh-Hant': ["「測量」改名「土壤」，有自己的土壤圖標，放在「天氣」下面。設定裡的「測量項目」也改成「土壤項目」。", "土壤頁可以比較園地：一開始看全部園地，按下拉選一個園地，再按「加一個園地」加下一個。有柱狀圖（各區塊最新一次的平均）和線形圖（每個月的平均），點園地看它的每個區塊。", "土壤頁可以選時間段，從哪天到哪天，柱狀圖和線形圖都跟着；這段時間沒有記錄的園地會寫明，不會當作 0。", "比較園地可以導出 Excel 或 CSV，選的園地和時間段已經幫你填好。", "你在設定加的每個土壤項目都有柱狀圖和線形圖，手指或滑鼠移過去就看到那一點的數字和日期。", "按「派工作」會先出一個小視窗，列出工作、園地、日期、工人、用料和說明，按「確認派工作」纔派出，按「回去改」剛纔填的都還在。已經做完的過去工作，按鈕寫「補錄」，視窗寫「確認補錄」。"],

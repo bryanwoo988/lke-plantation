@@ -1,5 +1,12 @@
 # 更新记录
 
+## 1.7.1 — 2027-01-01
+- 土壤一个人一个人开（Bryan 01-01 通话）：App.FEATS soil（parts soil / soilEdit / soilDel，own = soilEdit.own），设定 > 土壤记录。没列的人：超级管理员开，其他人关（管理层也关）。App.can('measure') 改看 access/soil；角色表（logic.js PERMS）拿掉 measure。
+- 关掉的人：选单、更多、首页按钮、总览卡、地图区块颜色、导出、问我（functions/ask.js）、超出范围的通知（functions/notify.js）都没有；直接网址回首页。开关一改，选单马上跟着（App.rebuild）。
+- firestore.rules measurements：读 = soil；填 = soil 且是自己；改 = soilEdit，或自己填的 12 分钟内（srv，soilEdit.own）；删除 = 标记 deleted，soilDel；不能真删；by、site、srv 不能改。导入要有 soilEdit。
+- 字：确认补录的说明不说「上面」（cf_backNote）；土壤导出说园地和土壤项目。
+- 测试：tools/check/rules-soil.test.mjs（rules-test.yml）、tools/shots/soilperm.mjs；soilshots、confirmshots 也跑过。
+
 ## 1.7.0 — 2027-01-01
 - 土壤（Bryan 01-01 通话，多次）：测量改名土壤 / Soil / Tanah（管理 4 种、工人 7 种语言），土壤图标，在天气下面；手机「更多」里在报表的天气后面。设定 measure 分页叫土壤项目，栏位「项目名称」（soilItemName，仓库的 itemName 不动）。
 - 比较园地（ops.js compareView）：下拉（DPUI.menu，从按钮左边开）选园地，第一个是全部园地，「加一个园地」，× 拿掉，选过的不再出现；柱状图 = 各区块在时间段里最新一次的平均，横条从最低附近开始并写明，正常范围只说一次（连超出范围）；线形图 = 每月平均，「当月的平均」，不再有自己的 1年/全部；没有记录写明，不当 0。
