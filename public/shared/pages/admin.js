@@ -258,7 +258,7 @@
       // the save button stays in view at the bottom of the screen and lights up as soon as something is changed (Bryan 12-16: at the end of a long list it was hard to find)
       const msBar = $('[data-msbar]', body), msDirty = on => { if (!msBar) return; msBar.classList.toggle('ready', on); $('[data-savem]', msBar).disabled = !on; const m = $('[data-msmsg]', msBar); m.textContent = t(on ? 'mi_unsaved' : 'mi_allSaved'); m.classList.toggle('ok', !on); };
       if (msBar) $$('[data-mi] [data-f]', body).forEach(x => { x.addEventListener('input', () => msDirty(true)); x.addEventListener('change', () => msDirty(true)); });
-      // order: the list here is the order of the rows on the dashboard's 测量 card. A card moves at once on screen;
+      // order: the list here is the order of the rows on the dashboard's 土壤 card. A card moves at once on screen;
       // 保存 keeps the new order (Bryan 12-16)
       const msNumber = () => $$('[data-mi]', body).forEach((c, k, l) => { c.querySelector('[data-mino]').textContent = k + 1; c.querySelector('[data-mup]').disabled = !k; c.querySelector('[data-mdn]').disabled = k === l.length - 1; });
       const msMove = (btn, d) => {

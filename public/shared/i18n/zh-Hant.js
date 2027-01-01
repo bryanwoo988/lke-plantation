@@ -216,7 +216,7 @@ DP.words("zh-Hant", {
 "ask_xForecast": "{s} 接下來 7 天的天氣",
 "ask_xForecastD": "每天一行：下雨機率、雨量、氣溫。這是推測。",
 "ask_xMeas": "{s} 土壤記錄",
-"ask_xMeasD": "每一次測量：日期、區塊、數值、標準",
+"ask_xMeasD": "每一筆土壤記錄：日期、區塊、數值、標準",
 "ask_xNoLoc": "{s} 缺位置的樹",
 "ask_xNoLocD": "樹、區塊、品種、種植日期，和位置哪裏不對",
 "ask_xNow": "下載的是現在最新的資料",

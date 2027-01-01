@@ -108,7 +108,7 @@ ask_xUseD	Every entry, and the total of each month	每一笔，和每个月合�
 ask_before	Before	上一次	Sebelum
 ask_allOk	All readings are in the normal range.	全部都在标准里。	Semua bacaan dalam julat normal.
 ask_xMeas	{s} soil readings	{s} 土壤记录	Bacaan tanah {s}
-ask_xMeasD	Every reading: date, block, value, normal range	每一次测量：日期、区块、数值、标准	Setiap bacaan: tarikh, blok, nilai, julat normal
+ask_xMeasD	Every soil reading: date, block, value, normal range	每一笔土壤记录：日期、区块、数值、标准	Setiap bacaan: tarikh, blok, nilai, julat normal
 ask_area	Area	面积	Keluasan
 ask_notDrawn	Not drawn on the map yet	地图上还没有画范围	Belum dilukis di peta
 ask_nobody	Nobody	没有人	Tiada sesiapa

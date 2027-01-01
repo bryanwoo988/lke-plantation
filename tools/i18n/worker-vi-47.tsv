@@ -155,7 +155,7 @@ ask_xUseD	Từng ghi chép và tổng mỗi tháng
 ask_before	Lần trước
 ask_allOk	Tất cả đều trong mức bình thường.
 ask_xMeas	Số đo đất {s}
-ask_xMeasD	Từng lần đo: ngày, lô, giá trị, mức bình thường
+ask_xMeasD	Từng lần đo đất: ngày, lô, giá trị, mức bình thường
 ask_area	Diện tích
 ask_notDrawn	Chưa vẽ trên bản đồ
 ask_nobody	Không có ai

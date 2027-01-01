@@ -216,7 +216,7 @@ DP.words("en", {
 "ask_xForecast": "{s} weather, next 7 days",
 "ask_xForecastD": "One row for each day: chance of rain, rain, temperature. This is a forecast.",
 "ask_xMeas": "{s} soil readings",
-"ask_xMeasD": "Every reading: date, block, value, normal range",
+"ask_xMeasD": "Every soil reading: date, block, value, normal range",
 "ask_xNoLoc": "{s} trees without a location",
 "ask_xNoLocD": "Tree, block, variety, planted date, and what is wrong with the location",
 "ask_xNow": "The file is made from today's records.",

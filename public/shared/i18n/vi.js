@@ -187,7 +187,7 @@ DP.words("vi", {
 "ask_xForecast": "Thời tiết {s}, 7 ngày tới",
 "ask_xForecastD": "Mỗi ngày một dòng: khả năng mưa, lượng mưa, nhiệt độ. Đây là dự báo.",
 "ask_xMeas": "Số đo đất {s}",
-"ask_xMeasD": "Từng lần đo: ngày, lô, giá trị, mức bình thường",
+"ask_xMeasD": "Từng lần đo đất: ngày, lô, giá trị, mức bình thường",
 "ask_xNoLoc": "Cây {s} chưa có vị trí",
 "ask_xNoLocD": "Cây, lô, giống, ngày trồng và vị trí sai ở đâu",
 "ask_xNow": "Tệp được tạo từ dữ liệu mới nhất.",

@@ -187,7 +187,7 @@ DP.words("id", {
 "ask_xForecast": "Cuaca {s}, 7 hari ke depan",
 "ask_xForecastD": "Satu baris per hari: peluang hujan, curah hujan, suhu. Ini prakiraan.",
 "ask_xMeas": "Catatan tanah {s}",
-"ask_xMeasD": "Setiap pengukuran: tanggal, blok, nilai, batas normal",
+"ask_xMeasD": "Setiap catatan tanah: tanggal, blok, nilai, batas normal",
 "ask_xNoLoc": "Pohon {s} tanpa lokasi",
 "ask_xNoLocD": "Pohon, blok, varietas, tanggal tanam, dan apa yang salah dengan lokasinya",
 "ask_xNow": "File dibuat dari data terbaru.",

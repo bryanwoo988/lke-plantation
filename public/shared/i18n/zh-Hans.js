@@ -216,7 +216,7 @@ DP.words("zh-Hans", {
 "ask_xForecast": "{s} 接下来 7 天的天气",
 "ask_xForecastD": "每天一行：下雨机率、雨量、气温。这是推测。",
 "ask_xMeas": "{s} 土壤记录",
-"ask_xMeasD": "每一次测量：日期、区块、数值、标准",
+"ask_xMeasD": "每一笔土壤记录：日期、区块、数值、标准",
 "ask_xNoLoc": "{s} 缺位置的树",
 "ask_xNoLocD": "树、区块、品种、种植日期，和位置哪里不对",
 "ask_xNow": "下载的是现在最新的资料",

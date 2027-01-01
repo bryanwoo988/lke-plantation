@@ -79,7 +79,8 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
     await p.evaluate(() => { App.settings.measureItems = [...App.settings.measureItems.slice(0, 2),
       ...['土壤湿度 (Soil moisture)', '土壤温度 (Soil temperature)', '氮含量 (Nitrogen)', '磷含量 (Phosphorus)', '钾含量 (Potassium)', '有机质含量 (Organic matter)'].map((n, i) => ({id: 'x' + i, name: n, unit: i < 2 ? (i ? '°C' : '%') : 'mg/kg', min: null, max: null}))];
       App.go('measure', {mode: 'cmp'}); }); await sleep(1500);
-    const mi = await p.evaluate(() => { const tl = document.querySelector('.ms-tools'), c = document.querySelector('.ms-cmp'); return {items: document.querySelectorAll('[data-mitem] [data-it]').length, over: tl.scrollWidth > tl.clientWidth + 1 || c.scrollWidth > c.clientWidth + 1}; });
+    await p.evaluate(() => { const b = document.querySelector('[data-v="bar"]'); if (b) b.click(); }); await sleep(900);
+    const mi = await p.evaluate(() => { const c = document.querySelector('.ms-cmp').getBoundingClientRect(); const out = [...document.querySelectorAll('.ms-tools *')].filter(x => { const r = x.getBoundingClientRect(); return r.width && (r.right > c.right + 1 || r.left < c.left - 1); }).length; return {items: document.querySelectorAll('[data-mitem] [data-it]').length, over: out > 0 || document.documentElement.scrollWidth > innerWidth + 1}; });
     chk(mi.items === 8 && !mi.over, `${tag} 8 soil items with long names: all in the switch, nothing runs off the card`, JSON.stringify(mi));
     await p.$eval('[data-mitem] [data-it="x4"]', e => e.click()); await sleep(900);
     s = await state(p); chk(s.bars === 12, `${tag} an added item (钾含量) as bars`, JSON.stringify(s));
@@ -104,6 +105,12 @@ for (const [name, w, h, touch] of [['computer', 1440, 900, false], ['phone', 390
     await p.evaluate(() => { const b = document.querySelector('[data-v="bar"]'); if (b) b.click(); }); await sleep(1200);
     s = await state(p); chk(s.bars === 12 && s.none === 11, `${tag} almost no readings: one garden with a figure and its date, 11 say no readings`, JSON.stringify(s));
     await p.screenshot({path: pic('8-few-readings')});
+    // 9. 设定: the tab is 土壤项目 with the soil icon
+    await p.evaluate(() => App.go('settings', {tab: 'measure'})); await sleep(1500);
+    const stt = await p.evaluate(() => ({tab: ((document.querySelector('.snav [data-t="measure"]') || {}).textContent || '').trim(), h: ((document.querySelector('.sec-h h2') || {}).textContent || ''), add: ((document.querySelector('[data-addm]') || {}).textContent || '').trim(), any: /测量/.test(document.body.innerText)}));
+    chk(stt.tab === '土壤项目' && stt.h === '土壤项目' && stt.add === '新增土壤项目' && !stt.any, `${tag} 设定 tab says 土壤项目, button 新增土壤项目, no 测量 on the page`, JSON.stringify(stt));
+    await p.evaluate(() => { const b = document.querySelector('.snav [data-t="measure"]'); if (b) b.scrollIntoView({block: 'nearest', inline: 'center'}); }); await sleep(300);
+    await p.screenshot({path: pic('9-settings')});
   } catch (e) { bad++; rep.push(`BAD ${tag} script stopped: ${e.message.slice(0, 200)}`); }
   await p.close();
 }

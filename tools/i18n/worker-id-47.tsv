@@ -155,7 +155,7 @@ ask_xUseD	Setiap catatan, dan total tiap bulan
 ask_before	Sebelumnya
 ask_allOk	Semua dalam batas normal.
 ask_xMeas	Catatan tanah {s}
-ask_xMeasD	Setiap pengukuran: tanggal, blok, nilai, batas normal
+ask_xMeasD	Setiap catatan tanah: tanggal, blok, nilai, batas normal
 ask_area	Luas
 ask_notDrawn	Belum digambar di peta
 ask_nobody	Tidak ada orang

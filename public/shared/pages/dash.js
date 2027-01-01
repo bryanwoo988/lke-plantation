@@ -112,7 +112,7 @@
         const r = L.ranking(tasks.filter(x => x.date >= a), App.users.filter(u => u.role === 'worker' || u.role === 'manager'), {points: App.settings.points || {}}).sort((x, y) => y.points - x.points).slice(0, 5);
         return r.length ? `<div class="list">${r.map((x, i) => `<div class="li"><span class="rk r${i + 1}">${i + 1}</span>${DPUI.av(x.user, 'sm')}<span class="l-main"><b>${esc(x.user.name)}</b><small>${esc(t('nTasksNTrees', {a: x.done, b: x.trees}))}</small></span><b class="num">${fmt.n(x.points)}</b></div>`).join('')}</div>` : empty('trophy', t('noRankYet'));
       },
-      // 测量 card: one garden, one place (a block, or the whole garden) at a time, so it is always clear where the numbers
+      // 土壤 card: one garden, one place (a block, or the whole garden) at a time, so it is always clear where the numbers
       // come from (Bryan 12-16: a lone pH chart did not say which garden or block). One short row per item, so a lab
       // report with many items still fits; tapping a row opens its trend.
       measure() {
