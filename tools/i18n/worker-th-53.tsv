@@ -1,0 +1,8 @@
+checkBackfill	ตรวจให้ครบก่อน แล้วกด บันทึกงานที่ทำแล้ว
+backfillBtn	บันทึกงานที่ทำแล้ว
+cf_title	ส่งงานนี้ไหม
+cf_titleBack	บันทึกงานที่ทำแล้วนี้ไหม
+cf_back	กลับไปแก้
+cf_ok	ใช่ ส่งงาน
+cf_okBack	ใช่ บันทึก
+cf_count	ทั้งหมด {n}:
