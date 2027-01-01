@@ -42,7 +42,7 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
     const fit = await p.evaluate(() => {
       const inp = [...document.querySelectorAll('.mrow [data-mq]')].find(x => !x.value), cs = getComputedStyle(inp), room = inp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const c = document.createElement('canvas').getContext('2d'); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      return {room: Math.round(room), shown: inp.placeholder, pads: [cs.paddingLeft, cs.paddingRight, inp.clientWidth], langs: DP.LANGS.map(l => [l.id, Math.round(Math.max(c.measureText(DP.tIn(l.id, 'matUseDay')).width, c.measureText(DP.tIn(l.id, 'matUseTotal')).width))])};
+      return {room: Math.round(room), shown: inp.placeholder, pads: [cs.paddingLeft, cs.paddingRight, inp.clientWidth, cs.width, cs.flex, cs.boxSizing, inp.parentElement.getBoundingClientRect().width, inp.getBoundingClientRect().width, inp.parentElement.className], langs: DP.LANGS.map(l => [l.id, Math.round(Math.max(c.measureText(DP.tIn(l.id, 'matUseDay')).width, c.measureText(DP.tIn(l.id, 'matUseTotal')).width))])};
     });
     const worst = fit.langs.reduce((a, x) => x[1] > a[1] ? x : a, ['', 0]);
     chk(fit.shown === '一天用' && worst[1] > 0 && worst[1] <= fit.room, `${tag} amount box says 一天用 and both words fit in every language`, `room ${fit.room}px ${JSON.stringify(fit.pads)}, longest ${worst[0]} ${worst[1]}px`);
