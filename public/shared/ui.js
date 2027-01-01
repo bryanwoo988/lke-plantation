@@ -157,6 +157,9 @@
     d.innerHTML = icon(warn ? 'info' : bad ? 'alert' : 'check') + `<span>${esc(msg)}</span>`;
     d.onclick = () => d.remove();
     document.body.appendChild(d); setTimeout(() => d.remove(), msg.length > 40 ? 3200 : 2600);
+    // a page with a bar at the bottom (新工作): the message sits above the bar, so it covers neither the words nor the button
+    const sb = $$('.sendbar').find(x => x.offsetParent);
+    if (sb) { const top = sb.getBoundingClientRect().top; if (top > 0 && top < innerHeight) d.style.bottom = Math.round(innerHeight - top + 12) + 'px'; }
   }
 
   // A required field left empty: short red toast, the field scrolled into view, outlined red with the message under it, and the cursor put in it.

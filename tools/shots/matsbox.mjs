@@ -25,7 +25,8 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
     await p.evaluate(() => App.go('newtask')); await sleep(1400);
     if (!(await p.$('[data-ty="spray"]'))) { rep.push(`-- ${tag}: no 新工作 page for this sign-in here, skipped`); await p.close(); continue; }
     await p.$eval('[data-ty="spray"]', e => e.click()); await sleep(900);
-    await p.evaluate(() => { const d = document.querySelector('input[name=days]'); if (d) { d.value = '4'; d.dispatchEvent(new Event('input', {bubbles: true})); } const pp = document.querySelector('[data-who] .pp'); if (pp) pp.click(); }); await sleep(700);
+    await p.evaluate(() => { const d = document.querySelector('input[name=days]'); if (d) { d.value = '4'; d.dispatchEvent(new Event('input', {bubbles: true})); } else { const a = document.querySelector(`[data-cd="${DP.today()}"]`); if (a) a.click(); } const pp = document.querySelector('[data-who] .pp'); if (pp) pp.click(); }); await sleep(500);
+    await p.evaluate(() => { const b = document.querySelector(`[data-cd="${DP.addDays(DP.today(), 3)}"]`); if (b) b.click(); }); await sleep(700);
     // three rows like Bryan's: 505 and Albarol with 2, D-shield left empty
     for (const [i, n, q] of [[0, '505', '2'], [1, 'Albarol', '2'], [2, 'D-shield', '']]) {
       if (i > 0) { await p.$eval('[data-madd]', e => e.click()); await sleep(300); }
@@ -41,19 +42,22 @@ for (const app of ['management', 'workers']) for (const [name, w, h, touch] of s
     const fit = await p.evaluate(() => {
       const inp = [...document.querySelectorAll('.mrow [data-mq]')].find(x => !x.value), cs = getComputedStyle(inp), room = inp.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const c = document.createElement('canvas').getContext('2d'); c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      return {room: Math.round(room), shown: inp.placeholder, langs: DP.LANGS.map(l => [l.id, Math.round(c.measureText(DP.tIn(l.id, 'matAmt')).width)])};
+      return {room: Math.round(room), shown: inp.placeholder, pads: [cs.paddingLeft, cs.paddingRight, inp.clientWidth], langs: DP.LANGS.map(l => [l.id, Math.round(Math.max(c.measureText(DP.tIn(l.id, 'matUseDay')).width, c.measureText(DP.tIn(l.id, 'matUseTotal')).width))])};
     });
     const worst = fit.langs.reduce((a, x) => x[1] > a[1] ? x : a, ['', 0]);
-    chk(fit.shown === '用量' && worst[1] > 0 && worst[1] <= fit.room, `${tag} amount box says 用量 and the word fits in every language`, `room ${fit.room}px, longest ${worst[0]} ${worst[1]}px`);
+    chk(fit.shown === '一天用' && worst[1] > 0 && worst[1] <= fit.room, `${tag} amount box says 一天用 and both words fit in every language`, `room ${fit.room}px ${JSON.stringify(fit.pads)}, longest ${worst[0]} ${worst[1]}px`);
+    const tot = await p.evaluate(() => { const b = document.querySelector('[data-e="total"]'); if (!b) return 'no switch'; b.click(); const v = [...document.querySelectorAll('.mrow [data-mq]')].find(x => !x.value); const ph = v && v.placeholder; document.querySelector('[data-e="day"]').click(); return ph; });
+    chk(tot === '总共用', `${tag} several days set to the total: box says 总共用`, tot);
     const bar = await p.$eval('[data-sbmsg]', e => e.textContent); chk(bar === '请检查好再按派工作', `${tag} bar before pressing`, bar);
     await p.$eval('[data-matsed]', e => e.scrollIntoView({block: 'center'})); await sleep(400);
     await p.screenshot({path: `${OUT}/${app}-${name}-1-before.png`});
     await p.evaluate(() => window.scrollTo(0, 0)); await sleep(300);
     await p.$eval('[data-send]', e => e.click()); await sleep(1100);
-    const after = await p.evaluate(() => { const m = [...document.querySelectorAll('.mrow .mqty.miss')], r = m[0] && m[0].getBoundingClientRect(), tt = document.querySelector('.toast');
-      return {framed: m.map(x => x.closest('.mrow').querySelector('[data-mn]').value), inView: !!r && r.top >= 0 && r.bottom <= innerHeight, toast: tt ? tt.textContent.trim() : '', page: App.cur && App.cur.id}; });
+    const after = await p.evaluate(() => { const m = [...document.querySelectorAll('.mrow .mqty.miss')], r = m[0] && m[0].getBoundingClientRect(), tt = document.querySelector('.toast'), sb = document.querySelector('.sendbar');
+      return {clear: !!tt && !!sb && tt.getBoundingClientRect().bottom <= sb.getBoundingClientRect().top, framed: m.map(x => x.closest('.mrow').querySelector('[data-mn]').value), inView: !!r && r.top >= 0 && r.bottom <= innerHeight, toast: tt ? tt.textContent.trim() : '', page: App.cur && App.cur.id}; });
     chk(after.framed.join() === 'D-shield' && after.inView && after.page === 'newtask', `${tag} after pressing: red frame on D-shield's amount, in view, not sent`, JSON.stringify(after));
     chk(/D-shield/.test(after.toast), `${tag} message names the item`, after.toast);
+    chk(after.clear, `${tag} message sits above the bottom bar, covers neither the words nor the button`);
     await p.screenshot({path: `${OUT}/${app}-${name}-2-pressed.png`});
     const mq = (await p.$$('.mrow [data-mq]'))[2]; await mq.type('1'); await sleep(300);
     chk(!(await p.$('.mrow .mqty.miss')), `${tag} red frame goes once the amount is filled in`);

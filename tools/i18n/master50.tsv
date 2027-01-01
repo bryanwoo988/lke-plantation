@@ -1,3 +1,4 @@
-matAmt	Amount	用量	Jumlah
+matUseDay	Per day	一天用	Sehari
+matUseTotal	In total	总共用	Jumlah semua
 matNoQty	{n} still needs an amount.	「{n}」还没填用量	{n} belum diisi jumlahnya.
 checkSend	Check everything, then press Send task.	请检查好再按派工作	Semak semuanya, kemudian tekan Hantar tugas.
