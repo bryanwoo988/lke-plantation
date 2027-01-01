@@ -27,7 +27,7 @@ x_none	Nothing to export for this choice.	这个选择没有资料可以导出�
 x_done	Exported {n} rows	已导出 {n} 行	{n} baris dieksport
 x_working	Preparing…	准备中…	Sedang disediakan…
 x_measure	Soil readings	土壤记录	Bacaan tanah
-x_measureD	pH, EC and other readings by site, reading and date.	按园区、参数和日期导出 pH、EC 等数值。	Bacaan pH, EC dan lain-lain ikut kebun, parameter dan tarikh.
+x_measureD	pH, EC and other soil readings by site, soil item and date.	按园地、土壤项目和日期导出 pH、EC 等数值。	Bacaan tanah seperti pH dan EC ikut tapak, item tanah dan tarikh.
 x_trees	Tree list	树资料	Senarai pokok
 x_treesD	All trees with location, variety and harvest per season. Can be imported back.	所有树的位置、品种和每季收成，可以再导入回来。	Semua pokok dengan lokasi, varieti dan hasil setiap musim. Boleh diimport semula.
 x_seasons	Add harvest per season	加上每季收成	Tambah hasil setiap musim

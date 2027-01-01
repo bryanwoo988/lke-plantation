@@ -780,7 +780,7 @@
         const end = DP.addDays(st.date, st.days - 1), who = [...st.who].map(App.userName).filter(Boolean), bl = blocks.filter(Boolean).map(App.blockName);
         const row = (k, v, cls = '') => v ? `<div class="cf-r ${cls}"><dt>${esc(k)}</dt><dd>${v}</dd></div>` : '';
         const list = (a, k = 'cf_count') => a.length > 1 ? `<span class="cf-n">${esc(t(k, {n: a.length}))}</span> ${esc(a.join('、'))}` : esc(a.join('、'));
-        const body = `${done ? `<div class="note info">${icon('info')}<span>${esc(t('backfillDoneNote'))}</span></div>` : ''}
+        const body = `${done ? `<div class="note info">${icon('info')}<span>${esc(t('cf_backNote'))}</span></div>` : ''}
           <dl class="cf-list">${row(t('task'), `<b>${esc(App.typeName(ty.id))}</b>`)}${row(t('site'), list(st.sites.map(x => App.siteName(x))))}${row(t('block'), bl.length ? list(bl) : '')}
           ${row(t('workDates'), esc(end > st.date ? t('sumDates', {a: fmt.day(st.date), b: fmt.day(end), n: st.days}) : fmt.day(st.date)))}
           ${row(t('assignees'), list(who, 'cf_countPeople'))}${row(t('f_mats'), mats.mats.length ? esc(TaskMats.text(mats.mats, mats.each)) : '')}${row(t('noteForWorkers'), st.note.trim() ? esc(st.note.trim()) : '', 'pre')}</dl>`;

@@ -143,7 +143,7 @@
 
   // ---------- measurements ----------
   X.measure = (pre = {}) => X.open({title: t('x_measure'), lead: t('x_measureD'),
-    body: field(t('sites'), '<div data-sites></div>') + field(t('x_params'), '<div data-items></div>') + field(t('x_dates'), '<div data-range></div>'),
+    body: field(t('sites'), '<div data-sites></div>') + field(t('x_soilItems'), '<div data-items></div>') + field(t('x_dates'), '<div data-range></div>'),
     init: s => ({sites: multi(s.q('[data-sites]'), siteItems(), pre.sites || (pre.site ? [pre.site] : [])),
       items: multi(s.q('[data-items]'), (App.settings.measureItems || []).map(i => ({v: i.id, label: i.name + (i.unit ? ` (${i.unit})` : '')}))),
       range: pre.fixed ? range(s.q('[data-range]'), 'all', {from: pre.from, to: pre.to}) : range(s.q('[data-range]'), 'year')}),

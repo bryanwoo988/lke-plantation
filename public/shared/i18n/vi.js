@@ -251,6 +251,7 @@ DP.words("vi", {
 "caption": "Chú thích",
 "captionPh": "Ảnh này là gì?",
 "cf_back": "Quay lại sửa",
+"cf_backNote": "Sẽ lưu là đã xong vào các ngày hiển thị, do những người đã chọn. Vật tư được ghi vào sổ sử dụng của những ngày đó.",
 "cf_count": "Tổng cộng {n}:",
 "cf_countPeople": "{n} người:",
 "cf_ok": "Có, gửi công việc",

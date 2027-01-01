@@ -251,6 +251,7 @@ DP.words("id", {
 "caption": "Keterangan",
 "captionPh": "Ini foto apa?",
 "cf_back": "Kembali dan ubah",
+"cf_backNote": "Disimpan sebagai selesai pada tanggal yang tertera, oleh orang yang dipilih. Bahan masuk ke catatan pemakaian pada hari-hari itu.",
 "cf_count": "Semuanya {n}:",
 "cf_countPeople": "{n} orang:",
 "cf_ok": "Ya, kirim tugas",
